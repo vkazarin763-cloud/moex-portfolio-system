@@ -163,7 +163,7 @@ def main()->int:
     all_candidates=load_candidates()
     if not all_candidates: raise RuntimeError("No M1-eligible shares available for M2")
     candidates=all_candidates[:MAX_INSTRUMENTS]
-    results=[]; used=[]; skipped_history=0; skipped_split=0
+    results=[]; used=[]; quality=[]; skipped_history=0; skipped_split=0
     print("M2 BACKTEST — PUBLIC ISS / READ ONLY / NO ORDERS")
     print(f"M1-eligible share candidates: {len(all_candidates)}")
     print(f"Selected for M2 history probe: {len(candidates)} (cap {MAX_INSTRUMENTS})")
@@ -173,6 +173,8 @@ def main()->int:
             skipped_history+=1
             print(f"SKIP {item['symbol']}: only {len(bars)} valid daily bars")
             continue
+        quality_row=audit_price_data(item["symbol"],bars)
+        quality.append(quality_row)
         tests=backtest(bars)
         if not tests: 
             skipped_split+=1
@@ -180,7 +182,7 @@ def main()->int:
             continue
         used.append({"symbol":item["symbol"],"bars":len(bars),"first_date":bars[0]["date"],"last_date":bars[-1]["date"]})
         for row in tests:
-            results.append({"symbol":item["symbol"],**row})
+            results.append({"symbol":item["symbol"],"data_quality_status":quality_row["status"],**row})
             print(json.dumps({"symbol":item["symbol"],**row},ensure_ascii=False))
     if not results: raise RuntimeError("No instruments had enough valid history for M2")
     out=Path("reports"); out.mkdir(exist_ok=True)
@@ -203,6 +205,15 @@ def main()->int:
     with (out/"m2_backtest.csv").open("w",newline="",encoding="utf-8") as f:
         fields=["symbol","strategy","split_date","observations","total_return","cagr","max_drawdown","sharpe","position_changes"]
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(results)
+    report["data_quality_note"]="Flags are triage only, not proof of bad data or corporate actions. Flagged instruments remain in raw results and require review before ranking."
+    report["data_quality_counts"]={"instruments_checked":len(quality),"review_required":sum(x["status"]=="review_required" for x in quality),"no_flags":sum(x["status"]=="no_flags" for x in quality)}
+    (out/"m2_backtest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    with (out/"m2_data_quality.json").open("w",encoding="utf-8") as f:
+        json.dump({"run_date":date.today().isoformat(),"source":BASE,"thresholds":{"close_move_pct_gt":30,"high_low_range_pct_gt":40},"interpretation":"Manual review flags only; corporate actions are not identified.","instruments":quality},f,ensure_ascii=False,indent=2)
+    with (out/"m2_data_quality.csv").open("w",newline="",encoding="utf-8") as f:
+        fields=["symbol","status","bars_checked","event_count"]
+        w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows([{k:x[k] for k in fields} for x in quality])
+    print("DATA QUALITY:",report["data_quality_counts"])
     print(f"RESULT: PASS — {len(used)} instruments, {len(results)} out-of-sample strategy runs")
     return 0
 
