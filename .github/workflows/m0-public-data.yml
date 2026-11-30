@@ -1,0 +1,29 @@
+name: M0 public market data proof
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "25 6 * * 1-5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m0-public-data
+  cancel-in-progress: true
+
+jobs:
+  public-iss-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run local validation tests
+        run: python -m unittest discover -s tests -v
+      - name: Probe public MOEX ISS (read-only)
+        run: python scripts/m0_public_data_smoke.py
