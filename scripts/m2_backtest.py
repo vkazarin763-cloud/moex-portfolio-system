@@ -35,7 +35,7 @@ def audit_price_data(symbol: str, bars: list[dict[str, Any]]) -> dict[str, Any]:
         if i:
             try:
                 gap_days=(date.fromisoformat(str(b.get("date")))-date.fromisoformat(str(bars[i-1].get("date")))).days
-                if gap_days > 5:
+                if gap_days > 10:
                     long_gaps.append({"previous_date":bars[i-1].get("date"),"date":b.get("date"),"calendar_days":gap_days})
                     events.append({"date":b.get("date"),"previous_date":bars[i-1].get("date"),
                         "severity":"review","reason":"long_observation_gap","calendar_days":gap_days})
@@ -58,7 +58,7 @@ def audit_price_data(symbol: str, bars: list[dict[str, Any]]) -> dict[str, Any]:
         "calendar_observations":{"weekend_dated_candle_count":len(weekend_dates),
             "weekend_dated_candle_dates":weekend_dates,
             "long_gap_count":len(long_gaps),"long_gaps":long_gaps,
-            "note":"Weekend-dated candles are reported but not automatically removed because MOEX has special weekend sessions. Gaps over five calendar days require review."}}
+            "note":"Weekend-dated candles are reported but not automatically removed because MOEX has special weekend sessions. Gaps over ten calendar days require review; shorter gaps can be normal exchange holidays."}}
 class IssError(RuntimeError):
     pass
 
