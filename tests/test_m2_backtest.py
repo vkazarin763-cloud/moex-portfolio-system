@@ -18,7 +18,8 @@ class M2BacktestTests(unittest.TestCase):
             self.assertTrue(set(positions).issubset({-1,0,1}))
     def test_backtest_has_out_of_sample_metrics(self):
         results=backtest(make_bars())
-        self.assertEqual(len(results),3)
+        self.assertEqual(len(results),4)
+        self.assertEqual(results[0]["strategy"],"buy_hold")
         for row in results:
             self.assertGreater(row["observations"],0)
             self.assertIn("max_drawdown",row)
