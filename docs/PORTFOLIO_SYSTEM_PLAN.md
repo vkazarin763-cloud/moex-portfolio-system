@@ -1,125 +1,77 @@
 # MOEX Portfolio System — architecture decision and roadmap
 
-**Status:** design baseline, no trading execution enabled.
-**Goal:** dynamic multi-asset portfolio of MOEX shares and futures with LONG/SHORT exposure and rule-based rebalancing.
+**Status:** M2 deterministic research baseline; no trading execution enabled.
+**Goal:** dynamic multi-asset MOEX portfolio with rule-based signals, portfolio construction, risk controls, and rebalancing.
 
 ## Project boundary
 
-This repository is an independent portfolio system. It must not depend on, import from, share secrets or workflows with, or automatically exchange results with MOEX TradingAgents or MOEX EDGE. Keep separate repositories, settings, credentials, CI workflows, and release lifecycles until both projects are independently ready and explicitly reviewed.
+This repository is independent from MOEX TradingAgents and all MOEX EDGE repositories. No shared code, secrets, workflows, runtime, or automatic result exchange until each project is independently ready and explicitly reviewed. No live orders are authorized.
 
-MOEX TradingAgents is a research lab. This repository is the portfolio construction and risk-management system. No live orders are authorized by this design.
+## Key decisions
 
-## Decision summary
+1. Discover instruments dynamically; do not hard-code the previous 44-stock universe.
+2. Build deterministic and testable strategy/portfolio foundations before considering AI agents.
+3. Keep shares and futures separate until futures expiry, contract specifications, and roll handling are implemented.
+4. Broker integration is read-only first; no live orders or copied credentials.
+5. Short stock performance in research is hypothetical until borrow availability and account permissions are confirmed.
+6. Keep future execution behind an interface; paper execution precedes any separately authorized live adapter.
 
-1. Do not hard-code the previous 44-stock universe. Discover instruments from the broker/exchange catalogue and filter them by instrument type, market, tradability, data quality, liquidity, and strategy eligibility.
-2. Start without LLM/AI agents. Signals, portfolio construction, risk, and rebalance decisions must be deterministic, testable code.
-3. Use the official Finam Trade API Python SDK (`finam-sdk`, import `finam_trade_api`) as the first broker/data integration candidate; verify compatibility before relying on it.
-4. Build a small portfolio orchestration layer around the SDK rather than adopting a large framework immediately. Evaluate NautilusTrader separately through a short compatibility proof-of-concept; do not assume a Finam adapter exists.
-5. No live orders in the initial milestones. First establish read-only data, reproducible tests, backtesting, and paper trading.
-6. Keep brokerage execution behind an interface so a later adapter can be added without changing strategies or portfolio logic.
-
-## Initial architecture
+## Architecture
 
 ```
-Instrument Discovery
-  -> Eligibility / Liquidity / Data-Quality Filters
-  -> Market Data & Feature Calculation
-  -> Strategy Registry (deterministic strategies)
-  -> Signal Scoring / Candidate Ranking
-  -> Portfolio Manager (target exposures)
-  -> Risk Gate (reject / reduce / approve)
-  -> Rebalance Planner (trade deltas + turnover guard)
-  -> Paper Execution / Ledger
-  -> Reporting (Telegram only after reports are reliable)
+Dynamic Discovery -> Data Quality / Liquidity -> Features
+ -> Strategy Registry -> Signal Ranking -> Portfolio Manager
+ -> Independent Risk Gate -> Rebalance Planner
+ -> Paper Ledger -> Reports / Monitoring
 ```
 
-## Instrument universe
+## Current milestones
 
-Discover from Finam's asset catalogue (and validate exchange metadata where needed), not from a fixed ticker file.
+### M0 — Public data proof: PASSED
+- Credential-free public MOEX ISS access and TLS verification.
+- Daily share and futures candle retrieval.
+- Basic OHLCV validation.
 
-Include eligible:
-- MOEX shares, subject to liquidity, data integrity, and short availability constraints.
-- MOEX futures, subject to liquidity, contract specifications, expiry/roll handling, and risk constraints.
+### M1 — Dynamic universe: PASSED WITH BOUNDED COVERAGE
+- Dynamic discovery of share and futures catalogues.
+- Candle quality/freshness checks for up to 30 candidates per asset type.
+- JSON/CSV artifact with eligible and deferred instruments.
+- Deferred instruments are not treated as eligible.
 
-Exclude or quarantine:
-- instruments with missing, stale, or invalid data;
-- inactive, archived, expired, or non-tradable instruments;
-- instruments below configurable liquidity thresholds;
-- contracts whose expiry/roll rules are not implemented;
-- instruments for which the account cannot trade the required direction.
+### M2 — Deterministic strategy research: IMPLEMENTED, FIRST CI RUN PENDING
+- Three independent hypotheses: SMA trend (20/50), Donchian breakout (20), mean reversion (20-period z-score).
+- Historical daily candles downloaded from public MOEX ISS for up to eight M1-eligible shares selected by recent average share volume.
+- Chronological 70/30 split; metrics calculated on the later test segment.
+- Signal is formed at the current close; simulated return begins after that close to avoid look-ahead.
+- Fee and slippage assumptions are applied when exposure changes.
+- JSON/CSV reports include data dates, test split, return, CAGR, max drawdown, Sharpe, and position changes.
+- Short side is explicitly hypothetical. No account borrow availability is inferred.
+- Raw ISS corporate-action/dividend adjustment is not verified; results remain exploratory.
 
-Short exposure is instrument-specific. Do not assume every stock is borrowable or available to short. Futures can naturally express either direction, but contract, margin, expiry, and roll risks remain.
-
-## Core modules
-
-- `data/`: Finam SDK adapter, catalogue discovery, OHLCV collection, data normalization, quality checks, caching.
-- `universe/`: instrument metadata and eligibility rules.
-- `features/`: deterministic indicators, volatility, momentum, liquidity, market regime.
-- `strategies/`: independently testable strategy modules and registry.
-- `signals/`: signal normalization, scoring, conflict resolution.
-- `portfolio/`: target exposures, position sizing by risk, gross/net exposure, sector/underlying concentration, correlation controls.
-- `risk/`: independent pre-trade and portfolio-level limits; hard vetoes.
-- `rebalance/`: compare current vs target, calculate trade deltas, turnover threshold, minimum trade size, cost-aware decision.
-- `execution/`: abstract interface; paper implementation first and live adapter only as a separately authorized future milestone.
-- `ledger/`: positions, orders, fills, cash/margin, fees, state persistence and reconciliation.
-- `reports/`: run summary, portfolio snapshot, decisions, data-health report.
-
-## Portfolio rules
-
-These are configurable parameters, not fixed recommendations:
-- LONG and SHORT are allowed only where the instrument and account support them.
-- No forced market-neutrality: net exposure can vary with opportunities and risk.
-- No forced position count: portfolio size is determined by eligible candidates and risk limits.
-- Rank candidates, but size positions using risk/volatility and concentration constraints—not raw score alone.
-- Rebalance only when target-vs-current deviation exceeds a threshold and estimated benefit exceeds costs.
-- Use entry/hold thresholds (hysteresis) to reduce churn.
-- Handle futures expiry and roll as an explicit scheduled risk event.
-- Risk manager can veto any proposed trade.
-- Never let an LLM directly submit or approve broker orders.
-
-## First milestones
-
-### M0 — Data proof (read-only)
-- Verify Python runtime and SDK installation in CI.
-- Run a credential-free public-data smoke test.
-- With Finam API credentials supplied through repository secrets/environment (never print them), perform read-only authentication, catalogue discovery, and historical-bar requests.
-- Test one share and one futures contract; verify metadata, candle timestamps, OHLCV integrity, and permission errors.
-- Save sanitized evidence; never log tokens or account identifiers.
-
-### M1 — Dynamic universe
-- Enumerate instruments, classify shares/futures, and filter by tradability, data quality, and liquidity.
-- Produce a report of eligible, excluded, and quarantined instruments with reasons.
-- No strategy signals or orders.
-
-### M2 — Baseline strategy and portfolio simulation
-- Add a small deterministic strategy set (trend/momentum, breakout, mean reversion as separate hypotheses).
-- Test on chronological data with fees, slippage, no look-ahead, out-of-sample and walk-forward splits.
-- Implement multi-instrument ledger and portfolio target weights/exposures.
+**M2 acceptance:** unit tests pass; live CI run downloads sufficient histories, produces reports, and completes all strategy runs without data errors. Do not rank or select a production strategy based on one run.
 
 ### M3 — Portfolio Manager and rebalance
-- Target exposures, long/short ranking, risk-based sizing, correlation/concentration controls.
-- Cost-aware rebalance plan; record every decision and its reason.
-- Unit tests for reversals, partial reductions, missing data, stale signals, contract rolls, and risk vetoes.
+- Target exposures and ranking across eligible instruments.
+- Risk-based sizing, gross/net exposure, volatility and concentration controls.
+- Cost-aware rebalance plan with reasons and risk vetoes.
+- Separate futures contract expiry/roll specification before adding futures to portfolio backtests.
 
 ### M4 — Paper mode
-- Scheduled read-only market scans and simulated fills.
-- Persist portfolio state across runs; reconcile simulated orders/positions.
-- Telegram summary only after core reports are reliable.
+- Scheduled read-only scans and simulated fills.
+- Persistent portfolio state, ledger, reconciliation, and reliable reports.
+- Telegram summaries only after paper reports are stable.
 
-### M5 — Research assistant (optional)
-- AI may read verified data and reports, propose hypotheses, diagnose regime/strategy changes, and create candidate experiments.
-- AI output must be structured, logged, and tested by deterministic validators/backtests.
-- AI cannot bypass risk rules or execute orders.
+### M5 — Optional AI research assistant
+- AI can propose hypotheses and experiments against verified data.
+- Every proposal must pass deterministic tests and backtests.
+- AI cannot approve or execute orders.
 
-### M6 — Live execution (not authorized)
-- Requires separate explicit authorization, account allowlist, tiny test scope, kill switch, order/position reconciliation, and independent risk checks.
-- No live execution until paper mode and operational safeguards have passed a documented review.
+### M6 — Live execution: NOT AUTHORIZED
+Requires separate explicit authorization, account allowlist, kill switch, reconciliation, and independent risk review.
 
-## Acceptance criteria for M0
-
-- CI smoke test passes without secrets.
-- Read-only Finam test is opt-in and safe.
-- Catalogue includes both share and futures records (if API permissions provide them); report unavailable categories clearly.
-- No hard-coded 44-symbol universe.
-- No order placement, order-placement imports, or enabled live execution path.
-- All outputs report data timestamp/timezone, missing/duplicate/invalid candles, and instrument eligibility reason.
+## Safety invariants
+- No live trading in M0-M5.
+- No secrets copied from other repositories.
+- No AI order approval or execution.
+- No short stock assumption without verified borrow/account permission.
+- No futures portfolio backtest without expiry/roll handling.
