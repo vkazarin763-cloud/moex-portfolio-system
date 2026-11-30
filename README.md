@@ -22,7 +22,7 @@ This repository is independent from `moex-tradingagents` and all MOEX EDGE repos
 ## Roadmap
 See [docs/PORTFOLIO_SYSTEM_PLAN.md](docs/PORTFOLIO_SYSTEM_PLAN.md).
 
-## Current progress — M0
+## Current progress — M1\n- M0 public ISS proof passed: TLS verified, 4 validation tests passed, live share and futures candles retrieved.\n- M1 dynamic universe scan added: catalogues are enumerated dynamically, a bounded sample is tested for fresh valid daily candles, and eligible/excluded/deferred reasons are exported as JSON/CSV artifacts.\n- M1 currently scans at most 30 candidates per asset type per CI run; unprobed catalogue entries are explicitly marked deferred, not falsely classified.\n\n## Current progress — M0
 - Added a credential-free, read-only MOEX ISS smoke test for the shares (`stock/shares/TQBR`) and futures (`futures/forts/RFUD`) catalogues.
 - The script discovers instruments dynamically, requests daily candles, and checks OHLCV integrity.
 - Added local validation tests and a GitHub Actions workflow (manual run plus scheduled weekday check).
