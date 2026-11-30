@@ -20,6 +20,24 @@ SHORT_MODE = "hypothetical"
 LARGE_CLOSE_MOVE = 0.30
 LARGE_INTRADAY_RANGE = 0.40
 
+
+def audit_price_data(symbol: str, bars: list[dict[str, Any]]) -> dict[str, Any]:
+    """Flag suspicious raw candles for review; do not silently discard a symbol."""
+    events = []
+    for i, b in enumerate(bars):
+        o, h, l, c = (float(b[k]) for k in ("open", "high", "low", "close"))
+        if min(o, h, l, c) <= 0 or l > min(o, c) or h < max(o, c) or l > h:
+            events.append({"date": b.get("date"), "severity": "high", "reason": "invalid_ohlc"})
+            continue
+        intraday = h / l - 1
+        if intraday > LARGE_INTRADAY_RANGE:
+            events.append({"date": b.get("date"), "severity": "review", "reason": "large_intraday_range", "range_pct": round(intraday * 100, 2)})
+        if i:
+            prev = float(bars[i - 1]["close"])
+            move = c / prev - 1 if prev > 0 else 0
+            if abs(move) > LARGE_CLOSE_MOVE:
+                events.append({"date": b.get("date"), "previous_date": bars[i - 1].get("date"), "severity": "review", "reason": "large_close_move", "move_pct": round(move * 100, 2)})
+    return {"symbol": symbol, "status": "review_required" if events else "no_flags", "bars_checked": len(bars), "event_count": len(events), "events": events}
 class IssError(RuntimeError):
     pass
 
