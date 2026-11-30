@@ -85,8 +85,13 @@ class M2BacktestTests(unittest.TestCase):
         positions=[1]*len(bars)
         result=evaluate(bars,positions,70,80)
         self.assertEqual(result["observations"],9)
-        expected=bars[79]["close"]/bars[70]["close"]-1
-        self.assertAlmostEqual(result["total_return"],expected-0.001,places=5)
+        equity=1.0
+        for i in range(70,79):
+            daily=bars[i+1]["close"]/bars[i]["close"]-1
+            if i==70:
+                daily-=0.001
+            equity*=1+daily
+        self.assertAlmostEqual(result["total_return"],equity-1,places=6)
 
     def test_costs_reduce_or_do_not_increase_returns(self):
         bars=make_bars(80)
