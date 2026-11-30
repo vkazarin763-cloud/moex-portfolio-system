@@ -59,13 +59,13 @@ jobs:
         run: python scripts/m1_dynamic_universe.py
       - name: Run deterministic strategy backtests (M2)
         run: python scripts/m2_backtest.py
-      - name: Upload research reports
+      - name: Review raw candles around flagged events\n        run: python scripts/m2_event_review.py\n      - name: Upload research reports
         uses: actions/upload-artifact@v4
         with:
           name: moex-portfolio-research
           path: |
             reports/m1_universe.*
             reports/m2_backtest.*
-            reports/m2_data_quality.*
+            reports/m2_data_quality.*\n            reports/m2_event_review.*
           if-no-files-found: error
           retention-days: 14
