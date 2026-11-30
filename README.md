@@ -2,7 +2,7 @@
 
 Independent portfolio construction and risk-management system for eligible MOEX shares and futures.
 
-**Current stage:** M2 research baseline. No live trading or order execution is enabled or authorized.
+**Current stage:** M3 portfolio simulation implemented; CI validation pending. No live trading or order execution is enabled or authorized.
 
 ## Scope
 - Dynamic instrument discovery; no hard-coded ticker universe.
@@ -23,7 +23,8 @@ This repository is independent from `moex-tradingagents` and all MOEX EDGE repos
 ## Progress
 - **M0 passed:** public MOEX ISS HTTPS/TLS and daily candles for a share and a futures contract verified.
 - **M1 passed:** dynamic catalogues discovered; a bounded sample was candle-probed and quality reports exported. The scan currently probes up to 30 candidates per asset type; remaining instruments are deferred, not declared eligible.
-- **M2 implemented, validation pending:** three deterministic strategies (SMA trend, Donchian breakout, mean reversion), historical public ISS daily candles, chronological 70/30 split, fee/slippage assumptions, and JSON/CSV out-of-sample reports. The first M2 run must pass before any performance conclusion is accepted.
+- **M2 passed:** deterministic strategy backtests, raw-price quality quarantine, event-candle review, and three-window walk-forward robustness reports.
+- **M3 implemented, CI validation pending:** long-only Donchian20 portfolio simulation with up to 10 holdings, 10% per-name cap, daily cost-aware rebalancing, common-date price alignment, drawdown/volatility/turnover metrics, pairwise correlations, and equal-weight buy-and-hold benchmark.
 
 ## M2 limitations
 - Initial backtest uses M1-eligible shares only. Futures require explicit expiry and roll handling before valid portfolio testing.
