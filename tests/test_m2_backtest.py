@@ -36,6 +36,24 @@ class M2BacktestTests(unittest.TestCase):
         result=audit_price_data("TEST",bars)
         self.assertTrue(any(x["reason"]=="large_intraday_range" for x in result["events"]))
 
+    def test_price_audit_reports_weekend_candles_without_quarantining(self):
+        bars=[
+            {"date":"2026-07-17","open":100,"high":101,"low":99,"close":100,"volume":1000},
+            {"date":"2026-07-18","open":100,"high":101,"low":99,"close":100,"volume":1000},
+        ]
+        result=audit_price_data("TEST",bars)
+        self.assertEqual(result["status"],"no_flags")
+        self.assertEqual(result["calendar_observations"]["weekend_dated_candle_count"],1)
+
+    def test_price_audit_flags_long_observation_gap(self):
+        bars=[
+            {"date":"2024-07-26","open":100,"high":101,"low":99,"close":100,"volume":1000},
+            {"date":"2024-12-09","open":60,"high":61,"low":59,"close":60,"volume":1000},
+        ]
+        result=audit_price_data("TEST",bars)
+        self.assertEqual(result["status"],"review_required")
+        self.assertTrue(any(x["reason"]=="long_observation_gap" for x in result["events"]))
+
     def test_price_audit_leaves_normal_candles_unflagged(self):
         result=audit_price_data("TEST",make_bars(20))
         self.assertEqual(result["status"],"no_flags")
