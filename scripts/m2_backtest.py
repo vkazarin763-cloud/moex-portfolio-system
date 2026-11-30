@@ -144,11 +144,13 @@ def strategy_positions(bars:list[dict[str,Any]], name:str)->list[int]:
         else: raise ValueError(f"Unknown strategy: {name}")
     return pos
 
-def evaluate(bars:list[dict[str,Any]], positions:list[int], start:int)->dict[str,Any]:
+def evaluate(bars:list[dict[str,Any]], positions:list[int], start:int, end:int|None=None)->dict[str,Any]:
     # Signal at close[t] is applied to close[t] -> close[t+1], never to prior data.
+    # end is an exclusive candle index; returns stay entirely inside [start, end).
     daily=[]; changes=0; prev=0
     cost_rate=(FEE_BPS+SLIPPAGE_BPS)/10000.0
-    for i in range(max(start,1),len(bars)-1):
+    end_exclusive=min(len(bars), end if end is not None else len(bars))
+    for i in range(max(start,0),end_exclusive-1):
         p=positions[i]
         gross=bars[i+1]["close"]/bars[i]["close"]-1
         turnover=abs(p-prev)
