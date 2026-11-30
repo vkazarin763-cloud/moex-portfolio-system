@@ -21,7 +21,7 @@ concurrency:
 jobs:
   public-iss-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -64,3 +64,12 @@ jobs:
           PY
       - name: Probe public MOEX ISS (read-only)
         run: python scripts/m0_public_data_smoke.py
+      - name: Scan dynamic universe (M1)
+        run: python scripts/m1_dynamic_universe.py
+      - name: Upload M1 universe reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: m1-dynamic-universe
+          path: reports/m1_universe.*
+          if-no-files-found: error
+          retention-days: 14
