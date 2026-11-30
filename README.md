@@ -2,30 +2,34 @@
 
 Independent portfolio construction and risk-management system for eligible MOEX shares and futures.
 
-**Current stage:** architecture baseline only. No live trading or order execution is enabled or authorized.
+**Current stage:** M2 research baseline. No live trading or order execution is enabled or authorized.
 
 ## Scope
 - Dynamic instrument discovery; no hard-coded ticker universe.
 - LONG/SHORT only when supported by the instrument and account.
 - Deterministic strategies, portfolio construction, risk controls, and rebalancing.
-- Read-only data validation first, then historical simulation and paper trading.
+- Read-only data validation, historical simulation, then paper trading.
 - Optional AI research assistance only after deterministic foundations are verified.
 
 ## Strict separation
 This repository is independent from `moex-tradingagents` and all MOEX EDGE repositories. No shared code, secrets, workflows, runtime, or automatic result exchange. Do not merge the projects until each is independently ready and separately reviewed.
 
 ## Safety
-- No live orders in initial milestones.
+- No live orders; no broker credentials are used by M0-M2.
+- Short stock results are hypothetical until borrow and account permissions are verified.
 - No AI-generated order approval or execution.
 - Any future live mode requires separate explicit authorization and documented safeguards.
 
+## Progress
+- **M0 passed:** public MOEX ISS HTTPS/TLS and daily candles for a share and a futures contract verified.
+- **M1 passed:** dynamic catalogues discovered; a bounded sample was candle-probed and quality reports exported. The scan currently probes up to 30 candidates per asset type; remaining instruments are deferred, not declared eligible.
+- **M2 implemented, validation pending:** three deterministic strategies (SMA trend, Donchian breakout, mean reversion), historical public ISS daily candles, chronological 70/30 split, fee/slippage assumptions, and JSON/CSV out-of-sample reports. The first M2 run must pass before any performance conclusion is accepted.
+
+## M2 limitations
+- Initial backtest uses M1-eligible shares only. Futures require explicit expiry and roll handling before valid portfolio testing.
+- SHORT returns are hypothetical and do not establish that a share is available to borrow or short.
+- Raw daily candles may not be adjusted for dividends or corporate actions; results are research hypotheses, not production evidence.
+- The initial run is an out-of-sample baseline, not a full walk-forward validation.
+
 ## Roadmap
 See [docs/PORTFOLIO_SYSTEM_PLAN.md](docs/PORTFOLIO_SYSTEM_PLAN.md).
-
-## Current progress — M1\n- M0 public ISS proof passed: TLS verified, 4 validation tests passed, live share and futures candles retrieved.\n- M1 dynamic universe scan added: catalogues are enumerated dynamically, a bounded sample is tested for fresh valid daily candles, and eligible/excluded/deferred reasons are exported as JSON/CSV artifacts.\n- M1 currently scans at most 30 candidates per asset type per CI run; unprobed catalogue entries are explicitly marked deferred, not falsely classified.\n\n## Current progress — M0
-- Added a credential-free, read-only MOEX ISS smoke test for the shares (`stock/shares/TQBR`) and futures (`futures/forts/RFUD`) catalogues.
-- The script discovers instruments dynamically, requests daily candles, and checks OHLCV integrity.
-- Added local validation tests and a GitHub Actions workflow (manual run plus scheduled weekday check).
-- This public ISS probe is only the first data-path proof. Finam authenticated read-only access remains a separate pending check and will require a dedicated secret in this repository; no credentials are copied from other projects.
-
-Do not start strategies, portfolio allocation, or broker orders before M0 data access and quality checks are proven.
