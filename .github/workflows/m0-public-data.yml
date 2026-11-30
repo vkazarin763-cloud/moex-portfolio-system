@@ -66,5 +66,6 @@ jobs:
           path: |
             reports/m1_universe.*
             reports/m2_backtest.*
+            reports/m2_data_quality.*
           if-no-files-found: error
           retention-days: 14
