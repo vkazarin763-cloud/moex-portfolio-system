@@ -1,4 +1,5 @@
 import unittest
+from datetime import date, timedelta
 from scripts.m3_portfolio import calc_metrics, common_panel, run_portfolio, target_weights
 
 
@@ -6,9 +7,10 @@ def make_histories():
     histories = {}
     for j, symbol in enumerate(("AAA", "BBB", "CCC")):
         bars = []
+        start = date(2024, 1, 1)
         for i in range(600):
             close = 100 + i * (0.12 + j * 0.01) + (i % 5) * 0.03
-            bars.append({"date": f"{2024 + i // 365:04d}-{(i // 28) % 12 + 1:02d}-{i % 28 + 1:02d}",
+            bars.append({"date": (start + timedelta(days=i)).isoformat(),
                          "open": close, "high": close + 0.5, "low": close - 0.5,
                          "close": close, "volume": 1000})
         histories[symbol] = bars
