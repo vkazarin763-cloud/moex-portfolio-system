@@ -1,6 +1,6 @@
 # MOEX Portfolio System — architecture decision and roadmap
 
-**Status:** M2 deterministic research baseline; no trading execution enabled.
+**Status:** M3 portfolio simulation implemented; CI validation pending; no trading execution enabled.
 **Goal:** dynamic multi-asset MOEX portfolio with rule-based signals, portfolio construction, risk controls, and rebalancing.
 
 ## Project boundary
@@ -50,11 +50,16 @@ Dynamic Discovery -> Data Quality / Liquidity -> Features
 
 **M2 acceptance:** unit tests pass; live CI run downloads sufficient histories, produces reports, and completes all strategy runs without data errors. Do not rank or select a production strategy based on one run.
 
-### M3 — Portfolio Manager and rebalance
-- Target exposures and ranking across eligible instruments.
-- Risk-based sizing, gross/net exposure, volatility and concentration controls.
-- Cost-aware rebalance plan with reasons and risk vetoes.
-- Separate futures contract expiry/roll specification before adding futures to portfolio backtests.
+### M3 — Portfolio Manager and rebalance: IMPLEMENTED, CI VALIDATION PENDING
+- Long-only Donchian20 cross-sectional portfolio over the bounded M2 share sample.
+- Only instruments with at least 500 daily bars and no unresolved M2 raw-price audit flags are included.
+- Up to 10 simultaneous holdings, equal weight with a 10% per-instrument cap; unallocated weight stays in cash.
+- Daily close-based rebalance; transaction costs charged on absolute portfolio weight turnover.
+- Common-date intersection prevents forward-filling missing prices.
+- Reports portfolio return, CAGR, max drawdown, annualized volatility, Sharpe, turnover, average holdings, and pairwise asset correlations.
+- Equal-weight buy-and-hold benchmark is included.
+- No futures are included until expiry and roll handling is separately specified.
+- This remains a historical research simulation, not paper execution or production readiness.
 
 ### M4 — Paper mode
 - Scheduled read-only scans and simulated fills.
