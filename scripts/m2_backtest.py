@@ -12,8 +12,8 @@ from typing import Any
 
 BASE = "https://iss.moex.com/iss"
 LOOKBACK_DAYS = 1095
-MAX_INSTRUMENTS = 8
-MIN_BARS = 260
+MAX_INSTRUMENTS = 40
+MIN_BARS = 500
 FEE_BPS = 5.0
 SLIPPAGE_BPS = 5.0
 SHORT_MODE = "hypothetical"
@@ -47,7 +47,7 @@ def load_candidates()->list[dict[str,Any]]:
     candidates=[x for x in report.get("eligible",[]) if x.get("category")=="share"]
     # Prefer instruments with higher recent average share volume; this is only a
     # provisional filter, not a comparable liquidity measure across asset classes.
-    candidates.sort(key=lambda x:float(x.get("avg_daily_volume",0)),reverse=True)
+    candidates.sort(key=lambda x:float(x.get("avg_daily_turnover",0)),reverse=True)
     return candidates[:MAX_INSTRUMENTS]
 
 def load_history(item:dict[str,Any])->list[dict[str,Any]]:
@@ -73,8 +73,10 @@ def load_history(item:dict[str,Any])->list[dict[str,Any]]:
         except (KeyError,TypeError,ValueError):
             continue
     clean.sort(key=lambda x:x["date"])
-    dedup={r["date"]:r for r in clean}
-    return list(dedup.values())
+    dates=[r["date"] for r in clean]
+    if len(dates)!=len(set(dates)):
+        raise IssError("Duplicate daily candle dates for "+item["symbol"])
+    return clean
 
 def mean(xs:list[float])->float:
     return sum(xs)/len(xs) if xs else 0.0
@@ -103,7 +105,7 @@ def strategy_positions(bars:list[dict[str,Any]], name:str)->list[int]:
 
 def evaluate(bars:list[dict[str,Any]], positions:list[int], start:int)->dict[str,Any]:
     # Signal at close[t] is applied to close[t] -> close[t+1], never to prior data.
-    daily=[]; changes=0; prev=0
+    daily=[]; changes=0; prev=positions[start-1] if start>0 else 0
     cost_rate=(FEE_BPS+SLIPPAGE_BPS)/10000.0
     for i in range(max(start,1),len(bars)-1):
         p=positions[i]
