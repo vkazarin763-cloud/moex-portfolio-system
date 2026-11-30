@@ -8,12 +8,13 @@ from pathlib import Path
 from typing import Any
 
 BASE = "https://iss.moex.com/iss"
-UA = "moex-portfolio-system-m1-universe/0.1"
+UA = "moex-portfolio-system-m1-universe/0.2"
 FROM = (date.today() - timedelta(days=35)).isoformat()
 TILL = date.today().isoformat()
 MAX_CATALOGUE = 5000
 MAX_SHARE_PROBES = 150
 MAX_FUTURE_PROBES = 30
+ALLOWED_SHARE_TYPES = {"common_share", "preferred_share"}
 
 class IssError(RuntimeError): pass
 
@@ -48,6 +49,25 @@ def discover(engine:str, market:str, board:str) -> list[dict[str,Any]]:
         if len(page)<1000: break
     return out
 
+def sample_candidates(items:list[dict[str,Any]], cap:int)->list[dict[str,Any]]:
+    """Deterministic, evenly spaced catalogue sample; avoids first-page ticker bias."""
+    if len(items)<=cap: return list(items)
+    if cap<=1: return [items[0]]
+    indices=[round(i*(len(items)-1)/(cap-1)) for i in range(cap)]
+    return [items[i] for i in indices]
+
+def is_equity_share_type(value:str)->bool:
+    return value.strip().lower() in ALLOWED_SHARE_TYPES
+
+def classify_share(item:dict[str,Any])->dict[str,Any]:
+    path=f"/securities/{urllib.parse.quote(item['symbol'],safe='')}.json"
+    payload=get_json(path,{"iss.only":"description","description.columns":"name,title,value"})
+    metadata={str(r.get("name","")).upper():str(r.get("value") or "") for r in rows(payload,"description")}
+    sec_type=metadata.get("TYPE","").strip().lower()
+    return {**item,"instrument_type":sec_type,"instrument_group":metadata.get("GROUP",""),
+        "instrument_type_name":metadata.get("TYPENAME",""),"instrument_group_name":metadata.get("GROUPNAME",""),
+        "classification_verified":bool(sec_type)}
+
 def validate_candles(candle_rows:list[dict[str,Any]]) -> tuple[bool,str,float,float,str]:
     if not candle_rows: return False,"no candles",0.0,0.0,""
     dates=[]; volumes=[]; turnovers=[]
@@ -67,8 +87,9 @@ def validate_candles(candle_rows:list[dict[str,Any]]) -> tuple[bool,str,float,fl
         return False,"stale daily candles",avgvol,avgturnover,latest
     return True,f"{len(candle_rows)} valid; latest {latest}",avgvol,avgturnover,latest
 
-def probe(item:dict[str,Any]) -> dict[str,Any]:
-    path=f"/engines/{item['engine']}/markets/{item['market']}/boards/{item['board']}/securities/{urllib.parse.quote(item['symbol'],safe='')}/candles.json"
+def probe(item:dict[str,Any])->dict[str,Any]:
+    path=(f"/engines/{item['engine']}/markets/{item['market']}/boards/{item['board']}"
+          f"/securities/{urllib.parse.quote(item['symbol'],safe='')}/candles.json")
     try:
         rs=rows(get_json(path,{"from":FROM,"till":TILL,"interval":"24","candles.columns":"begin,open,high,low,close,volume"}),"candles")
         ok,reason,avgvol,avgturnover,last=validate_candles(rs)
@@ -77,28 +98,52 @@ def probe(item:dict[str,Any]) -> dict[str,Any]:
         return {**item,"eligible":False,"reason":str(e),"candles":0,"avg_daily_volume":0,"avg_daily_turnover":0,"last_candle":""}
 
 def main()->int:
-    print("M1 DYNAMIC UNIVERSE — READ ONLY / PUBLIC ISS")
     universe=[]
     for category, args in [("share",("stock","shares","TQBR")),("future",("futures","forts","RFUD"))]:
         found=discover(*args)
         print(f"Catalogue {category}: {len(found)}")
         for x in found: x["category"]=category
         universe.extend(found)
-    checked=[]; skipped=[]
+    checked=[]; skipped=[]; candle_probed=0; classification_checked=0
     for category, cap in (("share",MAX_SHARE_PROBES),("future",MAX_FUTURE_PROBES)):
         candidates=[x for x in universe if x["category"]==category]
-        print(f"Candle probes {category}: {min(cap,len(candidates))} / {len(candidates)}")
-        for item in candidates[:cap]:
-            checked.append(probe(item))
-        skipped.extend({**x,"eligible":False,"reason":"not candle-probed (M1 scan cap)","candles":0,"avg_daily_volume":0,"avg_daily_turnover":0,"last_candle":""} for x in candidates[cap:])
+        selected=sample_candidates(candidates,cap)
+        print(f"Selected {category} sample: {len(selected)} / {len(candidates)}")
+        for item in selected:
+            if category=="share":
+                classification_checked+=1
+                try:
+                    item=classify_share(item)
+                except IssError as e:
+                    checked.append({**item,"eligible":False,"reason":f"classification failed: {e}","candles":0,
+                        "avg_daily_volume":0,"avg_daily_turnover":0,"last_candle":""})
+                    continue
+                if not item["classification_verified"]:
+                    checked.append({**item,"eligible":False,"reason":"unverified security type","candles":0,
+                        "avg_daily_volume":0,"avg_daily_turnover":0,"last_candle":""})
+                    continue
+                if not is_equity_share_type(item["instrument_type"]):
+                    checked.append({**item,"eligible":False,"reason":f"excluded non-share security type: {item['instrument_type']}","candles":0,
+                        "avg_daily_volume":0,"avg_daily_turnover":0,"last_candle":""})
+                    continue
+            checked.append(probe(item)); candle_probed+=1
+        skipped.extend({**x,"eligible":False,"reason":"not sampled (M1 scan cap)","candles":0,
+            "avg_daily_volume":0,"avg_daily_turnover":0,"last_candle":""} for x in candidates if x not in selected)
     eligible=[x for x in checked if x["eligible"]]
-    report={"run_date":date.today().isoformat(),"source":BASE,"read_only":True,"catalogue_count":len(universe),"probed_count":len(checked),"eligible_count":len(eligible),"eligible":eligible,"checked":checked,"not_probed_count":len(skipped),"not_probed":skipped}
+    report={"run_date":date.today().isoformat(),"source":BASE,"read_only":True,
+        "catalogue_count":len(universe),"classification_checked_count":classification_checked,
+        "candle_probed_count":candle_probed,"probed_count":candle_probed,
+        "eligible_count":len(eligible),"eligible":eligible,"checked":checked,
+        "not_probed_count":len(skipped),"not_probed":skipped,
+        "selection_note":"M1 uses a deterministic evenly spaced catalogue sample under its probe cap; this is not an exhaustive universe scan."}
     out=Path("reports"); out.mkdir(parents=True,exist_ok=True)
     (out/"m1_universe.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     with (out/"m1_universe.csv").open("w",newline="",encoding="utf-8") as f:
-        fields=["category","symbol","name","engine","market","board","eligible","reason","candles","avg_daily_volume","avg_daily_turnover","last_candle"]
+        fields=["category","symbol","name","engine","market","board","instrument_type","instrument_group",
+            "instrument_type_name","instrument_group_name","classification_verified","eligible","reason","candles",
+            "avg_daily_volume","avg_daily_turnover","last_candle"]
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(checked+skipped)
-    print(f"Probed {len(checked)} | eligible {len(eligible)} | deferred {len(skipped)}")
+    print(f"Classified {classification_checked} shares | candle probes {candle_probed} | eligible {len(eligible)} | deferred {len(skipped)}")
     for x in eligible: print(json.dumps(x,ensure_ascii=False))
     if not eligible: print("RESULT: FAIL — no eligible instruments found",file=sys.stderr); return 1
     print("RESULT: PASS — dynamic catalogue scan and data-quality eligibility report saved")
