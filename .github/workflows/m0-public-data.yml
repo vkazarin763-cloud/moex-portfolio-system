@@ -63,6 +63,8 @@ jobs:
         run: python scripts/m2_event_review.py
       - name: Run walk-forward robustness checks
         run: python scripts/m2_robustness.py
+      - name: Run M3 portfolio simulation
+        run: python scripts/m3_portfolio.py
       - name: Upload research reports
         uses: actions/upload-artifact@v4
         with:
@@ -73,5 +75,6 @@ jobs:
             reports/m2_data_quality.*
             reports/m2_event_review.*
             reports/m2_robustness.*
+            reports/m3_portfolio.*
           if-no-files-found: error
           retention-days: 14
