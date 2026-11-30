@@ -12,7 +12,8 @@ UA = "moex-portfolio-system-m1-universe/0.1"
 FROM = (date.today() - timedelta(days=35)).isoformat()
 TILL = date.today().isoformat()
 MAX_CATALOGUE = 5000
-MAX_CANDLE_PROBES = 30
+MAX_SHARE_PROBES = 150
+MAX_FUTURE_PROBES = 30
 
 class IssError(RuntimeError): pass
 
@@ -47,32 +48,33 @@ def discover(engine:str, market:str, board:str) -> list[dict[str,Any]]:
         if len(page)<1000: break
     return out
 
-def validate_candles(candle_rows:list[dict[str,Any]]) -> tuple[bool,str,float,str]:
-    if not candle_rows: return False,"no candles",0.0,""
-    dates=[]; volumes=[]
+def validate_candles(candle_rows:list[dict[str,Any]]) -> tuple[bool,str,float,float,str]:
+    if not candle_rows: return False,"no candles",0.0,0.0,""
+    dates=[]; volumes=[]; turnovers=[]
     for r in candle_rows:
         try:
             o,h,l,c=map(float,(r["open"],r["high"],r["low"],r["close"]))
             v=float(r.get("volume") or 0)
-        except (KeyError,TypeError,ValueError): return False,"invalid/missing OHLCV",0.0,""
+        except (KeyError,TypeError,ValueError): return False,"invalid/missing OHLCV",0.0,0.0,""
         if min(o,h,l,c)<=0 or l>min(o,c) or h<max(o,c) or l>h or v<0:
-            return False,"invalid OHLC range/volume",0.0,""
-        dates.append(str(r.get("begin",""))[:10]); volumes.append(v)
+            return False,"invalid OHLC range/volume",0.0,0.0,""
+        dates.append(str(r.get("begin",""))[:10]); volumes.append(v); turnovers.append(c*v)
     unique=len(set(dates))
-    if unique!=len(dates): return False,"duplicate candle dates",0.0,max(dates)
+    if unique!=len(dates): return False,"duplicate candle dates",0.0,0.0,max(dates)
     latest=max(dates)
+    avgvol=sum(volumes)/len(volumes); avgturnover=sum(turnovers)/len(turnovers)
     if latest < (date.today()-timedelta(days=10)).isoformat():
-        return False,"stale daily candles",sum(volumes)/len(volumes),latest
-    return True,f"{len(candle_rows)} valid; latest {latest}",sum(volumes)/len(volumes),latest
+        return False,"stale daily candles",avgvol,avgturnover,latest
+    return True,f"{len(candle_rows)} valid; latest {latest}",avgvol,avgturnover,latest
 
 def probe(item:dict[str,Any]) -> dict[str,Any]:
     path=f"/engines/{item['engine']}/markets/{item['market']}/boards/{item['board']}/securities/{urllib.parse.quote(item['symbol'],safe='')}/candles.json"
     try:
         rs=rows(get_json(path,{"from":FROM,"till":TILL,"interval":"24","candles.columns":"begin,open,high,low,close,volume"}),"candles")
-        ok,reason,avgvol,last=validate_candles(rs)
-        return {**item,"eligible":ok,"reason":reason,"candles":len(rs),"avg_daily_volume":round(avgvol,4),"last_candle":last}
+        ok,reason,avgvol,avgturnover,last=validate_candles(rs)
+        return {**item,"eligible":ok,"reason":reason,"candles":len(rs),"avg_daily_volume":round(avgvol,4),"avg_daily_turnover":round(avgturnover,2),"last_candle":last}
     except IssError as e:
-        return {**item,"eligible":False,"reason":str(e),"candles":0,"avg_daily_volume":0,"last_candle":""}
+        return {**item,"eligible":False,"reason":str(e),"candles":0,"avg_daily_volume":0,"avg_daily_turnover":0,"last_candle":""}
 
 def main()->int:
     print("M1 DYNAMIC UNIVERSE — READ ONLY / PUBLIC ISS")
@@ -83,18 +85,18 @@ def main()->int:
         for x in found: x["category"]=category
         universe.extend(found)
     checked=[]; skipped=[]
-    for category in ("share","future"):
+    for category, cap in (("share",MAX_SHARE_PROBES),("future",MAX_FUTURE_PROBES)):
         candidates=[x for x in universe if x["category"]==category]
-        # Rotate selection based on catalogue ordering? Keep deterministic capped scan for CI.
-        for item in candidates[:MAX_CANDLE_PROBES]:
+        print(f"Candle probes {category}: {min(cap,len(candidates))} / {len(candidates)}")
+        for item in candidates[:cap]:
             checked.append(probe(item))
-        skipped.extend({**x,"eligible":False,"reason":"not candle-probed (M1 scan cap)","candles":0,"avg_daily_volume":0,"last_candle":""} for x in candidates[MAX_CANDLE_PROBES:])
+        skipped.extend({**x,"eligible":False,"reason":"not candle-probed (M1 scan cap)","candles":0,"avg_daily_volume":0,"avg_daily_turnover":0,"last_candle":""} for x in candidates[cap:])
     eligible=[x for x in checked if x["eligible"]]
     report={"run_date":date.today().isoformat(),"source":BASE,"read_only":True,"catalogue_count":len(universe),"probed_count":len(checked),"eligible_count":len(eligible),"eligible":eligible,"checked":checked,"not_probed_count":len(skipped),"not_probed":skipped}
     out=Path("reports"); out.mkdir(parents=True,exist_ok=True)
     (out/"m1_universe.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     with (out/"m1_universe.csv").open("w",newline="",encoding="utf-8") as f:
-        fields=["category","symbol","name","engine","market","board","eligible","reason","candles","avg_daily_volume","last_candle"]
+        fields=["category","symbol","name","engine","market","board","eligible","reason","candles","avg_daily_volume","avg_daily_turnover","last_candle"]
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(checked+skipped)
     print(f"Probed {len(checked)} | eligible {len(eligible)} | deferred {len(skipped)}")
     for x in eligible: print(json.dumps(x,ensure_ascii=False))
