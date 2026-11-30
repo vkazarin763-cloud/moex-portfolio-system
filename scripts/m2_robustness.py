@@ -25,11 +25,10 @@ def evaluate_windows(bars: list[dict], symbol: str, quality_status: str) -> list
         end = min(n, int(n * hi))
         if end - start < 25:
             continue
-        segment = bars[start:end]
         for name in STRATEGIES:
-            # Positions are computed on the complete past-and-present series; each
-            # window uses only signals from its own dates and returns after each close.
-            metrics = evaluate(segment, positions[name][start:end], 0)
+            # Evaluate on the full series with explicit bounds so the first close-to-close
+            # return inside the window is included and no return crosses its end boundary.
+            metrics = evaluate(bars, positions[name], start, end)
             output.append({
                 "symbol": symbol, "strategy": name, "window": window_no,
                 "start_date": segment[0]["date"], "end_date": segment[-1]["date"],
