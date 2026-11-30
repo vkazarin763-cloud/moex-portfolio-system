@@ -22,4 +22,10 @@ This repository is independent from `moex-tradingagents` and all MOEX EDGE repos
 ## Roadmap
 See [docs/PORTFOLIO_SYSTEM_PLAN.md](docs/PORTFOLIO_SYSTEM_PLAN.md).
 
-First implementation milestone: M0 read-only data proof. Do not start with strategies, portfolio allocation, or broker orders before data access and quality checks are proven.
+## Current progress — M0
+- Added a credential-free, read-only MOEX ISS smoke test for the shares (`stock/shares/TQBR`) and futures (`futures/forts/RFUD`) catalogues.
+- The script discovers instruments dynamically, requests daily candles, and checks OHLCV integrity.
+- Added local validation tests and a GitHub Actions workflow (manual run plus scheduled weekday check).
+- This public ISS probe is only the first data-path proof. Finam authenticated read-only access remains a separate pending check and will require a dedicated secret in this repository; no credentials are copied from other projects.
+
+Do not start strategies, portfolio allocation, or broker orders before M0 data access and quality checks are proven.
