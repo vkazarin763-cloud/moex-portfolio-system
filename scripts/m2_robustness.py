@@ -31,7 +31,7 @@ def evaluate_windows(bars: list[dict], symbol: str, quality_status: str) -> list
             metrics = evaluate(bars, positions[name], start, end)
             output.append({
                 "symbol": symbol, "strategy": name, "window": window_no,
-                "start_date": segment[0]["date"], "end_date": segment[-1]["date"],
+                "start_date": bars[start]["date"], "end_date": bars[end - 1]["date"],
                 "data_quality_status": quality_status,
                 "ranking_eligible": quality_status == "no_flags",
                 **metrics,
