@@ -29,8 +29,16 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install trusted CA bundle
-        run: python -m pip install --upgrade certifi
+      - name: Install verified MOEX root CA
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt \
+            --output /tmp/russian_trusted_root_ca.crt
+          echo "D26D2D0231B7C39F92CC738512BA54103519E4405D68B5BD703E9788CA8ECF31  /tmp/russian_trusted_root_ca.crt" | sha256sum --check
+          openssl x509 -in /tmp/russian_trusted_root_ca.crt -noout -subject
+          sudo install -m 0644 /tmp/russian_trusted_root_ca.crt /usr/local/share/ca-certificates/russian_trusted_root_ca.crt
+          sudo update-ca-certificates
       - name: Run local validation tests
         run: python -m unittest discover -s tests -v
       - name: Diagnose MOEX TLS certificate chain
