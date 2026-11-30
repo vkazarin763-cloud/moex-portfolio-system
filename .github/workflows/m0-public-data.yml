@@ -61,6 +61,8 @@ jobs:
         run: python scripts/m2_backtest.py
       - name: Review raw candles around flagged events
         run: python scripts/m2_event_review.py
+      - name: Run walk-forward robustness checks
+        run: python scripts/m2_robustness.py
       - name: Upload research reports
         uses: actions/upload-artifact@v4
         with:
@@ -70,5 +72,6 @@ jobs:
             reports/m2_backtest.*
             reports/m2_data_quality.*
             reports/m2_event_review.*
+            reports/m2_robustness.*
           if-no-files-found: error
           retention-days: 14
