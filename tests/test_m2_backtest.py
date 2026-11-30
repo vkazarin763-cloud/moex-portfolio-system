@@ -80,6 +80,14 @@ class M2BacktestTests(unittest.TestCase):
         self.assertEqual(summary["strategies"]["donchian_20"]["mean_total_return"],0.2)
         self.assertNotIn("BBB",str(summary["strategies"]))
 
+    def test_evaluate_respects_explicit_window_boundaries(self):
+        bars=make_bars(100)
+        positions=[1]*len(bars)
+        result=evaluate(bars,positions,70,80)
+        self.assertEqual(result["observations"],9)
+        expected=bars[79]["close"]/bars[70]["close"]-1
+        self.assertAlmostEqual(result["total_return"],expected-0.0005,places=5)
+
     def test_costs_reduce_or_do_not_increase_returns(self):
         bars=make_bars(80)
         positions=[1]*len(bars)
