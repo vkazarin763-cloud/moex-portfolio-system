@@ -105,7 +105,7 @@ def strategy_positions(bars:list[dict[str,Any]], name:str)->list[int]:
 
 def evaluate(bars:list[dict[str,Any]], positions:list[int], start:int)->dict[str,Any]:
     # Signal at close[t] is applied to close[t] -> close[t+1], never to prior data.
-    daily=[]; changes=0; prev=positions[start-1] if start>0 else 0
+    daily=[]; changes=0; prev=0
     cost_rate=(FEE_BPS+SLIPPAGE_BPS)/10000.0
     for i in range(max(start,1),len(bars)-1):
         p=positions[i]
