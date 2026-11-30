@@ -17,6 +17,8 @@ MIN_BARS = 500
 FEE_BPS = 5.0
 SLIPPAGE_BPS = 5.0
 SHORT_MODE = "hypothetical"
+LARGE_CLOSE_MOVE = 0.30
+LARGE_INTRADAY_RANGE = 0.40
 
 class IssError(RuntimeError):
     pass
