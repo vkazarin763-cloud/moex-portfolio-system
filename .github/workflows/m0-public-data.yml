@@ -33,5 +33,23 @@ jobs:
         run: python -m pip install --upgrade certifi
       - name: Run local validation tests
         run: python -m unittest discover -s tests -v
+      - name: Diagnose MOEX TLS certificate chain
+        run: |
+          echo | openssl s_client -connect iss.moex.com:443 -servername iss.moex.com -showcerts 2>&1 | sed -n '/Certificate chain/,/Server certificate/p; /subject=/p; /issuer=/p; /Verify return code/p'
+          python - <<'PY'
+          import socket, ssl
+          host = 'iss.moex.com'
+          context = ssl.create_default_context()
+          try:
+              with socket.create_connection((host, 443), timeout=10) as sock:
+                  with context.wrap_socket(sock, server_hostname=host) as tls:
+                      cert = tls.getpeercert()
+                      print('TLS verification: PASS')
+                      print('Peer subject:', cert.get('subject'))
+                      print('Peer issuer:', cert.get('issuer'))
+          except Exception as exc:
+              print('TLS verification: FAIL')
+              print(type(exc).__name__ + ':', exc)
+          PY
       - name: Probe public MOEX ISS (read-only)
         run: python scripts/m0_public_data_smoke.py
