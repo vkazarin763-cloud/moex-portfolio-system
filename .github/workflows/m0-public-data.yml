@@ -1,4 +1,4 @@
-name: M0 public market data proof
+name: MOEX public data and research pipeline
 
 on:
   push:
@@ -15,13 +15,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: m0-public-data
+  group: moex-public-research
   cancel-in-progress: true
 
 jobs:
   public-iss-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,37 +39,32 @@ jobs:
           EXPECTED="8FF915CCAB7BC16F8C5C8099D53E0E115B3AEC2F"
           test "$ACTUAL" = "$EXPECTED"
           echo "Verified certificate fingerprint: $ACTUAL"
-          openssl x509 -in /tmp/russian_trusted_root_ca.crt -noout -subject
           sudo install -m 0644 /tmp/russian_trusted_root_ca.crt /usr/local/share/ca-certificates/russian_trusted_root_ca.crt
           sudo update-ca-certificates
-      - name: Run local validation tests
+      - name: Run unit tests
         run: python -m unittest discover -s tests -v
-      - name: Diagnose MOEX TLS certificate chain
+      - name: Verify MOEX TLS
         run: |
-          echo | openssl s_client -connect iss.moex.com:443 -servername iss.moex.com -showcerts 2>&1 | sed -n '/Certificate chain/,/Server certificate/p; /subject=/p; /issuer=/p; /Verify return code/p'
           python - <<'PY'
           import socket, ssl
           host = 'iss.moex.com'
-          context = ssl.create_default_context()
-          try:
-              with socket.create_connection((host, 443), timeout=10) as sock:
-                  with context.wrap_socket(sock, server_hostname=host) as tls:
-                      cert = tls.getpeercert()
-                      print('TLS verification: PASS')
-                      print('Peer subject:', cert.get('subject'))
-                      print('Peer issuer:', cert.get('issuer'))
-          except Exception as exc:
-              print('TLS verification: FAIL')
-              print(type(exc).__name__ + ':', exc)
+          with socket.create_connection((host, 443), timeout=10) as sock:
+              with ssl.create_default_context().wrap_socket(sock, server_hostname=host) as tls:
+                  print('TLS verification: PASS')
+                  print('Peer issuer:', tls.getpeercert().get('issuer'))
           PY
-      - name: Probe public MOEX ISS (read-only)
+      - name: Probe public MOEX ISS (M0)
         run: python scripts/m0_public_data_smoke.py
       - name: Scan dynamic universe (M1)
         run: python scripts/m1_dynamic_universe.py
-      - name: Upload M1 universe reports
+      - name: Run deterministic strategy backtests (M2)
+        run: python scripts/m2_backtest.py
+      - name: Upload research reports
         uses: actions/upload-artifact@v4
         with:
-          name: m1-dynamic-universe
-          path: reports/m1_universe.*
+          name: moex-portfolio-research
+          path: |
+            reports/m1_universe.*
+            reports/m2_backtest.*
           if-no-files-found: error
           retention-days: 14
