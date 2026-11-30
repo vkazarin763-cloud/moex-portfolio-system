@@ -45,6 +45,14 @@ class M2BacktestTests(unittest.TestCase):
         self.assertEqual(result["status"],"no_flags")
         self.assertEqual(result["calendar_observations"]["weekend_dated_candle_count"],1)
 
+    def test_price_audit_does_not_flag_normal_holiday_gap(self):
+        bars=[
+            {"date":"2025-12-30","open":100,"high":101,"low":99,"close":100,"volume":1000},
+            {"date":"2026-01-05","open":100,"high":101,"low":99,"close":100,"volume":1000},
+        ]
+        result=audit_price_data("TEST",bars)
+        self.assertEqual(result["status"],"no_flags")
+
     def test_price_audit_flags_long_observation_gap(self):
         bars=[
             {"date":"2024-07-26","open":100,"high":101,"low":99,"close":100,"volume":1000},
