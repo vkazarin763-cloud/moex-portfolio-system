@@ -1,5 +1,5 @@
 import unittest
-from scripts.m2_backtest import backtest, evaluate, strategy_positions
+from scripts.m2_backtest import audit_price_data, backtest, evaluate, strategy_positions
 
 def make_bars(n=320):
     bars=[]
@@ -23,6 +23,23 @@ class M2BacktestTests(unittest.TestCase):
         for row in results:
             self.assertGreater(row["observations"],0)
             self.assertIn("max_drawdown",row)
+    def test_price_audit_flags_large_close_move(self):
+        bars=make_bars(4)
+        bars[2]["close"] *= 1.5
+        result=audit_price_data("TEST",bars)
+        self.assertEqual(result["status"],"review_required")
+        self.assertTrue(any(x["reason"]=="large_close_move" for x in result["events"]))
+
+    def test_price_audit_flags_large_intraday_range(self):
+        bars=make_bars(3)
+        bars[1]["high"]=bars[1]["low"]*1.6
+        result=audit_price_data("TEST",bars)
+        self.assertTrue(any(x["reason"]=="large_intraday_range" for x in result["events"]))
+
+    def test_price_audit_leaves_normal_candles_unflagged(self):
+        result=audit_price_data("TEST",make_bars(20))
+        self.assertEqual(result["status"],"no_flags")
+        self.assertEqual(result["event_count"],0)
     def test_costs_reduce_or_do_not_increase_returns(self):
         bars=make_bars(80)
         positions=[1]*len(bars)
