@@ -48,7 +48,7 @@ def load_candidates()->list[dict[str,Any]]:
     # Prefer instruments with higher recent average share volume; this is only a
     # provisional filter, not a comparable liquidity measure across asset classes.
     candidates.sort(key=lambda x:float(x.get("avg_daily_turnover",0)),reverse=True)
-    return candidates[:MAX_INSTRUMENTS]
+    return candidates
 
 def load_history(item:dict[str,Any])->list[dict[str,Any]]:
     path=(f"/engines/{item['engine']}/markets/{item['market']}/boards/{item['board']}"
@@ -131,6 +131,8 @@ def backtest(bars:list[dict[str,Any]])->list[dict[str,Any]]:
     split=int(len(bars)*0.7)
     if split<60 or len(bars)-split<30: return []
     output=[]
+    benchmark=evaluate(bars,[1]*len(bars),split)
+    output.append({"strategy":"buy_hold","split_date":bars[split]["date"],**benchmark})
     for name in ("sma_trend","donchian_20","mean_reversion"):
         positions=strategy_positions(bars,name)
         metrics=evaluate(bars,positions,split)
@@ -138,18 +140,22 @@ def backtest(bars:list[dict[str,Any]])->list[dict[str,Any]]:
     return output
 
 def main()->int:
-    candidates=load_candidates()
-    if not candidates: raise RuntimeError("No M1-eligible shares available for M2")
-    results=[]; used=[]
+    all_candidates=load_candidates()
+    if not all_candidates: raise RuntimeError("No M1-eligible shares available for M2")
+    candidates=all_candidates[:MAX_INSTRUMENTS]
+    results=[]; used=[]; skipped_history=0; skipped_split=0
     print("M2 BACKTEST — PUBLIC ISS / READ ONLY / NO ORDERS")
-    print(f"Candidates selected from M1: {len(candidates)}")
+    print(f"M1-eligible share candidates: {len(all_candidates)}")
+    print(f"Selected for M2 history probe: {len(candidates)} (cap {MAX_INSTRUMENTS})")
     for item in candidates:
         bars=load_history(item)
         if len(bars)<MIN_BARS:
+            skipped_history+=1
             print(f"SKIP {item['symbol']}: only {len(bars)} valid daily bars")
             continue
         tests=backtest(bars)
         if not tests: 
+            skipped_split+=1
             print(f"SKIP {item['symbol']}: insufficient chronological train/test history")
             continue
         used.append({"symbol":item["symbol"],"bars":len(bars),"first_date":bars[0]["date"],"last_date":bars[-1]["date"]})
@@ -165,6 +171,13 @@ def main()->int:
           "Chronological 70/30 split; metrics are reported only on the later 30% test segment.",
           "Signals use information available at close and returns begin after that close.",
           "This is a research baseline, not a production-grade backtest."],
+        "selection":{"m1_eligible_share_candidates":len(all_candidates),
+            "m2_selected_for_history_probe":len(candidates),
+            "m2_not_selected_due_to_cap":max(0,len(all_candidates)-len(candidates)),
+            "m2_used_in_backtest":len(used),
+            "skipped_insufficient_history":skipped_history,
+            "skipped_insufficient_train_test_split":skipped_split},
+        "benchmark_note":"buy_hold is long-only and uses the same out-of-sample window and transaction-cost assumptions.",
         "instruments":used,"results":results}
     (out/"m2_backtest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     with (out/"m2_backtest.csv").open("w",newline="",encoding="utf-8") as f:
