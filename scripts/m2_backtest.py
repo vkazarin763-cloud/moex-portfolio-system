@@ -203,7 +203,7 @@ def main()->int:
         "instruments":used,"results":results}
     (out/"m2_backtest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     with (out/"m2_backtest.csv").open("w",newline="",encoding="utf-8") as f:
-        fields=["symbol","strategy","split_date","observations","total_return","cagr","max_drawdown","sharpe","position_changes"]
+        fields=["symbol","data_quality_status","strategy","split_date","observations","total_return","cagr","max_drawdown","sharpe","position_changes"]
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(results)
     report["data_quality_note"]="Flags are triage only, not proof of bad data or corporate actions. Flagged instruments remain in raw results and require review before ranking."
     report["data_quality_counts"]={"instruments_checked":len(quality),"review_required":sum(x["status"]=="review_required" for x in quality),"no_flags":sum(x["status"]=="no_flags" for x in quality)}
