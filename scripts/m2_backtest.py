@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""M2 deterministic strategy research on public MOEX ISS daily candles.
+
+Exploratory only: no broker access, orders, portfolio sizing, or live trading.
+Short results are hypothetical and do not imply that a stock is borrowable.
+"""
+from __future__ import annotations
+import csv, json, math, ssl, urllib.parse, urllib.request
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+BASE = "https://iss.moex.com/iss"
+LOOKBACK_DAYS = 1095
+MAX_INSTRUMENTS = 8
+MIN_BARS = 260
+FEE_BPS = 5.0
+SLIPPAGE_BPS = 5.0
+SHORT_MODE = "hypothetical"
+
+class IssError(RuntimeError):
+    pass
+
+def get_json(path: str, params: dict[str, str] | None = None) -> dict[str, Any]:
+    q={"iss.meta":"off"}
+    if params: q.update(params)
+    req=urllib.request.Request(f"{BASE}{path}?{urllib.parse.urlencode(q)}",
+        headers={"User-Agent":"moex-portfolio-system-m2-backtest/0.1"})
+    try:
+        with urllib.request.urlopen(req,timeout=30,context=ssl.create_default_context()) as r:
+            data=json.loads(r.read().decode("utf-8"))
+    except Exception as exc:
+        raise IssError(f"ISS request failed: {type(exc).__name__}: {exc}") from exc
+    if not isinstance(data,dict): raise IssError("Unexpected ISS response")
+    return data
+
+def table_rows(payload:dict[str,Any], block:str)->list[dict[str,Any]]:
+    table=payload.get(block)
+    if not isinstance(table,dict) or not isinstance(table.get("columns"),list) or not isinstance(table.get("data"),list):
+        raise IssError(f"Invalid ISS table: {block}")
+    return [dict(zip(table["columns"],r)) for r in table["data"] if isinstance(r,list)]
+
+def load_candidates()->list[dict[str,Any]]:
+    path=Path("reports/m1_universe.json")
+    if not path.exists(): raise RuntimeError("M1 report missing; run M1 scan first")
+    report=json.loads(path.read_text(encoding="utf-8"))
+    candidates=[x for x in report.get("eligible",[]) if x.get("category")=="share"]
+    # Prefer instruments with higher recent average share volume; this is only a
+    # provisional filter, not a comparable liquidity measure across asset classes.
+    candidates.sort(key=lambda x:float(x.get("avg_daily_volume",0)),reverse=True)
+    return candidates[:MAX_INSTRUMENTS]
+
+def load_history(item:dict[str,Any])->list[dict[str,Any]]:
+    path=(f"/engines/{item['engine']}/markets/{item['market']}/boards/{item['board']}"
+          f"/securities/{urllib.parse.quote(item['symbol'],safe='')}/candles.json")
+    start_date=(date.today()-timedelta(days=LOOKBACK_DAYS)).isoformat()
+    end_date=date.today().isoformat()
+    all_rows=[]; offset=0
+    while True:
+        payload=get_json(path,{"from":start_date,"till":end_date,"interval":"24",
+            "candles.columns":"begin,open,high,low,close,volume","candles.limit":"500","start":str(offset)})
+        batch=table_rows(payload,"candles")
+        if not batch: break
+        all_rows.extend(batch); offset+=len(batch)
+        if len(batch)<500: break
+        if offset>=5000: break
+    clean=[]
+    for r in all_rows:
+        try:
+            day=str(r["begin"])[:10]; o,h,l,c,v=map(float,(r["open"],r["high"],r["low"],r["close"],r.get("volume") or 0))
+            if not day or min(o,h,l,c)<=0 or l>min(o,c) or h<max(o,c) or l>h or v<0: continue
+            clean.append({"date":day,"open":o,"high":h,"low":l,"close":c,"volume":v})
+        except (KeyError,TypeError,ValueError):
+            continue
+    clean.sort(key=lambda x:x["date"])
+    dedup={r["date"]:r for r in clean}
+    return list(dedup.values())
+
+def mean(xs:list[float])->float:
+    return sum(xs)/len(xs) if xs else 0.0
+
+def sma(values:list[float], end:int, window:int)->float:
+    return mean(values[end-window+1:end+1])
+
+def strategy_positions(bars:list[dict[str,Any]], name:str)->list[int]:
+    closes=[b["close"] for b in bars]; highs=[b["high"] for b in bars]; lows=[b["low"] for b in bars]
+    pos=[0]*len(bars)
+    for i in range(len(bars)):
+        if name=="sma_trend":
+            if i>=49: pos[i]=1 if sma(closes,i,20)>sma(closes,i,50) else -1
+        elif name=="donchian_20":
+            if i>=20:
+                upper=max(highs[i-20:i]); lower=min(lows[i-20:i])
+                pos[i]=1 if closes[i]>upper else (-1 if closes[i]<lower else (pos[i-1] if i else 0))
+        elif name=="mean_reversion":
+            if i>=20:
+                window=closes[i-19:i+1]; avg=mean(window)
+                variance=mean([(x-avg)**2 for x in window]); sd=math.sqrt(variance)
+                z=(closes[i]-avg)/sd if sd>0 else 0
+                pos[i]=1 if z<=-1.5 else (-1 if z>=1.5 else (0 if abs(z)<0.4 else pos[i-1]))
+        else: raise ValueError(f"Unknown strategy: {name}")
+    return pos
+
+def evaluate(bars:list[dict[str,Any]], positions:list[int], start:int)->dict[str,Any]:
+    # Signal at close[t] is applied to close[t] -> close[t+1], never to prior data.
+    daily=[]; changes=0; prev=0
+    cost_rate=(FEE_BPS+SLIPPAGE_BPS)/10000.0
+    for i in range(max(start,1),len(bars)-1):
+        p=positions[i]
+        gross=bars[i+1]["close"]/bars[i]["close"]-1
+        turnover=abs(p-prev)
+        net=p*gross-turnover*cost_rate
+        daily.append(net)
+        if turnover: changes+=1
+        prev=p
+    if not daily: return {"observations":0,"total_return":0,"cagr":0,"max_drawdown":0,"sharpe":0,"position_changes":0}
+    equity=1.0; peak=1.0; maxdd=0.0
+    for r in daily:
+        equity*=1+r; peak=max(peak,equity); maxdd=min(maxdd,equity/peak-1)
+    avg=mean(daily); variance=mean([(x-avg)**2 for x in daily]); sd=math.sqrt(variance)
+    sharpe=(avg/sd*math.sqrt(252)) if sd>0 else 0.0
+    years=len(daily)/252
+    cagr=(equity**(1/years)-1) if years>0 and equity>0 else -1.0
+    return {"observations":len(daily),"total_return":round(equity-1,6),
+        "cagr":round(cagr,6),"max_drawdown":round(maxdd,6),"sharpe":round(sharpe,4),
+        "position_changes":changes}
+
+def backtest(bars:list[dict[str,Any]])->list[dict[str,Any]]:
+    split=int(len(bars)*0.7)
+    if split<60 or len(bars)-split<30: return []
+    output=[]
+    for name in ("sma_trend","donchian_20","mean_reversion"):
+        positions=strategy_positions(bars,name)
+        metrics=evaluate(bars,positions,split)
+        output.append({"strategy":name,"split_date":bars[split]["date"],**metrics})
+    return output
+
+def main()->int:
+    candidates=load_candidates()
+    if not candidates: raise RuntimeError("No M1-eligible shares available for M2")
+    results=[]; used=[]
+    print("M2 BACKTEST — PUBLIC ISS / READ ONLY / NO ORDERS")
+    print(f"Candidates selected from M1: {len(candidates)}")
+    for item in candidates:
+        bars=load_history(item)
+        if len(bars)<MIN_BARS:
+            print(f"SKIP {item['symbol']}: only {len(bars)} valid daily bars")
+            continue
+        tests=backtest(bars)
+        if not tests: 
+            print(f"SKIP {item['symbol']}: insufficient chronological train/test history")
+            continue
+        used.append({"symbol":item["symbol"],"bars":len(bars),"first_date":bars[0]["date"],"last_date":bars[-1]["date"]})
+        for row in tests:
+            results.append({"symbol":item["symbol"],**row})
+            print(json.dumps({"symbol":item["symbol"],**row},ensure_ascii=False))
+    if not results: raise RuntimeError("No instruments had enough valid history for M2")
+    out=Path("reports"); out.mkdir(exist_ok=True)
+    report={"run_date":date.today().isoformat(),"source":BASE,"read_only":True,
+        "short_mode":SHORT_MODE,"short_note":"SHORT performance is hypothetical; stock borrow/short availability is not verified.",
+        "cost_assumptions":{"fee_bps_per_position_change":FEE_BPS,"slippage_bps_per_position_change":SLIPPAGE_BPS},
+        "data_notes":["Daily raw ISS candles; corporate-action/dividend adjustment not verified.",
+          "Chronological 70/30 split; metrics are reported only on the later 30% test segment.",
+          "Signals use information available at close and returns begin after that close.",
+          "This is a research baseline, not a production-grade backtest."],
+        "instruments":used,"results":results}
+    (out/"m2_backtest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    with (out/"m2_backtest.csv").open("w",newline="",encoding="utf-8") as f:
+        fields=["symbol","strategy","split_date","observations","total_return","cagr","max_drawdown","sharpe","position_changes"]
+        w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(results)
+    print(f"RESULT: PASS — {len(used)} instruments, {len(results)} out-of-sample strategy runs")
+    return 0
+
+if __name__=="__main__":
+    raise SystemExit(main())
