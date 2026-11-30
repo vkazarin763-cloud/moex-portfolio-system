@@ -11,7 +11,6 @@ import json
 import ssl
 import sys
 
-import certifi
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -35,7 +34,7 @@ def get_json(path: str, params: dict[str, str] | None = None) -> dict[str, Any]:
     url = f"{BASE}{path}?{urllib.parse.urlencode(query)}"
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
-        context = ssl.create_default_context(cafile=certifi.where())
+        context = ssl.create_default_context()
         with urllib.request.urlopen(request, timeout=25, context=context) as response:
             if response.status != 200:
                 raise IssError(f"MOEX ISS returned HTTP {response.status}")
