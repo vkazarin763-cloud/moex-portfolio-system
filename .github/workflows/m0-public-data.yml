@@ -1,6 +1,12 @@
 name: M0 public market data proof
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/m0-public-data.yml'
   workflow_dispatch:
   schedule:
     - cron: "25 6 * * 1-5"
