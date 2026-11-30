@@ -9,7 +9,7 @@ def make_histories():
         bars = []
         start = date(2024, 1, 1)
         for i in range(600):
-            close = 100 + i * (0.12 + j * 0.01) + (i % 5) * 0.03
+            close = 100 + i * (0.12 + j * 0.01) + max(0, i - 30) * 1.0 + (i % 5) * 0.03
             bars.append({"date": (start + timedelta(days=i)).isoformat(),
                          "open": close, "high": close + 0.5, "low": close - 0.5,
                          "close": close, "volume": 1000})
@@ -42,6 +42,7 @@ class M3PortfolioTests(unittest.TestCase):
         h = make_histories()
         idx = {s: {b["date"]: i for i, b in enumerate(v)} for s, v in h.items()}
         w = target_weights(sorted(h), h, idx, h["AAA"][100]["date"])
+        self.assertTrue(w, "synthetic breakout should create long holdings")
         self.assertTrue(all(x <= 0.10 for x in w.values()))
         self.assertLessEqual(len(w), 10)
         self.assertLessEqual(sum(w.values()), 1.0)
