@@ -24,7 +24,23 @@ LARGE_INTRADAY_RANGE = 0.40
 def audit_price_data(symbol: str, bars: list[dict[str, Any]]) -> dict[str, Any]:
     """Flag suspicious raw candles for review; do not silently discard a symbol."""
     events = []
+    weekend_dates = []
+    long_gaps = []
     for i, b in enumerate(bars):
+        try:
+            if date.fromisoformat(str(b.get("date"))).weekday() >= 5:
+                weekend_dates.append(b.get("date"))
+        except (TypeError, ValueError):
+            pass
+        if i:
+            try:
+                gap_days=(date.fromisoformat(str(b.get("date")))-date.fromisoformat(str(bars[i-1].get("date")))).days
+                if gap_days > 5:
+                    long_gaps.append({"previous_date":bars[i-1].get("date"),"date":b.get("date"),"calendar_days":gap_days})
+                    events.append({"date":b.get("date"),"previous_date":bars[i-1].get("date"),
+                        "severity":"review","reason":"long_observation_gap","calendar_days":gap_days})
+            except (TypeError, ValueError):
+                pass
         o, h, l, c = (float(b[k]) for k in ("open", "high", "low", "close"))
         if min(o, h, l, c) <= 0 or l > min(o, c) or h < max(o, c) or l > h:
             events.append({"date": b.get("date"), "severity": "high", "reason": "invalid_ohlc"})
@@ -37,7 +53,12 @@ def audit_price_data(symbol: str, bars: list[dict[str, Any]]) -> dict[str, Any]:
             move = c / prev - 1 if prev > 0 else 0
             if abs(move) > LARGE_CLOSE_MOVE:
                 events.append({"date": b.get("date"), "previous_date": bars[i - 1].get("date"), "severity": "review", "reason": "large_close_move", "move_pct": round(move * 100, 2)})
-    return {"symbol": symbol, "status": "review_required" if events else "no_flags", "bars_checked": len(bars), "event_count": len(events), "events": events}
+    return {"symbol": symbol, "status": "review_required" if events else "no_flags",
+        "bars_checked": len(bars), "event_count": len(events), "events": events,
+        "calendar_observations":{"weekend_dated_candle_count":len(weekend_dates),
+            "weekend_dated_candle_dates":weekend_dates,
+            "long_gap_count":len(long_gaps),"long_gaps":long_gaps,
+            "note":"Weekend-dated candles are reported but not automatically removed because MOEX has special weekend sessions. Gaps over five calendar days require review."}}
 class IssError(RuntimeError):
     pass
 
