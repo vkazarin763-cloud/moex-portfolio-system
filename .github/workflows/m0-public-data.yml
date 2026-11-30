@@ -63,6 +63,7 @@ jobs:
         run: python scripts/m2_event_review.py
       - name: Run walk-forward robustness checks
         run: python scripts/m2_robustness.py
+      # M3 portfolio simulation is research-only; no broker or order path.
       - name: Run M3 portfolio simulation
         run: python scripts/m3_portfolio.py
       - name: Upload research reports
