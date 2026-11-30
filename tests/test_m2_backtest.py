@@ -40,6 +40,20 @@ class M2BacktestTests(unittest.TestCase):
         result=audit_price_data("TEST",make_bars(20))
         self.assertEqual(result["status"],"no_flags")
         self.assertEqual(result["event_count"],0)
+    def test_ranking_summary_quarantines_flagged_instruments(self):
+        from scripts.m2_backtest import build_ranking_summary
+        rows=[
+            {"symbol":"AAA","strategy":"donchian_20","data_quality_status":"no_flags","total_return":0.2,"max_drawdown":-0.1,"sharpe":1.0},
+            {"symbol":"BBB","strategy":"donchian_20","data_quality_status":"review_required","total_return":9.0,"max_drawdown":-0.9,"sharpe":5.0},
+            {"symbol":"AAA","strategy":"sma_trend","data_quality_status":"no_flags","total_return":-0.1,"max_drawdown":-0.2,"sharpe":-0.2},
+        ]
+        summary=build_ranking_summary(rows)
+        self.assertEqual(summary["eligible_instrument_count"],1)
+        self.assertEqual(summary["quarantined_instruments"],["BBB"])
+        self.assertEqual(summary["strategies"]["donchian_20"]["instrument_count"],1)
+        self.assertEqual(summary["strategies"]["donchian_20"]["mean_total_return"],0.2)
+        self.assertNotIn("BBB",str(summary["strategies"]))
+
     def test_costs_reduce_or_do_not_increase_returns(self):
         bars=make_bars(80)
         positions=[1]*len(bars)
