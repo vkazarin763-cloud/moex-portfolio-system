@@ -159,6 +159,32 @@ def backtest(bars:list[dict[str,Any]])->list[dict[str,Any]]:
         output.append({"strategy":name,"split_date":bars[split]["date"],**metrics})
     return output
 
+def build_ranking_summary(results:list[dict[str,Any]])->dict[str,Any]:
+    """Summarize only instruments whose raw-price audit has no unresolved flags."""
+    eligible=[r for r in results if r.get("data_quality_status")=="no_flags"]
+    quarantined=sorted({r["symbol"] for r in results if r.get("data_quality_status")=="review_required"})
+    strategies={}
+    for name in sorted({r["strategy"] for r in eligible}):
+        rows=[r for r in eligible if r["strategy"]==name]
+        returns=sorted(float(r["total_return"]) for r in rows)
+        median=(returns[(len(returns)-1)//2]+returns[len(returns)//2])/2 if returns else 0.0
+        strategies[name]={
+            "instrument_count":len(rows),
+            "mean_total_return":round(mean(returns),6) if returns else None,
+            "median_total_return":round(median,6) if returns else None,
+            "positive_instruments":sum(x>0 for x in returns),
+            "mean_max_drawdown":round(mean([float(r["max_drawdown"]) for r in rows]),6) if rows else None,
+            "mean_sharpe":round(mean([float(r["sharpe"]) for r in rows]),4) if rows else None,
+        }
+    return {
+        "policy":"Only no_flags instruments are included in strategy ranking. review_required instruments remain in raw results but are quarantined pending manual review.",
+        "eligible_instrument_count":len({r["symbol"] for r in eligible}),
+        "quarantined_instruments":quarantined,
+        "quarantined_instrument_count":len(quarantined),
+        "strategies":strategies,
+    }
+
+
 def main()->int:
     all_candidates=load_candidates()
     if not all_candidates: raise RuntimeError("No M1-eligible shares available for M2")
@@ -182,7 +208,8 @@ def main()->int:
             continue
         used.append({"symbol":item["symbol"],"bars":len(bars),"first_date":bars[0]["date"],"last_date":bars[-1]["date"]})
         for row in tests:
-            results.append({"symbol":item["symbol"],"data_quality_status":quality_row["status"],**row})
+            results.append({"symbol":item["symbol"],"data_quality_status":quality_row["status"],
+                "ranking_eligible":quality_row["status"]=="no_flags",**row})
             print(json.dumps({"symbol":item["symbol"],**row},ensure_ascii=False))
     if not results: raise RuntimeError("No instruments had enough valid history for M2")
     out=Path("reports"); out.mkdir(exist_ok=True)
@@ -200,10 +227,11 @@ def main()->int:
             "skipped_insufficient_history":skipped_history,
             "skipped_insufficient_train_test_split":skipped_split},
         "benchmark_note":"buy_hold is long-only and uses the same out-of-sample window and transaction-cost assumptions.",
+        "ranking":build_ranking_summary(results),
         "instruments":used,"results":results}
     (out/"m2_backtest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     with (out/"m2_backtest.csv").open("w",newline="",encoding="utf-8") as f:
-        fields=["symbol","data_quality_status","strategy","split_date","observations","total_return","cagr","max_drawdown","sharpe","position_changes"]
+        fields=["symbol","data_quality_status","ranking_eligible","strategy","split_date","observations","total_return","cagr","max_drawdown","sharpe","position_changes"]
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(results)
     report["data_quality_note"]="Flags are triage only, not proof of bad data or corporate actions. Flagged instruments remain in raw results and require review before ranking."
     report["data_quality_counts"]={"instruments_checked":len(quality),"review_required":sum(x["status"]=="review_required" for x in quality),"no_flags":sum(x["status"]=="no_flags" for x in quality)}
