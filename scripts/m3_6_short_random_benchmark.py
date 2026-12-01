@@ -13,7 +13,6 @@ except ImportError:
 
 RUNS = 1000
 SEED = 36001
-TURNOVER_CANDIDATES = 12
 
 
 def turnover_between(target, previous):
@@ -32,8 +31,16 @@ def strategy_rows(histories, start, end, dates, prices, symbols, indexes):
 
 
 def matched_random_path(strategy_targets, symbols, rng):
+    """Build random portfolios with exact count/exposure and closest feasible turnover.
+
+    The next portfolio retains a randomly selected subset of the previous random
+    holdings. The number retained is chosen from the feasible overlap counts to
+    minimize the difference from the strategy's turnover. This preserves random
+    stock selection while avoiding daily full reshuffles.
+    """
     result, previous_random, previous_strategy = [], {}, {}
     abs_errors, close_matches = [], 0
+    universe = tuple(sorted(symbols))
     for strategy_target in strategy_targets:
         count = len(strategy_target)
         exposure = sum(-w for w in strategy_target.values() if w < 0)
@@ -42,21 +49,37 @@ def matched_random_path(strategy_targets, symbols, rng):
             chosen = {}
         else:
             weight = -exposure / count
-            best, best_error = None, float("inf")
-            for _ in range(TURNOVER_CANDIDATES):
-                names = rng.sample(symbols, count)
-                candidate = {s: weight for s in names}
-                err = abs(turnover_between(candidate, previous_random) - desired_turnover)
-                if err < best_error:
-                    best, best_error = candidate, err
-            chosen = best or {}
+            previous_names = tuple(previous_random)
+            min_overlap = max(0, len(previous_names) + count - len(universe))
+            max_overlap = min(len(previous_names), count)
+            feasible = []
+            for overlap in range(min_overlap, max_overlap + 1):
+                exits = len(previous_names) - overlap
+                entries = count - overlap
+                turnover = (
+                    overlap * abs(weight - (sum(-w for w in previous_random.values()) / len(previous_names)
+                                             if previous_names else 0.0))
+                    + exits * (sum(-w for w in previous_random.values()) / len(previous_names)
+                               if previous_names else 0.0)
+                    + entries * weight
+                )
+                feasible.append((abs(turnover - desired_turnover), overlap))
+            best_error = min(item[0] for item in feasible)
+            best_overlaps = [overlap for error, overlap in feasible if abs(error - best_error) < 1e-12]
+            overlap = rng.choice(best_overlaps)
+            retained = set(rng.sample(previous_names, overlap)) if overlap else set()
+            available = [s for s in universe if s not in retained]
+            entrants = rng.sample(available, count - overlap)
+            chosen = {s: weight for s in retained | set(entrants)}
+            chosen = {s: -w for s, w in chosen.items()}
         actual = turnover_between(chosen, previous_random)
         abs_errors.append(abs(actual - desired_turnover))
         close_matches += int(abs(actual - desired_turnover) <= 0.02)
         result.append(chosen)
         previous_random, previous_strategy = chosen, strategy_target
-    return result, (sum(abs_errors) / len(abs_errors) if abs_errors else 0.0), (close_matches / len(abs_errors) if abs_errors else 0.0)
-
+    mean_error = sum(abs_errors) / len(abs_errors) if abs_errors else 0.0
+    close_share = close_matches / len(abs_errors) if abs_errors else 0.0
+    return result, mean_error, close_share
 
 def path_metrics(rows, prices, targets, rate):
     return evaluate_targets(rows, prices, targets, rate)
@@ -96,14 +119,15 @@ def run_experiment(histories, runs=RUNS, seed=SEED):
         prepared.append((wi, rows, targets))
     report = {
         "monte_carlo_runs": runs, "seed": seed,
-        "turnover_candidate_portfolios_per_day": TURNOVER_CANDIDATES,
+        "turnover_matching_method": "random retention with closest feasible integer overlap",
         "universe_count": len(symbols),
         "calendar": {"start": dates[0], "end": dates[-1], "common_dates": n},
         "comparison_design": (
-            "For each OOS day, random short portfolios match strategy short holding count "
-            "and gross exposure. Of 12 uniformly sampled candidates, choose the one closest "
-            "to strategy turnover. Equal negative weights, same close-to-close returns, costs "
-            "and illustrative borrow rates. Each window starts flat; turnover matching is approximate."
+            "For each OOS day, random short portfolios match strategy short holding count and gross exposure. "
+            "They retain a random subset of prior random holdings; feasible overlap is chosen to minimize "
+            "the difference from strategy turnover. New names are sampled uniformly from the remaining "
+            "universe. Equal negative weights, same close-to-close returns, costs and illustrative borrow "
+            "rates. Each window starts flat; turnover matching is constrained by integer overlap."
         ),
         "aggregate_oos": {}, "windows": []
     }
@@ -176,7 +200,7 @@ def main():
         "limitations": [
             "SHORT is hypothetical; stock borrow availability, recalls, margin and broker fees are not verified.",
             "Borrow rates are illustrative (5%, 15%, 30%); dividends owed on borrowed shares and taxes are not modeled.",
-            "Random portfolios are selected uniformly; turnover is matched approximately by choosing among 12 candidates, not exactly.",
+            "Random portfolios use uniform entrants and random retention; turnover is matched to the closest feasible integer overlap, so a small residual mismatch can remain.",
             "Equal weights within random portfolios may differ from strategy per-name weights.",
             "Raw prices; corporate actions and dividend adjustments are unverified.",
             "The tested universe is limited to the existing quality-approved M3 sample.",
