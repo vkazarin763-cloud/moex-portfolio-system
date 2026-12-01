@@ -57,7 +57,7 @@ def matched_random_path(strategy_targets, symbols, rng):
                 exits = len(previous_names) - overlap
                 entries = count - overlap
                 turnover = (
-                    overlap * abs(weight - (sum(-w for w in previous_random.values()) / len(previous_names)
+                    overlap * abs(abs(weight) - (sum(-w for w in previous_random.values()) / len(previous_names)
                                              if previous_names else 0.0))
                     + exits * (sum(-w for w in previous_random.values()) / len(previous_names)
                                if previous_names else 0.0)
@@ -71,7 +71,6 @@ def matched_random_path(strategy_targets, symbols, rng):
             available = [s for s in universe if s not in retained]
             entrants = rng.sample(available, count - overlap)
             chosen = {s: weight for s in retained | set(entrants)}
-            chosen = {s: -w for s, w in chosen.items()}
         actual = turnover_between(chosen, previous_random)
         abs_errors.append(abs(actual - desired_turnover))
         close_matches += int(abs(actual - desired_turnover) <= 0.02)
