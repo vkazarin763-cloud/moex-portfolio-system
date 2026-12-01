@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 from datetime import date
-from m3_portfolio import load_clean_histories, common_panel, calc_metrics, target_weights
+try:\n    from m3_portfolio import load_clean_histories, common_panel, calc_metrics, target_weights\nexcept ImportError:\n    from scripts.m3_portfolio import load_clean_histories, common_panel, calc_metrics, target_weights
 import math
 
 def run_variant(histories, mode):
