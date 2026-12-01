@@ -106,12 +106,18 @@ def run_experiment(histories, runs=DEFAULT_RUNS, seed=SEED):
     prepared = {}
     for mode in modes:
         per_window = []
-        all_returns = []
-        all_metrics = []
+        all_returns, all_turnovers, all_holdings, all_exposures = [], [], [], []
         for wi, (start, end) in enumerate(windows, 1):
             rows, prices = candidate_targets(histories, start, end, mode)
             candidate_targets_list = [x[2] for x in rows]
             cand_metrics, cand_returns = returns_for_targets(rows, prices, candidate_targets_list)
+            previous_candidate = {}
+            for (_, next_day, _), target in zip(rows, candidate_targets_list):
+                day = rows[len(all_returns)][0] if False else None
+                all_turnovers.append(sum(abs(target.get(sym,0.0)-previous_candidate.get(sym,0.0)) for sym in symbols))
+                all_holdings.append(sum(w > 0 for w in target.values()))
+                all_exposures.append(sum(target.values()))
+                previous_candidate = target
             random_metrics = []
             for run in range(runs):
                 rng = random.Random(seed + wi*100000 + run*100 + modes.index(mode))
@@ -130,10 +136,10 @@ def run_experiment(histories, runs=DEFAULT_RUNS, seed=SEED):
                     "drawdown_pct": round(100*sum(x >= cand_metrics["max_drawdown"] for x in dd)/runs,2)
                 }})
             all_returns.extend(cand_returns)
-            all_metrics.extend(random_metrics)
         # Aggregate candidate metrics concatenate OOS returns, with each window reset for turnover.
-        aggregate_candidate = calc_metrics(all_returns,
-            [0.0]*len(all_returns), [0]*len(all_returns))
+        aggregate_candidate = calc_metrics(all_returns, all_turnovers, all_holdings)
+        aggregate_candidate['average_gross_exposure'] = round(sum(all_exposures)/len(all_exposures),6)
+        aggregate_candidate['time_in_market_pct'] = round(100*sum(x>0 for x in all_exposures)/len(all_exposures),3)
         # Reconstruct the random aggregate distribution by concatenating window return streams.
         # For aggregate distribution, rerun each seed across the same three windows.
         aggregate_random = []
