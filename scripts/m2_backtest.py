@@ -67,11 +67,20 @@ def get_json(path: str, params: dict[str, str] | None = None) -> dict[str, Any]:
     if params: q.update(params)
     req=urllib.request.Request(f"{BASE}{path}?{urllib.parse.urlencode(q)}",
         headers={"User-Agent":"moex-portfolio-system-m2-backtest/0.1"})
-    try:
-        with urllib.request.urlopen(req,timeout=30,context=ssl.create_default_context()) as r:
-            data=json.loads(r.read().decode("utf-8"))
-    except Exception as exc:
-        raise IssError(f"ISS request failed: {type(exc).__name__}: {exc}") from exc
+    last_error = None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req,timeout=30,context=ssl.create_default_context()) as r:
+                data=json.loads(r.read().decode("utf-8"))
+            break
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError,
+                json.JSONDecodeError) as exc:
+            last_error = exc
+            if attempt < 3:
+                import time
+                time.sleep(1.5 * (attempt + 1))
+    else:
+        raise IssError(f"ISS request failed after 4 attempts: {type(last_error).__name__}: {last_error}") from last_error
     if not isinstance(data,dict): raise IssError("Unexpected ISS response")
     return data
 
