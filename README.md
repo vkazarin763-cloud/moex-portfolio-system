@@ -36,3 +36,4 @@ This repository is independent from `moex-tradingagents` and all MOEX EDGE repos
 
 ## Roadmap
 See [docs/PORTFOLIO_SYSTEM_PLAN.md](docs/PORTFOLIO_SYSTEM_PLAN.md).
+\n\n## M3.6 — SHORT Monte Carlo benchmark\n\nM3.6 compares the hypothetical Donchian20 SHORT portfolio with 1,000 random short portfolios. Random portfolios are matched daily to the strategy's number of short holdings and gross short exposure; turnover is approximately matched by selecting the closest-turnover candidate from 12 random portfolios. Three chronological OOS windows and 5%, 15%, and 30% illustrative borrow-rate scenarios are reported. Research only; no broker or order execution.\n

@@ -75,7 +75,7 @@ jobs:
         run: python scripts/m3_4_random_benchmark.py
       - name: Run M3.5 hypothetical short and long-short research
         run: python scripts/m3_5_short_research.py
-      - name: Upload research reports
+      - name: Run M3.6 SHORT random benchmark (1000 Monte Carlo paths)\n        run: python scripts/m3_6_short_random_benchmark.py\n      - name: Upload research reports
         uses: actions/upload-artifact@v4
         with:
           name: moex-portfolio-research
@@ -90,6 +90,6 @@ jobs:
             reports/m3_2_walkforward.*
             reports/m3_3_adaptive.*
             reports/m3_4_random_benchmark.*
-            reports/m3_5_short_research.*
+            reports/m3_5_short_research.*\n            reports/m3_6_short_random_benchmark.*
           if-no-files-found: error
           retention-days: 14

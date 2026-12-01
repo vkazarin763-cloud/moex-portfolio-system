@@ -84,3 +84,4 @@ Requires separate explicit authorization, account allowlist, kill switch, reconc
 - No AI order approval or execution.
 - No assumption that any share is borrowable.
 - No futures portfolio backtest without expiry/roll handling.
+\n\n### M3.6 — SHORT random benchmark\n\nCompare the M3.5 hypothetical SHORT strategy against 1,000 random short portfolios. Match daily holdings count and gross short exposure, and approximately match turnover using 12 random candidates per day. Report aggregate and three-window results under 5%, 15%, and 30% illustrative borrow assumptions. Do not promote SHORT unless it demonstrates robust out-of-sample advantage over the random benchmark.\n
