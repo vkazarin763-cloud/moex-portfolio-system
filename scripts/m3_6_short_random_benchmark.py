@@ -35,19 +35,6 @@ def strategy_rows(histories, start, end):
     return rows, prices, targets, symbols
 
 
-def make_random_targets(strategy_targets, symbols, rng):
-    """Random names, matched to daily short count, gross exposure and target turnover."""
-    result, previous = [], {}
-    abs_errors, close_matches = [], 0
-    for target in strategy_targets:
-        count = len(target)
-        exposure = sum(-w for w in target.values() if w < 0)
-        desired_turnover = turnover_between(target, strategy_previous_placeholder) if False else None
-        # The target strategy turnover is supplied separately below.
-        result.append((count, exposure))
-    raise AssertionError("use matched_random_path")
-
-
 def matched_random_path(strategy_targets, symbols, rng):
     result, previous_random, previous_strategy = [], {}, {}
     abs_errors, close_matches = [], 0
