@@ -105,12 +105,15 @@ def run_experiment(histories, runs=DEFAULT_RUNS, seed=SEED):
               "calendar": {"start": dates[0], "end": dates[-1], "common_dates": n},
               "comparison_design": "Each random portfolio is matched day-by-day to the strategy's number of holdings and gross exposure. Holdings are sampled uniformly without replacement from the same clean universe. Equal weights preserve the strategy's daily gross exposure; the same close-to-close returns and turnover costs apply. Each of three chronological windows starts flat. Random choices use fixed seed for reproducibility.",
               "aggregate_oos": {}, "windows": []}
-    prepared = {}
+    prepared = {
+        mode: [candidate_targets(histories, start, end, mode) for start, end in windows]
+        for mode in modes
+    }
     for mode in modes:
         per_window = []
         all_returns, all_turnovers, all_holdings, all_exposures = [], [], [], []
         for wi, (start, end) in enumerate(windows, 1):
-            rows, prices = candidate_targets(histories, start, end, mode)
+            rows, prices = prepared[mode][wi-1]
             candidate_targets_list = [x[2] for x in rows]
             cand_metrics, cand_returns = returns_for_targets(rows, prices, candidate_targets_list)
             previous_candidate = {}
@@ -148,14 +151,16 @@ def run_experiment(histories, runs=DEFAULT_RUNS, seed=SEED):
         for run in range(runs):
             combined_returns, combined_turnover, combined_holdings, combined_exposure = [], [], [], []
             for wi, (start, end) in enumerate(windows, 1):
-                rows, prices = candidate_targets(histories, start, end, mode)
+                rows, prices = prepared[mode][wi-1]
                 rng = random.Random(seed + wi*100000 + run*100 + modes.index(mode))
                 targets = random_targets(rows, symbols, rng)
                 previous = {}
                 for j, target in enumerate(targets):
                     day, next_day, _ = rows[j]
-                    turnover = sum(abs(target.get(s,0)-previous.get(s,0)) for s in symbols)
-                    gross = sum(target.get(s,0)*(prices[s][next_day]/prices[s][day]-1) for s in symbols)
+                    turnover = sum(abs(target.get(s,0.0)-previous.get(s,0.0))
+                                   for s in target.keys() | previous.keys())
+                    gross = sum(w*(prices[s][next_day]/prices[s][day]-1)
+                                for s,w in target.items())
                     combined_returns.append(gross-turnover*COST_RATE)
                     combined_turnover.append(turnover)
                     combined_holdings.append(len(target))
