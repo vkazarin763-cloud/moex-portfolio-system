@@ -61,7 +61,7 @@ def matched_random_path(strategy_targets, symbols, rng):
                                              if previous_names else 0.0))
                     + exits * (sum(-w for w in previous_random.values()) / len(previous_names)
                                if previous_names else 0.0)
-                    + entries * weight
+                    + entries * abs(weight)
                 )
                 feasible.append((abs(turnover - desired_turnover), overlap))
             best_error = min(item[0] for item in feasible)
