@@ -1,63 +1,72 @@
 #!/usr/bin/env python3
-"""M3.1 filter experiments. Research-only, public MOEX ISS data."""
-import json
+"""M3.1 filter comparisons, research-only. Same M3 universe and portfolio rules."""
+import json, math, sys
 from pathlib import Path
 from datetime import date
-try:\n    from m3_portfolio import load_clean_histories, common_panel, calc_metrics, target_weights\nexcept ImportError:\n    from scripts.m3_portfolio import load_clean_histories, common_panel, calc_metrics, target_weights
-import math
+try:
+    from m3_portfolio import common_panel, calc_metrics, target_weights, COST_RATE, MAX_WEIGHT
+    from m3_portfolio import load_clean_histories
+except ImportError:
+    from scripts.m3_portfolio import common_panel, calc_metrics, target_weights, COST_RATE, MAX_WEIGHT, load_clean_histories
 
 def run_variant(histories, mode):
-    symbols=sorted(histories); dates, prices=common_panel(histories)
+    symbols=sorted(histories)
+    dates, prices=common_panel(histories)
     indexes={s:{b["date"]:i for i,b in enumerate(histories[s])} for s in symbols}
-    returns=[]; turns=[]; holds=[]; previous={}; equity=1.; peak=1.; paused=False
+    returns=[]; turnovers=[]; holdings=[]; previous={}
+    equity=1.0; peak=1.0; paused=False
+    asset_daily={s:[] for s in symbols}
     for i in range(len(dates)-1):
-        day,nxt=dates[i],dates[i+1]
-        # Trend regime: equally-weighted universe price proxy above its 50-date average.
-        market=[prices[s][day] for s in symbols]
-        market_history=[[prices[s][d] for d in dates[max(0,i-49):i+1]] for s in symbols]
-        market_now=sum(m[-1] for m in market_history)/len(symbols)
-        market_sma=sum(sum(m)/len(m) for m in market_history)/len(symbols)
-        trend_ok=market_now >= market_sma
-        target={}
+        day,next_day=dates[i],dates[i+1]
+        base=target_weights(symbols,histories,indexes,day)
+        # 50-day market regime based on mean trailing returns (not price-level averaging).
+        market_trend=[]
+        vols=[]
         for s in symbols:
             idx=indexes[s].get(day)
-            if idx is None or idx < 50: continue
-            pos=target_weights([s],histories,indexes,day)
-            if not pos: continue
-            if mode=="market_trend" and not trend_ok: continue
-            if mode=="volatility":
-                bars=histories[s][idx-20:idx+1]
-                rets=[bars[k]["close"]/bars[k-1]["close"]-1 for k in range(1,len(bars))]
-                mean=sum(rets)/len(rets); vol=math.sqrt(sum((x-mean)**2 for x in rets)/len(rets))
-                vols=[]
-                for other in symbols:
-                    oi=indexes[other].get(day)
-                    if oi is None or oi<20: continue
-                    ob=histories[other][oi-20:oi+1]
-                    rr=[ob[k]["close"]/ob[k-1]["close"]-1 for k in range(1,len(ob))]
-                    mm=sum(rr)/len(rr); vols.append(math.sqrt(sum((x-mm)**2 for x in rr)/len(rr)))
-                if vols and vol>sorted(vols)[len(vols)//2]: continue
-            target[s]=0.10
-        # only top 10 momentum candidates, keep max 10% and uninvested cash
-        ranked=sorted(target,key=lambda s:(-(histories[s][indexes[s][day]]["close"]/histories[s][indexes[s][day]-20]["close"]-1),s))[:10]
-        target={s:0.10 for s in ranked}
+            if idx is None or idx<50: continue
+            bars=histories[s]
+            market_trend.append(bars[idx]["close"]/bars[idx-50]["close"]-1)
+            daily=[bars[k]["close"]/bars[k-1]["close"]-1 for k in range(idx-20+1,idx+1)]
+            mean=sum(daily)/len(daily)
+            vols.append((s,math.sqrt(sum((x-mean)**2 for x in daily)/len(daily))))
+        trend_ok=bool(market_trend) and sum(market_trend)/len(market_trend)>0
+        median_vol=sorted(v for _,v in vols)[len(vols)//2] if vols else float("inf")
+        target=base
+        if mode=="market_trend" and not trend_ok: target={}
+        if mode=="volatility" and vols:
+            target={s:w for s,w in base.items() if dict(vols).get(s,0)<=median_vol}
         if mode=="drawdown_guard" and paused: target={}
         turnover=sum(abs(target.get(s,0)-previous.get(s,0)) for s in symbols)
-        gross=sum(target.get(s,0)*(prices[s][nxt]/prices[s][day]-1) for s in symbols)
-        ret=gross-turnover*0.001
-        returns.append(ret); turns.append(turnover); holds.append(len(target))
-        equity*=1+ret; peak=max(peak,equity)
-        if mode=="drawdown_guard" and equity/peak-1 <= -0.10: paused=True
+        gross=0.0
+        for s in symbols:
+            r=prices[s][next_day]/prices[s][day]-1
+            asset_daily[s].append(r)
+            gross+=target.get(s,0)*r
+        net=gross-turnover*COST_RATE
+        returns.append(net); turnovers.append(turnover); holdings.append(len(target))
+        equity*=1+net; peak=max(peak,equity)
+        if mode=="drawdown_guard" and equity/peak-1<=-0.10: paused=True
         previous=target
-    return calc_metrics(returns,turns,holds)
+    metrics=calc_metrics(returns,turnovers,holdings)
+    metrics["paused_after_10pct_drawdown"]=paused if mode=="drawdown_guard" else None
+    return metrics
 
 def main():
-    h,_=load_clean_histories()
-    results={"baseline":run_variant(h,"baseline"),"market_trend_filter":run_variant(h,"market_trend"),"volatility_filter":run_variant(h,"volatility"),"drawdown_guard_10pct":run_variant(h,"drawdown_guard")}
-    out={"date":date.today().isoformat(),"research_only":True,"execution_enabled":False,"variants":results,
-         "method_note":"Same clean sample and common calendar. Trend proxy is equal-weight universe close vs 50-date average. Volatility filter excludes instruments above cross-sectional median 20-day realized volatility. Drawdown guard pauses new holdings after 10% peak-to-trough drawdown; no resume rule in this initial experiment. All variants include 10bp turnover cost."}
+    histories,_=load_clean_histories()
+    if len(histories)<3: raise RuntimeError("Need >=3 clean instruments for M3.1")
+    variants={name:run_variant(histories,mode) for name,mode in [
+        ("baseline","baseline"),("market_trend_filter","market_trend"),
+        ("volatility_filter","volatility"),("drawdown_guard_10pct","drawdown_guard")]}
+    report={"run_date":date.today().isoformat(),"research_only":True,"execution_enabled":False,
+        "sample_symbols":sorted(histories),"variants":variants,
+        "method_note":"Same M3 clean sample, Donchian20 selection, momentum ranking, max 10 holdings/10% each, common dates, no look-ahead; 10bp turnover cost. Market filter requires mean cross-sectional 50-observation return >0. Volatility filter excludes holdings above median 20-day realized volatility. Drawdown guard stops new holdings permanently after portfolio drawdown reaches 10%. Exploratory, not production-ready."}
     Path("reports").mkdir(exist_ok=True)
-    Path("reports/m3_1_experiments.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
-    print(json.dumps(out,ensure_ascii=False,indent=2))
+    Path("reports/m3_1_experiments.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    print(json.dumps(report,ensure_ascii=False,indent=2))
     print("M3.1 RESULT: PASS")
-if __name__=="__main__": main()
+if __name__=="__main__":
+    try: main()
+    except Exception as e:
+        print(f"M3.1 FAIL: {type(e).__name__}: {e}",file=sys.stderr)
+        raise
