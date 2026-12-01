@@ -1,6 +1,6 @@
 # MOEX Portfolio System — architecture decision and roadmap
 
-**Status:** M3 portfolio simulation implemented; CI validation pending; no trading execution enabled.
+**Status:** M3.5 hypothetical SHORT/LONG-SHORT research implemented; CI validation pending; no trading execution enabled.
 **Goal:** dynamic multi-asset MOEX portfolio with rule-based signals, portfolio construction, risk controls, and rebalancing.
 
 ## Project boundary
@@ -34,32 +34,36 @@ Dynamic Discovery -> Data Quality / Liquidity -> Features
 
 ### M1 — Dynamic universe: PASSED WITH BOUNDED COVERAGE
 - Dynamic discovery of share and futures catalogues.
-- Candle quality/freshness checks for up to 30 candidates per asset type.
+- Candle quality/freshness checks for a bounded candidate sample.
 - JSON/CSV artifact with eligible and deferred instruments.
 - Deferred instruments are not treated as eligible.
 
-### M2 — Deterministic strategy research: IMPLEMENTED, FIRST CI RUN PENDING
-- Three independent hypotheses: SMA trend (20/50), Donchian breakout (20), mean reversion (20-period z-score).
-- Historical daily candles downloaded from public MOEX ISS for up to eight M1-eligible shares selected by recent average share volume.
-- Chronological 70/30 split; metrics calculated on the later test segment.
-- Signal is formed at the current close; simulated return begins after that close to avoid look-ahead.
-- Fee and slippage assumptions are applied when exposure changes.
-- JSON/CSV reports include data dates, test split, return, CAGR, max drawdown, Sharpe, and position changes.
-- Short side is explicitly hypothetical. No account borrow availability is inferred.
-- Raw ISS corporate-action/dividend adjustment is not verified; results remain exploratory.
+### M2 — Deterministic strategy research: IMPLEMENTED
+- SMA trend (20/50), Donchian breakout (20), and mean-reversion (20-period z-score).
+- Historical daily candles from public MOEX ISS; chronological test split.
+- Signal is formed at the current close; simulated return begins after that close.
+- Fee and slippage assumptions applied when exposure changes.
+- Short side in M2 is hypothetical and does not imply borrow availability.
+- Raw corporate-action/dividend adjustment is not verified.
 
-**M2 acceptance:** unit tests pass; live CI run downloads sufficient histories, produces reports, and completes all strategy runs without data errors. Do not rank or select a production strategy based on one run.
+### M3-M3.4 — LONG portfolio research: IMPLEMENTED
+- Long-only Donchian20 cross-sectional portfolio over the quality-approved M2 share sample.
+- Up to 10 holdings, 10% per-name cap, daily cost-aware rebalancing.
+- Filter, walk-forward, adaptive exposure, and random-portfolio diagnostics.
+- These tests do not establish a robust or production-ready edge.
 
-### M3 — Portfolio Manager and rebalance: IMPLEMENTED, CI VALIDATION PENDING
-- Long-only Donchian20 cross-sectional portfolio over the bounded M2 share sample.
-- Only instruments with at least 500 daily bars and no unresolved M2 raw-price audit flags are included.
-- Up to 10 simultaneous holdings, equal weight with a 10% per-instrument cap; unallocated weight stays in cash.
-- Daily close-based rebalance; transaction costs charged on absolute portfolio weight turnover.
-- Common-date intersection prevents forward-filling missing prices.
-- Reports portfolio return, CAGR, max drawdown, annualized volatility, Sharpe, turnover, average holdings, and pairwise asset correlations.
-- Equal-weight buy-and-hold benchmark is included.
-- No futures are included until expiry and roll handling is separately specified.
-- This remains a historical research simulation, not paper execution or production readiness.
+### M3.5 — SHORT and LONG/SHORT portfolio research: IMPLEMENTED, CI VALIDATION PENDING
+- Compare LONG-only, SHORT-only, and LONG/SHORT on the same clean share sample and common-date calendar.
+- Donchian20 breakout direction with 20-observation cross-sectional momentum ranking.
+- Three chronological non-overlapping out-of-sample windows; each starts flat.
+- LONG-only and SHORT-only: up to 10 names, max 10% absolute weight per name, gross exposure up to 100%.
+- LONG/SHORT: up to five longs and five shorts; each side targets up to 50% gross exposure, max 10% per name.
+- Apply the same 5 bps fee and 5 bps slippage to absolute signed-weight turnover.
+- Test illustrative annual borrow-cost scenarios of 5%, 15%, and 30%, charged daily on short exposure.
+- Report return, CAGR, max drawdown, Sharpe, turnover, gross exposure, and short exposure.
+- Borrow assumptions are sensitivity scenarios, not actual broker quotes. No borrow availability, dividend compensation, margin, recall, or forced buy-in is modeled.
+
+**M3.5 acceptance:** unit tests pass; live CI run completes and produces JSON/CSV reports. Compare the three variants across aggregate and each chronological window; do not select a winner from aggregate return alone.
 
 ### M4 — Paper mode
 - Scheduled read-only scans and simulated fills.
@@ -78,5 +82,5 @@ Requires separate explicit authorization, account allowlist, kill switch, reconc
 - No live trading in M0-M5.
 - No secrets copied from other repositories.
 - No AI order approval or execution.
-- No short stock assumption without verified borrow/account permission.
+- No assumption that any share is borrowable.
 - No futures portfolio backtest without expiry/roll handling.

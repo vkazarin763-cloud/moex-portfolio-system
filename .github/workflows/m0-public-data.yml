@@ -63,8 +63,7 @@ jobs:
         run: python scripts/m2_event_review.py
       - name: Run walk-forward robustness checks
         run: python scripts/m2_robustness.py
-      # M3 portfolio simulation is research-only; no broker or order path.
-      - name: Run M3 portfolio simulation
+      - name: Run M3 long-only portfolio simulation
         run: python scripts/m3_portfolio.py
       - name: Run M3.1 filter experiments
         run: python scripts/m3_1_experiments.py
@@ -74,6 +73,8 @@ jobs:
         run: python scripts/m3_3_adaptive.py
       - name: Run M3.4 random portfolio benchmark (1000 Monte Carlo paths)
         run: python scripts/m3_4_random_benchmark.py
+      - name: Run M3.5 hypothetical short and long-short research
+        run: python scripts/m3_5_short_research.py
       - name: Upload research reports
         uses: actions/upload-artifact@v4
         with:
@@ -89,5 +90,6 @@ jobs:
             reports/m3_2_walkforward.*
             reports/m3_3_adaptive.*
             reports/m3_4_random_benchmark.*
+            reports/m3_5_short_research.*
           if-no-files-found: error
           retention-days: 14
