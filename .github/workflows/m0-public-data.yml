@@ -72,6 +72,8 @@ jobs:
         run: python scripts/m3_2_walkforward.py
       - name: Run M3.3 adaptive portfolio experiments
         run: python scripts/m3_3_adaptive.py
+      - name: Run M3.4 random portfolio benchmark (1000 Monte Carlo paths)
+        run: python scripts/m3_4_random_benchmark.py
       - name: Upload research reports
         uses: actions/upload-artifact@v4
         with:
@@ -86,5 +88,6 @@ jobs:
             reports/m3_1_experiments.*
             reports/m3_2_walkforward.*
             reports/m3_3_adaptive.*
+            reports/m3_4_random_benchmark.*
           if-no-files-found: error
           retention-days: 14
