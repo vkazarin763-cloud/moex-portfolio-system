@@ -39,16 +39,18 @@ def candidate_targets(histories, start, end, mode):
 
 
 def returns_for_targets(rows, prices, targets):
-    symbols = sorted(prices)
     previous = {}
     returns, turnovers, holdings, exposures = [], [], [], []
-    for (_, next_day, _), target in zip(rows, targets):
-        turnover = sum(abs(target.get(s,0.0)-previous.get(s,0.0)) for s in symbols)
-        gross = sum(target.get(s,0.0)*(prices[s][next_day]/prices[s][rows[len(returns)][0]]-1)
-                    for s in symbols)
+    for (day, next_day, _), target in zip(rows, targets):
+        # Only names held today or yesterday can contribute to turnover;
+        # only current holdings contribute to gross return.
+        turnover = sum(abs(target.get(s,0.0)-previous.get(s,0.0))
+                       for s in target.keys() | previous.keys())
+        gross = sum(w*(prices[s][next_day]/prices[s][day]-1)
+                    for s,w in target.items())
         returns.append(gross-turnover*COST_RATE)
         turnovers.append(turnover)
-        holdings.append(sum(w > 0 for w in target.values()))
+        holdings.append(len(target))
         exposures.append(sum(target.values()))
         previous = target
     m = calc_metrics(returns, turnovers, holdings)
