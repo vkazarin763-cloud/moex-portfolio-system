@@ -6,10 +6,10 @@ from datetime import date
 from pathlib import Path
 try:
     from m3_5_short_research import load_clean_histories, signal_candidates, build_targets, evaluate_targets, BORROW_RATES
-    from m3_portfolio import common_panel, COST_RATE, calc_metrics
+    from m3_portfolio import common_panel, calc_metrics
 except ImportError:
     from scripts.m3_5_short_research import load_clean_histories, signal_candidates, build_targets, evaluate_targets, BORROW_RATES
-    from scripts.m3_portfolio import common_panel, COST_RATE, calc_metrics
+    from scripts.m3_portfolio import common_panel, calc_metrics
 
 RUNS = 1000
 SEED = 36001
@@ -21,18 +21,14 @@ def turnover_between(target, previous):
                for s in target.keys() | previous.keys())
 
 
-def strategy_rows(histories, start, end):
-    symbols = sorted(histories)
-    dates, prices = common_panel(histories)
-    indexes = {s: {b["date"]: i for i, b in enumerate(histories[s])} for s in symbols}
+def strategy_rows(histories, start, end, dates, prices, symbols, indexes):
     rows, targets = [], []
     for i in range(start, min(end, len(dates) - 1)):
         day, next_day = dates[i], dates[i + 1]
         _, shorts = signal_candidates(symbols, histories, indexes, day)
-        target = build_targets([], shorts, "short_only")
+        targets.append(build_targets([], shorts, "short_only"))
         rows.append((day, next_day))
-        targets.append(target)
-    return rows, prices, targets, symbols
+    return rows, targets
 
 
 def matched_random_path(strategy_targets, symbols, rng):
@@ -54,19 +50,16 @@ def matched_random_path(strategy_targets, symbols, rng):
                 if err < best_error:
                     best, best_error = candidate, err
             chosen = best or {}
-        actual_turnover = turnover_between(chosen, previous_random)
-        abs_errors.append(abs(actual_turnover - desired_turnover))
-        if abs(actual_turnover - desired_turnover) <= 0.02:
-            close_matches += 1
+        actual = turnover_between(chosen, previous_random)
+        abs_errors.append(abs(actual - desired_turnover))
+        close_matches += int(abs(actual - desired_turnover) <= 0.02)
         result.append(chosen)
-        previous_random = chosen
-        previous_strategy = strategy_target
+        previous_random, previous_strategy = chosen, strategy_target
     return result, (sum(abs_errors) / len(abs_errors) if abs_errors else 0.0), (close_matches / len(abs_errors) if abs_errors else 0.0)
 
 
 def path_metrics(rows, prices, targets, rate):
-    metrics, returns, turnovers, holdings = evaluate_targets(rows, prices, targets, rate)
-    return metrics, returns, turnovers, holdings
+    return evaluate_targets(rows, prices, targets, rate)
 
 
 def percentile(values, p):
@@ -89,52 +82,60 @@ def distribution(metrics):
 
 def run_experiment(histories, runs=RUNS, seed=SEED):
     symbols = sorted(histories)
-    dates, _ = common_panel(histories)
+    dates, prices = common_panel(histories)
     n = len(dates)
     if n < 300:
         raise RuntimeError(f"Need >=300 common dates; got {n}")
+    indexes = {s: {b["date"]: i for i, b in enumerate(histories[s])} for s in symbols}
     windows = [(n*k//3, n*(k+1)//3) for k in range(3)]
+    prepared = []
+    for wi, (start, end) in enumerate(windows, 1):
+        rows, targets = strategy_rows(histories, start, end, dates, prices, symbols, indexes)
+        if not rows:
+            raise RuntimeError(f"Empty OOS window {wi}")
+        prepared.append((wi, rows, targets))
     report = {
-        "monte_carlo_runs": runs, "seed": seed, "turnover_candidate_portfolios_per_day": TURNOVER_CANDIDATES,
+        "monte_carlo_runs": runs, "seed": seed,
+        "turnover_candidate_portfolios_per_day": TURNOVER_CANDIDATES,
         "universe_count": len(symbols),
         "calendar": {"start": dates[0], "end": dates[-1], "common_dates": n},
         "comparison_design": (
-            "For each OOS day, random short portfolios match the strategy's number of short holdings "
-            "and total short gross exposure. Among 12 uniformly sampled candidate portfolios, select "
-            "the one whose turnover is closest to the strategy's turnover for that day. Equal negative "
-            "weights, same close-to-close returns, transaction costs and illustrative borrow rates. "
-            "Each chronological window starts flat. This controls turnover approximately, not exactly."
+            "For each OOS day, random short portfolios match strategy short holding count "
+            "and gross exposure. Of 12 uniformly sampled candidates, choose the one closest "
+            "to strategy turnover. Equal negative weights, same close-to-close returns, costs "
+            "and illustrative borrow rates. Each window starts flat; turnover matching is approximate."
         ),
         "aggregate_oos": {}, "windows": []
     }
-    for wi, (start, end) in enumerate(windows, 1):
-        rows, prices, strategy_targets, _ = strategy_rows(histories, start, end)
-        if not rows:
-            raise RuntimeError(f"Empty OOS window {wi}")
+    # Random paths are generated once per run/window and reused for all borrow rates.
+    random_paths = []
+    match_errors = []
+    match_rates = []
+    for wi, rows, strategy_targets in prepared:
+        paths = []
+        errors, rates = [], []
+        for run in range(runs):
+            rng = random.Random(seed + wi * 100000 + run)
+            targets, err, match = matched_random_path(strategy_targets, symbols, rng)
+            paths.append(targets); errors.append(err); rates.append(match)
+        random_paths.append(paths)
+        match_errors.append(errors); match_rates.append(rates)
+    for wi_idx, (wi, rows, strategy_targets) in enumerate(prepared):
         window = {"window": wi, "start": rows[0][0], "end": rows[-1][1], "borrow_scenarios": {}}
         for rate in BORROW_RATES:
-            strat_metrics, strat_returns, strat_turnovers, strat_holdings = path_metrics(rows, prices, strategy_targets, rate)
-            random_metrics = []
-            all_match_errors, all_match_rates = [], []
-            for run in range(runs):
-                rng = random.Random(seed + wi * 100000 + run)
-                random_targets, avg_err, match_rate = matched_random_path(strategy_targets, sorted(histories), rng)
-                rm, _, _, _ = path_metrics(rows, prices, random_targets, rate)
-                random_metrics.append(rm)
-                all_match_errors.append(avg_err)
-                all_match_rates.append(match_rate)
-            r_returns = [m["total_return"] for m in random_metrics]
-            r_sharpes = [m["sharpe"] for m in random_metrics]
+            strat_metrics, _, _, _ = path_metrics(rows, prices, strategy_targets, rate)
+            random_metrics = [path_metrics(rows, prices, random_paths[wi_idx][run], rate)[0] for run in range(runs)]
+            rret = [m["total_return"] for m in random_metrics]
+            rsharpe = [m["sharpe"] for m in random_metrics]
             window["borrow_scenarios"][f"borrow_{int(rate*100)}pct"] = {
-                "strategy": strat_metrics,
-                "random_distribution": distribution(random_metrics),
+                "strategy": strat_metrics, "random_distribution": distribution(random_metrics),
                 "random_at_least_as_good": {
-                    "total_return_pct": round(100 * sum(x >= strat_metrics["total_return"] for x in r_returns) / runs, 2),
-                    "sharpe_pct": round(100 * sum(x >= strat_metrics["sharpe"] for x in r_sharpes) / runs, 2)
+                    "total_return_pct": round(100 * sum(x >= strat_metrics["total_return"] for x in rret) / runs, 2),
+                    "sharpe_pct": round(100 * sum(x >= strat_metrics["sharpe"] for x in rsharpe) / runs, 2)
                 },
                 "turnover_matching": {
-                    "mean_absolute_daily_turnover_error": round(sum(all_match_errors) / runs, 6),
-                    "share_days_within_0_02_turnover": round(100 * sum(all_match_rates) / runs, 2)
+                    "mean_absolute_daily_turnover_error": round(sum(match_errors[wi_idx]) / runs, 6),
+                    "share_days_within_0_02_turnover": round(100 * sum(match_rates[wi_idx]) / runs, 2)
                 }
             }
         report["windows"].append(window)
@@ -144,25 +145,21 @@ def run_experiment(histories, runs=RUNS, seed=SEED):
         random_aggregate = []
         for run in range(runs):
             combined_returns, combined_turnovers, combined_holdings = [], [], []
-            for wi, (start, end) in enumerate(windows, 1):
-                rows, prices, strategy_targets, _ = strategy_rows(histories, start, end)
+            for wi_idx, (_, rows, strategy_targets) in enumerate(prepared):
                 sm, sr, st, sh = path_metrics(rows, prices, strategy_targets, rate)
                 if run == 0:
                     strategy_returns.extend(sr); strategy_turnovers.extend(st); strategy_holdings.extend(sh)
-                rng = random.Random(seed + wi * 100000 + run)
-                random_targets, _, _ = matched_random_path(strategy_targets, sorted(histories), rng)
-                _, rr, rt, rh = path_metrics(rows, prices, random_targets, rate)
+                _, rr, rt, rh = path_metrics(rows, prices, random_paths[wi_idx][run], rate)
                 combined_returns.extend(rr); combined_turnovers.extend(rt); combined_holdings.extend(rh)
             random_aggregate.append(calc_metrics(combined_returns, combined_turnovers, combined_holdings))
-        strat_aggregate = calc_metrics(strategy_returns, strategy_turnovers, strategy_holdings)
+        strat = calc_metrics(strategy_returns, strategy_turnovers, strategy_holdings)
         rr = [m["total_return"] for m in random_aggregate]
         rs = [m["sharpe"] for m in random_aggregate]
         report["aggregate_oos"][key] = {
-            "strategy": strat_aggregate,
-            "random_distribution": distribution(random_aggregate),
+            "strategy": strat, "random_distribution": distribution(random_aggregate),
             "random_at_least_as_good": {
-                "total_return_pct": round(100 * sum(x >= strat_aggregate["total_return"] for x in rr) / runs, 2),
-                "sharpe_pct": round(100 * sum(x >= strat_aggregate["sharpe"] for x in rs) / runs, 2)
+                "total_return_pct": round(100 * sum(x >= strat["total_return"] for x in rr) / runs, 2),
+                "sharpe_pct": round(100 * sum(x >= strat["sharpe"] for x in rs) / runs, 2)
             }
         }
     return report
