@@ -12,7 +12,7 @@ jobs:
           command: python -m unittest discover -s tests -v
       - run:
           name: Compile research scripts
-          command: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_bars.py scripts/moex_iss_tls.py scripts/multi_timeframe_tls_smoke.py scripts/multi_timeframe_audit.py
+          command: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_bars.py scripts/moex_iss_tls.py scripts/multi_timeframe_tls_smoke.py scripts/multi_timeframe_audit.py scripts/multi_timeframe_calendar.py
 
   moex-data-probe:
     docker:
@@ -44,6 +44,9 @@ jobs:
             printf '\n' >> /tmp/moex-ca/ca-bundle.pem
             echo 'export MOEX_CA_BUNDLE=/tmp/moex-ca/ca-bundle.pem' >> "$BASH_ENV"
       - run:
+          name: Fetch official MOEX stock trading calendar
+          command: python scripts/multi_timeframe_calendar.py
+      - run:
           name: Verify live MOEX ISS hourly access
           command: python scripts/multi_timeframe_tls_smoke.py
       - run:
@@ -55,6 +58,9 @@ jobs:
       - run:
           name: Audit exported candles and derive weekly/monthly bars
           command: python scripts/multi_timeframe_audit.py
+      - store_artifacts:
+          path: reports/moex_stock_calendar.json
+          destination: moex_stock_calendar.json
       - store_artifacts:
           path: reports/multi_timeframe_data_audit.json
           destination: multi_timeframe_data_audit.json
