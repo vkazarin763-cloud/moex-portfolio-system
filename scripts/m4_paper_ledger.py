@@ -10,7 +10,8 @@ from __future__ import annotations
 import json
 import os
 from copy import deepcopy
-from math import floor
+from datetime import date
+from math import floor, isfinite
 from pathlib import Path
 from typing import Any
 
@@ -23,10 +24,11 @@ class PaperLedgerError(ValueError):
 
 def new_state(initial_cash: float, fee_bps: float = 5.0,
               slippage_bps: float = 5.0) -> dict[str, Any]:
-    if initial_cash <= 0:
-        raise PaperLedgerError("initial_cash must be positive")
-    if fee_bps < 0 or slippage_bps < 0:
-        raise PaperLedgerError("fee and slippage assumptions cannot be negative")
+    if not isfinite(float(initial_cash)) or initial_cash <= 0:
+        raise PaperLedgerError("initial_cash must be a finite positive number")
+    if (not isfinite(float(fee_bps)) or not isfinite(float(slippage_bps))
+            or fee_bps < 0 or slippage_bps < 0):
+        raise PaperLedgerError("fee and slippage assumptions must be finite and non-negative")
     return {
         "schema_version": SCHEMA_VERSION,
         "execution_mode": "paper_only",
@@ -48,8 +50,8 @@ def _positive_number(value: Any, label: str) -> float:
         result = float(value)
     except (TypeError, ValueError) as exc:
         raise PaperLedgerError(f"{label} must be numeric") from exc
-    if result <= 0:
-        raise PaperLedgerError(f"{label} must be positive")
+    if not isfinite(result) or result <= 0:
+        raise PaperLedgerError(f"{label} must be finite and positive")
     return result
 
 
@@ -79,17 +81,27 @@ def rebalance(
         raise PaperLedgerError("unsupported paper-ledger schema version")
     if result.get("execution_mode") != "paper_only" or result.get("execution_enabled") is not False:
         raise PaperLedgerError("paper ledger safety flags are invalid")
-    if not signal_date or not session_date or signal_date >= session_date:
+    try:
+        date.fromisoformat(signal_date)
+        date.fromisoformat(session_date)
+    except (TypeError, ValueError) as exc:
+        raise PaperLedgerError("signal_date and session_date must be ISO dates") from exc
+    if signal_date >= session_date:
         raise PaperLedgerError("signal_date must be earlier than session_date")
     if session_date in result["processed_sessions"]:
         return result
+    if result["processed_sessions"] and session_date <= result["processed_sessions"][-1]:
+        raise PaperLedgerError("session_date must move forward chronologically")
     if not isinstance(target_weights, dict):
         raise PaperLedgerError("target_weights must be a mapping")
 
     clean_weights: dict[str, float] = {}
     for symbol, raw_weight in target_weights.items():
-        weight = float(raw_weight)
-        if not symbol or weight < 0 or weight > 1:
+        try:
+            weight = float(raw_weight)
+        except (TypeError, ValueError) as exc:
+            raise PaperLedgerError(f"invalid target weight for {symbol!r}") from exc
+        if not symbol or not isfinite(weight) or weight < 0 or weight > 1:
             raise PaperLedgerError(f"invalid target weight for {symbol!r}")
         if weight > 0:
             clean_weights[str(symbol)] = weight
@@ -104,7 +116,23 @@ def rebalance(
             "signal_date": signal_date,
             "session_date": session_date,
         })
+        marks = close_prices or open_prices
+        marked_value = 0.0
+        for symbol, quantity in result["holdings"].items():
+            if symbol not in marks:
+                raise PaperLedgerError(f"missing mark price for holding {symbol}")
+            marked_value += int(quantity) * _positive_number(marks[symbol], f"mark price for {symbol}")
+        result["last_mark"] = {
+            "date": session_date,
+            "cash": round(float(result["cash"]), 8),
+            "holdings_value": round(marked_value, 8),
+            "nav": round(float(result["cash"]) + marked_value, 8),
+            "holdings": dict(sorted(result["holdings"].items())),
+        }
+        result["ledger"].append({"event": "session_mark", **result["last_mark"]})
         return result
+    if result["processed_sessions"] and signal_date < result["processed_sessions"][-1]:
+        raise PaperLedgerError("stale signal: signal_date predates the last processed session")
 
     symbols = sorted(set(result["holdings"]) | set(clean_weights))
     for symbol in symbols:
