@@ -11,6 +11,16 @@ class M4PaperLedgerTests(unittest.TestCase):
     def setUp(self):
         self.state = new_state(100_000, fee_bps=5, slippage_bps=5)
 
+    def test_non_finite_inputs_are_rejected(self):
+        with self.assertRaises(PaperLedgerError):
+            new_state(float("nan"))
+        with self.assertRaises(PaperLedgerError):
+            rebalance(
+                self.state, signal_date="2026-11-30", session_date="2026-12-01",
+                target_weights={"AAA": float("nan")}, open_prices={"AAA": 100},
+                lot_sizes={"AAA": 1},
+            )
+
     def test_signal_fills_only_on_a_later_session_and_respects_lots(self):
         result = rebalance(
             self.state,
