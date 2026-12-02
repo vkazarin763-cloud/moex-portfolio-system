@@ -79,7 +79,7 @@ def matched_random_path(strategy_targets, symbols, rng):
             overlaps = [n for error, n in feasible if abs(error-best_error) < 1e-12]
             overlap = rng.choice(overlaps)
             retained = set(rng.sample(previous_names, overlap)) if overlap else set()
-            available = [s for s in universe if s not in retained]
+            available = [s for s in universe if s not in set(previous_names)]
             entrants = rng.sample(available, count-overlap)
             chosen = {s: weight for s in retained | set(entrants)}
         actual_turnover = turnover_between(chosen, previous_random)
