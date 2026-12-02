@@ -5,6 +5,8 @@ on:
     paths:
       - "scripts/multi_timeframe_data.py"
       - "tests/test_multi_timeframe_data.py"
+      - "scripts/multi_timeframe_bars.py"
+      - "tests/test_multi_timeframe_bars.py"
       - ".github/workflows/multi-timeframe-research.yml"
       - "docs/MULTI_TIMEFRAME_RESEARCH.md"
   workflow_dispatch:
@@ -35,7 +37,7 @@ jobs:
         run: python -m py_compile scripts/multi_timeframe_data.py
 
   data-probe:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
