@@ -2,7 +2,10 @@
 """M1 dynamic MOEX universe scan: public ISS only, read-only, no credentials/orders."""
 from __future__ import annotations
 import csv, json, sys, time
-from scripts.moex_iss_tls import create_iss_ssl_context
+try:
+    from scripts.moex_iss_tls import create_iss_ssl_context
+except ModuleNotFoundError:  # direct execution: python scripts/m1_dynamic_universe.py
+    from moex_iss_tls import create_iss_ssl_context
 import urllib.error, urllib.parse, urllib.request
 from datetime import date, timedelta
 from pathlib import Path
