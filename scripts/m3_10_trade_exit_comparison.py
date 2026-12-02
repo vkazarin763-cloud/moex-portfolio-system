@@ -8,6 +8,7 @@ open[t+1]. Research only; this is not a portfolio or live-trading system.
 from __future__ import annotations
 import csv, json, sys
 from collections import defaultdict
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -28,7 +29,7 @@ RISK_BUDGET_RUB = 1000.0
 SWING_LOOKBACK = 10
 SWING_BUFFER_ATR = 0.25
 MIN_OOS_BARS = 60
-VARIANTS = ("baseline_signal_exit", "atr_1_5x_2R", "adaptive_swing_2R")
+VARIANTS = ("baseline_signal_exit", "atr_1_5x_1R", "atr_1_5x_1_5R", "atr_1_5x_2R", "atr_1_5x_3R", "atr_1_5x_5R", "atr_1_5x_trailing_2ATR", "adaptive_swing_2R")
 
 
 def make_adaptive_plan(side: str, entry: float, atr: float, prior_bars: list[dict[str, Any]]) -> TradePlan:
@@ -61,7 +62,8 @@ def close_at_price(plan: TradePlan, price: float, reason: str) -> dict[str, Any]
             "net_return_pct": net / plan.entry * 100.0,
             "risk_per_unit": plan.risk_per_unit,
             "planned_reward_per_unit": plan.reward_per_unit,
-            "planned_rr": plan.risk_reward, "realized_r": net / plan.risk_per_unit}
+            "planned_rr": plan.risk_reward, "realized_r": net / plan.risk_per_unit,
+            "stop_price": plan.stop, "target_price": plan.target}
 
 
 def _exit_record(plan: TradePlan, hit) -> dict[str, Any]:
@@ -70,7 +72,8 @@ def _exit_record(plan: TradePlan, hit) -> dict[str, Any]:
             "net_pnl_per_unit": hit.net_pnl_per_unit, "net_return_pct": hit.net_return_pct,
             "risk_per_unit": plan.risk_per_unit,
             "planned_reward_per_unit": plan.reward_per_unit,
-            "planned_rr": plan.risk_reward, "realized_r": hit.realized_r}
+            "planned_rr": plan.risk_reward, "realized_r": hit.realized_r,
+            "stop_price": plan.stop, "target_price": plan.target}
 
 
 def apply_ruble_risk_budget(trades: list[dict[str, Any]], risk_budget_rub: float = RISK_BUDGET_RUB) -> None:
@@ -110,12 +113,31 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
         if position is not None:
             # Signal exit fills at the next open, before that day's high/low.
             if desired != position["direction"]:
-                trades.append(close_at_price(position["plan"], float(next_bar["open"]), "SIGNAL_EXIT"))
+                trade = close_at_price(position["plan"], float(next_bar["open"]), "SIGNAL_EXIT")
+                trade.update({"entry_date": position.get("entry_date", ""), "exit_date": next_bar.get("date", "")})
+                trades.append(trade)
                 position = None
             elif variant != "baseline_signal_exit":
+                if variant == "atr_1_5x_trailing_2ATR":
+                    # Update from completed bars only; next_bar is still in the future.
+                    atr_now = calculate_atr(bars[:i + 1], ATR_PERIOD)
+                    completed = bars[position["entry_index"]:i + 1]
+                    if completed:
+                        if position["plan"].side == "LONG":
+                            peak = max(float(b["high"]) for b in completed)
+                            tightened = max(position["plan"].stop, peak - 2.0 * atr_now)
+                        else:
+                            trough = min(float(b["low"]) for b in completed)
+                            tightened = min(position["plan"].stop, trough + 2.0 * atr_now)
+                        if (position["plan"].side == "LONG" and tightened < position["plan"].entry) or (position["plan"].side == "SHORT" and tightened > position["plan"].entry):
+                            position["plan"] = replace(position["plan"], stop=tightened,
+                                risk_per_unit=abs(position["plan"].entry-tightened),
+                                risk_reward=position["plan"].reward_per_unit/abs(position["plan"].entry-tightened))
                 hit = resolve_exit(position["plan"], next_bar, COST_BPS_PER_SIDE)
                 if hit is not None:
-                    trades.append(_exit_record(position["plan"], hit))
+                    trade = _exit_record(position["plan"], hit)
+                    trade.update({"entry_date": position.get("entry_date", ""), "exit_date": next_bar.get("date", "")})
+                    trades.append(trade)
                     position = None
                     closed_intraday = True
         # After an intraday stop/target, a new position cannot be opened
@@ -136,8 +158,15 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
                     stop = entry - risk if side == "LONG" else entry + risk
                     target = entry + risk * REWARD_R if side == "LONG" else entry - risk * REWARD_R
                     plan = TradePlan(side, entry, stop, target, risk, risk * REWARD_R, REWARD_R)
-                elif variant == "atr_1_5x_2R":
-                    plan = make_trade_plan(side, entry, atr, STOP_ATR, REWARD_R)
+                elif variant.startswith("atr_1_5x_") and variant != "atr_1_5x_trailing_2ATR":
+                    reward_token = variant.removeprefix("atr_1_5x_").removesuffix("R")
+                    reward_multiple = float(reward_token.replace("_", "."))
+                    plan = make_trade_plan(side, entry, atr, STOP_ATR, reward_multiple)
+                elif variant == "atr_1_5x_trailing_2ATR":
+                    risk = STOP_ATR * atr
+                    stop = entry - risk if side == "LONG" else entry + risk
+                    target = entry + risk * 10000 if side == "LONG" else max(0.000001, entry - risk * 0.999999)
+                    plan = TradePlan(side, entry, stop, target, risk, abs(target-entry), abs(target-entry)/risk)
                 elif variant == "adaptive_swing_2R":
                     plan = make_adaptive_plan(side, entry, atr, bars[:i + 1])
                 else:
@@ -145,16 +174,20 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
             except ValueError:
                 invalid_plans += 1
                 continue
-            position = {"direction": desired, "plan": plan}
+            position = {"direction": desired, "plan": plan, "entry_index": i + 1, "entry_date": next_bar.get("date", "")}
             # For a fresh entry, today's high/low is after the opening fill.
             if variant != "baseline_signal_exit":
                 hit = resolve_exit(plan, next_bar, COST_BPS_PER_SIDE)
                 if hit is not None:
-                    trades.append(_exit_record(plan, hit))
+                    trade = _exit_record(plan, hit)
+                    trade.update({"entry_date": next_bar.get("date", ""), "exit_date": next_bar.get("date", "")})
+                    trades.append(trade)
                     position = None
     if position is not None:
         final_close = float(bars[min(end - 1, len(bars) - 1)]["close"])
-        trades.append(close_at_price(position["plan"], final_close, "WINDOW_END"))
+        trade = close_at_price(position["plan"], final_close, "WINDOW_END")
+        trade.update({"entry_date": position.get("entry_date", ""), "exit_date": bars[min(end - 1, len(bars) - 1)].get("date", "")})
+        trades.append(trade)
     apply_ruble_risk_budget(trades)
     return {"trades": trades, "invalid_plans": invalid_plans}
 
@@ -215,12 +248,15 @@ def run_experiment(histories: dict[str, list[dict[str, Any]]]) -> dict[str, Any]
                    "start": bars[start]["date"], "end": bars[end - 1]["date"], "variants": {}}
             for variant in VARIANTS:
                 result = simulate_variant(bars, signals, start, end, variant)
+                for trade_number, trade in enumerate(result["trades"], start=1):
+                    trade.update({"symbol": symbol, "window": window_idx + 1, "variant": variant, "trade_number": trade_number})
                 combined[variant].extend(result["trades"])
                 row["variants"][variant] = {**summarize(result["trades"]),
                                              "invalid_plans": result["invalid_plans"],
                                              "by_side": summarize_by_side(result["trades"])}
             per_window.append(row)
-    return {"per_window": per_window,
+    trade_journal = [trade for variant_trades in combined.values() for trade in variant_trades]
+    return {"per_window": per_window, "trade_journal": trade_journal,
             "summary": {name: {**summarize(trades), "by_side": summarize_by_side(trades)}
                         for name, trades in combined.items()},
             "instruments_tested": len({r["symbol"] for r in per_window}),
@@ -253,7 +289,8 @@ def main() -> int:
             "oos_split": "Chronological 70% history reserved before 30% OOS; OOS split into three consecutive windows per instrument.",
             "entry_exit_timing": "Signal at close[t]; entry and signal exit at open[t+1]. Stop/target checked on post-entry daily OHLC.",
             "baseline": "No stop/target; exit only on changed Donchian20 signal or OOS window end.",
-            "atr_variant": "ATR(14) stop at 1.5x ATR; take profit at 2R.",
+            "atr_variants": "ATR(14) stop at 1.5x ATR; fixed targets at 1R, 1.5R, 2R, 3R and 5R.",
+            "trailing_variant": "Initial stop at 1.5x ATR; then trail best completed daily high/low by 2x ATR; no fixed take-profit. Trail updates use only completed bars.",
             "adaptive_variant": "Stop is farther of 1.5x ATR or 10-bar swing extreme plus/minus 0.25 ATR; target at 2R.",
             "costs": {"fee_bps_per_side": FEE_BPS, "slippage_bps_per_side": SLIPPAGE_BPS,
                       "cost_bps_per_side": COST_BPS_PER_SIDE,
@@ -295,6 +332,11 @@ def main() -> int:
                 side_row = dict(side_metrics)
                 side_row["exit_reasons"] = json.dumps(side_row["exit_reasons"], ensure_ascii=False, sort_keys=True)
                 writer.writerow({"variant": name, "side": side, **side_row})
+    journal_fields = ["symbol", "window", "variant", "trade_number", "side", "entry_date", "exit_date", "entry", "stop_price", "target_price", "exit", "risk_per_unit", "planned_reward_per_unit", "planned_rr", "exit_reason", "gross_pnl_per_unit", "net_pnl_per_unit", "net_return_pct", "realized_r", "risk_budget_rub", "theoretical_units", "position_notional_rub", "planned_loss_at_stop_rub_including_costs", "planned_profit_at_target_rub_net_estimate", "realized_pnl_rub"]
+    with (out / "m3_10_trade_journal.csv").open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=journal_fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(report["trade_journal"])
     print("M3.10 SUMMARY:", json.dumps(report["summary"], ensure_ascii=False))
     print(f"M3.10 DATA: {len(histories)} clean / {len(audits)} loaded; {result['window_count']} instrument-windows")
     print("M3.10 RESULT: PASS — per-trade exit comparison completed")
