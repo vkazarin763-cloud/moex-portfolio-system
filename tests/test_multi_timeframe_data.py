@@ -21,8 +21,8 @@ class MultiTimeframeDataTests(unittest.TestCase):
     def test_candle_bounds_uses_actual_iss_rows(self):
         item = {"engine": "stock", "market": "shares", "board": "TQBR", "symbol": "SBER"}
         payload = {"borders": {
-            "columns": ["begin", "end"],
-            "data": [["2026-01-01 10:00:00", "2026-03-01 18:00:00"]],
+            "columns": ["begin", "end", "interval"],
+            "data": [["2026-01-01 10:00:00", "2026-03-01 18:00:00", 60], ["2007-07-01 00:00:00", "2026-12-31 00:00:00", 31]],
         }}
         with patch.object(mtf, "get_json", return_value=payload):
             result = mtf.candle_bounds(item, 60)
@@ -30,9 +30,24 @@ class MultiTimeframeDataTests(unittest.TestCase):
         self.assertEqual(result["first_candle"], "2026-01-01 10:00:00")
         self.assertEqual(result["last_candle"], "2026-03-01 18:00:00")
 
+    def test_candle_bounds_filters_requested_interval(self):
+        item = {"engine": "stock", "market": "shares", "board": "TQBR", "symbol": "SBER"}
+        payload = {"borders": {
+            "columns": ["begin", "end", "interval"],
+            "data": [
+                ["2011-11-17 10:00:00", "2026-12-02 16:34:42", 60],
+                ["2007-07-01 00:00:00", "2026-12-31 00:00:00", 31],
+            ],
+        }}
+        with patch.object(mtf, "get_json", return_value=payload):
+            result = mtf.candle_bounds(item, 60)
+        self.assertEqual(result["first_candle"], "2011-11-17 10:00:00")
+        self.assertEqual(result["last_candle"], "2026-12-02 16:34:42")
+        self.assertEqual(result["reported_rows"], 1)
+
     def test_empty_candle_bounds_is_not_fabricated(self):
         item = {"engine": "stock", "market": "shares", "board": "TQBR", "symbol": "SBER"}
-        payload = {"candleborders": {"columns": ["begin", "end"], "data": []}}
+        payload = {"candleborders": {"columns": ["begin", "end", "interval"], "data": []}}
         with patch.object(mtf, "get_json", return_value=payload):
             result = mtf.candle_bounds(item, 60)
         self.assertFalse(result["available"])
