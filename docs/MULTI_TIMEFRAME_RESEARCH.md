@@ -1,6 +1,6 @@
 # Multi-timeframe research experiment
 
-**Status:** design in progress; no timeframe results have been produced yet.
+**Status:** data retrieval and calendar aggregation modules implemented with unit tests; no timeframe results have been produced yet. The GitHub Actions runner currently rejects the MOEX ISS TLS certificate chain, so the live data probe is not treated as a data-availability result; certificate validation remains enabled.
 **Branch:** `experiment/multi-timeframe-research`
 **Scope:** historical research only. No live execution, broker access, paper-ledger integration, or changes to the existing M2/M3 baseline.
 
@@ -64,8 +64,8 @@ A failed or inconclusive result is a valid outcome. No strategy is automatically
 
 ## Implementation sequence
 
-1. Add and test MOEX ISS interval-aware candle retrieval and data-quality metadata.
-2. Build deterministic weekly/monthly aggregation from validated daily candles and tests for calendar boundaries/incomplete bars.
+1. Add and test MOEX ISS interval-aware candle retrieval and data-quality metadata. Implemented; unit tests pass. Live probe is blocked by the CI runner's TLS trust environment, not by an ISS no-data response.
+2. Build deterministic weekly/monthly aggregation from validated daily candles and tests for calendar boundaries/incomplete bars. Implemented with incomplete current periods excluded by default.
 3. Add a common strategy evaluator with timeframe-aware signal/fill timing.
 4. Run independent timeframe variants and the multi-timeframe combinations.
 5. Publish machine-readable reports and a concise comparison; only then revisit M4 integration.
