@@ -20,7 +20,7 @@ class MultiTimeframeDataTests(unittest.TestCase):
 
     def test_candle_bounds_uses_actual_iss_rows(self):
         item = {"engine": "stock", "market": "shares", "board": "TQBR", "symbol": "SBER"}
-        payload = {"candleborders": {
+        payload = {"borders": {
             "columns": ["begin", "end"],
             "data": [["2026-01-01 10:00:00", "2026-03-01 18:00:00"]],
         }}
