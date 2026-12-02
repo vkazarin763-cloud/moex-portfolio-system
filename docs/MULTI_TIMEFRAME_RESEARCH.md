@@ -90,11 +90,36 @@ The probe now fetches both actual hourly (ISS interval 60) and daily (ISS interv
 
 ### First CircleCI data probe — 2026-12-02
 
-- CircleCI pipeline #2 passed on commit `9fb49f0`; both the unit-test job and MOEX data-probe job completed successfully.
+- CircleCI pipeline #9 passed on commit `4ed8330`; both the unit-test job and MOEX data-probe/audit job completed successfully in 9m 13s.
 - Scope: 40 of 77 M1-eligible share candidates, requested window 2025-12-02 through 2026-12-02.
-- The per-instrument artifact contains 40 successful hourly/daily pairs. Recomputed from the 40-row instrument table: 13,200 daily candles and 199,694 hourly candles. Invalid OHLCV rows and duplicate timestamps were zero; no series hit the 30-page cap.
-- All 40 instruments had at least one hourly candle on each date with a daily candle. This is date-level alignment only; it does not prove that all expected intraday hours are present. Some instruments had as few as one hourly candle on an observed session.
-- Daily and hourly weekend-dated candles are not automatically discarded; the audit records them for review. Corporate-action and dividend adjustments remain unverified.
+- The raw-candle audit confirmed 40 successful hourly/daily pairs: 13,200 valid daily candles and 199,729 valid hourly candles. Invalid OHLCV rows, duplicate timestamps, metadata-count mismatches, and daily dates without an hourly candle were all zero. All 40 series stayed within the 30-page cap.
+- The audit found 3,037 daily and 27,937 hourly weekend-dated candles. These are not automatically data errors: MOEX introduced weekend stock trading on 1 March 2025, and defines the additional weekend session as part of the next regular trading day. The current pipeline counts weekend-dated candles but has not yet remapped them to the exchange trading date.
+- Eight instruments had sessions with only 1–5 hourly candles (324 such sessions total): VSYD 137, UKUZ 80, SAGO 54, KROT 40, AKRN 10, INCB 1, RBCM 1, NKNC 1. These remain usable for daily research but need a separate hourly liquidity/completeness filter.
+- The audit produced 2,012 weekly and 435 monthly bars from daily candles. Important: these are currently calendar-date aggregates only. Until weekend-session timestamps are attributed to the next MOEX trading day, weekly/monthly bars are provisional and must not enter strategy backtests.
+- Corporate-action and dividend adjustments remain unverified.
 - A follow-up audit step now reads the actual exported CSV files, compares their valid row counts with the probe JSON, checks OHLCV and duplicates, reports weekend candles and sparse hourly sessions, and writes weekly/monthly bars derived from daily candles. Partial calendar periods crossing either edge of the requested date range are excluded.
 - Machine-readable outputs: `reports/multi_timeframe_data_audit.json`, `reports/multi_timeframe_data_audit.csv`, plus per-symbol `*_weekly.csv` and `*_monthly.csv`.
 - This probe is a data-quality milestone only. It is not a strategy backtest and does not establish profitability.
+
+
+### MOEX weekend-session attribution — required before timeframe backtests
+
+MOEX's official documentation confirms that the additional weekend stock session runs on Saturday and/or Sunday and is considered part of the next regular trading day. See the [MOEX weekend session description](https://www.moex.com/a8920) and its [March 2025 launch notice](https://www.moex.com/n77931).
+
+The current data probe retains the ISS candle's calendar timestamp. The current weekly/monthly aggregator groups those daily rows by calendar week/month. This is not yet a safe exchange-session attribution rule around weekends and month boundaries. Therefore:
+
+- Weekend candles are retained; they are not automatically treated as erroneous or deleted.
+- Weekly/monthly bars from the current audit are explicitly provisional and excluded from strategy evaluation.
+- The next data-engineering task is to map Saturday/Sunday session candles to the next MOEX trading date using the official trading calendar/session metadata, then re-aggregate and test week/month boundary cases.
+- Hourly-only comparisons must also distinguish weekend session hours from weekday sessions and apply an instrument-specific eligibility/liquidity filter.
+- Daily-only comparisons may proceed only after the daily bar semantics and weekend aggregation treatment are explicitly fixed and documented.
+
+### First audit output — authoritative artifact counts
+
+- Instruments: 40; status `ok`: 40; status not OK: 0.
+- Valid candles: daily 13,200; hourly 199,729.
+- Weekend-dated candles: daily 3,037; hourly 27,937.
+- Invalid OHLCV rows: 0; duplicate timestamps: 0; metadata count mismatches: 0.
+- Daily dates without any hourly candle: 0.
+- Provisional derived bars: weekly 2,012; monthly 435.
+- Eight instruments have at least one 1–5-hourly-candle session; total such sessions: 324.
