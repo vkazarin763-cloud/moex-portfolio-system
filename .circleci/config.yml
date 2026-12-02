@@ -1,0 +1,100 @@
+version: 2.1
+
+jobs:
+  tests:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Run unit tests
+          command: python -m unittest discover -s tests -v
+      - run:
+          name: Compile research scripts
+          command: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_bars.py scripts/moex_iss_tls.py
+
+  moex-data-probe:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Install curl and OpenSSL
+          command: |
+            sudo apt-get update
+            sudo apt-get install -y curl openssl
+      - run:
+          name: Install verified MOEX/NCA TLS trust chain
+          command: |
+            set -euo pipefail
+            mkdir -p /tmp/moex-ca
+            curl --fail --show-error --location --proto '=https' --tlsv1.2 \
+              https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt \
+              -o /tmp/moex-ca/russian_trusted_root_ca_pem.crt
+            curl --fail --show-error --location --proto '=https' --tlsv1.2 \
+              https://gu-st.ru/content/lending/russian_trusted_sub_ca_pem.crt \
+              -o /tmp/moex-ca/russian_trusted_sub_ca_pem.crt
+            openssl x509 -in /tmp/moex-ca/russian_trusted_root_ca_pem.crt -noout -checkend 0
+            openssl x509 -in /tmp/moex-ca/russian_trusted_sub_ca_pem.crt -noout -checkend 0
+            cat /tmp/moex-ca/russian_trusted_root_ca_pem.crt > /tmp/moex-ca/ca-bundle.pem
+            printf '\\n' >> /tmp/moex-ca/ca-bundle.pem
+            cat /tmp/moex-ca/russian_trusted_sub_ca_pem.crt >> /tmp/moex-ca/ca-bundle.pem
+            printf '\\n' >> /tmp/moex-ca/ca-bundle.pem
+            echo 'export MOEX_CA_BUNDLE=/tmp/moex-ca/ca-bundle.pem' >> "$BASH_ENV"
+      - run:
+          name: Verify live MOEX ISS hourly access
+          command: |
+            python - <<'PY'
+            from datetime import date, timedelta
+            import json
+            from scripts.multi_timeframe_data import candle_bounds, fetch_candles
+
+            symbols = ["SBER", "GAZP", "LKOH", "VTBR", "YDEX"]
+            start = (date.today() - timedelta(days=30)).isoformat()
+            report = []
+            for symbol in symbols:
+                instrument = {
+                    "engine": "stock", "market": "shares",
+                    "board": "TQBR", "symbol": symbol,
+                }
+                try:
+                    bounds = candle_bounds(instrument, 60)
+                    sample = fetch_candles(instrument, 60, start, date.today().isoformat())
+                    report.append({
+                        "symbol": symbol,
+                        "hourly_bounds": bounds,
+                        "sample": {key: value for key, value in sample.items() if key != "candles"},
+                        "status": "ok" if sample["candles"] else "no_hourly_candles_in_window",
+                    })
+                except Exception as exc:
+                    report.append({"symbol": symbol, "status": "fetch_error", "error": f"{type(exc).__name__}: {exc}"})
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            if not any(row["symbol"] == "SBER" and row["status"] == "ok" for row in report):
+                raise SystemExit("SBER hourly data smoke test failed")
+            PY
+      - run:
+          name: Build bounded M1 universe
+          command: python scripts/m1_dynamic_universe.py
+      - run:
+          name: Probe hourly and daily history
+          command: python scripts/multi_timeframe_data.py --max-instruments 40 --days 365
+      - store_artifacts:
+          path: reports/multi_timeframe_data_probe.json
+          destination: multi_timeframe_data_probe.json
+      - store_artifacts:
+          path: reports/multi_timeframe_data_probe.csv
+          destination: multi_timeframe_data_probe.csv
+      - store_artifacts:
+          path: reports/multi_timeframe_candles
+          destination: multi_timeframe_candles
+
+workflows:
+  research:
+    jobs:
+      - tests
+      - moex-data-probe:
+          filters:
+            branches:
+              only: experiment/multi-timeframe-research
