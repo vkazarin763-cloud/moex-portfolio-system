@@ -1,0 +1,40 @@
+name: M3.11 technical exit comparison
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feature/per-trade-risk-management"
+    paths:
+      - "scripts/m3_11_technical_exit_comparison.py"
+      - ".github/workflows/m3-11-technical-exit-comparison.yml"
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Trust verified MOEX root CA
+        run: |
+          set -euo pipefail
+          root=/tmp/russian_trusted_root_ca_pem.crt
+          curl --fail --location --proto '=https' --tlsv1.2 https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt --output "$root"
+          openssl x509 -in "$root" -noout -subject -fingerprint -sha256
+          openssl verify -CAfile "$root" "$root"
+          cat /etc/ssl/certs/ca-certificates.crt "$root" > /tmp/moex-ca-bundle.crt
+          echo "SSL_CERT_FILE=/tmp/moex-ca-bundle.crt" >> "$GITHUB_ENV"
+      - name: Build universe and validate data
+        run: python scripts/m1_dynamic_universe.py
+      - name: Run M3.11 technical exit comparison
+        run: python scripts/m3_11_technical_exit_comparison.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m3-11-technical-exit-comparison
+          path: |
+            reports/m3_11_technical_exit_comparison.json
+            reports/m3_11_technical_exit_summary.csv
+            reports/m3_11_technical_exit_journal.csv
