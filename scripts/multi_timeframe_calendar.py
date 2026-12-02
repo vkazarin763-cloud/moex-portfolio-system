@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Read-only MOEX stock-market trading-date calendar adapter.
+
+The stock calendar distinguishes ordinary trading dates, holidays, transferred
+working days, and weekend additional sessions (ДСВД). Weekend sessions are
+attributed by MOEX to the next regular trading date; never infer that date by
+adding one or two calendar days.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+try:
+    from scripts.multi_timeframe_data import get_json, table_rows
+except ModuleNotFoundError:  # direct execution: python scripts/multi_timeframe_calendar.py
+    from multi_timeframe_data import get_json, table_rows
+
+
+class CalendarError(ValueError):
+    pass
+
+
+def parse_stock_calendar(payload: dict[str, Any]) -> dict[str, Any]:
+    rows = table_rows(payload, "off_days")
+    if not rows:
+        raise CalendarError("MOEX stock calendar returned no off_days rows")
+
+    by_date: dict[str, dict[str, Any]] = {}
+    mapping: dict[str, str | None] = {}
+    counts: Counter[str] = Counter()
+
+    for row in rows:
+        raw_day = row.get("tradedate")
+        try:
+            day = date.fromisoformat(str(raw_day))
+        except (TypeError, ValueError) as exc:
+            raise CalendarError(f"Invalid calendar tradedate: {raw_day!r}") from exc
+        day_key = day.isoformat()
+        if day_key in by_date:
+            raise CalendarError(f"Duplicate stock calendar date: {day_key}")
+
+        reason = str(row.get("reason") or "").strip().upper()
+        if reason not in {"W", "N", "T", "H"}:
+            raise CalendarError(f"Unknown MOEX stock calendar reason {reason!r} on {day_key}")
+
+        session_raw = row.get("trade_session_date")
+        session_date: date | None = None
+        if session_raw not in (None, ""):
+            try:
+                session_date = date.fromisoformat(str(session_raw))
+            except ValueError as exc:
+                raise CalendarError(
+                    f"Invalid trade_session_date {session_raw!r} on {day_key}"
+                ) from exc
+
+        is_traded_raw = row.get("is_traded")
+        is_traded = None if is_traded_raw in (None, "") else int(is_traded_raw)
+
+        if reason == "W":
+            if session_date is None:
+                raise CalendarError(f"Weekend session {day_key} has no MOEX trade_session_date")
+            if session_date <= day:
+                raise CalendarError(
+                    f"Weekend session {day_key} must map to a later trading date, got {session_date}"
+                )
+            mapped = session_date.isoformat()
+        elif reason in {"N", "T"}:
+            if is_traded not in (None, 1):
+                raise CalendarError(f"Trading date {day_key} has is_traded={is_traded!r}")
+            mapped = day_key
+        else:  # H — official holiday; it is not itself a regular trading date.
+            if is_traded == 1:
+                raise CalendarError(f"Holiday {day_key} unexpectedly has is_traded=1")
+            mapped = None
+
+        by_date[day_key] = {
+            "tradedate": day_key,
+            "reason": reason,
+            "is_traded": is_traded,
+            "trade_session_date": session_date.isoformat() if session_date else None,
+            "mapped_trading_date": mapped,
+        }
+        mapping[day_key] = mapped
+        counts[reason] += 1
+
+    return {
+        "calendar_rows": len(rows),
+        "reason_counts": dict(sorted(counts.items())),
+        "date_mapping": mapping,
+        "rows": [by_date[key] for key in sorted(by_date)],
+        "source": "MOEX ISS /iss/calendars/stock.json",
+        "read_only": True,
+        "execution_enabled": False,
+    }
+
+
+def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
+    try:
+        start_date = date.fromisoformat(start)
+        end_date = date.fromisoformat(end)
+    except ValueError as exc:
+        raise CalendarError("Calendar range must use ISO dates") from exc
+    if end_date < start_date:
+        raise CalendarError("Calendar end must not precede start")
+    payload = get_json("/calendars/stock.json", {
+        "from": start_date.isoformat(),
+        "till": end_date.isoformat(),
+        "show_all_days": "1",
+        "iss.only": "off_days",
+    })
+    report = parse_stock_calendar(payload)
+    expected_days = (end_date - start_date).days + 1
+    report["requested_window"] = {"from": start, "till": end, "calendar_days": expected_days}
+    report["coverage_complete"] = report["calendar_rows"] == expected_days
+    return report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--from-date", default=(date.today() - timedelta(days=365)).isoformat())
+    parser.add_argument("--till-date", default=(date.today() + timedelta(days=10)).isoformat())
+    parser.add_argument("--output", default="reports/moex_stock_calendar.json")
+    args = parser.parse_args()
+    report = fetch_stock_calendar(args.from_date, args.till_date)
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({
+        "requested_window": report["requested_window"],
+        "calendar_rows": report["calendar_rows"],
+        "coverage_complete": report["coverage_complete"],
+        "reason_counts": report["reason_counts"],
+        "weekend_mappings": [
+            row for row in report["rows"] if row["reason"] == "W"
+        ][:20],
+        "read_only": True,
+        "execution_enabled": False,
+    }, ensure_ascii=False))
+    if not report["coverage_complete"]:
+        raise CalendarError("MOEX stock calendar did not cover every requested calendar date")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
