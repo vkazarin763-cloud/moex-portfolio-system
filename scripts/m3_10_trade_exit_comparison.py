@@ -184,9 +184,9 @@ def summarize(trades: list[dict[str, Any]]) -> dict[str, Any]:
             "expectancy_pct": round(sum(returns) / len(returns), 5),
             "mean_realized_r": round(sum(float(t["realized_r"]) for t in trades) / len(trades), 4),
             "exit_reasons": dict(sorted(reasons.items())),
-            "mean_realized_pnl_rub": round(sum(float(t["realized_pnl_rub"]) for t in trades) / len(trades), 2),
-            "mean_position_notional_rub": round(sum(float(t["position_notional_rub"]) for t in trades) / len(trades), 2),
-            "mean_planned_profit_at_target_rub": round(sum(float(t["planned_profit_at_target_rub_net_estimate"]) for t in trades) / len(trades), 2)}
+            "mean_realized_pnl_rub": round(sum(float(t.get("realized_pnl_rub", 0.0)) for t in trades) / len(trades), 2),
+            "mean_position_notional_rub": round(sum(float(t.get("position_notional_rub", 0.0)) for t in trades) / len(trades), 2),
+            "mean_planned_profit_at_target_rub": round(sum(float(t.get("planned_profit_at_target_rub_net_estimate", 0.0)) for t in trades) / len(trades), 2)}
 
 
 def summarize_by_side(trades: list[dict[str, Any]]) -> dict[str, Any]:
