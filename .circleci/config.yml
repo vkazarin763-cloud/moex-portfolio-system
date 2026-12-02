@@ -12,7 +12,7 @@ jobs:
           command: python -m unittest discover -s tests -v
       - run:
           name: Compile research scripts
-          command: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_bars.py scripts/moex_iss_tls.py scripts/multi_timeframe_tls_smoke.py scripts/multi_timeframe_audit.py scripts/multi_timeframe_calendar.py
+          command: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_bars.py scripts/moex_iss_tls.py scripts/multi_timeframe_tls_smoke.py scripts/multi_timeframe_audit.py scripts/multi_timeframe_calendar.py scripts/run_moex_probe.py
 
   moex-data-probe:
     docker:
@@ -21,48 +21,11 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Install curl and OpenSSL
-          command: |
-            sudo apt-get update
-            sudo apt-get install -y curl openssl
-      - run:
-          name: Install verified MOEX/NCA TLS trust chain
-          command: |
-            set -euo pipefail
-            mkdir -p /tmp/moex-ca
-            curl --fail --show-error --location --proto '=https' --tlsv1.2 \
-              https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt \
-              -o /tmp/moex-ca/russian_trusted_root_ca_pem.crt
-            curl --fail --show-error --location --proto '=https' --tlsv1.2 \
-              https://gu-st.ru/content/lending/russian_trusted_sub_ca_pem.crt \
-              -o /tmp/moex-ca/russian_trusted_sub_ca_pem.crt
-            openssl x509 -in /tmp/moex-ca/russian_trusted_root_ca_pem.crt -noout -checkend 0
-            openssl x509 -in /tmp/moex-ca/russian_trusted_sub_ca_pem.crt -noout -checkend 0
-            cat /tmp/moex-ca/russian_trusted_root_ca_pem.crt > /tmp/moex-ca/ca-bundle.pem
-            printf '\n' >> /tmp/moex-ca/ca-bundle.pem
-            cat /tmp/moex-ca/russian_trusted_sub_ca_pem.crt >> /tmp/moex-ca/ca-bundle.pem
-            printf '\n' >> /tmp/moex-ca/ca-bundle.pem
-            echo 'export MOEX_CA_BUNDLE=/tmp/moex-ca/ca-bundle.pem' >> "$BASH_ENV"
-      - run:
-          name: Initialize calendar diagnostics
-          command: |
-            mkdir -p reports
-            printf '{"status":"not_started"}\\n' > reports/moex_calendar_diagnostic.json
-      - run:
-          name: Fetch official MOEX stock trading calendar
-          command: python scripts/multi_timeframe_calendar.py
-      - run:
-          name: Verify live MOEX ISS hourly access
-          command: python scripts/multi_timeframe_tls_smoke.py
-      - run:
-          name: Build bounded M1 universe
-          command: python scripts/m1_dynamic_universe.py
-      - run:
-          name: Probe hourly and daily history
-          command: python scripts/multi_timeframe_data.py --max-instruments 40 --days 365
-      - run:
-          name: Audit exported candles and derive weekly/monthly bars
-          command: python scripts/multi_timeframe_audit.py
+          name: Run read-only MOEX probe with full failure diagnostics
+          command: python scripts/run_moex_probe.py
+      - store_artifacts:
+          path: reports/moex_calendar_diagnostic.json
+          destination: moex_calendar_diagnostic.json
       - store_artifacts:
           path: reports/moex_stock_calendar.json
           destination: moex_stock_calendar.json
@@ -81,14 +44,8 @@ jobs:
       - store_artifacts:
           path: reports/multi_timeframe_candles
           destination: multi_timeframe_candles
-      - store_artifacts:
-          path: reports/moex_calendar_diagnostic.json
-          destination: moex_calendar_diagnostic.json
-      - store_artifacts:
-          path: reports/moex_stock_calendar.json
-          destination: moex_stock_calendar.json
       - run:
-          name: Publish calendar diagnostic to isolated GitHub branch
+          name: Publish probe diagnostic to isolated GitHub branch
           when: always
           command: bash scripts/publish_calendar_diagnostic.sh
 
