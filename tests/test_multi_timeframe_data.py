@@ -47,7 +47,7 @@ class MultiTimeframeDataTests(unittest.TestCase):
 
     def test_empty_candle_bounds_is_not_fabricated(self):
         item = {"engine": "stock", "market": "shares", "board": "TQBR", "symbol": "SBER"}
-        payload = {"candleborders": {"columns": ["begin", "end", "interval"], "data": []}}
+        payload = {"borders": {"columns": ["begin", "end", "interval"], "data": []}}
         with patch.object(mtf, "get_json", return_value=payload):
             result = mtf.candle_bounds(item, 60)
         self.assertFalse(result["available"])
