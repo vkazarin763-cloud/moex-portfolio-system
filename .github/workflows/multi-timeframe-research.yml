@@ -134,3 +134,4 @@ jobs:
           path: |
             reports/multi_timeframe_data_probe.json
             reports/multi_timeframe_data_probe.csv
+            reports/multi_timeframe_candles/*.csv
