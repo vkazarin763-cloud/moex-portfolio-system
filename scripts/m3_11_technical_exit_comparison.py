@@ -76,17 +76,21 @@ def indicators(bars: list[dict[str, Any]]) -> dict[str, list[float]]:
         bull=close[1]>=close[0]; ep=high[0] if bull else low[0]
         cur=low[0] if bull else high[0]; af=0.02
         for i in range(1,len(close)):
-            cur=cur+af*(ep-cur)
+            candidate=cur+af*(ep-cur)
             if bull:
-                cur=min(cur,low[i-1],low[i] if i>0 else low[i-1])
-                if low[i]<cur:
+                candidate=min(candidate,low[i-1],low[i-2] if i>=2 else low[i-1])
+                if low[i]<candidate:
                     bull=False; cur=ep; ep=low[i]; af=0.02
-                elif high[i]>ep: ep=high[i]; af=min(.20,af+.02)
+                else:
+                    cur=candidate
+                    if high[i]>ep: ep=high[i]; af=min(.20,af+.02)
             else:
-                cur=max(cur,high[i-1],high[i])
-                if high[i]>cur:
+                candidate=max(candidate,high[i-1],high[i-2] if i>=2 else high[i-1])
+                if high[i]>candidate:
                     bull=True; cur=ep; ep=high[i]; af=0.02
-                elif low[i]<ep: ep=low[i]; af=min(.20,af+.02)
+                else:
+                    cur=candidate
+                    if low[i]<ep: ep=low[i]; af=min(.20,af+.02)
             sar[i]=cur
     upper=[float("nan")]*len(close); lower=[float("nan")]*len(close)
     for i in range(20,len(close)):
