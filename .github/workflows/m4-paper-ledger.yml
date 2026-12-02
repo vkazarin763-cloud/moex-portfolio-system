@@ -6,12 +6,6 @@ on:
       - 'scripts/m4_paper_ledger.py'
       - 'tests/test_m4_paper_ledger.py'
       - '.github/workflows/m4-paper-ledger.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/m4_paper_ledger.py'
-      - 'tests/test_m4_paper_ledger.py'
-      - '.github/workflows/m4-paper-ledger.yml'
   workflow_dispatch:
 
 permissions:
