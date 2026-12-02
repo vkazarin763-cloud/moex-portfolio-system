@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/moex/strategy-research-report.schema.json",
+  "$id": "urn:moex:portfolio-system:strategy-research-report:1.0",
   "title": "MOEX Strategy Research Report",
   "type": "object",
   "additionalProperties": false,
