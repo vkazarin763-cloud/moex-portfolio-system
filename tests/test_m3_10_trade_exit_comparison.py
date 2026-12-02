@@ -46,9 +46,10 @@ class M310TradeExitTests(unittest.TestCase):
         # A fresh signal after a flat period may open a new trade at bar 31.
         bars[31].update({"open": 104, "high": 105, "low": 103, "close": 104})
         result = simulate_variant(bars, signals, 25, 49, "atr_1_5x_2R")
-        stopped = [t for t in result["trades"] if t["exit_reason"] == "STOP_LOSS"]
-        self.assertEqual(len(stopped), 1)
         self.assertEqual(len(result["trades"]), 2)
+        self.assertEqual(result["trades"][0]["entry"], 100)
+        self.assertEqual(result["trades"][0]["exit_reason"], "STOP_LOSS")
+        # No replacement entry at 102 while the old signal persists.
         self.assertEqual(result["trades"][1]["entry"], 104)
 
 
