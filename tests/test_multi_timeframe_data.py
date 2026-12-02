@@ -10,6 +10,27 @@ class MultiTimeframeDataTests(unittest.TestCase):
             "hourly": 60, "daily": 24, "weekly": 7, "monthly": 31
         })
 
+    def test_get_json_retries_transient_request_failure(self):
+        response = type("Response", (), {
+            "__enter__": lambda self: self,
+            "__exit__": lambda self, *args: None,
+            "read": lambda self: b'{"ok": true}',
+        })()
+        with patch.object(mtf.urllib.request, "urlopen", side_effect=[OSError("temporary disconnect"), response]) as request, \\
+             patch.object(mtf.time, "sleep") as sleep:
+            result = mtf.get_json("/test")
+        self.assertEqual(result, {"ok": True})
+        self.assertEqual(request.call_count, 2)
+        sleep.assert_called_once_with(1)
+
+    def test_get_json_reports_failure_after_three_attempts(self):
+        with patch.object(mtf.urllib.request, "urlopen", side_effect=OSError("offline")) as request, \\
+             patch.object(mtf.time, "sleep") as sleep:
+            with self.assertRaisesRegex(mtf.IssError, "after 3 attempts"):
+                mtf.get_json("/test")
+        self.assertEqual(request.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
+
     def test_table_rows_maps_columns(self):
         payload = {"candles": {"columns": ["begin", "close"], "data": [["2026-01-01", 10]]}}
         self.assertEqual(mtf.table_rows(payload, "candles"), [{"begin": "2026-01-01", "close": 10}])
