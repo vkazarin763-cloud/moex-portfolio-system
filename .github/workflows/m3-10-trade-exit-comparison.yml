@@ -32,7 +32,7 @@ jobs:
         run: python -m unittest tests.test_trade_risk tests.test_m3_10_trade_exit_comparison -v
 
   research:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
