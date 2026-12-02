@@ -7,9 +7,26 @@ on:
     paths:
       - "scripts/m3_11_technical_exit_comparison.py"
       - ".github/workflows/m3-11-technical-exit-comparison.yml"
+  pull_request:
+    paths:
+      - "scripts/m3_11_technical_exit_comparison.py"
+      - "scripts/m3_10_trade_exit_comparison.py"
+      - "scripts/trade_risk.py"
+      - ".github/workflows/m3-11-technical-exit-comparison.yml"
 permissions:
   contents: read
 jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile research modules and run existing risk tests
+        run: |
+          python -m py_compile scripts/m3_11_technical_exit_comparison.py scripts/m3_10_trade_exit_comparison.py scripts/trade_risk.py
+          python -m unittest tests.test_trade_risk tests.test_m3_10_trade_exit_comparison -v
   research:
     runs-on: ubuntu-latest
     timeout-minutes: 45
