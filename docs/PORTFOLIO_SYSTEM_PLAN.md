@@ -1,6 +1,6 @@
 # MOEX Portfolio System — architecture decision and roadmap
 
-**Status:** M3.5 hypothetical SHORT/LONG-SHORT research implemented; CI validation pending; no trading execution enabled.
+**Status:** M3.7 strategy discovery grid implemented; CI validation pending. Research only; no trading execution enabled.
 **Goal:** dynamic multi-asset MOEX portfolio with rule-based signals, portfolio construction, risk controls, and rebalancing.
 
 ## Project boundary
@@ -52,18 +52,19 @@ Dynamic Discovery -> Data Quality / Liquidity -> Features
 - Filter, walk-forward, adaptive exposure, and random-portfolio diagnostics.
 - These tests do not establish a robust or production-ready edge.
 
-### M3.5 — SHORT and LONG/SHORT portfolio research: IMPLEMENTED, CI VALIDATION PENDING
-- Compare LONG-only, SHORT-only, and LONG/SHORT on the same clean share sample and common-date calendar.
-- Donchian20 breakout direction with 20-observation cross-sectional momentum ranking.
-- Three chronological non-overlapping out-of-sample windows; each starts flat.
-- LONG-only and SHORT-only: up to 10 names, max 10% absolute weight per name, gross exposure up to 100%.
-- LONG/SHORT: up to five longs and five shorts; each side targets up to 50% gross exposure, max 10% per name.
-- Apply the same 5 bps fee and 5 bps slippage to absolute signed-weight turnover.
-- Test illustrative annual borrow-cost scenarios of 5%, 15%, and 30%, charged daily on short exposure.
-- Report return, CAGR, max drawdown, Sharpe, turnover, gross exposure, and short exposure.
-- Borrow assumptions are sensitivity scenarios, not actual broker quotes. No borrow availability, dividend compensation, margin, recall, or forced buy-in is modeled.
+### M3.5-M3.6 — SHORT research: IMPLEMENTED, RESEARCH-ONLY
+- Hypothetical SHORT and LONG/SHORT comparisons with 5%, 15%, and 30% illustrative borrow-cost scenarios.
+- 1,000 random SHORT portfolio paths with matching daily holdings count and gross exposure and closest-feasible turnover matching.
+- Borrow availability, recalls, margin, forced buy-in, dividend compensation and actual broker financing are not verified.
+- M3.6 did not establish a robust advantage over random portfolios; SHORT is not promoted.
 
-**M3.5 acceptance:** unit tests pass; live CI run completes and produces JSON/CSV reports. Compare the three variants across aggregate and each chronological window; do not select a winner from aggregate return alone.
+### M3.7 — Strategy discovery grid: IMPLEMENTED, CI VALIDATION PENDING
+- Compare nine deterministic LONG candidates: Donchian20/55, momentum20/60/120, SMA20/50, SMA50/100, volatility-adjusted momentum60, and 20-day mean reversion.
+- Same quality-approved share sample, common-date calendar, daily close-to-close timing and transaction-cost assumptions.
+- Three chronological non-overlapping OOS windows; each starts flat.
+- Compare each candidate with equal-weight buy-and-hold on the same sample.
+- Report positive windows, windows beating benchmark, mean window return/Sharpe and worst-window drawdown.
+- Discovery results are exploratory; multiple testing creates selection bias. No strategy is promoted automatically.
 
 ### M4 — Paper mode
 - Scheduled read-only scans and simulated fills.
@@ -84,4 +85,3 @@ Requires separate explicit authorization, account allowlist, kill switch, reconc
 - No AI order approval or execution.
 - No assumption that any share is borrowable.
 - No futures portfolio backtest without expiry/roll handling.
-\n\n### M3.6 — SHORT random benchmark\n\nCompare the M3.5 hypothetical SHORT strategy against 1,000 random short portfolios. Match daily holdings count and gross short exposure, and approximately match turnover using 12 random candidates per day. Report aggregate and three-window results under 5%, 15%, and 30% illustrative borrow assumptions. Do not promote SHORT unless it demonstrates robust out-of-sample advantage over the random benchmark.\n
