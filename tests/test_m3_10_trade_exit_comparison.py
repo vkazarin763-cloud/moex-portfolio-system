@@ -46,6 +46,17 @@ class M310TradeExitTests(unittest.TestCase):
         # Re-entry can only happen at the next session's open, not retroactively.
         self.assertEqual(result["trades"][1]["entry"], 102)
 
+
+    def test_baseline_does_not_skip_trade_if_hypothetical_short_target_is_nonpositive(self):
+        bars = [{"date": f"2025-02-{i+1:02d}", "open": 5.0, "high": 10.0,
+                 "low": 1.0, "close": 5.0, "volume": 1000} for i in range(40)]
+        signals = [0] * 40
+        for i in range(15, 20):
+            signals[i] = -1
+        result = simulate_variant(bars, signals, 15, 25, "baseline_signal_exit")
+        self.assertEqual(len(result["trades"]), 1)
+        self.assertEqual(result["trades"][0]["side"], "SHORT")
+
     def test_summary_empty(self):
         self.assertEqual(summarize([])["trade_count"], 0)
 
