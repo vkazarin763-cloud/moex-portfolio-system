@@ -12,7 +12,7 @@ jobs:
           command: python -m unittest discover -s tests -v
       - run:
           name: Compile research scripts
-          command: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_bars.py scripts/moex_iss_tls.py scripts/multi_timeframe_tls_smoke.py
+          command: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_bars.py scripts/moex_iss_tls.py scripts/multi_timeframe_tls_smoke.py scripts/multi_timeframe_audit.py
 
   moex-data-probe:
     docker:
