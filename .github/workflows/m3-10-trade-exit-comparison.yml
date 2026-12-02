@@ -39,27 +39,63 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Diagnose MOEX ISS TLS certificate chain
+      - name: Verify and trust official MOEX issuing root for this job
         shell: bash
         run: |
-          echo "=== OpenSSL certificate chain and verification ==="
-          openssl s_client -connect iss.moex.com:443 -servername iss.moex.com -showcerts -verify_return_error </dev/null 2>&1 | sed -n '/Certificate chain/,/Server certificate/p; /Verification error/p; /Verify return code/p' || true
-          echo "=== Python SSL trust configuration ==="
+          set -euo pipefail
+          root=/tmp/russian_trusted_root_ca_pem.crt
+          chain=/tmp/moex-presented-chain.txt
+          bundle=/tmp/moex-ca-bundle.crt
+
+          # MOEX's own access guide directs users to Gosuslugi for these CA certificates.
+          # Download only over HTTPS from the official certificate host.
+          curl --fail --location --proto '=https' --tlsv1.2 \
+            https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt \
+            --output "$root"
+
+          echo "=== Official root certificate identity ==="
+          openssl x509 -in "$root" -noout -subject -issuer -fingerprint -sha256
+          openssl verify -CAfile "$root" "$root"
+
+          echo "=== Compare downloaded official root with the root presented by MOEX ==="
+          openssl s_client -connect iss.moex.com:443 -servername iss.moex.com -showcerts </dev/null >"$chain" 2>/dev/null || true
+          python - "$chain" "$root" <<'PY'
+          import hashlib, re, subprocess, sys, tempfile
+          from pathlib import Path
+          chain_path, root_path = map(Path, sys.argv[1:])
+          root_fp = hashlib.sha256(root_path.read_bytes()).hexdigest()
+          # Compare DER fingerprints, not certificate text or names alone.
+          def fingerprint(path):
+              der = subprocess.check_output(["openssl", "x509", "-in", str(path), "-outform", "DER"])
+              return hashlib.sha256(der).hexdigest()
+          expected = fingerprint(root_path)
+          text = chain_path.read_text(errors="replace")
+          certs = re.findall(r"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----", text, re.S)
+          matches = []
+          with tempfile.TemporaryDirectory() as tmp:
+              for i, pem in enumerate(certs):
+                  p = Path(tmp) / f"cert-{i}.pem"
+                  p.write_text(pem + "\n")
+                  try:
+                      if fingerprint(p) == expected:
+                          matches.append(i)
+                  except subprocess.CalledProcessError:
+                      pass
+          if not matches:
+              raise SystemExit("FAIL: official downloaded root fingerprint does not match any certificate presented by MOEX")
+          print(f"PASS: official root fingerprint matches MOEX chain certificate index {matches[0]}")
+          PY
+
+          # Add only this verified root to a job-local CA bundle; never disable TLS checks.
+          cat /etc/ssl/certs/ca-certificates.crt "$root" > "$bundle"
+          echo "SSL_CERT_FILE=$bundle" >> "$GITHUB_ENV"
           python - <<'PY'
           import ssl
-          print("OpenSSL:", ssl.OPENSSL_VERSION)
-          print("Default verify paths:", ssl.get_default_verify_paths())
-          try:
-              import certifi
-              print("certifi bundle:", certifi.where())
-          except ImportError:
-              print("certifi: not installed")
-          try:
-              with __import__("urllib.request").request.urlopen("https://iss.moex.com/iss/", timeout=20) as response:
-                  print("Python urllib TLS probe: HTTP", response.status)
-          except Exception as exc:
-              print("Python urllib TLS probe failed:", type(exc).__name__, str(exc))
-              raise
+          from urllib.request import urlopen
+          print("Python trust bundle:", ssl.get_default_verify_paths())
+          with urlopen("https://iss.moex.com/iss/", timeout=20) as response:
+              print("PASS: Python urllib verified MOEX ISS HTTPS; HTTP", response.status)
+          PY
       - name: Run M1 universe and data quality scan
         run: python scripts/m1_dynamic_universe.py
       - name: Run M3.10 trade exit comparison
