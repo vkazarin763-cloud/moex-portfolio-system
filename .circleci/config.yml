@@ -44,6 +44,11 @@ jobs:
             printf '\n' >> /tmp/moex-ca/ca-bundle.pem
             echo 'export MOEX_CA_BUNDLE=/tmp/moex-ca/ca-bundle.pem' >> "$BASH_ENV"
       - run:
+          name: Initialize calendar diagnostics
+          command: |
+            mkdir -p reports
+            printf '{"status":"not_started"}\\n' > reports/moex_calendar_diagnostic.json
+      - run:
           name: Fetch official MOEX stock trading calendar
           command: python scripts/multi_timeframe_calendar.py
       - run:
@@ -76,6 +81,14 @@ jobs:
       - store_artifacts:
           path: reports/multi_timeframe_candles
           destination: multi_timeframe_candles
+      - when: always
+        steps:
+          - store_artifacts:
+              path: reports/moex_calendar_diagnostic.json
+              destination: moex_calendar_diagnostic.json
+          - store_artifacts:
+              path: reports/moex_stock_calendar.json
+              destination: moex_stock_calendar.json
 
 workflows:
   research:
