@@ -245,15 +245,18 @@ def main() -> int:
     out.mkdir(exist_ok=True)
     (out / "m3_10_trade_exit_comparison.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     fields = ["variant", "side", "trade_count", "win_rate_pct", "mean_net_return_pct", "median_net_return_pct",
-              "avg_win_pct", "avg_loss_pct", "profit_factor", "expectancy_pct", "mean_realized_r"]
+              "avg_win_pct", "avg_loss_pct", "profit_factor", "expectancy_pct", "mean_realized_r", "exit_reasons"]
     with (out / "m3_10_trade_exit_summary.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         for name, metrics in report["summary"].items():
             pooled = {key: value for key, value in metrics.items() if key != "by_side"}
+            pooled["exit_reasons"] = json.dumps(pooled["exit_reasons"], ensure_ascii=False, sort_keys=True)
             writer.writerow({"variant": name, "side": "ALL", **pooled})
             for side, side_metrics in metrics["by_side"].items():
-                writer.writerow({"variant": name, "side": side, **side_metrics})
+                side_row = dict(side_metrics)
+                side_row["exit_reasons"] = json.dumps(side_row["exit_reasons"], ensure_ascii=False, sort_keys=True)
+                writer.writerow({"variant": name, "side": side, **side_row})
     print("M3.10 SUMMARY:", json.dumps(report["summary"], ensure_ascii=False))
     print(f"M3.10 DATA: {len(histories)} clean / {len(audits)} loaded; {result['window_count']} instrument-windows")
     print("M3.10 RESULT: PASS — per-trade exit comparison completed")
