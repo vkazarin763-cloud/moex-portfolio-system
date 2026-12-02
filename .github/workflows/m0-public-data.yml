@@ -77,6 +77,8 @@ jobs:
         run: python scripts/m3_5_short_research.py
       - name: Run M3.6 SHORT random benchmark (1000 Monte Carlo paths)
         run: python scripts/m3_6_short_random_benchmark.py
+      - name: Run M3.7 strategy discovery grid (nine candidates)
+        run: python scripts/m3_7_strategy_discovery.py
       - name: Upload research reports
         uses: actions/upload-artifact@v4
         with:
@@ -94,5 +96,6 @@ jobs:
             reports/m3_4_random_benchmark.*
             reports/m3_5_short_research.*
             reports/m3_6_short_random_benchmark.*
+            reports/m3_7_strategy_discovery.*
           if-no-files-found: error
           retention-days: 14
