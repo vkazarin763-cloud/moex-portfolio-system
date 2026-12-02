@@ -1,6 +1,6 @@
 # Multi-timeframe research experiment
 
-**Status:** read-only MOEX ISS retrieval, hourly/daily candle export, hourly-vs-daily session alignment checks, and weekly/monthly aggregation modules are implemented with unit tests. No strategy/timeframe returns have been produced yet. The workflow downloads the official root and issuing PEM certificates, joins them into a dedicated CA bundle, and keeps normal certificate and hostname verification enabled. Transient ISS requests are retried up to three times. A five-share hourly-candle smoke test runs on PRs.
+**Status:** read-only MOEX ISS retrieval, hourly/daily candle export, hourly-vs-daily session alignment checks, raw CSV audit, and weekly/monthly aggregation are implemented with unit tests. CircleCI successfully completed the first 40-instrument, 365-day probe on 2026-12-02. Strategy/timeframe returns have not been produced yet. The workflow downloads the official root and issuing PEM certificates, joins them into a dedicated CA bundle, and keeps normal certificate and hostname verification enabled. Transient ISS requests are retried up to three times. A five-share hourly-candle smoke test runs on PRs.
 **Branch:** `experiment/multi-timeframe-research`
 **Scope:** historical research only. No live execution, broker access, paper-ledger integration, or changes to the existing M2/M3 baseline.
 
@@ -86,3 +86,15 @@ The hourly data probe allows up to 30 ISS pages (15,000 rows) per instrument. Th
 ### Raw hourly/daily dataset and alignment audit
 
 The probe now fetches both actual hourly (ISS interval 60) and daily (ISS interval 24) candles for each selected instrument. It exports both raw series to `reports/multi_timeframe_candles/` and includes them in the workflow artifact. It compares observed hourly dates with actual daily trading dates and lists daily sessions without any hourly candle. This is a conservative first-pass audit: it does not label a partial intraday session as missing hours because valid session schedules, auctions, breaks, and no-trade intervals must be accounted for before such a conclusion.
+
+
+### First CircleCI data probe — 2026-12-02
+
+- CircleCI pipeline #2 passed on commit `9fb49f0`; both the unit-test job and MOEX data-probe job completed successfully.
+- Scope: 40 of 77 M1-eligible share candidates, requested window 2025-12-02 through 2026-12-02.
+- The per-instrument artifact contains 40 successful hourly/daily pairs. Recomputed from the 40-row instrument table: 13,200 daily candles and 199,694 hourly candles. Invalid OHLCV rows and duplicate timestamps were zero; no series hit the 30-page cap.
+- All 40 instruments had at least one hourly candle on each date with a daily candle. This is date-level alignment only; it does not prove that all expected intraday hours are present. Some instruments had as few as one hourly candle on an observed session.
+- Daily and hourly weekend-dated candles are not automatically discarded; the audit records them for review. Corporate-action and dividend adjustments remain unverified.
+- A follow-up audit step now reads the actual exported CSV files, compares their valid row counts with the probe JSON, checks OHLCV and duplicates, reports weekend candles and sparse hourly sessions, and writes weekly/monthly bars derived from daily candles. Partial calendar periods crossing either edge of the requested date range are excluded.
+- Machine-readable outputs: `reports/multi_timeframe_data_audit.json`, `reports/multi_timeframe_data_audit.csv`, plus per-symbol `*_weekly.csv` and `*_monthly.csv`.
+- This probe is a data-quality milestone only. It is not a strategy backtest and does not establish profitability.
