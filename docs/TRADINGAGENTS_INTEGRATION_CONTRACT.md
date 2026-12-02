@@ -51,7 +51,7 @@ The current TradingAgents PR is still a draft and its deterministic researcher i
 ## Phased implementation
 
 - **Phase A (this PR):** publish the contract and schema; keep repositories isolated.
-- **Phase B:** add a schema validator and fixture tests in Portfolio System; test only with saved sample reports.
+- **Phase B:** implemented in Portfolio System: Draft 2020-12 schema validator, fixture tests, and dedicated CI; test only with saved sample reports.
 - **Phase C:** make TradingAgents publish schema-compliant artifacts with immutable run/commit metadata.
 - **Phase D:** manually pass artifacts into Portfolio System and independently revalidate.
 - **Phase E:** implement regime-aware selector and walk-forward meta-strategy evaluation.
