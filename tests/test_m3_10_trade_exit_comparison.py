@@ -1,5 +1,5 @@
 import unittest
-from scripts.m3_10_trade_exit_comparison import apply_ruble_risk_budget, make_adaptive_plan, simulate_variant, summarize, summarize_by_side
+from scripts.m3_10_trade_exit_comparison import apply_ruble_risk_budget, make_adaptive_plan, make_trade_plan, simulate_variant, summarize, summarize_by_side
 
 
 def make_bars(closes):
@@ -87,6 +87,27 @@ class M310TradeExitTests(unittest.TestCase):
         self.assertGreater(trade["position_notional_rub"], 0)
         self.assertGreater(trade["planned_profit_at_target_rub_net_estimate"], 0)
         self.assertAlmostEqual(trade["realized_pnl_rub"], trade["theoretical_units"] * 5.5, places=1)
+
+    def test_fixed_target_grid_uses_requested_r_multiples(self):
+        for multiple in (1.0, 1.5, 2.0, 3.0, 5.0):
+            plan = make_trade_plan("LONG", 100.0, 2.0, 1.5, multiple)
+            self.assertAlmostEqual(plan.risk_reward, multiple)
+            self.assertAlmostEqual(plan.reward_per_unit, plan.risk_per_unit * multiple)
+
+    def test_trailing_variant_has_no_fixed_target_and_keeps_initial_risk(self):
+        bars = make_bars([100] * 50)
+        signals = [0] * 50
+        for i in range(25, 45):
+            signals[i] = 1
+        result = simulate_variant(bars, signals, 25, 49, "atr_1_5x_trailing_2ATR")
+        self.assertEqual(len(result["trades"]), 1)
+        trade = result["trades"][0]
+        self.assertIsNone(trade["target_price"])
+        self.assertIsNone(trade["planned_reward_per_unit"])
+        self.assertIsNone(trade["planned_rr"])
+        self.assertGreater(trade["risk_per_unit"], 0)
+        self.assertTrue(trade["entry_date"])
+        self.assertTrue(trade["exit_date"])
 
     def test_summary_empty(self):
         self.assertEqual(summarize([])["trade_count"], 0)
