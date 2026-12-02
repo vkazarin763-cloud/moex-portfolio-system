@@ -62,7 +62,7 @@ class M4IssReferenceTests(unittest.TestCase):
 
         def fake_fetch(path, params):
             paths.append(path)
-            board = path.rsplit("/", 1)[-2]
+            board = path.split("/")[-2]
             symbol = "AAA" if board == "TQBR" else "BBB"
             return payload([[symbol, 10, board]])
 
