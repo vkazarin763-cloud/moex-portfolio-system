@@ -233,7 +233,7 @@ def summarize(trades: list[dict[str, Any]]) -> dict[str, Any]:
             "exit_reasons": dict(sorted(reasons.items())),
             "mean_realized_pnl_rub": round(sum(float(t.get("realized_pnl_rub", 0.0)) for t in trades) / len(trades), 2),
             "mean_position_notional_rub": round(sum(float(t.get("position_notional_rub", 0.0)) for t in trades) / len(trades), 2),
-            "mean_planned_profit_at_target_rub": round(sum(float(t.get("planned_profit_at_target_rub_net_estimate", 0.0)) for t in trades) / len(trades), 2)}
+            "mean_planned_profit_at_target_rub": round(sum(float(v) for t in trades if (v := t.get("planned_profit_at_target_rub_net_estimate")) is not None) / max(1, sum(1 for t in trades if t.get("planned_profit_at_target_rub_net_estimate") is not None)), 2) if any(t.get("planned_profit_at_target_rub_net_estimate") is not None for t in trades) else None}
 
 
 def summarize_by_side(trades: list[dict[str, Any]]) -> dict[str, Any]:
