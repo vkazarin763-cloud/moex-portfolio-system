@@ -154,6 +154,14 @@ def summarize(trades: list[dict[str, Any]]) -> dict[str, Any]:
             "exit_reasons": dict(sorted(reasons.items()))}
 
 
+def summarize_by_side(trades: list[dict[str, Any]]) -> dict[str, Any]:
+    """Report LONG and SHORT independently; do not hide side-specific results in a pooled mean."""
+    return {
+        side: summarize([trade for trade in trades if trade.get("side") == side])
+        for side in ("LONG", "SHORT")
+    }
+
+
 def run_experiment(histories: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
     per_window = []
     combined = {v: [] for v in VARIANTS}
@@ -174,10 +182,12 @@ def run_experiment(histories: dict[str, list[dict[str, Any]]]) -> dict[str, Any]
                 result = simulate_variant(bars, signals, start, end, variant)
                 combined[variant].extend(result["trades"])
                 row["variants"][variant] = {**summarize(result["trades"]),
-                                             "invalid_plans": result["invalid_plans"]}
+                                             "invalid_plans": result["invalid_plans"],
+                                             "by_side": summarize_by_side(result["trades"])}
             per_window.append(row)
     return {"per_window": per_window,
-            "summary": {name: summarize(trades) for name, trades in combined.items()},
+            "summary": {name: {**summarize(trades), "by_side": summarize_by_side(trades)}
+                        for name, trades in combined.items()},
             "instruments_tested": len({r["symbol"] for r in per_window}),
             "window_count": len(per_window)}
 
