@@ -16,7 +16,7 @@ class MultiTimeframeDataTests(unittest.TestCase):
             "__exit__": lambda self, *args: None,
             "read": lambda self: b'{"ok": true}',
         })()
-        with patch.object(mtf.urllib.request, "urlopen", side_effect=[OSError("temporary disconnect"), response]) as request, \\
+        with patch.object(mtf.urllib.request, "urlopen", side_effect=[OSError("temporary disconnect"), response]) as request, \
              patch.object(mtf.time, "sleep") as sleep:
             result = mtf.get_json("/test")
         self.assertEqual(result, {"ok": True})
@@ -24,7 +24,7 @@ class MultiTimeframeDataTests(unittest.TestCase):
         sleep.assert_called_once_with(1)
 
     def test_get_json_reports_failure_after_three_attempts(self):
-        with patch.object(mtf.urllib.request, "urlopen", side_effect=OSError("offline")) as request, \\
+        with patch.object(mtf.urllib.request, "urlopen", side_effect=OSError("offline")) as request, \
              patch.object(mtf.time, "sleep") as sleep:
             with self.assertRaisesRegex(mtf.IssError, "after 3 attempts"):
                 mtf.get_json("/test")
