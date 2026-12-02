@@ -59,9 +59,10 @@ jobs:
             -o "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt"
           openssl x509 -in "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt" -noout -checkend 0
           openssl x509 -in "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" -noout -checkend 0
-          cat "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt" \
-            "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" \
-            > "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          cat "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt" > "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          printf '\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          cat "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          printf '\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
           echo "MOEX_CA_BUNDLE=$RUNNER_TEMP/moex-ca/ca-bundle.pem" >> "$GITHUB_ENV"
       - name: Verify MOEX ISS HTTPS and hourly candles
         run: |
@@ -107,9 +108,10 @@ jobs:
           openssl x509 -in "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" -noout -checkend 0
           openssl x509 -in "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt" -noout -subject -issuer
           openssl x509 -in "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" -noout -subject -issuer
-          cat "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt" \
-            "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" \
-            > "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          cat "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt" > "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          printf '\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          cat "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          printf '\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
           echo "MOEX_CA_BUNDLE=$RUNNER_TEMP/moex-ca/ca-bundle.pem" >> "$GITHUB_ENV"
       - name: Build bounded M1 universe
         run: python scripts/m1_dynamic_universe.py
