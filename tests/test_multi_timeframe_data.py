@@ -117,5 +117,25 @@ class MultiTimeframeDataTests(unittest.TestCase):
         self.assertEqual(result["invalid_ohlcv_rows"], 1)
 
 
+    def test_hourly_daily_alignment_uses_actual_daily_sessions(self):
+        hourly = [
+            {"begin": "2026-01-05 10:00:00"},
+            {"begin": "2026-01-05 11:00:00"},
+            {"begin": "2026-01-07 10:00:00"},
+        ]
+        daily = [
+            {"begin": "2026-01-05"},
+            {"begin": "2026-01-06"},
+            {"begin": "2026-01-07"},
+        ]
+        result = mtf._hourly_daily_alignment(hourly, daily)
+        self.assertEqual(result["daily_sessions"], 3)
+        self.assertEqual(result["hourly_observed_sessions"], 2)
+        self.assertEqual(result["daily_sessions_without_hourly_candles"], ["2026-01-06"])
+        self.assertEqual(result["daily_sessions_without_hourly_candle_count"], 1)
+        self.assertEqual(result["hourly_candles_per_observed_date_min"], 1)
+        self.assertEqual(result["hourly_candles_per_observed_date_max"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()
