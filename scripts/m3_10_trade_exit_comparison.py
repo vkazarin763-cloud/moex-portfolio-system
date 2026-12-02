@@ -79,6 +79,7 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
     for i in range(max(start, ATR_PERIOD + 1), min(end - 1, len(bars) - 1)):
         next_bar = bars[i + 1]
         desired = int(signals[i])
+        closed_intraday = False
         if position is not None:
             # Signal exit fills at the next open, before that day's high/low.
             if desired != position["direction"]:
@@ -89,7 +90,10 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
                 if hit is not None:
                     trades.append(_exit_record(position["plan"], hit))
                     position = None
-        if position is None and desired != 0:
+                    closed_intraday = True
+        # After an intraday stop/target, a new position cannot be opened
+        # retroactively at the same session's open. Wait for the next signal bar.
+        if position is None and desired != 0 and not closed_intraday:
             side = "LONG" if desired > 0 else "SHORT"
             entry = float(next_bar["open"])
             try:
@@ -128,9 +132,12 @@ def summarize(trades: list[dict[str, Any]]) -> dict[str, Any]:
     reasons = defaultdict(int)
     for trade in trades:
         reasons[trade["exit_reason"]] += 1
+    ordered = sorted(returns)
+    middle = len(ordered) // 2
+    median = ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
     return {"trade_count": len(trades), "win_rate_pct": round(len(wins) / len(trades) * 100, 3),
             "mean_net_return_pct": round(sum(returns) / len(returns), 5),
-            "median_net_return_pct": round(sorted(returns)[(len(returns)-1)//2], 5),
+            "median_net_return_pct": round(median, 5),
             "avg_win_pct": round(sum(wins) / len(wins), 5) if wins else None,
             "avg_loss_pct": round(sum(losses) / len(losses), 5) if losses else None,
             "profit_factor": round(gross_profit / gross_loss, 4) if gross_loss else None,
