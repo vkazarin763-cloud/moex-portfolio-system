@@ -2,7 +2,7 @@
 
 Independent portfolio construction and risk-management system for eligible MOEX shares and futures.
 
-**Current stage:** M3.7 deterministic strategy discovery grid added to the read-only research pipeline. No live trading or order execution is enabled or authorized.
+**Current stage:** M3.8 fair random benchmark added to the read-only research pipeline. No live trading or order execution is enabled or authorized.
 
 ## Scope
 - Dynamic instrument discovery; no hard-coded ticker universe.
@@ -26,12 +26,14 @@ This repository is independent from `moex-tradingagents` and all MOEX EDGE repos
 - **M2 passed:** deterministic strategy backtests, raw-price quality quarantine, event-candle review, and walk-forward reports.
 - **M3-M3.4 implemented:** long-only portfolio, filters, walk-forward tests, adaptive exposure, and random-portfolio benchmark.
 - **M3.5-M3.6 implemented:** hypothetical short/long-short research and a 1,000-path random SHORT benchmark. No robust SHORT edge established.
-- **M3.7 added:** nine-candidate LONG strategy discovery grid with three chronological OOS windows and same-sample equal-weight buy-and-hold comparison. CI validation pending.
+- **M3.7 passed:** nine-candidate LONG strategy discovery grid with three chronological OOS windows.
+- **M3.8 added:** 1,000 random controls per candidate and OOS window, matched to holdings count and gross exposure with closest-feasible turnover matching. CI validation pending.
 
 ## Research limitations
 - The tested share sample is bounded and does not represent the complete MOEX catalogue.
 - Raw daily candles may not be adjusted for dividends or corporate actions.
 - Short simulations do not verify borrow availability, recalls, margin, forced buy-ins, or actual broker financing rates.
+- M3.8 turnover matching is approximate where exact integer overlap is infeasible.
 - Futures remain excluded until expiry and roll handling is specified.
 - Multiple candidate testing creates selection bias; future independent validation is required.
 - Results are research hypotheses, not production evidence.
