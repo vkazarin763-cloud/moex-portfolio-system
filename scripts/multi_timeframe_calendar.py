@@ -159,15 +159,20 @@ def main() -> int:
             "read_only": True,
             "execution_enabled": False,
         }
-        if isinstance(exc, urllib.error.HTTPError):
+        root_cause = exc
+        while getattr(root_cause, "__cause__", None) is not None:
+            root_cause = root_cause.__cause__
+        if isinstance(root_cause, urllib.error.HTTPError):
             details.update({
-                "http_status": exc.code,
-                "http_reason": exc.reason,
-                "request_url": exc.url,
-                "response_body": exc.read(2000).decode("utf-8", errors="replace"),
+                "http_status": root_cause.code,
+                "http_reason": root_cause.reason,
+                "request_url": root_cause.url,
+                "response_body": root_cause.read(2000).decode("utf-8", errors="replace"),
             })
-        elif isinstance(exc, urllib.error.URLError):
-            details["url_error_reason"] = str(exc.reason)
+        elif isinstance(root_cause, urllib.error.URLError):
+            details["url_error_reason"] = str(root_cause.reason)
+        if root_cause is not exc:
+            details["root_cause"] = f"{type(root_cause).__name__}: {root_cause}"
         diagnostic.write_text(json.dumps(details, ensure_ascii=False, indent=2), encoding="utf-8")
         print("MOEX_CALENDAR_DIAGNOSTIC=" + json.dumps(details, ensure_ascii=False))
         raise
