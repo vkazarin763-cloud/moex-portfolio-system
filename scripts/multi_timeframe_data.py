@@ -20,7 +20,7 @@ from typing import Any
 BASE = "https://iss.moex.com/iss"
 INTERVALS = {"hourly": 60, "daily": 24, "weekly": 7, "monthly": 31}
 PAGE_SIZE = 500
-MAX_PAGES = 10
+MAX_PAGES = 30
 
 
 class IssError(RuntimeError):
