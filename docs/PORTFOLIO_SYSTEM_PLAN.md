@@ -1,6 +1,6 @@
 # MOEX Portfolio System — architecture decision and roadmap
 
-**Status:** M3.7 strategy discovery grid implemented; CI validation pending. Research only; no trading execution enabled.
+**Status:** M3.8 fair random benchmark implemented; CI validation pending. Research only; no trading execution enabled.
 **Goal:** dynamic multi-asset MOEX portfolio with rule-based signals, portfolio construction, risk controls, and rebalancing.
 
 ## Project boundary
@@ -58,13 +58,19 @@ Dynamic Discovery -> Data Quality / Liquidity -> Features
 - Borrow availability, recalls, margin, forced buy-in, dividend compensation and actual broker financing are not verified.
 - M3.6 did not establish a robust advantage over random portfolios; SHORT is not promoted.
 
-### M3.7 — Strategy discovery grid: IMPLEMENTED, CI VALIDATION PENDING
+### M3.7 — Strategy discovery grid: IMPLEMENTED, CI PASSED
 - Compare nine deterministic LONG candidates: Donchian20/55, momentum20/60/120, SMA20/50, SMA50/100, volatility-adjusted momentum60, and 20-day mean reversion.
 - Same quality-approved share sample, common-date calendar, daily close-to-close timing and transaction-cost assumptions.
 - Three chronological non-overlapping OOS windows; each starts flat.
-- Compare each candidate with equal-weight buy-and-hold on the same sample.
-- Report positive windows, windows beating benchmark, mean window return/Sharpe and worst-window drawdown.
-- Discovery results are exploratory; multiple testing creates selection bias. No strategy is promoted automatically.
+- Discovery is exploratory; multiple testing creates selection bias. No strategy is promoted automatically.
+
+### M3.8 — Fair random controls: IMPLEMENTED, CI VALIDATION PENDING
+- For every M3.7 candidate and each of three chronological windows, generate 1,000 random long-only control paths.
+- Match daily holdings count and gross exposure exactly; choose random names uniformly from the same clean universe.
+- Match turnover to the closest feasible integer overlap using random retention; report residual matching error.
+- Apply identical close-to-close returns and transaction costs; reset paths at each window.
+- Report strategy return/Sharpe against random distributions and empirical exceedance percentages.
+- This is a diagnostic, not proof of future profitability; residual turnover mismatch and equal-weight controls remain limitations.
 
 ### M4 — Paper mode
 - Scheduled read-only scans and simulated fills.
