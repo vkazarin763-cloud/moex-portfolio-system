@@ -110,3 +110,4 @@ jobs:
             reports/m1_universe.json
             reports/m3_10_trade_exit_comparison.json
             reports/m3_10_trade_exit_summary.csv
+            reports/m3_10_trade_journal.csv
