@@ -39,8 +39,12 @@ class M310TradeExitTests(unittest.TestCase):
             signals[i] = 1
         # The entry is on bar 26; a later bar crosses the stop.
         bars[27].update({"open": 100, "high": 101, "low": 90, "close": 95})
+        bars[28].update({"open": 102, "high": 103, "low": 101, "close": 102})
         result = simulate_variant(bars, signals, 25, 49, "atr_1_5x_2R")
-        self.assertTrue(any(t["exit_reason"] == "STOP_LOSS" for t in result["trades"]))
+        stopped = [t for t in result["trades"] if t["exit_reason"] == "STOP_LOSS"]
+        self.assertTrue(stopped)
+        # Re-entry can only happen at the next session's open, not retroactively.
+        self.assertEqual(result["trades"][1]["entry"], 102)
 
     def test_summary_empty(self):
         self.assertEqual(summarize([])["trade_count"], 0)
@@ -51,6 +55,7 @@ class M310TradeExitTests(unittest.TestCase):
         result = summarize(trades)
         self.assertEqual(result["win_rate_pct"], 50)
         self.assertEqual(result["expectancy_pct"], 0.5)
+        self.assertEqual(result["median_net_return_pct"], 0.5)
         self.assertEqual(result["exit_reasons"]["STOP_LOSS"], 1)
 
 
