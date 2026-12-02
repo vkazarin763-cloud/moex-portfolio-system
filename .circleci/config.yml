@@ -39,9 +39,9 @@ jobs:
             openssl x509 -in /tmp/moex-ca/russian_trusted_root_ca_pem.crt -noout -checkend 0
             openssl x509 -in /tmp/moex-ca/russian_trusted_sub_ca_pem.crt -noout -checkend 0
             cat /tmp/moex-ca/russian_trusted_root_ca_pem.crt > /tmp/moex-ca/ca-bundle.pem
-            printf '\\n' >> /tmp/moex-ca/ca-bundle.pem
+            printf '\n' >> /tmp/moex-ca/ca-bundle.pem
             cat /tmp/moex-ca/russian_trusted_sub_ca_pem.crt >> /tmp/moex-ca/ca-bundle.pem
-            printf '\\n' >> /tmp/moex-ca/ca-bundle.pem
+            printf '\n' >> /tmp/moex-ca/ca-bundle.pem
             echo 'export MOEX_CA_BUNDLE=/tmp/moex-ca/ca-bundle.pem' >> "$BASH_ENV"
       - run:
           name: Verify live MOEX ISS hourly access
