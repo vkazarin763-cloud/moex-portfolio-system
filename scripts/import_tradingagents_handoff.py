@@ -47,6 +47,7 @@ def convert_handoff(
         windows = []
         benchmarks = []
         data_starts, data_ends = [], []
+        short_windows = []
         for instrument in instruments:
             ticker = instrument["ticker"]
             strategy_source = source_instruments[ticker]["strategies"][strategy_id]
@@ -63,10 +64,17 @@ def convert_handoff(
                     "max_drawdown_pct": min(0.0, float(metrics["max_drawdown_pct"])),
                     "sharpe": float(metrics["sharpe_rf0"]),
                 })
+            short_windows.extend(
+                f"{ticker}: {window['start']}..{window['end']} ({window['observations']} observations)"
+                for window in instrument.get("walk_forward_windows", [])
+                if int(window["observations"]) < 20
+            )
             benchmarks.append({
                 "name": f"{ticker}-buy-and-hold",
                 "return_pct": float(instrument["buy_hold_return_pct"]),
                 "strategy_oos_return_pct": float(instrument["oos_return_pct"]),
+                "strategy_max_drawdown_pct": float(instrument["max_drawdown_pct"]),
+                "strategy_sharpe": float(instrument["sharpe_rf0"]),
                 "ticker": ticker,
             })
 
@@ -81,7 +89,7 @@ def convert_handoff(
             "missing_observations": None,
             "notes": [
                 "Missing-observation count was not supplied by the source and is unknown.",
-                "The final walk-forward segment is only 3 observations; it is retained but is not a full evaluation window.",
+                *([ "Short walk-forward segments retained but not treated as full evaluation windows: " + "; ".join(short_windows) ] if short_windows else [ "No short walk-forward segments (<20 observations) were detected." ]),
                 "All figures are historical simulations; no corporate-action adjustment or live execution is implied.",
             ],
         }
