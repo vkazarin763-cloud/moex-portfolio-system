@@ -1,0 +1,55 @@
+name: Multi-timeframe research data probe
+
+on:
+  pull_request:
+    paths:
+      - "scripts/multi_timeframe_data.py"
+      - "tests/test_multi_timeframe_data.py"
+      - ".github/workflows/multi-timeframe-research.yml"
+      - "docs/MULTI_TIMEFRAME_RESEARCH.md"
+  workflow_dispatch:
+    inputs:
+      max_instruments:
+        description: "Maximum M1-eligible shares to probe"
+        required: false
+        default: "40"
+      days:
+        description: "Recent calendar-day window for actual hourly candles"
+        required: false
+        default: "365"
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Compile research script
+        run: python -m py_compile scripts/multi_timeframe_data.py
+
+  data-probe:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build bounded M1 universe
+        run: python scripts/m1_dynamic_universe.py
+      - name: Probe actual hourly history from MOEX ISS
+        run: python scripts/multi_timeframe_data.py --max-instruments "${{ inputs.max_instruments }}" --days "${{ inputs.days }}"
+      - name: Upload data-availability report
+        uses: actions/upload-artifact@v4
+        with:
+          name: multi-timeframe-data-probe
+          path: |
+            reports/multi_timeframe_data_probe.json
+            reports/multi_timeframe_data_probe.csv
