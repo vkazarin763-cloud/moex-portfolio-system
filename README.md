@@ -12,7 +12,7 @@ Independent portfolio construction and risk-management system for eligible MOEX 
 - Optional AI research assistance only after deterministic foundations are verified.
 
 ## Strict separation
-This repository is independent from `moex-tradingagents` and all MOEX EDGE repositories. No shared code, secrets, workflows, runtime, or automatic result exchange. Do not merge the projects until each is independently ready and separately reviewed.
+This repository remains runtime- and credential-isolated from `moex-tradingagents` and all MOEX EDGE repositories. A versioned JSON research-report contract is being defined for a future manually reviewed handoff; no automatic result exchange, shared code, secrets, or runtime is enabled.
 
 ## Safety
 - No live orders; no broker credentials are used by the research pipeline.
