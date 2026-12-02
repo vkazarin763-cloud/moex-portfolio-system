@@ -36,7 +36,7 @@ class PerTradeRiskRewardTests(unittest.TestCase):
         self.assertEqual(simulate_trade(bars, 0, 1, 96, 120, max_bars=1).exit_reason, "time_exit")
 
     def test_short_stop_and_target(self):
-        bars = [bar(100, 101, 99, 100), bar(100, 105, 95, 99)]
+        bars = [bar(100, 101, 99, 100), bar(100, 105, 90, 99)]
         result = simulate_trade(bars, 0, -1, 104, 92, cost_bps_per_side=0)
         self.assertEqual(result.exit_reason, "stop_and_target_same_bar_stop_first")
 
