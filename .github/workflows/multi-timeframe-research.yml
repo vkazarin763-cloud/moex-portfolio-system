@@ -7,6 +7,8 @@ on:
       - "tests/test_multi_timeframe_data.py"
       - "scripts/multi_timeframe_bars.py"
       - "tests/test_multi_timeframe_bars.py"
+      - "scripts/moex_iss_tls.py"
+      - "tests/test_moex_iss_tls.py"
       - ".github/workflows/multi-timeframe-research.yml"
       - "docs/MULTI_TIMEFRAME_RESEARCH.md"
   workflow_dispatch:
@@ -35,6 +37,53 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Compile research script
         run: python -m py_compile scripts/multi_timeframe_data.py
+
+  tls-smoke:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install official MOEX/NCA TLS trust chain
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/moex-ca"
+          curl --fail --show-error --location --proto '=https' --tlsv1.2 \
+            https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt \
+            -o "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt"
+          curl --fail --show-error --location --proto '=https' --tlsv1.2 \
+            https://gu-st.ru/content/lending/russian_trusted_sub_ca_pem.crt \
+            -o "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt"
+          openssl x509 -in "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt" -noout -checkend 0
+          openssl x509 -in "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" -noout -checkend 0
+          cat /etc/ssl/certs/ca-certificates.crt \
+            "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt" \
+            "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" \
+            > "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          echo "MOEX_CA_BUNDLE=$RUNNER_TEMP/moex-ca/ca-bundle.pem" >> "$GITHUB_ENV"
+      - name: Verify MOEX ISS HTTPS and hourly candles
+        run: |
+          python - <<'PY'
+          from datetime import date, timedelta
+          from scripts.multi_timeframe_data import candle_bounds, fetch_candles
+
+          instrument = {
+              "engine": "stock", "market": "shares",
+              "board": "TQBR", "symbol": "SBER",
+          }
+          bounds = candle_bounds(instrument, 60)
+          print("SBER hourly candle bounds:", bounds)
+          start = (date.today() - timedelta(days=30)).isoformat()
+          sample = fetch_candles(instrument, 60, start, date.today().isoformat())
+          print("SBER hourly sample:", {
+              key: value for key, value in sample.items() if key != "candles"
+          })
+          if not sample["candles"]:
+              raise SystemExit("TLS succeeded but MOEX ISS returned no SBER hourly candles in the requested window")
+          PY
 
   data-probe:
     if: github.event_name == 'workflow_dispatch'
