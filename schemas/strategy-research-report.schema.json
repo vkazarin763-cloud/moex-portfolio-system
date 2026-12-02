@@ -36,7 +36,7 @@
           "properties": {
             "duplicates": { "type": "integer", "minimum": 0 },
             "invalid_ohlc": { "type": "integer", "minimum": 0 },
-            "missing_observations": { "type": "integer", "minimum": 0 },
+            "missing_observations": { "type": ["integer", "null"], "minimum": 0 },
             "notes": { "type": "array", "items": { "type": "string" } }
           }
         }
