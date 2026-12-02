@@ -6,6 +6,8 @@ on:
       - "schemas/strategy-research-report.schema.json"
       - "scripts/validate_strategy_report.py"
       - "tests/test_strategy_report_validator.py"
+      - "scripts/import_tradingagents_handoff.py"
+      - "tests/test_tradingagents_handoff_importer.py"
       - ".github/workflows/validate-research-contract.yml"
   workflow_dispatch:
 
