@@ -1,5 +1,5 @@
 import unittest
-from scripts.m3_7_strategy_discovery import score_candidate, build_targets, CANDIDATES
+from scripts.m3_7_strategy_discovery import score_candidate, build_targets, buy_hold_step, CANDIDATES
 
 
 class M37StrategyDiscoveryTests(unittest.TestCase):
@@ -31,6 +31,12 @@ class M37StrategyDiscoveryTests(unittest.TestCase):
         self.assertTrue(all(w>0 for w in target.values()))
         self.assertTrue(all(w<=0.10 for w in target.values()))
         self.assertLessEqual(len(target),10)
+
+    def test_buy_and_hold_weights_drift_without_rebalancing(self):
+        result, weights = buy_hold_step({"A": 0.5, "B": 0.5}, {"A": 0.10, "B": 0.0})
+        self.assertAlmostEqual(result, 0.05)
+        self.assertAlmostEqual(weights["A"], 0.55 / 1.05)
+        self.assertAlmostEqual(weights["B"], 0.50 / 1.05)
 
     def test_mean_reversion_detects_deep_negative_zscore(self):
         bars=self.make_bars([100.0]*25+[80.0])
