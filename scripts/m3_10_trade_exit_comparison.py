@@ -179,7 +179,7 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
                 elif variant == "atr_1_5x_trailing_2ATR":
                     risk = STOP_ATR * atr
                     stop = entry - risk if side == "LONG" else entry + risk
-                    target = entry + risk * 10000 if side == "LONG" else max(0.000001, entry - risk * 0.999999)
+                    target = entry + risk * 10000 if side == "LONG" else max(1e-12, entry - risk * 10000)
                     plan = TradePlan(side, entry, stop, target, risk, 0.0, 0.0)
                 elif variant == "adaptive_swing_2R":
                     plan = make_adaptive_plan(side, entry, atr, bars[:i + 1])
