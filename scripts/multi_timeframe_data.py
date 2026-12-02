@@ -7,6 +7,7 @@ import csv
 import json
 import math
 import ssl
+import time
 try:
     from scripts.moex_iss_tls import create_iss_ssl_context
 except ModuleNotFoundError:  # direct execution: python scripts/multi_timeframe_data.py
@@ -35,11 +36,21 @@ def get_json(path: str, params: dict[str, str] | None = None) -> dict[str, Any]:
         f"{BASE}{path}?{urllib.parse.urlencode(query)}",
         headers={"User-Agent": "moex-portfolio-multitimeframe-research/0.1"},
     )
-    try:
-        with urllib.request.urlopen(request, timeout=30, context=create_iss_ssl_context()) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-    except Exception as exc:
-        raise IssError(f"ISS request failed: {type(exc).__name__}: {exc}") from exc
+    last_error: Exception | None = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=30, context=create_iss_ssl_context()) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            break
+        except Exception as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(1 + attempt)
+    else:
+        assert last_error is not None
+        raise IssError(
+            f"ISS request failed after 3 attempts: {type(last_error).__name__}: {last_error}"
+        ) from last_error
     if not isinstance(payload, dict):
         raise IssError("Unexpected ISS response type")
     return payload
