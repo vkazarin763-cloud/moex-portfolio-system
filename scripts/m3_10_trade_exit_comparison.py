@@ -98,7 +98,15 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
             entry = float(next_bar["open"])
             try:
                 atr = calculate_atr(bars[:i + 1], ATR_PERIOD)
-                if variant in ("baseline_signal_exit", "atr_1_5x_2R"):
+                if variant == "baseline_signal_exit":
+                    # Baseline uses ATR only as a neutral R-normalization reference;
+                    # no stop/target is enforced and a negative hypothetical target
+                    # must not suppress a valid baseline trade.
+                    risk = atr * STOP_ATR
+                    stop = entry - risk if side == "LONG" else entry + risk
+                    target = entry + risk * REWARD_R if side == "LONG" else entry - risk * REWARD_R
+                    plan = TradePlan(side, entry, stop, target, risk, risk * REWARD_R, REWARD_R)
+                elif variant == "atr_1_5x_2R":
                     plan = make_trade_plan(side, entry, atr, STOP_ATR, REWARD_R)
                 elif variant == "adaptive_swing_2R":
                     plan = make_adaptive_plan(side, entry, atr, bars[:i + 1])
