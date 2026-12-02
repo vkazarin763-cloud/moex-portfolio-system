@@ -23,6 +23,8 @@ ATR_PERIOD = 14
 COST_BPS_PER_SIDE = FEE_BPS + SLIPPAGE_BPS
 STOP_ATR = 1.5
 REWARD_R = 2.0
+# Illustrative fixed per-trade risk budget; configurable, not account capital.
+RISK_BUDGET_RUB = 1000.0
 SWING_LOOKBACK = 10
 SWING_BUFFER_ATR = 0.25
 MIN_OOS_BARS = 60
@@ -69,6 +71,31 @@ def _exit_record(plan: TradePlan, hit) -> dict[str, Any]:
             "risk_per_unit": plan.risk_per_unit,
             "planned_reward_per_unit": plan.reward_per_unit,
             "planned_rr": plan.risk_reward, "realized_r": hit.realized_r}
+
+
+def apply_ruble_risk_budget(trades: list[dict[str, Any]], risk_budget_rub: float = RISK_BUDGET_RUB) -> None:
+    """Attach hypothetical ruble sizing; fractional units are analytical, not executable lots."""
+    if risk_budget_rub <= 0:
+        raise ValueError("risk_budget_rub must be positive")
+    for trade in trades:
+        entry = float(trade["entry"])
+        side = trade["side"]
+        risk_per_unit = float(trade["risk_per_unit"])
+        stop_price = entry - risk_per_unit if side == "LONG" else entry + risk_per_unit
+        stop_cost_per_unit = (entry + stop_price) * COST_BPS_PER_SIDE / 10000.0
+        risk_cost_per_unit = risk_per_unit + stop_cost_per_unit
+        units = risk_budget_rub / risk_cost_per_unit
+        target_distance = float(trade["planned_reward_per_unit"])
+        target_price = entry + target_distance if side == "LONG" else entry - target_distance
+        target_cost_per_unit = (entry + target_price) * COST_BPS_PER_SIDE / 10000.0
+        trade.update({
+            "risk_budget_rub": round(risk_budget_rub, 2),
+            "theoretical_units": round(units, 6),
+            "position_notional_rub": round(units * entry, 2),
+            "planned_loss_at_stop_rub_including_costs": round(units * risk_cost_per_unit, 2),
+            "planned_profit_at_target_rub_net_estimate": round(units * (target_distance - target_cost_per_unit), 2),
+            "realized_pnl_rub": round(units * float(trade["net_pnl_per_unit"]), 2),
+        })
 
 
 def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int, end: int, variant: str) -> dict[str, Any]:
@@ -128,6 +155,7 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
     if position is not None:
         final_close = float(bars[min(end - 1, len(bars) - 1)]["close"])
         trades.append(close_at_price(position["plan"], final_close, "WINDOW_END"))
+    apply_ruble_risk_budget(trades)
     return {"trades": trades, "invalid_plans": invalid_plans}
 
 
@@ -136,7 +164,8 @@ def summarize(trades: list[dict[str, Any]]) -> dict[str, Any]:
         return {"trade_count": 0, "win_rate_pct": None, "mean_net_return_pct": None,
                 "median_net_return_pct": None, "avg_win_pct": None, "avg_loss_pct": None,
                 "profit_factor": None, "expectancy_pct": None, "mean_realized_r": None,
-                "exit_reasons": {}}
+                "exit_reasons": {}, "mean_realized_pnl_rub": None,
+                "mean_position_notional_rub": None, "mean_planned_profit_at_target_rub": None}
     returns = [float(t["net_return_pct"]) for t in trades]
     wins, losses = [x for x in returns if x > 0], [x for x in returns if x < 0]
     gross_profit, gross_loss = sum(wins), abs(sum(losses))
@@ -154,7 +183,10 @@ def summarize(trades: list[dict[str, Any]]) -> dict[str, Any]:
             "profit_factor": round(gross_profit / gross_loss, 4) if gross_loss else None,
             "expectancy_pct": round(sum(returns) / len(returns), 5),
             "mean_realized_r": round(sum(float(t["realized_r"]) for t in trades) / len(trades), 4),
-            "exit_reasons": dict(sorted(reasons.items()))}
+            "exit_reasons": dict(sorted(reasons.items())),
+            "mean_realized_pnl_rub": round(sum(float(t["realized_pnl_rub"]) for t in trades) / len(trades), 2),
+            "mean_position_notional_rub": round(sum(float(t["position_notional_rub"]) for t in trades) / len(trades), 2),
+            "mean_planned_profit_at_target_rub": round(sum(float(t["planned_profit_at_target_rub_net_estimate"]) for t in trades) / len(trades), 2)}
 
 
 def summarize_by_side(trades: list[dict[str, Any]]) -> dict[str, Any]:
@@ -235,6 +267,9 @@ def main() -> int:
             "used_symbols": sorted(histories),
             "data_range": {"earliest": min(b[0]["date"] for b in histories.values()),
                            "latest": max(b[-1]["date"] for b in histories.values())}},
+        "risk_sizing": {"risk_budget_rub_per_trade": RISK_BUDGET_RUB,
+            "sizing_formula": "units = risk budget / (stop distance per unit + estimated round-trip costs at stop)",
+            "warning": "Fractional theoretical units; lot-size rounding, liquidity and portfolio capital constraints are not modeled."},
         "parameters": {"atr_period": ATR_PERIOD, "stop_atr": STOP_ATR, "reward_multiple": REWARD_R,
                        "swing_lookback": SWING_LOOKBACK, "swing_buffer_atr": SWING_BUFFER_ATR},
         **result,
@@ -248,7 +283,7 @@ def main() -> int:
     out.mkdir(exist_ok=True)
     (out / "m3_10_trade_exit_comparison.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     fields = ["variant", "side", "trade_count", "win_rate_pct", "mean_net_return_pct", "median_net_return_pct",
-              "avg_win_pct", "avg_loss_pct", "profit_factor", "expectancy_pct", "mean_realized_r", "exit_reasons"]
+              "avg_win_pct", "avg_loss_pct", "profit_factor", "expectancy_pct", "mean_realized_r", "mean_realized_pnl_rub", "mean_position_notional_rub", "mean_planned_profit_at_target_rub", "exit_reasons"]
     with (out / "m3_10_trade_exit_summary.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
