@@ -7,7 +7,10 @@ import csv
 import json
 import math
 import ssl
-from scripts.moex_iss_tls import create_iss_ssl_context
+try:
+    from scripts.moex_iss_tls import create_iss_ssl_context
+except ModuleNotFoundError:  # direct execution: python scripts/multi_timeframe_data.py
+    from moex_iss_tls import create_iss_ssl_context
 import urllib.parse
 import urllib.request
 from datetime import date, timedelta
