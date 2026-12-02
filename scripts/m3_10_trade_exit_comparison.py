@@ -141,8 +141,8 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
                             tightened = min(position["plan"].stop, trough + 2.0 * atr_now)
                         if tightened > 0 and ((position["plan"].side == "LONG" and tightened < peak) or (position["plan"].side == "SHORT" and tightened > trough)):
                             position["plan"] = replace(position["plan"], stop=tightened,
-                                risk_per_unit=abs(position["plan"].entry-tightened),
-                                risk_reward=position["plan"].reward_per_unit/abs(position["plan"].entry-tightened))
+                                risk_per_unit=max(abs(position["plan"].entry-tightened), 1e-9),
+                                risk_reward=position["plan"].reward_per_unit/max(abs(position["plan"].entry-tightened), 1e-9))
                 hit = resolve_exit(position["plan"], next_bar, COST_BPS_PER_SIDE)
                 if hit is not None:
                     trade = _exit_record(position["plan"], hit)
