@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """M1 dynamic MOEX universe scan: public ISS only, read-only, no credentials/orders."""
 from __future__ import annotations
-import csv, json, ssl, sys, time
+import csv, json, sys, time
+from scripts.moex_iss_tls import create_iss_ssl_context
 import urllib.error, urllib.parse, urllib.request
 from datetime import date, timedelta
 from pathlib import Path
@@ -25,7 +26,7 @@ def get_json(path: str, params: dict[str, str] | None = None) -> dict[str, Any]:
     last_error=None
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req,timeout=25,context=ssl.create_default_context()) as response:
+            with urllib.request.urlopen(req,timeout=25,context=create_iss_ssl_context()) as response:
                 payload=json.loads(response.read().decode("utf-8"))
             break
         except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError) as e:
