@@ -88,15 +88,21 @@ def apply_ruble_risk_budget(trades: list[dict[str, Any]], risk_budget_rub: float
         stop_cost_per_unit = (entry + stop_price) * COST_BPS_PER_SIDE / 10000.0
         risk_cost_per_unit = risk_per_unit + stop_cost_per_unit
         units = risk_budget_rub / risk_cost_per_unit
-        target_distance = float(trade["planned_reward_per_unit"])
-        target_price = entry + target_distance if side == "LONG" else entry - target_distance
-        target_cost_per_unit = (entry + target_price) * COST_BPS_PER_SIDE / 10000.0
+        target_distance = trade.get("planned_reward_per_unit")
+        if target_distance is None:
+            target_price = None
+            planned_profit = None
+        else:
+            target_distance = float(target_distance)
+            target_price = entry + target_distance if side == "LONG" else entry - target_distance
+            target_cost_per_unit = (entry + target_price) * COST_BPS_PER_SIDE / 10000.0
+            planned_profit = round(units * (target_distance - target_cost_per_unit), 2)
         trade.update({
             "risk_budget_rub": round(risk_budget_rub, 2),
             "theoretical_units": round(units, 6),
             "position_notional_rub": round(units * entry, 2),
             "planned_loss_at_stop_rub_including_costs": round(units * risk_cost_per_unit, 2),
-            "planned_profit_at_target_rub_net_estimate": round(units * (target_distance - target_cost_per_unit), 2),
+            "planned_profit_at_target_rub_net_estimate": planned_profit,
             "realized_pnl_rub": round(units * float(trade["net_pnl_per_unit"]), 2),
         })
 
@@ -137,6 +143,10 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
                 if hit is not None:
                     trade = _exit_record(position["plan"], hit)
                     trade.update({"entry_date": position.get("entry_date", ""), "exit_date": next_bar.get("date", "")})
+                    if variant == "atr_1_5x_trailing_2ATR":
+                        trade.update({"risk_per_unit": position["initial_risk"], "planned_reward_per_unit": None,
+                                      "planned_rr": None, "realized_r": trade["net_pnl_per_unit"] / position["initial_risk"],
+                                      "target_price": None})
                     trades.append(trade)
                     position = None
                     closed_intraday = True
@@ -166,7 +176,7 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
                     risk = STOP_ATR * atr
                     stop = entry - risk if side == "LONG" else entry + risk
                     target = entry + risk * 10000 if side == "LONG" else max(0.000001, entry - risk * 0.999999)
-                    plan = TradePlan(side, entry, stop, target, risk, abs(target-entry), abs(target-entry)/risk)
+                    plan = TradePlan(side, entry, stop, target, risk, 0.0, 0.0)
                 elif variant == "adaptive_swing_2R":
                     plan = make_adaptive_plan(side, entry, atr, bars[:i + 1])
                 else:
@@ -174,7 +184,7 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
             except ValueError:
                 invalid_plans += 1
                 continue
-            position = {"direction": desired, "plan": plan, "entry_index": i + 1, "entry_date": next_bar.get("date", "")}
+            position = {"direction": desired, "plan": plan, "entry_index": i + 1, "entry_date": next_bar.get("date", ""), "initial_risk": plan.risk_per_unit}
             # For a fresh entry, today's high/low is after the opening fill.
             if variant != "baseline_signal_exit":
                 hit = resolve_exit(plan, next_bar, COST_BPS_PER_SIDE)
@@ -187,6 +197,10 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
         final_close = float(bars[min(end - 1, len(bars) - 1)]["close"])
         trade = close_at_price(position["plan"], final_close, "WINDOW_END")
         trade.update({"entry_date": position.get("entry_date", ""), "exit_date": bars[min(end - 1, len(bars) - 1)].get("date", "")})
+        if variant == "atr_1_5x_trailing_2ATR":
+            trade.update({"risk_per_unit": position["initial_risk"], "planned_reward_per_unit": None,
+                          "planned_rr": None, "realized_r": trade["net_pnl_per_unit"] / position["initial_risk"],
+                          "target_price": None})
         trades.append(trade)
     apply_ruble_risk_budget(trades)
     return {"trades": trades, "invalid_plans": invalid_plans}
