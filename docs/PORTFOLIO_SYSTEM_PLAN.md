@@ -5,7 +5,7 @@
 
 ## Project boundary
 
-This repository is independent from MOEX TradingAgents and all MOEX EDGE repositories. No shared code, secrets, workflows, runtime, or automatic result exchange until each project is independently ready and explicitly reviewed. No live orders are authorized.
+This repository remains runtime- and credential-isolated from MOEX TradingAgents and all MOEX EDGE repositories. A versioned JSON research-report contract is defined for a future manually reviewed handoff; no automatic exchange, shared code, or runtime is enabled. No live orders are authorized.
 
 ## Key decisions
 
@@ -88,7 +88,7 @@ Dynamic Discovery -> Data Quality / Liquidity -> Features
 - Every proposal must pass deterministic tests and backtests.
 - AI cannot approve or execute orders.
 
-### M6 — Live execution: NOT AUTHORIZED
+### M5.1 — TradingAgents research handoff contract: DESIGN ADDED\n- Versioned JSON schema and provenance requirements for research reports.\n- Manual artifact handoff only; schema validation and independent local revalidation required.\n- No automatic cross-repository workflow dispatch or secrets.\n- The current TradingAgents researcher is bounded/deterministic; failed holdouts remain rejected.\n\n### M6 — Live execution: NOT AUTHORIZED
 Requires separate explicit authorization, account allowlist, kill switch, reconciliation, and independent risk review.
 
 ## Safety invariants
