@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:moex:portfolio-system:strategy-research-report:1.0",
+  "title": "MOEX Strategy Research Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "report_id", "created_at_utc", "source",
+    "market_data", "candidate", "evaluation", "audit", "decision"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "report_id": { "type": "string", "minLength": 1 },
+    "created_at_utc": { "type": "string", "format": "date-time" },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["repository", "commit_sha", "run_url"],
+      "properties": {
+        "repository": { "const": "vkazarin763-cloud/moex-tradingagents" },
+        "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "run_url": { "type": "string", "format": "uri" }
+      }
+    },
+    "market_data": {
+      "type": "object", "additionalProperties": false,
+      "required": ["exchange", "timeframe", "start_date", "end_date", "symbols", "quality"],
+      "properties": {
+        "exchange": { "const": "MOEX" },
+        "timeframe": { "type": "string", "minLength": 1 },
+        "start_date": { "type": "string", "format": "date" },
+        "end_date": { "type": "string", "format": "date" },
+        "symbols": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+        "quality": {
+          "type": "object", "additionalProperties": false,
+          "required": ["duplicates", "invalid_ohlc", "missing_observations", "notes"],
+          "properties": {
+            "duplicates": { "type": "integer", "minimum": 0 },
+            "invalid_ohlc": { "type": "integer", "minimum": 0 },
+            "missing_observations": { "type": ["integer", "null"], "minimum": 0 },
+            "notes": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "candidate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["strategy_id", "family", "rule", "parameters", "direction", "signal_timing"],
+      "properties": {
+        "strategy_id": { "type": "string", "minLength": 1 },
+        "family": { "type": "string", "minLength": 1 },
+        "rule": { "type": "string", "minLength": 1 },
+        "parameters": { "type": "object" },
+        "direction": { "enum": ["LONG", "SHORT", "LONG_SHORT", "FLAT"] },
+        "signal_timing": { "type": "string", "minLength": 1 }
+      }
+    },
+    "evaluation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["execution", "windows", "benchmarks"],
+      "properties": {
+        "execution": {
+          "type": "object", "additionalProperties": false,
+          "required": ["delay_bars", "commission_bps_per_side", "slippage_bps_per_side"],
+          "properties": {
+            "delay_bars": { "type": "integer", "minimum": 1 },
+            "commission_bps_per_side": { "type": "number", "minimum": 0 },
+            "slippage_bps_per_side": { "type": "number", "minimum": 0 },
+            "borrow_cost_assumption_annual_pct": { "type": ["number", "null"], "minimum": 0 }
+          }
+        },
+        "windows": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "start_date", "end_date", "observations", "return_pct", "max_drawdown_pct", "sharpe"],
+            "properties": {
+              "name": { "type": "string" },
+              "start_date": { "type": "string", "format": "date" },
+              "end_date": { "type": "string", "format": "date" },
+              "observations": { "type": "integer", "minimum": 1 },
+              "return_pct": { "type": "number" },
+              "max_drawdown_pct": { "type": "number", "maximum": 0 },
+              "sharpe": { "type": "number" }
+            }
+          }
+        },
+        "benchmarks": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "audit": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "checks", "limitations"],
+      "properties": {
+        "status": { "enum": ["NOT_RUN", "FAILED", "PASSED_WITH_WARNINGS", "PASSED"] },
+        "checks": { "type": "array", "items": { "type": "string" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "reason"],
+      "properties": {
+        "status": { "enum": ["NOT_RUN", "REJECTED", "INSUFFICIENT_EVIDENCE", "CANDIDATE", "CONFIRMATION_PASSED"] },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
