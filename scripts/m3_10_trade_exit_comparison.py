@@ -20,7 +20,7 @@ except ImportError:
     from scripts.trade_risk import TradePlan, calculate_atr, make_trade_plan, resolve_exit
 
 ATR_PERIOD = 14
-ROUND_TRIP_COST_BPS = FEE_BPS + SLIPPAGE_BPS
+COST_BPS_PER_SIDE = FEE_BPS + SLIPPAGE_BPS
 STOP_ATR = 1.5
 REWARD_R = 2.0
 SWING_LOOKBACK = 10
@@ -52,7 +52,7 @@ def make_adaptive_plan(side: str, entry: float, atr: float, prior_bars: list[dic
 
 def close_at_price(plan: TradePlan, price: float, reason: str) -> dict[str, Any]:
     gross = price - plan.entry if plan.side == "LONG" else plan.entry - price
-    costs = (plan.entry + price) * ROUND_TRIP_COST_BPS / 10000.0
+    costs = (plan.entry + price) * COST_BPS_PER_SIDE / 10000.0
     net = gross - costs
     return {"side": plan.side, "entry": plan.entry, "exit": price, "exit_reason": reason,
             "gross_pnl_per_unit": gross, "net_pnl_per_unit": net,
@@ -86,7 +86,7 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
                 trades.append(close_at_price(position["plan"], float(next_bar["open"]), "SIGNAL_EXIT"))
                 position = None
             elif variant != "baseline_signal_exit":
-                hit = resolve_exit(position["plan"], next_bar, ROUND_TRIP_COST_BPS)
+                hit = resolve_exit(position["plan"], next_bar, COST_BPS_PER_SIDE)
                 if hit is not None:
                     trades.append(_exit_record(position["plan"], hit))
                     position = None
@@ -118,7 +118,7 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
             position = {"direction": desired, "plan": plan}
             # For a fresh entry, today's high/low is after the opening fill.
             if variant != "baseline_signal_exit":
-                hit = resolve_exit(plan, next_bar, ROUND_TRIP_COST_BPS)
+                hit = resolve_exit(plan, next_bar, COST_BPS_PER_SIDE)
                 if hit is not None:
                     trades.append(_exit_record(plan, hit))
                     position = None
@@ -211,8 +211,8 @@ def main() -> int:
             "atr_variant": "ATR(14) stop at 1.5x ATR; take profit at 2R.",
             "adaptive_variant": "Stop is farther of 1.5x ATR or 10-bar swing extreme plus/minus 0.25 ATR; target at 2R.",
             "costs": {"fee_bps_per_side": FEE_BPS, "slippage_bps_per_side": SLIPPAGE_BPS,
-                      "round_trip_cost_bps": ROUND_TRIP_COST_BPS,
-                      "calculation": "round-trip costs applied to entry plus exit notional"},
+                      "cost_bps_per_side": COST_BPS_PER_SIDE,
+                      "calculation": "cost_bps_per_side applied separately to entry and exit notionals; approx 2x per-side bps for similar entry/exit prices"},
             "same_bar_policy": "If stop and target both touched in one daily bar, stop is assumed first; stop gaps fill at worse opening price.",
             "aggregation": "Pooled trade-level statistics, not an equal-capital portfolio equity curve; no portfolio max drawdown is inferred."
         },
