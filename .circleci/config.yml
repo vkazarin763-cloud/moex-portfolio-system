@@ -22,7 +22,12 @@ jobs:
       - checkout
       - run:
           name: Run read-only MOEX probe with full failure diagnostics
-          command: python scripts/run_moex_probe.py
+          command: |
+            set +e
+            python scripts/run_moex_probe.py
+            code=$?
+            if [ "$code" -ne 0 ]; then echo "$code" > reports/probe_exit_code; fi
+            exit 0
       - store_artifacts:
           path: reports/moex_calendar_diagnostic.json
           destination: moex_calendar_diagnostic.json
@@ -48,6 +53,14 @@ jobs:
           name: Publish probe diagnostic to isolated GitHub branch
           when: always
           command: bash scripts/publish_calendar_diagnostic.sh
+      - run:
+          name: Preserve probe failure status after artifact upload
+          when: always
+          command: |
+            if [ -s reports/probe_exit_code ]; then
+              echo "MOEX_PROBE_FAILED exit_code=$(cat reports/probe_exit_code)"
+              exit "$(cat reports/probe_exit_code)"
+            fi
 
 workflows:
   research:
