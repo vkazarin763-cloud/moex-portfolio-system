@@ -16,8 +16,8 @@ from m3_10_trade_exit_comparison import (
 )
 from trade_risk import calculate_atr, TradePlan
 
-VARIANTS = ("ema20_50", "macd", "adx_di", "donchian_opposite",
-            "parabolic_sar", "rsi_momentum")
+VARIANTS = ("atr_stop_signal_only", "ema20_50", "macd", "adx_di",
+            "donchian_opposite", "parabolic_sar", "rsi_momentum")
 
 
 def ema(values: list[float], period: int) -> list[float]:
@@ -129,7 +129,8 @@ def simulate(bars, signals, start, end, variant):
     for i in range(max(start,ATR_PERIOD+1),min(end-1,len(bars)-1)):
         nxt=bars[i+1]; desired=int(signals[i])
         if pos:
-            if desired != pos["direction"] or technical_exit(variant,i,pos["side"],ind,bars):
+            tech_exit = variant != "atr_stop_signal_only" and technical_exit(variant,i,pos["side"],ind,bars)
+            if desired != pos["direction"] or tech_exit:
                 reason="SIGNAL_EXIT" if desired != pos["direction"] else "TECHNICAL_EXIT"
                 px=float(nxt["open"])
                 gross=px-pos["entry"] if pos["side"]=="LONG" else pos["entry"]-px
@@ -208,6 +209,7 @@ def main():
         "exit_timing":"Technical condition on completed close[t], fill at open[t+1]",
         "initial_stop":"ATR(14) x 1.5 for every trade; stop gaps filled at worse open",
         "variants":list(VARIANTS),"summary":summary,
+        "fair_comparison_note":"atr_stop_signal_only is the matched control: same Donchian20 entries, same 1.5x ATR initial stop, same signal-change exit, same costs and execution timing. Technical variants add one technical exit condition to this control. M3.10 baseline_signal_exit has no protective stop and is not a like-for-like comparator.",
         "data_quality":{"clean_instruments":len(histories),"loaded_instruments":len(audits),
             "symbols":sorted(histories)},"trades":[t for ts in combined.values() for t in ts],
         "limitations":["Chronological 70/30 split; OOS 30% divided into three windows.",
