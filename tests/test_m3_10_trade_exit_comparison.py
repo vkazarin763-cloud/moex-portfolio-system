@@ -1,5 +1,5 @@
 import unittest
-from scripts.m3_10_trade_exit_comparison import make_adaptive_plan, simulate_variant, summarize
+from scripts.m3_10_trade_exit_comparison import make_adaptive_plan, simulate_variant, summarize, summarize_by_side
 
 
 def make_bars(closes):
@@ -56,6 +56,17 @@ class M310TradeExitTests(unittest.TestCase):
         result = simulate_variant(bars, signals, 15, 25, "baseline_signal_exit")
         self.assertEqual(len(result["trades"]), 1)
         self.assertEqual(result["trades"][0]["side"], "SHORT")
+
+    def test_summary_reports_long_and_short_separately(self):
+        trades = [
+            {"side": "LONG", "net_return_pct": 2.0, "realized_r": 1.0, "exit_reason": "TAKE_PROFIT"},
+            {"side": "SHORT", "net_return_pct": -1.0, "realized_r": -0.5, "exit_reason": "STOP_LOSS"},
+        ]
+        result = summarize_by_side(trades)
+        self.assertEqual(result["LONG"]["trade_count"], 1)
+        self.assertEqual(result["LONG"]["expectancy_pct"], 2.0)
+        self.assertEqual(result["SHORT"]["trade_count"], 1)
+        self.assertEqual(result["SHORT"]["expectancy_pct"], -1.0)
 
     def test_summary_empty(self):
         self.assertEqual(summarize([])["trade_count"], 0)
