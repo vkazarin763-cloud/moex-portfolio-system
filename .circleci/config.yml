@@ -12,7 +12,7 @@ jobs:
           command: python -m unittest discover -s tests -v
       - run:
           name: Compile research scripts
-          command: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_bars.py scripts/moex_iss_tls.py
+          command: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_bars.py scripts/moex_iss_tls.py scripts/multi_timeframe_tls_smoke.py
 
   moex-data-probe:
     docker:
@@ -45,35 +45,7 @@ jobs:
             echo 'export MOEX_CA_BUNDLE=/tmp/moex-ca/ca-bundle.pem' >> "$BASH_ENV"
       - run:
           name: Verify live MOEX ISS hourly access
-          command: |
-            python - <<'PY'
-            from datetime import date, timedelta
-            import json
-            from scripts.multi_timeframe_data import candle_bounds, fetch_candles
-
-            symbols = ["SBER", "GAZP", "LKOH", "VTBR", "YDEX"]
-            start = (date.today() - timedelta(days=30)).isoformat()
-            report = []
-            for symbol in symbols:
-                instrument = {
-                    "engine": "stock", "market": "shares",
-                    "board": "TQBR", "symbol": symbol,
-                }
-                try:
-                    bounds = candle_bounds(instrument, 60)
-                    sample = fetch_candles(instrument, 60, start, date.today().isoformat())
-                    report.append({
-                        "symbol": symbol,
-                        "hourly_bounds": bounds,
-                        "sample": {key: value for key, value in sample.items() if key != "candles"},
-                        "status": "ok" if sample["candles"] else "no_hourly_candles_in_window",
-                    })
-                except Exception as exc:
-                    report.append({"symbol": symbol, "status": "fetch_error", "error": f"{type(exc).__name__}: {exc}"})
-            print(json.dumps(report, ensure_ascii=False, indent=2))
-            if not any(row["symbol"] == "SBER" and row["status"] == "ok" for row in report):
-                raise SystemExit("SBER hourly data smoke test failed")
-            PY
+          command: python scripts/multi_timeframe_tls_smoke.py
       - run:
           name: Build bounded M1 universe
           command: python scripts/m1_dynamic_universe.py
