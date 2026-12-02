@@ -6,10 +6,12 @@ on:
       - "research/m3-4-1-adaptive-fair-controls"
     paths:
       - "scripts/m3_4_1_adaptive_fair_benchmark.py"
+      - "tests/test_m3_4_1_adaptive_fair_benchmark.py"
       - ".github/workflows/m3-4-1-adaptive-fair-controls.yml"
   pull_request:
     paths:
       - "scripts/m3_4_1_adaptive_fair_benchmark.py"
+      - "tests/test_m3_4_1_adaptive_fair_benchmark.py"
       - ".github/workflows/m3-4-1-adaptive-fair-controls.yml"
 permissions:
   contents: read
@@ -33,6 +35,8 @@ jobs:
           echo "SSL_CERT_FILE=/tmp/moex-ca-bundle.crt" >> "$GITHUB_ENV"
       - name: Compile research modules
         run: python -m py_compile scripts/m3_4_1_adaptive_fair_benchmark.py scripts/m3_3_adaptive.py scripts/m3_portfolio.py
+      - name: Run benchmark unit tests
+        run: python -m unittest tests.test_m3_4_1_adaptive_fair_benchmark -v
       - name: Run M3.4.1 fair adaptive benchmark
         run: python scripts/m3_4_1_adaptive_fair_benchmark.py
       - uses: actions/upload-artifact@v4
