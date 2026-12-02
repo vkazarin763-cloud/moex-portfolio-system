@@ -123,3 +123,11 @@ The current data probe retains the ISS candle's calendar timestamp. The current 
 - Daily dates without any hourly candle: 0.
 - Provisional derived bars: weekly 2,012; monthly 435.
 - Eight instruments have at least one 1–5-hourly-candle session; total such sessions: 324.
+
+### Official MOEX stock-calendar adapter — in progress
+
+The repository now includes `scripts/multi_timeframe_calendar.py`, a read-only adapter for `/iss/calendars/stock.json`. It requests all calendar dates and reads MOEX's `tradedate`, `is_traded`, `trade_session_date`, and `reason` fields. The mapping deliberately uses MOEX's supplied `trade_session_date` for `reason=W` (weekend additional session); it does not guess the next trading date by adding calendar days. `reason=N` and `reason=T` map to their own tradedate; `reason=H` is marked non-trading. Unknown reasons, duplicate dates, and missing/invalid weekend mappings fail closed.
+
+Unit tests cover Saturday/Sunday mapping to Monday, a weekend mapping across a public holiday, a transferred working day, duplicate rows, missing mapping, unknown reason, and a mapping that points backwards. CircleCI now fetches and stores the official calendar as `reports/moex_stock_calendar.json`.
+
+**Important:** this is only the calendar ingestion/validation stage. Do not yet remap candle rows or enable weekly/monthly backtests until a live ISS calendar artifact confirms the actual field semantics and full date coverage. The next step is to compare calendar mappings against actual weekend-dated ISS candles, then implement deterministic OHLCV merging by the exchange-supplied trading date and test month/week boundaries.
