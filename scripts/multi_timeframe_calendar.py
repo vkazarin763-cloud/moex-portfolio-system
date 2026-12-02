@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import traceback
+import urllib.error
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
@@ -126,24 +128,49 @@ def main() -> int:
     parser.add_argument("--till-date", default=(date.today() + timedelta(days=10)).isoformat())
     parser.add_argument("--output", default="reports/moex_stock_calendar.json")
     args = parser.parse_args()
-    report = fetch_stock_calendar(args.from_date, args.till_date)
     output = Path(args.output)
+    diagnostic = output.with_name("moex_calendar_diagnostic.json")
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({
-        "requested_window": report["requested_window"],
-        "calendar_rows": report["calendar_rows"],
-        "coverage_complete": report["coverage_complete"],
-        "reason_counts": report["reason_counts"],
-        "weekend_mappings": [
-            row for row in report["rows"] if row["reason"] == "W"
-        ][:20],
-        "read_only": True,
-        "execution_enabled": False,
-    }, ensure_ascii=False))
-    if not report["coverage_complete"]:
-        raise CalendarError("MOEX stock calendar did not cover every requested calendar date")
-    return 0
+    try:
+        report = fetch_stock_calendar(args.from_date, args.till_date)
+        output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        summary = {
+            "status": "success",
+            "requested_window": report["requested_window"],
+            "calendar_rows": report["calendar_rows"],
+            "coverage_complete": report["coverage_complete"],
+            "reason_counts": report["reason_counts"],
+            "weekend_mappings": [row for row in report["rows"] if row["reason"] == "W"][:20],
+            "read_only": True,
+            "execution_enabled": False,
+        }
+        diagnostic.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(json.dumps(summary, ensure_ascii=False))
+        if not report["coverage_complete"]:
+            raise CalendarError("MOEX stock calendar did not cover every requested calendar date")
+        return 0
+    except Exception as exc:
+        details: dict[str, Any] = {
+            "status": "error",
+            "command": "python scripts/multi_timeframe_calendar.py",
+            "exception_type": type(exc).__name__,
+            "error": str(exc),
+            "traceback": traceback.format_exc(),
+            "read_only": True,
+            "execution_enabled": False,
+        }
+        if isinstance(exc, urllib.error.HTTPError):
+            details.update({
+                "http_status": exc.code,
+                "http_reason": exc.reason,
+                "request_url": exc.url,
+                "response_body": exc.read(2000).decode("utf-8", errors="replace"),
+            })
+        elif isinstance(exc, urllib.error.URLError):
+            details["url_error_reason"] = str(exc.reason)
+        diagnostic.write_text(json.dumps(details, ensure_ascii=False, indent=2), encoding="utf-8")
+        print("MOEX_CALENDAR_DIAGNOSTIC=" + json.dumps(details, ensure_ascii=False))
+        raise
 
 
 if __name__ == "__main__":
