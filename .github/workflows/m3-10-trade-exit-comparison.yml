@@ -1,0 +1,47 @@
+name: M3.10 per-trade exit comparison
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/trade_risk.py"
+      - "scripts/m3_10_trade_exit_comparison.py"
+      - "tests/test_trade_risk.py"
+      - "tests/test_m3_10_trade_exit_comparison.py"
+      - ".github/workflows/m3-10-trade-exit-comparison.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run risk and M3.10 tests
+        run: python -m unittest tests.test_trade_risk tests.test_m3_10_trade_exit_comparison -v
+
+  research:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run M1 universe and data quality scan
+        run: python scripts/m1_dynamic_universe.py
+      - name: Run M3.10 trade exit comparison
+        run: python scripts/m3_10_trade_exit_comparison.py
+      - name: Upload M3.10 reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: m3-10-trade-exit-comparison
+          path: |
+            reports/m1_universe.json
+            reports/m3_10_trade_exit_comparison.json
+            reports/m3_10_trade_exit_summary.csv
