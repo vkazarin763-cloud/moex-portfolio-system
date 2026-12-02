@@ -1,6 +1,6 @@
 # MOEX Portfolio System — architecture decision and roadmap
 
-**Status:** M3.9 Donchian parameter/cost robustness added to the read-only research pipeline; CI validation pending. Research only; no trading execution enabled.
+**Status:** M3.8 and M3.9 implemented; CI passed on the main branch. Next milestone: M4 Paper mode. Research only; no trading execution enabled.
 **Goal:** dynamic multi-asset MOEX portfolio with rule-based signals, portfolio construction, risk controls, and rebalancing.
 
 ## Project boundary
@@ -64,7 +64,7 @@ Dynamic Discovery -> Data Quality / Liquidity -> Features
 - Three chronological non-overlapping OOS windows; each starts flat.
 - Discovery is exploratory; multiple testing creates selection bias. No strategy is promoted automatically.
 
-### M3.8 — Fair random controls: IMPLEMENTED, CI VALIDATION PENDING
+### M3.8 — Fair random controls: IMPLEMENTED, CI PASSED
 - For every M3.7 candidate and each of three chronological windows, generate 1,000 random long-only control paths.
 - Match daily holdings count and gross exposure exactly; choose random names uniformly from the same clean universe.
 - Match turnover to the closest feasible integer overlap using random retention; report residual matching error.
@@ -72,7 +72,7 @@ Dynamic Discovery -> Data Quality / Liquidity -> Features
 - Report strategy return/Sharpe against random distributions and empirical exceedance percentages.
 - This is a diagnostic, not proof of future profitability; residual turnover mismatch and equal-weight controls remain limitations.
 
-### M3.9 — Donchian robustness grid: IMPLEMENTED, CI VALIDATION PENDING
+### M3.9 — Donchian robustness grid: IMPLEMENTED, CI PASSED
 - Test Donchian lookbacks 15, 20, 25, 30, 40, 55, and 70 across the same three chronological windows.
 - Re-run each period at 5, 10, 20, 30, and 40 bps per 100% portfolio turnover; 10 bps matches the M3.7 fee-plus-slippage assumption.
 - Report each window separately and summarize positive-window count, mean window return/Sharpe, and worst drawdown.
