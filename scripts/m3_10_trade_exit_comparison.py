@@ -93,7 +93,10 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
                     closed_intraday = True
         # After an intraday stop/target, a new position cannot be opened
         # retroactively at the same session's open. Wait for the next signal bar.
-        if position is None and desired != 0 and not closed_intraday:
+        # Re-entry is allowed only on a fresh signal transition (or at the window start).
+        # A stop/target must not create extra entries while the original signal persists.
+        new_signal = desired != 0 and (i == start or int(signals[i - 1]) != desired)
+        if position is None and new_signal and not closed_intraday:
             side = "LONG" if desired > 0 else "SHORT"
             entry = float(next_bar["open"])
             try:
