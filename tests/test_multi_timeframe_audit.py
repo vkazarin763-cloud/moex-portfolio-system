@@ -1,0 +1,121 @@
+import csv
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts import multi_timeframe_audit as audit
+
+
+def write_candles(path, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["begin", "open", "high", "low", "close", "volume"])
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def candle(day, opening=10, high=12, low=9, close=11, volume=100, hour="00:00:00"):
+    return {
+        "begin": f"{day} {hour}", "open": opening, "high": high,
+        "low": low, "close": close, "volume": volume,
+    }
+
+
+class MultiTimeframeAuditTests(unittest.TestCase):
+    def test_read_candles_counts_invalid_and_duplicates(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "SBER_daily.csv"
+            write_candles(path, [
+                candle("2026-01-05"),
+                candle("2026-01-05"),
+                candle("2026-01-06", low=13),
+                candle("2026-01-07"),
+            ])
+            rows, meta = audit.read_candles(path)
+            self.assertEqual(meta["raw_count"], 4)
+            self.assertEqual(meta["valid_count"], 3)
+            self.assertEqual(meta["invalid_rows"], 1)
+            self.assertEqual(meta["duplicate_timestamps"], 1)
+
+    def test_audit_flags_daily_session_without_hourly_candle(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            audit._REPORT_CACHE = {
+                "instruments": [{
+                    "symbol": "SBER",
+                    "hourly_sample": {"valid_candle_count": 1},
+                    "daily_sample": {"valid_candle_count": 2},
+                }]
+            }
+            write_candles(root / "SBER_daily.csv", [
+                candle("2026-01-05"), candle("2026-01-06"),
+            ])
+            write_candles(root / "SBER_hourly.csv", [
+                candle("2026-01-05", hour="10:00:00"),
+            ])
+            result = audit.audit_symbol("SBER", root, "2026-01-01", "2026-01-31")
+            self.assertEqual(result["status"], "missing_hourly_session")
+            self.assertEqual(
+                result["hourly_daily_alignment"]["daily_sessions_without_hourly_candles"],
+                ["2026-01-06"],
+            )
+
+    def test_run_audit_checks_metadata_and_writes_derived_bars(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            reports = root / "reports"
+            candles_dir = reports / "multi_timeframe_candles"
+            dates = [
+                "2026-01-05", "2026-01-06", "2026-01-07",
+                "2026-02-02", "2026-02-03", "2026-03-02",
+                "2026-03-03", "2026-04-01",
+            ]
+            daily_rows = [candle(day) for day in dates]
+            hourly_rows = [
+                candle(day, hour="10:00:00") for day in dates
+            ]
+            write_candles(candles_dir / "SBER_daily.csv", daily_rows)
+            write_candles(candles_dir / "SBER_hourly.csv", hourly_rows)
+            probe = {
+                "run_date": "2026-04-02",
+                "source": "MOEX ISS",
+                "requested_window": {"from": "2026-01-01", "till": "2026-04-02", "calendar_days": 91},
+                "selection": {"probed": 1, "probe_limit": 40},
+                "instruments": [{
+                    "symbol": "SBER",
+                    "hourly_sample": {"valid_candle_count": len(hourly_rows)},
+                    "daily_sample": {"valid_candle_count": len(daily_rows)},
+                }],
+            }
+            probe_path = reports / "multi_timeframe_data_probe.json"
+            reports.mkdir(parents=True, exist_ok=True)
+            probe_path.write_text(json.dumps(probe), encoding="utf-8")
+            result = audit.run_audit(probe_path, candles_dir, reports)
+            self.assertEqual(result["summary"]["instrument_count"], 1)
+            self.assertEqual(result["summary"]["status_ok"], 1)
+            self.assertEqual(result["summary"]["daily_valid_candles"], len(daily_rows))
+            self.assertEqual(result["summary"]["hourly_valid_candles"], len(hourly_rows))
+            self.assertTrue((reports / "multi_timeframe_data_audit.json").exists())
+            self.assertTrue((reports / "multi_timeframe_data_audit.csv").exists())
+            self.assertTrue((candles_dir / "SBER_weekly.csv").exists())
+            self.assertTrue((candles_dir / "SBER_monthly.csv").exists())
+
+    def test_missing_csv_is_not_treated_as_zero_quality_success(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            audit._REPORT_CACHE = {
+                "instruments": [{
+                    "symbol": "SBER",
+                    "hourly_sample": {"valid_candle_count": 0},
+                    "daily_sample": {"valid_candle_count": 1},
+                }]
+            }
+            write_candles(root / "SBER_daily.csv", [candle("2026-01-05")])
+            result = audit.audit_symbol("SBER", root, "2026-01-01", "2026-01-31")
+            self.assertEqual(result["status"], "missing_csv")
+            self.assertFalse(result["hourly"]["file_exists"])
+
+
+if __name__ == "__main__":
+    unittest.main()
