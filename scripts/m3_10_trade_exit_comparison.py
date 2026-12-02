@@ -121,6 +121,10 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
             if desired != position["direction"]:
                 trade = close_at_price(position["plan"], float(next_bar["open"]), "SIGNAL_EXIT")
                 trade.update({"entry_date": position.get("entry_date", ""), "exit_date": next_bar.get("date", "")})
+                if variant == "atr_1_5x_trailing_2ATR":
+                    trade.update({"risk_per_unit": position["initial_risk"], "planned_reward_per_unit": None,
+                                  "planned_rr": None, "realized_r": trade["net_pnl_per_unit"] / position["initial_risk"],
+                                  "target_price": None})
                 trades.append(trade)
                 position = None
             elif variant != "baseline_signal_exit":
