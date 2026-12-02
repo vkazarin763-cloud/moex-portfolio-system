@@ -28,7 +28,9 @@ The discovery process must still obey non-negotiable research hygiene:
 - no future leakage, survivorship leakage where avoidable, or use of revised data unavailable at decision time;
 - deterministic reproducibility: code/version, parameters, data range, seed where relevant;
 - explicit treatment of missing data, corporate actions, costs, turnover, and exposure;
-- separate hypothesis generation from final evaluation; no repeated tuning on the final holdout.
+- separate hypothesis generation from final evaluation; no repeated tuning on the final holdout;
+- log every tested hypothesis, including failed variants, to expose multiple-testing and selection bias;
+- when many candidates are screened, use an untouched final holdout and suitable multiple-comparison controls (for example, false-discovery-rate procedures or reality-check-style tests where assumptions fit); never treat the best result from a large search as unbiased evidence.
 
 ### Gate B — Independent evidence and eligibility
 
