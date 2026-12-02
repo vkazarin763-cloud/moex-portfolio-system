@@ -5,6 +5,8 @@ on:
     paths:
       - 'scripts/m4_paper_ledger.py'
       - 'tests/test_m4_paper_ledger.py'
+      - 'scripts/m4_iss_reference.py'
+      - 'tests/test_m4_iss_reference.py'
       - '.github/workflows/m4-paper-ledger.yml'
   workflow_dispatch:
 
