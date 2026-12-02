@@ -76,3 +76,8 @@ A failed or inconclusive result is a valid outcome. No strategy is automatically
 - No M4 ledger connection in this experiment.
 - No live or broker execution, no secrets, and no Telegram automation.
 - No futures and no minute bars in this first experiment.
+
+
+### Hourly probe pagination safeguard
+
+The hourly data probe allows up to 30 ISS pages (15,000 rows) per instrument. The report explicitly marks `page_limit_reached`; any capped series must be excluded from a complete-window comparison or re-fetched with a larger cap. A full-year request is not assumed complete merely because the HTTP requests succeeded. Unit tests cover both capped and complete pagination.
