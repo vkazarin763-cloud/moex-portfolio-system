@@ -66,7 +66,7 @@ class M4PaperLedgerTests(unittest.TestCase):
         )
         with self.assertRaises(PaperLedgerError):
             rebalance(
-                first, signal_date="2026-12-01", session_date="2026-12-01",
+                first, signal_date="2026-11-30", session_date="2026-12-01",
                 target_weights={}, open_prices={"AAA": 100}, lot_sizes={"AAA": 1},
             )
         with self.assertRaises(PaperLedgerError):
