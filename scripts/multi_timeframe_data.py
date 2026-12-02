@@ -143,33 +143,74 @@ def fetch_candles(item: dict[str, Any], interval: int, start: str, end: str) -> 
     }
 
 
+def _write_candle_csv(path: Path, candles: list[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fields = ["begin", "open", "high", "low", "close", "volume"]
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(candles)
+
+
+def _hourly_daily_alignment(hourly: list[dict[str, Any]], daily: list[dict[str, Any]]) -> dict[str, Any]:
+    hourly_dates = {str(row["begin"])[:10] for row in hourly}
+    daily_dates = {str(row["begin"])[:10] for row in daily}
+    missing_hourly_dates = sorted(daily_dates - hourly_dates)
+    hourly_counts: dict[str, int] = {}
+    for row in hourly:
+        day = str(row["begin"])[:10]
+        hourly_counts[day] = hourly_counts.get(day, 0) + 1
+    counts = sorted(hourly_counts.values())
+    return {
+        "daily_sessions": len(daily_dates),
+        "hourly_observed_sessions": len(hourly_dates),
+        "daily_sessions_without_hourly_candles": missing_hourly_dates,
+        "daily_sessions_without_hourly_candle_count": len(missing_hourly_dates),
+        "hourly_candles_per_observed_date_min": min(counts) if counts else 0,
+        "hourly_candles_per_observed_date_max": max(counts) if counts else 0,
+        "hourly_candles_per_observed_date_median": counts[len(counts) // 2] if counts else 0,
+        "note": "Compares hourly dates only against dates with an actual daily candle; does not assume every clock hour must trade.",
+    }
+
+
 def probe(max_instruments: int = 40, days: int = 365) -> dict[str, Any]:
     candidates = load_candidates(limit=max_instruments)
     today = date.today()
     start = (today - timedelta(days=days)).isoformat()
     end = today.isoformat()
     instruments = []
+    candle_dir = Path("reports/multi_timeframe_candles")
+    candle_dir.mkdir(parents=True, exist_ok=True)
     for item in candidates:
+        symbol = item["symbol"]
         row: dict[str, Any] = {
-            "symbol": item["symbol"], "engine": item["engine"],
+            "symbol": symbol, "engine": item["engine"],
             "market": item["market"], "board": item["board"],
         }
         try:
-            row["hourly_bounds"] = candle_bounds(item, INTERVALS["hourly"])
-            if row["hourly_bounds"]["available"]:
-                data = fetch_candles(item, INTERVALS["hourly"], start, end)
-                data.pop("candles")
-                row["hourly_sample"] = data
-            else:
-                row["hourly_sample"] = {"valid_candle_count": 0, "requested_from": start, "requested_till": end}
-            row["status"] = "ok" if row["hourly_sample"]["valid_candle_count"] else "no_hourly_data_in_requested_window"
+            hourly_data = fetch_candles(item, INTERVALS["hourly"], start, end)
+            daily_data = fetch_candles(item, INTERVALS["daily"], start, end)
+            _write_candle_csv(candle_dir / f"{symbol}_hourly.csv", hourly_data["candles"])
+            _write_candle_csv(candle_dir / f"{symbol}_daily.csv", daily_data["candles"])
+            row["hourly_sample"] = {key: value for key, value in hourly_data.items() if key != "candles"}
+            row["daily_sample"] = {key: value for key, value in daily_data.items() if key != "candles"}
+            row["hourly_daily_alignment"] = _hourly_daily_alignment(
+                hourly_data["candles"], daily_data["candles"]
+            )
+            row["status"] = (
+                "ok" if hourly_data["candles"] and daily_data["candles"]
+                else "missing_hourly_or_daily_data"
+            )
         except Exception as exc:
             row["status"] = "fetch_error"
             row["error"] = f"{type(exc).__name__}: {exc}"
         instruments.append(row)
-        print(json.dumps({"symbol": row["symbol"], "status": row["status"],
-                          "hourly_bounds": row.get("hourly_bounds"),
-                          "hourly_sample": row.get("hourly_sample")}, ensure_ascii=False))
+        print(json.dumps({
+            "symbol": symbol, "status": row["status"],
+            "hourly_sample": row.get("hourly_sample"),
+            "daily_sample": row.get("daily_sample"),
+            "hourly_daily_alignment": row.get("hourly_daily_alignment"),
+        }, ensure_ascii=False))
     return {
         "run_date": today.isoformat(), "source": BASE, "read_only": True,
         "execution_enabled": False, "interval_codes": INTERVALS,
@@ -178,14 +219,14 @@ def probe(max_instruments: int = 40, days: int = 365) -> dict[str, Any]:
                       "probed": len(candidates), "probe_limit": max_instruments},
         "limitations": [
             "M1 sample is bounded and is not the full MOEX share universe.",
-            "MOEX ISS candle borders describe reported availability; actual returned candles are separately counted.",
-            "Hourly coverage can be shorter than daily coverage and may vary by instrument and board.",
+            "Daily and hourly candles are fetched independently from MOEX ISS; weekly/monthly bars will be derived from validated daily candles.",
+            "Hourly dates are compared with actual daily trading dates; no fixed hourly schedule is assumed.",
             "Corporate-action and dividend adjustments are not verified.",
             "This probe does not calculate strategy returns or simulate orders.",
         ],
+        "candle_files": "reports/multi_timeframe_candles/{SYMBOL}_{hourly|daily}.csv",
         "instruments": instruments,
     }
-
 
 def main() -> int:
     parser = argparse.ArgumentParser()
@@ -201,20 +242,24 @@ def main() -> int:
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     with (out / "multi_timeframe_data_probe.csv").open("w", newline="", encoding="utf-8") as handle:
-        fields = ["symbol", "board", "status", "first_candle", "last_candle",
-                  "valid_candle_count", "invalid_ohlcv_rows", "duplicate_timestamps", "error"]
+        fields = ["symbol", "board", "status", "hourly_candles", "daily_candles",
+                  "hourly_missing_daily_sessions", "hourly_invalid", "daily_invalid",
+                  "hourly_duplicates", "daily_duplicates", "error"]
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         for row in report["instruments"]:
-            bounds = row.get("hourly_bounds") or {}
-            sample = row.get("hourly_sample") or {}
+            hourly = row.get("hourly_sample") or {}
+            daily = row.get("daily_sample") or {}
+            alignment = row.get("hourly_daily_alignment") or {}
             writer.writerow({
                 "symbol": row["symbol"], "board": row["board"], "status": row["status"],
-                "first_candle": bounds.get("first_candle"),
-                "last_candle": sample.get("last_candle") or bounds.get("last_candle"),
-                "valid_candle_count": sample.get("valid_candle_count", 0),
-                "invalid_ohlcv_rows": sample.get("invalid_ohlcv_rows", 0),
-                "duplicate_timestamps": sample.get("duplicate_timestamps", 0),
+                "hourly_candles": hourly.get("valid_candle_count", 0),
+                "daily_candles": daily.get("valid_candle_count", 0),
+                "hourly_missing_daily_sessions": alignment.get("daily_sessions_without_hourly_candle_count", ""),
+                "hourly_invalid": hourly.get("invalid_ohlcv_rows", 0),
+                "daily_invalid": daily.get("invalid_ohlcv_rows", 0),
+                "hourly_duplicates": hourly.get("duplicate_timestamps", 0),
+                "daily_duplicates": daily.get("duplicate_timestamps", 0),
                 "error": row.get("error", ""),
             })
     ok = sum(row["status"] == "ok" for row in report["instruments"])
