@@ -1,6 +1,6 @@
 # MOEX Portfolio System — architecture decision and roadmap
 
-**Status:** M3.9 Donchian parameter/cost robustness added to the read-only research pipeline; CI validation pending. Research only; no trading execution enabled.
+**Status:** M3.9 Donchian robustness research completed; M5.1 report contract, validator, fixture tests, and dedicated CI are implemented in a draft PR. Research only; no trading execution enabled.
 **Goal:** dynamic multi-asset MOEX portfolio with rule-based signals, portfolio construction, risk controls, and rebalancing.
 
 ## Project boundary
@@ -72,11 +72,19 @@ Dynamic Discovery -> Data Quality / Liquidity -> Features
 - Report strategy return/Sharpe against random distributions and empirical exceedance percentages.
 - This is a diagnostic, not proof of future profitability; residual turnover mismatch and equal-weight controls remain limitations.
 
-### M3.9 — Donchian robustness grid: IMPLEMENTED, CI VALIDATION PENDING
+### M3.9 — Donchian robustness grid: IMPLEMENTED
 - Test Donchian lookbacks 15, 20, 25, 30, 40, 55, and 70 across the same three chronological windows.
 - Re-run each period at 5, 10, 20, 30, and 40 bps per 100% portfolio turnover; 10 bps matches the M3.7 fee-plus-slippage assumption.
 - Report each window separately and summarize positive-window count, mean window return/Sharpe, and worst drawdown.
 - No parameter is automatically selected or promoted. This reuses the existing historical sample and is not independent future-data validation.
+
+### M5.1 — TradingAgents research handoff: IMPLEMENTED IN DRAFT PR
+- Versioned JSON Schema for provenance, data quality, exact strategy rules, execution assumptions, OOS windows, audit status, and evidence decision.
+- Independent validator using JSON Schema Draft 2020-12 and strict format checks.
+- Fixture tests cover missing provenance, invalid dates, duplicate symbols, failed audits, and candidate-vs-confirmed eligibility.
+- Dedicated GitHub Actions workflow runs the contract tests.
+- Even a CONFIRMATION_PASSED report remains blocked pending independent Portfolio System revalidation.
+- No cross-repository workflow dispatch, shared secrets, broker connection, or live orders.
 
 ### M4 — Paper mode
 - Scheduled read-only scans and simulated fills.
@@ -88,7 +96,7 @@ Dynamic Discovery -> Data Quality / Liquidity -> Features
 - Every proposal must pass deterministic tests and backtests.
 - AI cannot approve or execute orders.
 
-### M5.1 — TradingAgents research handoff contract: DESIGN ADDED\n- Versioned JSON schema and provenance requirements for research reports.\n- Manual artifact handoff only; schema validation and independent local revalidation required.\n- No automatic cross-repository workflow dispatch or secrets.\n- The current TradingAgents researcher is bounded/deterministic; failed holdouts remain rejected.\n\n### M6 — Live execution: NOT AUTHORIZED
+### M6 — Live execution: NOT AUTHORIZED
 Requires separate explicit authorization, account allowlist, kill switch, reconciliation, and independent risk review.
 
 ## Safety invariants
