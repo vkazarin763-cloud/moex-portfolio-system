@@ -18,6 +18,8 @@ permissions:
 jobs:
   research:
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: scripts
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
