@@ -137,6 +137,8 @@ def audit_symbol(symbol: str, data_dir: Path, start: str, end: str) -> dict[str,
         status = "invalid_ohlcv"
     elif hourly_meta["duplicate_timestamps"] or daily_meta["duplicate_timestamps"]:
         status = "duplicate_timestamps"
+    elif missing_hourly_dates:
+        status = "missing_hourly_session"
     elif aggregation_error:
         status = "aggregation_error"
     elif not all(metadata_match.values()):
