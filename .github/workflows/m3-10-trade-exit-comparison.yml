@@ -39,6 +39,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Diagnose MOEX ISS TLS certificate chain
+        shell: bash
+        run: |
+          echo "=== OpenSSL certificate chain and verification ==="
+          openssl s_client -connect iss.moex.com:443 -servername iss.moex.com -showcerts -verify_return_error </dev/null 2>&1 | sed -n '/Certificate chain/,/Server certificate/p; /Verification error/p; /Verify return code/p' || true
+          echo "=== Python SSL trust configuration ==="
+          python - <<'PY'
+          import ssl
+          print("OpenSSL:", ssl.OPENSSL_VERSION)
+          print("Default verify paths:", ssl.get_default_verify_paths())
+          try:
+              import certifi
+              print("certifi bundle:", certifi.where())
+          except ImportError:
+              print("certifi: not installed")
+          try:
+              with __import__("urllib.request").request.urlopen("https://iss.moex.com/iss/", timeout=20) as response:
+                  print("Python urllib TLS probe: HTTP", response.status)
+          except Exception as exc:
+              print("Python urllib TLS probe failed:", type(exc).__name__, str(exc))
+              raise
       - name: Run M1 universe and data quality scan
         run: python scripts/m1_dynamic_universe.py
       - name: Run M3.10 trade exit comparison
