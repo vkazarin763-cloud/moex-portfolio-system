@@ -1,6 +1,13 @@
 name: MOEX public data and research pipeline
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'tests/**'
+      - 'docs/PER_TRADE_EXIT_RISK_REWARD.md'
+      - '.github/workflows/m0-public-data.yml'
   push:
     branches: [main]
     paths:
