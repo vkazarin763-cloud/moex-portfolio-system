@@ -52,6 +52,15 @@ jobs:
       - run:
           name: Probe hourly and daily history
           command: python scripts/multi_timeframe_data.py --max-instruments 40 --days 365
+      - run:
+          name: Audit exported candles and derive weekly/monthly bars
+          command: python scripts/multi_timeframe_audit.py
+      - store_artifacts:
+          path: reports/multi_timeframe_data_audit.json
+          destination: multi_timeframe_data_audit.json
+      - store_artifacts:
+          path: reports/multi_timeframe_data_audit.csv
+          destination: multi_timeframe_data_audit.csv
       - store_artifacts:
           path: reports/multi_timeframe_data_probe.json
           destination: multi_timeframe_data_probe.json
