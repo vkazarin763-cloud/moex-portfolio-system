@@ -69,10 +69,10 @@ def size_by_risk(entry: float, stop: float, risk_budget: float) -> dict:
 
 
 def resolve_exit(plan: TradePlan, bar: dict,
-                 round_trip_cost_bps: float = 10.0) -> ExitResult | None:
-    """Resolve OHLC conservatively: stop first if both levels touched; stop gaps fill worse."""
-    if round_trip_cost_bps < 0:
-        raise ValueError("round_trip_cost_bps cannot be negative")
+                 cost_bps_per_side: float = 10.0) -> ExitResult | None:
+    """Resolve OHLC conservatively; cost_bps_per_side is charged on both entry and exit notionals."""
+    if cost_bps_per_side < 0:
+        raise ValueError("cost_bps_per_side cannot be negative")
     o, h, l = (float(bar[k]) for k in ("open", "high", "low"))
     if min(o, h, l) <= 0 or h < max(o, l) or l > min(o, h):
         raise ValueError("invalid OHLC bar")
@@ -94,24 +94,24 @@ def resolve_exit(plan: TradePlan, bar: dict,
         else:
             return None
         gross = plan.entry-price
-    costs = (plan.entry+price)*round_trip_cost_bps/10000.0
+    costs = (plan.entry+price)*cost_bps_per_side/10000.0
     net = gross-costs
     return ExitResult(price, reason, gross, net, net/plan.entry*100, net/plan.risk_per_unit)
 
 
 def evaluate_trade_outcome(plan: TradePlan, bars_after_entry: Iterable[dict],
-                           round_trip_cost_bps: float = 10.0) -> ExitResult:
-    """Walk forward; if neither level hits, close at the final bar."""
+                           cost_bps_per_side: float = 10.0) -> ExitResult:
+    """Walk forward; cost_bps_per_side applies to entry and exit notionals."""
     rows = list(bars_after_entry)
     if not rows:
         raise ValueError("at least one post-entry bar is required")
     for bar in rows:
-        result = resolve_exit(plan, bar, round_trip_cost_bps)
+        result = resolve_exit(plan, bar, cost_bps_per_side)
         if result is not None:
             return result
     close = float(rows[-1]["close"])
     if close <= 0:
         raise ValueError("final close must be positive")
     gross = close-plan.entry if plan.side == "LONG" else plan.entry-close
-    net = gross-(plan.entry+close)*round_trip_cost_bps/10000.0
+    net = gross-(plan.entry+close)*cost_bps_per_side/10000.0
     return ExitResult(close, "TIME_EXIT", gross, net, net/plan.entry*100, net/plan.risk_per_unit)
