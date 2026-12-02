@@ -2,7 +2,7 @@
 
 Independent portfolio construction and risk-management system for eligible MOEX shares and futures.
 
-**Current stage:** M3.9 Donchian parameter/cost robustness added to the read-only research pipeline. No live trading or order execution is enabled or authorized.
+**Current stage:** M3.9 Donchian parameter/cost robustness completed and CI passed on the main branch. Next milestone: M4 Paper mode. No live trading or order execution is enabled or authorized.
 
 ## Scope
 - Dynamic instrument discovery; no hard-coded ticker universe.
@@ -28,7 +28,7 @@ This repository is independent from `moex-tradingagents` and all MOEX EDGE repos
 - **M3.5-M3.6 implemented:** hypothetical short/long-short research and a 1,000-path random SHORT benchmark. No robust SHORT edge established.
 - **M3.7 passed:** nine-candidate LONG strategy discovery grid with three chronological OOS windows.
 - **M3.8 passed:** 1,000 random controls per candidate and OOS window, matched to holdings count and gross exposure with closest-feasible turnover matching.
-- **M3.9 added:** Donchian lookback grid (15–70 days) and five transaction-cost scenarios (5–40 bps), reported separately across three chronological windows. CI validation pending.
+- **M3.9 passed:** Donchian lookback grid (15–70 days) and five transaction-cost scenarios (5–40 bps), reported separately across three chronological windows.
 
 ## Research limitations
 - The tested share sample is bounded and does not represent the complete MOEX catalogue.
