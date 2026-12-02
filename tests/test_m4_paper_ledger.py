@@ -48,6 +48,7 @@ class M4PaperLedgerTests(unittest.TestCase):
             lot_sizes={"AAA": 1},
         )
         self.assertEqual(first["holdings"], second["holdings"])
+        self.assertEqual(second["last_mark"]["date"], "2026-12-02")
         self.assertTrue(any(x["event"] == "signal_already_processed" for x in second["ledger"]))
 
     def test_signal_on_or_after_fill_date_is_rejected(self):
@@ -55,6 +56,23 @@ class M4PaperLedgerTests(unittest.TestCase):
             rebalance(
                 self.state, signal_date="2026-12-01", session_date="2026-12-01",
                 target_weights={}, open_prices={}, lot_sizes={},
+            )
+
+    def test_out_of_order_session_and_stale_new_signal_are_rejected(self):
+        first = rebalance(
+            self.state, signal_date="2026-11-30", session_date="2026-12-02",
+            target_weights={"AAA": 0.2}, open_prices={"AAA": 100},
+            lot_sizes={"AAA": 1},
+        )
+        with self.assertRaises(PaperLedgerError):
+            rebalance(
+                first, signal_date="2026-12-01", session_date="2026-12-01",
+                target_weights={}, open_prices={"AAA": 100}, lot_sizes={"AAA": 1},
+            )
+        with self.assertRaises(PaperLedgerError):
+            rebalance(
+                first, signal_date="2026-11-30", session_date="2026-12-03",
+                target_weights={}, open_prices={"AAA": 100}, lot_sizes={"AAA": 1},
             )
 
     def test_short_weights_are_rejected(self):
@@ -66,13 +84,7 @@ class M4PaperLedgerTests(unittest.TestCase):
             )
 
     def test_cash_never_goes_negative_when_buys_are_too_large(self):
-        result = rebalance(
-            self.state, signal_date="2026-11-30", session_date="2026-12-01",
-            target_weights={"AAA": 1.0, "BBB": 1.0},
-            open_prices={"AAA": 100, "BBB": 100},
-            lot_sizes={"AAA": 10, "BBB": 10},
-        ) if False else None
-        # The invalid gross exposure is rejected before any fill is attempted.
+        # Gross exposure above 100% is rejected before any fill is attempted.
         with self.assertRaises(PaperLedgerError):
             rebalance(
                 self.state, signal_date="2026-11-30", session_date="2026-12-01",
