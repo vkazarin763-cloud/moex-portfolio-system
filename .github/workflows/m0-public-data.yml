@@ -81,6 +81,8 @@ jobs:
         run: python scripts/m3_7_strategy_discovery.py
       - name: Run M3.8 fair random controls (1000 paths per candidate and window)
         run: python scripts/m3_8_fair_random_benchmark.py
+      - name: Run M3.9 Donchian parameter and cost robustness grid
+        run: python scripts/m3_9_donchian_robustness.py
       - name: Upload research reports
         uses: actions/upload-artifact@v4
         with:
@@ -100,5 +102,6 @@ jobs:
             reports/m3_6_short_random_benchmark.*
             reports/m3_7_strategy_discovery.*
             reports/m3_8_fair_random_benchmark.*
+            reports/m3_9_donchian_robustness.*
           if-no-files-found: error
           retention-days: 14
