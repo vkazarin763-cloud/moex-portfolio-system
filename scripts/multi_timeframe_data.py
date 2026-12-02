@@ -69,6 +69,7 @@ def load_candidates(path: str = "reports/m1_universe.json", limit: int = 40) -> 
 def candle_bounds(item: dict[str, Any], interval: int) -> dict[str, Any]:
     payload = get_json(instrument_path(item, "candleborders"), {"interval": str(interval)})
     rows = table_rows(payload, "borders")
+    rows = [row for row in rows if int(row.get("interval") or 0) == interval]
     if not rows:
         return {"available": False, "first_candle": None, "last_candle": None, "reported_rows": 0}
     starts = [str(row.get("begin")) for row in rows if row.get("begin")]
