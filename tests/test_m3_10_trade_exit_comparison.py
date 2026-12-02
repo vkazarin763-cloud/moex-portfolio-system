@@ -1,5 +1,5 @@
 import unittest
-from scripts.m3_10_trade_exit_comparison import make_adaptive_plan, simulate_variant, summarize, summarize_by_side
+from scripts.m3_10_trade_exit_comparison import apply_ruble_risk_budget, make_adaptive_plan, simulate_variant, summarize, summarize_by_side
 
 
 def make_bars(closes):
@@ -73,6 +73,20 @@ class M310TradeExitTests(unittest.TestCase):
         self.assertEqual(result["LONG"]["expectancy_pct"], 2.0)
         self.assertEqual(result["SHORT"]["trade_count"], 1)
         self.assertEqual(result["SHORT"]["expectancy_pct"], -1.0)
+
+    def test_ruble_risk_budget_sizes_each_trade_and_includes_costs(self):
+        trades = [{
+            "side": "LONG", "entry": 100.0, "exit": 106.0,
+            "risk_per_unit": 2.0, "planned_reward_per_unit": 4.0,
+            "net_pnl_per_unit": 5.5,
+        }]
+        apply_ruble_risk_budget(trades, 1000.0)
+        trade = trades[0]
+        self.assertAlmostEqual(trade["planned_loss_at_stop_rub_including_costs"], 1000.0, places=2)
+        self.assertGreater(trade["theoretical_units"], 0)
+        self.assertGreater(trade["position_notional_rub"], 0)
+        self.assertGreater(trade["planned_profit_at_target_rub_net_estimate"], 0)
+        self.assertAlmostEqual(trade["realized_pnl_rub"], trade["theoretical_units"] * 5.5, places=1)
 
     def test_summary_empty(self):
         self.assertEqual(summarize([])["trade_count"], 0)
