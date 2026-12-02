@@ -7,6 +7,7 @@ import csv
 import json
 import math
 import ssl
+from scripts.moex_iss_tls import create_iss_ssl_context
 import urllib.parse
 import urllib.request
 from datetime import date, timedelta
@@ -32,7 +33,7 @@ def get_json(path: str, params: dict[str, str] | None = None) -> dict[str, Any]:
         headers={"User-Agent": "moex-portfolio-multitimeframe-research/0.1"},
     )
     try:
-        with urllib.request.urlopen(request, timeout=30, context=ssl.create_default_context()) as response:
+        with urllib.request.urlopen(request, timeout=30, context=create_iss_ssl_context()) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except Exception as exc:
         raise IssError(f"ISS request failed: {type(exc).__name__}: {exc}") from exc
