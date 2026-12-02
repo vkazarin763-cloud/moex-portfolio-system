@@ -1,6 +1,6 @@
 # Multi-timeframe research experiment
 
-**Status:** data retrieval and calendar aggregation modules implemented with unit tests; no timeframe results have been produced yet. The GitHub Actions runner currently rejects the MOEX ISS TLS certificate chain, so the live data probe is not treated as a data-availability result; certificate validation remains enabled.
+**Status:** data retrieval and calendar aggregation modules implemented with unit tests; no timeframe results have been produced yet. The initial failure was traced to MOEX's migration to Russian NCA TLS certificates. The workflow now downloads the official root and issuing PEM certificates from the government certificate distribution host, adds them to a dedicated CA bundle, and keeps normal certificate and hostname verification enabled. A live SBER hourly-candle smoke test runs on PRs.
 **Branch:** `experiment/multi-timeframe-research`
 **Scope:** historical research only. No live execution, broker access, paper-ledger integration, or changes to the existing M2/M3 baseline.
 
