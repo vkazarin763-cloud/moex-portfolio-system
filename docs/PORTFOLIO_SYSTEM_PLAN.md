@@ -1,6 +1,6 @@
 # MOEX Portfolio System — architecture decision and roadmap
 
-**Status:** M3.8 fair random benchmark implemented; CI validation pending. Research only; no trading execution enabled.
+**Status:** M3.9 Donchian parameter/cost robustness added to the read-only research pipeline; CI validation pending. Research only; no trading execution enabled.
 **Goal:** dynamic multi-asset MOEX portfolio with rule-based signals, portfolio construction, risk controls, and rebalancing.
 
 ## Project boundary
@@ -71,6 +71,12 @@ Dynamic Discovery -> Data Quality / Liquidity -> Features
 - Apply identical close-to-close returns and transaction costs; reset paths at each window.
 - Report strategy return/Sharpe against random distributions and empirical exceedance percentages.
 - This is a diagnostic, not proof of future profitability; residual turnover mismatch and equal-weight controls remain limitations.
+
+### M3.9 — Donchian robustness grid: IMPLEMENTED, CI VALIDATION PENDING
+- Test Donchian lookbacks 15, 20, 25, 30, 40, 55, and 70 across the same three chronological windows.
+- Re-run each period at 5, 10, 20, 30, and 40 bps per 100% portfolio turnover; 10 bps matches the M3.7 fee-plus-slippage assumption.
+- Report each window separately and summarize positive-window count, mean window return/Sharpe, and worst drawdown.
+- No parameter is automatically selected or promoted. This reuses the existing historical sample and is not independent future-data validation.
 
 ### M4 — Paper mode
 - Scheduled read-only scans and simulated fills.
