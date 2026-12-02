@@ -1,6 +1,6 @@
 # Multi-timeframe research experiment
 
-**Status:** data retrieval and calendar aggregation modules implemented with unit tests; no timeframe results have been produced yet. The initial failure was traced to MOEX's migration to Russian NCA TLS certificates. The workflow now downloads the official root and issuing PEM certificates from the government certificate distribution host, joins them with explicit PEM separators into a dedicated CA bundle, and keeps normal certificate and hostname verification enabled. A live SBER hourly-candle smoke test runs on PRs.
+**Status:** read-only MOEX ISS retrieval, hourly/daily candle export, hourly-vs-daily session alignment checks, and weekly/monthly aggregation modules are implemented with unit tests. No strategy/timeframe returns have been produced yet. The workflow downloads the official root and issuing PEM certificates, joins them into a dedicated CA bundle, and keeps normal certificate and hostname verification enabled. Transient ISS requests are retried up to three times. A five-share hourly-candle smoke test runs on PRs.
 **Branch:** `experiment/multi-timeframe-research`
 **Scope:** historical research only. No live execution, broker access, paper-ledger integration, or changes to the existing M2/M3 baseline.
 
@@ -23,10 +23,10 @@ Minute bars are deferred to a separate experiment. They require a separate intra
 ## Data policy
 
 - Use the M1 quality-approved share sample and report its bounded coverage; do not describe it as the full MOEX universe.
-- Use MOEX ISS read-only public data. Record interval, board, symbol, request dates, first/last candle, candle count, missing dates, duplicate timestamps, invalid OHLCV rows, and fetch failures.
+- Use MOEX ISS read-only public data. Record interval, board, symbol, request dates, first/last candle, candle count, duplicate timestamps, invalid OHLCV rows, and fetch failures. Export raw hourly and daily candles as per-symbol CSV files for reproducible downstream analysis.
 - Verify MOEX ISS interval codes and availability before use. Do not silently substitute one interval for another.
 - Weekly/monthly bars may be aggregated from validated daily bars only with explicit, deterministic calendar boundaries; label them as derived bars.
-- Hourly bars must be fetched as hourly bars from MOEX ISS. If hourly history is shorter than daily history, report the actual coverage and compare only on a common overlapping period for the primary comparison.
+- Hourly bars must be fetched as hourly bars from MOEX ISS. Compare the dates containing hourly candles against dates with actual daily candles; report daily sessions with no hourly candles, but do not assume every clock hour must trade. If hourly history is shorter than daily history, report the actual coverage and compare only on a common overlapping period for the primary comparison.
 - Exclude incomplete current weekly/monthly bars from signal generation. Handle exchange holidays and special sessions by exchange timestamps, not assumed calendar weekdays.
 - Corporate-action and dividend adjustments are not yet verified; disclose this limitation.
 
@@ -64,7 +64,7 @@ A failed or inconclusive result is a valid outcome. No strategy is automatically
 
 ## Implementation sequence
 
-1. Add and test MOEX ISS interval-aware candle retrieval and data-quality metadata. Implemented; unit tests pass. Live probe is blocked by the CI runner's TLS trust environment, not by an ISS no-data response.
+1. Add and test MOEX ISS interval-aware candle retrieval, retries, raw hourly/daily exports, and session-alignment metadata. Implemented; live probe and five-share TLS smoke have passed.
 2. Build deterministic weekly/monthly aggregation from validated daily candles and tests for calendar boundaries/incomplete bars. Implemented with incomplete current periods excluded by default.
 3. Add a common strategy evaluator with timeframe-aware signal/fill timing.
 4. Run independent timeframe variants and the multi-timeframe combinations.
@@ -81,3 +81,8 @@ A failed or inconclusive result is a valid outcome. No strategy is automatically
 ### Hourly probe pagination safeguard
 
 The hourly data probe allows up to 30 ISS pages (15,000 rows) per instrument. The report explicitly marks `page_limit_reached`; any capped series must be excluded from a complete-window comparison or re-fetched with a larger cap. A full-year request is not assumed complete merely because the HTTP requests succeeded. Unit tests cover both capped and complete pagination.
+
+
+### Raw hourly/daily dataset and alignment audit
+
+The probe now fetches both actual hourly (ISS interval 60) and daily (ISS interval 24) candles for each selected instrument. It exports both raw series to `reports/multi_timeframe_candles/` and includes them in the workflow artifact. It compares observed hourly dates with actual daily trading dates and lists daily sessions without any hourly candle. This is a conservative first-pass audit: it does not label a partial intraday session as missing hours because valid session schedules, auctions, breaks, and no-trade intervals must be accounted for before such a conclusion.
