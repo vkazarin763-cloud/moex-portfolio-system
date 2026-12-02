@@ -96,7 +96,7 @@ jobs:
           PY
 
   data-probe:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -126,7 +126,7 @@ jobs:
       - name: Build bounded M1 universe
         run: python scripts/m1_dynamic_universe.py
       - name: Probe actual hourly history from MOEX ISS
-        run: python scripts/multi_timeframe_data.py --max-instruments "${{ inputs.max_instruments }}" --days "${{ inputs.days }}"
+        run: python scripts/multi_timeframe_data.py --max-instruments "${{ inputs.max_instruments || 40 }}" --days "${{ inputs.days || 365 }}"
       - name: Upload data-availability report
         uses: actions/upload-artifact@v4
         with:
