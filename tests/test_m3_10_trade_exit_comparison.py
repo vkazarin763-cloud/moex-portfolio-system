@@ -32,19 +32,24 @@ class M310TradeExitTests(unittest.TestCase):
         self.assertEqual(len(result["trades"]), 1)
         self.assertEqual(result["trades"][0]["exit_reason"], "SIGNAL_EXIT")
 
-    def test_atr_variant_respects_stop_hit(self):
+    def test_atr_variant_does_not_reenter_until_fresh_signal(self):
         bars = make_bars([100] * 50)
         signals = [0] * 50
-        for i in range(25, 45):
+        for i in range(25, 28):
             signals[i] = 1
-        # The entry is on bar 26; a later bar crosses the stop.
+        for i in range(30, 45):
+            signals[i] = 1
+        # First entry is on bar 26; bar 27 crosses its stop.
         bars[27].update({"open": 100, "high": 101, "low": 90, "close": 95})
+        # A persistent signal must not trigger a replacement entry at this open.
         bars[28].update({"open": 102, "high": 103, "low": 101, "close": 102})
+        # A fresh signal after a flat period may open a new trade at bar 31.
+        bars[31].update({"open": 104, "high": 105, "low": 103, "close": 104})
         result = simulate_variant(bars, signals, 25, 49, "atr_1_5x_2R")
         stopped = [t for t in result["trades"] if t["exit_reason"] == "STOP_LOSS"]
-        self.assertTrue(stopped)
-        # Re-entry can only happen at the next session's open, not retroactively.
-        self.assertEqual(result["trades"][1]["entry"], 102)
+        self.assertEqual(len(stopped), 1)
+        self.assertEqual(len(result["trades"]), 2)
+        self.assertEqual(result["trades"][1]["entry"], 104)
 
 
     def test_baseline_does_not_skip_trade_if_hypothetical_short_target_is_nonpositive(self):
