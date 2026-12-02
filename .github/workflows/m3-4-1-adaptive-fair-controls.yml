@@ -1,0 +1,41 @@
+name: M3.4.1 adaptive fair random benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "research/m3-4-1-adaptive-fair-controls"
+    paths:
+      - "scripts/m3_4_1_adaptive_fair_benchmark.py"
+      - ".github/workflows/m3-4-1-adaptive-fair-controls.yml"
+  pull_request:
+    paths:
+      - "scripts/m3_4_1_adaptive_fair_benchmark.py"
+      - ".github/workflows/m3-4-1-adaptive-fair-controls.yml"
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Trust verified MOEX root CA
+        run: |
+          set -euo pipefail
+          root=/tmp/russian_trusted_root_ca_pem.crt
+          curl --fail --location --proto '=https' --tlsv1.2 https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt --output "$root"
+          openssl x509 -in "$root" -noout -subject -fingerprint -sha256
+          openssl verify -CAfile "$root" "$root"
+          cat /etc/ssl/certs/ca-certificates.crt "$root" > /tmp/moex-ca-bundle.crt
+          echo "SSL_CERT_FILE=/tmp/moex-ca-bundle.crt" >> "$GITHUB_ENV"
+      - name: Compile research modules
+        run: python -m py_compile scripts/m3_4_1_adaptive_fair_benchmark.py scripts/m3_3_adaptive.py scripts/m3_portfolio.py
+      - name: Run M3.4.1 fair adaptive benchmark
+        run: python scripts/m3_4_1_adaptive_fair_benchmark.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m3-4-1-adaptive-fair-benchmark
+          path: reports/m3_4_1_adaptive_fair_benchmark.json
