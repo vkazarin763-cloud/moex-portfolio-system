@@ -64,25 +64,35 @@ jobs:
           cat "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
           printf '\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
           echo "MOEX_CA_BUNDLE=$RUNNER_TEMP/moex-ca/ca-bundle.pem" >> "$GITHUB_ENV"
-      - name: Verify MOEX ISS HTTPS and hourly candles
+      - name: Verify MOEX ISS HTTPS and hourly candles across liquid shares
         run: |
           python - <<'PY'
           from datetime import date, timedelta
+          import json
           from scripts.multi_timeframe_data import candle_bounds, fetch_candles
 
-          instrument = {
-              "engine": "stock", "market": "shares",
-              "board": "TQBR", "symbol": "SBER",
-          }
-          bounds = candle_bounds(instrument, 60)
-          print("SBER hourly candle bounds:", bounds)
+          symbols = ["SBER", "GAZP", "LKOH", "VTBR", "YDEX"]
           start = (date.today() - timedelta(days=30)).isoformat()
-          sample = fetch_candles(instrument, 60, start, date.today().isoformat())
-          print("SBER hourly sample:", {
-              key: value for key, value in sample.items() if key != "candles"
-          })
-          if not sample["candles"]:
-              raise SystemExit("TLS succeeded but MOEX ISS returned no SBER hourly candles in the requested window")
+          report = []
+          for symbol in symbols:
+              instrument = {
+                  "engine": "stock", "market": "shares",
+                  "board": "TQBR", "symbol": symbol,
+              }
+              try:
+                  bounds = candle_bounds(instrument, 60)
+                  sample = fetch_candles(instrument, 60, start, date.today().isoformat())
+                  report.append({
+                      "symbol": symbol,
+                      "hourly_bounds": bounds,
+                      "sample": {key: value for key, value in sample.items() if key != "candles"},
+                      "status": "ok" if sample["candles"] else "no_hourly_candles_in_window",
+                  })
+              except Exception as exc:
+                  report.append({"symbol": symbol, "status": "fetch_error", "error": f"{type(exc).__name__}: {exc}"})
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          if not any(row["symbol"] == "SBER" and row["status"] == "ok" for row in report):
+              raise SystemExit("SBER hourly data smoke test failed")
           PY
 
   data-probe:
