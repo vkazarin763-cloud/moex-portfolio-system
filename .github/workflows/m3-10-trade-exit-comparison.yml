@@ -89,10 +89,11 @@ jobs:
           # Add only this verified root to a job-local CA bundle; never disable TLS checks.
           cat /etc/ssl/certs/ca-certificates.crt "$root" > "$bundle"
           echo "SSL_CERT_FILE=$bundle" >> "$GITHUB_ENV"
-          python - <<'PY'
-          import ssl
+          SSL_CERT_FILE="$bundle" python - <<'PY'
+          import os, ssl
           from urllib.request import urlopen
-          print("Python trust bundle:", ssl.get_default_verify_paths())
+          print("Python trust bundle:", os.environ["SSL_CERT_FILE"])
+          print("Default verify paths:", ssl.get_default_verify_paths())
           with urlopen("https://iss.moex.com/iss/", timeout=20) as response:
               print("PASS: Python urllib verified MOEX ISS HTTPS; HTTP", response.status)
           PY
