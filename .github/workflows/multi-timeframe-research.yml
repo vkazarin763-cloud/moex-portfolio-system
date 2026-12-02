@@ -44,6 +44,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install official MOEX/NCA TLS trust chain
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/moex-ca"
+          curl --fail --show-error --location --proto '=https' --tlsv1.2 \
+            https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt \
+            -o "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt"
+          curl --fail --show-error --location --proto '=https' --tlsv1.2 \
+            https://gu-st.ru/content/lending/russian_trusted_sub_ca_pem.crt \
+            -o "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt"
+          openssl x509 -in "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt" -noout -checkend 0
+          openssl x509 -in "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" -noout -checkend 0
+          openssl x509 -in "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt" -noout -subject -issuer
+          openssl x509 -in "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" -noout -subject -issuer
+          cat /etc/ssl/certs/ca-certificates.crt \
+            "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt" \
+            "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" \
+            > "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          echo "MOEX_CA_BUNDLE=$RUNNER_TEMP/moex-ca/ca-bundle.pem" >> "$GITHUB_ENV"
       - name: Build bounded M1 universe
         run: python scripts/m1_dynamic_universe.py
       - name: Probe actual hourly history from MOEX ISS
