@@ -97,6 +97,16 @@ def build_targets(histories, symbols, indexes, day, candidate, max_holdings=MAX_
     return {symbol: weight for symbol in selected}
 
 
+def buy_hold_step(weights, asset_returns):
+    """Apply returns to fixed-share holdings and return drifted weights."""
+    portfolio_return = sum(weights[s] * asset_returns[s] for s in weights)
+    denominator = 1.0 + portfolio_return
+    if denominator <= 0:
+        raise RuntimeError("Buy-and-hold benchmark equity became non-positive")
+    updated = {s: weights[s] * (1.0 + asset_returns[s]) / denominator for s in weights}
+    return portfolio_return, updated
+
+
 def evaluate_window(dates, prices, histories, symbols, indexes, start, end, candidate):
     rows, targets = [], []
     for i in range(start, min(end, len(dates)-1)):
@@ -105,10 +115,12 @@ def evaluate_window(dates, prices, histories, symbols, indexes, start, end, cand
         targets.append(build_targets(histories, symbols, indexes, day, candidate))
     returns, turnovers, holdings = [], [], []
     benchmark_returns, previous = [], {}
+    benchmark_weights = {s: 1.0 / len(symbols) for s in symbols}
     for (day, next_day), target in zip(rows, targets):
         turnover = sum(abs(target.get(s, 0.0)-previous.get(s, 0.0)) for s in symbols)
         gross = sum(target.get(s, 0.0)*(prices[s][next_day]/prices[s][day]-1) for s in symbols)
-        benchmark = mean([prices[s][next_day]/prices[s][day]-1 for s in symbols])
+        asset_returns = {s: prices[s][next_day]/prices[s][day]-1 for s in symbols}
+        benchmark, benchmark_weights = buy_hold_step(benchmark_weights, asset_returns)
         returns.append(gross-turnover*COST_RATE)
         benchmark_returns.append(benchmark-(COST_RATE if not benchmark_returns else 0.0))
         turnovers.append(turnover)
@@ -165,7 +177,7 @@ def main():
             "selection":"Up to 10 positive-signal names ranked cross-sectionally; equal weight; max 10% per name; uninvested balance remains cash.",
             "timing":"Signal at close t; simulated return close t to close t+1. Three chronological non-overlapping windows; each starts flat.",
             "costs":{"fee_bps":FEE_BPS,"slippage_bps":SLIPPAGE_BPS,"applied_to":"absolute portfolio weight turnover"},
-            "benchmark":"Equal-weight buy-and-hold of the same clean sample, reset at each window.",
+            "benchmark":"Equal-weight buy-and-hold of the same clean sample: equal initial weights are held as fixed shares and allowed to drift; reset at each window. Initial entry cost is charged once.",
             "selection_warning":"This is a discovery grid. No candidate is promoted based on aggregate results; inspect all three windows and compare with benchmark."
         },
         "quality_audit":{s:{"status":q["status"],"event_count":q["event_count"]} for s,q in quality.items()},
