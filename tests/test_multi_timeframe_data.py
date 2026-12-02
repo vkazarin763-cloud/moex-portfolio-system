@@ -1,0 +1,67 @@
+import unittest
+from unittest.mock import patch
+
+from scripts import multi_timeframe_data as mtf
+
+
+class MultiTimeframeDataTests(unittest.TestCase):
+    def test_interval_codes_are_explicit(self):
+        self.assertEqual(mtf.INTERVALS, {
+            "hourly": 60, "daily": 24, "weekly": 7, "monthly": 31
+        })
+
+    def test_table_rows_maps_columns(self):
+        payload = {"candles": {"columns": ["begin", "close"], "data": [["2026-01-01", 10]]}}
+        self.assertEqual(mtf.table_rows(payload, "candles"), [{"begin": "2026-01-01", "close": 10}])
+
+    def test_table_rows_rejects_missing_table(self):
+        with self.assertRaises(mtf.IssError):
+            mtf.table_rows({}, "candles")
+
+    def test_candle_bounds_uses_actual_iss_rows(self):
+        item = {"engine": "stock", "market": "shares", "board": "TQBR", "symbol": "SBER"}
+        payload = {"candleborders": {
+            "columns": ["begin", "end"],
+            "data": [["2026-01-01 10:00:00", "2026-03-01 18:00:00"]],
+        }}
+        with patch.object(mtf, "get_json", return_value=payload):
+            result = mtf.candle_bounds(item, 60)
+        self.assertTrue(result["available"])
+        self.assertEqual(result["first_candle"], "2026-01-01 10:00:00")
+        self.assertEqual(result["last_candle"], "2026-03-01 18:00:00")
+
+    def test_empty_candle_bounds_is_not_fabricated(self):
+        item = {"engine": "stock", "market": "shares", "board": "TQBR", "symbol": "SBER"}
+        payload = {"candleborders": {"columns": ["begin", "end"], "data": []}}
+        with patch.object(mtf, "get_json", return_value=payload):
+            result = mtf.candle_bounds(item, 60)
+        self.assertFalse(result["available"])
+        self.assertIsNone(result["first_candle"])
+
+    def test_fetch_candles_counts_invalid_and_duplicates(self):
+        item = {"engine": "stock", "market": "shares", "board": "TQBR", "symbol": "SBER"}
+        rows = [
+            ["2026-01-01 10:00:00", 10, 11, 9, 10.5, 100],
+            ["2026-01-01 10:00:00", 10, 11, 9, 10.5, 100],
+            ["2026-01-01 11:00:00", 10, 9, 11, 10.5, 100],
+        ]
+        payload = {"candles": {"columns": ["begin", "open", "high", "low", "close", "volume"], "data": rows}}
+        with patch.object(mtf, "get_json", return_value=payload):
+            result = mtf.fetch_candles(item, 60, "2026-01-01", "2026-01-02")
+        self.assertEqual(result["raw_candle_count"], 3)
+        self.assertEqual(result["valid_candle_count"], 2)
+        self.assertEqual(result["invalid_ohlcv_rows"], 1)
+        self.assertEqual(result["duplicate_timestamps"], 1)
+
+    def test_non_finite_values_are_rejected(self):
+        item = {"engine": "stock", "market": "shares", "board": "TQBR", "symbol": "SBER"}
+        rows = [["2026-01-01 10:00:00", 10, float("inf"), 9, 10.5, 100]]
+        payload = {"candles": {"columns": ["begin", "open", "high", "low", "close", "volume"], "data": rows}}
+        with patch.object(mtf, "get_json", return_value=payload):
+            result = mtf.fetch_candles(item, 60, "2026-01-01", "2026-01-02")
+        self.assertEqual(result["valid_candle_count"], 0)
+        self.assertEqual(result["invalid_ohlcv_rows"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
