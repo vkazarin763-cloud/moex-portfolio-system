@@ -35,7 +35,7 @@ jobs:
         run: python -m py_compile scripts/multi_timeframe_data.py
 
   data-probe:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
