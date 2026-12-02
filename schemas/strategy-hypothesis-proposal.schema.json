@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:moex:portfolio-system:strategy-hypothesis-proposal:1.0",
+  "title": "MOEX Strategy Hypothesis Proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "artifact_version",
+    "created_at_utc",
+    "source",
+    "sample",
+    "hypotheses",
+    "independent_data_audit",
+    "validation_plan",
+    "performance_evaluation",
+    "decision",
+    "limitations"
+  ],
+  "properties": {
+    "artifact_type": {
+      "const": "strategy_hypothesis_proposal"
+    },
+    "artifact_version": {
+      "const": "1.0"
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "data_source",
+        "instrument",
+        "timeframe"
+      ],
+      "properties": {
+        "repository": {
+          "const": "vkazarin763-cloud/moex-tradingagents"
+        },
+        "data_source": {
+          "const": "public MOEX ISS"
+        },
+        "instrument": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeframe": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent",
+        "observations",
+        "first_date",
+        "last_date",
+        "first_close",
+        "last_close",
+        "period_change_pct",
+        "min_close",
+        "max_close",
+        "scope"
+      ],
+      "properties": {
+        "agent": {
+          "const": "DataAnalyst"
+        },
+        "observations": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "first_date": {
+          "type": "string",
+          "minLength": 1
+        },
+        "last_date": {
+          "type": "string",
+          "minLength": 1
+        },
+        "first_close": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "last_close": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "period_change_pct": {
+          "type": "number"
+        },
+        "min_close": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_close": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "hypotheses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "hypothesis",
+          "test_rule",
+          "minimum_history",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hypothesis": {
+            "type": "string",
+            "minLength": 1
+          },
+          "test_rule": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minimum_history": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "enum": [
+              "not_testable_on_current_sample",
+              "eligible_for_backtest"
+            ]
+          }
+        }
+      }
+    },
+    "independent_data_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent",
+        "rows_checked",
+        "independent_period_change_pct",
+        "research_hypotheses_checked",
+        "checks_passed",
+        "issues"
+      ],
+      "properties": {
+        "agent": {
+          "const": "Skeptic"
+        },
+        "rows_checked": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "independent_period_change_pct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "research_hypotheses_checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "checks_passed": {
+          "const": true
+        },
+        "issues": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "validation_plan": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "performance_evaluation": {
+      "type": "null"
+    },
+    "decision": {
+      "const": "INSUFFICIENT_EVIDENCE"
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
