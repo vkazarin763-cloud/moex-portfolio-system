@@ -139,7 +139,7 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
                         else:
                             trough = min(float(b["low"]) for b in completed)
                             tightened = min(position["plan"].stop, trough + 2.0 * atr_now)
-                        if (position["plan"].side == "LONG" and tightened < position["plan"].entry) or (position["plan"].side == "SHORT" and tightened > position["plan"].entry):
+                        if tightened > 0 and ((position["plan"].side == "LONG" and tightened < peak) or (position["plan"].side == "SHORT" and tightened > trough)):
                             position["plan"] = replace(position["plan"], stop=tightened,
                                 risk_per_unit=abs(position["plan"].entry-tightened),
                                 risk_reward=position["plan"].reward_per_unit/abs(position["plan"].entry-tightened))
@@ -195,6 +195,10 @@ def simulate_variant(bars: list[dict[str, Any]], signals: list[int], start: int,
                 if hit is not None:
                     trade = _exit_record(plan, hit)
                     trade.update({"entry_date": next_bar.get("date", ""), "exit_date": next_bar.get("date", "")})
+                    if variant == "atr_1_5x_trailing_2ATR":
+                        trade.update({"risk_per_unit": position["initial_risk"], "planned_reward_per_unit": None,
+                                      "planned_rr": None, "realized_r": trade["net_pnl_per_unit"] / position["initial_risk"],
+                                      "target_price": None})
                     trades.append(trade)
                     position = None
     if position is not None:
