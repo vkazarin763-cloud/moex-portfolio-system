@@ -37,6 +37,8 @@ jobs:
         run: python -m py_compile scripts/m3_4_1_adaptive_fair_benchmark.py scripts/m3_3_adaptive.py scripts/m3_portfolio.py
       - name: Run benchmark unit tests
         run: python -m unittest tests.test_m3_4_1_adaptive_fair_benchmark -v
+      - name: Build dynamic universe (M1)
+        run: python scripts/m1_dynamic_universe.py
       - name: Run M3.4.1 fair adaptive benchmark
         run: python scripts/m3_4_1_adaptive_fair_benchmark.py
       - uses: actions/upload-artifact@v4
