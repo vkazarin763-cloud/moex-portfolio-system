@@ -34,6 +34,8 @@ class AdaptiveFairBenchmarkTests(unittest.TestCase):
         self.assertAlmostEqual(desired, 0.20, places=10)
         self.assertAlmostEqual(actual, desired, places=10)
         self.assertAlmostEqual(mean_error, 0.0, places=10)
+        # An exited old name must not re-enter on the same transition.
+        self.assertEqual(len(set(random_path[0]) & set(random_path[1])), 1)
 
     def test_random_path_is_reproducible(self):
         strategy = [{"A": 0.1, "B": 0.1}, {"B": 0.1, "C": 0.1}]
