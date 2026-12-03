@@ -24,7 +24,7 @@ def read_rows(path: Path, mapping: dict[str, str | None]) -> tuple[list[dict[str
         return [], {"raw": 0, "invalid": 0, "unmapped": 0, "duplicates": 0}
     with path.open(newline="", encoding="utf-8") as handle:
         raw = list(csv.DictReader(handle))
-    parsed, invalid, unmapped = [], 0, 0
+    parsed, invalid, unmapped, fallback_weekday, skipped_unmapped_weekend = [], 0, 0, 0, 0
     for row in raw:
         try:
             stamp = str(row["begin"]).strip()
@@ -38,17 +38,28 @@ def read_rows(path: Path, mapping: dict[str, str | None]) -> tuple[list[dict[str
         except (KeyError, TypeError, ValueError):
             invalid += 1
             continue
-        if source_day not in mapping or mapping[source_day] is None:
+        mapped_day = mapping.get(source_day)
+        if mapped_day is None:
             unmapped += 1
-            continue
-        parsed.append({"begin": stamp, "date": mapping[source_day], "open": o,
+            # Controlled fallback: retain an unmapped weekday's source date.
+            # Weekend-dated candles are excluded because their MOEX session
+            # attribution cannot be established without the official calendar.
+            if date.fromisoformat(source_day).weekday() >= 5:
+                skipped_unmapped_weekend += 1
+                continue
+            mapped_day = source_day
+            fallback_weekday += 1
+        parsed.append({"begin": stamp, "date": mapped_day, "open": o,
                        "high": h, "low": l, "close": c, "volume": volume})
     parsed.sort(key=lambda x: x["begin"])
     stamps = [x["begin"] for x in parsed]
     duplicates = len(stamps) - len(set(stamps))
     if duplicates:
         raise ValueError(f"{path.name}: {duplicates} duplicate timestamps; refusing backtest")
-    return parsed, {"raw": len(raw), "invalid": invalid, "unmapped": unmapped, "duplicates": duplicates}
+    return parsed, {"raw": len(raw), "invalid": invalid, "unmapped": unmapped,
+                    "fallback_weekday": fallback_weekday,
+                    "skipped_unmapped_weekend": skipped_unmapped_weekend,
+                    "duplicates": duplicates}
 
 
 def merge_daily_sessions(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -149,11 +160,7 @@ def main() -> int:
     probe = json.loads(Path(args.probe).read_text(encoding="utf-8"))
     audit = json.loads(Path(args.audit).read_text(encoding="utf-8"))
     calendar_doc = json.loads(Path(args.calendar).read_text(encoding="utf-8"))
-    if not calendar_doc.get("coverage_complete", False):
-        raise SystemExit(
-            "Refusing strategy research: official MOEX calendar coverage is incomplete "
-            f"({calendar_doc.get('unmapped_calendar_dates', 'unknown')} unmapped dates)."
-        )
+    calendar_complete = bool(calendar_doc.get("coverage_complete", False))
     mapping = load_calendar(Path(args.calendar))
     audit_by_symbol = {x["symbol"]: x for x in audit.get("instruments", [])}
     results, exclusions, coverage = [], Counter(), {}
@@ -167,9 +174,10 @@ def main() -> int:
         if dm["invalid"] or hm["invalid"]:
             exclusions["invalid_ohlcv"] += 1
             continue
-        if dm["unmapped"] or hm["unmapped"]:
-            exclusions["unmapped_calendar_rows"] += 1
-            continue
+        if dm["skipped_unmapped_weekend"] or hm["skipped_unmapped_weekend"]:
+            exclusions["unmapped_weekend_rows_skipped"] += (
+                dm["skipped_unmapped_weekend"] + hm["skipped_unmapped_weekend"]
+            )
         daily = merge_daily_sessions(daily_raw)
         if len(daily) < 100 or len(hourly) < 500:
             exclusions["insufficient_rows"] += 1
@@ -178,7 +186,13 @@ def main() -> int:
         sparse = sum(n <= 5 for n in sessions.values())
         coverage[symbol] = {"daily_bars": len(daily), "hourly_bars": len(hourly),
                             "hourly_sessions": len(sessions), "hourly_sessions_1_to_5_bars": sparse,
-                            "hourly_sparse_session_ratio_pct": sparse / max(len(sessions), 1) * 100.0}
+                            "hourly_sparse_session_ratio_pct": sparse / max(len(sessions), 1) * 100.0,
+                            "daily_calendar_unmapped_rows": dm["unmapped"],
+                            "hourly_calendar_unmapped_rows": hm["unmapped"],
+                            "daily_weekday_source_date_fallbacks": dm["fallback_weekday"],
+                            "hourly_weekday_source_date_fallbacks": hm["fallback_weekday"],
+                            "daily_unmapped_weekend_rows_skipped": dm["skipped_unmapped_weekend"],
+                            "hourly_unmapped_weekend_rows_skipped": hm["skipped_unmapped_weekend"]}
         latest = min(date.fromisoformat(daily[-1]["date"]), date.fromisoformat(hourly[-1]["date"]))
         for timeframe, series in (("daily", daily), ("hourly", hourly)):
             fast, slow = TIMEFRAMES[timeframe]
@@ -223,7 +237,15 @@ def main() -> int:
                         "median_sharpe": statistics.median(x["sharpe"] for x in group if x["sharpe"] is not None),
                         "median_position_changes": statistics.median(x["position_changes"] for x in group)})
     report = {"run_date": date.today().isoformat(),
-              "source": "stored MOEX ISS candles + official MOEX stock calendar",
+              "source": "stored MOEX ISS candles + partially available official MOEX stock calendar",
+              "calendar_coverage_complete": calendar_complete,
+              "calendar_unmapped_dates": calendar_doc.get("unmapped_calendar_dates", 0),
+              "calendar_fallback_policy": (
+                  "Mapped dates use official MOEX session mapping; unmapped weekdays retain "
+                  "their source date and are explicitly counted; unmapped weekend-dated candles "
+                  "are excluded. Results are provisional and must not be treated as fully "
+                  "session-normalized until the historical calendar is complete."
+              ),
               "read_only": True, "live_trading": False, "broker_access": False,
               "strategy": "SMA trend direction; daily 20/50 and hourly 130/325 bars",
               "signal_timing": "prior bar close signal; enter at next bar open; hold open-to-open",
