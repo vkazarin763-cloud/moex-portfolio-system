@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "pool_name": "price_action_non_indicator_pool",
+  "status": "pre_registered_research_hypotheses",
+  "purpose": "Explore distinct OHLC price-action mechanisms without technical indicators.",
+  "constraints": {
+    "indicators_allowed": false,
+    "inputs": [
+      "open",
+      "high",
+      "low",
+      "close"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "signal_timing": "completed bar only",
+    "execution": "next available bar open",
+    "optimization": false,
+    "live_trading": false,
+    "target_annualized_net_return_pct": 15,
+    "require_out_of_sample": true
+  },
+  "common_rules": {
+    "signal_is_known_after": "bar_close",
+    "entry": "next_bar_open",
+    "cost_sensitivity_bps_per_side": [
+      5,
+      10,
+      20
+    ],
+    "report": [
+      "net_CAGR",
+      "total_return",
+      "max_drawdown",
+      "trade_count",
+      "win_rate",
+      "profit_factor",
+      "exposure",
+      "calendar_year_returns",
+      "instrument_breadth"
+    ],
+    "selection": "No strategy qualifies from aggregate return alone; inspect year and instrument breadth and untouched OOS.",
+    "no_signal": "flat",
+    "overlapping_signals": "No pyramiding; ignore new entry while a trade is open.",
+    "stop": "Each strategy must declare a price-structure invalidation exit before implementation; do not infer a stop after seeing results."
+  },
+  "strategies": [
+    {
+      "id": "failed_range_breakout",
+      "family": "failed auction / false breakout",
+      "timeframe": "daily and hourly",
+      "hypothesis": "A move beyond a prior range boundary that closes back inside may trap breakout participants.",
+      "long": "Bar low breaches the prior 20-bar low and the bar closes back above that low.",
+      "short": "Bar high breaches the prior 20-bar high and the bar closes back below that high.",
+      "invalidation": "Beyond the signal-bar extreme; exit/trigger evaluated without intrabar look-ahead.",
+      "exit": "Opposite range boundary or structural invalidation; compare fixed 1-bar and 5-bar time exits as separate preregistered variants.",
+      "risk": "Strong trends can turn apparent failures into continuation."
+    },
+    {
+      "id": "range_expansion_breakout",
+      "family": "range expansion / price discovery",
+      "timeframe": "daily and hourly",
+      "hypothesis": "A close beyond a multi-bar boundary accompanied by an unusually wide bar may mark genuine repricing.",
+      "long": "Close above the previous 20-bar high and current high-low range exceeds the median range of the previous 20 bars.",
+      "short": "Close below the previous 20-bar low and current range exceeds the prior 20-bar median.",
+      "invalidation": "Close back inside the broken range.",
+      "exit": "Structural invalidation or 5-bar time exit.",
+      "risk": "Breakouts can be exhausted by gaps and transaction costs."
+    },
+    {
+      "id": "opening_gap_fade",
+      "family": "overnight inventory correction",
+      "timeframe": "daily only",
+      "hypothesis": "Large overnight repricing that fails to hold by the close may mean-revert on the next session.",
+      "long": "Open gaps down at least 1.0% versus prior close, then closes above its open.",
+      "short": "Open gaps up at least 1.0%, then closes below its open.",
+      "invalidation": "Signal-bar extreme.",
+      "exit": "Next open entry, then 1- and 2-session holding variants.",
+      "risk": "News gaps may represent durable information, not temporary dislocation."
+    },
+    {
+      "id": "opening_gap_continuation",
+      "family": "overnight information continuation",
+      "timeframe": "daily only",
+      "hypothesis": "A large overnight gap that holds near the session extreme may continue as information is absorbed.",
+      "long": "Open gaps up at least 1.0% and close in the top 20% of the day's range.",
+      "short": "Open gaps down at least 1.0% and close in the bottom 20% of the day's range.",
+      "invalidation": "Close through signal-bar midpoint.",
+      "exit": "Structural invalidation or 2-session time exit.",
+      "risk": "Gap continuation can reverse sharply at the next open."
+    },
+    {
+      "id": "inside_bar_release",
+      "family": "compression / directional release",
+      "timeframe": "daily and hourly",
+      "hypothesis": "A narrow inside bar followed by a break may resolve a temporary balance area.",
+      "long": "Prior completed bar is inside the bar before it; current close breaks above the inside bar high.",
+      "short": "Prior completed bar is inside the bar before it; current close breaks below the inside bar low.",
+      "invalidation": "Return inside the mother-bar range.",
+      "exit": "Structural invalidation or 5-bar time exit.",
+      "risk": "Frequent false breaks in low-liquidity instruments."
+    },
+    {
+      "id": "two_bar_swing_reversal",
+      "family": "local auction rejection",
+      "timeframe": "daily and hourly",
+      "hypothesis": "A failed attempt to extend a two-bar swing followed by a close through the prior bar may signal reversal.",
+      "long": "Current low undercuts prior low, then current close exceeds prior bar high.",
+      "short": "Current high exceeds prior high, then current close falls below prior bar low.",
+      "invalidation": "Signal-bar extreme.",
+      "exit": "Opposite local swing or 3-bar time exit.",
+      "risk": "Rare signals and potentially poor fill prices."
+    },
+    {
+      "id": "close_location_reversal",
+      "family": "close-auction imbalance",
+      "timeframe": "daily and hourly",
+      "hypothesis": "A close near one extreme followed by a next-bar rejection may expose one-sided late positioning.",
+      "long": "Prior bar closes in its bottom 10% of range; current bar trades below prior low but closes above prior close.",
+      "short": "Prior bar closes in its top 10%; current bar trades above prior high but closes below prior close.",
+      "invalidation": "Signal-bar extreme.",
+      "exit": "Opposite signal or 3-bar time exit.",
+      "risk": "Close location alone is not order-flow data and may be noisy."
+    },
+    {
+      "id": "multi_bar_exhaustion",
+      "family": "directional exhaustion",
+      "timeframe": "daily and hourly",
+      "hypothesis": "A large multi-bar directional move followed by a reversal close may indicate temporary exhaustion.",
+      "long": "Prior 3-bar return is at most -4%; current bar closes above prior bar high.",
+      "short": "Prior 3-bar return is at least +4%; current bar closes below prior bar low.",
+      "invalidation": "Signal-bar extreme.",
+      "exit": "Opposite local swing or 3-bar time exit.",
+      "risk": "Thresholds are fixed research definitions, not optimized; strong trends may continue."
+    }
+  ],
+  "evaluation_protocol": {
+    "stages": [
+      "data_audit",
+      "training_screen",
+      "validation",
+      "untouched_test"
+    ],
+    "train": "2022-10-24 through 2024-12-31, subject to available clean bars",
+    "validation": "2025-01-01 through 2025-12-31",
+    "untouched_test": "2026-01-01 through latest available completed session; do not use to choose variants",
+    "pass_conditions": [
+      "Net annualized return >= 15% in untouched test",
+      "Positive net return in validation",
+      "Positive net return in more than half of eligible instruments",
+      "Positive returns in at least two thirds of sufficiently complete calendar-year slices",
+      "No single instrument contributes more than 35% of aggregate strategy profit",
+      "Trade count and liquidity sufficient for interpretation",
+      "Results remain viable under 20 bps per side cost sensitivity"
+    ],
+    "drawdown": "Report max drawdown; no arbitrary drawdown cap imposed until user defines risk tolerance.",
+    "caveat": "2026 is a partial test period; annualization is provisional and must not be presented as a completed-year result."
+  }
+}
