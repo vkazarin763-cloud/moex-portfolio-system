@@ -1,0 +1,49 @@
+name: Pattern event study (persisted candles only)
+
+on:
+  push:
+    branches:
+      - experiment/multi-timeframe-research
+    paths:
+      - "scripts/pattern_event_study.py"
+      - "tests/test_pattern_event_study.py"
+      - "docs/PATTERN_EVENT_STUDY.md"
+      - ".github/workflows/pattern-event-study.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  event-study:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -p "test_pattern_event_study.py" -v
+      - name: Restore persisted market-data snapshot (no candle download)
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          curl --fail --show-error --location --retry 3 \
+            https://github.com/vkazarin763-cloud/moex-portfolio-system/releases/download/market-data/market-data.zip \
+            --output reports/market-data.zip
+          unzip -q -o reports/market-data.zip -d .
+          rm reports/market-data.zip
+          test -s reports/moex_stock_calendar.json
+          find reports/multi_timeframe_candles -name "*_daily.csv" -print -quit | grep -q .
+      - name: Compile and run event study
+        run: |
+          python -m py_compile scripts/pattern_event_study.py
+          python scripts/pattern_event_study.py
+      - name: Upload event study report
+        uses: actions/upload-artifact@v4
+        with:
+          name: moex-pattern-event-study-v1
+          path: |
+            reports/pattern_event_study_report.json
+            reports/pattern_event_study.csv
+          if-no-files-found: error
+          retention-days: 30
