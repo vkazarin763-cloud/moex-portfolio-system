@@ -173,14 +173,14 @@ def parse_public_stock_calendar_payload(
         counts[reason] += 1
         cursor += timedelta(days=1)
 
-    weekend_sessions = [row for row in rows if row["reason"] == "W"]
+    additional_sessions = [row for row in rows if row["reason"] == "W"]
     return {
         "calendar_rows": len(rows),
         "reason_counts": dict(sorted(counts.items())),
         "date_mapping": mapping,
         "rows": rows,
-        "additional_sessions": weekend_sessions,
-        "special_session_mapping_available": not weekend_sessions,
+        "additional_sessions": additional_sessions,
+        "special_session_mapping_available": not additional_sessions,
         "source": "MOEX official public trading calendar webpage /ru/tradingcalendar",
         "requested_window": {
             "from": start, "till": end,
@@ -319,7 +319,7 @@ def main() -> int:
             "calendar_rows": report["calendar_rows"],
             "coverage_complete": report["coverage_complete"],
             "reason_counts": report["reason_counts"],
-            "weekend_mappings": [row for row in report["rows"] if row["reason"] == "W"][:20],
+            "additional_sessions": [row for row in report["rows"] if row["reason"] == "W"][:20],
             "read_only": True,
             "execution_enabled": False,
         }
