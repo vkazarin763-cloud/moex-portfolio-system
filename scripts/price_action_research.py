@@ -1,379 +1,199 @@
 #!/usr/bin/env python3
-"""Read-only backtest of preregistered price-action hypotheses; no indicators or orders."""
+"""Preregistered OHLC-only strategy research. Read-only; no broker access."""
 from __future__ import annotations
-
-import argparse
-import csv
-import json
-import math
-import statistics
-from collections import Counter
+import csv, json, math, statistics
+from collections import defaultdict
 from datetime import date
 from pathlib import Path
-from typing import Any
 
-try:
-    from scripts.multi_timeframe_strategy_research import load_calendar, read_rows, merge_daily_sessions
-except ModuleNotFoundError:
-    from multi_timeframe_strategy_research import load_calendar, read_rows, merge_daily_sessions
-
-TIME_EXIT = {
+POOL = json.loads(Path("config/price_action_strategy_pool.json").read_text(encoding="utf-8"))
+COSTS_BPS = (5, 10, 20)
+PERIODS = {
+    "train": ("2022-10-24", "2024-12-31"),
+    "validation": ("2025-01-01", "2025-12-31"),
+    "untouched_test": ("2026-01-01", "2099-12-31"),
+}
+HOLD = {
     "failed_range_breakout": 5, "range_expansion_breakout": 5,
-    "opening_gap_fade": 2, "opening_gap_continuation": 2,
+    "opening_gap_fade": 1, "opening_gap_continuation": 2,
     "inside_bar_release": 5, "two_bar_swing_reversal": 3,
     "close_location_reversal": 3, "multi_bar_exhaustion": 3,
 }
-MIN_BARS = 80
-COSTS_BPS_PER_SIDE = (5, 10, 20)
 
+def read_calendar(path):
+    doc=json.loads(path.read_text(encoding="utf-8"))
+    return doc.get("date_mapping",{}), doc
 
-def signal_at(rows: list[dict[str, Any]], i: int, strategy: str, daily: bool) -> int:
-    """Return +1/-1/0 using only bars through i (completed close)."""
-    if i < 1:
-        return 0
-    cur, prev = rows[i], rows[i - 1]
-    o, h, l, c = (float(cur[k]) for k in ("open", "high", "low", "close"))
-    ph, pl, pc = (float(prev[k]) for k in ("high", "low", "close"))
-    rng = max(h - l, 1e-12)
+def load_daily(path, mapping):
+    raw=list(csv.DictReader(path.open(newline="",encoding="utf-8")))
+    parsed=[]; seen=set(); invalid=duplicates=unmapped=weekend_skipped=0
+    for x in raw:
+        try:
+            stamp=x["begin"].strip(); d=date.fromisoformat(stamp[:10]).isoformat()
+            o,h,l,c=[float(x[k]) for k in ("open","high","low","close")]
+            if not all(math.isfinite(v) and v>0 for v in (o,h,l,c)) or l>min(o,c) or h<max(o,c) or l>h: raise ValueError()
+        except Exception:
+            invalid+=1; continue
+        mapped=mapping.get(d)
+        if mapped is None:
+            unmapped+=1
+            if date.fromisoformat(d).weekday()>=5:
+                weekend_skipped+=1; continue
+            mapped=d
+        if stamp in seen:
+            duplicates+=1; continue
+        seen.add(stamp)
+        parsed.append({"date":mapped,"begin":stamp,"open":o,"high":h,"low":l,"close":c})
+    parsed.sort(key=lambda z:z["begin"])
+    # Aggregate intraday records into one daily OHLC session.
+    groups=defaultdict(list)
+    for x in parsed: groups[x["date"]].append(x)
+    out=[]
+    for d,items in sorted(groups.items()):
+        items.sort(key=lambda z:z["begin"])
+        out.append({"date":d,"open":items[0]["open"],"high":max(z["high"] for z in items),
+                    "low":min(z["low"] for z in items),"close":items[-1]["close"]})
+    return out,{"raw":len(raw),"invalid":invalid,"duplicates":duplicates,
+                "unmapped":unmapped,"unmapped_weekend_skipped":weekend_skipped}
 
-    if strategy in ("opening_gap_fade", "opening_gap_continuation"):
-        if not daily or pc <= 0:
-            return 0
-        gap = o / pc - 1.0
-        if strategy == "opening_gap_fade":
-            if gap <= -0.01 and c > o:
-                return 1
-            if gap >= 0.01 and c < o:
-                return -1
-        else:
-            if gap >= 0.01 and (h - c) / rng <= 0.20:
-                return 1
-            if gap <= -0.01 and (c - l) / rng <= 0.20:
-                return -1
-        return 0
+def signals(rows, sid):
+    out=[None]*len(rows)
+    for i in range(3,len(rows)-1):
+        p=rows[i-1]; cur=rows[i]; prior=rows[max(0,i-20):i]
+        direction=0
+        if sid=="failed_range_breakout" and len(prior)==20:
+            lo=min(x["low"] for x in prior); hi=max(x["high"] for x in prior)
+            if cur["low"]<lo and cur["close"]>lo: direction=1
+            elif cur["high"]>hi and cur["close"]<hi: direction=-1
+        elif sid=="range_expansion_breakout" and len(prior)==20:
+            med=statistics.median(x["high"]-x["low"] for x in prior)
+            if cur["high"]-cur["low"]>med:
+                if cur["close"]>max(x["high"] for x in prior): direction=1
+                elif cur["close"]<min(x["low"] for x in prior): direction=-1
+        elif sid=="opening_gap_fade":
+            gap=cur["open"]/p["close"]-1
+            if gap<=-.01 and cur["close"]>cur["open"]: direction=1
+            elif gap>=.01 and cur["close"]<cur["open"]: direction=-1
+        elif sid=="opening_gap_continuation":
+            gap=cur["open"]/p["close"]-1; span=max(cur["high"]-cur["low"],1e-12)
+            if gap>=.01 and (cur["high"]-cur["close"])/span<=.20: direction=1
+            elif gap<=-.01 and (cur["close"]-cur["low"])/span<=.20: direction=-1
+        elif sid=="inside_bar_release":
+            mother=rows[i-2]; inside=rows[i-1]
+            if inside["high"]<=mother["high"] and inside["low"]>=mother["low"]:
+                if cur["close"]>inside["high"]: direction=1
+                elif cur["close"]<inside["low"]: direction=-1
+        elif sid=="two_bar_swing_reversal":
+            if cur["low"]<p["low"] and cur["close"]>p["high"]: direction=1
+            elif cur["high"]>p["high"] and cur["close"]<p["low"]: direction=-1
+        elif sid=="close_location_reversal":
+            span=max(p["high"]-p["low"],1e-12)
+            if (p["close"]-p["low"])/span<=.10 and cur["low"]<p["low"] and cur["close"]>p["close"]: direction=1
+            elif (p["high"]-p["close"])/span<=.10 and cur["high"]>p["high"] and cur["close"]<p["close"]: direction=-1
+        elif sid=="multi_bar_exhaustion":
+            base=rows[i-3]["close"]; move=cur["close"]/base-1 if base else 0
+            if move<=-.04 and cur["close"]>p["high"]: direction=1
+            elif move>=.04 and cur["close"]<p["low"]: direction=-1
+        if direction:
+            out[i]={"direction":direction,"stop":cur["low"] if direction>0 else cur["high"]}
+    return out
 
-    if strategy == "two_bar_swing_reversal":
-        if l < pl and c > ph:
-            return 1
-        if h > ph and c < pl:
-            return -1
-        return 0
+def trades_for(rows, sigs, sid, direction, cost_bps, start, end):
+    trades=[]; i=0; hold=HOLD[sid]; cost=cost_bps/10000
+    while i<len(rows)-1:
+        s=sigs[i]
+        if not s or s["direction"]!=direction or not (start<=rows[i]["date"]<=end):
+            i+=1; continue
+        entry_i=i+1
+        if entry_i>=len(rows): break
+        entry=rows[entry_i]["open"]; stop=s["stop"]
+        if entry<=0: i+=1; continue
+        exit_i=min(entry_i+hold,len(rows)-1); exit_px=rows[exit_i]["open"]; reason="time"
+        for j in range(entry_i,exit_i):
+            b=rows[j]
+            hit=(direction>0 and b["low"]<=stop) or (direction<0 and b["high"]>=stop)
+            if hit:
+                # A gap through the stop fills at open; otherwise at the stop level.
+                exit_px=(min(b["open"],stop) if direction>0 else max(b["open"],stop))
+                exit_i=j; reason="structural_stop"; break
+        gross=direction*(exit_px/entry-1)
+        net=gross-2*cost
+        trades.append({"signal_date":rows[i]["date"],"entry_date":rows[entry_i]["date"],
+                       "exit_date":rows[exit_i]["date"],"net_return":net,"gross_return":gross,
+                       "reason":reason})
+        i=max(exit_i,i+1)
+    return trades
 
-    if strategy == "close_location_reversal":
-        prange = max(ph - pl, 1e-12)
-        prior_close_location = (pc - pl) / prange
-        if prior_close_location <= 0.10 and l < pl and c > pc:
-            return 1
-        if prior_close_location >= 0.90 and h > ph and c < pc:
-            return -1
-        return 0
+def metrics(trades, start, end):
+    if not trades: return {"trades":0,"total_return_pct":0.0,"cagr_pct":None,"max_drawdown_pct":0.0,
+                           "win_rate_pct":None,"profit_factor":None}
+    eq=peak=1.0; dd=0.0; wins=0; gp=gl=0.0
+    for t in trades:
+        r=t["net_return"]; eq*=1+r; peak=max(peak,eq); dd=min(dd,eq/peak-1)
+        if r>0: wins+=1; gp+=r
+        elif r<0: gl+=abs(r)
+    days=max((date.fromisoformat(end)-date.fromisoformat(start)).days,1)
+    years=days/365.25
+    cagr=(eq**(1/years)-1)*100 if eq>0 else None
+    return {"trades":len(trades),"total_return_pct":(eq-1)*100,"cagr_pct":cagr,
+            "max_drawdown_pct":dd*100,"win_rate_pct":wins/len(trades)*100,
+            "profit_factor":gp/gl if gl else (None if gp==0 else "inf")}
 
-    if strategy == "multi_bar_exhaustion":
-        if i < 3 or float(rows[i - 3]["close"]) <= 0:
-            return 0
-        move = pc / float(rows[i - 3]["close"]) - 1.0
-        if move <= -0.04 and c > ph:
-            return 1
-        if move >= 0.04 and c < pl:
-            return -1
-        return 0
-
-    if strategy == "inside_bar_release":
-        if i < 2:
-            return 0
-        mother, inside = rows[i - 2], rows[i - 1]
-        if float(inside["high"]) < float(mother["high"]) and float(inside["low"]) > float(mother["low"]):
-            if c > float(inside["high"]):
-                return 1
-            if c < float(inside["low"]):
-                return -1
-        return 0
-
-    if strategy in ("failed_range_breakout", "range_expansion_breakout"):
-        if i < 20:
-            return 0
-        prior = rows[i - 20:i]
-        upper = max(float(x["high"]) for x in prior)
-        lower = min(float(x["low"]) for x in prior)
-        if strategy == "failed_range_breakout":
-            if l < lower and c > lower:
-                return 1
-            if h > upper and c < upper:
-                return -1
-        else:
-            ranges = sorted(float(x["high"]) - float(x["low"]) for x in prior)
-            median_range = statistics.median(ranges)
-            if rng > median_range and c > upper:
-                return 1
-            if rng > median_range and c < lower:
-                return -1
-    return 0
-
-
-def exit_reason(rows: list[dict[str, Any]], signal_index: int, strategy: str,
-                direction: int, stop: float, held: int) -> str | None:
-    bar = rows[signal_index]
-    close = float(bar["close"])
-    if direction == 1 and close <= stop:
-        return "structural_stop"
-    if direction == -1 and close >= stop:
-        return "structural_stop"
-    if strategy == "failed_range_breakout" and signal_index >= 20:
-        prior = rows[signal_index - 20:signal_index]
-        target = max(float(x["high"]) for x in prior) if direction == 1 else min(float(x["low"]) for x in prior)
-        if (direction == 1 and close >= target) or (direction == -1 and close <= target):
-            return "opposite_range_boundary"
-    if strategy == "inside_bar_release" and signal_index >= 2:
-        mother = rows[signal_index - 2]
-        if float(mother["low"]) <= close <= float(mother["high"]):
-            return "back_inside_mother_range"
-    if held >= TIME_EXIT[strategy]:
-        return "time_exit"
-    return None
-
-
-def backtest(rows: list[dict[str, Any]], strategy: str, direction: str,
-             start: int, end: int, side_cost_bps: float) -> dict[str, Any] | None:
-    """One position at a time; close signal at bar i-1, execute at open i."""
-    if end - start < MIN_BARS or start < 1:
-        return None
-    wanted = 1 if direction == "LONG" else -1
-    position = 0
-    entry_price = 0.0
-    entry_index = -1
-    stop = 0.0
-    held = 0
-    equity = 1.0
-    peak = 1.0
-    max_dd = 0.0
-    returns: list[float] = []
-    trade_returns: list[float] = []
-    wins = 0
-    gross_profit = 0.0
-    gross_loss = 0.0
-    entries = exits = 0
-    side_cost = side_cost_bps / 10000.0
-    turnover_costs = 0.0
-
-    for k in range(start, end - 1):
-        signal_index = k - 1
-        exited_now = False
-        if position:
-            reason = exit_reason(rows, signal_index, strategy, position, stop, held)
-            if reason:
-                exit_price = float(rows[k]["open"])
-                raw_trade = position * (exit_price / entry_price - 1.0)
-                net_trade = raw_trade - 2.0 * side_cost
-                trade_returns.append(net_trade)
-                if net_trade > 0:
-                    wins += 1
-                    gross_profit += net_trade
-                elif net_trade < 0:
-                    gross_loss += -net_trade
-                exits += 1
-                turnover_costs += side_cost
-                position = 0
-                exited_now = True
-        if not position and not exited_now:
-            sig = signal_at(rows, signal_index, strategy, daily=rows[0].get("timeframe") == "daily")
-            if sig == wanted:
-                position = wanted
-                entry_price = float(rows[k]["open"])
-                entry_index = k
-                stop = float(rows[signal_index]["low"] if wanted == 1 else rows[signal_index]["high"])
-                held = 0
-                entries += 1
-                turnover_costs += side_cost
-        bar_return = 0.0
-        if position:
-            p0, p1 = float(rows[k]["open"]), float(rows[k + 1]["open"])
-            if p0 <= 0 or p1 <= 0:
-                return None
-            bar_return = position * (p1 / p0 - 1.0)
-            held += 1
-        cost_now = 0.0
-        # Entry/exit costs are charged at the execution open.
-        if (position and entry_index == k) or exited_now:
-            cost_now = side_cost
-        net = bar_return - cost_now
-        returns.append(net)
-        equity *= max(1.0 + net, 1e-12)
-        peak = max(peak, equity)
-        max_dd = min(max_dd, equity / peak - 1.0)
-
-    # Liquidate at the last available open; do not assume a fill at the final close.
-    if position:
-        exit_price = float(rows[end - 1]["open"])
-        raw_trade = position * (exit_price / entry_price - 1.0)
-        net_trade = raw_trade - 2.0 * side_cost
-        trade_returns.append(net_trade)
-        if net_trade > 0:
-            wins += 1
-            gross_profit += net_trade
-        elif net_trade < 0:
-            gross_loss += -net_trade
-        exits += 1
-        turnover_costs += side_cost
-        # Charge final liquidation to equity as a separate cost.
-        equity *= max(1.0 - side_cost, 1e-12)
-        max_dd = min(max_dd, equity / max(peak, 1e-12) - 1.0)
-
-    if not returns:
-        return None
-    first = date.fromisoformat(str(rows[start]["date"])[:10])
-    last = date.fromisoformat(str(rows[end - 1]["date"])[:10])
-    years = max((last - first).days / 365.25, 1 / 365.25)
-    total = (equity - 1.0) * 100.0
-    cagr = (equity ** (1.0 / years) - 1.0) * 100.0 if equity > 0 else None
-    ntrades = len(trade_returns)
-    return {
-        "trades": ntrades, "entries": entries, "exits": exits,
-        "win_rate_pct": wins / ntrades * 100.0 if ntrades else None,
-        "profit_factor": gross_profit / gross_loss if gross_loss > 0 else (None if gross_profit == 0 else 999.0),
-        "total_return_pct": total, "cagr_pct": cagr,
-        "max_drawdown_pct": max_dd * 100.0,
-        "cost_bps_per_side": side_cost_bps, "estimated_round_trip_cost_bps": side_cost_bps * 2,
-        "equity_observations": len(returns), "turnover_cost_fraction": turnover_costs,
-        "period_start": first.isoformat(), "period_end": last.isoformat(),
-    }
-
-
-def summarize(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    groups: dict[tuple[str, str, str, float], list[dict[str, Any]]] = {}
-    for row in rows:
-        groups.setdefault((row["timeframe"], row["strategy"], row["direction"], row["cost_bps_per_side"]), []).append(row)
-    result = []
-    for (tf, strategy, direction, cost), items in sorted(groups.items()):
-        cagr = [x["cagr_pct"] for x in items if x["cagr_pct"] is not None]
-        rets = [x["total_return_pct"] for x in items]
-        result.append({
-            "timeframe": tf, "strategy": strategy, "direction": direction,
-            "cost_bps_per_side": cost, "instrument_count": len(items),
-            "positive_instruments": sum(x > 0 for x in rets),
-            "median_total_return_pct": statistics.median(rets),
-            "median_cagr_pct": statistics.median(cagr) if cagr else None,
-            "median_max_drawdown_pct": statistics.median(x["max_drawdown_pct"] for x in items),
-            "total_trades": sum(x["trades"] for x in items),
-            "median_trades_per_instrument": statistics.median(x["trades"] for x in items),
-            "median_win_rate_pct": statistics.median(x["win_rate_pct"] for x in items if x["win_rate_pct"] is not None) if any(x["win_rate_pct"] is not None for x in items) else None,
-            "median_profit_factor": statistics.median(x["profit_factor"] for x in items if x["profit_factor"] is not None) if any(x["profit_factor"] is not None for x in items) else None,
-        })
-    return result
-
-
-def load_data(data_dir: Path, calendar_path: Path) -> tuple[dict[tuple[str, str], list[dict[str, Any]]], dict[str, Any]]:
-    mapping = load_calendar(calendar_path)
-    data: dict[tuple[str, str], list[dict[str, Any]]] = {}
-    audit: dict[str, Any] = {}
-    for path in sorted(data_dir.glob("*_daily.csv")):
-        symbol = path.name.removesuffix("_daily.csv")
-        for tf in ("daily", "hourly"):
-            source = data_dir / f"{symbol}_{tf}.csv"
-            try:
-                raw, stats = read_rows(source, mapping)
-            except ValueError as exc:
-                audit[f"{symbol}_{tf}"] = {"status": "rejected", "reason": str(exc)}
-                continue
-            if stats["invalid"] > 0 or stats["duplicates"] > 0:
-                audit[f"{symbol}_{tf}"] = {"status": "rejected", **stats}
-                continue
-            if tf == "daily":
-                raw = merge_daily_sessions(raw)
-            if len(raw) >= MIN_BARS:
-                for row in raw:
-                    row["timeframe"] = tf
-                data[(symbol, tf)] = raw
-                audit[f"{symbol}_{tf}"] = {"status": "ok", **stats, "bars": len(raw)}
-            else:
-                audit[f"{symbol}_{tf}"] = {"status": "insufficient_bars", **stats, "bars": len(raw)}
-    return data, audit
-
-
-def periods_for(rows: list[dict[str, Any]]) -> dict[str, tuple[int, int]]:
-    dates = [date.fromisoformat(str(x["date"])[:10]) for x in rows]
-    periods: dict[str, tuple[int, int]] = {}
-    # Use fixed chronological calendar boundaries. Signals warm up on prior bars,
-    # but every evaluation segment begins flat. The latest period is untouched.
-    for name, first, last in (
-        ("train", date(2022, 10, 24), date(2024, 12, 31)),
-        ("validation", date(2025, 1, 1), date(2025, 12, 31)),
-        ("untouched_test", date(2026, 1, 1), dates[-1]),
-    ):
-        start = next((i for i, d in enumerate(dates) if d >= first), None)
-        end = next((i for i, d in enumerate(dates) if d > last), len(rows))
-        if start is not None and end - start >= MIN_BARS:
-            periods[name] = (start, end)
-    return periods
-
-
-def run(data_dir: Path, calendar_path: Path, output_dir: Path) -> dict[str, Any]:
-    data, audit = load_data(data_dir, calendar_path)
-    catalog = json.loads(Path("config/price_action_strategy_pool.json").read_text(encoding="utf-8"))
-    definitions = catalog["strategies"]
-    raw_results: list[dict[str, Any]] = []
-    excluded: Counter[str] = Counter()
-    for (symbol, tf), rows in sorted(data.items()):
-        eligible = [s for s in definitions if tf in s["timeframe"].split(" and ") or (tf == "daily" and s["timeframe"] == "daily only")]
-        periods = periods_for(rows)
-        for period, (start, end) in periods.items():
-            for strategy in eligible:
-                for direction in ("LONG", "SHORT"):
-                    for cost in COSTS_BPS_PER_SIDE:
-                        metric = backtest(rows, strategy["id"], direction, start, end, cost)
-                        if metric is None:
-                            excluded["period_too_short_or_invalid"] += 1
-                            continue
-                        raw_results.append({"symbol": symbol, "timeframe": tf, "period": period,
-                                            "strategy": strategy["id"], "direction": direction, **metric})
-    summary = summarize(raw_results)
-    if not raw_results:
-        raise SystemExit("No eligible strategy results; inspect stored candles and calendar mapping.")
-    calendar_doc = json.loads(calendar_path.read_text(encoding="utf-8"))
-    report = {
-        "run_date": date.today().isoformat(), "read_only": True, "live_trading": False, "broker_access": False,
-        "indicator_usage": False, "inputs": ["open", "high", "low", "close"],
-        "source": "persisted MOEX ISS candle snapshot; no candle download performed",
-        "data_audit": audit, "calendar_coverage_complete": bool(calendar_doc.get("coverage_complete", False)),
-        "calendar_unmapped_dates": calendar_doc.get("unmapped_calendar_dates", 0),
-        "period_policy": "train 2022-10-24..2024-12-31; validation 2025; untouched test 2026-to-latest; flat at each period start; pre-period bars used only for signal warm-up",
-        "cost_policy": "5, 10, 20 bps per side charged on each entry and exit; no borrow, financing, taxes or impact model",
-        "execution_policy": "completed-bar signals; next-bar-open entry/exit; stop checks use prior completed close; no intrabar look-ahead; one position per instrument/strategy",
-        "strategy_definitions": {s["id"]: {"family": s["family"], "long": s["long"], "short": s["short"],
-                                                 "invalidation": s["invalidation"], "exit": s["exit"]} for s in definitions},
-        "summary": summary, "instrument_results": raw_results, "exclusions": dict(excluded),
-        "limitations": [
-            "The archive is a bounded current eligible stock sample, not the complete MOEX universe; survivorship bias is possible.",
-            "Only actual daily/hourly candles in the persisted snapshot are tested; no futures are assumed.",
-            "Calendar coverage is incomplete; unmapped weekdays retain source dates and unmapped weekends are excluded by the shared loader.",
-            "Short borrow, financing, taxes, corporate actions/dividends, market impact and instrument-specific fees are not modeled.",
-            "The 2026 untouched test is partial; its annualized result is provisional, not a completed-year result.",
-            "Fixed simple structural exits are research definitions and may not represent executable stop orders; stop checks occur on completed closes.",
-            "This is per-instrument testing, not a capital-weighted deployable portfolio simulation."
-        ]
-    }
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "price_action_research.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    for filename, rows in (("price_action_research_instruments.csv", raw_results),
-                           ("price_action_research_summary.csv", summary)):
-        with (output_dir / filename).open("w", newline="", encoding="utf-8") as handle:
-            if rows:
-                writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
-                writer.writeheader()
-                writer.writerows(rows)
-    print(json.dumps({"instruments": len(data), "audit_files": len(audit), "result_rows": len(raw_results),
-                      "summary_rows": len(summary), "excluded": dict(excluded)}, ensure_ascii=False))
-    return report
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--data-dir", default="reports/multi_timeframe_candles")
-    parser.add_argument("--calendar", default="reports/moex_stock_calendar.json")
-    parser.add_argument("--output-dir", default="reports")
-    args = parser.parse_args()
-    run(Path(args.data_dir), Path(args.calendar), Path(args.output_dir))
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+def main():
+    data=Path("reports/multi_timeframe_candles")
+    mapping,cal=read_calendar(Path("reports/moex_stock_calendar.json"))
+    all_results=[]; audit={}
+    for f in sorted(data.glob("*_daily.csv")):
+        symbol=f.name[:-10]
+        rows,a=load_daily(f,mapping); audit[symbol]=a
+        if a["invalid"] or a["duplicates"] or len(rows)<100: continue
+        for st in POOL["strategies"]:
+            sid=st["id"]; sigs=signals(rows,sid)
+            for direction in (1,-1):
+                dname="LONG" if direction==1 else "SHORT"
+                for bps in COSTS_BPS:
+                    for pname,(lo,hi) in PERIODS.items():
+                        eligible=[x["date"] for x in rows if lo<=x["date"]<=hi]
+                        if not eligible: continue
+                        start,end=max(lo,eligible[0]),min(hi,eligible[-1])
+                        ts=trades_for(rows,sigs,sid,direction,bps,start,end)
+                        m=metrics(ts,start,end)
+                        all_results.append({"symbol":symbol,"strategy":sid,"direction":dname,
+                            "period":pname,"cost_bps_per_side":bps,"start":start,"end":end,**m})
+    if not all_results: raise SystemExit("No eligible daily price-action results.")
+    # Aggregate by strategy, direction, period and cost using median per-instrument metrics.
+    groups=defaultdict(list)
+    for r in all_results: groups[(r["strategy"],r["direction"],r["period"],r["cost_bps_per_side"])].append(r)
+    summary=[]
+    for key,rs in sorted(groups.items()):
+        cagr=[x["cagr_pct"] for x in rs if isinstance(x["cagr_pct"],(int,float))]
+        summary.append({"strategy":key[0],"direction":key[1],"period":key[2],"cost_bps_per_side":key[3],
+            "instruments":len(rs),"positive_instruments":sum(x["total_return_pct"]>0 for x in rs),
+            "median_total_return_pct":statistics.median(x["total_return_pct"] for x in rs),
+            "median_cagr_pct":statistics.median(cagr) if cagr else None,
+            "median_max_drawdown_pct":statistics.median(x["max_drawdown_pct"] for x in rs),
+            "total_trades":sum(x["trades"] for x in rs)})
+    report={"read_only":True,"live_trading":False,"broker_access":False,
+        "strategy_pool":"config/price_action_strategy_pool.json","strategy_count":len(POOL["strategies"]),
+        "timeframe":"daily only; hourly deferred because session mapping and intraday execution need a separate audit",
+        "data_source":"existing persisted MOEX candle release; no historical candle download",
+        "calendar_coverage_complete":bool(cal.get("coverage_complete",False)),
+        "unmapped_calendar_dates":cal.get("unmapped_calendar_dates"),
+        "calendar_policy":"official date mapping when present; weekday source-date fallback otherwise; unmapped weekends excluded",
+        "execution":"signal at completed daily close; enter next daily open; fixed structural stop from signal bar; maximum holding period fixed per strategy",
+        "costs":"5, 10 and 20 basis points per side, charged on entry and exit",
+        "periods":PERIODS,"hold_bars":HOLD,"audit":audit,"summary":summary,"instrument_results":all_results,
+        "limitations":["2026 test is partial and annualized return is provisional.",
+        "Historical calendar mapping is incomplete; fallback weekday dates are provisional.",
+        "Daily OHLC cannot resolve intraday stop ordering; conservative stop fill assumption used.",
+        "No volume/order-book data, dividends/corporate actions, short borrow, financing, taxes or market impact.",
+        "Universe is bounded stored stock sample and may have survivorship bias.",
+        "This is research only, not a live-trading recommendation."]}
+    out=Path("reports"); out.mkdir(exist_ok=True)
+    (out/"price_action_research.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    for name,rows in (("price_action_research_instruments.csv",all_results),("price_action_research_summary.csv",summary)):
+        with (out/name).open("w",newline="",encoding="utf-8") as h:
+            w=csv.DictWriter(h,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+    print(json.dumps({"instruments":len(audit),"result_rows":len(all_results),"summary_rows":len(summary),
+                      "calendar_complete":cal.get("coverage_complete",False)},ensure_ascii=False))
+if __name__=="__main__": main()
