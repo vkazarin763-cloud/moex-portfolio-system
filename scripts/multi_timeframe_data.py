@@ -28,12 +28,12 @@ class IssError(RuntimeError):
     pass
 
 
-def get_json(path: str, params: dict[str, str] | None = None) -> dict[str, Any]:
+def get_json(path: str, params: dict[str, str] | None = None, *, base_url: str = BASE) -> dict[str, Any]:
     query = {"iss.meta": "off"}
     if params:
         query.update(params)
     request = urllib.request.Request(
-        f"{BASE}{path}?{urllib.parse.urlencode(query)}",
+        f"{base_url.rstrip(chr(47))}{path}?{urllib.parse.urlencode(query)}",
         headers={
             "User-Agent": "Mozilla/5.0 (compatible; moex-portfolio-multitimeframe-research/0.1)",
             "Accept": "application/json",
