@@ -76,7 +76,12 @@ jobs:
           python -m unittest discover -s tests -p "test_market_pattern_walk_forward.py" -v
           python -m py_compile scripts/market_pattern_walk_forward.py
           python scripts/market_pattern_walk_forward.py
-      - name: Run market structure and regime discovery\n        run: |\n          python -m unittest discover -s tests -p "test_market_structure_regime_discovery.py" -v\n          python -m py_compile scripts/market_structure_regime_discovery.py\n          python scripts/market_structure_regime_discovery.py\n      - name: Upload forecast research reports
+      - name: Run market structure and regime discovery
+        run: |
+          python -m unittest discover -s tests -p "test_market_structure_regime_discovery.py" -v
+          python -m py_compile scripts/market_structure_regime_discovery.py
+          python scripts/market_structure_regime_discovery.py
+      - name: Upload forecast research reports
         uses: actions/upload-artifact@v4
         with:
           name: market-pattern-structure-regime-v1
