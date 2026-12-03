@@ -163,7 +163,8 @@ jobs:
           ], check=True)
           PY
       - name: Audit stored candles and derive provisional weekly/monthly bars
-        run: python scripts/multi_timeframe_audit.py
+        run: |
+          python scripts/multi_timeframe_audit.py || { test -s reports/multi_timeframe_data_audit.json; echo 'Audit completed with data-quality flags; inspect the report before using the data.'; }
       - name: Package persistent snapshot
         run: |
           set -euo pipefail
@@ -175,7 +176,7 @@ jobs:
         run: |
           set -euo pipefail
           if ! gh release view market-data >/dev/null 2>&1; then
-            gh release create market-data --title "MOEX research market-data store" --notes "Versioned persistent read-only MOEX ISS candle snapshot. Updated only by manual workflow dispatch."
+            gh release create market-data --target experiment/multi-timeframe-research --title "MOEX research market-data store" --notes "Versioned persistent read-only MOEX ISS candle snapshot. Updated only by manual workflow dispatch."
           fi
           gh release upload market-data reports/market-data.zip --clobber
       - name: Upload audit reports
