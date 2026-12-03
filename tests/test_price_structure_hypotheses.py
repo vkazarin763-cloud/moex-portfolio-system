@@ -6,7 +6,7 @@ def bar(day,open_,high,low,close):
 
 class PriceStructureHypothesisTests(unittest.TestCase):
     def test_lower_highs_failed_reclaim_is_short_event(self):
-        rows=[bar(i,100,102,98,100) for i in range(1,21)]
+        rows=[bar(i,100,102,98,100) for i in range(1,22)]
         rows[17]=bar(18,99,101,97,99)
         rows[18]=bar(19,98,100,96,98)
         rows[19]=bar(20,97,99,95,96)
