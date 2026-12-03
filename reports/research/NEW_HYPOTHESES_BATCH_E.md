@@ -139,3 +139,13 @@ The frozen Batch E04 baseline is saved in [MARKET_BREADTH_BATCH_E04_BASELINE.md]
 - Continuation H1 is negative throughout; H3/H5/H10 are positive only in partial 2026 while train and 2025 remain negative.
 - **Decision: reject E05 in its current form.** No robust edge or evidence of 15% annualized portfolio returns. Do not tune on the same periods.
 - Caveat: first audit has no matched-control adjustment; 2026 is partial; next-open fill and flat costs are assumptions.
+
+
+## E06 price-volume disagreement — audit completed
+
+- Baseline saved in [PRICE_VOLUME_DISAGREEMENT_E06_BASELINE.md](PRICE_VOLUME_DISAGREEMENT_E06_BASELINE.md).
+- Workflow #47213656090 passed five unit tests, restored the persisted snapshot, completed the audit and uploaded the report artifact.
+- Acceptance H1/H3/H5 means are negative in train, 2025 and partial 2026; H10 is also not robust.
+- Absorption H5/H10 show positive means in 2025 only, but the result is concentrated in very few symbols and turns negative in partial 2026.
+- **Decision: reject E06 in its current form.** No robust edge or evidence of 15% annualized portfolio returns. Do not tune against the same periods.
+- Data: 39 usable equities; last candle 2026-12-03; positive volume rows 41,436; zero invalid/duplicate bars; 1,122 unmapped calendar dates.
