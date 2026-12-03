@@ -21,7 +21,10 @@ and 20 bps per side. Daily bars cannot establish intraday stop ordering.
 
 The test period must not be used to select variants. CAGR for partial 2026 is
 provisional. Results are reported by instrument, strategy, direction, period,
-and cost level. Median instrument CAGR is not a portfolio CAGR.
+and cost level. Median instrument CAGR is not a portfolio CAGR. Drawdown is
+measured from the active-trade mark-to-market return path, including structural
+stop fills; inactive instruments are excluded from median drawdown and counted
+separately as `active_instruments`.
 
 ## Known limitations
 The stored universe is a bounded stock sample, not the full MOEX universe.

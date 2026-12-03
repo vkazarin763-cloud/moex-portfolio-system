@@ -190,13 +190,16 @@ def main():
     summary=[]
     for key,rs in sorted(groups.items()):
         cagr=[x["cagr_pct"] for x in rs if isinstance(x["cagr_pct"],(int,float))]
+        active=[x for x in rs if x["trades"]>0]
         summary.append({"strategy":key[0],"direction":key[1],"period":key[2],"cost_bps_per_side":key[3],
-            "instruments":len(rs),"positive_instruments":sum(x["total_return_pct"]>0 for x in rs),
+            "instruments":len(rs),"active_instruments":len(active),
+            "positive_instruments":sum(x["total_return_pct"]>0 for x in rs),
             "median_total_return_pct":statistics.median(x["total_return_pct"] for x in rs),
             "median_cagr_pct":statistics.median(cagr) if cagr else None,
-            "median_max_drawdown_pct":statistics.median(x["max_drawdown_pct"] for x in rs),
+            "median_max_drawdown_pct":statistics.median(x["max_drawdown_pct"] for x in active) if active else None,
+            "median_worst_trade_pct":statistics.median(x["max_single_trade_loss_pct"] for x in active if x["max_single_trade_loss_pct"] is not None) if any(x["max_single_trade_loss_pct"] is not None for x in active) else None,
             "total_trades":sum(x["trades"] for x in rs)})
-    report={"read_only":True,"live_trading":False,"broker_access":False,
+    report={"run_date":date.today().isoformat(),"read_only":True,"live_trading":False,"broker_access":False,
         "strategy_pool":"config/price_action_strategy_pool.json","strategy_count":len(POOL["strategies"]),
         "timeframe":"daily only; hourly deferred because session mapping and intraday execution need a separate audit",
         "data_source":"existing persisted MOEX candle release; no historical candle download",
