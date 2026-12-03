@@ -113,7 +113,7 @@ def simulate(rows: list[dict[str, Any]], signals: list[int], atr: list[float | N
                 pnl += pos * (next_open / op - 1.0)
                 if policy == "atr_trailing_2x":
                     a = atr[i] if i < len(atr) else None
-                    if a and math.isfinite(a) and a > 0:
+                    if a and math.isfinite(a) and a > 0 and extreme is not None:
                         extreme = max(extreme, high) if pos > 0 else min(extreme, low)
                         candidate = extreme - pos * 2.0 * a
                         stop = max(stop, candidate) if pos > 0 and stop is not None else (
