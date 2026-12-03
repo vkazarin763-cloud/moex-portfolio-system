@@ -16,7 +16,7 @@ class E06Tests(unittest.TestCase):
         self.assertEqual(e["variant"],"E06_acceptance")
         self.assertEqual(e["direction"],1)
     def test_high_volume_ordinary_range_absorption(self):
-        e=detect_events(rows_for(close=92,prev=100))[20]
+        e=detect_events(rows_for(close=108,prev=110))[20]
         self.assertEqual(e["variant"],"E06_absorption")
         self.assertEqual(e["direction"],1)
     def test_low_volume_rejected(self):
