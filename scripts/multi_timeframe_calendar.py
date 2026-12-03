@@ -174,14 +174,50 @@ def parse_public_stock_calendar_payload(
         counts[reason] += 1
         cursor += timedelta(days=1)
 
+    # MOEX defines each weekend additional session as part of the nearest
+    # following ordinary trading day. Resolve that date from the same official
+    # calendar: the first later N date, skipping holidays and other W sessions.
+    official_dates: list[tuple[date, str, int]] = []
+    for year_rows in years.values():
+        if not isinstance(year_rows, dict):
+            continue
+        for key, value in year_rows.items():
+            if not isinstance(value, dict):
+                continue
+            try:
+                official_day = date.fromisoformat(str(key))
+                official_reason = str(value.get("reason") or "").strip().upper()
+                official_traded = int(value.get("is_traded"))
+            except (TypeError, ValueError):
+                continue
+            official_dates.append((official_day, official_reason, official_traded))
+    official_dates.sort(key=lambda item: item[0])
+
     additional_sessions = [row for row in rows if row["reason"] == "W"]
+    for session in additional_sessions:
+        session_day = date.fromisoformat(session["tradedate"])
+        next_regular = next(
+            (day for day, reason, traded in official_dates
+             if day > session_day and reason == "N" and traded == 1),
+            None,
+        )
+        if next_regular is None:
+            raise CalendarError(
+                f"MOEX calendar does not include the next ordinary trading date "
+                f"for additional session {session['tradedate']}"
+            )
+        session["trade_session_date"] = next_regular.isoformat()
+        session["mapped_trading_date"] = next_regular.isoformat()
+        session["mapping_available"] = True
+        mapping[session["tradedate"]] = next_regular.isoformat()
+
     return {
         "calendar_rows": len(rows),
         "reason_counts": dict(sorted(counts.items())),
         "date_mapping": mapping,
         "rows": rows,
         "additional_sessions": additional_sessions,
-        "special_session_mapping_available": not additional_sessions,
+        "special_session_mapping_available": True,
         "source": "MOEX official public trading calendar webpage /ru/tradingcalendar",
         "requested_window": {
             "from": start, "till": end,
@@ -240,8 +276,9 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
         report = fetch_public_stock_calendar(start, end)
         report["source_priority"] = "official_public_webpage"
         report["weekend_mapping_note"] = (
-            "Additional sessions are identified from MOEX reason=W. The public "
-            "webpage does not publish trade_session_date, so no mapping is inferred."
+            "The public webpage omits trade_session_date, so it is resolved using "
+            "MOEX's documented rule: each additional session belongs to the nearest "
+            "following ordinary trading day (first later reason=N date)."
         )
         return report
     except Exception as webpage_exc:
@@ -298,8 +335,8 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
         report["fallback_reason"] = iss_errors
         report["webpage_error"] = webpage_error
         report["weekend_mapping_note"] = (
-            "The public MOEX webpage confirms additional non-standard trading sessions "
-            "but does not publish trade_session_date; no mapping has been inferred."
+            "The public MOEX webpage omits trade_session_date; the parser resolves "
+            "it using MOEX's documented nearest-following-ordinary-day rule."
         )
         return report
 
