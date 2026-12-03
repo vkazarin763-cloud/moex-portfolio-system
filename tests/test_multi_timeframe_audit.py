@@ -95,7 +95,7 @@ class MultiTimeframeAuditTests(unittest.TestCase):
                 "coverage_complete": True,
                 "source": "MOEX official public trading calendar webpage /ru/tradingcalendar",
                 "additional_session_mapping_rule": "reason=W maps to next ordinary reason=N session",
-                "date_mapping": {},
+                "date_mapping": {day: day for day in dates},
             }), encoding="utf-8")
             result = audit.run_audit(probe_path, candles_dir, reports)
             self.assertEqual(result["summary"]["instrument_count"], 1)
@@ -135,6 +135,57 @@ class MultiTimeframeAuditTests(unittest.TestCase):
         self.assertEqual(merged[0]["source_begins"], [
             "2026-01-17 10:00:00", "2026-01-19 10:00:00"
         ])
+
+    def test_weekly_and_monthly_bars_use_normalized_daily_sessions(self):
+        rows = [
+            {"begin": "2026-01-16 10:00:00", "date": "2026-01-16",
+             "open": 20.0, "high": 22.0, "low": 19.0, "close": 21.0, "volume": 30.0},
+            {"begin": "2026-01-17 10:00:00", "date": "2026-01-17",
+             "open": 21.0, "high": 24.0, "low": 20.0, "close": 23.0, "volume": 40.0},
+            {"begin": "2026-01-19 10:00:00", "date": "2026-01-19",
+             "open": 23.0, "high": 25.0, "low": 22.0, "close": 24.0, "volume": 50.0},
+            {"begin": "2026-01-20 10:00:00", "date": "2026-01-20",
+             "open": 24.0, "high": 26.0, "low": 23.0, "close": 25.0, "volume": 60.0},
+        ]
+        normalized, count = audit._apply_session_mapping(
+            rows, {"2026-01-16": "2026-01-16", "2026-01-17": "2026-01-19",
+                   "2026-01-19": "2026-01-19", "2026-01-20": "2026-01-20"},
+            require_complete_mapping=True,
+        )
+        merged = audit._merge_daily_session_rows(normalized)
+        weekly = audit.aggregate_daily_bars(
+            merged, "weekly", as_of="2026-02-01", exclude_incomplete=True
+        )
+        monthly = audit.aggregate_daily_bars(
+            merged, "monthly", as_of="2026-02-01", exclude_incomplete=True
+        )
+        self.assertEqual(count, 1)
+        self.assertEqual(len(merged), 3)
+        self.assertEqual(len(weekly), 2)
+        second_week = next(row for row in weekly if row["period"] == "2026-01-19")
+        self.assertEqual(second_week["open"], 21.0)
+        self.assertEqual(second_week["high"], 26.0)
+        self.assertEqual(second_week["low"], 20.0)
+        self.assertEqual(second_week["close"], 25.0)
+        self.assertEqual(second_week["volume"], 150.0)
+        self.assertEqual(len(monthly), 1)
+        self.assertEqual(monthly[0]["open"], 20.0)
+        self.assertEqual(monthly[0]["high"], 26.0)
+        self.assertEqual(monthly[0]["low"], 19.0)
+        self.assertEqual(monthly[0]["close"], 25.0)
+        self.assertEqual(monthly[0]["volume"], 180.0)
+
+    def test_calendar_mapping_must_cover_every_candle_date(self):
+        rows = [{
+            "begin": "2026-01-17 10:00:00", "date": "2026-01-17",
+            "open": 10.0, "high": 12.0, "low": 9.0, "close": 11.0, "volume": 1.0,
+        }]
+        with self.assertRaisesRegex(ValueError, "does not cover candle date"):
+            audit._apply_session_mapping(rows, {}, require_complete_mapping=True)
+        with self.assertRaisesRegex(ValueError, "no trading-session attribution"):
+            audit._apply_session_mapping(
+                rows, {"2026-01-17": None}, require_complete_mapping=True
+            )
 
     def test_missing_csv_is_not_treated_as_zero_quality_success(self):
         with tempfile.TemporaryDirectory() as temp:
