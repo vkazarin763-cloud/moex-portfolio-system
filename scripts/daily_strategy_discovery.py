@@ -24,6 +24,8 @@ except ModuleNotFoundError:
 COST_PER_TURNOVER = 0.001  # 10 bp for each 100% of one-way portfolio turnover
 REBALANCE_EVERY = 5
 MAX_HOLDINGS = 10
+MIN_COMMON_DATES = 900
+MIN_UNIVERSE = 10
 LOOKBACKS = {"momentum_60": 60, "momentum_120": 120,
              "mean_reversion_20": 20, "donchian_55": 55,
              "trend_50_200": 200}
@@ -55,13 +57,13 @@ def load_universe(data_dir: Path, calendar_path: Path) -> tuple[list[str], dict[
             exclusions["insufficient_history"] += 1
             continue
         histories[symbol] = {"rows": daily}
-    if len(histories) < 10:
-        raise SystemExit(f"Only {len(histories)} instruments have at least 260 clean daily bars; need 10.")
+    if len(histories) < MIN_UNIVERSE:
+        raise SystemExit(f"Only {len(histories)} instruments have at least 260 clean daily bars; need {MIN_UNIVERSE}.")
     # Find the largest clean common-date panel without filling missing prices.
     # Remove only symbols that prevent a sufficiently long common comparison.
     removed_for_overlap: list[dict[str, Any]] = []
     common = set.intersection(*(set(x["date"] for x in item["rows"]) for item in histories.values()))
-    while len(common) < 500 and len(histories) > 10:
+    while len(common) < MIN_COMMON_DATES and len(histories) > MIN_UNIVERSE:
         best_symbol, best_dates, best_key = None, set(), None
         for candidate in histories:
             others = [set(row["date"] for row in x["rows"]) for s, x in histories.items() if s != candidate]
@@ -69,19 +71,19 @@ def load_universe(data_dir: Path, calendar_path: Path) -> tuple[list[str], dict[
             candidate_key = (len(candidate_dates), -len(histories[candidate]["rows"]), candidate)
             if best_key is None or candidate_key > best_key:
                 best_symbol, best_dates, best_key = candidate, candidate_dates, candidate_key
-        if best_symbol is None or len(best_dates) <= len(common):
+        if best_symbol is None or len(best_dates) < len(common):
             break
         removed_for_overlap.append({"symbol": best_symbol, "daily_bars": len(histories[best_symbol]["rows"])})
         histories.pop(best_symbol)
         common = best_dates
     dates = sorted(common)
-    if len(dates) < 500:
-        raise SystemExit(f"Only {len(dates)} common trading dates across {len(histories)} instruments; need 500 dates and at least 10 instruments.")
+    if len(dates) < MIN_COMMON_DATES:
+        raise SystemExit(f"Only {len(dates)} common trading dates across {len(histories)} instruments; need {MIN_COMMON_DATES} dates and at least {MIN_UNIVERSE} instruments.")
     panel: dict[str, dict[str, list[dict[str, Any]]]] = {}
     for symbol, item in histories.items():
         by_date = {x["date"]: x for x in item["rows"]}
         panel[symbol] = {"rows": [by_date[d] for d in dates]}
-    return dates, panel, {"instrument_count": len(panel), "common_dates": len(dates),
+    return dates, panel, {"instrument_count": len(panel), "common_dates": len(dates), "minimum_common_dates": MIN_COMMON_DATES,
                           "first_date": dates[0], "last_date": dates[-1],
                           "removed_for_common_date_overlap": removed_for_overlap,
                           "audit_totals": dict(audit_totals),
@@ -231,7 +233,7 @@ def run(data_dir: Path, calendar_path: Path, output_dir: Path,
                             "one_way_cost_bps": COST_PER_TURNOVER * 10000,
                             **metrics})
     deposit = []
-    full_start, full_end = dates[first_usable], dates[-1]
+    full_start, full_end = dates[first_usable], dates[-2]
     for rate in deposit_rates:
         deposit.append({"period": "full", "start_date": full_start, "end_date": full_end,
                         **deposit_metrics(full_start, full_end, rate)})
