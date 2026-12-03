@@ -104,12 +104,12 @@ def cohort_stats(cohorts,cost):
     for c in cohorts:
         lr=statistics.fmean(t["gross_return"] for t in c["long"])
         sr=statistics.fmean(t["gross_return"] for t in c["short"])
-        paired.append((lr-sr)*0.5*10000-2*cost)
+        paired.append((lr+sr)*0.5*10000-cost)
     return {"cohorts":len(cohorts),"long_leg":leg_stats(long,cost),
         "short_leg":leg_stats(short,cost),
         "long_short_spread":{"n_cohorts":len(paired),
-            "mean_net_bps_per_half_gross_exposure":statistics.fmean(paired) if paired else None,
-            "median_net_bps_per_half_gross_exposure":statistics.median(paired) if paired else None,
+            "mean_net_bps_equal_weighted_pair":statistics.fmean(paired) if paired else None,
+            "median_net_bps_equal_weighted_pair":statistics.median(paired) if paired else None,
             "positive_cohort_pct":statistics.fmean(x>0 for x in paired)*100 if paired else None}}
 
 def symbol_breadth(cohorts,cost,leg):
