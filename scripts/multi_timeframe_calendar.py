@@ -116,10 +116,22 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     cursor = start_date
     stock_endpoint_error: Exception | None = None
+
+    def calendar_json(path: str, params: dict[str, str]) -> dict[str, Any]:
+        # MOEX documents the calendar on apim.moex.com; keep iss.moex.com as
+        # a fallback because network reachability can differ by runner region.
+        errors: list[str] = []
+        for base_url in ("https://apim.moex.com/iss", "https://iss.moex.com/iss"):
+            try:
+                return get_json(path, params, base_url=base_url)
+            except Exception as exc:
+                errors.append(f"{base_url}: {type(exc).__name__}: {exc}")
+        raise CalendarError("All official MOEX ISS hosts failed: " + " | ".join(errors))
+
     try:
         while cursor <= end_date:
             year_end = min(end_date, date(cursor.year, 12, 31))
-            payload = get_json("/calendars/stock.json", {
+            payload = calendar_json("/calendars/stock.json", {
                 "from": cursor.isoformat(),
                 "till": year_end.isoformat(),
                 "show_all_days": "1",
@@ -135,7 +147,7 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
     if stock_endpoint_error is not None:
         while cursor <= end_date:
             year_end = min(end_date, date(cursor.year, 12, 31))
-            payload = get_json("/calendars.json", {
+            payload = calendar_json("/calendars.json", {
                 "from": cursor.isoformat(),
                 "till": year_end.isoformat(),
                 "show_all_days": "1",
