@@ -41,7 +41,7 @@ jobs:
       - name: Upload report
         uses: actions/upload-artifact@v4
         with:
-          name: dispersion-shock-compression-e07-v1.1
+          name: dispersion-shock-compression-e07-v1.2
           path: reports/research/dispersion_shock_compression_e07_report.json
           if-no-files-found: error
           retention-days: 30
