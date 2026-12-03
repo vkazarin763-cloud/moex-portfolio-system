@@ -219,6 +219,10 @@ def parse_public_stock_calendar_payload(
         "additional_sessions": additional_sessions,
         "special_session_mapping_available": True,
         "source": "MOEX official public trading calendar webpage /ru/tradingcalendar",
+        "additional_session_mapping_rule": (
+            "Each reason=W session maps to the first later reason=N date with is_traded=1, "
+            "following MOEX's definition that DSVD belongs to the nearest next ordinary trading day."
+        ),
         "requested_window": {
             "from": start, "till": end,
             "calendar_days": (end_date - start_date).days + 1,
