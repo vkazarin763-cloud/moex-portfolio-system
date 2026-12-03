@@ -56,17 +56,17 @@ def rolling_regime_features(dates,proxy):
 def fit_regime_thresholds(features):
     train=[v for d,v in features.items() if d<="2024-12-31"]
     if len(train)<100: raise ValueError(f"Too few train regime observations: {len(train)}")
-    returns=[x["market_return_20"] for x in train]
+    trend_strength=[abs(x["market_return_20"]) for x in train]
     vols=[x["market_volatility_20"] for x in train]
-    return {"trend_down_q33":quantile(returns,1/3),
-            "trend_up_q67":quantile(returns,2/3),
+    return {"trend_strength_q67":quantile(trend_strength,2/3),
             "volatility_median":statistics.median(vols),
             "train_observations":len(train)}
 
 def classify_regime(feature,thresholds):
     r,v=feature["market_return_20"],feature["market_volatility_20"]
-    if r<=thresholds["trend_down_q33"]: trend="down"
-    elif r>=thresholds["trend_up_q67"]: trend="up"
+    strength=thresholds["trend_strength_q67"]
+    if r<=-strength: trend="down"
+    elif r>=strength: trend="up"
     else: trend="sideways"
     return {"trend":trend,"volatility":"high" if v>thresholds["volatility_median"] else "low"}
 
@@ -178,7 +178,7 @@ def run(data_dir,calendar_path,out_dir):
             "dates":len(dates),"regime_feature_dates":len(features),
             "min_symbols_per_date":MIN_CROSS_SECTION},
         "regime_method":{"lookback_sessions":LOOKBACK,
-            "trend_regimes":"down <= train 33rd percentile; up >= train 67th percentile; sideways otherwise",
+            "trend_regimes":"up/down only when absolute trailing 20-session market-proxy return exceeds the train-only 67th percentile of absolute returns; direction follows the sign; sideways otherwise",
             "volatility_regimes":"high if trailing 20-session market-proxy volatility exceeds train median",
             "thresholds_fitted_on_train_only":thresholds},
         "strategies":{
