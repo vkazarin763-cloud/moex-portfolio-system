@@ -1,5 +1,5 @@
 import unittest
-from scripts.multi_timeframe_calendar import CalendarError, parse_stock_calendar
+from scripts.multi_timeframe_calendar import (\n    CalendarError, parse_public_stock_calendar_payload, parse_stock_calendar,\n)
 
 
 def payload(rows):
@@ -57,6 +57,41 @@ class StockCalendarTests(unittest.TestCase):
         with self.assertRaises(CalendarError):
             parse_stock_calendar(payload([["2026-11-28", 0, "2026-11-27", "W"]]))
 
+
+
+    def test_public_webpage_calendar_preserves_official_flags(self):
+        payload = {"props": {"pageProps": {
+            "recursiveComponentContentProps": {
+                "0-children-0-children-1": {"initData": {"offDays": {"stock": {
+                    "2026": {
+                        "2026-01-01": {"tradedate": "2026-01-01", "is_traded": 0, "reason": "H"},
+                        "2026-01-02": {"tradedate": "2026-01-02", "is_traded": 1, "reason": "N"},
+                        "2026-01-03": {"tradedate": "2026-01-03", "is_traded": 0, "reason": "N"},
+                    }
+                }}}}
+            }
+        }}}
+        result = parse_public_stock_calendar_payload(payload, "2026-01-01", "2026-01-03")
+        self.assertTrue(result["coverage_complete"])
+        self.assertEqual(result["reason_counts"], {"H": 1, "N": 2})
+        self.assertEqual(result["date_mapping"]["2026-01-02"], "2026-01-02")
+        self.assertIsNone(result["date_mapping"]["2026-01-03"])
+
+    def test_public_webpage_weekend_session_is_not_assigned_an_inferred_date(self):
+        payload = {"props": {"pageProps": {"initData": {"offDays": {"stock": {
+            "2026": {
+                "2026-01-17": {"tradedate": "2026-01-17", "is_traded": 1, "reason": "W"}
+            }
+        }}}}}}
+        result = parse_public_stock_calendar_payload(payload, "2026-01-17", "2026-01-17")
+        self.assertFalse(result["weekend_mapping_available"])
+        self.assertIsNone(result["date_mapping"]["2026-01-17"])
+        self.assertEqual(result["weekend_sessions"][0]["reason"], "W")
+
+    def test_public_webpage_missing_date_is_rejected(self):
+        payload = {"props": {"pageProps": {"initData": {"offDays": {"stock": {"2026": {}}}}}}
+        with self.assertRaises(CalendarError):
+            parse_public_stock_calendar_payload(payload, "2026-01-17", "2026-01-17")
 
 if __name__ == "__main__":
     unittest.main()
