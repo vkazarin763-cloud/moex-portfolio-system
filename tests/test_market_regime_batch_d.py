@@ -6,7 +6,7 @@ class MarketRegimeTests(unittest.TestCase):
         self.assertAlmostEqual(quantile([0,10,20,30],.5),15)
 
     def test_classifies_trend_and_volatility(self):
-        thresholds={"trend_down_q33":-.02,"trend_up_q67":.02,"volatility_median":.01}
+        thresholds={"trend_strength_q67":.02,"volatility_median":.01}
         self.assertEqual(classify_regime({"market_return_20":.03,"market_volatility_20":.02},thresholds),
                          {"trend":"up","volatility":"high"})
         self.assertEqual(classify_regime({"market_return_20":0,"market_volatility_20":.005},thresholds),
