@@ -37,8 +37,8 @@ for index, url in enumerate(URLS, 1):
             if suffix == ".html":
                 page = body.decode("utf-8", errors="replace")
                 item["title"] = (re.search(r"<title[^>]*>(.*?)</title>", page, re.I | re.S) or [None, ""])[1].strip()
-                item["script_urls"] = re.findall(r'<script[^>]+src=["\\']([^"\\']+)', page, re.I)[:80]
-                item["calendar_links"] = re.findall(r'''href=["']([^"']*(?:calendar|schedule|trading)[^"']*)["']''', page, re.I)[:80]
+                item["script_urls"] = re.findall(r"<script[^>]+src=[\"']([^\"']+)", page, re.I)[:80]
+                item["calendar_links"] = re.findall(r"href=[\"']([^\"']*(?:calendar|schedule|trading)[^\"']*)[\"']", page, re.I)[:80]
                 item["calendar_data_markers"] = sorted(set(re.findall(
                     r"(?i)(?:stock_market|stock-market|tradingcalendar|calendarData|calendarEvents|off_days|trade_session_date)", page
                 )))
