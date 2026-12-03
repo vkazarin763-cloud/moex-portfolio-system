@@ -1,0 +1,51 @@
+name: False Breakdown Trade Audit (stored candles only)
+
+on:
+  push:
+    branches:
+      - experiment/market-pattern-discovery
+    paths:
+      - "scripts/market_structure_trade_audit.py"
+      - "scripts/market_structure_regime_discovery.py"
+      - "tests/test_market_structure_trade_audit.py"
+      - "scripts/price_prediction_engine.py"
+      - ".github/workflows/false-breakdown-trade-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install lightweight dependencies
+        run: python -m pip install --upgrade "numpy>=1.26,<3" "scikit-learn>=1.5,<2"
+      - name: Run audit unit tests
+        run: |
+          python -m unittest discover -s tests -p "test_market_structure_trade_audit.py" -v
+          python -m py_compile scripts/market_structure_trade_audit.py
+      - name: Restore persisted market-data snapshot (no candle download)
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          curl --fail --show-error --location --retry 3 \
+            https://github.com/vkazarin763-cloud/moex-portfolio-system/releases/download/market-data/market-data.zip \
+            --output reports/market-data.zip
+          unzip -q -o reports/market-data.zip -d .
+          rm reports/market-data.zip
+          test -s reports/moex_stock_calendar.json
+          find reports/multi_timeframe_candles -name "*_daily.csv" -print -quit | grep -q .
+      - name: Run non-overlapping false-breakdown audit
+        run: python scripts/market_structure_trade_audit.py
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-breakdown-trade-audit-v1
+          path: reports/false_breakdown_trade_audit_report.json
+          if-no-files-found: error
+          retention-days: 30
