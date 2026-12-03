@@ -234,6 +234,19 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
     if end_date < start_date:
         raise CalendarError("Calendar end must not precede start")
 
+    # Prefer the official public MOEX webpage: it embeds a complete stock
+    # calendar by date and avoids the ISS endpoint currently returning HTML.
+    try:
+        report = fetch_public_stock_calendar(start, end)
+        report["source_priority"] = "official_public_webpage"
+        report["weekend_mapping_note"] = (
+            "Additional sessions are identified from MOEX reason=W. The public "
+            "webpage does not publish trade_session_date, so no mapping is inferred."
+        )
+        return report
+    except Exception as webpage_exc:
+        webpage_error = f"{type(webpage_exc).__name__}: {webpage_exc}"
+
     def calendar_json(path: str, params: dict[str, str]) -> dict[str, Any]:
         errors: list[str] = []
         for base_url in ("http://iss.moex.com/iss", "https://iss.moex.com/iss"):
@@ -283,6 +296,7 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
     if not rows:
         report = fetch_public_stock_calendar(start, end)
         report["fallback_reason"] = iss_errors
+        report["webpage_error"] = webpage_error
         report["weekend_mapping_note"] = (
             "The public MOEX webpage confirms additional non-standard trading sessions "
             "but does not publish trade_session_date; no mapping has been inferred."
