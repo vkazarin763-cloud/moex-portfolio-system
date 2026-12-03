@@ -100,15 +100,23 @@ def _write_rows(path: Path, rows: list[dict[str, Any]]) -> None:
 
 
 def _apply_session_mapping(
-    rows: list[dict[str, Any]], mapping: dict[str, str | None]
+    rows: list[dict[str, Any]], mapping: dict[str, str | None],
+    require_complete_mapping: bool = False,
 ) -> tuple[list[dict[str, Any]], int]:
     mapped_rows = []
     remapped = 0
     for row in rows:
+        if require_complete_mapping and row["date"] not in mapping:
+            raise ValueError(
+                f"MOEX calendar does not cover candle date {row['date']}"
+            )
         target = mapping.get(row["date"], row["date"])
         if target is None:
-            # Official holidays without a trading-session mapping are not candles
-            # expected in a regular stock session; retain the row for audit visibility.
+            if require_complete_mapping:
+                raise ValueError(
+                    f"MOEX calendar has no trading-session attribution for candle date {row['date']}"
+                )
+            # Without a supplied calendar, retain the original date for a provisional audit.
             target = row["date"]
         if target != row["date"]:
             remapped += 1
@@ -150,9 +158,14 @@ def audit_symbol(
 ) -> dict[str, Any]:
     hourly, hourly_meta = read_candles(data_dir / f"{symbol}_hourly.csv")
     daily, daily_meta = read_candles(data_dir / f"{symbol}_daily.csv")
+    require_complete_mapping = session_mapping is not None
     session_mapping = session_mapping or {}
-    hourly, hourly_remapped = _apply_session_mapping(hourly, session_mapping)
-    daily, daily_remapped = _apply_session_mapping(daily, session_mapping)
+    hourly, hourly_remapped = _apply_session_mapping(
+        hourly, session_mapping, require_complete_mapping=require_complete_mapping
+    )
+    daily, daily_remapped = _apply_session_mapping(
+        daily, session_mapping, require_complete_mapping=require_complete_mapping
+    )
     daily = _merge_daily_session_rows(daily)
 
     daily_dates = {row["date"] for row in daily}
