@@ -110,14 +110,27 @@ def evaluate(train, validation, test):
         va = [s for s in validation if matches(s, candidate)]
         if len(tr) < 80 or len(va) < 30: continue
         direction = 1 if statistics.fmean(float(s["y"]) for s in tr) >= 0 else -1
+        test_matches = [s for s in test if matches(s, candidate)]
+        test_by_symbol = {}
+        for symbol in sorted({s["symbol"] for s in test_matches}):
+            symbol_samples = [s for s in test_matches if s["symbol"] == symbol]
+            test_by_symbol[symbol] = stats(symbol_samples, direction, 30)
+        sufficiently_sampled = [v for v in test_by_symbol.values() if v["n"] >= 10]
         ranked.append({
             "pattern": candidate["description"],
             "conditions": candidate["conditions"],
             "direction": "LONG" if direction == 1 else "SHORT",
             "train": stats(tr, direction, 10),
             "validation": {str(c): stats(va, direction, c) for c in (10,20,30)},
-            "test_diagnostic_only": {str(c): stats([s for s in test if matches(s,candidate)], direction, c)
+            "test_diagnostic_only": {str(c): stats(test_matches, direction, c)
                                      for c in (10,20,30)},
+            "test_symbol_stability_at_30bps": {
+                "instruments_with_any_test_events": len(test_by_symbol),
+                "instruments_with_at_least_10_events": len(sufficiently_sampled),
+                "positive_instruments_at_least_10_events": sum(
+                    v["mean_net_bps"] > 0 for v in sufficiently_sampled),
+                "per_instrument": test_by_symbol,
+            },
         })
     ranked.sort(key=lambda x: (x["validation"]["30"]["mean_net_bps"],
                                x["validation"]["30"]["n"]), reverse=True)
