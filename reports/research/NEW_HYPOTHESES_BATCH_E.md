@@ -118,3 +118,14 @@ The frozen E01 audit is saved in [E01_H1_ROBUSTNESS_AUDIT_BASELINE.md](E01_H1_RO
 - Delaying entry until next-session open also turns the mean negative in all three periods at 30 bps.
 - Per-symbol training-only q80 thresholds lower the 2026 partial same-day-open mean from +42.4 to +19.8 bps; delayed entry remains negative.
 - Therefore E01 is **rejected as a tradable strategy in its current form**. Do not tune it further against the same validation/test data. Revisit only with intraday/auction data that can establish executable timing.
+
+
+## Status update — E04 market breadth completed
+
+The frozen Batch E04 baseline is saved in [MARKET_BREADTH_BATCH_E04_BASELINE.md](MARKET_BREADTH_BATCH_E04_BASELINE.md).
+
+- Workflow #47212056588 passed all four unit tests, restored the persisted snapshot, completed the audit and uploaded the report artifact.
+- E04A breadth-thrust continuation is rejected: H1/H3/H5 are negative in train, 2025 and partial 2026; H10 changes sign across periods.
+- E04B breadth/price-divergence reversal is rejected: all horizons are negative in train and partial 2026, despite positive 2025 validation.
+- Neither hypothesis is stable enough to advance. No evidence for a 15% annualized portfolio return.
+- Keep the baseline frozen; do not optimize thresholds on the same validation/test periods.
