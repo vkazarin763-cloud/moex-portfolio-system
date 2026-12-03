@@ -97,12 +97,12 @@ def simulate(rows: list[dict[str, Any]], signals: list[int], atr: list[float | N
                 hit_target = target is not None and ((pos > 0 and high >= target) or (pos < 0 and low <= target))
                 if hit_stop:
                     exit_price = min(op, stop) if pos > 0 else max(op, stop)
-                    pnl += pos * (exit_price / entry - 1.0)
+                    pnl += pos * (exit_price / op - 1.0)
                     pos = 0
                     stop = target = entry = extreme = None
                     exited_intrabar = True
                 elif hit_target:
-                    pnl += pos * (target / entry - 1.0)
+                    pnl += pos * (target / op - 1.0)
                     pos = 0
                     stop = target = entry = extreme = None
                     exited_intrabar = True
