@@ -127,9 +127,9 @@ jobs:
           openssl x509 -in "$RUNNER_TEMP/moex-ca/root.crt" -noout -checkend 0
           openssl x509 -in "$RUNNER_TEMP/moex-ca/sub.crt" -noout -checkend 0
           cat "$RUNNER_TEMP/moex-ca/root.crt" > "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
-          printf '\\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          printf '\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
           cat "$RUNNER_TEMP/moex-ca/sub.crt" >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
-          printf '\\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          printf '\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
           openssl crl2pkcs7 -nocrl -certfile "$RUNNER_TEMP/moex-ca/ca-bundle.pem" | openssl pkcs7 -print_certs -noout
           echo "MOEX_CA_BUNDLE=$RUNNER_TEMP/moex-ca/ca-bundle.pem" >> "$GITHUB_ENV"
       - name: Restore persistent market-data snapshot
