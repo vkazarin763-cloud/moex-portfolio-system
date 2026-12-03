@@ -25,12 +25,12 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests -p "test_price_action_research.py" -v
       - name: Restore persisted market-data snapshot (no candle download)
-        env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p reports
-          gh release download market-data --pattern market-data.zip --dir reports
+          curl --fail --show-error --location --retry 3 \
+            https://github.com/vkazarin763-cloud/moex-portfolio-system/releases/download/market-data/market-data.zip \
+            --output reports/market-data.zip
           unzip -q -o reports/market-data.zip -d .
           rm reports/market-data.zip
           test -s reports/moex_stock_calendar.json
