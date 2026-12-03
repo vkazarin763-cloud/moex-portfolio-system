@@ -174,6 +174,8 @@ jobs:
           python scripts/multi_timeframe_audit.py || { test -s reports/multi_timeframe_data_audit.json; echo 'Audit completed with data-quality flags; inspect the report before using the data.'; }
       - name: Run daily/hourly LONG/SHORT walk-forward research
         run: python scripts/multi_timeframe_strategy_research.py
+      - name: Compare exit methods on the same persisted candles
+        run: python scripts/multi_timeframe_exit_research.py
       - name: Package persistent snapshot
         run: |
           set -euo pipefail
@@ -205,4 +207,7 @@ jobs:
             reports/multi_timeframe_strategy_research.json
             reports/multi_timeframe_strategy_research.csv
             reports/multi_timeframe_strategy_summary.csv
+            reports/multi_timeframe_exit_research.json
+            reports/multi_timeframe_exit_research.csv
+            reports/multi_timeframe_exit_summary.csv
             reports/market-data.zip
