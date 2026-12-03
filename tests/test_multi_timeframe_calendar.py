@@ -1,5 +1,7 @@
 import unittest
-from scripts.multi_timeframe_calendar import (\n    CalendarError, parse_public_stock_calendar_payload, parse_stock_calendar,\n)
+from scripts.multi_timeframe_calendar import (
+    CalendarError, parse_public_stock_calendar_payload, parse_stock_calendar,
+)
 
 
 def payload(rows):
