@@ -131,3 +131,8 @@ The repository now includes `scripts/multi_timeframe_calendar.py`, a read-only a
 Unit tests cover Saturday/Sunday mapping to Monday, a weekend mapping across a public holiday, a transferred working day, duplicate rows, missing mapping, unknown reason, and a mapping that points backwards. CircleCI now fetches and stores the official calendar as `reports/moex_stock_calendar.json`.
 
 **Important:** this is only the calendar ingestion/validation stage. Do not yet remap candle rows or enable weekly/monthly backtests until a live ISS calendar artifact confirms the actual field semantics and full date coverage. The next step is to compare calendar mappings against actual weekend-dated ISS candles, then implement deterministic OHLCV merging by the exchange-supplied trading date and test month/week boundaries.
+
+
+## Multi-year historical extension (2026-12-03)
+
+The persistent candle updater supports a resumable `--history-days` target depth. It checks each symbol's earliest stored candle and requests older data only when the target start date is not yet covered. Progress is recorded in `_history_extension.json` inside the persistent candle archive, so interrupted runs resume symbol-by-symbol and completed history is not fetched again. Normal subsequent updates continue to use the existing last-candle overlap logic. The research workflow defaults the target depth to 1,825 calendar days (approximately five years). The official MOEX calendar is fetched over the actual stored date range before session normalization and audit. A symbol is marked complete only when both hourly and daily fetches pass the existing status checks.

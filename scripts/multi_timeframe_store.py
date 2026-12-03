@@ -52,8 +52,18 @@ def write_store(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(rows)
 
 
-def incremental_start(path: Path, backfill_days: int, overlap_days: int, today: date) -> str:
+def incremental_start(
+    path: Path, backfill_days: int, overlap_days: int, today: date,
+    history_days: int = 0,
+) -> str:
     rows = read_store(path)
+    if history_days > 0:
+        target_start = (today - timedelta(days=history_days)).isoformat()
+        if not rows:
+            return target_start
+        earliest = min(str(row["begin"])[:10] for row in rows)
+        if earliest > target_start:
+            return target_start
     if not rows:
         return (today - timedelta(days=backfill_days)).isoformat()
     last = max(str(row["begin"])[:10] for row in rows)
@@ -62,12 +72,21 @@ def incremental_start(path: Path, backfill_days: int, overlap_days: int, today: 
 
 
 def update_store(max_instruments: int, backfill_days: int, overlap_days: int,
-                 data_dir: Path, today: date | None = None) -> dict[str, Any]:
+                 data_dir: Path, today: date | None = None,
+                 history_days: int = 0) -> dict[str, Any]:
     today = today or date.today()
     end = today.isoformat()
     candidates = load_candidates(limit=max_instruments)
     instruments: list[dict[str, Any]] = []
     earliest: date | None = None
+    marker_path = data_dir / "_history_extension.json"
+    marker: dict[str, Any] = {}
+    if marker_path.exists():
+        try:
+            marker = json.loads(marker_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            marker = {}
+    completed = set(marker.get("completed_symbols", [])) if marker.get("target_history_days") == history_days else set()
 
     for item in candidates:
         symbol = item["symbol"]
@@ -80,7 +99,11 @@ def update_store(max_instruments: int, backfill_days: int, overlap_days: int,
             for timeframe in ("hourly", "daily"):
                 path = data_dir / f"{symbol}_{timeframe}.csv"
                 old = read_store(path)
-                start = incremental_start(path, backfill_days, overlap_days, today)
+                extend_this_symbol = history_days > 0 and symbol not in completed
+                start = incremental_start(
+                    path, backfill_days, overlap_days, today,
+                    history_days if extend_this_symbol else 0,
+                )
                 result = fetch_candles(item, INTERVALS[timeframe], start, end)
                 combined = merge_candles(old, result["candles"])
                 write_store(path, combined)
@@ -109,6 +132,15 @@ def update_store(max_instruments: int, backfill_days: int, overlap_days: int,
             entry["status"] = "fetch_error"
             entry["error"] = f"{type(exc).__name__}: {exc}"
         instruments.append(entry)
+        if entry["status"] == "ok" and history_days > 0:
+            completed.add(symbol)
+            marker_path.parent.mkdir(parents=True, exist_ok=True)
+            marker_path.write_text(json.dumps({
+                "target_history_days": history_days,
+                "target_start_date": (today - timedelta(days=history_days)).isoformat(),
+                "completed_symbols": sorted(completed),
+                "updated_at": end,
+            }, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps({"symbol": symbol, "status": entry["status"], "updates": entry.get("updates")}, ensure_ascii=False))
 
     start = earliest.isoformat() if earliest else (today - timedelta(days=backfill_days)).isoformat()
@@ -119,14 +151,22 @@ def update_store(max_instruments: int, backfill_days: int, overlap_days: int,
         "execution_enabled": False,
         "live_trading": False,
         "storage": "versioned GitHub Release asset; canonical CSVs in archive",
-        "update_mode": "initial_backfill_or_incremental",
+        "update_mode": "historical_extension_or_incremental",
+        "history_extension": {
+            "target_history_days": history_days,
+            "target_start_date": (today - timedelta(days=history_days)).isoformat() if history_days else None,
+            "completed_symbols": len(completed),
+            "requested_symbols": len(candidates),
+            "complete": history_days == 0 or len(completed) >= len(candidates),
+            "state_file": str(marker_path),
+        },
         "overlap_calendar_days": overlap_days,
         "requested_window": {"from": start, "till": end, "calendar_days": (today - date.fromisoformat(start)).days + 1},
         "selection": {"probed": len(candidates), "probe_limit": max_instruments},
         "instruments": instruments,
         "limitations": [
-            "Initial run downloads the configured historical backfill once.",
-            "Subsequent runs fetch only from each stored last candle date minus overlap days.",
+            "A requested multi-year history extension fetches from the target start date only for symbols not yet marked complete; per-symbol progress is persisted in the archive.",
+            "After historical extension is complete, subsequent runs fetch only from each stored last candle date minus overlap days.",
             "Incoming overlapping candles replace stored rows with the same timestamp.",
             "Weekly/monthly bars are derived locally from the stored daily history.",
             "MOEX weekend session attribution must be normalized using the official calendar before weekly/monthly backtests.",
@@ -140,12 +180,17 @@ def main() -> int:
     parser.add_argument("--max-instruments", type=int, default=40)
     parser.add_argument("--backfill-days", type=int, default=365)
     parser.add_argument("--overlap-days", type=int, default=10)
+    parser.add_argument("--history-days", type=int, default=0,
+                        help="Extend stored history to this total calendar-day depth; resumable per symbol.")
     parser.add_argument("--data-dir", default="reports/multi_timeframe_candles")
     parser.add_argument("--report", default="reports/multi_timeframe_data_probe.json")
     args = parser.parse_args()
-    if min(args.max_instruments, args.backfill_days, args.overlap_days) < 1:
-        parser.error("all numeric arguments must be positive")
-    report = update_store(args.max_instruments, args.backfill_days, args.overlap_days, Path(args.data_dir))
+    if min(args.max_instruments, args.backfill_days, args.overlap_days) < 1 or args.history_days < 0:
+        parser.error("positive limits required; --history-days must be zero or greater")
+    report = update_store(
+        args.max_instruments, args.backfill_days, args.overlap_days,
+        Path(args.data_dir), history_days=args.history_days,
+    )
     out = Path(args.report)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

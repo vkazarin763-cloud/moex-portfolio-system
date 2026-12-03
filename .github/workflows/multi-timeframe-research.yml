@@ -33,6 +33,10 @@ on:
         description: "Recent calendar-day window for actual hourly candles"
         required: false
         default: "365"
+      history_days:
+        description: "Target total history depth; extends older data once and resumes per symbol"
+        required: false
+        default: "1825"
       run_candle_smoke:
         description: "Explicitly run the small hourly-candle connectivity smoke test"
         required: false
@@ -163,6 +167,7 @@ jobs:
           python scripts/multi_timeframe_store.py \
             --max-instruments "${{ inputs.max_instruments || 40 }}" \
             --backfill-days "${{ inputs.days || 365 }}" \
+            --history-days "${{ inputs.history_days || 1825 }}" \
             --overlap-days 10
       - name: Fetch official MOEX stock calendar for stored history
         run: |

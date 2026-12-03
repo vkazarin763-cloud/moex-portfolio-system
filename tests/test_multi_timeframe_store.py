@@ -27,6 +27,25 @@ class IncrementalStoreTests(unittest.TestCase):
                 "2025-12-03",
             )
 
+    def test_history_extension_fetches_from_target_date_before_oldest_candle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "data.csv"
+            write_store(path, [self.row("2025-12-03 10:00:00", 10)])
+            self.assertEqual(
+                incremental_start(path, 365, 10, date(2026, 12, 3), history_days=1825),
+                "2021-12-04",
+            )
+
+    def test_completed_history_depth_does_not_repeat_full_backfill(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "data.csv"
+            write_store(path, [self.row("2021-12-04 10:00:00", 10),
+                               self.row("2026-12-02 10:00:00", 11)])
+            self.assertEqual(
+                incremental_start(path, 365, 10, date(2026, 12, 3), history_days=1825),
+                "2026-11-22",
+            )
+
     def test_existing_store_fetches_only_overlap(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "data.csv"
