@@ -158,14 +158,15 @@ def audit_symbol(
 ) -> dict[str, Any]:
     hourly, hourly_meta = read_candles(data_dir / f"{symbol}_hourly.csv")
     daily, daily_meta = read_candles(data_dir / f"{symbol}_daily.csv")
-    require_complete_mapping = session_mapping is not None
     session_mapping = session_mapping or {}
-    hourly, hourly_remapped = _apply_session_mapping(
-        hourly, session_mapping, require_complete_mapping=require_complete_mapping
-    )
-    daily, daily_remapped = _apply_session_mapping(
-        daily, session_mapping, require_complete_mapping=require_complete_mapping
-    )
+    # Preserve dates absent from the published historical calendar unchanged,
+    # and count them instead of inventing an exchange-session attribution.
+    hourly_unmapped = sum(1 for row in hourly
+        if row["date"] not in session_mapping or session_mapping.get(row["date"]) is None)
+    daily_unmapped = sum(1 for row in daily
+        if row["date"] not in session_mapping or session_mapping.get(row["date"]) is None)
+    hourly, hourly_remapped = _apply_session_mapping(hourly, session_mapping)
+    daily, daily_remapped = _apply_session_mapping(daily, session_mapping)
     daily = _merge_daily_session_rows(daily)
 
     daily_dates = {row["date"] for row in daily}
@@ -235,6 +236,8 @@ def audit_symbol(
             "hourly_candles_remapped": hourly_remapped,
             "daily_candles_remapped": daily_remapped,
             "daily_rows_after_session_merge": len(daily),
+            "hourly_candles_without_official_calendar_mapping": hourly_unmapped,
+            "daily_candles_without_official_calendar_mapping": daily_unmapped,
             "mapping_applied": bool(session_mapping),
         },
         "weekly_derived_bars": len(weekly),
@@ -268,8 +271,6 @@ def run_audit(report_path: Path, data_dir: Path, output_dir: Path) -> dict[str, 
             f"Official MOEX calendar is required before audit: {calendar_path}"
         )
     calendar_report = json.loads(calendar_path.read_text(encoding="utf-8"))
-    if not calendar_report.get("coverage_complete"):
-        raise ValueError("MOEX calendar coverage is incomplete; refusing session normalization")
     session_mapping = calendar_report.get("date_mapping")
     if not isinstance(session_mapping, dict):
         raise ValueError("MOEX calendar has no date_mapping; refusing session normalization")
@@ -296,6 +297,12 @@ def run_audit(report_path: Path, data_dir: Path, output_dir: Path) -> dict[str, 
         "hourly_duplicate_timestamps": sum(row["hourly"]["duplicate_timestamps"] for row in rows),
         "daily_weekend_candles": sum(row["daily"].get("weekend_candle_count", 0) for row in rows),
         "hourly_weekend_candles": sum(row["hourly"].get("weekend_candle_count", 0) for row in rows),
+        "daily_candles_without_official_calendar_mapping": sum(
+            row["calendar_session_mapping"]["daily_candles_without_official_calendar_mapping"] for row in rows
+        ),
+        "hourly_candles_without_official_calendar_mapping": sum(
+            row["calendar_session_mapping"]["hourly_candles_without_official_calendar_mapping"] for row in rows
+        ),
         "daily_sessions_without_hourly_candles": sum(
             row["hourly_daily_alignment"]["daily_sessions_without_hourly_candle_count"] for row in rows
         ),
@@ -314,7 +321,10 @@ def run_audit(report_path: Path, data_dir: Path, output_dir: Path) -> dict[str, 
         "read_only": True,
         "execution_enabled": False,
         "weekly_monthly_ready_for_backtest": False,
-        "weekend_session_attribution_verified": True,
+        "weekend_session_attribution_verified": (
+            summary["daily_candles_without_official_calendar_mapping"] == 0
+            and summary["hourly_candles_without_official_calendar_mapping"] == 0
+        ),
         "calendar_source": calendar_report.get("source"),
         "calendar_session_mapping_rule": calendar_report.get("additional_session_mapping_rule"),
         "method": {
@@ -328,7 +338,7 @@ def run_audit(report_path: Path, data_dir: Path, output_dir: Path) -> dict[str, 
             "M1 sample is bounded, not the full MOEX share universe.",
             "Corporate-action and dividend adjustments are not verified.",
             "Hourly candle count is a first-pass liquidity/completeness proxy, not an exchange-session schedule validation.",
-            "Calendar normalization assigns additional sessions using the official MOEX calendar mapping; inspect per-instrument remap counts and data-quality flags before research use.",
+            "Calendar normalization assigns additional sessions using official MOEX records where published; candles outside official calendar coverage retain original dates and are counted as unattributed. Do not treat those dates as exchange-session normalized.",
             "This audit does not calculate strategy returns or simulate orders.",
         ],
         "instruments": rows,

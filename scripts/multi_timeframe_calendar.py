@@ -121,7 +121,8 @@ def _find_stock_off_days(node: Any) -> dict[str, Any] | None:
 
 # Public MOEX page fallback is official, complete by calendar date, and read-only.
 def parse_public_stock_calendar_payload(
-    payload: dict[str, Any], start: str, end: str
+    payload: dict[str, Any], start: str, end: str,
+    allow_missing_dates: bool = False,
 ) -> dict[str, Any]:
     start_date = date.fromisoformat(start)
     end_date = date.fromisoformat(end)
@@ -139,7 +140,17 @@ def parse_public_stock_calendar_payload(
         year_rows = years.get(str(cursor.year), {})
         raw = year_rows.get(day_key)
         if not isinstance(raw, dict):
-            raise CalendarError(f"Official MOEX webpage calendar is missing {day_key}")
+            if not allow_missing_dates:
+                raise CalendarError(f"Official MOEX webpage calendar is missing {day_key}")
+            rows.append({
+                "tradedate": day_key, "reason": "U", "is_traded": None,
+                "trade_session_date": None, "mapped_trading_date": None,
+                "mapping_available": False,
+            })
+            mapping[day_key] = None
+            counts["U"] += 1
+            cursor += timedelta(days=1)
+            continue
         if raw.get("tradedate") != day_key:
             raise CalendarError(f"MOEX webpage calendar date mismatch for {day_key}")
         reason = str(raw.get("reason") or "").strip().upper()
@@ -227,7 +238,8 @@ def parse_public_stock_calendar_payload(
             "from": start, "till": end,
             "calendar_days": (end_date - start_date).days + 1,
         },
-        "coverage_complete": True,
+        "coverage_complete": counts.get("U", 0) == 0,
+        "unmapped_calendar_dates": counts.get("U", 0),
         "read_only": True,
         "execution_enabled": False,
     }
@@ -238,31 +250,55 @@ def fetch_public_stock_calendar(start: str, end: str) -> dict[str, Any]:
     import re
     import ssl
 
-    url = "https://www.moex.com/ru/tradingcalendar?year=" + date.fromisoformat(start).strftime("%Y")
-    request = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (compatible; MOEXCalendarResearch/1.0)",
-        "Accept": "text/html,application/xhtml+xml",
-    })
+    start_date = date.fromisoformat(start)
+    end_date = date.fromisoformat(end)
     cafile = os.environ.get("MOEX_CA_BUNDLE")
     context = ssl.create_default_context(cafile=cafile) if cafile else ssl.create_default_context()
-    try:
-        with urllib.request.urlopen(request, timeout=40, context=context) as response:
-            if response.status != 200:
-                raise CalendarError(f"MOEX public calendar webpage returned HTTP {response.status}")
-            html = response.read().decode("utf-8", errors="replace")
-    except Exception as exc:
-        raise CalendarError(f"Could not fetch official MOEX public calendar webpage: {exc}") from exc
+    merged_stock: dict[str, Any] = {}
+    fetched_years: list[int] = []
+    errors: list[str] = []
 
-    match = re.search(
-        r'<script[^>]+id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.IGNORECASE | re.DOTALL
+    # The webpage payload is year-scoped; fetch and merge each requested year.
+    for year in range(start_date.year, end_date.year + 1):
+        url = f"https://www.moex.com/ru/tradingcalendar?year={year}"
+        request = urllib.request.Request(url, headers={
+            "User-Agent": "Mozilla/5.0 (compatible; MOEXCalendarResearch/1.0)",
+            "Accept": "text/html,application/xhtml+xml",
+        })
+        try:
+            with urllib.request.urlopen(request, timeout=40, context=context) as response:
+                if response.status != 200:
+                    raise CalendarError(f"MOEX public calendar webpage returned HTTP {response.status}")
+                html = response.read().decode("utf-8", errors="replace")
+            match = re.search(
+                r'<script[^>]+id="__NEXT_DATA__"[^>]*>(.*?)</script>',
+                html, re.IGNORECASE | re.DOTALL
+            )
+            if not match:
+                raise CalendarError("MOEX public calendar webpage has no __NEXT_DATA__ payload")
+            payload = json.loads(match.group(1))
+            off_days = _find_stock_off_days(payload.get("props", {}).get("pageProps", {}))
+            if off_days is None:
+                raise CalendarError(f"MOEX public calendar webpage has no stock offDays for {year}")
+            year_rows = off_days.get("stock", {}).get(str(year), {})
+            if isinstance(year_rows, dict) and year_rows:
+                merged_stock[str(year)] = year_rows
+                fetched_years.append(year)
+            else:
+                errors.append(f"{year}: no official stock calendar rows")
+        except Exception as exc:
+            errors.append(f"{year}: {type(exc).__name__}: {exc}")
+
+    merged_payload = {"props": {"pageProps": {"initData": {
+        "offDays": {"stock": merged_stock}
+    }}}}
+    report = parse_public_stock_calendar_payload(
+        merged_payload, start, end, allow_missing_dates=True
     )
-    if not match:
-        raise CalendarError("MOEX public calendar webpage has no __NEXT_DATA__ payload")
-    try:
-        payload = json.loads(match.group(1))
-    except json.JSONDecodeError as exc:
-        raise CalendarError(f"MOEX webpage __NEXT_DATA__ is invalid JSON: {exc}") from exc
-    return parse_public_stock_calendar_payload(payload, start, end)
+    report["calendar_years_fetched"] = fetched_years
+    report["calendar_year_fetch_errors"] = errors
+    report["coverage_complete"] = report["unmapped_calendar_dates"] == 0
+    return report
 
 
 def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
