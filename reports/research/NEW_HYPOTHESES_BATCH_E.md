@@ -107,3 +107,14 @@ The first E01/E02 test is saved in [OVERNIGHT_GAP_INTRADAY_BATCH_E01_E02_BASELIN
 - E01 large-gap fade, H1: positive mean and median in train, 2025 validation and 2026 partial test after 30 bps assumed round-trip costs. Promising research candidate only; opening-price execution is not yet validated.
 - E02 cross-sectional overnight/intraday ranking: negative in 2025 and 2026 partial across both variants and all tested horizons. Rejected in its current form.
 - E01 requires execution-delay, per-symbol threshold and robustness audits before any approval.
+
+
+## E01 H1 robustness audit — decision updated
+
+The frozen E01 audit is saved in [E01_H1_ROBUSTNESS_AUDIT_BASELINE.md](E01_H1_ROBUSTNESS_AUDIT_BASELINE.md).
+
+- The same-day opening-price baseline remains positive at 30 bps, but this assumes a fill at the opening price after the gap is observed.
+- Delaying entry until signal-day close turns the mean negative in train, 2025 and 2026 partial.
+- Delaying entry until next-session open also turns the mean negative in all three periods at 30 bps.
+- Per-symbol training-only q80 thresholds lower the 2026 partial same-day-open mean from +42.4 to +19.8 bps; delayed entry remains negative.
+- Therefore E01 is **rejected as a tradable strategy in its current form**. Do not tune it further against the same validation/test data. Revisit only with intraday/auction data that can establish executable timing.
