@@ -48,3 +48,21 @@ Scope: use the already stored daily OHLCV equity snapshot first; do not download
 8. Keep candidate discovery separate from frozen confirmation. Correct for multiple testing / post-hoc selection.
 9. No portfolio CAGR claim without a declared concurrency/capital model. No live trading or broker integration.
 10. A candidate advances only if it survives out-of-sample, costs, symbol/year stability and concentration checks. The user target remains >=15% annualized after costs, but trade expectancy alone cannot establish it.
+
+
+## Batch E — new microstructure and price-path hypotheses
+
+Detailed definitions, execution timing, falsification criteria and priority order are saved separately:
+[NEW_HYPOTHESES_BATCH_E.md](NEW_HYPOTHESES_BATCH_E.md).
+
+New candidates:
+- E01 overnight gap continuation versus fade
+- E02 overnight / intraday return leadership
+- E03 failed overnight gap acceptance
+- E04 market breadth thrust and breadth-price divergence
+- E05 directional deceleration after a multi-session run
+- E06 price-volume disagreement at the close
+- E07 cross-sectional dispersion compression after a shock
+- E08 multi-session close-location persistence
+
+These are proposed hypotheses only; none is a strategy or a claimed edge.
