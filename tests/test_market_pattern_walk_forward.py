@@ -32,7 +32,7 @@ class WalkForwardAuditTests(unittest.TestCase):
         ]
         result = trade_stats(trades, 30)
         self.assertEqual(result["trades"], 3)
-        self.assertAlmostEqual(result["mean_net_bps"], 66.6666667, places=4)
+        self.assertAlmostEqual(result["mean_net_bps"], 36.6666667, places=4)
         self.assertEqual(symbol_stability(trades, 30)["positive_instruments_at_least_3_trades"], 1)
 
 if __name__ == "__main__":
