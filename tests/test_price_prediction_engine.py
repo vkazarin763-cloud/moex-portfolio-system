@@ -1,5 +1,5 @@
 import unittest
-from scripts.price_prediction_engine import features, make_samples, split_samples, metrics, label
+from scripts.price_prediction_engine import features, make_samples, split_samples, metrics, label, interval_bounds
 
 def bars(n=60):
     rows=[]; close=100.0
@@ -29,6 +29,13 @@ class ForecastTests(unittest.TestCase):
           {"sample_date":"2026-01-05","target_date":"2026-01-08"}]
         p=split_samples(rows)
         self.assertEqual([len(p[k]) for k in ("train","validation","test")],[1,1,1])
+    def test_negative_prediction_interval_is_not_clipped_to_positive_returns(self):
+        lower_return, upper_return, lower_price, upper_price = interval_bounds(100.0, 0.0, -0.03, 0.03)
+        self.assertAlmostEqual(lower_return, -0.03)
+        self.assertAlmostEqual(upper_return, 0.03)
+        self.assertAlmostEqual(lower_price, 97.0)
+        self.assertAlmostEqual(upper_price, 103.0)
+
     def test_metrics_and_direction_labels(self):
         m=metrics([.01,-.01],[.02,-.02])
         self.assertAlmostEqual(m["mae_bps"],100)

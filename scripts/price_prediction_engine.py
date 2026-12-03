@@ -70,6 +70,13 @@ def metrics(actual,pred):
 def label(y):
     return 1 if y>FLAT_BAND else (-1 if y < -FLAT_BAND else 0)
 
+def interval_bounds(price, predicted_return, residual_low, residual_high):
+    lower_return = predicted_return + residual_low
+    upper_return = max(lower_return, predicted_return + residual_high)
+    lower_price = max(0.01, price * (1.0 + lower_return))
+    upper_price = max(lower_price, price * (1.0 + upper_return))
+    return lower_return, upper_return, lower_price, upper_price
+
 def load_data(data_dir, calendar_path):
     mapping=load_calendar(calendar_path); histories={}; audit={}; excluded=Counter()
     for path in sorted(data_dir.glob("*_daily.csv")):
@@ -115,7 +122,9 @@ def run(data_dir, calendar_path, out_dir):
         test_scores={k:metrics(ye.tolist(),v.tolist()) for k,v in tp.items()}
         pred=tp[selected]; residual=yv-vp[selected]
         qlo,qhi=np.quantile(residual,[.05,.95]).tolist()
-        lo=np.maximum(0.000001,pred+qlo); hi=np.maximum(lo,pred+qhi)
+        bounds=[interval_bounds(s["price"],float(pred[i]),float(qlo),float(qhi)) for i,s in enumerate(te)]
+        lo=np.asarray([b[0] for b in bounds]); hi=np.asarray([b[1] for b in bounds])
+        lower_prices=np.asarray([b[2] for b in bounds]); upper_prices=np.asarray([b[3] for b in bounds])
         train_labels=np.asarray([label(y) for y in yt]); test_labels=np.asarray([label(y) for y in ye])
         clf=(HistGradientBoostingClassifier(learning_rate=.05,max_iter=100,max_leaf_nodes=15,l2_regularization=1.0,random_state=42)
              if len(set(train_labels.tolist()))>1 else DummyClassifier(strategy="prior")).fit(xt,train_labels)
@@ -124,11 +133,14 @@ def run(data_dir, calendar_path, out_dir):
         class_pred=clf.predict(xe)
         brier=statistics.fmean(statistics.fmean((float(probs[c][i])-float(test_labels[i]==c))**2 for c in (-1,0,1)) for i in range(len(te)))
         coverage_pct=statistics.fmean(a<=p<=b for a,p,b in zip(lo,ye,hi))*100
+        majority_class=max(set(train_labels.tolist()),key=lambda c:int((train_labels==c).sum()))
+        majority_accuracy=statistics.fmean(int(a==majority_class) for a in test_labels)*100
+        flat_accuracy=statistics.fmean(int(a==0) for a in test_labels)*100
         for i,s in enumerate(te):
             px=s["price"]; r=float(pred[i])
             forecasts.append({"symbol":s["symbol"],"horizon_sessions":h,"forecast_date":s["sample_date"],"target_date":s["target_date"],
                 "current_close":px,"expected_price":px*(1+r),"predicted_return_pct":r*100,
-                "lower_90_price":px*(1+float(lo[i])),"upper_90_price":px*(1+float(hi[i])),
+                "lower_90_price":float(lower_prices[i]),"upper_90_price":float(upper_prices[i]),
                 "probability_down_pct":float(probs[-1][i])*100,"probability_flat_pct":float(probs[0][i])*100,
                 "probability_up_pct":float(probs[1][i])*100,"actual_price":s["actual_price"],
                 "actual_return_pct":s["y"]*100,"selected_model":selected})
