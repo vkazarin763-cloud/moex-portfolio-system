@@ -4,7 +4,7 @@ from scripts.price_volume_disagreement_e06 import detect_events
 def rows_for(volume=200, high=110, low=90, close=108, prev=100):
     rows=[]
     for i in range(21):
-        rows.append({"date":f"2026-01-{i+1:02d}","open":100,"high":105,"low":95,
+        rows.append({"date":f"2026-01-{i+1:02d}","open":100,"high":110,"low":90,
             "close":100,"volume":100})
     rows[-1].update({"high":high,"low":low,"close":close,"volume":volume})
     rows[-2]["close"]=prev
