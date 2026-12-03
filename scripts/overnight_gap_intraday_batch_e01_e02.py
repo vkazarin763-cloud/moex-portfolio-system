@@ -158,7 +158,18 @@ def trade_audit(trades):
     out={}
     for period,(start,end) in PERIODS.items():
         selected=split_trades(trades,start,end)
-        out[period]={"by_cost_bps":{str(c):trade_summary(selected,c) for c in COSTS}}
+        by_symbol=defaultdict(list)
+        for trade in selected: by_symbol[trade["symbol"]].append(trade)
+        symbol_stats={s:trade_summary(ts,30) for s,ts in by_symbol.items()}
+        eligible=[v for v in symbol_stats.values() if v["n"]>=10]
+        gross=[t["gross_return"]*10000 for t in selected]
+        positive=sum(v for v in gross if v>0)
+        top5=sum(sorted((v for v in gross if v>0),reverse=True)[:5])
+        out[period]={"by_cost_bps":{str(cost):trade_summary(selected,cost) for cost in COSTS},
+            "symbol_breadth_at_30bps":{"symbols_with_at_least_10_trades":len(eligible),
+                "positive_symbols":sum(v["mean_net_bps"]>0 for v in eligible)},
+            "top_5_winners_share_of_positive_gross_pnl_pct":top5/positive*100 if positive>0 else None,
+            "by_symbol_at_30bps":symbol_stats}
     return out
 
 def cohort_audit(cohorts):
@@ -196,7 +207,10 @@ def run(data_dir,calendar_path,out_dir):
     prepared,gap_threshold,train_gap_count=prepare(histories)
     e01=[]; e02=[]
     for h in HORIZONS:
-        for key,trades in e01_trades(prepared,gap_threshold,h).items():
+        e01_groups=e01_trades(prepared,gap_threshold,h)
+        e01_groups["gap_fade_all"]=e01_groups["gap_with_trend_fade"]+e01_groups["gap_against_trend_fade"]
+        e01_groups["gap_continuation_all"]=e01_groups["gap_with_trend_continuation"]+e01_groups["gap_against_trend_continuation"]
+        for key,trades in e01_groups.items():
             e01.append({"horizon_sessions":h,"hypothesis":key,"results":trade_audit(trades)})
         for mode in ("overnight_to_intraday","intraday_to_forward"):
             cohorts=e02_cohorts(prepared,h,mode)
