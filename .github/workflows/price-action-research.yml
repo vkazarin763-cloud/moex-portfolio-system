@@ -1,0 +1,51 @@
+name: Price-action strategy pool research (stored candles only)
+
+on:
+  push:
+    branches:
+      - experiment/multi-timeframe-research
+    paths:
+      - "scripts/price_action_research.py"
+      - "config/price_action_strategy_pool.json"
+      - "tests/test_price_action_research.py"
+      - "docs/PRICE_ACTION_RESEARCH.md"
+      - ".github/workflows/price-action-research.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -p "test_price_action_research.py" -v
+      - name: Restore persisted market-data snapshot (no candle download)
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          gh release download market-data --pattern market-data.zip --dir reports
+          unzip -q -o reports/market-data.zip -d .
+          rm reports/market-data.zip
+          test -s reports/moex_stock_calendar.json
+          find reports/multi_timeframe_candles -name "*_daily.csv" -print -quit | grep -q .
+      - name: Compile and run price-action research
+        run: |
+          python -m py_compile scripts/price_action_research.py
+          python scripts/price_action_research.py
+      - name: Upload price-action reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: price-action-research
+          path: |
+            reports/price_action_research.json
+            reports/price_action_research_instruments.csv
+            reports/price_action_research_summary.csv
+          if-no-files-found: error
+          retention-days: 30
