@@ -120,7 +120,7 @@ def exit_reason(rows: list[dict[str, Any]], signal_index: int, strategy: str,
         return "structural_stop"
     if strategy == "failed_range_breakout" and signal_index >= 20:
         prior = rows[signal_index - 20:signal_index]
-        target = min(float(x["low"]) for x in prior) if direction == 1 else max(float(x["high"]) for x in prior)
+        target = max(float(x["high"]) for x in prior) if direction == 1 else min(float(x["low"]) for x in prior)
         if (direction == 1 and close >= target) or (direction == -1 and close <= target):
             return "opposite_range_boundary"
     if strategy == "inside_bar_release" and signal_index >= 2:
