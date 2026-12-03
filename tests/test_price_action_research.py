@@ -22,6 +22,7 @@ class PriceActionResearchTests(unittest.TestCase):
         m=metrics(t,"2026-01-01","2026-12-01")
         self.assertEqual(m["trades"],1)
         self.assertAlmostEqual(m["max_drawdown_pct"],-20.0,places=6)
+        self.assertAlmostEqual(m["max_single_trade_loss_pct"],8.0,places=6)
 
     def test_trade_exit_is_clamped_to_period_end(self):
         rows=[{"date":f"2026-01-{i:02d}","open":100.0,"high":101.0,"low":99.0,"close":100.0}
