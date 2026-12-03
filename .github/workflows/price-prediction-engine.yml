@@ -44,12 +44,12 @@ jobs:
           python scripts/price_prediction_engine.py
       - name: Run cross-sectional feature research
         run: |
-          python -m unittest tests/test_price_prediction_cross_sectional.py -v
+          python -m unittest discover -s tests -p "test_price_prediction_cross_sectional.py" -v
           python scripts/price_prediction_cross_sectional.py
       - name: Upload forecast research reports
         uses: actions/upload-artifact@v4
         with:
-          name: price-prediction-engine-v1
+          name: price-prediction-engine-v2
           path: |
             reports/price_prediction_report.json
             reports/price_prediction_test_forecasts.csv
