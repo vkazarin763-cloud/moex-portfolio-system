@@ -1,0 +1,51 @@
+name: Price Prediction Engine (stored candles only)
+
+on:
+  push:
+    branches:
+      - experiment/multi-timeframe-research
+    paths:
+      - "scripts/price_prediction_engine.py"
+      - "tests/test_price_prediction_engine.py"
+      - "docs/PRICE_PREDICTION_ENGINE.md"
+      - ".github/workflows/price-prediction-engine.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  forecast-research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -p "test_price_prediction_engine.py" -v
+      - name: Install lightweight ML dependencies
+        run: python -m pip install --upgrade "numpy>=1.26,<3" "scikit-learn>=1.5,<2"
+      - name: Restore persisted market-data snapshot (no candle download)
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          curl --fail --show-error --location --retry 3 \
+            https://github.com/vkazarin763-cloud/moex-portfolio-system/releases/download/market-data/market-data.zip \
+            --output reports/market-data.zip
+          unzip -q -o reports/market-data.zip -d .
+          rm reports/market-data.zip
+          test -s reports/moex_stock_calendar.json
+          find reports/multi_timeframe_candles -name "*_daily.csv" -print -quit | grep -q .
+      - name: Compile and run price forecasts
+        run: |
+          python -m py_compile scripts/price_prediction_engine.py
+          python scripts/price_prediction_engine.py
+      - name: Upload forecast research reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: price-prediction-engine-v1
+          path: |
+            reports/price_prediction_report.json
+            reports/price_prediction_test_forecasts.csv
+          if-no-files-found: error
+          retention-days: 30
