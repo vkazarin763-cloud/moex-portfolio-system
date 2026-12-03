@@ -25,6 +25,8 @@ The final period is reserved from strategy selection. It is partial, so CAGR is 
 
 ## Outputs
 
+The GitHub Actions workflow restores the public `market-data` release asset with `curl`; it does not require repository secrets or fetch new candles.
+
 - \`reports/price_action_research.json\`
 - \`reports/price_action_research_instruments.csv\`
 - \`reports/price_action_research_summary.csv\`
