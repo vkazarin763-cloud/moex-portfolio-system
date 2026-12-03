@@ -1,0 +1,100 @@
+# Batch E — new market-structure hypotheses (unresearched)
+
+Status: proposed, not tested. These are deliberately distinct from the existing price-structure, volume-spike, relative-strength and market-regime batches.
+Data constraint: existing daily OHLCV snapshot only; no new candle download. Use LONG and SHORT where direction is meaningful. Futures excluded.
+All thresholds must be frozen from training data; no candidate is a strategy until it survives chronological validation and a genuinely untouched test.
+
+## E01 — Overnight gap continuation versus fade
+
+**Idea:** The information in the overnight gap may behave differently from the prior multi-session trend. A gap against the prior trend that holds through the close may signal a genuine reversal; a gap with the trend may continue.
+
+- At session open, calculate gap = open / previous close - 1. This is observable at the open.
+- Calculate prior 5-session return using data through the previous close.
+- Define gap magnitude using training-only quantiles, with separate positive and negative gaps.
+- Test four pre-registered cells: with-trend gap continuation, against-trend gap continuation, with-trend gap fade, against-trend gap fade.
+- Entry at the open after the gap is observed; measure open-to-close same-day return and next-open-to-close follow-through separately.
+- Falsification: compare with matched gap-size and volatility controls; costs must include realistic open execution assumptions. Daily OHLC cannot model opening-auction slippage.
+
+## E02 — Overnight / intraday return leadership
+
+**Idea:** A stock's overnight return and intraday return may carry different predictive information. One component may reverse while the other persists.
+
+- Decompose each session into overnight return (open / previous close - 1) and intraday return (close / open - 1).
+- Rank each component cross-sectionally each day, using only data known at that time.
+- Test whether overnight winners/losers reverse intraday or carry into the next session; separately test whether intraday winners/losers continue next day.
+- Use equal-weighted LONG/SHORT legs and market-neutral spread; compare each component against simple close-to-close momentum.
+- Falsification: control for gap size, market direction and volatility; avoid treating same-day close as known at the open.
+
+## E03 — Failed overnight gap acceptance
+
+**Idea:** A large gap that fails to hold in the direction of the gap by the close may reveal rejection of the new price level.
+
+- At open, mark gap direction and size from previous close.
+- At close, require close to cross back through a pre-registered fraction of the gap, or back through previous close; define thresholds on train only.
+- Signal is only known at close; enter next open, not retroactively at the current open.
+- Test fade of the gap over H=1/3/5 sessions, both gap directions.
+- Falsification: compare with ordinary gap days and matched close-location controls; report how much of any edge is lost to next-open execution.
+
+## E04 — Market breadth thrust and breadth-price divergence
+
+**Idea:** The proportion of stocks advancing may contain information not captured by a median-return market proxy. A broad advance can differ from an index-like move led by a few names.
+
+- For each date calculate advancing share, declining share, unchanged share, and advance-decline imbalance among symbols with valid data.
+- Define breadth thrust as a train-quantile extreme in advancing share; define divergence when market proxy is positive but fewer than a train-quantile share of stocks advance, and vice versa.
+- Test next 1/3/5/10-session market-proxy returns and equal-weighted LONG/SHORT cross-sectional outcomes.
+- Falsification: leave-one-symbol-out tests; minimum cross-section; point-in-time universe caveat; compare with market-proxy return alone.
+
+## E05 — Directional deceleration after a multi-session run
+
+**Idea:** A long same-direction run whose daily price changes shrink may indicate exhaustion; alternatively, it may indicate orderly consolidation before continuation.
+
+- Detect 3–6 consecutive sessions with same-sign close-to-close returns.
+- Measure whether absolute daily returns are monotonically shrinking, and whether range/close location confirms or contradicts the run.
+- Pre-register two competing hypotheses: deceleration reversal and deceleration continuation; do not select whichever wins on test.
+- Signal at close after the run; enter next open; test both LONG and SHORT over H=1/3/5/10.
+- Falsification: matched controls with same run length and cumulative return but no deceleration; remove outlier trades and inspect symbol/year breadth.
+
+## E06 — Price-volume disagreement at the close
+
+**Idea:** The close location within the day's range may reveal whether unusually high participation was absorbed or accepted, even when total range is ordinary.
+
+- Use past-only median volume and median true range. Require volume above a train-calibrated threshold.
+- Split observations by close location (upper/lower range quantiles fitted on train) and whether close-to-close return agrees with close location.
+- Test acceptance (high volume + close near directional extreme) versus absorption (high volume + close away from directional extreme), LONG and SHORT.
+- Falsification: compare with volume-only and close-location-only controls; control for liquidity proxy and volatility; minimum sample/breadth requirements.
+
+## E07 — Cross-sectional dispersion compression after a shock
+
+**Idea:** After a day of unusually wide dispersion across stock returns, a rapid compression may precede either broad mean reversion or renewed leadership. The direction must be determined without test-set selection.
+
+- Calculate same-day cross-sectional return dispersion and its change from trailing 20-session median.
+- Define shock and compression using training-only quantiles, requiring at least 10 valid symbols.
+- Test two separately pre-registered outcomes: market-wide next-period volatility/return and long-weak/short-strong versus long-strong/short-weak spreads.
+- Falsification: separate market-direction effects from relative spread; compare with dispersion level alone and matched volatility regimes.
+
+## E08 — Multi-session close-location persistence
+
+**Idea:** Repeated closes near the same side of each daily range may reveal persistent directional pressure even when close-to-close returns are small.
+
+- Calculate close-location value (2*close-high-low)/(high-low), safely excluding zero-range bars.
+- Require persistence for 3–5 sessions, but distinguish rising prices, falling prices and flat cumulative return.
+- Test continuation and reversal as separate hypotheses, with next-open entry and H=1/3/5/10 exits.
+- Falsification: compare against cumulative return and range-only controls; exclude illiquid/outlier symbols and require broad symbol/year support.
+
+## Priority order
+
+1. **E01/E02:** overnight vs intraday decomposition; uses directly observable OHLC fields and has clear executable timing.
+2. **E04:** market breadth; a genuinely different market-state measure from median-return regimes.
+3. **E03:** failed gap acceptance; clear event logic but next-open slippage is a major caveat.
+4. **E05/E06:** price-path and participation interactions.
+5. **E07/E08:** exploratory follow-ups if earlier batches show enough sample size.
+
+## Common test protocol
+
+- Freeze event definition, direction, timing and exits before examining validation/test.
+- Fit thresholds only on train; use chronological train / validation / partial test and purge trades crossing period boundaries.
+- Report LONG and SHORT separately; paired baskets only with explicitly correct signed P&L arithmetic.
+- Use non-overlapping trades; stress 10/20/30 bps; report n, mean, median, win rate, profit factor, symbol/year breadth and top-winner concentration.
+- Compare to matched controls and simple baselines; account for multiple testing.
+- Report calendar/data-quality limitations. Do not claim portfolio CAGR or 15% annualized without a defensible allocation/concurrency model.
+- Research only; no broker access, live orders, capital allocation or position sizing.
