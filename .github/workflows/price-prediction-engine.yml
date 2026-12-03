@@ -9,10 +9,12 @@ on:
       - "scripts/price_prediction_cross_sectional.py"
       - "scripts/market_pattern_discovery.py"
       - "scripts/market_pattern_robustness.py"
+      - "scripts/market_pattern_trade_backtest.py"
       - "tests/test_price_prediction_cross_sectional.py"
       - "tests/test_price_prediction_engine.py"
       - "tests/test_market_pattern_discovery.py"
       - "tests/test_market_pattern_robustness.py"
+      - "tests/test_market_pattern_trade_backtest.py"
       - "docs/PRICE_PREDICTION_ENGINE.md"
       - ".github/workflows/price-prediction-engine.yml"
 
@@ -60,6 +62,11 @@ jobs:
           python -m unittest discover -s tests -p "test_market_pattern_robustness.py" -v
           python -m py_compile scripts/market_pattern_robustness.py
           python scripts/market_pattern_robustness.py
+      - name: Run event-driven frozen-pattern trade backtest
+        run: |
+          python -m unittest discover -s tests -p "test_market_pattern_trade_backtest.py" -v
+          python -m py_compile scripts/market_pattern_trade_backtest.py
+          python scripts/market_pattern_trade_backtest.py
       - name: Upload forecast research reports
         uses: actions/upload-artifact@v4
         with:
@@ -70,5 +77,6 @@ jobs:
             reports/price_prediction_cross_sectional_report.json
             reports/market_pattern_discovery_report.json
             reports/market_pattern_robustness_report.json
+            reports/market_pattern_trade_backtest_report.json
           if-no-files-found: error
           retention-days: 30
