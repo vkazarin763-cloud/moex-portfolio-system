@@ -1,58 +1,58 @@
-# OHLC-only price-action pool — first test results
+# OHLC-only price-action pool — corrected first test
 
-**Workflow:** [GitHub Actions run #47115114361](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/47115114361)  
-**Commit:** \`25e993a9c5b954628bc3531f87083d44065981c7\`  
-**Status:** completed successfully; no strategy qualified.
+**Workflow:** [GitHub Actions run #47115770540](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/47115770540)  
+**Research code commit:** `00b7ca3e448c6a6bef44f195a2e4ded3c6c70a2e`  
+**Status:** completed successfully; no strategy qualified for the 15% annualized target.
 
-## Scope and audit
+## Scope and data audit
 
-- Eight preregistered OHLC-only strategies, LONG and SHORT tested separately.
-- Daily candles only. Intraday/hourly variants are deferred until session alignment is separately audited.
-- 40 stored instruments; 40 passed basic OHLC and duplicate-timestamp checks.
-- No historical candle download; the workflow restored the existing GitHub Release snapshot.
+- Eight preregistered OHLC-only strategies; LONG and SHORT tested separately.
+- Daily candles only. Hourly variants are deferred until intraday session attribution and stop execution are audited separately.
+- 40 instruments, 46,634 raw daily rows, zero invalid OHLC rows and zero duplicate timestamps.
+- Existing GitHub Release market-data snapshot restored; no historical candle download.
 - 5,472 instrument/strategy/direction/period/cost result rows.
-- 3,719 trades in the 2026 partial test at 10 bps per side across all strategy/direction combinations.
-- Official calendar remains incomplete: 1,122 unmapped dates. Weekday source-date fallback was retained; unmapped weekend dates were excluded. Calendar alignment is provisional.
+- 3,702 trades in the 2026 partial test at 10 bps per side across all strategy/direction combinations.
+- Official calendar remains incomplete: 1,122 unmapped calendar dates; 22,984 candle rows used weekday source-date fallback and 100 unmapped weekend rows were excluded. Session alignment is provisional.
 
-## Best-looking candidates — 2026 partial test
+## Best untouched-test results
 
-Median per-instrument CAGR, not a portfolio CAGR:
+Median per-instrument CAGR, not a portfolio CAGR. Test period is 2026-01-05 through 2026-12-03 (partial year).
 
 | Strategy | Direction | 5 bps/side | 10 bps/side | 20 bps/side | Positive instruments at 10 bps |
 |---|---|---:|---:|---:|---:|
-| Inside-bar release | SHORT | 8.22% | 6.82% | 3.70% | 25/40 |
-| Range expansion | SHORT | 2.25% | 1.46% | -0.09% | 20/40 |
-| Range expansion | LONG | 1.34% | 0.84% | -0.05% | 25/40 |
-| Two-bar swing reversal | LONG | 0.88% | 0.55% | — | 22/40 |
+| Inside-bar release | SHORT | +6.85% | +5.34% | +2.36% | 22/40 |
+| Range expansion breakout | LONG | +1.33% | +0.83% | -0.06% | 25/40 |
+| Two-bar swing reversal | LONG | +0.88% | +0.55% | -0.90% | 22/40 |
 
-No candidate reached 15% annualized, even at the lowest cost assumption.
+No candidate reached 15% annualized, even at the lowest tested cost assumption.
 
 ## Why the apparent leader is rejected
 
-Inside-bar SHORT was the strongest 2026 partial-test result, but it failed earlier periods:
+Inside-bar SHORT was the strongest 2026 partial-test result at 10 bps per side, but it failed both earlier periods:
 
-| Period | Median per-instrument CAGR at 10 bps/side | Positive instruments |
+| Period | Median per-instrument CAGR | Positive instruments |
 |---|---:|---:|
-| Train (2022-10-24 to 2024-12-31) | -3.54% | 14/35 |
-| Validation (2025) | -5.38% | 13/39 |
-| Untouched test (2026 partial) | +6.82% | 25/40 |
+| Train (2022-10-24 to 2024-12-30) | -4.05% | 14/35 |
+| Validation (2025-01-03 to 2025-12-30) | -5.85% | 12/39 |
+| Untouched test (2026-01-05 to 2026-12-03, partial) | +5.34% | 22/40 |
 
-It does not demonstrate repeatable profitability. The positive 2026 result is not enough to promote it.
+At 10 bps per side, its median mark-to-market drawdown was -11.91%; median worst individual trade was -4.27%. The positive partial 2026 result does not compensate for negative training and validation performance.
 
 ## Decision
 
-**Reject all eight strategies as qualifying candidates.** None meets the 15% annualized net-return objective or the required validation robustness. Do not paper-trade or connect any to execution.
+**Reject all eight strategies as qualifying candidates.** None meets the 15% annualized net-return objective or demonstrates the required stability across chronological periods. Do not promote any candidate to paper or live execution.
 
-The result is useful because it eliminates the first batch of price-action hypotheses without parameter tuning. It does not prove that indicator-free trading is impossible; it says these exact definitions, exits, daily timeframe, and current sample did not demonstrate the required edge.
+This eliminates the first fixed-definition OHLC-only batch. It does not prove that indicator-free trading is impossible; it shows that these exact daily rules and exits did not demonstrate the required edge.
 
 ## Method and limitations
 
-- Signals are formed on completed daily bars; entry occurs at the next daily open.
-- Structural stop is the signal-bar low for LONG or high for SHORT. A gap through the stop fills at the open; otherwise at the stop level.
-- Fixed maximum holding periods were preregistered per strategy; no parameter optimization.
+- Signals use completed daily candles; entry is at the next daily open.
+- Structural stops use the signal-bar low for LONG and high for SHORT. A gap through the stop fills at the open; otherwise at the stop level.
+- Trades are prevented from crossing train, validation, and untouched-test boundaries.
+- Drawdown is measured on the active-trade mark-to-market path, including structural stop fills. Median drawdown excludes instruments with no trades; active instrument counts are reported separately.
 - Costs are charged on entry and exit at 5, 10, and 20 basis points per side.
 - The 2026 test is partial, so annualized returns are provisional.
 - Median per-instrument CAGR is not an investable portfolio result; no portfolio construction or capital allocation was tested.
 - Daily OHLC cannot resolve the true intraday path of a stop.
-- No order-book/volume imbalance, corporate-action/dividend verification, borrow availability, financing, taxes, or market impact.
-- The stored universe is a bounded stock sample and may have survivorship bias.
+- No order-book/volume imbalance, corporate-action/dividend verification, short borrow, financing, taxes, or market impact.
+- The stored universe is a bounded stock sample and may have survivorship bias. Futures are not included.
