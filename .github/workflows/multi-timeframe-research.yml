@@ -6,6 +6,10 @@ on:
       - "scripts/multi_timeframe_data.py"
       - "tests/test_multi_timeframe_data.py"
       - "scripts/multi_timeframe_bars.py"
+      - "scripts/multi_timeframe_calendar.py"
+      - "scripts/multi_timeframe_audit.py"
+      - "tests/test_multi_timeframe_calendar.py"
+      - "tests/test_multi_timeframe_audit.py"
       - "tests/test_multi_timeframe_bars.py"
       - "scripts/moex_iss_tls.py"
       - "tests/test_moex_iss_tls.py"
@@ -127,7 +131,25 @@ jobs:
         run: python scripts/m1_dynamic_universe.py
       - name: Probe actual hourly history from MOEX ISS
         run: python scripts/multi_timeframe_data.py --max-instruments "${{ inputs.max_instruments || 40 }}" --days "${{ inputs.days || 365 }}"
-      - name: Upload data-availability report
+      - name: Fetch complete official MOEX stock calendar for the probe window
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          report = json.loads(Path("reports/multi_timeframe_data_probe.json").read_text(encoding="utf-8"))
+          window = report["requested_window"]
+          subprocess.run([
+              sys.executable, "scripts/multi_timeframe_calendar.py",
+              "--from-date", window["from"],
+              "--till-date", window["till"],
+          ], check=True)
+          PY
+      - name: Audit raw candles and derive provisional weekly/monthly bars
+        run: python scripts/multi_timeframe_audit.py
+      - name: Upload data-availability and calendar-audit reports
         uses: actions/upload-artifact@v4
         with:
           name: multi-timeframe-data-probe
@@ -135,3 +157,9 @@ jobs:
             reports/multi_timeframe_data_probe.json
             reports/multi_timeframe_data_probe.csv
             reports/multi_timeframe_candles/*.csv
+            reports/moex_stock_calendar.json
+            reports/moex_calendar_diagnostic.json
+            reports/multi_timeframe_data_audit.json
+            reports/multi_timeframe_data_audit.csv
+            reports/multi_timeframe_candles/*_weekly.csv
+            reports/multi_timeframe_candles/*_monthly.csv
