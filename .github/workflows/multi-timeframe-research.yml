@@ -16,6 +16,7 @@ on:
       - "scripts/multi_timeframe_bars.py"
       - "scripts/multi_timeframe_calendar.py"
       - "scripts/multi_timeframe_audit.py"
+      - "scripts/multi_timeframe_strategy_research.py"
       - "tests/test_multi_timeframe_calendar.py"
       - "tests/test_multi_timeframe_audit.py"
       - "tests/test_multi_timeframe_bars.py"
@@ -57,10 +58,9 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Compile research scripts
-        run: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_store.py
+        run: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_store.py scripts/multi_timeframe_strategy_research.py
 
   tls-smoke:
-    # Candle requests are opt-in only; PR/push checks never fetch market candles.
     if: github.event_name == 'workflow_dispatch' && inputs.run_candle_smoke == true
     runs-on: ubuntu-latest
     steps:
@@ -73,17 +73,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/moex-ca"
-          curl --fail --show-error --location --proto '=https' --tlsv1.2 \
-            https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt \
-            -o "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt"
-          curl --fail --show-error --location --proto '=https' --tlsv1.2 \
-            https://gu-st.ru/content/lending/russian_trusted_sub_ca_pem.crt \
-            -o "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt"
-          openssl x509 -in "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt" -noout -checkend 0
-          openssl x509 -in "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" -noout -checkend 0
-          cat "$RUNNER_TEMP/moex-ca/russian_trusted_root_ca_pem.crt" > "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          curl --fail --show-error --location --proto '=https' --tlsv1.2 https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt -o "$RUNNER_TEMP/moex-ca/root.crt"
+          curl --fail --show-error --location --proto '=https' --tlsv1.2 https://gu-st.ru/content/lending/russian_trusted_sub_ca_pem.crt -o "$RUNNER_TEMP/moex-ca/sub.crt"
+          openssl x509 -in "$RUNNER_TEMP/moex-ca/root.crt" -noout -checkend 0
+          openssl x509 -in "$RUNNER_TEMP/moex-ca/sub.crt" -noout -checkend 0
+          cat "$RUNNER_TEMP/moex-ca/root.crt" > "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
           printf '\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
-          cat "$RUNNER_TEMP/moex-ca/russian_trusted_sub_ca_pem.crt" >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          cat "$RUNNER_TEMP/moex-ca/sub.crt" >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
           printf '\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
           echo "MOEX_CA_BUNDLE=$RUNNER_TEMP/moex-ca/ca-bundle.pem" >> "$GITHUB_ENV"
       - name: Verify MOEX ISS HTTPS and hourly candles across liquid shares
@@ -92,33 +88,26 @@ jobs:
           from datetime import date, timedelta
           import json
           from scripts.multi_timeframe_data import candle_bounds, fetch_candles
-
           symbols = ["SBER", "GAZP", "LKOH", "VTBR", "YDEX"]
           start = (date.today() - timedelta(days=30)).isoformat()
           report = []
           for symbol in symbols:
-              instrument = {
-                  "engine": "stock", "market": "shares",
-                  "board": "TQBR", "symbol": symbol,
-              }
+              instrument = {"engine": "stock", "market": "shares", "board": "TQBR", "symbol": symbol}
               try:
                   bounds = candle_bounds(instrument, 60)
                   sample = fetch_candles(instrument, 60, start, date.today().isoformat())
-                  report.append({
-                      "symbol": symbol,
-                      "hourly_bounds": bounds,
+                  report.append({"symbol": symbol, "hourly_bounds": bounds,
                       "sample": {key: value for key, value in sample.items() if key != "candles"},
-                      "status": "ok" if sample["candles"] else "no_hourly_candles_in_window",
-                  })
+                      "status": "ok" if sample["candles"] else "no_hourly_candles_in_window"})
               except Exception as exc:
-                  report.append({"symbol": symbol, "status": "fetch_error", "error": f"{type(exc).__name__}: {exc}"})
+                  report.append({"symbol": symbol, "status": "fetch_error",
+                                 "error": f"{type(exc).__name__}: {exc}"})
           print(json.dumps(report, ensure_ascii=False, indent=2))
           if not any(row["symbol"] == "SBER" and row["status"] == "ok" for row in report):
               raise SystemExit("SBER hourly data smoke test failed")
           PY
 
   data-probe:
-    # Persistent historical store is updated only by an explicit manual dispatch.
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
@@ -172,20 +161,18 @@ jobs:
       - name: Fetch official MOEX stock calendar for stored history
         run: |
           python - <<'PY'
-          import json
-          import subprocess
-          import sys
+          import json, subprocess, sys
           from pathlib import Path
           report = json.loads(Path("reports/multi_timeframe_data_probe.json").read_text(encoding="utf-8"))
           window = report["requested_window"]
-          subprocess.run([
-              sys.executable, "scripts/multi_timeframe_calendar.py",
-              "--from-date", window["from"], "--till-date", window["till"],
-          ], check=True)
+          subprocess.run([sys.executable, "scripts/multi_timeframe_calendar.py",
+                          "--from-date", window["from"], "--till-date", window["till"]], check=True)
           PY
       - name: Audit stored candles and derive provisional weekly/monthly bars
         run: |
           python scripts/multi_timeframe_audit.py || { test -s reports/multi_timeframe_data_audit.json; echo 'Audit completed with data-quality flags; inspect the report before using the data.'; }
+      - name: Run daily/hourly LONG/SHORT walk-forward research
+        run: python scripts/multi_timeframe_strategy_research.py
       - name: Package persistent snapshot
         run: |
           set -euo pipefail
@@ -200,7 +187,7 @@ jobs:
             gh release create market-data --target experiment/multi-timeframe-research --title "MOEX research market-data store" --notes "Versioned persistent read-only MOEX ISS candle snapshot. Updated only by manual workflow dispatch."
           fi
           gh release upload market-data reports/market-data.zip --clobber
-      - name: Upload audit reports
+      - name: Upload audit and strategy reports
         uses: actions/upload-artifact@v4
         with:
           name: multi-timeframe-data-probe
@@ -214,4 +201,7 @@ jobs:
             reports/multi_timeframe_data_audit.csv
             reports/multi_timeframe_candles/*_weekly.csv
             reports/multi_timeframe_candles/*_monthly.csv
+            reports/multi_timeframe_strategy_research.json
+            reports/multi_timeframe_strategy_research.csv
+            reports/multi_timeframe_strategy_summary.csv
             reports/market-data.zip
