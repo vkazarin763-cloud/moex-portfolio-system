@@ -61,7 +61,7 @@ def rank_on_date(histories,date_maps,signal_date,lookback):
 
 def make_cohorts(histories,lookback,horizon):
     _,date_maps=build_index(histories)
-    common=sorted(set.intersection(*(set(m) for m in date_maps.values())))
+    common=sorted(set().union(*(set(m) for m in date_maps.values())))
     cohorts=[]
     # Rebalance every H common sessions, so cohorts do not overlap in calendar time.
     for offset in range(lookback+SKIP, len(common)-horizon, horizon):
