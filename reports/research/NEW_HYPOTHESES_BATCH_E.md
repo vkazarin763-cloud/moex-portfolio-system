@@ -129,3 +129,12 @@ The frozen Batch E04 baseline is saved in [MARKET_BREADTH_BATCH_E04_BASELINE.md]
 - E04B breadth/price-divergence reversal is rejected: all horizons are negative in train and partial 2026, despite positive 2025 validation.
 - Neither hypothesis is stable enough to advance. No evidence for a 15% annualized portfolio return.
 - Keep the baseline frozen; do not optimize thresholds on the same validation/test periods.
+
+
+## E05 directional deceleration — first audit implemented
+
+- Added `scripts/directional_deceleration_e05.py`, six unit tests, and `.github/workflows/directional-deceleration-e05.yml`.
+- Frozen event: 3–6 consecutive non-zero close-to-close returns with the same sign and strictly shrinking absolute daily returns.
+- Two pre-registered variants are evaluated separately: reversal and continuation. Signal after close; entry next available open; exit after H=1/3/5/10 instrument sessions; non-overlapping per symbol/variant/horizon.
+- Uses the persisted daily snapshot only; no candle download, broker access, allocation, or live orders. Costs 10/20/30 bps.
+- First audit does not include matched-control adjustment; interpret any result as exploratory. Awaiting workflow validation and report.
