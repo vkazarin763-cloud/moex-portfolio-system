@@ -1,6 +1,6 @@
 # Batch E01–E02 — Overnight Gaps and Intraday Decomposition
 
-Status: exploratory research completed; no strategy approved.
+Status: exploratory research completed; E01 later failed delayed-entry robustness audit and is rejected as a tradable strategy. See [E01 H1 robustness audit](E01_H1_ROBUSTNESS_AUDIT_BASELINE.md).
 Workflow: [run #47210129152](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/47210129152)
 Commit: `beed0c652fead98882292d49e51c18042c901d30`
 Artifact: `overnight-gap-intraday-batch-e01-e02-v1` (ID `15776963465`, expires 2027-01-02).
