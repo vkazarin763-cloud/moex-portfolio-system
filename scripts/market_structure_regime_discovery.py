@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Market-structure and volatility-regime pattern discovery; research only."""
+"""Market-structure and volatility-regime pattern discovery; research only. Experiment v1."""
 from __future__ import annotations
 import argparse, json, statistics
 from datetime import date
