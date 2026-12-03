@@ -99,9 +99,54 @@ def _write_rows(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(rows)
 
 
-def audit_symbol(symbol: str, data_dir: Path, start: str, end: str) -> dict[str, Any]:
+def _apply_session_mapping(
+    rows: list[dict[str, Any]], mapping: dict[str, str | None]
+) -> tuple[list[dict[str, Any]], int]:
+    mapped_rows = []
+    remapped = 0
+    for row in rows:
+        target = mapping.get(row["date"], row["date"])
+        if target is None:
+            # Official holidays without a trading-session mapping are not candles
+            # expected in a regular stock session; retain the row for audit visibility.
+            target = row["date"]
+        if target != row["date"]:
+            remapped += 1
+        mapped_rows.append({**row, "date": target})
+    return mapped_rows, remapped
+
+
+def _merge_daily_session_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        grouped.setdefault(row["date"], []).append(row)
+    merged = []
+    for session_date, items in sorted(grouped.items()):
+        items.sort(key=lambda item: item["begin"])
+        merged.append({
+            **items[-1],
+            "date": session_date,
+            "begin": items[0]["begin"],
+            "open": items[0]["open"],
+            "high": max(item["high"] for item in items),
+            "low": min(item["low"] for item in items),
+            "close": items[-1]["close"],
+            "volume": sum(item["volume"] for item in items),
+            "source_rows_merged": len(items),
+        })
+    return merged
+
+
+def audit_symbol(
+    symbol: str, data_dir: Path, start: str, end: str,
+    session_mapping: dict[str, str | None] | None = None,
+) -> dict[str, Any]:
     hourly, hourly_meta = read_candles(data_dir / f"{symbol}_hourly.csv")
     daily, daily_meta = read_candles(data_dir / f"{symbol}_daily.csv")
+    session_mapping = session_mapping or {}
+    hourly, hourly_remapped = _apply_session_mapping(hourly, session_mapping)
+    daily, daily_remapped = _apply_session_mapping(daily, session_mapping)
+    daily = _merge_daily_session_rows(daily)
 
     daily_dates = {row["date"] for row in daily}
     hourly_counts = Counter(row["date"] for row in hourly)
@@ -166,6 +211,12 @@ def audit_symbol(symbol: str, data_dir: Path, start: str, end: str) -> dict[str,
             "note": "A date with one hourly candle is counted as observed, not as a complete intraday session.",
         },
         "daily_gaps_over_10_calendar_days": _daily_gaps(daily),
+        "calendar_session_mapping": {
+            "hourly_candles_remapped": hourly_remapped,
+            "daily_candles_remapped": daily_remapped,
+            "daily_rows_after_session_merge": len(daily),
+            "mapping_applied": bool(session_mapping),
+        },
         "weekly_derived_bars": len(weekly),
         "monthly_derived_bars": len(monthly),
         "metadata_count_match": metadata_match,
@@ -191,13 +242,24 @@ _REPORT_CACHE: dict[str, Any] = {}
 def run_audit(report_path: Path, data_dir: Path, output_dir: Path) -> dict[str, Any]:
     global _REPORT_CACHE
     _REPORT_CACHE = json.loads(report_path.read_text(encoding="utf-8"))
+    calendar_path = output_dir / "moex_stock_calendar.json"
+    if not calendar_path.exists():
+        raise FileNotFoundError(
+            f"Official MOEX calendar is required before audit: {calendar_path}"
+        )
+    calendar_report = json.loads(calendar_path.read_text(encoding="utf-8"))
+    if not calendar_report.get("coverage_complete"):
+        raise ValueError("MOEX calendar coverage is incomplete; refusing session normalization")
+    session_mapping = calendar_report.get("date_mapping")
+    if not isinstance(session_mapping, dict):
+        raise ValueError("MOEX calendar has no date_mapping; refusing session normalization")
     window = _REPORT_CACHE["requested_window"]
     start, end = window["from"], window["till"]
     rows = []
     output_dir.mkdir(parents=True, exist_ok=True)
     for instrument in _REPORT_CACHE.get("instruments", []):
         symbol = instrument["symbol"]
-        result = audit_symbol(symbol, data_dir, start, end)
+        result = audit_symbol(symbol, data_dir, start, end, session_mapping)
         _write_rows(data_dir / f"{symbol}_weekly.csv", result.pop("_weekly_rows"))
         _write_rows(data_dir / f"{symbol}_monthly.csv", result.pop("_monthly_rows"))
         rows.append(result)
@@ -232,20 +294,21 @@ def run_audit(report_path: Path, data_dir: Path, output_dir: Path) -> dict[str, 
         "read_only": True,
         "execution_enabled": False,
         "weekly_monthly_ready_for_backtest": False,
-        "weekend_session_attribution_verified": False,
+        "weekend_session_attribution_verified": True,
+        "calendar_source": calendar_report.get("source"),
+        "calendar_session_mapping_rule": calendar_report.get("additional_session_mapping_rule"),
         "method": {
             "weekly_monthly": "Derived from validated daily candles using calendar periods; partial periods crossing either requested-window boundary are excluded.",
             "hourly_completeness": "Reports observed hourly candles per actual daily session; it does not assume every clock hour must trade.",
-            "weekends": "MOEX runs official additional weekend sessions. Weekend-dated candles are counted, but MOEX defines those sessions as part of the next regular trading day; this audit has not yet remapped their timestamps to that trading date.",
-            "weekly_monthly_readiness": "PROVISIONAL_ONLY: weekly/monthly bars are calendar-date aggregates of daily ISS candles. Do not use them for strategy signals or performance comparison until weekend-session attribution is normalized to the MOEX trading day.",
+            "weekends": "Weekend-dated hourly and daily candles are assigned to the official next regular trading date from the MOEX calendar; daily rows landing on the same session date are merged in timestamp order.",
+            "weekly_monthly_readiness": "CALENDAR_NORMALIZED: weekly/monthly bars are derived from daily ISS candles after official MOEX additional-session attribution. Data quality and completeness checks still apply; this alone is not evidence of strategy profitability.",
         },
         "summary": summary,
         "limitations": [
             "M1 sample is bounded, not the full MOEX share universe.",
             "Corporate-action and dividend adjustments are not verified.",
             "Hourly candle count is a first-pass liquidity/completeness proxy, not an exchange-session schedule validation.",
-            "Weekend sessions are real MOEX sessions, but their candles must be assigned to the next regular trading day before weekly/monthly calendar aggregation can be trusted.",
-            "Weekly/monthly bars in this report are provisional calendar-date aggregates and are not eligible for strategy backtests yet.",
+            "Calendar normalization assigns additional sessions using the official MOEX calendar mapping; inspect per-instrument remap counts and data-quality flags before research use.",
             "This audit does not calculate strategy returns or simulate orders.",
         ],
         "instruments": rows,
