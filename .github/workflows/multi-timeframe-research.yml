@@ -6,6 +6,7 @@ on:
       - experiment/multi-timeframe-research
     paths:
       - ".github/workflows/multi-timeframe-research.yml"
+      - "scripts/multi_timeframe_calendar.py"
   pull_request:
     paths:
       - "scripts/multi_timeframe_data.py"
