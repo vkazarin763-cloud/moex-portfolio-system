@@ -149,3 +149,13 @@ The frozen Batch E04 baseline is saved in [MARKET_BREADTH_BATCH_E04_BASELINE.md]
 - Absorption H5/H10 show positive means in 2025 only, but the result is concentrated in very few symbols and turns negative in partial 2026.
 - **Decision: reject E06 in its current form.** No robust edge or evidence of 15% annualized portfolio returns. Do not tune against the same periods.
 - Data: 39 usable equities; last candle 2026-12-03; positive volume rows 41,436; zero invalid/duplicate bars; 1,122 unmapped calendar dates.
+
+
+## E07 dispersion shock-compression — first audit completed
+
+- Baseline saved in [DISPERSION_SHOCK_COMPRESSION_E07_BASELINE.md](DISPERSION_SHOCK_COMPRESSION_E07_BASELINE.md).
+- Workflow #47214432882 passed all five unit tests, restored the persisted snapshot, completed the audit and uploaded the report artifact.
+- E07 reversal H5 is the only paired-spread cell with positive mean in train, 2025 and partial 2026 at 30 bps: +13.0 / +29.6 / +45.2 bps per cohort. But the later samples contain only 6 and 8 cohorts and symbol breadth is weak.
+- H10 reversal is outlier-sensitive; continuation variants and H1 fail consistency.
+- **Decision: not approved.** Preserve reversal H5 as a frozen research candidate for a pre-registered matched-control audit; do not tune on the same periods.
+- Data panel: 39 usable equities; 1,247 dates with >=10 symbols; training-only shock q80 = 2.3802% IQR; last stored candle 2026-12-03.
