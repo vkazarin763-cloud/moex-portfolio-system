@@ -356,7 +356,14 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
         rows = []
         cursor = start_date
 
-    if not rows:
+    expected_days = (end_date - start_date).days + 1
+    stock_rows = rows
+    # The stock-specific ISS endpoint may return only the most recently
+    # published years even when an older date range is requested. Always try
+    # the combined calendar when the stock endpoint does not cover every day.
+    if len(stock_rows) != expected_days:
+        combined_rows: list[dict[str, Any]] = []
+        cursor = start_date
         try:
             while cursor <= end_date:
                 year_end = min(end_date, date(cursor.year, 12, 31))
@@ -365,7 +372,7 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
                     "show_all_days": "1", "iss.only": "off_days", "limit": "1000",
                 })
                 combined = table_rows(payload, "off_days")
-                rows.extend({
+                combined_rows.extend({
                     "tradedate": row.get("tradedate"),
                     "is_traded": row.get("stock_workday"),
                     "trade_session_date": row.get("stock_trade_session_date"),
@@ -374,7 +381,10 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
                 cursor = year_end + timedelta(days=1)
         except Exception as combined_exc:
             iss_errors.append(f"combined endpoint: {type(combined_exc).__name__}: {combined_exc}")
-            rows = []
+        if len(combined_rows) > len(stock_rows):
+            rows = combined_rows
+        else:
+            rows = stock_rows
 
     if not rows:
         report = webpage_report or fetch_public_stock_calendar(start, end)
