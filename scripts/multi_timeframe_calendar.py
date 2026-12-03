@@ -119,6 +119,7 @@ def _find_stock_off_days(node: Any) -> dict[str, Any] | None:
     return None
 
 
+# Public MOEX page fallback is official, complete by calendar date, and read-only.
 def parse_public_stock_calendar_payload(
     payload: dict[str, Any], start: str, end: str
 ) -> dict[str, Any]:
