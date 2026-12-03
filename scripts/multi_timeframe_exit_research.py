@@ -70,11 +70,9 @@ def simulate(rows: list[dict[str, Any]], signals: list[int], atr: list[float | N
             # Stops carried from the previous close; gaps execute at the open.
             if pos and policy != "signal_reverse" and stop is not None:
                 if (pos > 0 and op <= stop) or (pos < 0 and op >= stop):
-                    pnl += pos * (op / entry - 1.0)
                     pos = 0
                     stop = target = entry = extreme = None
                 elif target is not None and ((pos > 0 and op >= target) or (pos < 0 and op <= target)):
-                    pnl += pos * (op / entry - 1.0)
                     pos = 0
                     stop = target = entry = extreme = None
 
@@ -127,10 +125,11 @@ def simulate(rows: list[dict[str, Any]], signals: list[int], atr: list[float | N
                 changes += 1
             if exited_intrabar:
                 # The position opened and closed within this bar: charge both sides.
-                pnl -= COST_PER_UNIT * (1 if old_pos == 0 else 0)
                 if old_pos == 0:
-                    turnover += 1
-                    changes += 1
+                    # Same-bar round trip: charge both entry and exit, and count both.
+                    pnl -= COST_PER_UNIT * 2
+                    turnover += 2
+                    changes += 2
             all_returns.append(pnl)
             if first is None:
                 first = bar["begin"]
