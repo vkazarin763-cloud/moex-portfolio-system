@@ -131,10 +131,11 @@ The frozen Batch E04 baseline is saved in [MARKET_BREADTH_BATCH_E04_BASELINE.md]
 - Keep the baseline frozen; do not optimize thresholds on the same validation/test periods.
 
 
-## E05 directional deceleration — first audit implemented
+## E05 directional deceleration — audit completed
 
-- Added `scripts/directional_deceleration_e05.py`, six unit tests, and `.github/workflows/directional-deceleration-e05.yml`.
-- Frozen event: 3–6 consecutive non-zero close-to-close returns with the same sign and strictly shrinking absolute daily returns.
-- Two pre-registered variants are evaluated separately: reversal and continuation. Signal after close; entry next available open; exit after H=1/3/5/10 instrument sessions; non-overlapping per symbol/variant/horizon.
-- Uses the persisted daily snapshot only; no candle download, broker access, allocation, or live orders. Costs 10/20/30 bps.
-- First audit does not include matched-control adjustment; interpret any result as exploratory. Awaiting workflow validation and report.
+- Baseline saved in [DIRECTIONAL_DECELERATION_E05_BASELINE.md](DIRECTIONAL_DECELERATION_E05_BASELINE.md).
+- Workflow #47212658976 succeeded: six unit tests, compile check, persisted snapshot restore, research audit and artifact upload all passed.
+- Reversal H1/H3/H5 is negative in train, 2025 and partial 2026. Reversal H10 is inconsistent and deteriorates in 2026.
+- Continuation H1 is negative throughout; H3/H5/H10 are positive only in partial 2026 while train and 2025 remain negative.
+- **Decision: reject E05 in its current form.** No robust edge or evidence of 15% annualized portfolio returns. Do not tune on the same periods.
+- Caveat: first audit has no matched-control adjustment; 2026 is partial; next-open fill and flat costs are assumptions.
