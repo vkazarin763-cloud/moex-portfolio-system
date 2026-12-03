@@ -3,14 +3,15 @@ from scripts.relative_strength_batch_c import rank_on_date, make_cohorts
 
 def histories_fixture():
     histories={}
-    for symbol,scale in (("AAA",1.04),("BBB",1.02),("CCC",0.98),("DDD",0.96)):
+    # Ten symbols meet the same minimum cross-section requirement as production.
+    scales=[1.06,1.05,1.04,1.03,1.02,0.98,0.97,0.96,0.95,0.94]
+    for idx,scale in enumerate(scales):
+        symbol=f"S{idx:02d}"
         rows=[]
         for i in range(150):
             px=100*(scale**i)
-            rows.append({"date":f"{2020+i//365:04d}-{(i%365)//30+1:02d}-{(i%30)+1:02d}",
-                "open":px,"high":px*1.01,"low":px*.99,"close":px})
-        # Replace generated labels with unique, sortable daily identifiers.
-        for i,row in enumerate(rows): row["date"]=f"{i:04d}"
+            rows.append({"date":f"{i:04d}","open":px,"high":px*1.01,
+                         "low":px*.99,"close":px})
         histories[symbol]=rows
     return histories
 
@@ -20,8 +21,8 @@ class RelativeStrengthTests(unittest.TestCase):
         maps={s:{r["date"]:i for i,r in enumerate(rows)} for s,rows in h.items()}
         result=rank_on_date(h,maps,"0129",20)
         self.assertIsNotNone(result)
-        self.assertIn("AAA",result["top"])
-        self.assertIn("DDD",result["bottom"])
+        self.assertIn("S00",result["top"])
+        self.assertIn("S09",result["bottom"])
 
     def test_future_bars_do_not_change_historical_rank(self):
         h=histories_fixture()
