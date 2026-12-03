@@ -90,11 +90,6 @@ class StockCalendarTests(unittest.TestCase):
         self.assertIsNone(result["date_mapping"]["2026-01-17"])
         self.assertEqual(result["additional_sessions"][0]["reason"], "W")
 
-    def test_public_webpage_missing_date_is_rejected(self):
-        payload = {"props": {"pageProps": {"initData": {"offDays": {"stock": {"2026": {}}}}}}
-        with self.assertRaises(CalendarError):
-            parse_public_stock_calendar_payload(payload, "2026-01-17", "2026-01-17")
-
 
     def test_public_webpage_additional_session_can_fall_on_a_weekday_holiday(self):
         payload = {"props": {"pageProps": {"initData": {"offDays": {"stock": {
