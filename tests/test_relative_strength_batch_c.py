@@ -1,5 +1,5 @@
 import unittest
-from scripts.relative_strength_batch_c import rank_on_date, make_cohorts
+from scripts.relative_strength_batch_c import rank_on_date, make_cohorts, cohort_stats
 
 def histories_fixture():
     histories={}
@@ -33,6 +33,11 @@ class RelativeStrengthTests(unittest.TestCase):
         b=rank_on_date(h,maps,"0129",20)
         self.assertEqual(a["top"],b["top"])
         self.assertEqual(a["bottom"],b["bottom"])
+
+    def test_equal_weighted_pair_adds_long_and_short_pnl(self):
+        cohorts=[{"long":[{"gross_return":0.01}],"short":[{"gross_return":0.01}]}]
+        result=cohort_stats(cohorts,30)
+        self.assertAlmostEqual(result["long_short_spread"]["mean_net_bps_equal_weighted_pair"],70.0)
 
     def test_no_overlapping_cohort_signal_dates(self):
         h=histories_fixture()
