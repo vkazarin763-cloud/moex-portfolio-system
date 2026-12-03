@@ -40,6 +40,13 @@ def build_market_series(histories):
 def detect_signals(dates,proxy,breadth):
     """Fixed, pre-registered thresholds; all signals are known at that date's close."""
     signals={k:[] for k in STRATEGIES}
+    # Convert daily median returns into a cumulative market-proxy level before
+    # detecting 20-session price highs/lows; do not compare daily returns as prices.
+    levels={}
+    level=1.0
+    for d in dates:
+        level *= 1.0 + proxy[d]
+        levels[d]=level
     for i,d in enumerate(dates):
         # A: breadth moves from <=30% to >=70%, or vice versa, within 1-3 sessions.
         for lag in (1,2,3):
@@ -51,14 +58,16 @@ def detect_signals(dates,proxy,breadth):
             if old>=0.70 and new<=0.30:
                 signals[STRATEGIES[0]].append({"date":d,"direction":-1,"event":"bearish_thrust","lag":lag})
                 break
-        # B: 20-session proxy extreme not confirmed by breadth. Reversal direction.
+        # B: 20-session cumulative proxy extreme with weak/non-confirming breadth.
+        # Thresholds deliberately leave a 20pp buffer around 50% to avoid
+        # making the proxy sign and breadth mechanically identical.
         if i<LOOKBACK-1: continue
         window=dates[i-LOOKBACK+1:i+1]
-        vals=[proxy[x] for x in window]
-        if proxy[d]>=max(vals) and breadth[d]<0.50:
-            signals[STRATEGIES[1]].append({"date":d,"direction":-1,"event":"price_high_breadth_divergence"})
-        elif proxy[d]<=min(vals) and breadth[d]>0.50:
-            signals[STRATEGIES[1]].append({"date":d,"direction":1,"event":"price_low_breadth_divergence"})
+        vals=[levels[x] for x in window]
+        if levels[d]>=max(vals) and breadth[d]<0.70:
+            signals[STRATEGIES[1]].append({"date":d,"direction":-1,"event":"price_high_breadth_weak"})
+        elif levels[d]<=min(vals) and breadth[d]>0.30:
+            signals[STRATEGIES[1]].append({"date":d,"direction":1,"event":"price_low_breadth_resilient"})
     # Deduplicate multiple lag matches on the same date.
     for key in signals:
         unique={}
@@ -134,7 +143,7 @@ def run(data_dir,calendar_path,out_dir):
             "first_date":dates[0] if dates else None,"last_date":dates[-1] if dates else None},
         "hypotheses":{
             "E04A_breadth_thrust":"At close, breadth crosses from <=30% to >=70%, or >=70% to <=30%, within 1-3 union dates. Follow direction: LONG bullish thrust, SHORT bearish thrust.",
-            "E04B_breadth_price_divergence":"At close, 20-date market-proxy high with breadth <50% => SHORT reversal; 20-date low with breadth >50% => LONG reversal. Proxy is cross-sectional median, not official index."},
+            "E04B_breadth_price_divergence":"At close, 20-date high in the cumulative market-proxy level with breadth <70% => SHORT reversal; 20-date low with breadth >30% => LONG reversal. The buffer thresholds define weak/non-confirming breadth; proxy is cross-sectional median, not official index."},
         "execution":"Signal known at close; enter next available instrument open; exit close after H instrument sessions; non-overlapping per instrument and strategy.",
         "cost_stress_round_trip_bps_per_trade":list(COSTS),"reports":reports,
         "limitations":["Market proxy is an equal-symbol cross-sectional median, not an official MOEX index; membership and availability vary.",
