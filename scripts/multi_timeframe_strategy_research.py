@@ -148,6 +148,12 @@ def main() -> int:
     data_dir, out = Path(args.data_dir), Path(args.output_dir)
     probe = json.loads(Path(args.probe).read_text(encoding="utf-8"))
     audit = json.loads(Path(args.audit).read_text(encoding="utf-8"))
+    calendar_doc = json.loads(Path(args.calendar).read_text(encoding="utf-8"))
+    if not calendar_doc.get("coverage_complete", False):
+        raise SystemExit(
+            "Refusing strategy research: official MOEX calendar coverage is incomplete "
+            f"({calendar_doc.get('unmapped_calendar_dates', 'unknown')} unmapped dates)."
+        )
     mapping = load_calendar(Path(args.calendar))
     audit_by_symbol = {x["symbol"]: x for x in audit.get("instruments", [])}
     results, exclusions, coverage = [], Counter(), {}
@@ -193,6 +199,15 @@ def main() -> int:
                     results.append({"symbol": symbol, "timeframe": timeframe, "horizon": horizon,
                                     "direction": direction, "fast_sma_bars": fast, "slow_sma_bars": slow,
                                     "one_way_cost_pct": COST_PER_UNIT * 100.0, **metric})
+    expected_instruments = len(probe.get("instruments", []))
+    minimum_coverage = max(1, math.ceil(expected_instruments * 0.8))
+    if len(coverage) < minimum_coverage:
+        raise SystemExit(
+            "Refusing to publish strategy conclusions: only "
+            f"{len(coverage)}/{expected_instruments} instruments passed data/calendar "
+            f"checks; minimum required is {minimum_coverage}."
+        )
+
     groups: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
     for row in results:
         groups.setdefault((row["timeframe"], row["horizon"], row["direction"]), []).append(row)

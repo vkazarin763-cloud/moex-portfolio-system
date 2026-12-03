@@ -310,19 +310,25 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
     if end_date < start_date:
         raise CalendarError("Calendar end must not precede start")
 
-    # Prefer the official public MOEX webpage: it embeds a complete stock
-    # calendar by date and avoids the ISS endpoint currently returning HTML.
+    # Try the public webpage first, but do not accept a partial year payload as
+    # a valid historical calendar. In particular, MOEX may publish only recent
+    # years on this page while older dates are still available through ISS.
+    webpage_report = None
     try:
-        report = fetch_public_stock_calendar(start, end)
-        report["source_priority"] = "official_public_webpage"
-        report["weekend_mapping_note"] = (
-            "The public webpage omits trade_session_date, so it is resolved using "
-            "MOEX's documented rule: each additional session belongs to the nearest "
-            "following ordinary trading day (first later reason=N date)."
+        webpage_report = fetch_public_stock_calendar(start, end)
+        if webpage_report.get("coverage_complete"):
+            webpage_report["source_priority"] = "official_public_webpage"
+            webpage_report["weekend_mapping_note"] = (
+                "The public webpage omits trade_session_date, so it is resolved using "
+                "MOEX's documented nearest-following-ordinary-day rule."
+            )
+            return webpage_report
+        webpage_error = (
+            "Official public webpage returned partial historical coverage: "
+            f"{webpage_report.get('unmapped_calendar_dates')} unmapped dates"
         )
-        return report
-    except Exception as webpage_exc:
-        webpage_error = f"{type(webpage_exc).__name__}: {webpage_exc}"
+    except Exception as exc:
+        webpage_error = f"{type(exc).__name__}: {exc}"
 
     def calendar_json(path: str, params: dict[str, str]) -> dict[str, Any]:
         errors: list[str] = []
@@ -371,13 +377,9 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
             rows = []
 
     if not rows:
-        report = fetch_public_stock_calendar(start, end)
+        report = webpage_report or fetch_public_stock_calendar(start, end)
         report["fallback_reason"] = iss_errors
         report["webpage_error"] = webpage_error
-        report["weekend_mapping_note"] = (
-            "The public MOEX webpage omits trade_session_date; the parser resolves "
-            "it using MOEX's documented nearest-following-ordinary-day rule."
-        )
         return report
 
     report = parse_stock_calendar({
@@ -391,6 +393,21 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
     expected_days = (end_date - start_date).days + 1
     report["requested_window"] = {"from": start, "till": end, "calendar_days": expected_days}
     report["coverage_complete"] = report["calendar_rows"] == expected_days
+    report["calendar_year_fetch_errors"] = iss_errors
+    report["webpage_error"] = webpage_error
+    if report["coverage_complete"]:
+        report["source_priority"] = "official_iss"
+        return report
+
+    # If ISS is also partial, retain the source with the most known calendar
+    # dates, but downstream research will fail closed rather than backtest it.
+    if webpage_report is not None:
+        iss_known = sum(value is not None for value in report.get("date_mapping", {}).values())
+        web_known = sum(value is not None for value in webpage_report.get("date_mapping", {}).values())
+        if web_known > iss_known:
+            webpage_report["fallback_reason"] = iss_errors
+            webpage_report["webpage_error"] = webpage_error
+            return webpage_report
     return report
 
 def main() -> int:
