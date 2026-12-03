@@ -34,13 +34,31 @@ def get_json(path: str, params: dict[str, str] | None = None) -> dict[str, Any]:
         query.update(params)
     request = urllib.request.Request(
         f"{BASE}{path}?{urllib.parse.urlencode(query)}",
-        headers={"User-Agent": "moex-portfolio-multitimeframe-research/0.1"},
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; moex-portfolio-multitimeframe-research/0.1)",
+            "Accept": "application/json",
+        },
     )
     last_error: Exception | None = None
     for attempt in range(3):
         try:
             with urllib.request.urlopen(request, timeout=30, context=create_iss_ssl_context()) as response:
-                payload = json.loads(response.read().decode("utf-8"))
+                raw_body = response.read()
+                if not raw_body.strip():
+                    raise IssError(
+                        f"ISS returned an empty body: HTTP {response.status}, "
+                        f"content-type={response.headers.get('Content-Type')!r}, "
+                        f"url={response.url}"
+                    )
+                try:
+                    payload = json.loads(raw_body.decode("utf-8-sig"))
+                except json.JSONDecodeError as parse_exc:
+                    preview = raw_body[:500].decode("utf-8", errors="replace")
+                    raise IssError(
+                        f"ISS returned non-JSON content: HTTP {response.status}, "
+                        f"content-type={response.headers.get('Content-Type')!r}, "
+                        f"url={response.url}, body={preview!r}"
+                    ) from parse_exc
             break
         except Exception as exc:
             last_error = exc
