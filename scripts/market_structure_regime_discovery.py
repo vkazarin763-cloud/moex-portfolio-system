@@ -46,7 +46,7 @@ def structure_features(rows: list[dict[str, Any]], i: int) -> dict[str, float]:
         "breakout_down_20": close/prior_low-1,
         "false_break_up_20": 1.0 if float(bar["high"]) > prior_high and close < prior_high else 0.0,
         "false_break_down_20": 1.0 if float(bar["low"]) < prior_low and close > prior_low else 0.0,
-        "trend_efficiency_10": abs(net_move)/abs_path if abs_path > 1e-12 else 0.0,
+        "trend_efficiency_10": min(1.0, abs(net_move)/abs_path) if abs_path > 1e-12 else 0.0,
         "range_expansion": (span/prev)/mean_range if mean_range > 1e-12 else 0.0,
         "volatility_regime": vol5/vol20 if vol20 > 1e-12 else 1.0,
         "volume_price_agreement": (1.0 if close >= prev else -1.0) * (1.0 if volume_surprise >= 0 else -1.0),
