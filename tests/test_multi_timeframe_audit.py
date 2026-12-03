@@ -91,18 +91,46 @@ class MultiTimeframeAuditTests(unittest.TestCase):
             probe_path = reports / "multi_timeframe_data_probe.json"
             reports.mkdir(parents=True, exist_ok=True)
             probe_path.write_text(json.dumps(probe), encoding="utf-8")
+            (reports / "moex_stock_calendar.json").write_text(json.dumps({
+                "coverage_complete": True,
+                "source": "MOEX official public trading calendar webpage /ru/tradingcalendar",
+                "additional_session_mapping_rule": "reason=W maps to next ordinary reason=N session",
+                "date_mapping": {},
+            }), encoding="utf-8")
             result = audit.run_audit(probe_path, candles_dir, reports)
             self.assertEqual(result["summary"]["instrument_count"], 1)
             self.assertEqual(result["summary"]["status_ok"], 1)
             self.assertEqual(result["summary"]["daily_valid_candles"], len(daily_rows))
             self.assertEqual(result["summary"]["hourly_valid_candles"], len(hourly_rows))
             self.assertFalse(result["weekly_monthly_ready_for_backtest"])
-            self.assertFalse(result["weekend_session_attribution_verified"])
-            self.assertIn("PROVISIONAL_ONLY", result["method"]["weekly_monthly_readiness"])
+            self.assertTrue(result["weekend_session_attribution_verified"])
+            self.assertIn("CALENDAR_NORMALIZED", result["method"]["weekly_monthly_readiness"])
             self.assertTrue((reports / "multi_timeframe_data_audit.json").exists())
             self.assertTrue((reports / "multi_timeframe_data_audit.csv").exists())
             self.assertTrue((candles_dir / "SBER_weekly.csv").exists())
             self.assertTrue((candles_dir / "SBER_monthly.csv").exists())
+
+
+    def test_additional_session_rows_merge_into_official_regular_session(self):
+        rows = [
+            {"begin": "2026-01-17 10:00:00", "date": "2026-01-17",
+             "open": 10.0, "high": 12.0, "low": 9.0, "close": 11.0, "volume": 50.0},
+            {"begin": "2026-01-19 10:00:00", "date": "2026-01-19",
+             "open": 11.0, "high": 13.0, "low": 10.0, "close": 12.0, "volume": 70.0},
+        ]
+        normalized, count = audit._apply_session_mapping(
+            rows, {"2026-01-17": "2026-01-19"}
+        )
+        merged = audit._merge_daily_session_rows(normalized)
+        self.assertEqual(count, 1)
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["date"], "2026-01-19")
+        self.assertEqual(merged[0]["open"], 10.0)
+        self.assertEqual(merged[0]["high"], 13.0)
+        self.assertEqual(merged[0]["low"], 9.0)
+        self.assertEqual(merged[0]["close"], 12.0)
+        self.assertEqual(merged[0]["volume"], 120.0)
+        self.assertEqual(merged[0]["source_rows_merged"], 2)
 
     def test_missing_csv_is_not_treated_as_zero_quality_success(self):
         with tempfile.TemporaryDirectory() as temp:
