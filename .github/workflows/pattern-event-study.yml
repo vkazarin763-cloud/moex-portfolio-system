@@ -1,6 +1,7 @@
 name: Pattern event study (persisted candles only)
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - experiment/multi-timeframe-research
