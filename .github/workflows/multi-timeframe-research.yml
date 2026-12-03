@@ -33,6 +33,11 @@ on:
         description: "Recent calendar-day window for actual hourly candles"
         required: false
         default: "365"
+      run_candle_smoke:
+        description: "Explicitly run the small hourly-candle connectivity smoke test"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,7 +56,8 @@ jobs:
         run: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_store.py
 
   tls-smoke:
-    if: github.event_name == 'pull_request'
+    # Candle requests are opt-in only; PR/push checks never fetch market candles.
+    if: github.event_name == 'workflow_dispatch' && inputs.run_candle_smoke == true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
