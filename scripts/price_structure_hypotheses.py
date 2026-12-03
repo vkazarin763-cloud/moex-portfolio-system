@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""First batch of indicator-free price-structure hypotheses; research only."""
+"""First batch of indicator-free price-structure hypotheses; research only."""\n# Batch A definitions are frozen before reading validation/test outcomes.
 from __future__ import annotations
 import argparse, json, statistics
 from collections import defaultdict
