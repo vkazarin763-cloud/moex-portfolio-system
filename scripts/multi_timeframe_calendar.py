@@ -347,7 +347,7 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
             year_end = min(end_date, date(cursor.year, 12, 31))
             payload = calendar_json("/calendars/stock.json", {
                 "from": cursor.isoformat(), "till": year_end.isoformat(),
-                "show_all_days": "1", "iss.only": "off_days",
+                "show_all_days": "1", "iss.only": "off_days", "limit": "1000",
             })
             rows.extend(table_rows(payload, "off_days"))
             cursor = year_end + timedelta(days=1)
@@ -362,7 +362,7 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
                 year_end = min(end_date, date(cursor.year, 12, 31))
                 payload = calendar_json("/calendars.json", {
                     "from": cursor.isoformat(), "till": year_end.isoformat(),
-                    "show_all_days": "1", "iss.only": "off_days",
+                    "show_all_days": "1", "iss.only": "off_days", "limit": "1000",
                 })
                 combined = table_rows(payload, "off_days")
                 rows.extend({
@@ -429,6 +429,8 @@ def main() -> int:
             "coverage_complete": report["coverage_complete"],
             "unmapped_calendar_dates": report.get("unmapped_calendar_dates", 0),
             "calendar_years_fetched": report.get("calendar_years_fetched", []),
+            "calendar_year_fetch_errors": report.get("calendar_year_fetch_errors", []),
+            "webpage_error": report.get("webpage_error"),
             "reason_counts": report["reason_counts"],
             "additional_sessions": [row for row in report["rows"] if row["reason"] == "W"][:20],
             "read_only": True,
