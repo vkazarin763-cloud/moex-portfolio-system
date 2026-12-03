@@ -1,6 +1,11 @@
 name: Multi-timeframe research data probe
 
 on:
+  push:
+    branches:
+      - experiment/multi-timeframe-research
+    paths:
+      - ".github/workflows/multi-timeframe-research.yml"
   pull_request:
     paths:
       - "scripts/multi_timeframe_data.py"
@@ -103,7 +108,7 @@ jobs:
 
   data-probe:
     # Persistent historical store is updated only by an explicit manual dispatch.
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
