@@ -1,0 +1,23 @@
+name: Launch multi-timeframe research (experiment branch)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch-research:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch research workflow on experiment branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --method POST \
+            repos/${GITHUB_REPOSITORY}/actions/workflows/multi-timeframe-research.yml/dispatches \
+            -f ref=experiment/multi-timeframe-research \
+            -f inputs[max_instruments]=40 \
+            -f inputs[days]=365 \
+            -f inputs[run_candle_smoke]=false
