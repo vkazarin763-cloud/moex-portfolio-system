@@ -32,14 +32,14 @@ def detect_events(rows):
         ranges=[]
         for r in hist:
             hi,lo,pc=num(r,"high"),num(r,"low"),num(r,"close")
-            prev_i=rows.index(r)-1 if False else None
             if hi is not None and lo is not None and hi>=lo:
                 ranges.append(hi-lo)
         valid_vol=[v for v in vols if v is not None and v>0]
         if len(valid_vol)<15 or len(ranges)<15: continue
         base_vol=statistics.median(valid_vol)
         base_range=statistics.median(ranges)
-        vol,hi,lo,close,prev_close=(num(rows[i],k) for k in ("volume","high","low","close"))
+        vol,hi,lo,close=(num(rows[i],k) for k in ("volume","high","low","close"))
+        prev_close=num(rows[i-1],"close")
         if any(x is None for x in (vol,hi,lo,close,prev_close)) or vol<=0 or hi<=lo or prev_close<=0: continue
         span=hi-lo
         clv=(2*close-hi-lo)/span
