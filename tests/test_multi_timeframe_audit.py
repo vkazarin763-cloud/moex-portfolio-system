@@ -131,6 +131,10 @@ class MultiTimeframeAuditTests(unittest.TestCase):
         self.assertEqual(merged[0]["close"], 12.0)
         self.assertEqual(merged[0]["volume"], 120.0)
         self.assertEqual(merged[0]["source_rows_merged"], 2)
+        self.assertEqual(merged[0]["source_dates"], ["2026-01-17", "2026-01-19"])
+        self.assertEqual(merged[0]["source_begins"], [
+            "2026-01-17 10:00:00", "2026-01-19 10:00:00"
+        ])
 
     def test_missing_csv_is_not_treated_as_zero_quality_success(self):
         with tempfile.TemporaryDirectory() as temp:
