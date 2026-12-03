@@ -9,6 +9,7 @@ on:
       - "scripts/multi_timeframe_calendar.py"
       - "scripts/multi_timeframe_strategy_research.py"
       - "scripts/multi_timeframe_exit_research.py"
+      - "scripts/multi_timeframe_short_robustness.py"
   pull_request:
     paths:
       - "scripts/multi_timeframe_data.py"
@@ -60,7 +61,7 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Compile research scripts
-        run: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_store.py scripts/multi_timeframe_strategy_research.py scripts/multi_timeframe_exit_research.py
+        run: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_store.py scripts/multi_timeframe_strategy_research.py scripts/multi_timeframe_exit_research.py scripts/multi_timeframe_short_robustness.py
 
   tls-smoke:
     if: github.event_name == 'workflow_dispatch' && inputs.run_candle_smoke == true
@@ -177,6 +178,8 @@ jobs:
         run: python scripts/multi_timeframe_strategy_research.py
       - name: Compare exit methods on the same persisted candles
         run: python scripts/multi_timeframe_exit_research.py
+      - name: Test hourly SHORT robustness across independent periods
+        run: python scripts/multi_timeframe_short_robustness.py
       - name: Package persistent snapshot
         run: |
           set -euo pipefail
@@ -211,4 +214,7 @@ jobs:
             reports/multi_timeframe_exit_research.json
             reports/multi_timeframe_exit_research.csv
             reports/multi_timeframe_exit_summary.csv
+            reports/multi_timeframe_short_robustness.json
+            reports/multi_timeframe_short_robustness.csv
+            reports/multi_timeframe_short_robustness_summary.csv
             reports/market-data.zip
