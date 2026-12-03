@@ -19,7 +19,7 @@ PERIODS={"train":("0000-01-01","2024-12-31"),
 def structure_events(rows):
     """Return causal event labels for bars; each label is known at that bar's close."""
     events={}
-    for i in range(20,len(rows)-1):
+    for i in range(20,len(rows)):
         prev=rows[i-1]
         high_seq=[float(rows[j]["high"]) for j in (i-3,i-2,i-1)]
         low_seq=[float(rows[j]["low"]) for j in (i-3,i-2,i-1)]
