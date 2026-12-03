@@ -60,25 +60,32 @@ def summarize_trades(trades: list[dict[str, Any]], cost_bps: float):
     net = [t["gross_return"] - cost for t in trades]
     winners = [x for x in net if x > 0]
     losers = [x for x in net if x < 0]
-    equity = 1.0
-    curve = []
-    for value in net:
-        equity *= max(0.0, 1.0 + value)
-        curve.append(equity)
-    years = max((__import__("datetime").date.fromisoformat(trades[-1]["exit_date"]) -
-                 __import__("datetime").date.fromisoformat(trades[0]["entry_date"])).days / 365.25, 1/365.25)
-    cagr = (equity ** (1.0 / years) - 1.0) * 100 if equity > 0 else -100.0
     return {
         "trades": len(trades),
         "mean_net_bps": statistics.fmean(net) * 10000,
         "median_net_bps": statistics.median(net) * 10000,
         "win_rate_net_pct": statistics.fmean(x > 0 for x in net) * 100,
         "profit_factor_net": sum(winners) / abs(sum(losers)) if losers else (None if not winners else "infinite"),
-        "compounded_return_pct": (equity - 1.0) * 100,
-        "annualized_cagr_pct": cagr,
-        "max_drawdown_pct": max_drawdown([1.0] + curve) * 100,
         "first_entry_date": trades[0]["entry_date"],
         "last_exit_date": trades[-1]["exit_date"],
+    }
+
+def summarize_instrument_sequence(trades: list[dict[str, Any]], cost_bps: float):
+    if not trades:
+        return {"trades": 0}
+    cost = cost_bps / 10000.0
+    net = [t["gross_return"] - cost for t in trades]
+    equity = 1.0
+    curve = [equity]
+    for value in net:
+        equity *= max(0.0, 1.0 + value)
+        curve.append(equity)
+    return {
+        "trades": len(trades),
+        "compounded_return_pct": (equity - 1.0) * 100,
+        "max_drawdown_pct": max_drawdown(curve) * 100,
+        "mean_net_bps": statistics.fmean(net) * 10000,
+        "median_net_bps": statistics.median(net) * 10000,
     }
 
 def evaluate_candidate(histories, horizon, candidate):
@@ -110,9 +117,10 @@ def run(data_dir: Path, calendar_path: Path, out_dir: Path):
             for cost in BASE_COSTS:
                 costs[str(int(cost))] = summarize_trades(trades, cost)
                 symbol_metrics[str(int(cost))] = {
-                    sym: summarize_trades(rows, cost) for sym, rows in sorted(by_symbol.items())
+                    sym: summarize_instrument_sequence(rows, cost) for sym, rows in sorted(by_symbol.items())
                 }
-            per_symbol_cagr = [v["annualized_cagr_pct"] for v in symbol_metrics["30"].values() if v.get("trades", 0) > 0]
+            per_symbol_returns = [v["compounded_return_pct"] for v in symbol_metrics["30"].values() if v.get("trades", 0) > 0]
+            per_symbol_drawdowns = [v["max_drawdown_pct"] for v in symbol_metrics["30"].values() if v.get("trades", 0) > 0]
             candidate_reports.append({
                 "validation_rank": candidate["validation_rank"],
                 "pattern": candidate["description"],
@@ -121,10 +129,10 @@ def run(data_dir: Path, calendar_path: Path, out_dir: Path):
                 "trade_results_by_cost_bps": costs,
                 "per_instrument_at_30bps": symbol_metrics["30"],
                 "instrument_summary_at_30bps": {
-                    "instruments_traded": len(per_symbol_cagr),
-                    "positive_cagr_instruments": sum(x > 0 for x in per_symbol_cagr),
-                    "median_instrument_cagr_pct": statistics.median(per_symbol_cagr) if per_symbol_cagr else None,
-                    "mean_instrument_cagr_pct": statistics.fmean(per_symbol_cagr) if per_symbol_cagr else None,
+                    "instruments_traded": len(per_symbol_returns),
+                    "positive_return_instruments": sum(x > 0 for x in per_symbol_returns),
+                    "median_instrument_compounded_return_pct": statistics.median(per_symbol_returns) if per_symbol_returns else None,
+                    "median_instrument_max_drawdown_pct": statistics.median(per_symbol_drawdowns) if per_symbol_drawdowns else None,
                 },
                 "trades_are_non_overlapping_per_instrument_for_this_candidate": True,
             })
@@ -137,7 +145,7 @@ def run(data_dir: Path, calendar_path: Path, out_dir: Path):
     out_dir.mkdir(parents=True, exist_ok=True)
     report = {
         "run_date": date.today().isoformat(),
-        "module": "Event-Driven Frozen Pattern Trade Backtest v1",
+        "module": "Event-Driven Frozen Pattern Trade Backtest v1.1",
         "read_only": True, "live_trading": False, "broker_access": False,
         "data_source": "existing persisted MOEX daily candle snapshot; no candle download",
         "universe": coverage,
@@ -154,7 +162,8 @@ def run(data_dir: Path, calendar_path: Path, out_dir: Path):
         "horizons": horizon_reports,
         "interpretation_warnings": [
             "Each candidate is simulated independently. Candidate results are not combined into one portfolio.",
-            "Per-instrument CAGR compounds a normalized full-notional sequence of that candidate's trades; it is not an account or portfolio CAGR and assumes reinvestment after each completed trade.",
+            "Aggregate trade statistics pool individual trade outcomes only; they do not compound trades across different instruments. Per-instrument compounded returns and drawdowns are shown separately, without annualizing short and unequal test histories.",
+            "No combined equity curve, portfolio CAGR or portfolio drawdown is reported because no cross-instrument capital allocation model was specified.",
             "The 2026 test is partial. Candidate conditions and direction are frozen using training and validation only.",
             "Prior pattern mining across many hypotheses still creates multiple-testing risk.",
             "No verified dividends/corporate actions, market impact, ticker-specific fees, taxes, financing or short-borrow costs.",
