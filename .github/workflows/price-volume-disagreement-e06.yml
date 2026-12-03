@@ -1,4 +1,4 @@
-name: Price-Volume Disagreement Batch E06 (stored equities only)
+name: Price-Volume Disagreement Batch E06 (stored equities only) # frozen E06 v1.1
 
 on:
   push:
