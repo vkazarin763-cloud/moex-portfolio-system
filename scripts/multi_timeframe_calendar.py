@@ -101,6 +101,128 @@ def parse_stock_calendar(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _find_stock_off_days(node: Any) -> dict[str, Any] | None:
+    if isinstance(node, dict):
+        candidate = node.get("offDays")
+        if isinstance(candidate, dict) and isinstance(candidate.get("stock"), dict):
+            return candidate
+        for value in node.values():
+            found = _find_stock_off_days(value)
+            if found is not None:
+                return found
+    elif isinstance(node, list):
+        for value in node:
+            found = _find_stock_off_days(value)
+            if found is not None:
+                return found
+    return None
+
+
+def parse_public_stock_calendar_payload(
+    payload: dict[str, Any], start: str, end: str
+) -> dict[str, Any]:
+    start_date = date.fromisoformat(start)
+    end_date = date.fromisoformat(end)
+    page_props = payload.get("props", {}).get("pageProps", {})
+    off_days = _find_stock_off_days(page_props)
+    if off_days is None:
+        raise CalendarError("Official MOEX calendar webpage has no stock offDays data")
+    years = off_days["stock"]
+    rows: list[dict[str, Any]] = []
+    mapping: dict[str, str | None] = {}
+    counts: Counter[str] = Counter()
+    cursor = start_date
+    while cursor <= end_date:
+        day_key = cursor.isoformat()
+        year_rows = years.get(str(cursor.year), {})
+        raw = year_rows.get(day_key)
+        if not isinstance(raw, dict):
+            raise CalendarError(f"Official MOEX webpage calendar is missing {day_key}")
+        if raw.get("tradedate") != day_key:
+            raise CalendarError(f"MOEX webpage calendar date mismatch for {day_key}")
+        reason = str(raw.get("reason") or "").strip().upper()
+        if reason not in {"W", "N", "T", "H"}:
+            raise CalendarError(f"Unknown MOEX webpage calendar reason {reason!r} on {day_key}")
+        try:
+            is_traded = int(raw.get("is_traded"))
+        except (TypeError, ValueError) as exc:
+            raise CalendarError(f"Invalid is_traded value on {day_key}") from exc
+        if is_traded not in (0, 1):
+            raise CalendarError(f"Invalid is_traded={is_traded!r} on {day_key}")
+        if reason == "H" and is_traded != 0:
+            raise CalendarError(f"MOEX holiday {day_key} unexpectedly has is_traded=1")
+        if reason == "W" and (is_traded != 1 or cursor.weekday() < 5):
+            raise CalendarError(f"Invalid weekend session marker on {day_key}")
+        if reason == "T" and is_traded != 1:
+            raise CalendarError(f"Transferred trading date {day_key} has is_traded=0")
+
+        # The public webpage supplies the actual trading flag and reason, but
+        # omits ISS trade_session_date. Never guess a mapped date for W sessions.
+        mapped = day_key if is_traded == 1 and reason in {"N", "T"} else None
+        row = {
+            "tradedate": day_key,
+            "reason": reason,
+            "is_traded": is_traded,
+            "trade_session_date": None,
+            "mapped_trading_date": mapped,
+            "mapping_available": reason != "W",
+        }
+        rows.append(row)
+        mapping[day_key] = mapped
+        counts[reason] += 1
+        cursor += timedelta(days=1)
+
+    weekend_sessions = [row for row in rows if row["reason"] == "W"]
+    return {
+        "calendar_rows": len(rows),
+        "reason_counts": dict(sorted(counts.items())),
+        "date_mapping": mapping,
+        "rows": rows,
+        "weekend_sessions": weekend_sessions,
+        "weekend_mapping_available": not weekend_sessions,
+        "source": "MOEX official public trading calendar webpage /ru/tradingcalendar",
+        "requested_window": {
+            "from": start, "till": end,
+            "calendar_days": (end_date - start_date).days + 1,
+        },
+        "coverage_complete": True,
+        "read_only": True,
+        "execution_enabled": False,
+    }
+
+
+def fetch_public_stock_calendar(start: str, end: str) -> dict[str, Any]:
+    import os
+    import re
+    import ssl
+
+    url = "https://www.moex.com/ru/tradingcalendar?year=" + date.fromisoformat(start).strftime("%Y")
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; MOEXCalendarResearch/1.0)",
+        "Accept": "text/html,application/xhtml+xml",
+    })
+    cafile = os.environ.get("MOEX_CA_BUNDLE")
+    context = ssl.create_default_context(cafile=cafile) if cafile else ssl.create_default_context()
+    try:
+        with urllib.request.urlopen(request, timeout=40, context=context) as response:
+            if response.status != 200:
+                raise CalendarError(f"MOEX public calendar webpage returned HTTP {response.status}")
+            html = response.read().decode("utf-8", errors="replace")
+    except Exception as exc:
+        raise CalendarError(f"Could not fetch official MOEX public calendar webpage: {exc}") from exc
+
+    match = re.search(
+        r'<script[^>]+id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.IGNORECASE | re.DOTALL
+    )
+    if not match:
+        raise CalendarError("MOEX public calendar webpage has no __NEXT_DATA__ payload")
+    try:
+        payload = json.loads(match.group(1))
+    except json.JSONDecodeError as exc:
+        raise CalendarError(f"MOEX webpage __NEXT_DATA__ is invalid JSON: {exc}") from exc
+    return parse_public_stock_calendar_payload(payload, start, end)
+
+
 def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
     try:
         start_date = date.fromisoformat(start)
@@ -109,18 +231,8 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
         raise CalendarError("Calendar range must use ISO dates") from exc
     if end_date < start_date:
         raise CalendarError("Calendar end must not precede start")
-    # MOEX documents both the stock-specific endpoint and the combined
-    # calendar endpoint. Prefer stock-specific data; if ISS returns an empty
-    # or non-JSON response, fall back to the combined endpoint and project
-    # its stock_* fields into the same schema.
-    rows: list[dict[str, Any]] = []
-    cursor = start_date
-    stock_endpoint_error: Exception | None = None
 
     def calendar_json(path: str, params: dict[str, str]) -> dict[str, Any]:
-        # apim.moex.com calendar endpoints require an authorized bearer token.
-        # The public ISS developer manual documents anonymous ISS access over HTTP;
-        # try that first, then HTTPS as a fallback.
         errors: list[str] = []
         for base_url in ("http://iss.moex.com/iss", "https://iss.moex.com/iss"):
             try:
@@ -129,43 +241,51 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
                 errors.append(f"{base_url}: {type(exc).__name__}: {exc}")
         raise CalendarError("All official MOEX ISS hosts failed: " + " | ".join(errors))
 
+    iss_errors: list[str] = []
+    rows: list[dict[str, Any]] = []
+    cursor = start_date
     try:
         while cursor <= end_date:
             year_end = min(end_date, date(cursor.year, 12, 31))
             payload = calendar_json("/calendars/stock.json", {
-                "from": cursor.isoformat(),
-                "till": year_end.isoformat(),
-                "show_all_days": "1",
-                "iss.only": "off_days",
+                "from": cursor.isoformat(), "till": year_end.isoformat(),
+                "show_all_days": "1", "iss.only": "off_days",
             })
             rows.extend(table_rows(payload, "off_days"))
             cursor = year_end + timedelta(days=1)
-    except Exception as exc:
-        stock_endpoint_error = exc
+    except Exception as stock_exc:
+        iss_errors.append(f"stock endpoint: {type(stock_exc).__name__}: {stock_exc}")
         rows = []
         cursor = start_date
 
-    if stock_endpoint_error is not None:
-        while cursor <= end_date:
-            year_end = min(end_date, date(cursor.year, 12, 31))
-            payload = calendar_json("/calendars.json", {
-                "from": cursor.isoformat(),
-                "till": year_end.isoformat(),
-                "show_all_days": "1",
-                "iss.only": "off_days",
-            })
-            combined_rows = table_rows(payload, "off_days")
-            rows.extend({
-                "tradedate": row.get("tradedate"),
-                "is_traded": row.get("stock_workday"),
-                "trade_session_date": row.get("stock_trade_session_date"),
-                "reason": row.get("stock_reason"),
-            } for row in combined_rows)
-            cursor = year_end + timedelta(days=1)
-        if not rows:
-            raise CalendarError(
-                f"Both MOEX calendar endpoints failed; stock endpoint: {stock_endpoint_error}"
-            ) from stock_endpoint_error
+    if not rows:
+        try:
+            while cursor <= end_date:
+                year_end = min(end_date, date(cursor.year, 12, 31))
+                payload = calendar_json("/calendars.json", {
+                    "from": cursor.isoformat(), "till": year_end.isoformat(),
+                    "show_all_days": "1", "iss.only": "off_days",
+                })
+                combined = table_rows(payload, "off_days")
+                rows.extend({
+                    "tradedate": row.get("tradedate"),
+                    "is_traded": row.get("stock_workday"),
+                    "trade_session_date": row.get("stock_trade_session_date"),
+                    "reason": row.get("stock_reason"),
+                } for row in combined)
+                cursor = year_end + timedelta(days=1)
+        except Exception as combined_exc:
+            iss_errors.append(f"combined endpoint: {type(combined_exc).__name__}: {combined_exc}")
+            rows = []
+
+    if not rows:
+        report = fetch_public_stock_calendar(start, end)
+        report["fallback_reason"] = iss_errors
+        report["weekend_mapping_note"] = (
+            "The public MOEX webpage confirms weekend sessions but does not publish "
+            "trade_session_date; no mapping has been inferred."
+        )
+        return report
 
     report = parse_stock_calendar({
         "off_days": {
@@ -179,7 +299,6 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
     report["requested_window"] = {"from": start, "till": end, "calendar_days": expected_days}
     report["coverage_complete"] = report["calendar_rows"] == expected_days
     return report
-
 
 def main() -> int:
     parser = argparse.ArgumentParser()
