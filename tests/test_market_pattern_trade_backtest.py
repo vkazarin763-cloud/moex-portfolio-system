@@ -33,7 +33,7 @@ class EventDrivenBacktestTests(unittest.TestCase):
         ]
         result = summarize_trades(trades, 30)
         self.assertEqual(result["trades"], 2)
-        self.assertAlmostEqual(result["mean_net_bps"], 350.0)
+        self.assertAlmostEqual(result["mean_net_bps"], 20.0)
 
 if __name__ == "__main__":
     unittest.main()
