@@ -133,6 +133,33 @@ def fetch_candles(item: dict[str, Any], interval: int, start: str, end: str) -> 
             break
         offset += len(batch)
 
+    # MOEX ISS limits a single candle query to MAX_PAGES * PAGE_SIZE rows.
+    # Split long, capped windows into non-overlapping date ranges and fetch each
+    # range independently. This preserves the complete five-year hourly history.
+    if pages == MAX_PAGES and len(raw) >= PAGE_SIZE * MAX_PAGES and MAX_PAGES >= 30:
+        first = date.fromisoformat(start)
+        last = date.fromisoformat(end)
+        if (last - first).days > 30:
+            midpoint = first + timedelta(days=(last - first).days // 2)
+            left = fetch_candles(item, interval, first.isoformat(), midpoint.isoformat())
+            right_start = (midpoint + timedelta(days=1)).isoformat()
+            right = fetch_candles(item, interval, right_start, last.isoformat())
+            combined = left["candles"] + right["candles"]
+            combined.sort(key=lambda row: row["begin"])
+            stamps = [row["begin"] for row in combined]
+            return {
+                "interval": interval, "requested_from": start, "requested_till": end,
+                "raw_candle_count": left["raw_candle_count"] + right["raw_candle_count"],
+                "valid_candle_count": len(combined),
+                "invalid_ohlcv_rows": left["invalid_ohlcv_rows"] + right["invalid_ohlcv_rows"],
+                "duplicate_timestamps": len(stamps) - len(set(stamps)),
+                "first_candle": stamps[0] if stamps else None,
+                "last_candle": stamps[-1] if stamps else None,
+                "page_count": left["page_count"] + right["page_count"],
+                "page_limit_reached": left["page_limit_reached"] or right["page_limit_reached"],
+                "candles": combined,
+            }
+
     clean: list[dict[str, Any]] = []
     invalid = 0
     for row in raw:
