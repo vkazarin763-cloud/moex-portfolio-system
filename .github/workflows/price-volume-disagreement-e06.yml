@@ -1,0 +1,47 @@
+name: Price-Volume Disagreement Batch E06 (stored equities only)
+
+on:
+  push:
+    branches:
+      - experiment/market-pattern-discovery
+    paths:
+      - "scripts/price_volume_disagreement_e06.py"
+      - "tests/test_price_volume_disagreement_e06.py"
+      - ".github/workflows/price-volume-disagreement-e06.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: |
+          python -m unittest discover -s tests -p "test_price_volume_disagreement_e06.py" -v
+          python -m py_compile scripts/price_volume_disagreement_e06.py
+      - name: Restore persisted market-data snapshot (no candle download)
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          curl --fail --show-error --location --retry 3 \
+            https://github.com/vkazarin763-cloud/moex-portfolio-system/releases/download/market-data/market-data.zip \
+            --output reports/market-data.zip
+          unzip -q -o reports/market-data.zip -d .
+          rm reports/market-data.zip
+          test -s reports/moex_stock_calendar.json
+          find reports/multi_timeframe_candles -name "*_daily.csv" -print -quit | grep -q .
+      - name: Run E06 audit
+        run: python scripts/price_volume_disagreement_e06.py
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: price-volume-disagreement-e06-v1
+          path: reports/research/price_volume_disagreement_e06_report.json
+          if-no-files-found: error
+          retention-days: 30
