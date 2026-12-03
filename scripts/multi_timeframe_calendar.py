@@ -109,13 +109,28 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
         raise CalendarError("Calendar range must use ISO dates") from exc
     if end_date < start_date:
         raise CalendarError("Calendar end must not precede start")
-    payload = get_json("/calendars/stock.json", {
-        "from": start_date.isoformat(),
-        "till": end_date.isoformat(),
-        "show_all_days": "1",
-        "iss.only": "off_days",
+    # MOEX documents date filtering for this endpoint within one calendar year.
+    # Split cross-year windows to avoid an empty/non-JSON ISS response.
+    rows: list[dict[str, Any]] = []
+    cursor = start_date
+    while cursor <= end_date:
+        year_end = min(end_date, date(cursor.year, 12, 31))
+        payload = get_json("/calendars/stock.json", {
+            "from": cursor.isoformat(),
+            "till": year_end.isoformat(),
+            "show_all_days": "1",
+            "iss.only": "off_days",
+        })
+        rows.extend(table_rows(payload, "off_days"))
+        cursor = year_end + timedelta(days=1)
+    report = parse_stock_calendar({
+        "off_days": {
+            "columns": ["tradedate", "is_traded", "trade_session_date", "reason"],
+            "data": [[row.get(key) for key in
+                      ("tradedate", "is_traded", "trade_session_date", "reason")]
+                     for row in rows],
+        }
     })
-    report = parse_stock_calendar(payload)
     expected_days = (end_date - start_date).days + 1
     report["requested_window"] = {"from": start, "till": end, "calendar_days": expected_days}
     report["coverage_complete"] = report["calendar_rows"] == expected_days
