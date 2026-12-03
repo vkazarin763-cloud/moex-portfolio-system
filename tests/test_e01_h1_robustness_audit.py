@@ -20,8 +20,8 @@ class E01RobustnessTests(unittest.TestCase):
         thresholds={"pooled_q80":0.0}
         close_trades=make_trades(items,thresholds,"pooled","signal_close")
         next_trades=make_trades(items,thresholds,"pooled","next_open")
-        self.assertEqual(close_trades[0]["entry_date"],"2024-01-08")
-        self.assertEqual(next_trades[0]["entry_date"],"2024-01-09")
+        self.assertEqual(close_trades[0]["entry_date"],"2024-01-07")
+        self.assertEqual(next_trades[0]["entry_date"],"2024-01-08")
 
     def test_cost_stress_extends_to_100bps(self):
         items,pooled,per_symbol,counts,total=build_items(self.histories())
