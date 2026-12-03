@@ -16,7 +16,7 @@ class PriceStructureHypothesisTests(unittest.TestCase):
         self.assertFalse(event["A01_LONG_failed_breakdown"])
 
     def test_inside_day_and_close_location_direction(self):
-        rows=[bar(i,100,102,98,100) for i in range(1,21)]
+        rows=[bar(i,100,102,98,100) for i in range(1,22)]
         rows[20]=bar(21,100,101,99,100.8)
         event=structure_events(rows)[20]
         self.assertTrue(event["A02_inside_day"])
