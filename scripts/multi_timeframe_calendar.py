@@ -2,9 +2,9 @@
 """Read-only MOEX stock-market trading-date calendar adapter.
 
 The stock calendar distinguishes ordinary trading dates, holidays, transferred
-working days, and weekend additional sessions (ДСВД). Weekend sessions are
-attributed by MOEX to the next regular trading date; never infer that date by
-adding one or two calendar days.
+working days, and additional sessions (ДСВД). ISS may supply an official
+trade_session_date mapping; the public webpage fallback does not, so it leaves
+that mapping empty rather than inferring a date.
 """
 from __future__ import annotations
 
