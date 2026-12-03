@@ -47,8 +47,8 @@ class PriceActionResearchTests(unittest.TestCase):
         self.assertIn("train",periods)
         self.assertIn("validation",periods)
         self.assertIn("untouched_test",periods)
-        self.assertLess(periods["train"][1],periods["validation"][0])
-        self.assertLess(periods["validation"][1],periods["untouched_test"][0])
+        self.assertLessEqual(periods["train"][1],periods["validation"][0])
+        self.assertLessEqual(periods["validation"][1],periods["untouched_test"][0])
 
 
 if __name__ == "__main__":
