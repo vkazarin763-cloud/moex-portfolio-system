@@ -119,5 +119,21 @@ class StockCalendarTests(unittest.TestCase):
         self.assertEqual(result["date_mapping"]["2026-05-10"], "2026-05-12")
         self.assertIsNone(result["date_mapping"]["2026-05-11"])
 
+
+    def test_public_webpage_missing_historical_dates_are_explicitly_unmapped(self):
+        payload = {"props": {"pageProps": {"initData": {"offDays": {"stock": {
+            "2022": {
+                "2022-01-01": {"tradedate": "2022-01-01", "is_traded": 0, "reason": "H"},
+                "2022-01-02": {"tradedate": "2022-01-02", "is_traded": 0, "reason": "H"},
+            }
+        }}}}}}
+        result = parse_public_stock_calendar_payload(
+            payload, "2021-12-31", "2022-01-02", allow_missing_dates=True
+        )
+        self.assertFalse(result["coverage_complete"])
+        self.assertEqual(result["unmapped_calendar_dates"], 1)
+        self.assertIsNone(result["date_mapping"]["2021-12-31"])
+        self.assertIsNone(result["date_mapping"]["2022-01-01"])
+
 if __name__ == "__main__":
     unittest.main()

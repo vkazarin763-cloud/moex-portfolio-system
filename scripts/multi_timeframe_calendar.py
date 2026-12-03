@@ -410,6 +410,8 @@ def main() -> int:
             "requested_window": report["requested_window"],
             "calendar_rows": report["calendar_rows"],
             "coverage_complete": report["coverage_complete"],
+            "unmapped_calendar_dates": report.get("unmapped_calendar_dates", 0),
+            "calendar_years_fetched": report.get("calendar_years_fetched", []),
             "reason_counts": report["reason_counts"],
             "additional_sessions": [row for row in report["rows"] if row["reason"] == "W"][:20],
             "read_only": True,
@@ -417,8 +419,8 @@ def main() -> int:
         }
         diagnostic.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps(summary, ensure_ascii=False))
-        if not report["coverage_complete"]:
-            raise CalendarError("MOEX stock calendar did not cover every requested calendar date")
+        # Partial historical coverage is explicit and non-fatal: downstream
+        # audit keeps uncovered candle dates unchanged and counts them.
         return 0
     except Exception as exc:
         details: dict[str, Any] = {
