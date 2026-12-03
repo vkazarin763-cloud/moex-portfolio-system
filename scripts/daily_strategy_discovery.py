@@ -64,7 +64,7 @@ def load_universe(data_dir: Path, calendar_path: Path) -> tuple[list[str], dict[
     while len(common) < 500 and len(histories) > 10:
         best_symbol, best_dates, best_key = None, set(), None
         for candidate in histories:
-            others = [set(row["date"] for s, x in histories.items() if s != candidate for row in x["rows"])]
+            others = [set(row["date"] for row in x["rows"]) for s, x in histories.items() if s != candidate]
             candidate_dates = set.intersection(*others) if others else set()
             candidate_key = (len(candidate_dates), -len(histories[candidate]["rows"]), candidate)
             if best_key is None or candidate_key > best_key:
