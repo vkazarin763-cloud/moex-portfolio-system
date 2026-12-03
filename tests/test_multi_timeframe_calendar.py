@@ -82,24 +82,42 @@ class StockCalendarTests(unittest.TestCase):
     def test_public_webpage_weekend_session_is_not_assigned_an_inferred_date(self):
         payload = {"props": {"pageProps": {"initData": {"offDays": {"stock": {
             "2026": {
-                "2026-01-17": {"tradedate": "2026-01-17", "is_traded": 1, "reason": "W"}
+                "2026-01-17": {"tradedate": "2026-01-17", "is_traded": 1, "reason": "W"},
+                "2026-01-19": {"tradedate": "2026-01-19", "is_traded": 1, "reason": "N"}
             }
         }}}}}}
         result = parse_public_stock_calendar_payload(payload, "2026-01-17", "2026-01-17")
-        self.assertFalse(result["special_session_mapping_available"])
-        self.assertIsNone(result["date_mapping"]["2026-01-17"])
+        self.assertTrue(result["special_session_mapping_available"])
+        self.assertEqual(result["date_mapping"]["2026-01-17"], "2026-01-19")
+        self.assertEqual(result["additional_sessions"][0]["trade_session_date"], "2026-01-19")
         self.assertEqual(result["additional_sessions"][0]["reason"], "W")
 
 
     def test_public_webpage_additional_session_can_fall_on_a_weekday_holiday(self):
         payload = {"props": {"pageProps": {"initData": {"offDays": {"stock": {
             "2026": {
-                "2026-02-23": {"tradedate": "2026-02-23", "is_traded": 1, "reason": "W"}
+                "2026-02-23": {"tradedate": "2026-02-23", "is_traded": 1, "reason": "W"},
+                "2026-02-24": {"tradedate": "2026-02-24", "is_traded": 1, "reason": "N"}
             }
         }}}}}}
         result = parse_public_stock_calendar_payload(payload, "2026-02-23", "2026-02-23")
         self.assertEqual(result["additional_sessions"][0]["tradedate"], "2026-02-23")
-        self.assertIsNone(result["date_mapping"]["2026-02-23"])
+        self.assertEqual(result["date_mapping"]["2026-02-23"], "2026-02-24")
+
+
+    def test_public_webpage_maps_weekend_session_after_intervening_holiday(self):
+        payload = {"props": {"pageProps": {"initData": {"offDays": {"stock": {
+            "2026": {
+                "2026-05-09": {"tradedate": "2026-05-09", "is_traded": 1, "reason": "W"},
+                "2026-05-10": {"tradedate": "2026-05-10", "is_traded": 1, "reason": "W"},
+                "2026-05-11": {"tradedate": "2026-05-11", "is_traded": 0, "reason": "H"},
+                "2026-05-12": {"tradedate": "2026-05-12", "is_traded": 1, "reason": "N"}
+            }
+        }}}}}}
+        result = parse_public_stock_calendar_payload(payload, "2026-05-09", "2026-05-11")
+        self.assertEqual(result["date_mapping"]["2026-05-09"], "2026-05-12")
+        self.assertEqual(result["date_mapping"]["2026-05-10"], "2026-05-12")
+        self.assertIsNone(result["date_mapping"]["2026-05-11"])
 
 if __name__ == "__main__":
     unittest.main()
