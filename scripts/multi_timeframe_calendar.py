@@ -12,6 +12,7 @@ import argparse
 import json
 import traceback
 import urllib.error
+import urllib.request
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
