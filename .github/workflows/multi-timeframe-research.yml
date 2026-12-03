@@ -59,7 +59,7 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Compile research scripts
-        run: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_store.py scripts/multi_timeframe_strategy_research.py
+        run: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_store.py scripts/multi_timeframe_strategy_research.py scripts/multi_timeframe_exit_research.py
 
   tls-smoke:
     if: github.event_name == 'workflow_dispatch' && inputs.run_candle_smoke == true
