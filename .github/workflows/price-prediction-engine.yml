@@ -6,6 +6,8 @@ on:
       - experiment/multi-timeframe-research
     paths:
       - "scripts/price_prediction_engine.py"
+      - "scripts/price_prediction_cross_sectional.py"
+      - "tests/test_price_prediction_cross_sectional.py"
       - "tests/test_price_prediction_engine.py"
       - "docs/PRICE_PREDICTION_ENGINE.md"
       - ".github/workflows/price-prediction-engine.yml"
@@ -38,8 +40,12 @@ jobs:
           find reports/multi_timeframe_candles -name "*_daily.csv" -print -quit | grep -q .
       - name: Compile and run price forecasts
         run: |
-          python -m py_compile scripts/price_prediction_engine.py
+          python -m py_compile scripts/price_prediction_engine.py scripts/price_prediction_cross_sectional.py
           python scripts/price_prediction_engine.py
+      - name: Run cross-sectional feature research
+        run: |
+          python -m unittest tests/test_price_prediction_cross_sectional.py -v
+          python scripts/price_prediction_cross_sectional.py
       - name: Upload forecast research reports
         uses: actions/upload-artifact@v4
         with:
@@ -47,5 +53,6 @@ jobs:
           path: |
             reports/price_prediction_report.json
             reports/price_prediction_test_forecasts.csv
+            reports/price_prediction_cross_sectional_report.json
           if-no-files-found: error
           retention-days: 30
