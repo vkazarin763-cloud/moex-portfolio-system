@@ -98,3 +98,12 @@ All thresholds must be frozen from training data; no candidate is a strategy unt
 - Compare to matched controls and simple baselines; account for multiple testing.
 - Report calendar/data-quality limitations. Do not claim portfolio CAGR or 15% annualized without a defensible allocation/concurrency model.
 - Research only; no broker access, live orders, capital allocation or position sizing.
+
+
+## Status update — E01/E02 first test completed
+
+The first E01/E02 test is saved in [OVERNIGHT_GAP_INTRADAY_BATCH_E01_E02_BASELINE.md](OVERNIGHT_GAP_INTRADAY_BATCH_E01_E02_BASELINE.md).
+
+- E01 large-gap fade, H1: positive mean and median in train, 2025 validation and 2026 partial test after 30 bps assumed round-trip costs. Promising research candidate only; opening-price execution is not yet validated.
+- E02 cross-sectional overnight/intraday ranking: negative in 2025 and 2026 partial across both variants and all tested horizons. Rejected in its current form.
+- E01 requires execution-delay, per-symbol threshold and robustness audits before any approval.
