@@ -1,0 +1,70 @@
+version: 2.1
+
+jobs:
+  tests:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Run unit tests
+          command: python -m unittest discover -s tests -v
+      - run:
+          name: Compile research scripts
+          command: python -m py_compile scripts/multi_timeframe_data.py scripts/multi_timeframe_bars.py scripts/moex_iss_tls.py scripts/multi_timeframe_tls_smoke.py scripts/multi_timeframe_audit.py scripts/multi_timeframe_calendar.py scripts/run_moex_probe.py
+
+  moex-data-probe:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Run read-only MOEX probe with full failure diagnostics
+          command: |
+            set +e
+            python scripts/run_moex_probe.py
+            code=$?
+            if [ "$code" -ne 0 ]; then echo "$code" > reports/probe_exit_code; fi
+            exit 0
+      - store_artifacts:
+          path: reports/moex_calendar_diagnostic.json
+          destination: moex_calendar_diagnostic.json
+      - store_artifacts:
+          path: reports/moex_stock_calendar.json
+          destination: moex_stock_calendar.json
+      - store_artifacts:
+          path: reports/multi_timeframe_data_audit.json
+          destination: multi_timeframe_data_audit.json
+      - store_artifacts:
+          path: reports/multi_timeframe_data_audit.csv
+          destination: multi_timeframe_data_audit.csv
+      - store_artifacts:
+          path: reports/multi_timeframe_data_probe.json
+          destination: multi_timeframe_data_probe.json
+      - store_artifacts:
+          path: reports/multi_timeframe_data_probe.csv
+          destination: multi_timeframe_data_probe.csv
+      - store_artifacts:
+          path: reports/multi_timeframe_candles
+          destination: multi_timeframe_candles
+      - run:
+          name: Publish probe diagnostic to isolated GitHub branch
+          when: always
+          command: bash scripts/publish_calendar_diagnostic.sh
+      - run:
+          name: Preserve probe failure status after artifact upload
+          when: always
+          command: |
+            if [ -s reports/probe_exit_code ]; then
+              echo "MOEX_PROBE_FAILED exit_code=$(cat reports/probe_exit_code)"
+              exit "$(cat reports/probe_exit_code)"
+            fi
+
+workflows:
+  research:
+    jobs:
+      - tests
+      # Historical candle probing is intentionally manual-only. Do not attach
+      # moex-data-probe to push/PR workflows; it can download market history.

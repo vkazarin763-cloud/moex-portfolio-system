@@ -1,0 +1,59 @@
+name: MOEX calendar-only validation
+
+on:
+  push:
+    branches:
+      - experiment/multi-timeframe-research
+    paths:
+      - "scripts/multi_timeframe_calendar.py"
+      - "scripts/multi_timeframe_data.py"
+      - ".github/workflows/moex-calendar-only.yml"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Calendar days to validate (calendar only; no candle downloads)"
+        required: false
+        default: "366"
+
+permissions:
+  contents: read
+
+jobs:
+  calendar-only:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install official MOEX/NCA TLS trust chain
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/moex-ca"
+          curl --fail --show-error --location --proto '=https' --tlsv1.2 https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt -o "$RUNNER_TEMP/moex-ca/root.crt"
+          curl --fail --show-error --location --proto '=https' --tlsv1.2 https://gu-st.ru/content/lending/russian_trusted_sub_ca_pem.crt -o "$RUNNER_TEMP/moex-ca/sub.crt"
+          cat "$RUNNER_TEMP/moex-ca/root.crt" > "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          printf '\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          cat "$RUNNER_TEMP/moex-ca/sub.crt" >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          printf '\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          openssl crl2pkcs7 -nocrl -certfile "$RUNNER_TEMP/moex-ca/ca-bundle.pem" | openssl pkcs7 -print_certs -noout
+          echo "MOEX_CA_BUNDLE=$RUNNER_TEMP/moex-ca/ca-bundle.pem" >> "$GITHUB_ENV"
+      - name: Run calendar tests
+        run: python -m unittest discover -s tests -p test_multi_timeframe_calendar.py -v
+      - name: Fetch and validate official MOEX stock calendar only
+        run: |
+          set -euo pipefail
+          DAYS="${{ inputs.days || 366 }}"
+          TILL="$(date -u +%F)"
+          FROM="$(date -u -d "$TILL - $((DAYS - 1)) days" +%F)"
+          python scripts/multi_timeframe_calendar.py --from-date "$FROM" --till-date "$TILL"
+      - name: Upload calendar diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moex-calendar-only-diagnostic
+          path: |
+            reports/moex_stock_calendar.json
+            reports/moex_calendar_diagnostic.json
+          if-no-files-found: warn
