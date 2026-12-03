@@ -112,7 +112,12 @@ def _apply_session_mapping(
             target = row["date"]
         if target != row["date"]:
             remapped += 1
-        mapped_rows.append({**row, "date": target})
+        mapped_rows.append({
+            **row,
+            "source_date": row["date"],
+            "date": target,
+            "calendar_session_date": target,
+        })
     return mapped_rows, remapped
 
 
@@ -133,6 +138,8 @@ def _merge_daily_session_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]
             "close": items[-1]["close"],
             "volume": sum(item["volume"] for item in items),
             "source_rows_merged": len(items),
+            "source_dates": [item.get("source_date", item["date"]) for item in items],
+            "source_begins": [item["begin"] for item in items],
         })
     return merged
 
