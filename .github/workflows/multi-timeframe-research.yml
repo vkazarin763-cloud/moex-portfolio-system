@@ -100,7 +100,8 @@ jobs:
           PY
 
   data-probe:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+    # Historical market-data downloads are explicit only; PR validation must stay fast and read-only.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
