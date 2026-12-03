@@ -110,7 +110,7 @@ def build_cohorts(histories,horizon,features,thresholds):
                 else:
                     direction=1 if symbol in ranking["bottom"] else -1
                 legs[strategy].append({"symbol":symbol,"direction":"LONG" if direction==1 else "SHORT",
-                    "gross_return":(exit_px/entry-1)*direction})
+                    "exit_date":rows[i+horizon]["date"],"gross_return":(exit_px/entry-1)*direction})
         cohorts.append({"signal_date":d,"trend_regime":regime["trend"],
             "volatility_regime":regime["volatility"],"cross_section_n":ranking["n"],
             "strategies":legs})
@@ -127,8 +127,28 @@ def summarize(trades,cost):
         "profit_factor_net":sum(wins)/abs(sum(losses)) if losses else (None if wins else 0.0)}
 
 def split_cohorts(cohorts,start,end):
-    return [c for c in cohorts if c["signal_date"]>=start and
-            (end is None or c["signal_date"]<=end)]
+    selected=[]
+    for c in cohorts:
+        trades=[t for leg in c["strategies"].values() for t in leg]
+        if not trades: continue
+        last_exit=max(t["exit_date"] for t in trades)
+        if c["signal_date"]>=start and (end is None or last_exit<=end):
+            selected.append(c)
+    return selected
+
+def segment_stats(trades):
+    by_symbol=defaultdict(list)
+    for t in trades: by_symbol[t["symbol"]].append(t)
+    symbol_stats={s:summarize(ts,30) for s,ts in by_symbol.items()}
+    eligible=[v for v in symbol_stats.values() if v["n"]>=5]
+    gross=[t["gross_return"]*10000 for t in trades]
+    positive=sum(x for x in gross if x>0)
+    top5=sum(sorted((x for x in gross if x>0),reverse=True)[:5])
+    return {"by_cost_bps":{str(cost):summarize(trades,cost) for cost in COSTS},
+        "symbol_breadth_at_30bps":{"symbols_with_at_least_5_trades":len(eligible),
+            "positive_symbols":sum(x["mean_net_bps"]>0 for x in eligible)},
+        "top_5_winners_share_of_positive_gross_pnl_pct":top5/positive*100 if positive>0 else None,
+        "by_symbol_at_30bps":symbol_stats}
 
 def audit(cohorts):
     result={}
@@ -139,13 +159,11 @@ def audit(cohorts):
             for regime in ("up","down","sideways"):
                 trades=[t for c in cs if c["trend_regime"]==regime
                         for t in c["strategies"][strategy]]
-                result[period].setdefault(strategy,{})[regime]={
-                    "by_cost_bps":{str(cost):summarize(trades,cost) for cost in COSTS}}
+                result[period].setdefault(strategy,{})[regime]=segment_stats(trades)
             for vol in ("low","high"):
                 trades=[t for c in cs if c["volatility_regime"]==vol
                         for t in c["strategies"][strategy]]
-                result[period][strategy][f"volatility_{vol}"]={
-                    "by_cost_bps":{str(cost):summarize(trades,cost) for cost in COSTS}}
+                result[period][strategy][f"volatility_{vol}"]=segment_stats(trades)
     result["regime_counts"]={}
     for period,(start,end) in PERIODS.items():
         cs=split_cohorts(cohorts,start,end)
