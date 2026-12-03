@@ -1,6 +1,6 @@
 # Price-action strategy research runner
 
-**Status:** first fixed-rule backtest implementation; research only. No broker connection, orders or live mode.
+**Status:** first fixed-rule backtest implementation; research only. No broker connection, orders or live mode. Unit tests cover signal output, gap timeframe gating, chronological splits and basic execution metrics.
 
 ## What is tested
 
