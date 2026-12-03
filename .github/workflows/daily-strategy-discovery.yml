@@ -1,0 +1,53 @@
+name: Daily strategy family discovery (persisted data only)
+
+on:
+  push:
+    branches:
+      - experiment/multi-timeframe-research
+    paths:
+      - "scripts/daily_strategy_discovery.py"
+      - "tests/test_daily_strategy_discovery.py"
+      - "docs/DAILY_STRATEGY_DISCOVERY.md"
+      - ".github/workflows/daily-strategy-discovery.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -p "test_daily_strategy_discovery.py" -v
+      - name: Restore persisted market-data snapshot (no candle download)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          gh release download market-data --pattern market-data.zip --dir reports
+          unzip -q -o reports/market-data.zip -d .
+          rm reports/market-data.zip
+          test -s reports/moex_stock_calendar.json
+          find reports/multi_timeframe_candles -name "*_daily.csv" -print -quit | grep -q .
+      - name: Compile and run daily strategy discovery
+        run: |
+          python -m py_compile scripts/daily_strategy_discovery.py
+          python scripts/daily_strategy_discovery.py \
+            --data-dir reports/multi_timeframe_candles \
+            --calendar reports/moex_stock_calendar.json \
+            --output-dir reports \
+            --deposit-rates 0.10,0.15,0.20
+      - name: Upload discovery report
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-strategy-discovery
+          path: |
+            reports/daily_strategy_discovery.json
+            reports/daily_strategy_discovery.csv
+          if-no-files-found: error
+          retention-days: 30
