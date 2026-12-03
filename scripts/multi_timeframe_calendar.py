@@ -152,8 +152,8 @@ def parse_public_stock_calendar_payload(
             raise CalendarError(f"Invalid is_traded={is_traded!r} on {day_key}")
         if reason == "H" and is_traded != 0:
             raise CalendarError(f"MOEX holiday {day_key} unexpectedly has is_traded=1")
-        if reason == "W" and (is_traded != 1 or cursor.weekday() < 5):
-            raise CalendarError(f"Invalid weekend session marker on {day_key}")
+        if reason == "W" and is_traded != 1:
+            raise CalendarError(f"Invalid additional-session marker on {day_key}")
         if reason == "T" and is_traded != 1:
             raise CalendarError(f"Transferred trading date {day_key} has is_traded=0")
 
@@ -179,8 +179,8 @@ def parse_public_stock_calendar_payload(
         "reason_counts": dict(sorted(counts.items())),
         "date_mapping": mapping,
         "rows": rows,
-        "weekend_sessions": weekend_sessions,
-        "weekend_mapping_available": not weekend_sessions,
+        "additional_sessions": weekend_sessions,
+        "special_session_mapping_available": not weekend_sessions,
         "source": "MOEX official public trading calendar webpage /ru/tradingcalendar",
         "requested_window": {
             "from": start, "till": end,
@@ -283,8 +283,8 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
         report = fetch_public_stock_calendar(start, end)
         report["fallback_reason"] = iss_errors
         report["weekend_mapping_note"] = (
-            "The public MOEX webpage confirms weekend sessions but does not publish "
-            "trade_session_date; no mapping has been inferred."
+            "The public MOEX webpage confirms additional non-standard trading sessions "
+            "but does not publish trade_session_date; no mapping has been inferred."
         )
         return report
 
