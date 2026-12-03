@@ -68,7 +68,7 @@ def make_trades(items_by_symbol,thresholds,threshold_mode,entry_mode):
                 "entry_date":rows[entry_i]["date"],"exit_date":rows[exit_i]["date"],
                 "gross_return":(exit_px/entry_px-1)*direction,
                 "direction":"LONG" if direction==1 else "SHORT","gap_pct":item["gap"]*100})
-            next_free=i+HORIZON+1
+            next_free=i+1 if entry_mode=="opening_price_baseline" else i+2
     return trades
 
 def split(trades,start,end):
