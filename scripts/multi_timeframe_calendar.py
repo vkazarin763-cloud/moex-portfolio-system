@@ -118,10 +118,11 @@ def fetch_stock_calendar(start: str, end: str) -> dict[str, Any]:
     stock_endpoint_error: Exception | None = None
 
     def calendar_json(path: str, params: dict[str, str]) -> dict[str, Any]:
-        # MOEX documents the calendar on apim.moex.com; keep iss.moex.com as
-        # a fallback because network reachability can differ by runner region.
+        # apim.moex.com calendar endpoints require an authorized bearer token.
+        # The public ISS developer manual documents anonymous ISS access over HTTP;
+        # try that first, then HTTPS as a fallback.
         errors: list[str] = []
-        for base_url in ("https://apim.moex.com/iss", "https://iss.moex.com/iss"):
+        for base_url in ("http://iss.moex.com/iss", "https://iss.moex.com/iss"):
             try:
                 return get_json(path, params, base_url=base_url)
             except Exception as exc:
