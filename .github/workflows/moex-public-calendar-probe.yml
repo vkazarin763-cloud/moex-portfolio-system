@@ -20,6 +20,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install official MOEX/NCA TLS trust chain
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/moex-ca"
+          curl --fail --show-error --location --proto '=https' --tlsv1.2 https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt -o "$RUNNER_TEMP/moex-ca/root.crt"
+          curl --fail --show-error --location --proto '=https' --tlsv1.2 https://gu-st.ru/content/lending/russian_trusted_sub_ca_pem.crt -o "$RUNNER_TEMP/moex-ca/sub.crt"
+          cat "$RUNNER_TEMP/moex-ca/root.crt" > "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          printf '\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          cat "$RUNNER_TEMP/moex-ca/sub.crt" >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          printf '\n' >> "$RUNNER_TEMP/moex-ca/ca-bundle.pem"
+          echo "MOEX_CA_BUNDLE=$RUNNER_TEMP/moex-ca/ca-bundle.pem" >> "$GITHUB_ENV"
       - name: Probe official public MOEX calendar pages and PDF
         run: python scripts/probe_moex_public_calendar.py
       - name: Upload public calendar diagnostics
