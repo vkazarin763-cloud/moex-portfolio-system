@@ -1,4 +1,4 @@
-name: Price Prediction Engine (stored candles only)
+name: Price Prediction Engine (stored candles only, corrected metrics)
 
 on:
   push:
