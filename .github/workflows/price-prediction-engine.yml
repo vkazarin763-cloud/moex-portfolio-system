@@ -3,12 +3,14 @@ name: Price Prediction Engine (stored candles only)
 on:
   push:
     branches:
-      - experiment/multi-timeframe-research
+      - experiment/market-pattern-discovery
     paths:
       - "scripts/price_prediction_engine.py"
       - "scripts/price_prediction_cross_sectional.py"
+      - "scripts/market_pattern_discovery.py"
       - "tests/test_price_prediction_cross_sectional.py"
       - "tests/test_price_prediction_engine.py"
+      - "tests/test_market_pattern_discovery.py"
       - "docs/PRICE_PREDICTION_ENGINE.md"
       - ".github/workflows/price-prediction-engine.yml"
 
@@ -46,13 +48,19 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_price_prediction_cross_sectional.py" -v
           python scripts/price_prediction_cross_sectional.py
+      - name: Run conditional market pattern discovery
+        run: |
+          python -m unittest discover -s tests -p "test_market_pattern_discovery.py" -v
+          python -m py_compile scripts/market_pattern_discovery.py
+          python scripts/market_pattern_discovery.py --cost-bps 10
       - name: Upload forecast research reports
         uses: actions/upload-artifact@v4
         with:
-          name: price-prediction-engine-v2
+          name: market-pattern-discovery-v1
           path: |
             reports/price_prediction_report.json
             reports/price_prediction_test_forecasts.csv
             reports/price_prediction_cross_sectional_report.json
+            reports/market_pattern_discovery_report.json
           if-no-files-found: error
           retention-days: 30
