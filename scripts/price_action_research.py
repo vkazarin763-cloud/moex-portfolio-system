@@ -99,44 +99,67 @@ def signals(rows, sid):
     return out
 
 def trades_for(rows, sigs, sid, direction, cost_bps, start, end):
+    """Create non-overlapping trades wholly contained inside the requested period."""
     trades=[]; i=0; hold=HOLD[sid]; cost=cost_bps/10000
-    while i<len(rows)-1:
+    end_indices=[j for j,x in enumerate(rows) if x["date"]<=end]
+    if not end_indices: return trades
+    period_end_i=max(end_indices)
+    while i<period_end_i:
         s=sigs[i]
         if not s or s["direction"]!=direction or not (start<=rows[i]["date"]<=end):
             i+=1; continue
         entry_i=i+1
-        if entry_i>=len(rows): break
+        if entry_i>period_end_i: break
         entry=rows[entry_i]["open"]; stop=s["stop"]
         if entry<=0: i+=1; continue
-        exit_i=min(entry_i+hold,len(rows)-1); exit_px=rows[exit_i]["open"]; reason="time"
+        exit_i=min(entry_i+hold,period_end_i); exit_px=rows[exit_i]["open"]; reason="time"
+        if exit_i<=entry_i:
+            i+=1; continue
         for j in range(entry_i,exit_i):
-            b=rows[j]
-            hit=(direction>0 and b["low"]<=stop) or (direction<0 and b["high"]>=stop)
+            bar=rows[j]
+            hit=(direction>0 and bar["low"]<=stop) or (direction<0 and bar["high"]>=stop)
             if hit:
-                # A gap through the stop fills at open; otherwise at the stop level.
-                exit_px=(min(b["open"],stop) if direction>0 else max(b["open"],stop))
+                # With daily OHLC, intraday order is unknown. A gap through the stop
+                # fills at the open; otherwise assume the stop level was executable.
+                exit_px=(min(bar["open"],stop) if direction>0 else max(bar["open"],stop))
                 exit_i=j; reason="structural_stop"; break
+        # Mark-to-market returns from entry open to each subsequent open, including
+        # the partial final move to a stop fill when a stop is touched intraday.
+        path=[]
+        for k in range(entry_i,exit_i):
+            path.append(direction*(rows[k+1]["open"]/rows[k]["open"]-1))
+        if reason=="structural_stop":
+            path.append(direction*(exit_px/rows[exit_i]["open"]-1))
+        if not path:
+            i+=1; continue
+        path[0]=(1+path[0])*(1-cost)-1
+        path[-1]=(1+path[-1])*(1-cost)-1
+        net=1.0
+        for r in path: net*=max(1+r,1e-12)
+        net-=1.0
         gross=direction*(exit_px/entry-1)
-        net=gross-2*cost
         trades.append({"signal_date":rows[i]["date"],"entry_date":rows[entry_i]["date"],
                        "exit_date":rows[exit_i]["date"],"net_return":net,"gross_return":gross,
-                       "reason":reason})
+                       "equity_returns":path,"reason":reason})
         i=max(exit_i,i+1)
     return trades
 
 def metrics(trades, start, end):
     if not trades: return {"trades":0,"total_return_pct":0.0,"cagr_pct":None,"max_drawdown_pct":0.0,
-                           "win_rate_pct":None,"profit_factor":None}
+                           "win_rate_pct":None,"profit_factor":None,"max_single_trade_loss_pct":None}
     eq=peak=1.0; dd=0.0; wins=0; gp=gl=0.0
     for t in trades:
-        r=t["net_return"]; eq*=1+r; peak=max(peak,eq); dd=min(dd,eq/peak-1)
+        r=t["net_return"]
         if r>0: wins+=1; gp+=r
         elif r<0: gl+=abs(r)
+        for bar_return in t.get("equity_returns",[r]):
+            eq*=max(1+bar_return,1e-12); peak=max(peak,eq); dd=min(dd,eq/peak-1)
     days=max((date.fromisoformat(end)-date.fromisoformat(start)).days,1)
     years=days/365.25
     cagr=(eq**(1/years)-1)*100 if eq>0 else None
     return {"trades":len(trades),"total_return_pct":(eq-1)*100,"cagr_pct":cagr,
-            "max_drawdown_pct":dd*100,"win_rate_pct":wins/len(trades)*100,
+            "max_drawdown_pct":dd*100,"max_single_trade_loss_pct":min(x["net_return"] for x in trades)*100,
+            "win_rate_pct":wins/len(trades)*100,
             "profit_factor":gp/gl if gl else (None if gp==0 else "inf")}
 
 def main():
@@ -182,7 +205,7 @@ def main():
         "calendar_policy":"official date mapping when present; weekday source-date fallback otherwise; unmapped weekends excluded",
         "execution":"signal at completed daily close; enter next daily open; fixed structural stop from signal bar; maximum holding period fixed per strategy",
         "costs":"5, 10 and 20 basis points per side, charged on entry and exit",
-        "periods":PERIODS,"hold_bars":HOLD,"audit":audit,"summary":summary,"instrument_results":all_results,
+        "periods":{"train":"2022-10-24..2024-12-31","validation":"2025-01-01..2025-12-31","untouched_test":"2026-01-01..latest stored session (partial year)"},"hold_bars":HOLD,"audit":audit,"summary":summary,"instrument_results":all_results,
         "limitations":["2026 test is partial and annualized return is provisional.",
         "Historical calendar mapping is incomplete; fallback weekday dates are provisional.",
         "Daily OHLC cannot resolve intraday stop ordering; conservative stop fill assumption used.",
