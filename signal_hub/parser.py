@@ -1,0 +1,79 @@
+from __future__ import annotations
+
+import hashlib
+import re
+from datetime import datetime, timezone
+
+from .models import Signal
+
+TICKER_RE = re.compile(r"(?<![A-ZА-ЯЁ0-9])([A-Z]{2,6})(?:@MISX)?(?![A-ZА-ЯЁ0-9])")
+RESERVED = {"LONG", "SHORT", "BUY", "SELL", "ENTRY", "STOP", "TARGET", "TAKE", "PROFIT", "LOSS", "TP", "SL"}
+PRICE_RE = re.compile(r"(?:цель|тейк|tp|target|стоп|sl|вход|entry)?\s*[:=]?\s*(\d{1,6}(?:[.,]\d{1,4})?)", re.I)
+
+
+def _price(text: str, labels: str) -> float | None:
+    match = re.search(labels + r"\s*[:=]?\s*(\d{1,6}(?:[.,]\d{1,4})?)", text, re.I)
+    if not match:
+        return None
+    try:
+        return float(match.group(1).replace(",", "."))
+    except ValueError:
+        return None
+
+
+def parse_signal(source: str, source_url: str, raw_text: str,
+                 published_at: str | None = None, author: str | None = None) -> Signal:
+    text = raw_text.strip()
+    upper = text.upper()
+    notes: list[str] = []
+    direction = None
+    if re.search(r"\bLONG\b|\bBUY\b|\bПОКУПКА\b|\bЛОНГ\b|\bКУПИТЬ\b", upper):
+        direction = "LONG"
+    if re.search(r"\bSHORT\b|\bSELL\b|\bШОРТ\b|\bПРОДАЖА\b|\bПРОДАТЬ\b", upper):
+        if direction is None:
+            direction = "SHORT"
+        else:
+            notes.append("Both LONG and SHORT markers found; direction requires review")
+
+    ticker_match = next((m for m in TICKER_RE.finditer(upper) if m.group(1) not in RESERVED), None)
+    instrument = ticker_match.group(1) + "@MISX" if ticker_match else None
+    if instrument is None:
+        notes.append("Instrument not recognized")
+
+    horizon = None
+    lower = text.lower()
+    if re.search(r"интрадей|внутридн|скальп|минут", lower):
+        horizon = "short"
+    elif re.search(r"среднесрок|среднесроч|недел|несколько дней", lower):
+        horizon = "medium"
+    elif re.search(r"долгосрок|долгосроч|инвест|месяц|квартал", lower):
+        horizon = "long"
+    if horizon is None:
+        notes.append("Horizon not specified")
+
+    entry = _price(text, r"(?:вход|entry)")
+    stop = _price(text, r"(?:стоп|stop|sl)")
+    targets = []
+    for match in re.finditer(r"(?:цель|тейк|tp|target)\s*[:=]?\s*(\d{1,6}(?:[.,]\d{1,4})?)", text, re.I):
+        try:
+            targets.append(float(match.group(1).replace(",", ".")))
+        except ValueError:
+            pass
+    if direction is None:
+        notes.append("Direction not recognized; retained as an unclassified idea")
+    if entry is None:
+        notes.append("Entry price/condition not specified")
+    if stop is None:
+        notes.append("Stop not specified")
+    if not targets:
+        notes.append("Target not specified")
+
+    completeness = "complete" if instrument and direction and horizon and (entry is not None or re.search(r"выше|ниже|пробой|закреп", text, re.I)) else "incomplete"
+    digest = hashlib.sha256((source + "|" + source_url + "|" + text).encode("utf-8")).hexdigest()[:20]
+    return Signal(
+        signal_id=digest, source=source, source_url=source_url, author=author,
+        published_at=published_at, collected_at=datetime.now(timezone.utc).isoformat(),
+        instrument=instrument, direction=direction, horizon=horizon, timeframe=None,
+        entry_text=None, entry_price=entry, stop_price=stop, target_prices=targets,
+        raw_text=text, completeness=completeness, parse_notes=notes,
+    )

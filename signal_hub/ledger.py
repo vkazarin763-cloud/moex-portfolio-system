@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS signals (
+ signal_id TEXT PRIMARY KEY, source TEXT NOT NULL, source_url TEXT NOT NULL,
+ author TEXT, published_at TEXT, collected_at TEXT NOT NULL, instrument TEXT,
+ direction TEXT, horizon TEXT, timeframe TEXT, entry_text TEXT, entry_price REAL,
+ stop_price REAL, target_prices TEXT NOT NULL, raw_text TEXT NOT NULL,
+ completeness TEXT NOT NULL, parse_notes TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS price_observations (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, instrument TEXT NOT NULL,
+ observed_at TEXT NOT NULL, price REAL NOT NULL, source TEXT NOT NULL,
+ UNIQUE(instrument, observed_at, source)
+);
+CREATE TABLE IF NOT EXISTS virtual_trades (
+ signal_id TEXT PRIMARY KEY, instrument TEXT NOT NULL, direction TEXT NOT NULL,
+ horizon TEXT, opened_at TEXT NOT NULL, entry_price REAL NOT NULL,
+ latest_at TEXT NOT NULL, latest_price REAL NOT NULL, gross_return_pct REAL NOT NULL,
+ status TEXT NOT NULL DEFAULT 'open', exit_at TEXT, exit_price REAL,
+ exit_reason TEXT, FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
+);
+"""
+
+
+def _dt(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
+class Ledger:
+    def __init__(self, path: str | Path = "data/signals.sqlite3"):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.db = sqlite3.connect(self.path)
+        self.db.execute("PRAGMA foreign_keys=ON")
+        self.db.executescript(SCHEMA)
+        self.db.commit()
+
+    def save_signal(self, signal: dict[str, Any]) -> None:
+        fields = ["signal_id","source","source_url","author","published_at","collected_at",
+                  "instrument","direction","horizon","timeframe","entry_text","entry_price",
+                  "stop_price","target_prices","raw_text","completeness","parse_notes"]
+        values = [signal.get(k) for k in fields]
+        values[13] = json.dumps(values[13] or [], ensure_ascii=False)
+        values[16] = json.dumps(values[16] or [], ensure_ascii=False)
+        self.db.execute(
+            "INSERT OR IGNORE INTO signals (" + ",".join(fields) + ") VALUES (" +
+            ",".join("?" for _ in fields) + ")", values)
+        self.db.commit()
+
+    def add_price(self, instrument: str, observed_at: str, price: float, source: str) -> None:
+        if price <= 0:
+            raise ValueError("Price must be positive")
+        self.db.execute("INSERT OR IGNORE INTO price_observations(instrument,observed_at,price,source) VALUES(?,?,?,?)",
+                        (instrument, observed_at, price, source))
+        self.db.commit()
+
+    def open_virtual_trade(self, signal_id: str, observed_at: str, price: float,
+                           price_source: str) -> bool:
+        row = self.db.execute("SELECT instrument,direction,published_at,horizon FROM signals WHERE signal_id=?",
+                              (signal_id,)).fetchone()
+        if not row:
+            raise KeyError(signal_id)
+        instrument, direction, published_at, horizon = row
+        if not instrument or direction not in ("LONG", "SHORT") or not published_at:
+            return False
+        if _dt(observed_at) < _dt(published_at) or price <= 0:
+            return False
+        exists = self.db.execute("SELECT 1 FROM virtual_trades WHERE signal_id=?", (signal_id,)).fetchone()
+        if exists:
+            return False
+        self.add_price(instrument, observed_at, price, price_source)
+        self.db.execute("""INSERT INTO virtual_trades
+            (signal_id,instrument,direction,horizon,opened_at,entry_price,latest_at,latest_price,gross_return_pct)
+            VALUES(?,?,?,?,?,?,?,?,0)""",
+            (signal_id,instrument,direction,horizon,observed_at,price,observed_at,price))
+        self.db.commit()
+        return True
+
+    def mark_to_market(self, instrument: str, observed_at: str, price: float, source: str) -> int:
+        self.add_price(instrument, observed_at, price, source)
+        rows = self.db.execute("SELECT signal_id,direction,entry_price,opened_at FROM virtual_trades WHERE instrument=? AND status='open'",
+                               (instrument,)).fetchall()
+        updated = 0
+        for signal_id, direction, entry, opened_at in rows:
+            if _dt(observed_at) < _dt(opened_at):
+                continue
+            ret = ((price / entry) - 1) * 100
+            if direction == "SHORT":
+                ret = -ret
+            self.db.execute("UPDATE virtual_trades SET latest_at=?,latest_price=?,gross_return_pct=? WHERE signal_id=?",
+                            (observed_at, price, ret, signal_id))
+            updated += 1
+        self.db.commit()
+        return updated
+
+    def close_virtual_trade(self, signal_id: str, observed_at: str, price: float, reason: str) -> bool:
+        row = self.db.execute("SELECT direction,entry_price,status,opened_at FROM virtual_trades WHERE signal_id=?",
+                              (signal_id,)).fetchone()
+        if not row or row[2] != "open" or price <= 0 or _dt(observed_at) < _dt(row[3]):
+            return False
+        direction, entry, _, _ = row
+        ret = ((price / entry) - 1) * 100
+        if direction == "SHORT":
+            ret = -ret
+        self.db.execute("""UPDATE virtual_trades SET latest_at=?,latest_price=?,gross_return_pct=?,
+            status='closed',exit_at=?,exit_price=?,exit_reason=? WHERE signal_id=?""",
+            (observed_at, price, ret, observed_at, price, reason, signal_id))
+        self.db.commit()
+        return True
+
+    def report(self) -> dict[str, Any]:
+        signals = self.db.execute("SELECT COUNT(*), SUM(completeness='complete'), SUM(completeness='incomplete') FROM signals").fetchone()
+        trades = self.db.execute("SELECT COUNT(*), SUM(status='open'), AVG(gross_return_pct) FROM virtual_trades").fetchone()
+        sources = self.db.execute("SELECT source,COUNT(*) FROM signals GROUP BY source ORDER BY COUNT(*) DESC").fetchall()
+        grouped = self.db.execute("""SELECT s.source,COALESCE(s.author,'unknown'),COALESCE(s.direction,'unknown'),
+            COALESCE(s.horizon,'unknown'),COUNT(t.signal_id),AVG(t.gross_return_pct)
+            FROM signals s LEFT JOIN virtual_trades t ON t.signal_id=s.signal_id
+            GROUP BY s.source,s.author,s.direction,s.horizon ORDER BY s.source,s.author,s.direction,s.horizon""").fetchall()
+        performance = [{"source":r[0],"author":r[1],"direction":r[2],"horizon":r[3],
+                        "virtual_trades":r[4],"avg_gross_return_pct":r[5]} for r in grouped]
+        return {"signals_total": signals[0], "signals_complete": signals[1] or 0,
+                "signals_incomplete": signals[2] or 0, "virtual_trades_total": trades[0],
+                "virtual_trades_open": trades[1] or 0, "all_virtual_trades_avg_gross_return_pct": trades[2],
+                "signals_by_source": {k:v for k,v in sources},
+                "performance_by_source_author_direction_horizon": performance}
+
+    def close(self) -> None:
+        self.db.close()
