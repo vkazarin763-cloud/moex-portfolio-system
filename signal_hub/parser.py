@@ -24,7 +24,7 @@ MOEX_STOCK_TICKERS = {
     "TASBP", "TRMK", "TTLK", "UWGN", "VSEH", "WUSH", "YAKG",
 }
 TICKER_RE = re.compile(
-    r"(?<![A-ZА-ЯЁ0-9])(?:\\$|#|тикер\\s*[:=]?\\s*)?([A-Z]{1,10})(?:@([A-Z]{4}))?(?![A-ZА-ЯЁ0-9])",
+    r"(?<![A-ZА-ЯЁ0-9])(?:\$|#|тикер\s*[:=]?\s*)?([A-Z]{1,10})(?:@([A-Z]{4}))?(?![A-ZА-ЯЁ0-9])",
     re.I,
 )
 RESERVED = {"LONG", "SHORT", "BUY", "SELL", "ENTRY", "STOP", "TARGET", "TAKE", "PROFIT", "LOSS", "TP", "SL"}
