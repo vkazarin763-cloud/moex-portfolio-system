@@ -159,3 +159,13 @@ The frozen Batch E04 baseline is saved in [MARKET_BREADTH_BATCH_E04_BASELINE.md]
 - H10 reversal is outlier-sensitive; continuation variants and H1 fail consistency.
 - **Decision: not approved.** Preserve reversal H5 as a frozen research candidate for a pre-registered matched-control audit; do not tune on the same periods.
 - Data panel: 39 usable equities; 1,247 dates with >=10 symbols; training-only shock q80 = 2.3802% IQR; last stored candle 2026-12-03.
+
+
+## E07 H5 matched-control audit completed
+
+- Saved [E07_H5_MATCHED_CONTROL_BASELINE.md](E07_H5_MATCHED_CONTROL_BASELINE.md).
+- Workflow #47251493266 passed tests and audit using the persisted snapshot; no candle download.
+- Added non-overlapping H5 control windows and purged outcomes crossing train/validation/test boundaries.
+- 39 equities, 1,247 panel dates, 67 raw events, 51 non-overlapping H5 treatment dates; matched sample 37 train, 6 in 2025, 8 in partial 2026 per control group.
+- At 30bps, treatment net mean = +13.0 / +29.6 / +45.2 bps. Against ordinary matched controls, incremental mean = +47.5 / +8.7 / +100.5 bps, but training median difference is -3.8 bps and later sample sizes are only 6 and 8. Against shock-only controls, train median difference is -87 bps; results are unstable.
+- **Decision: not promoted.** No robust evidence of incremental edge or 15% annualized portfolio performance. Freeze E07 H5 and require a larger future holdout; do not tune on these samples.
