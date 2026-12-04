@@ -220,7 +220,7 @@ class PendingInstrumentCleanupTests(unittest.TestCase):
         from signal_hub.finam_sync import sync_finam_prices
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
-            signal = parse_signal("telegram", "u", "$ALL LONG интрадей",
+            signal = parse_signal("telegram", "u", "$FAKE LONG интрадей",
                                   published_at="2026-12-04T10:00:00+00:00")
             ledger.save_signal(signal.to_dict())
             fake = ValidatingFakeFinam({"price": 1.0, "observed_at": "2026-12-04T10:05:00+00:00",
@@ -230,7 +230,7 @@ class PendingInstrumentCleanupTests(unittest.TestCase):
                                     (signal.signal_id,)).fetchone()
             self.assertEqual(result["rejected_pending_instruments"], 1)
             self.assertIsNone(row[0])
-            self.assertEqual(row[1], "$ALL LONG интрадей")
+            self.assertEqual(row[1], "$FAKE LONG интрадей")
             self.assertIn("Excluded from Finam virtual tracking", row[2])
             self.assertEqual(ledger.report()["virtual_trades_total"], 0)
             ledger.close()
