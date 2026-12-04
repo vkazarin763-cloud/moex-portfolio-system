@@ -22,3 +22,5 @@ class BatchHTests(unittest.TestCase):
         beta=rolling_beta("X",dates[-1],dates[:-1],aligned,proxy)
         self.assertAlmostEqual(beta,2.0)
 if __name__=="__main__":unittest.main()
+
+# Trigger the full Batch H workflow after all files are committed.
