@@ -72,8 +72,11 @@ def build_trades(prepared,threshold,horizon,variant):
             group=classify(item,threshold)
             if group is None or i<next_free: continue
             if variant=="crossed_previous_close":
-                if group!="failed_gap_50pct" or not item["crossed_previous_close"]: continue
-                group="failed_gap_crossed_prior_close"
+                if group=="failed_gap_50pct":
+                    if not item["crossed_previous_close"]: continue
+                    group="failed_gap_crossed_prior_close"
+                elif group!="ordinary_gap_control":
+                    continue
             elif variant!="retrace_50pct":
                 raise ValueError(f"Unknown variant: {variant}")
             if i+horizon>=len(rows): continue
