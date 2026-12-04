@@ -737,3 +737,67 @@ class BCSOptionStrategyCollectorTests(unittest.TestCase):
             self.assertIn('"CALL"', row[1])
             self.assertIn('"PUT"', row[1])
             ledger.close()
+
+
+class SmartLabOptionsCollectorTests(unittest.TestCase):
+    def test_smartlab_option_posts_are_archived_without_underlying_signals(self):
+        from unittest.mock import patch
+        from signal_hub.sources import collect_smartlab_option_ideas
+        listing = """
+        <html><body>
+          <a href="/blog/1380136.php">Природный газ. Опционный расклад</a>
+          <a href="/blog/1380045.php">ВТБ - профили улыбки</a>
+          <a href="/blog/1375809.php">Опционы США, Nvidia и Cameco</a>
+        </body></html>
+        """
+        article = """
+        <html><body><article class="post-content">
+          <h1>Природный газ. Опционный расклад</h1>
+          <time datetime="2026-11-26T10:00:00+03:00"></time>
+          Автор: trader_x. NGZ6. Рассматриваю CALL 3.5 и PUT 3.0,
+          стратегия стрэнгл на экспирацию. Это обзор возможной конструкции,
+          не готовая рекомендация BUY или SELL.
+        </article></body></html>
+        """
+        class Response:
+            def __init__(self, text): self.text = text
+            def raise_for_status(self): return None
+        def fake_get(url, **kwargs):
+            return Response(listing if url.endswith("/options/") else article)
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "smartlab.sqlite")
+            with patch("signal_hub.sources.requests.get", side_effect=fake_get):
+                result = collect_smartlab_option_ideas(
+                    ledger, "https://smart-lab.ru/options/"
+                )
+            self.assertEqual(result["status"], "ok")
+            self.assertEqual(result["candidates"], 3)
+            self.assertEqual(result["strategies_saved"], 3)
+            rows = ledger.db.execute(
+                "SELECT source,underlying_symbol,parsed_legs,parsing_status "
+                "FROM option_strategy_ideas ORDER BY source_url"
+            ).fetchall()
+            self.assertTrue(all(row[0] == "smart-lab-options" for row in rows))
+            gas = next(row for row in rows if row[1] == "NGZ6@FORTS")
+            self.assertIn('"CALL"', gas[2])
+            self.assertIn('"PUT"', gas[2])
+            self.assertEqual(gas[3], "review_required")
+            self.assertEqual(ledger.report()["signals_total"], 0)
+            self.assertEqual(ledger.report()["virtual_trades_total"], 0)
+            ledger.close()
+
+    def test_smartlab_options_handles_listing_with_no_matching_posts(self):
+        from unittest.mock import patch
+        from signal_hub.sources import collect_smartlab_option_ideas
+        class Response:
+            text = "<html><body><a href='/blog/123.php'>Новости рынка</a></body></html>"
+            def raise_for_status(self): return None
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "smartlab-empty.sqlite")
+            with patch("signal_hub.sources.requests.get", return_value=Response()):
+                result = collect_smartlab_option_ideas(
+                    ledger, "https://smart-lab.ru/options/"
+                )
+            self.assertEqual(result["status"], "no_candidates")
+            self.assertEqual(result["strategies_saved"], 0)
+            ledger.close()
