@@ -6,7 +6,27 @@ from datetime import datetime, timezone
 
 from .models import Signal
 
-TICKER_RE = re.compile(r"(?<![A-ZА-ЯЁ0-9])([A-Z]{2,6})(?:@MISX)?(?![A-ZА-ЯЁ0-9])")
+# Only accept plain tickers from the MOEX equity universe. Arbitrary uppercase
+# words (ALL, BEST, MIX, etc.) are not instrument identifiers.
+MOEX_STOCK_TICKERS = {
+    "AFKS", "AFLT", "ALRS", "BSPB", "CBOM", "CHMF", "CNRU", "DOMRF",
+    "ENPG", "FLOT", "GAZP", "GMKN", "HEAD", "IRAO", "LKOH", "MAGN",
+    "MDMG", "MOEX", "MTSS", "NLMK", "NVTK", "OZON", "PHOR", "PLZL",
+    "POSI", "RAGR", "RENI", "ROSN", "RTKM", "RUAL", "SBER", "SBERP",
+    "SNGS", "SNGSP", "SVCB", "T", "TATN", "TATNP", "TRNFP", "UGLD",
+    "VKCO", "VTBR", "X5", "YDEX",
+    # Other actively traded MOEX shares commonly present in public ideas.
+    "ASTR", "BELU", "BANE", "BANEP", "BSPBP", "CARM", "DATA", "DIAS",
+    "EUTR", "FEES", "GEMC", "GLTR", "HYDR", "IVAT", "KMAZ", "LEAS",
+    "LSNG", "LSNGP", "MAGE", "MAGEP", "MGTSP", "MSNG", "MSRS", "MSTT",
+    "MVID", "NKHP", "NMTP", "NKNCP", "NKNC", "OGKB", "OKEY", "PHOR",
+    "PIKK", "RASP", "RNFT", "ROLO", "SFIN", "SMLT", "SPBE", "TASB",
+    "TASBP", "TRMK", "TTLK", "UWGN", "VSEH", "WUSH", "YAKG",
+}
+TICKER_RE = re.compile(
+    r"(?<![A-ZА-ЯЁ0-9])(?:\\$|#|тикер\\s*[:=]?\\s*)?([A-Z]{1,10})(?:@([A-Z]{4}))?(?![A-ZА-ЯЁ0-9])",
+    re.I,
+)
 RESERVED = {"LONG", "SHORT", "BUY", "SELL", "ENTRY", "STOP", "TARGET", "TAKE", "PROFIT", "LOSS", "TP", "SL"}
 PRICE_RE = re.compile(r"(?:цель|тейк|tp|target|стоп|sl|вход|entry)?\s*[:=]?\s*(\d{1,6}(?:[.,]\d{1,4})?)", re.I)
 
@@ -35,8 +55,21 @@ def parse_signal(source: str, source_url: str, raw_text: str,
         else:
             notes.append("Both LONG and SHORT markers found; direction requires review")
 
-    ticker_match = next((m for m in TICKER_RE.finditer(upper) if m.group(1) not in RESERVED), None)
-    instrument = ticker_match.group(1) + "@MISX" if ticker_match else None
+    ticker_match = None
+    for match in TICKER_RE.finditer(upper):
+        ticker, mic = match.group(1).upper(), match.group(2)
+        prefix = match.group(0)[:match.start(1) - match.start(0)]
+        explicitly_marked = bool(prefix.strip()) or mic is not None
+        if ticker in RESERVED:
+            continue
+        if explicitly_marked or ticker in MOEX_STOCK_TICKERS:
+            ticker_match = match
+            break
+    instrument = None
+    if ticker_match:
+        ticker = ticker_match.group(1).upper()
+        mic = ticker_match.group(2)
+        instrument = f"{ticker}@{mic or 'MISX'}"
     if instrument is None:
         notes.append("Instrument not recognized")
 
