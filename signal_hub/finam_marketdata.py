@@ -18,6 +18,7 @@ class FinamMarketData:
             raise RuntimeError("FINAM_API_SECRET is not configured")
         self.session = session or requests.Session()
         self.token: str | None = None
+        self._assets_by_ticker: dict[str, str] | None = None
 
     def authenticate(self) -> None:
         response = self.session.post(
@@ -31,12 +32,61 @@ class FinamMarketData:
         if not self.token:
             raise RuntimeError("Finam auth response did not contain a token")
 
-    def latest_quote(self, symbol: str) -> dict:
+    def _headers(self) -> dict[str, str]:
         if not self.token:
             self.authenticate()
+        return {"Authorization": f"Bearer {self.token}"}
+
+    def _load_assets(self) -> None:
+        """Load Finam's active instrument directory once per run.
+
+        Never guess a market ticker: only quote symbols returned by Finam itself.
+        """
         response = self.session.get(
-            f"{self.BASE_URL}/v1/instruments/{quote(symbol, safe='@')}/quotes/latest",
-            headers={"Authorization": f"Bearer {self.token}"},
+            f"{self.BASE_URL}/v1/assets",
+            headers=self._headers(),
+            timeout=30,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        assets = payload.get("assets", [])
+        if not isinstance(assets, list):
+            raise ValueError("Finam assets response has no assets list")
+        index: dict[str, str] = {}
+        for asset in assets:
+            if not isinstance(asset, dict) or asset.get("is_archived"):
+                continue
+            symbol = asset.get("symbol")
+            ticker = asset.get("ticker")
+            if not symbol and ticker and asset.get("mic"):
+                symbol = f"{ticker}@{asset['mic']}"
+            if not symbol:
+                continue
+            symbol = str(symbol).upper()
+            if ticker:
+                index[str(ticker).upper()] = symbol
+            index[symbol] = symbol
+            # External posts sometimes include ticker@MIC already.
+            index[symbol.split("@", 1)[0]] = symbol
+        self._assets_by_ticker = index
+
+    def resolve_symbol(self, instrument: str) -> str:
+        if self._assets_by_ticker is None:
+            self._load_assets()
+        raw = instrument.strip().upper()
+        ticker = raw.split("@", 1)[0]
+        symbol = self._assets_by_ticker.get(raw) or self._assets_by_ticker.get(ticker)
+        if not symbol:
+            raise LookupError(
+                f"{instrument} is not present in Finam's active instrument directory"
+            )
+        return symbol
+
+    def latest_quote(self, symbol: str) -> dict:
+        resolved = self.resolve_symbol(symbol)
+        response = self.session.get(
+            f"{self.BASE_URL}/v1/instruments/{quote(resolved, safe='@')}/quotes/latest",
+            headers=self._headers(),
             timeout=20,
         )
         response.raise_for_status()
@@ -46,12 +96,16 @@ class FinamMarketData:
         price = last.get("value") if isinstance(last, dict) else last
         timestamp = quote_data.get("timestamp")
         if price in (None, "") or not timestamp:
-            raise ValueError(f"Finam quote for {symbol} has no last price or timestamp")
+            raise ValueError(f"Finam quote for {resolved} has no last price or timestamp")
         value = float(price)
         if value <= 0:
-            raise ValueError(f"Finam returned invalid price for {symbol}: {value}")
+            raise ValueError(f"Finam returned invalid price for {resolved}: {value}")
         parsed = datetime.fromisoformat(str(timestamp).replace("Z", "+00:00"))
         if parsed.tzinfo is None:
             parsed = parsed.replace(tzinfo=timezone.utc)
-        return {"instrument": symbol, "price": value, "observed_at": parsed.isoformat(),
-                "source": "Finam Trade API"}
+        return {
+            "instrument": resolved,
+            "price": value,
+            "observed_at": parsed.isoformat(),
+            "source": "Finam Trade API",
+        }
