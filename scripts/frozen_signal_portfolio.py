@@ -5,8 +5,12 @@ import argparse, json, math, statistics
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
-from scripts.price_prediction_engine import load_data
-from scripts.close_location_persistence_e08 import detect_events as detect_e08, fit_buckets as fit_e08_buckets, bucket_for
+try:
+    from scripts.price_prediction_engine import load_data
+    from scripts.close_location_persistence_e08 import detect_events as detect_e08, fit_buckets as fit_e08_buckets, bucket_for
+except ModuleNotFoundError:
+    from price_prediction_engine import load_data
+    from close_location_persistence_e08 import detect_events as detect_e08, fit_buckets as fit_e08_buckets, bucket_for
 
 MAX_POSITIONS = 5
 SLOT_WEIGHT = 1.0 / MAX_POSITIONS
