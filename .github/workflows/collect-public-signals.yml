@@ -175,6 +175,46 @@ jobs:
             json.dump(result, f, ensure_ascii=False, indent=2)
           print(json.dumps(result, ensure_ascii=False))
           PY
+      - name: Export option virtual trades and performance
+        run: |
+          python - <<'PY'
+          import json, sqlite3
+          db = sqlite3.connect("data/signals.sqlite3")
+          db.row_factory = sqlite3.Row
+          ideas = db.execute("""
+            SELECT i.signal_id, i.underlying_symbol, i.option_type, i.strike,
+                   i.expiration_date, i.action, i.option_symbol, i.resolution_status,
+                   s.source, s.author, s.published_at, s.raw_text
+            FROM option_ideas i JOIN signals s ON s.signal_id=i.signal_id
+            ORDER BY s.published_at DESC LIMIT 300
+          """).fetchall()
+          trades = db.execute("""
+            SELECT t.signal_id, t.option_symbol, t.action, t.opened_at,
+                   t.entry_premium, t.latest_at, t.latest_premium,
+                   t.gross_return_pct, t.status, s.source, s.author
+            FROM option_virtual_trades t LEFT JOIN signals s ON s.signal_id=t.signal_id
+            ORDER BY t.opened_at DESC LIMIT 300
+          """).fetchall()
+          counts = db.execute("""
+            SELECT i.option_type, i.action, COUNT(t.signal_id) AS trades,
+                   ROUND(AVG(t.gross_return_pct), 4) AS avg_return_pct
+            FROM option_ideas i LEFT JOIN option_virtual_trades t
+              ON t.signal_id=i.signal_id AND t.status='open'
+            GROUP BY i.option_type, i.action ORDER BY i.option_type, i.action
+          """).fetchall()
+          result = {
+            "option_ideas_total": db.execute("SELECT COUNT(*) FROM option_ideas").fetchone()[0],
+            "option_ideas_resolved": db.execute("SELECT COUNT(*) FROM option_ideas WHERE resolution_status='resolved'").fetchone()[0],
+            "option_virtual_trades_total": db.execute("SELECT COUNT(*) FROM option_virtual_trades").fetchone()[0],
+            "option_virtual_trades_open": db.execute("SELECT COUNT(*) FROM option_virtual_trades WHERE status='open'").fetchone()[0],
+            "performance_by_option_type_action": [dict(r) for r in counts],
+            "recent_option_ideas": [dict(r) for r in ideas],
+            "recent_option_trades": [dict(r) for r in trades]
+          }
+          with open("options-summary.json", "w", encoding="utf-8") as f:
+            json.dump(result, f, ensure_ascii=False, indent=2)
+          print(json.dumps({k:v for k,v in result.items() if not k.startswith("recent_")}, ensure_ascii=False))
+          PY
       - name: Upload collection summary
         if: always()
         uses: actions/upload-artifact@v4
@@ -185,5 +225,6 @@ jobs:
             open-trades-summary.json
             finam-instrument-diagnostics.json
             closed-trades-summary.json
+            options-summary.json
           if-no-files-found: warn
           retention-days: 30
