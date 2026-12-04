@@ -24,7 +24,7 @@ class PortfolioTests(unittest.TestCase):
         ]
         result = simulate_period(histories, signals, "2025-01-02", "2025-01-06", 0)
         self.assertGreater(result["final_nav"], 1.0)
-        self.assertEqual(result["max_positions"], 5)
+        self.assertEqual(result["max_positions_observed"], 5)
 
     def test_capacity_limit(self):
         dates = ["2025-01-02","2025-01-03","2025-01-06"]
