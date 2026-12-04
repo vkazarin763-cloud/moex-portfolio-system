@@ -219,6 +219,35 @@ class VirtualLedgerTests(unittest.TestCase):
             self.assertEqual(status, "open")
             ledger.close()
 
+    def test_statistics_reset_archives_old_trades_without_reopening_old_signals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            old = parse_signal("telegram", "u", "$SBER LONG интрадей",
+                               published_at="2026-12-03T10:00:00+00:00")
+            ledger.save_signal(old.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(old.signal_id,
+                "2026-12-03T10:05:00+00:00", 250, "test"))
+            ledger.mark_to_market("SBER@MISX", "2026-12-03T11:00:00+00:00", 255, "test")
+
+            reset = ledger.archive_virtual_statistics()
+            self.assertEqual(reset["archived_virtual_trades"], 1)
+            self.assertGreater(reset["cleared_price_observations"], 0)
+            report = ledger.report()
+            self.assertEqual(report["virtual_trades_total"], 0)
+            self.assertEqual(report["virtual_trades_open"], 0)
+            self.assertEqual(report["virtual_trades_archived"], 1)
+            self.assertEqual(report["signals_total"], 1)
+            self.assertEqual(ledger.pending_virtual_signals(), [])
+
+            fresh = parse_signal("telegram", "u", "$LKOH SHORT интрадей",
+                                 published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(fresh.to_dict())
+            self.assertEqual(
+                [item["signal_id"] for item in ledger.pending_virtual_signals()],
+                [fresh.signal_id],
+            )
+            ledger.close()
+
     def test_entry_cannot_precede_publication(self):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
