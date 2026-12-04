@@ -63,6 +63,17 @@ jobs:
           forts = [v for v in symbols if v.endswith("@FORTS")]
           market_codes = Counter(v.rsplit("@", 1)[1] for v in symbols if "@" in v)
           non_stock_symbols = [v for v in symbols if "@" in v and not v.endswith("@MISX")]
+          derivatives = []
+          for asset in client._assets_metadata or []:
+              mic = str(asset.get("mic") or "").upper()
+              details = asset.get("future_details") or {}
+              kind = str(asset.get("type") or "").lower()
+              if mic in {"RTSX", "RUSX"} and (details or "future" in kind or "futures" in kind):
+                  derivatives.append({
+                      "symbol": f"{asset.get('ticker')}@{mic}",
+                      "name": asset.get("name"), "type": asset.get("type"),
+                      "board": asset.get("board"), "future_details": details
+                  })
           result = {
               "rejected_instruments_total": len(rejected),
               "rejection_reasons": [{"reason": k, "count": v} for k, v in reasons.most_common()],
@@ -72,6 +83,8 @@ jobs:
               "finam_active_symbols_total": len(symbols),
               "finam_market_code_counts": [{"mic": k, "count": v} for k, v in market_codes.most_common()],
               "finam_non_misx_symbols_sample": non_stock_symbols[:200],
+              "finam_rtsx_rusx_derivatives_total": len(derivatives),
+              "finam_rtsx_rusx_derivatives_sample": derivatives[:300],
           }
           with open("finam-instrument-diagnostics.json", "w", encoding="utf-8") as f:
               json.dump(result, f, ensure_ascii=False, indent=2)
@@ -82,6 +95,8 @@ jobs:
               "finam_active_symbols_total": len(symbols),
               "finam_market_code_counts": result["finam_market_code_counts"],
               "finam_non_misx_symbols_sample": non_stock_symbols[:80],
+              "finam_rtsx_rusx_derivatives_total": len(derivatives),
+              "finam_rtsx_rusx_derivatives_sample": derivatives[:80],
           }, ensure_ascii=False))
           PY
       - name: Persist signal archive
