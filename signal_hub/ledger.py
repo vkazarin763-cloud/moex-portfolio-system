@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,6 +35,14 @@ def _dt(value: str) -> datetime:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
+def _normalized_signal_text(value: str) -> str:
+    value = value.lower()
+    value = re.sub(r"https?://\\S+", " ", value)
+    value = re.sub(r"@[a-z0-9_]+", " ", value)
+    value = re.sub(r"[^\\w]+", " ", value, flags=re.UNICODE)
+    return " ".join(value.split())
+
+
 class Ledger:
     def __init__(self, path: str | Path = "data/signals.sqlite3"):
         self.path = Path(path)
@@ -48,6 +57,16 @@ class Ledger:
                   "instrument","direction","horizon","timeframe","entry_text","entry_price",
                   "stop_price","target_prices","raw_text","completeness","parse_notes"]
         values = [signal.get(k) for k in fields]
+        published_at = signal.get("published_at")
+        raw_text = signal.get("raw_text") or ""
+        if published_at:
+            day = published_at[:10]
+            existing = self.db.execute(
+                "SELECT raw_text FROM signals WHERE substr(published_at,1,10)=?", (day,)
+            ).fetchall()
+            normalized = _normalized_signal_text(raw_text)
+            if any(_normalized_signal_text(row[0]) == normalized for row in existing):
+                return
         values[13] = json.dumps(values[13] or [], ensure_ascii=False)
         values[16] = json.dumps(values[16] or [], ensure_ascii=False)
         self.db.execute(
