@@ -197,7 +197,7 @@ def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: in
             continue
         post_url = urljoin(url, href)
         title = anchor.get_text(" ", strip=True)
-        if post_url in seen or not re.search(r"опцион|option|call|put|стрэддл|стрэнгл", title, re.I):
+        if post_url in seen:
             continue
         seen.add(post_url)
         candidates.append((post_url, title))
