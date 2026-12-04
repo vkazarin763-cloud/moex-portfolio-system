@@ -140,6 +140,41 @@ jobs:
             json.dump(result, f, ensure_ascii=False, indent=2)
           print(json.dumps(result, ensure_ascii=False))
           PY
+      - name: Export recently closed virtual trades
+        run: |
+          python - <<'PY'
+          import json, sqlite3
+          db = sqlite3.connect("data/signals.sqlite3")
+          db.row_factory = sqlite3.Row
+          rows = db.execute("""
+            SELECT v.signal_id, v.instrument, v.direction, v.opened_at,
+                   v.entry_price, v.exit_at, v.exit_price, v.exit_reason,
+                   v.gross_return_pct, s.source, s.author, s.published_at,
+                   s.raw_text
+            FROM virtual_trades v
+            LEFT JOIN signals s ON s.signal_id = v.signal_id
+            WHERE v.status = 'closed'
+            ORDER BY v.exit_at DESC
+            LIMIT 100
+          """).fetchall()
+          counts = db.execute("""
+            SELECT exit_reason, COUNT(*) AS trades,
+                   ROUND(AVG(gross_return_pct), 4) AS avg_return_pct
+            FROM virtual_trades
+            WHERE status = 'closed'
+            GROUP BY exit_reason ORDER BY trades DESC
+          """).fetchall()
+          result = {
+            "closed_trades_total": db.execute(
+              "SELECT COUNT(*) FROM virtual_trades WHERE status='closed'"
+            ).fetchone()[0],
+            "closed_by_reason": [dict(r) for r in counts],
+            "recent_closed_trades": [dict(r) for r in rows]
+          }
+          with open("closed-trades-summary.json", "w", encoding="utf-8") as f:
+            json.dump(result, f, ensure_ascii=False, indent=2)
+          print(json.dumps(result, ensure_ascii=False))
+          PY
       - name: Upload collection summary
         if: always()
         uses: actions/upload-artifact@v4
@@ -149,5 +184,6 @@ jobs:
             collection-summary.json
             open-trades-summary.json
             finam-instrument-diagnostics.json
+            closed-trades-summary.json
           if-no-files-found: warn
           retention-days: 30
