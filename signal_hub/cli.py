@@ -61,7 +61,7 @@ def main() -> None:
     elif args.command == "reset-paper-statistics":
         print(json.dumps(ledger.archive_virtual_statistics(), ensure_ascii=False, indent=2))
     elif args.command == "report":
-        print(json.dumps(ledger.report(), ensure_ascii=False, indent=2))
+        print(json.dumps({**ledger.report(), **ledger.option_report()}, ensure_ascii=False, indent=2))
     else:
         print(f"Initialized {ledger.path}")
     ledger.close()
