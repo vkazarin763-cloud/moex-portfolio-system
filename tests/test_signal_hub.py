@@ -22,6 +22,12 @@ class SignalParserTests(unittest.TestCase):
         self.assertEqual(item.direction, "LONG")
         self.assertEqual(item.completeness, "incomplete")
 
+    def test_indicator_names_are_not_tickers(self):
+        for word in ("EMA", "RSI", "MACD", "ATR", "ADX", "OBV", "FOR", "MMK"):
+            item = parse_signal("telegram", "https://t.me/example/indicator",
+                                f"{word} LONG signal")
+            self.assertIsNone(item.instrument, word)
+
     def test_explicit_ticker_notation_is_preserved(self):
         self.assertEqual(parse_signal("x", "u", "$SBER LONG").instrument, "SBER@MISX")
         self.assertEqual(parse_signal("x", "u", "тикер: ABCD LONG").instrument, "ABCD@MISX")
@@ -37,6 +43,11 @@ class SignalParserTests(unittest.TestCase):
         self.assertEqual(parse_signal("x", "u", "LKOH LONG среднесрок").horizon, "medium")
         self.assertEqual(parse_signal("x", "u", "SBER LONG долгосрок").horizon, "long")
 
+    def test_same_post_from_two_providers_has_same_id(self):
+        a = parse_signal("telegram-a", "https://t.me/a/1", "SBER LONG интрадей", "2026-12-04T10:00:00+00:00")
+        b = parse_signal("telegram-b", "https://t.me/b/9", "SBER LONG интрадей", "2026-12-04T10:00:05+00:00")
+        self.assertEqual(a.signal_id, b.signal_id)
+
 
 class VirtualLedgerTests(unittest.TestCase):
     def test_entry_cannot_precede_publication(self):
@@ -49,6 +60,8 @@ class VirtualLedgerTests(unittest.TestCase):
                 "2026-12-04T09:59:00+00:00", 250, "test"))
             self.assertTrue(ledger.open_virtual_trade(signal.signal_id,
                 "2026-12-04T10:01:00+00:00", 251, "test"))
+            self.assertFalse(ledger.open_virtual_trade(signal.signal_id,
+                "2026-12-04T10:02:00+00:00", 252, "test"))
             ledger.mark_to_market("SBER@MISX", "2026-12-04T11:00:00+00:00", 253, "test")
             report = ledger.report()
             self.assertEqual(report["virtual_trades_total"], 1)
@@ -91,7 +104,6 @@ class FinamSyncTests(unittest.TestCase):
             self.assertEqual(result["opened_virtual_trades"], 1)
             self.assertEqual(ledger.report()["virtual_trades_total"], 1)
             ledger.close()
-
 
 
 class FakeResponse:
