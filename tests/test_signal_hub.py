@@ -685,7 +685,7 @@ class BCSOptionStrategyCollectorTests(unittest.TestCase):
                 "FROM option_strategy_ideas"
             ).fetchone()
             self.assertEqual(row[0], "SNGSP@MISX")
-            self.assertEqual(row[1], "СТРЭДДЛ")
+            self.assertEqual(row[1], "COMMENTARY:STRADDLE")
             self.assertIn('"option_type": "CALL"', row[2])
             self.assertEqual(row[3], "review_required")
             self.assertEqual(ledger.report()["signals_total"], 0)
