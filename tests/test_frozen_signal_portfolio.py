@@ -34,6 +34,7 @@ class PortfolioTests(unittest.TestCase):
         result = simulate_period(histories, signals, dates[0], dates[2], 0)
         self.assertLessEqual(result["max_positions_observed"], 5)
         self.assertEqual(result["capacity_skips"], 2)
+        self.assertEqual(result["trades_entered"], 5)
 
 if __name__ == "__main__":
     unittest.main()
