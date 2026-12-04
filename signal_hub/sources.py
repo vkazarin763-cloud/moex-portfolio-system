@@ -261,7 +261,7 @@ def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: in
                     "мая": 5, "июня": 6, "июля": 7, "августа": 8,
                     "сентября": 9, "октября": 10, "ноября": 11, "декабря": 12,
                 }
-                date_match = re.search(r"(\\d{1,2})\\s+([а-яё]+)\\s+(\\d{4})(?:,\\s*(\\d{1,2}):(\\d{2}))?", date_text, re.I)
+                date_match = re.search(r"(\d{1,2})\s+([а-яё]+)\s+(\d{4})(?:,\s*(\d{1,2}):(\d{2}))?", date_text, re.I)
                 if date_match and date_match.group(2).lower() in month_names:
                     day, month, year = int(date_match.group(1)), month_names[date_match.group(2).lower()], int(date_match.group(3))
                     hour, minute = int(date_match.group(4) or 0), int(date_match.group(5) or 0)
