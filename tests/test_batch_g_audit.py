@@ -12,3 +12,5 @@ class BatchGTests(unittest.TestCase):
         self.assertEqual(true_range({"high":12,"low":9},10),3)
         self.assertEqual(true_range({"high":12,"low":9},14),5)
 if __name__=="__main__":unittest.main()
+
+# Re-run after tightening G05 cumulative-recovery eligibility.
