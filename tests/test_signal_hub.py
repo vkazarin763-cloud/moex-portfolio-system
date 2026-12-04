@@ -463,3 +463,45 @@ class PendingInstrumentCleanupTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FinamOptionsChainTests(unittest.TestCase):
+    def test_options_chain_uses_finams_contract_symbols_and_strikes(self):
+        from signal_hub.finam_marketdata import FinamMarketData
+
+        class OptionsSession(FakeFinamSession):
+            def get(self, url, headers, timeout, params=None):
+                self.get_calls.append(url)
+                if url.endswith("/v1/assets"):
+                    return FakeResponse({"assets": [
+                        {"symbol": "SBER@MISX", "ticker": "SBER", "mic": "MISX",
+                         "is_archived": False}
+                    ]})
+                if url.endswith("/SBER@MISX/options"):
+                    self.params = params
+                    return FakeResponse({"symbol": "SBER@MISX", "options": [
+                        {"symbol": "SBER-12.26-300-C@FORTS", "type": "CALL",
+                         "strike": {"value": "300"},
+                         "expiration_last_day": {"year": 2026, "month": 12, "day": 18}},
+                        {"symbol": "SBER-12.26-300-P@FORTS", "type": "PUT",
+                         "strike": {"value": "300"},
+                         "expiration_last_day": {"year": 2026, "month": 12, "day": 18}}
+                    ]})
+                raise AssertionError(f"Unexpected Finam URL: {url}")
+
+        session = OptionsSession()
+        client = FinamMarketData(secret="test-secret", session=session)
+        chain = client.options_chain("SBER@MISX", expiration_date={"year": 2026, "month": 12})
+        self.assertEqual(len(chain), 2)
+        self.assertEqual(chain[0]["symbol"], "SBER-12.26-300-C@FORTS")
+        self.assertEqual(chain[1]["type"], "PUT")
+        self.assertEqual(chain[0]["underlying_symbol"], "SBER@MISX")
+        self.assertEqual(session.params, {"expiration_date.year": 2026, "expiration_date.month": 12})
+
+    def test_options_chain_rejects_unknown_underlying_before_request(self):
+        from signal_hub.finam_marketdata import FinamMarketData
+        session = FakeFinamSession()
+        client = FinamMarketData(secret="test-secret", session=session)
+        with self.assertRaises(LookupError):
+            client.options_chain("UNKNOWN@MISX")
+        self.assertEqual(len(session.get_calls), 1)
