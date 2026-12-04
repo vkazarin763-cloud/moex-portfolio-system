@@ -216,11 +216,16 @@ def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: in
                 continue
             upper = raw.upper()
             underlying = None
+            futures_match = re.search(r"(?<![A-Z0-9])((?:NG|BR|SI|RI|MX|SR|SV|CR|CNY|GZ)[FGHJKMNQUVXZ]6)(?![A-Z0-9])", upper)
+            if futures_match:
+                underlying = futures_match.group(1)
             tickers = ("SNGSP", "SBER", "GAZP", "LKOH", "ROSN", "NVTK", "GMKN",
                        "YDEX", "VTBR", "TATN", "MGNT", "CHMF", "ALRS", "AFKS",
                        "MOEX", "RUAL", "SIBN", "OZON", "POSI", "GLDRUB", "CNYRUB",
                        "SI", "RI", "BR", "NG", "MX")
             for ticker in tickers:
+                if underlying:
+                    break
                 if re.search(rf"(?<![A-ZА-ЯЁ0-9])\$?{ticker}(?![A-ZА-ЯЁ0-9])", upper):
                     underlying = ticker
                     break
