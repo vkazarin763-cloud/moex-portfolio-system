@@ -109,9 +109,9 @@ def generate_events(histories,bydate,market,residual,semis,efficiency,thresholds
                 concentration=sum(sorted((abs(v["ret"]) for v in items.values()),reverse=True)[:3])/total
                 if d>TRAIN_END and concentration>=thresholds["f04_concentration_q80"] and abs(market[d])>1e-12:
                     for sym,v in items.items():
-                    i=next((j for j,r in enumerate(histories[sym]) if r["date"]==d),None)
-                    if i is not None and i+1<len(histories[sym]):
-                        events["F04_market_move_concentration"].append({"hypothesis":"F04_market_move_concentration","symbol":sym,"i":i,"date":d,"direction":1 if market[d]>0 else -1,"concentration":concentration,"market_return":market[d]})
+                        i=next((j for j,r in enumerate(histories[sym]) if r["date"]==d),None)
+                        if i is not None and i+1<len(histories[sym]):
+                            events["F04_market_move_concentration"].append({"hypothesis":"F04_market_move_concentration","symbol":sym,"i":i,"date":d,"direction":1 if market[d]>0 else -1,"concentration":concentration,"market_return":market[d]})
     # F01 residual shock and F05 residual efficiency.
     residual_train=[v for mp in residual.values() for d,v in mp.items() if d<=TRAIN_END]
     rlo,rhi=qtile(residual_train,.10),qtile(residual_train,.90)
