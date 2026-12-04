@@ -562,3 +562,85 @@ class OptionIdeaParsingTests(unittest.TestCase):
                                    "BUY", None, "unresolved"))
             self.assertEqual(ledger.report()["virtual_trades_total"], 0)
             ledger.close()
+
+
+class OptionPremiumLedgerTests(unittest.TestCase):
+    def _seed(self, ledger, action="BUY"):
+        from signal_hub.options import parse_option_idea
+        raw = f"SBER {action} CALL strike 300 expiry 2026-12-18"
+        signal = parse_signal("telegram", "u", raw,
+                              published_at="2026-12-04T10:00:00+00:00")
+        ledger.save_signal(signal.to_dict())
+        ledger.save_option_idea(signal.signal_id, parse_option_idea(raw))
+        ledger.resolve_option_idea(signal.signal_id, "SBER-12.26-300-C@RTSX")
+        return signal.signal_id
+
+    def test_buy_option_return_uses_premium_not_underlying(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "options.sqlite")
+            sid = self._seed(ledger, "BUY")
+            self.assertTrue(ledger.open_option_virtual_trade(
+                sid, "2026-12-04T10:05:00+00:00", 10.0, "Finam"))
+            self.assertEqual(ledger.mark_option_to_market(
+                "SBER-12.26-300-C@RTSX", "2026-12-04T11:00:00+00:00", 12.0), 1)
+            row = ledger.db.execute(
+                "SELECT entry_premium,latest_premium,gross_return_pct FROM option_virtual_trades WHERE signal_id=?",
+                (sid,)).fetchone()
+            self.assertEqual(row, (10.0, 12.0, 20.0))
+            ledger.close()
+
+    def test_sell_option_return_is_inverse_of_premium_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "options.sqlite")
+            sid = self._seed(ledger, "SELL")
+            self.assertTrue(ledger.open_option_virtual_trade(
+                sid, "2026-12-04T10:05:00+00:00", 10.0, "Finam"))
+            ledger.mark_option_to_market(
+                "SBER-12.26-300-C@RTSX", "2026-12-04T11:00:00+00:00", 12.0)
+            row = ledger.db.execute(
+                "SELECT gross_return_pct FROM option_virtual_trades WHERE signal_id=?",
+                (sid,)).fetchone()
+            self.assertEqual(row[0], -20.0)
+            ledger.close()
+
+    def test_option_trade_cannot_open_before_signal_publication(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "options.sqlite")
+            sid = self._seed(ledger)
+            self.assertFalse(ledger.open_option_virtual_trade(
+                sid, "2026-12-04T09:59:00+00:00", 10.0, "Finam"))
+            ledger.close()
+
+
+class OptionFinamSyncTests(unittest.TestCase):
+    def test_sync_resolves_exact_contract_and_opens_on_premium_quote(self):
+        from signal_hub.options import parse_option_idea
+        from signal_hub.finam_sync import sync_finam_prices
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "options.sqlite")
+            raw = "SBER BUY CALL strike 300 expiry 2026-12-18"
+            signal = parse_signal("telegram", "u", raw,
+                                  published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            ledger.save_option_idea(signal.signal_id, parse_option_idea(raw))
+
+            class FakeOptionsFinam:
+                def options_chain(self, underlying_symbol, expiration_date=None, root=None):
+                    return [{"symbol": "SBER-12.26-300-C@RTSX", "type": "CALL",
+                             "strike": {"value": "300"},
+                             "expiration_last_day": {"year": 2026, "month": 12, "day": 18}}]
+                def latest_quote(self, symbol):
+                    return {"instrument": symbol, "price": 11.5,
+                            "observed_at": "2026-12-04T10:05:00+00:00",
+                            "source": "Finam option premium"}
+
+            result = sync_finam_prices(ledger, FakeOptionsFinam())
+            self.assertEqual(result["option_contracts_resolved"], 1)
+            self.assertEqual(result["opened_option_trades"], 1)
+            row = ledger.db.execute(
+                "SELECT option_symbol,entry_premium FROM option_virtual_trades WHERE signal_id=?",
+                (signal.signal_id,)).fetchone()
+            self.assertEqual(row, ("SBER-12.26-300-C@RTSX", 11.5))
+            self.assertEqual(ledger.report()["virtual_trades_total"], 0)
+            self.assertEqual(ledger.option_report()["option_virtual_trades_total"], 1)
+            ledger.close()
