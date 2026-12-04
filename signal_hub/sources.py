@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 
 from .parser import parse_signal
 from .options import parse_option_idea
+from .option_strategy_parser import analyze_option_strategy
 
 # Public pages only. Telegram sources are public preview pages; no private groups or user sessions.
 PUBLIC_SOURCES = {
@@ -167,14 +168,16 @@ def collect_bcs_option_strategies(ledger, url: str, timeout: int = 25) -> dict:
                          "strike": float(match.group(2).replace(",", ".")),
                          "action": None, "expiration_date": None,
                          "resolution_status": "incomplete"})
+        analysis = analyze_option_strategy("", raw, legs)
         digest = hashlib.sha256((post_url + "|" + raw[:2000]).encode("utf-8")).hexdigest()[:24]
         ledger.save_option_strategy_idea({
             "strategy_id": digest, "source": "bcs-options", "source_url": post_url,
             "author": author, "published_at": _published_at(node),
             "underlying_symbol": f"{underlying}@MISX" if underlying else None,
-            "strategy_type": strategy_type, "parsed_legs": legs,
-            "parsing_status": "review_required", "raw_text": raw,
-            "collected_at": datetime.now(timezone.utc).isoformat(),
+            "strategy_type": f"{analysis['content_class']}:{analysis['strategy_family']}",
+            "parsed_legs": analysis["legs"],
+            "parsing_status": "ready_for_review" if analysis["is_actionable_candidate"] else "review_required",
+            "raw_text": raw, "collected_at": datetime.now(timezone.utc).isoformat(),
         })
         saved += 1
     status = "ok" if saved else ("empty" if len(page_text) >= 120 else "blocked")
@@ -268,6 +271,7 @@ def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: in
                     published_at = datetime(year, month, day, hour, minute, tzinfo=timezone.utc).isoformat()
             author_node = topic.select_one("li.author a") if topic else article.select_one("[class*='author'], [class*='username']")
             author = author_node.get_text(" ", strip=True)[:120] if author_node else None
+            analysis = analyze_option_strategy(article_title, raw, legs)
             digest = hashlib.sha256((post_url + "|" + raw[:2000]).encode("utf-8")).hexdigest()[:24]
             ledger.save_option_strategy_idea({
                 "strategy_id": digest, "source": "smart-lab-options",
@@ -275,8 +279,10 @@ def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: in
                 "published_at": published_at,
                 "underlying_symbol": f"{underlying}@FORTS" if underlying in {"SI", "RI", "BR", "NG", "MX"}
                                      else (f"{underlying}@MISX" if underlying else None),
-                "strategy_type": strategy_type, "parsed_legs": legs,
-                "parsing_status": "review_required", "raw_text": f"{title}. {raw}",
+                "strategy_type": f"{analysis['content_class']}:{analysis['strategy_family']}",
+                "parsed_legs": analysis["legs"],
+                "parsing_status": "ready_for_review" if analysis["is_actionable_candidate"] else "review_required",
+                "raw_text": f"{title}. {raw}",
                 "collected_at": datetime.now(timezone.utc).isoformat(),
             })
             saved += 1
