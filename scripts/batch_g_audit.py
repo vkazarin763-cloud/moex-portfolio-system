@@ -62,7 +62,7 @@ def build_events(histories):
         retracement=(max_high-shock_close)/loss
         r1=float(post[0]["close"])/float(rows[i]["close"])-1
         r3=float(post[2]["close"])/float(post[1]["close"])-1
-        rebound_change=(r3-r1)/abs(r1) if r1>1e-12 else None
+        cumulative_recovery=(float(post[-1]["close"])/float(rows[i]["close"])-1)\n        rebound_change=(r3-r1)/abs(r1) if r1>1e-12 and cumulative_recovery>0 else None
         raw.append({"symbol":sym,"rows":rows,"shock_i":i,"shock_date":rows[i]["date"],
           "signal_i":i+3,"signal_date":post[-1]["date"],"recovery":recovery,"up_steps":up_steps,
           "range_ratio":range_ratio,"retracement":retracement,"rebound_change":rebound_change,
