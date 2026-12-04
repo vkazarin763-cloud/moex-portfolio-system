@@ -6,6 +6,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: external-signal-collection
+  cancel-in-progress: false
+
 jobs:
   reset:
     runs-on: ubuntu-latest
