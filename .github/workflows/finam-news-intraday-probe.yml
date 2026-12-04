@@ -68,7 +68,7 @@ jobs:
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
           PROBE_DAYS: ${{ inputs.days || '30' }}
           PROBE_MAX_PAGES: ${{ inputs.max_pages || '50' }}
-          PROBE_SYMBOL: ${{ inputs.symbol || 'SBER@MISX' }}
+          PROBE_SYMBOLS: ${{ inputs.symbols || 'SBER@MISX,GAZP@MISX,LKOH@MISX,ROSN@MISX,NVTK@MISX,GMKN@MISX,VTBR@MISX,MOEX@MISX' }}
         run: |
           python scripts/news_intraday_probe.py \
             --days "$PROBE_DAYS" \
