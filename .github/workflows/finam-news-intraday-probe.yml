@@ -1,6 +1,13 @@
 name: Finam News and Intraday Read-Only Probe
 
 on:
+  push:
+    branches:
+      - experiment/news-intraday-feasibility
+    paths:
+      - ".github/workflows/finam-news-intraday-probe.yml"
+      - "scripts/news_intraday_probe.py"
+      - "tests/test_news_intraday_probe.py"
   workflow_dispatch:
     inputs:
       days:
