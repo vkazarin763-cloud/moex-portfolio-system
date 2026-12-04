@@ -86,7 +86,7 @@ class Ledger:
 
     def mark_to_market(self, instrument: str, observed_at: str, price: float, source: str) -> int:
         self.add_price(instrument, observed_at, price, source)
-        rows = self.db.execute("SELECT signal_id,direction,entry_price,opened_at FROM virtual_trades WHERE instrument=? AND status='open'",
+        rows = self.db.execute("SELECT signal_id,direction,entry_price,latest_at FROM virtual_trades WHERE instrument=? AND status='open'",
                                (instrument,)).fetchall()
         updated = 0
         for signal_id, direction, entry, opened_at in rows:
