@@ -16,3 +16,5 @@ if __name__=="__main__":unittest.main()
 # Re-run after tightening G05 cumulative-recovery eligibility.
 
 # Re-run after correcting G05 syntax.
+
+# Trigger artifact path correction verification.
