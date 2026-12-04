@@ -24,3 +24,5 @@ class BatchHTests(unittest.TestCase):
 if __name__=="__main__":unittest.main()
 
 # Trigger the full Batch H workflow after all files are committed.
+
+# Re-run after correcting H03's prior-trend/current-breadth definition.
