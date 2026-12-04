@@ -1,0 +1,46 @@
+name: F03 Downside Shock H5 Matched-Control Audit
+on:
+  push:
+    branches:
+      - experiment/market-pattern-discovery
+    paths:
+      - "scripts/f03_downshock_h5_matched_control.py"
+      - "tests/test_f03_downshock_h5_matched_control.py"
+      - ".github/workflows/f03-downshock-h5-matched-control.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests and compile
+        run: |
+          python -m unittest discover -s tests -p "test_f03_downshock_h5_matched_control.py" -v
+          python -m py_compile scripts/f03_downshock_h5_matched_control.py
+      - name: Restore persisted market-data snapshot (no candle download)
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          curl --fail --show-error --location --retry 3 \
+            https://github.com/vkazarin763-cloud/moex-portfolio-system/releases/download/market-data/market-data.zip \
+            --output reports/market-data.zip
+          unzip -q -o reports/market-data.zip -d .
+          rm reports/market-data.zip
+          test -s reports/moex_stock_calendar.json
+          find reports/multi_timeframe_candles -name "*_daily.csv" -print -quit | grep -q .
+      - name: Run F03 matched-control audit
+        run: python scripts/f03_downshock_h5_matched_control.py
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: f03-downshock-h5-matched-control-v1
+          path: |
+            reports/research/f03_downshock_h5_matched_control.json
+            reports/research/F03_DOWNSHOCK_H5_MATCHED_CONTROL_BASELINE.md
+          if-no-files-found: error
+          retention-days: 30
