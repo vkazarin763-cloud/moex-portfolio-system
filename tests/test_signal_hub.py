@@ -89,6 +89,28 @@ class FakeFinam:
         return {**self.quote, "instrument": symbol}
 
 
+
+    def test_invalid_open_legacy_trade_is_archived_but_excluded_from_performance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u", "$FAKE LONG интрадей",
+                                  published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(signal.signal_id,
+                "2026-12-04T10:05:00+00:00", 10.0, "test"))
+            self.assertEqual(ledger.invalidate_open_trades_for_instrument(
+                "FAKE@MISX", "not present in active directory"), 1)
+            row = ledger.db.execute(
+                "SELECT status,exit_reason FROM virtual_trades WHERE signal_id=?",
+                (signal.signal_id,)).fetchone()
+            self.assertEqual(row[0], "invalid")
+            self.assertIn("Invalid instrument", row[1])
+            report = ledger.report()
+            self.assertEqual(report["virtual_trades_total"], 0)
+            self.assertEqual(report["virtual_trades_invalid"], 1)
+            self.assertEqual(report["virtual_trades_open"], 0)
+            ledger.close()
+
 class FinamSyncTests(unittest.TestCase):
     def test_quote_before_publication_does_not_open_trade(self):
         from signal_hub.finam_sync import sync_finam_prices
