@@ -74,5 +74,61 @@ class FinamSyncTests(unittest.TestCase):
             ledger.close()
 
 
+
+class FakeResponse:
+    def __init__(self, payload):
+        self.payload = payload
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self.payload
+
+
+class FakeFinamSession:
+    def __init__(self):
+        self.get_calls = []
+
+    def post(self, url, json, timeout):
+        return FakeResponse({"token": "test-token"})
+
+    def get(self, url, headers, timeout):
+        self.get_calls.append(url)
+        if url.endswith("/v1/assets"):
+            return FakeResponse({"assets": [
+                {"symbol": "SBER@MISX", "ticker": "SBER", "mic": "MISX", "is_archived": False},
+                {"symbol": "LKOH@MISX", "ticker": "LKOH", "mic": "MISX", "is_archived": False},
+                {"symbol": "OLD@MISX", "ticker": "OLD", "mic": "MISX", "is_archived": True},
+            ]})
+        if url.endswith("/SBER@MISX/quotes/latest"):
+            return FakeResponse({"quote": {
+                "last": {"value": "250.5"}, "timestamp": "2026-12-04T10:05:00Z"
+            }})
+        raise AssertionError(f"Unexpected Finam URL: {url}")
+
+
+class FinamInstrumentResolutionTests(unittest.TestCase):
+    def test_resolves_ticker_from_finam_active_asset_directory(self):
+        from signal_hub.finam_marketdata import FinamMarketData
+        session = FakeFinamSession()
+        client = FinamMarketData(secret="test-secret", session=session)
+        quote = client.latest_quote("SBER@MISX")
+        self.assertEqual(quote["instrument"], "SBER@MISX")
+        self.assertEqual(quote["price"], 250.5)
+        self.assertEqual(sum(url.endswith("/v1/assets") for url in session.get_calls), 1)
+
+    def test_unknown_or_archived_ticker_is_rejected_before_quote_request(self):
+        from signal_hub.finam_marketdata import FinamMarketData
+        session = FakeFinamSession()
+        client = FinamMarketData(secret="test-secret", session=session)
+        with self.assertRaises(LookupError):
+            client.latest_quote("FAKE@MISX")
+        with self.assertRaises(LookupError):
+            client.latest_quote("OLD@MISX")
+        self.assertEqual(len(session.get_calls), 1)
+        self.assertTrue(session.get_calls[0].endswith("/v1/assets"))
+
+
 if __name__ == "__main__":
     unittest.main()
