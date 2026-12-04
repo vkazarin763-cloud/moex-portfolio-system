@@ -6,21 +6,17 @@ from datetime import datetime, timezone
 
 from .models import Signal
 
-# Only accept plain tickers from the MOEX equity universe. Arbitrary uppercase
-# words (ALL, BEST, MIX, etc.) are not instrument identifiers.
 MOEX_STOCK_TICKERS = {
     "AFKS", "AFLT", "ALRS", "BSPB", "CBOM", "CHMF", "CNRU", "DOMRF",
     "ENPG", "FLOT", "GAZP", "GMKN", "HEAD", "IRAO", "LKOH", "MAGN",
     "MDMG", "MOEX", "MTSS", "NLMK", "NVTK", "OZON", "PHOR", "PLZL",
     "POSI", "RAGR", "RENI", "ROSN", "RTKM", "RUAL", "SBER", "SBERP",
     "SNGS", "SNGSP", "SVCB", "T", "TATN", "TATNP", "TRNFP", "UGLD",
-    "VKCO", "VTBR", "X5", "YDEX",
-    "ALROSA", "LUKOIL", "SBRF",
-    # Other actively traded MOEX shares commonly present in public ideas.
+    "VKCO", "VTBR", "X5", "YDEX", "ALROSA", "LUKOIL", "SBRF",
     "ASTR", "BELU", "BANE", "BANEP", "BSPBP", "CARM", "DATA", "DIAS",
     "EUTR", "FEES", "GEMC", "GLTR", "HYDR", "IVAT", "KMAZ", "LEAS",
     "LSNG", "LSNGP", "MAGE", "MAGEP", "MGTSP", "MSNG", "MSRS", "MSTT",
-    "MVID", "NKHP", "NMTP", "NKNCP", "NKNC", "OGKB", "OKEY", "PHOR",
+    "MVID", "NKHP", "NMTP", "NKNCP", "NKNC", "OGKB", "OKEY",
     "PIKK", "RASP", "RNFT", "ROLO", "SFIN", "SMLT", "SPBE", "TASB",
     "TASBP", "TRMK", "TTLK", "UWGN", "VSEH", "WUSH", "YAKG",
 }
@@ -29,7 +25,14 @@ TICKER_RE = re.compile(
     re.I,
 )
 TICKER_ALIASES = {"ALROSA": "ALRS", "LUKOIL": "LKOH", "SBRF": "SBER"}
-RESERVED = {"LONG", "SHORT", "BUY", "SELL", "ENTRY", "STOP", "TARGET", "TAKE", "PROFIT", "LOSS", "TP", "SL"}
+RESERVED = {
+    "LONG", "SHORT", "BUY", "SELL", "ENTRY", "STOP", "TARGET", "TAKE",
+    "PROFIT", "LOSS", "TP", "SL", "EMA", "SMA", "WMA", "VWAP", "RSI",
+    "MACD", "ATR", "ADX", "OBV", "DMI", "CCI", "MFI", "ROC", "SAR",
+    "BB", "BOLLINGER", "DONCHIAN", "STOCHASTIC", "ICHIMOKU", "FIBONACCI",
+    "VOLUME", "VOL", "SIGNAL", "SIGNALS", "MARKET", "TREND", "BEST",
+    "MIX", "ALL", "FOR", "GAS", "MMK",
+}
 PRICE_RE = re.compile(r"(?:цель|тейк|tp|target|стоп|sl|вход|entry)?\s*[:=]?\s*(\d{1,6}(?:[.,]\d{1,4})?)", re.I)
 
 
@@ -41,6 +44,14 @@ def _price(text: str, labels: str) -> float | None:
         return float(match.group(1).replace(",", "."))
     except ValueError:
         return None
+
+
+def _dedup_text(text: str) -> str:
+    value = text.lower()
+    value = re.sub(r"https?://\S+", " ", value)
+    value = re.sub(r"@[a-z0-9_]+", " ", value)
+    value = re.sub(r"[^\w]+", " ", value, flags=re.UNICODE)
+    return " ".join(value.split())
 
 
 def parse_signal(source: str, source_url: str, raw_text: str,
@@ -106,7 +117,11 @@ def parse_signal(source: str, source_url: str, raw_text: str,
         notes.append("Target not specified")
 
     completeness = "complete" if instrument and direction and horizon and (entry is not None or re.search(r"выше|ниже|пробой|закреп", text, re.I)) else "incomplete"
-    digest = hashlib.sha256((source + "|" + source_url + "|" + text).encode("utf-8")).hexdigest()[:20]
+    # Same normalized post copied between public providers on the same UTC date
+    # gets one stable ID. Different dates remain distinct.
+    day = published_at[:10] if published_at else "undated"
+    canonical = f"{day}|{_dedup_text(text)}"
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:20]
     return Signal(
         signal_id=digest, source=source, source_url=source_url, author=author,
         published_at=published_at, collected_at=datetime.now(timezone.utc).isoformat(),
