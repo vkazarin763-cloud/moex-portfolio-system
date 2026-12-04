@@ -17,7 +17,7 @@ class E07MatchedTests(unittest.TestCase):
         scales={k:{"scale":1.0} for k in ("market_vol20","market_return20","current_dispersion")}
         outcomes={d:{"gross_paired_return":r} for d,r in [
           ("2025-01-01",.01),("2025-01-02",.02),("2025-01-03",.03),("2024-01-01",.04)]}
-        pairs=matched_pairs(["2025-01-01"],["2025-01-02","2024-01-01","2025-01-03"],f,scales,outcomes,set())
+        pairs=matched_pairs(["2025-01-01"],["2025-01-02","2024-01-01","2025-01-03"],f,scales,outcomes,set(),{d:i for i,d in enumerate(sorted(f))})
         self.assertEqual(len(pairs),1)
         self.assertIn(pairs[0]["control_date"],("2025-01-02","2025-01-03"))
     def test_distance_zero_for_identical_features(self):
