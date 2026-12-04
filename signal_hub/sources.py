@@ -22,6 +22,12 @@ PUBLIC_SOURCES = {
         "https://t.me/s/moex_derivatives",
         "https://t.me/s/faq_moex",
         "https://t.me/s/futures_signal_intraday_trading",
+        # Individual iQuant futures channels confirmed from its public channel directory.
+        "https://t.me/s/ng_moex",
+        "https://t.me/s/cny_moex",
+        "https://t.me/s/ri_moex",
+        "https://t.me/s/mgnt_moex",
+        "https://t.me/s/br_moex",
     ],
     "telegram-signals-moex": [
         "https://t.me/s/signals_moex",
