@@ -53,3 +53,13 @@ Question: do high-beta stocks participate more reliably in an established market
 
 ## Planned execution
 One deterministic script, tests, and GitHub Actions workflow restoring persisted data only. All hypotheses remain untested until a successful run and report inspection.
+
+
+## Audit status — completed, no promotion
+
+- Corrected audit report: [BATCH_H_AUDIT_BASELINE.md](BATCH_H_AUDIT_BASELINE.md).
+- Corrected successful workflow [#47280401927](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/47280401927); tests/compile, persisted snapshot restore and audit passed; no new candle download.
+- 39 usable equities; last candle 2026-12-03; 1,247 eligible market-proxy dates; 1,122 unmapped calendar dates; zero invalid OHLC rows and zero duplicates.
+- H03 was corrected before the final run: prior 20-session market trend is compared with current-day breadth. The original same-day median-return/breadth condition was logically impossible at the selected extreme thresholds.
+- At H5 / 30 bps, H01: +15.6 bps train, +65.1 in 2025, -32.7 in partial 2026; H02: +6.5, -11.0, -33.3; H03: -60.4, -158.5, -15.0; H04: +22.4, -144.0, -87.7; H05: +22.5, +18.4, -6.8.
+- No stable candidate across periods/horizons. No promotion and no evidence of stable 15% annualized portfolio return.
