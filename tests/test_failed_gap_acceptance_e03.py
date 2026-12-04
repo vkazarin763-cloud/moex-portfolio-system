@@ -30,7 +30,7 @@ class E03Tests(unittest.TestCase):
           {"date":"2024-01-02","open":96,"close":99,"prev_close":100,
            "gap":-.04,"abs_gap":.04,"gap_direction":"down",
            "retrace_fraction":.75,"crossed_previous_close":False},
-          None,None,None,None]}
+          {"date":"2024-01-03","open":99,"close":100},\n          {"date":"2024-01-04","open":100,"close":101},\n          {"date":"2024-01-05","open":101,"close":102},\n          {"date":"2024-01-08","open":102,"close":103}]}
         # A trade can only be emitted when the next-session entry and H-session exit exist.
         result=build_trades(prepared,.02,1,"retrace_50pct")
         self.assertEqual(len(result),1)
