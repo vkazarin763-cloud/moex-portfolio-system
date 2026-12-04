@@ -1,0 +1,57 @@
+name: Finam Daily News Event Windows (Read Only)
+
+on:
+  push:
+    branches:
+      - main
+      - experiment/news-intraday-feasibility
+    paths:
+      - ".github/workflows/finam-news-event-windows.yml"
+      - "scripts/news_event_window_collector.py"
+      - "tests/test_news_event_window_collector.py"
+  schedule:
+    - cron: "20 15 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "News lookback in days (1-2)"
+        required: true
+        default: "1"
+        type: string
+      max_events_per_symbol:
+        description: "Maximum explicitly relevant events per symbol (1-10)"
+        required: true
+        default: "5"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  collect-event-windows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependency
+        run: python -m pip install --disable-pip-version-check requests
+      - name: Run tests
+        run: python -m unittest discover -s tests -p 'test_news_event_window_collector.py' -v
+      - name: Collect compact event windows
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+          DAYS: ${{ inputs.days || '1' }}
+          MAX_EVENTS: ${{ inputs.max_events_per_symbol || '5' }}
+        run: |
+          python scripts/news_event_window_collector.py --days "$DAYS" --max-events-per-symbol "$MAX_EVENTS" --output-dir event-window-output
+      - name: Upload daily event evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finam-news-event-windows-${{ github.run_id }}
+          path: event-window-output/
+          if-no-files-found: warn
+          retention-days: 90
