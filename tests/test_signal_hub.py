@@ -33,6 +33,17 @@ class SignalParserTests(unittest.TestCase):
         self.assertEqual(parse_signal("x", "u", "тикер: ABCD LONG").instrument, "ABCD@MISX")
         self.assertEqual(parse_signal("x", "u", "SBER@MISX LONG").instrument, "SBER@MISX")
 
+    def test_dated_moex_futures_contracts_are_recognized(self):
+        item = parse_signal("telegram", "https://t.me/futures/1", "Si-3.26 LONG интрадей")
+        self.assertEqual(item.instrument, "SI-3.26@FORTS")
+        self.assertEqual(item.direction, "LONG")
+        self.assertEqual(item.horizon, "short")
+        self.assertTrue(any("MOEX futures contract" in note for note in item.parse_notes))
+
+    def test_invalid_futures_expiry_is_not_accepted(self):
+        item = parse_signal("telegram", "u", "BR-13.26 SHORT")
+        self.assertIsNone(item.instrument)
+
     def test_common_issuer_aliases_are_normalized(self):
         self.assertEqual(parse_signal("x", "u", "ALROSA LONG").instrument, "ALRS@MISX")
         self.assertEqual(parse_signal("x", "u", "$LUKOIL LONG").instrument, "LKOH@MISX")
