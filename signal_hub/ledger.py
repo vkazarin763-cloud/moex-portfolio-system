@@ -27,6 +27,10 @@ CREATE TABLE IF NOT EXISTS virtual_trades (
  status TEXT NOT NULL DEFAULT 'open', exit_at TEXT, exit_price REAL,
  exit_reason TEXT, FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
 );
+CREATE TABLE IF NOT EXISTS paper_tracking_exclusions (
+ signal_id TEXT PRIMARY KEY, reason TEXT NOT NULL,
+ FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
+);
 """
 
 
@@ -111,6 +115,11 @@ class Ledger:
                               (signal_id,)).fetchone()
         if not row:
             raise KeyError(signal_id)
+        excluded = self.db.execute(
+            "SELECT 1 FROM paper_tracking_exclusions WHERE signal_id=?", (signal_id,)
+        ).fetchone()
+        if excluded:
+            return False
         instrument, direction, published_at, horizon = row
         if not instrument or direction not in ("LONG", "SHORT") or not published_at:
             return False
@@ -212,7 +221,10 @@ class Ledger:
         rows = self.db.execute("""SELECT s.signal_id,s.instrument,s.direction,s.published_at
             FROM signals s LEFT JOIN virtual_trades t ON t.signal_id=s.signal_id
             WHERE t.signal_id IS NULL AND s.instrument IS NOT NULL
-              AND s.direction IN ('LONG','SHORT') AND s.published_at IS NOT NULL""").fetchall()
+              AND s.direction IN ('LONG','SHORT') AND s.published_at IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM paper_tracking_exclusions x WHERE x.signal_id=s.signal_id
+              )""").fetchall()
         return [{"signal_id":r[0],"instrument":r[1],"direction":r[2],"published_at":r[3]} for r in rows]
 
     def normalize_pending_instrument(self, signal_id: str, instrument: str) -> bool:
@@ -256,6 +268,13 @@ class Ledger:
             "SELECT COUNT(*) FROM virtual_trades WHERE status IN ('open','closed','invalid','archived')"
         ).fetchone()[0]
         observations = self.db.execute("SELECT COUNT(*) FROM price_observations").fetchone()[0]
+        # Freeze every signal collected before the reset, including those that
+        # had never opened a virtual trade, so none can be replayed as a new entry.
+        self.db.execute(
+            """INSERT OR IGNORE INTO paper_tracking_exclusions(signal_id,reason)
+               SELECT signal_id,'Pre-reset signal; excluded from clean baseline'
+               FROM signals"""
+        )
         self.db.execute(
             """UPDATE virtual_trades SET status='archived',
                exit_reason='Archived at clean statistics reset'
