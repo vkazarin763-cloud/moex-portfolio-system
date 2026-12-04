@@ -8,6 +8,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from .parser import parse_signal
+from .options import parse_option_idea
 
 # Public pages only. Telegram sources are public preview pages; no private groups or user sessions.
 PUBLIC_SOURCES = {
@@ -112,9 +113,16 @@ def collect_all(ledger, source_names: list[str] | None = None) -> dict:
         for url in PUBLIC_SOURCES[name]:
             try:
                 signals = collect_page(name, url)
+                option_ideas = 0
                 for signal in signals:
                     ledger.save_signal(signal)
+                    idea = parse_option_idea(signal.get("raw_text", ""))
+                    if idea:
+                        ledger.save_option_idea(signal["signal_id"], idea)
+                        option_ideas += 1
                 report["signals_saved"] += len(signals)
+                report.setdefault("option_ideas_detected", 0)
+                report["option_ideas_detected"] += option_ideas
                 report["pages"].append({"source": name, "url": url, "candidates": len(signals), "status": "ok"})
             except Exception as exc:
                 report["pages"].append({"source": name, "url": url, "status": "error", "error": str(exc)[:300]})
