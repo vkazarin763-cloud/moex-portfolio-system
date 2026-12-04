@@ -35,6 +35,18 @@ RESERVED = {
 }
 # Recognized MOEX futures roots; dated contracts only.
 MOEX_FUTURES_ROOTS = {"SI", "BR", "RI", "MX", "EU", "CNY", "NG", "GOLD", "SILV", "PLT", "PLD"}
+MOEX_FUTURES_CODE_ROOTS = {
+    "BR", "GZ", "YD", "RI", "RM", "MX", "MM", "SI", "EU", "CNY",
+    "NG", "GL", "RTS", "MIX", "SPYF", "NASD", "GOLD", "SILV",
+    "PLD", "PLT", "SBRF", "GAZR", "ROSN", "GMKN", "LKOH", "VTBR",
+    "TATN", "MGNT", "YNDF", "IMOEX"
+}
+MOEX_FUTURES_MONTH_CODES = "FGHJKMNQUVXZ"
+FUTURES_CODE_RE = re.compile(
+    r"(?<![A-ZА-ЯЁ0-9])#?(" +
+    "|".join(sorted(MOEX_FUTURES_CODE_ROOTS, key=len, reverse=True)) +
+    r")([" + MOEX_FUTURES_MONTH_CODES + r"])([0-9])(?![A-ZА-ЯЁ0-9])", re.I
+)
 FUTURES_RE = re.compile(
     r"(?<![A-ZА-ЯЁ0-9])(?:ФЬЮЧЕРС\s+)?(" +
     "|".join(sorted(MOEX_FUTURES_ROOTS, key=len, reverse=True)) +
@@ -76,6 +88,7 @@ def parse_signal(source: str, source_url: str, raw_text: str,
             notes.append("Both LONG and SHORT markers found; direction requires review")
 
     # Parse a dated MOEX futures contract before stock ticker detection.
+    futures_code_match = FUTURES_CODE_RE.search(upper)
     futures_match = FUTURES_RE.search(upper)
     instrument = None
     if futures_match:
@@ -87,6 +100,9 @@ def parse_signal(source: str, source_url: str, raw_text: str,
             notes.append("MOEX futures contract; quote must be validated against Finam active instruments")
         else:
             notes.append("Futures contract has an invalid expiry month")
+    if futures_code_match and instrument is None:
+        instrument = f"{futures_code_match.group(1).upper()}{futures_code_match.group(2).upper()}{futures_code_match.group(3)}@FORTS"
+        notes.append("MOEX futures contract code; quote must be validated against Finam active instruments")
     ticker_match = None
     for match in TICKER_RE.finditer(upper):
         ticker, mic = match.group(1).upper(), match.group(2)
