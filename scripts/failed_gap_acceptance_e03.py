@@ -57,7 +57,7 @@ def prepare(histories):
     return out,threshold,len(train_abs)
 
 def classify(item,threshold):
-    if item is None or item["abs_gap"]<threshold: return None
+    if item is None or "abs_gap" not in item or item["abs_gap"]<threshold: return None
     failed=item["retrace_fraction"]>=RETRACE_FRACTION
     crossed=item["crossed_previous_close"]
     if failed: return "failed_gap_50pct"
