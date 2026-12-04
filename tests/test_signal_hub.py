@@ -809,3 +809,49 @@ class SmartLabOptionsCollectorTests(unittest.TestCase):
             self.assertEqual(result["status"], "empty")
             self.assertEqual(result["strategies_saved"], 0)
             ledger.close()
+
+
+class OptionStrategyClassificationTests(unittest.TestCase):
+    def test_trade_diary_is_not_mistaken_for_a_new_recommendation(self):
+        from signal_hub.option_strategy_parser import analyze_option_strategy
+        legs = [
+            {"option_type": "PUT", "strike": 155.0, "action": None, "expiration_date": None},
+            {"option_type": "PUT", "strike": 155.0, "action": None, "expiration_date": None},
+            {"option_type": "PUT", "strike": 144.0, "action": None, "expiration_date": None},
+        ]
+        result = analyze_option_strategy(
+            "Опционный разбор",
+            "Текущая позиция: держу путы 155 и 144. Закрыл часть, тейк-план на завтра.",
+            legs,
+        )
+        self.assertEqual(result["content_class"], "TRADE_JOURNAL")
+        self.assertEqual(result["strategy_family"], "SINGLE_OPTION")
+        self.assertEqual(len(result["legs"]), 2)
+        self.assertFalse(result["is_actionable_candidate"])
+
+    def test_educational_post_is_separated_from_trade_idea(self):
+        from signal_hub.option_strategy_parser import analyze_option_strategy
+        result = analyze_option_strategy(
+            "Опционные виражи в калькуляторе",
+            "Разбор теории: как работает календарный спред и можно ли заработать.",
+            [],
+        )
+        self.assertEqual(result["content_class"], "EDUCATIONAL")
+        self.assertEqual(result["strategy_family"], "CALENDAR_SPREAD")
+        self.assertFalse(result["is_actionable_candidate"])
+
+    def test_multi_leg_recommendation_candidate_requires_complete_legs(self):
+        from signal_hub.option_strategy_parser import analyze_option_strategy
+        legs = [
+            {"option_type": "CALL", "strike": 44.0, "action": None, "expiration_date": None},
+            {"option_type": "PUT", "strike": 38.0, "action": None, "expiration_date": None},
+        ]
+        result = analyze_option_strategy(
+            "Идея купить волатильность",
+            "Предлагаю купить стрэнгл: CALL 44 + PUT 38.",
+            legs,
+        )
+        self.assertEqual(result["content_class"], "RECOMMENDATION_CANDIDATE")
+        self.assertEqual(result["strategy_family"], "STRANGLE")
+        self.assertEqual(len(result["legs"]), 2)
+        self.assertFalse(result["is_actionable_candidate"])
