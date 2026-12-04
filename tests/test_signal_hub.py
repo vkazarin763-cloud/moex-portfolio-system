@@ -15,6 +15,18 @@ class SignalParserTests(unittest.TestCase):
         self.assertEqual(item.instrument, "SBER@MISX")
         self.assertEqual(item.completeness, "incomplete")
 
+    def test_ordinary_uppercase_words_are_not_tickers(self):
+        item = parse_signal("telegram", "https://t.me/example/2",
+                            "BEST LONG signal MIX ALL market")
+        self.assertIsNone(item.instrument)
+        self.assertEqual(item.direction, "LONG")
+        self.assertEqual(item.completeness, "incomplete")
+
+    def test_explicit_ticker_notation_is_preserved(self):
+        self.assertEqual(parse_signal("x", "u", "$SBER LONG").instrument, "SBER@MISX")
+        self.assertEqual(parse_signal("x", "u", "тикер: ABCD LONG").instrument, "ABCD@MISX")
+        self.assertEqual(parse_signal("x", "u", "SBER@MISX LONG").instrument, "SBER@MISX")
+
     def test_short_medium_long_horizons(self):
         self.assertEqual(parse_signal("x", "u", "GAZP SHORT интрадей").horizon, "short")
         self.assertEqual(parse_signal("x", "u", "LKOH LONG среднесрок").horizon, "medium")
