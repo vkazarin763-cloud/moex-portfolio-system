@@ -163,23 +163,37 @@ class Ledger:
         self.db.commit()
         return cur.rowcount > 0
 
+    def invalidate_open_trades_for_instrument(self, instrument: str, reason: str) -> int:
+        """Keep bad legacy trades in the archive, but exclude them from live tracking and P&L."""
+        cur = self.db.execute(
+            """UPDATE virtual_trades SET status='invalid', exit_reason=?
+               WHERE instrument=? AND status='open'""",
+            (("Invalid instrument: " + reason)[:300], instrument))
+        self.db.commit()
+        return cur.rowcount
+
     def open_trade_instruments(self) -> list[str]:
         rows = self.db.execute("SELECT DISTINCT instrument FROM virtual_trades WHERE status='open'").fetchall()
         return [r[0] for r in rows]
 
     def report(self) -> dict[str, Any]:
         signals = self.db.execute("SELECT COUNT(*), SUM(completeness='complete'), SUM(completeness='incomplete') FROM signals").fetchone()
-        trades = self.db.execute("SELECT COUNT(*), SUM(status='open'), AVG(gross_return_pct) FROM virtual_trades").fetchone()
+        trades = self.db.execute("""SELECT COUNT(*), SUM(status='open'), AVG(gross_return_pct)
+            FROM virtual_trades WHERE status!='invalid'""").fetchone()
+        invalid_trades = self.db.execute(
+            "SELECT COUNT(*) FROM virtual_trades WHERE status='invalid'").fetchone()[0]
         sources = self.db.execute("SELECT source,COUNT(*) FROM signals GROUP BY source ORDER BY COUNT(*) DESC").fetchall()
         grouped = self.db.execute("""SELECT s.source,COALESCE(s.author,'unknown'),COALESCE(s.direction,'unknown'),
             COALESCE(s.horizon,'unknown'),COUNT(t.signal_id),AVG(t.gross_return_pct)
-            FROM signals s LEFT JOIN virtual_trades t ON t.signal_id=s.signal_id
+            FROM signals s LEFT JOIN virtual_trades t
+              ON t.signal_id=s.signal_id AND t.status!='invalid'
             GROUP BY s.source,s.author,s.direction,s.horizon ORDER BY s.source,s.author,s.direction,s.horizon""").fetchall()
         performance = [{"source":r[0],"author":r[1],"direction":r[2],"horizon":r[3],
                         "virtual_trades":r[4],"avg_gross_return_pct":r[5]} for r in grouped]
         return {"signals_total": signals[0], "signals_complete": signals[1] or 0,
                 "signals_incomplete": signals[2] or 0, "virtual_trades_total": trades[0],
-                "virtual_trades_open": trades[1] or 0, "all_virtual_trades_avg_gross_return_pct": trades[2],
+                "virtual_trades_open": trades[1] or 0, "virtual_trades_invalid": invalid_trades,
+                "all_virtual_trades_avg_gross_return_pct": trades[2],
                 "signals_by_source": {k:v for k,v in sources},
                 "performance_by_source_author_direction_horizon": performance}
 
