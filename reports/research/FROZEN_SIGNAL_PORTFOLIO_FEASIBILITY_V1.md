@@ -1,8 +1,8 @@
 # Frozen Signal Portfolio Feasibility v1
 
 Date: 2026-12-04  
-Workflow: [#47254038936](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/47254038936)  
-Artifact: `frozen-signal-portfolio-v1` (ID `15801407855`)  
+Workflow: [#47254047174](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/47254038936)  
+Artifact: `frozen-signal-portfolio-v1` (ID `15802592922`)  
 Branch: `experiment/market-pattern-discovery`  
 Status: feasibility experiment only; no strategy approval.
 
