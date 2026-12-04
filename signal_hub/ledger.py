@@ -123,6 +123,27 @@ class Ledger:
               AND s.direction IN ('LONG','SHORT') AND s.published_at IS NOT NULL""").fetchall()
         return [{"signal_id":r[0],"instrument":r[1],"direction":r[2],"published_at":r[3]} for r in rows]
 
+    def normalize_pending_instrument(self, signal_id: str, instrument: str) -> bool:
+        cur = self.db.execute("""UPDATE signals SET instrument=? WHERE signal_id=?
+            AND NOT EXISTS (SELECT 1 FROM virtual_trades WHERE virtual_trades.signal_id=signals.signal_id)""",
+            (instrument, signal_id))
+        self.db.commit()
+        return cur.rowcount > 0
+
+    def reject_pending_instrument(self, signal_id: str, reason: str) -> bool:
+        row = self.db.execute("SELECT parse_notes FROM signals WHERE signal_id=?", (signal_id,)).fetchone()
+        if not row:
+            return False
+        notes = json.loads(row[0] or "[]")
+        note = "Excluded from Finam virtual tracking: " + reason[:180]
+        if note not in notes:
+            notes.append(note)
+        cur = self.db.execute("""UPDATE signals SET instrument=NULL,parse_notes=? WHERE signal_id=?
+            AND NOT EXISTS (SELECT 1 FROM virtual_trades WHERE virtual_trades.signal_id=signals.signal_id)""",
+            (json.dumps(notes, ensure_ascii=False), signal_id))
+        self.db.commit()
+        return cur.rowcount > 0
+
     def open_trade_instruments(self) -> list[str]:
         rows = self.db.execute("SELECT DISTINCT instrument FROM virtual_trades WHERE status='open'").fetchall()
         return [r[0] for r in rows]
