@@ -59,13 +59,19 @@ jobs:
 
           client = FinamMarketData()
           client._load_assets()
-          forts = sorted({v for v in client._assets_by_ticker.values() if v.endswith("@FORTS")})
+          symbols = sorted(set(client._assets_by_ticker.values()))
+          forts = [v for v in symbols if v.endswith("@FORTS")]
+          market_codes = Counter(v.rsplit("@", 1)[1] for v in symbols if "@" in v)
+          non_stock_symbols = [v for v in symbols if "@" in v and not v.endswith("@MISX")]
           result = {
               "rejected_instruments_total": len(rejected),
               "rejection_reasons": [{"reason": k, "count": v} for k, v in reasons.most_common()],
               "rejected_signals": rejected[:250],
               "finam_active_forts_symbols_total": len(forts),
               "finam_active_forts_symbols_sample": forts[:300],
+              "finam_active_symbols_total": len(symbols),
+              "finam_market_code_counts": [{"mic": k, "count": v} for k, v in market_codes.most_common()],
+              "finam_non_misx_symbols_sample": non_stock_symbols[:200],
           }
           with open("finam-instrument-diagnostics.json", "w", encoding="utf-8") as f:
               json.dump(result, f, ensure_ascii=False, indent=2)
@@ -73,7 +79,9 @@ jobs:
               "rejected_instruments_total": len(rejected),
               "rejection_reasons": result["rejection_reasons"],
               "finam_active_forts_symbols_total": len(forts),
-              "finam_active_forts_symbols_sample": forts[:80],
+              "finam_active_symbols_total": len(symbols),
+              "finam_market_code_counts": result["finam_market_code_counts"],
+              "finam_non_misx_symbols_sample": non_stock_symbols[:80],
           }, ensure_ascii=False))
           PY
       - name: Persist signal archive
