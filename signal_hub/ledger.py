@@ -311,10 +311,21 @@ class Ledger:
     def save_option_strategy_idea(self, idea: dict[str, Any]) -> None:
         """Store multi-leg option analysis separately; never treat it as an underlying signal."""
         self.db.execute(
-            """INSERT OR IGNORE INTO option_strategy_ideas
+            """INSERT INTO option_strategy_ideas
                (strategy_id,source,source_url,author,published_at,underlying_symbol,
                 strategy_type,parsed_legs,parsing_status,raw_text,collected_at)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+               VALUES(?,?,?,?,?,?,?,?,?,?,?)
+               ON CONFLICT(strategy_id) DO UPDATE SET
+                 source=excluded.source,
+                 source_url=excluded.source_url,
+                 author=excluded.author,
+                 published_at=excluded.published_at,
+                 underlying_symbol=excluded.underlying_symbol,
+                 strategy_type=excluded.strategy_type,
+                 parsed_legs=excluded.parsed_legs,
+                 parsing_status=excluded.parsing_status,
+                 raw_text=excluded.raw_text,
+                 collected_at=excluded.collected_at""",
             (idea["strategy_id"], idea["source"], idea["source_url"], idea.get("author"),
              idea.get("published_at"), idea.get("underlying_symbol"), idea.get("strategy_type"),
              json.dumps(idea.get("parsed_legs") or [], ensure_ascii=False),
