@@ -35,5 +35,5 @@ class PortfolioTests(unittest.TestCase):
         self.assertLessEqual(result["max_positions"], 5)
         self.assertEqual(result["capacity_skips"], 2)
 
-if __tests__:
+if __name__ == "__main__":
     unittest.main()
