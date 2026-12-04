@@ -38,11 +38,18 @@ jobs:
       - name: Install dependency
         run: python -m pip install --disable-pip-version-check requests
 
+      - name: Run unit tests
+        run: python -m unittest tests.test_news_intraday_probe -v
+
       - name: Validate inputs
+        env:
+          PROBE_DAYS: ${{ inputs.days }}
+          PROBE_MAX_PAGES: ${{ inputs.max_pages }}
         run: |
           python - <<'PY'
-          days = int("${{ inputs.days }}")
-          pages = int("${{ inputs.max_pages }}")
+          import os
+          days = int(os.environ["PROBE_DAYS"])
+          pages = int(os.environ["PROBE_MAX_PAGES"])
           if not 1 <= days <= 30:
               raise SystemExit("days must be between 1 and 30")
           if not 1 <= pages <= 50:
@@ -52,11 +59,14 @@ jobs:
       - name: Fetch news and intraday sample (read-only)
         env:
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+          PROBE_DAYS: ${{ inputs.days }}
+          PROBE_MAX_PAGES: ${{ inputs.max_pages }}
+          PROBE_SYMBOL: ${{ inputs.symbol }}
         run: |
           python scripts/news_intraday_probe.py \
-            --days "${{ inputs.days }}" \
-            --max-pages "${{ inputs.max_pages }}" \
-            --symbol "${{ inputs.symbol }}" \
+            --days "$PROBE_DAYS" \
+            --max-pages "$PROBE_MAX_PAGES" \
+            --symbol "$PROBE_SYMBOL" \
             --output-dir probe-output
 
       - name: Upload probe evidence
