@@ -39,6 +39,12 @@ CREATE TABLE IF NOT EXISTS option_virtual_trades (
  latest_premium REAL NOT NULL, gross_return_pct REAL NOT NULL,
  status TEXT NOT NULL DEFAULT 'open', FOREIGN KEY(signal_id) REFERENCES option_ideas(signal_id)
 );
+CREATE TABLE IF NOT EXISTS option_strategy_ideas (
+ strategy_id TEXT PRIMARY KEY, source TEXT NOT NULL, source_url TEXT NOT NULL,
+ author TEXT, published_at TEXT, underlying_symbol TEXT, strategy_type TEXT,
+ parsed_legs TEXT NOT NULL, parsing_status TEXT NOT NULL, raw_text TEXT NOT NULL,
+ collected_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS paper_tracking_exclusions (
  signal_id TEXT PRIMARY KEY, reason TEXT NOT NULL,
  FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
@@ -301,6 +307,29 @@ class Ledger:
     def open_trade_instruments(self) -> list[str]:
         rows = self.db.execute("SELECT DISTINCT instrument FROM virtual_trades WHERE status='open'").fetchall()
         return [r[0] for r in rows]
+
+    def save_option_strategy_idea(self, idea: dict[str, Any]) -> None:
+        """Store multi-leg option analysis separately; never treat it as an underlying signal."""
+        self.db.execute(
+            """INSERT OR IGNORE INTO option_strategy_ideas
+               (strategy_id,source,source_url,author,published_at,underlying_symbol,
+                strategy_type,parsed_legs,parsing_status,raw_text,collected_at)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            (idea["strategy_id"], idea["source"], idea["source_url"], idea.get("author"),
+             idea.get("published_at"), idea.get("underlying_symbol"), idea.get("strategy_type"),
+             json.dumps(idea.get("parsed_legs") or [], ensure_ascii=False),
+             idea.get("parsing_status", "review_required"), idea["raw_text"],
+             idea["collected_at"]),
+        )
+        self.db.commit()
+
+    def option_strategy_report(self) -> dict[str, Any]:
+        total, review = self.db.execute(
+            """SELECT COUNT(*),SUM(parsing_status='review_required')
+               FROM option_strategy_ideas"""
+        ).fetchone()
+        return {"option_strategy_ideas_total": total or 0,
+                "option_strategy_ideas_review_required": review or 0}
 
     def save_option_idea(self, signal_id: str, idea: dict[str, Any]) -> None:
         """Persist a fully specified option idea separately from stock/futures signals."""
