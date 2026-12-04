@@ -28,10 +28,10 @@ Signal: market proxy positive and residual <= q10 => LONG stock; market proxy ne
 Question: do extreme relative laggards/overreactors converge toward the market direction?
 
 ## H03 — Breadth/price disagreement
-Feature: same-day market proxy return and breadth. Train q20/q80 breadth thresholds.
-Signal: market proxy positive with breadth <= q20 => SHORT; market proxy negative with breadth >= q80 => LONG.
-Question: does a disagreement between median price direction and participation predict a reversal?
-This is deliberately distinct from H01: it trades only the disagreement cell.
+Feature: trailing 20-session market proxy return strictly before signal date, plus same-day breadth. Train q20/q80 breadth thresholds.
+Signal: prior market trend positive with current breadth <= q20 => SHORT; prior market trend negative with current breadth >= q80 => LONG.
+Question: does weak participation during an established uptrend, or unusually broad participation during a downtrend, predict reversal?
+This avoids the logical impossibility of combining a positive median daily return with an extremely low advancing share (or vice versa).
 
 ## H04 — Dispersion shock with market direction
 Feature: same-day cross-sectional return dispersion. Train q80 threshold. Signal only when dispersion exceeds q80; direction follows same-day market proxy (LONG if positive, SHORT if negative).
