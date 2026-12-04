@@ -87,6 +87,9 @@ def simulate_period(histories, signals, start, end, cost_bps):
     daily_rows = []
     skipped_capacity = 0
     skipped_symbol_busy = 0
+    entered_count = 0
+    exited_count = 0
+    peak_positions = 0
     cost_rate = cost_bps / 10000.0
     for day in dates:
         # Open new positions using the previous close NAV and fixed 20% slots.
@@ -113,6 +116,8 @@ def simulate_period(histories, signals, start, end, cost_bps):
                 **sig, "entry_price": entry, "budget": budget,
                 "last_mark": entry, "equity_value": budget,
             }
+            entered_count += 1
+            peak_positions = max(peak_positions, len(positions))
         # Mark to current close; absent symbol bars carry the last mark.
         exits = []
         for symbol, pos in list(positions.items()):
@@ -130,6 +135,7 @@ def simulate_period(histories, signals, start, end, cost_bps):
         for symbol in exits:
             pos = positions.pop(symbol)
             cash += max(0.0, pos["equity_value"] - pos["budget"] * cost_rate / 2.0)
+            exited_count += 1
         nav = cash + sum(max(0.0, p["equity_value"]) for p in positions.values())
         if not math.isfinite(nav) or nav <= 0:
             raise RuntimeError("Portfolio NAV became non-positive or non-finite")
@@ -148,9 +154,11 @@ def simulate_period(histories, signals, start, end, cost_bps):
         "total_return_pct": total_return * 100, "annualized_return_pct": cagr * 100,
         "max_drawdown_pct": max_drawdown(nav_curve) * 100,
         "sharpe_daily_252": avg / sd * math.sqrt(252) if sd > 0 else None,
-        "final_nav": nav_curve[-1], "trades_entered": sum(len(v) for v in entries.values()),
+        "final_nav": nav_curve[-1], "trades_entered": entered_count, "trades_exited": exited_count,
+        "candidate_signals": sum(len(v) for v in entries.values()),
         "capacity_skips": skipped_capacity, "same_symbol_busy_skips": skipped_symbol_busy,
-        "max_positions": MAX_POSITIONS, "slot_weight_pct": SLOT_WEIGHT * 100,
+        "max_positions_cap": MAX_POSITIONS, "max_positions_observed": peak_positions,
+        "slot_weight_pct": SLOT_WEIGHT * 100,
         "daily_equity_curve": daily_rows,
     }
 
