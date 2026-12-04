@@ -691,3 +691,49 @@ class BCSOptionStrategyCollectorTests(unittest.TestCase):
             self.assertEqual(ledger.report()["signals_total"], 0)
             self.assertEqual(ledger.report()["virtual_trades_total"], 0)
             ledger.close()
+
+    def test_bcs_antibot_shell_is_reported_as_blocked(self):
+        from unittest.mock import patch
+        from signal_hub.sources import collect_bcs_option_strategies
+        class Response:
+            text = '<html><body><js-challenge-loader></js-challenge-loader><div id="id_captcha_frame_div"></div></body></html>'
+            def raise_for_status(self):
+                return None
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "bcs-blocked.sqlite")
+            with patch("signal_hub.sources.requests.get", return_value=Response()):
+                result = collect_bcs_option_strategies(
+                    ledger, "https://bcs-express.ru/profit/tags/options"
+                )
+            self.assertEqual(result["status"], "blocked")
+            self.assertEqual(result["strategies_saved"], 0)
+            ledger.close()
+
+    def test_bcs_direct_article_body_fallback_is_archived(self):
+        from unittest.mock import patch
+        from signal_hub.sources import collect_bcs_option_strategies
+        html = """
+        <html><body><div class="content">
+        Автор: trader_x. Разбор опционной доски $RUAL. До экспирации 26 дней.
+        Call 24 + Put 20. Короткий стрэнгл. Экспирация 16.12.2026.
+        </div></body></html>
+        """
+        class Response:
+            text = html
+            def raise_for_status(self):
+                return None
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "bcs-direct.sqlite")
+            with patch("signal_hub.sources.requests.get", return_value=Response()):
+                result = collect_bcs_option_strategies(
+                    ledger, "https://bcs-express.ru/profit/post/example"
+                )
+            self.assertEqual(result["strategies_saved"], 1)
+            self.assertEqual(result["status"], "ok")
+            row = ledger.db.execute(
+                "SELECT underlying_symbol,parsed_legs FROM option_strategy_ideas"
+            ).fetchone()
+            self.assertEqual(row[0], "RUAL@MISX")
+            self.assertIn('"CALL"', row[1])
+            self.assertIn('"PUT"', row[1])
+            ledger.close()
