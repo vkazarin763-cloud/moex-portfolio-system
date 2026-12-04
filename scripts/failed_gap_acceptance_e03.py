@@ -76,7 +76,7 @@ def build_trades(prepared,threshold,horizon,variant):
                 group="failed_gap_crossed_prior_close"
             elif variant!="retrace_50pct":
                 raise ValueError(f"Unknown variant: {variant}")
-            if i+1+horizon>=len(rows): continue
+            if i+horizon>=len(rows): continue
             entry= num(rows[i+1] and {"open":rows[i+1].get("open")} or {},"open")
             exit_px=num(rows[i+horizon] or {},"close")
             if entry is None or exit_px is None or entry<=0 or exit_px<=0: continue
@@ -177,8 +177,8 @@ def run(data_dir,calendar_path,out_dir):
     target.write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False),encoding="utf-8")
     print(json.dumps({"instruments":coverage["instruments"],"gap_threshold_pct":gap_threshold*100,
         "summary":[{"h":r["horizon_sessions"],"definition":r["rejection_definition"],
-            "2025":r["results"]["validation_2025"]["failed_gap_50pct"]["by_cost_bps"]["30"],
-            "2026_partial":r["results"]["test_2026_partial"]["failed_gap_50pct"]["by_cost_bps"]["30"],
+            "2025":r["results"]["validation_2025"][("failed_gap_crossed_prior_close" if r["rejection_definition"]=="crossed_previous_close" else "failed_gap_50pct")]["by_cost_bps"]["30"],
+            "2026_partial":r["results"]["test_2026_partial"][("failed_gap_crossed_prior_close" if r["rejection_definition"]=="crossed_previous_close" else "failed_gap_50pct")]["by_cost_bps"]["30"],
             "controls_2025":r["results"]["validation_2025"]["ordinary_gap_control"]["by_cost_bps"]["30"],
             "controls_2026":r["results"]["test_2026_partial"]["ordinary_gap_control"]["by_cost_bps"]["30"]}
             for r in reports]},ensure_ascii=False))
