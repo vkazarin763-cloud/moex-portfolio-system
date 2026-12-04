@@ -751,13 +751,18 @@ class SmartLabOptionsCollectorTests(unittest.TestCase):
         </body></html>
         """
         article = """
-        <html><body><article class="post-content">
-          <h1>Природный газ. Опционный расклад</h1>
-          <time datetime="2026-11-26T10:00:00+03:00"></time>
-          Автор: trader_x. NGZ6. Рассматриваю CALL 3.5 и PUT 3.0,
-          стратегия стрэнгл на экспирацию. Это обзор возможной конструкции,
-          не готовая рекомендация BUY или SELL.
-        </article></body></html>
+        <html><body><div class="topic">
+          <h1 class="title">Природный газ. Опционный расклад</h1>
+          <ul class="action blog_more">
+            <li class="date">26 ноября 2026, 10:00</li>
+            <li class="author"><a>trader_x</a></li>
+          </ul>
+          <div class="content">
+            Автор: trader_x. NGZ6. Рассматриваю CALL 3.5 и PUT 3.0,
+            стратегия стрэнгл на экспирацию. Это обзор возможной конструкции,
+            не готовая рекомендация BUY или SELL.
+          </div>
+        </div></body></html>
         """
         class Response:
             def __init__(self, text): self.text = text
@@ -780,6 +785,11 @@ class SmartLabOptionsCollectorTests(unittest.TestCase):
             self.assertTrue(all(row[0] == "smart-lab-options" for row in rows))
             gas = next(row for row in rows if '"CALL"' in row[2] and '"PUT"' in row[2])
             self.assertEqual(gas[3], "review_required")
+            metadata = ledger.db.execute(
+                "SELECT author,published_at FROM option_strategy_ideas LIMIT 1"
+            ).fetchone()
+            self.assertEqual(metadata[0], "trader_x")
+            self.assertTrue(metadata[1].startswith("2026-11-26T10:00:00"))
             self.assertEqual(ledger.report()["signals_total"], 0)
             self.assertEqual(ledger.report()["virtual_trades_total"], 0)
             ledger.close()
