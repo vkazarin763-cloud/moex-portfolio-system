@@ -107,7 +107,7 @@ def generate_events(histories,bydate,market,residual,semis,efficiency,thresholds
             dispersion[d]=statistics.pstdev(v["ret"] for v in items.values())
             if total>0:
                 concentration=sum(sorted((abs(v["ret"]) for v in items.values()),reverse=True)[:3])/total
-                if d>TRAIN_END and concentration>=thresholds["f04_concentration_q80"] and abs(market[d])>1e-12:
+                if concentration>=thresholds["f04_concentration_q80"] and abs(market[d])>1e-12:
                     for sym,v in items.items():
                         i=next((j for j,r in enumerate(histories[sym]) if r["date"]==d),None)
                         if i is not None and i+1<len(histories[sym]):
@@ -118,12 +118,12 @@ def generate_events(histories,bydate,market,residual,semis,efficiency,thresholds
     for sym,rows in histories.items():
         idx={r["date"]:i for i,r in enumerate(rows)}
         for d,r in residual[sym].items():
-            if d>TRAIN_END and d in idx and r<=rlo:
+            if d in idx and r<=rlo:
                 events["F01_residual_shock"].append(make_event("F01_residual_shock",sym,rows,idx[d],1,{"residual":r}))
-            elif d>TRAIN_END and d in idx and r>=rhi:
+            elif d in idx and r>=rhi:
                 events["F01_residual_shock"].append(make_event("F01_residual_shock",sym,rows,idx[d],-1,{"residual":r}))
         for (s,d),(eff,cum) in efficiency.items():
-            if s!=sym or d<=TRAIN_END:continue
+            if s!=sym:continue
             i=idx[d]
             if eff>=thresholds["f05_efficiency_q80"] and cum<=thresholds["f05_residual_q33"]:
                 events["F05_residual_trend_efficiency"].append(make_event("F05_residual_trend_efficiency",sym,rows,i,-1,{"efficiency":eff,"cum_residual":cum}))
@@ -136,7 +136,7 @@ def generate_events(histories,bydate,market,residual,semis,efficiency,thresholds
     for sym,rows in histories.items():
         idx={r["date"]:i for i,r in enumerate(rows)}
         for (s,d),ratio in semis.items():
-            if s!=sym or d<=TRAIN_END or ratio< thresholds["f03_semivar_q80"]:continue
+            if s!=sym or ratio< thresholds["f03_semivar_q80"]:continue
             i=idx[d]; dayret=float(rows[i]["close"])/float(rows[i-1]["close"])-1
             if dayret<=negshock:
                 events["F03_downshock_continue"].append(make_event("F03_downshock_continue",sym,rows,i,-1,{"imbalance":ratio}))
@@ -149,7 +149,7 @@ def generate_events(histories,bydate,market,residual,semis,efficiency,thresholds
     if corr_train:
         corr_cut=qtile(corr_train,.80)
         for k,(d,corr,n_pairs) in enumerate(corr_series):
-            if d<=TRAIN_END or corr<corr_cut or k+5>=len(corr_series):continue
+            if corr<corr_cut or k+5>=len(corr_series):continue
             d2,c2,_=corr_series[k+5]
             ds=[x for x in dispersion if d<x<=d2]
             if not ds:continue
@@ -245,12 +245,18 @@ def run(data_dir,calendar_path,out_dir):
     report["hypotheses"]=descriptions
     # F02 event study stats and unconditional reference.
     f02=events.get("F02_correlation_shock",[])
-    report["event_studies"]["F02"]={"n":len(f02),"mean_delta_corr_h5":mean([x["delta_corr_h5"] for x in f02]),
-      "median_delta_corr_h5":median([x["delta_corr_h5"] for x in f02]),
-      "mean_delta_dispersion_h5":mean([x["delta_dispersion_h5"] for x in f02 if x["delta_dispersion_h5"] is not None]),
-      "median_delta_dispersion_h5":median([x["delta_dispersion_h5"] for x in f02 if x["delta_dispersion_h5"] is not None]),
-      "unconditional_mean_delta_corr_h5":mean([corr_series[j+5][1]-corr_series[j][1] for j in range(max(0,len(corr_series)-5)) if corr_series[j][0]>TRAIN_END]),
-      "unconditional_median_delta_corr_h5":median([corr_series[j+5][1]-corr_series[j][1] for j in range(max(0,len(corr_series)-5)) if corr_series[j][0]>TRAIN_END])}
+    report["event_studies"]["F02"]={}
+    for pname,(pstart,pend) in SPLITS.items():
+        selected=[x for x in f02 if x["date"]>=pstart and (pend is None or x["end_date"]<=pend)]
+        controls=[corr_series[j+5][1]-corr_series[j][1] for j in range(max(0,len(corr_series)-5))
+                  if corr_series[j][0]>=pstart and (pend is None or corr_series[j+5][0]<=pend)]
+        report["event_studies"]["F02"][pname]={"n":len(selected),
+          "mean_delta_corr_h5":mean([x["delta_corr_h5"] for x in selected]),
+          "median_delta_corr_h5":median([x["delta_corr_h5"] for x in selected]),
+          "mean_delta_dispersion_h5":mean([x["delta_dispersion_h5"] for x in selected if x["delta_dispersion_h5"] is not None]),
+          "median_delta_dispersion_h5":median([x["delta_dispersion_h5"] for x in selected if x["delta_dispersion_h5"] is not None]),
+          "unconditional_mean_delta_corr_h5":mean(controls),
+          "unconditional_median_delta_corr_h5":median(controls)}
     for h in HORIZONS:
         trades=backtest(events,histories,h)
         for hyp in sorted(set(t["hypothesis"] for t in trades)):
