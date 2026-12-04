@@ -1,6 +1,13 @@
 name: Finam Daily News Event Windows (Read Only)
 
 on:
+  push:
+    branches:
+      - experiment/news-intraday-feasibility
+    paths:
+      - ".github/workflows/finam-news-event-windows.yml"
+      - "scripts/news_event_window_collector.py"
+      - "tests/test_news_event_window_collector.py"
   schedule:
     - cron: "20 15 * * 1-5"
   workflow_dispatch:
