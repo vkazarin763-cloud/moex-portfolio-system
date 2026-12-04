@@ -1,0 +1,46 @@
+name: Collect external MOEX signals
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: external-signal-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: rebuild/external-signals
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Collect public signal pages
+        run: python -m signal_hub.cli collect-public | tee collection-summary.json
+      - name: Persist signal archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/signals.sqlite3
+          if ! git diff --cached --quiet; then
+            git commit -m "Update external signal archive [skip ci]"
+            git push
+          fi
+      - name: Upload collection summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-signal-collection-${{ github.run_id }}
+          path: collection-summary.json
+          if-no-files-found: warn
+          retention-days: 30
