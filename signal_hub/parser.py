@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from .models import Signal
 
 TICKER_RE = re.compile(r"(?<![A-ZА-ЯЁ0-9])([A-Z]{2,6})(?:@MISX)?(?![A-ZА-ЯЁ0-9])")
+RESERVED = {"LONG", "SHORT", "BUY", "SELL", "ENTRY", "STOP", "TARGET", "TAKE", "PROFIT", "LOSS", "TP", "SL"}
 PRICE_RE = re.compile(r"(?:цель|тейк|tp|target|стоп|sl|вход|entry)?\s*[:=]?\s*(\d{1,6}(?:[.,]\d{1,4})?)", re.I)
 
 
@@ -34,7 +35,7 @@ def parse_signal(source: str, source_url: str, raw_text: str,
         else:
             notes.append("Both LONG and SHORT markers found; direction requires review")
 
-    ticker_match = TICKER_RE.search(upper)
+    ticker_match = next((m for m in TICKER_RE.finditer(upper) if m.group(1) not in RESERVED), None)
     instrument = ticker_match.group(1) + "@MISX" if ticker_match else None
     if instrument is None:
         notes.append("Instrument not recognized")
