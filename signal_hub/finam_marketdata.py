@@ -165,9 +165,27 @@ class FinamMarketData:
         parsed = datetime.fromisoformat(str(timestamp).replace("Z", "+00:00"))
         if parsed.tzinfo is None:
             parsed = parsed.replace(tzinfo=timezone.utc)
+        def number(name):
+            item = quote_data.get(name)
+            raw = item.get("value") if isinstance(item, dict) else item
+            try:
+                return float(raw) if raw not in (None, "") else None
+            except (TypeError, ValueError):
+                return None
+
         return {
             "instrument": resolved,
             "price": value,
+            "bid": number("bid"),
+            "ask": number("ask"),
             "observed_at": parsed.isoformat(),
             "source": "Finam Trade API",
+            "open_interest": number("open_interest"),
+            "implied_volatility": number("implied_volatility"),
+            "theoretical_price": number("theoretical_price"),
+            "delta": number("delta"),
+            "gamma": number("gamma"),
+            "theta": number("theta"),
+            "vega": number("vega"),
+            "rho": number("rho"),
         }
