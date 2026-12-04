@@ -37,9 +37,9 @@ def _dt(value: str) -> datetime:
 
 def _normalized_signal_text(value: str) -> str:
     value = value.lower()
-    value = re.sub(r"https?://\\S+", " ", value)
+    value = re.sub(r"https?://\S+", " ", value)
     value = re.sub(r"@[a-z0-9_]+", " ", value)
-    value = re.sub(r"[^\\w]+", " ", value, flags=re.UNICODE)
+    value = re.sub(r"[^\w]+", " ", value, flags=re.UNICODE)
     return " ".join(value.split())
 
 
