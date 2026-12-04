@@ -48,5 +48,5 @@ class E03Tests(unittest.TestCase):
         self.assertEqual(result[0]["direction"],"SHORT")
         self.assertEqual(result[0]["entry_date"],"2024-01-03")
 
-if __tests__:
+if __name__ == "__main__":
     unittest.main()
