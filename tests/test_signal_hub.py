@@ -685,7 +685,7 @@ class BCSOptionStrategyCollectorTests(unittest.TestCase):
                 "FROM option_strategy_ideas"
             ).fetchone()
             self.assertEqual(row[0], "SNGSP@MISX")
-            self.assertEqual(row[1], "COMMENTARY:STRADDLE")
+            self.assertEqual(row[1], "MOEX_STOCKS:COMMENTARY:STRADDLE")
             self.assertIn('"option_type": "CALL"', row[2])
             self.assertEqual(row[3], "review_required")
             self.assertEqual(ledger.report()["signals_total"], 0)
@@ -891,3 +891,29 @@ class OptionStrategyLedgerRefreshTests(unittest.TestCase):
             self.assertIn('"strike": 155.0', row[1])
             self.assertEqual(row[2], "new parse")
             ledger.close()
+
+
+class OptionContractExtractionTests(unittest.TestCase):
+    def test_explicit_option_actions_and_expiry_are_extracted(self):
+        from signal_hub.option_strategy_parser import extract_option_legs
+        legs = extract_option_legs(
+            "Рекомендую BUY CALL 300 и BUY PUT 280. Экспирация 18.12.2026."
+        )
+        self.assertEqual(len(legs), 2)
+        self.assertEqual([leg["action"] for leg in legs], ["BUY", "BUY"])
+        self.assertEqual([leg["expiration_date"] for leg in legs],
+                         ["2026-12-18", "2026-12-18"])
+
+    def test_missing_action_or_expiry_stays_incomplete(self):
+        from signal_hub.option_strategy_parser import extract_option_legs
+        legs = extract_option_legs("CALL 300 и PUT 280, возможная конструкция")
+        self.assertEqual(len(legs), 2)
+        self.assertTrue(all(leg["action"] is None for leg in legs))
+        self.assertTrue(all(leg["expiration_date"] is None for leg in legs))
+
+    def test_moex_and_foreign_underlyings_are_separated(self):
+        from signal_hub.option_strategy_parser import resolve_moex_underlying
+        self.assertEqual(resolve_moex_underlying("Идея по SBER")["market"], "MOEX_STOCKS")
+        self.assertEqual(resolve_moex_underlying("Опционы на NGZ6")["market"], "MOEX_FORTS")
+        self.assertEqual(resolve_moex_underlying("NVDA CALL 150")["market"], "NON_MOEX")
+        self.assertEqual(resolve_moex_underlying("Опционный рынок без тикера")["market"], "UNKNOWN")
