@@ -11,3 +11,5 @@ class BatchFTests(unittest.TestCase):
         self.assertEqual(len(period_trades(ts,"2025-01-01","2025-12-31")),1)
 
 if __name__=="__main__":unittest.main()
+
+# Re-run after fixing Batch F event-generation indentation.
