@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from collections import defaultdict
-
 from .finam_marketdata import FinamMarketData
 from .ledger import Ledger
 from .ledger import _dt
@@ -13,7 +11,8 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> 
     pending = ledger.pending_virtual_signals()
     result = {"provider": "Finam Trade API", "quotes": 0, "opened_virtual_trades": 0,
               "updated_open_trades": 0, "skipped_prepublication": 0,
-              "rejected_pending_instruments": 0, "invalidated_open_trades": 0, "errors": []}
+              "rejected_pending_instruments": 0, "invalidated_open_trades": 0,
+              "closed_by_stop_loss": 0, "closed_by_take_profit": 0, "errors": []}
     # Validate old queued symbols against Finam active instruments before requesting quotes.
     if hasattr(client, "resolve_symbol"):
         for item in pending:
@@ -65,6 +64,10 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> 
         try:
             result["updated_open_trades"] += ledger.mark_to_market(
                 instrument, quote["observed_at"], quote["price"], quote["source"])
+            exits = ledger.close_trades_on_levels(
+                instrument, quote["observed_at"], quote["price"])
+            result["closed_by_stop_loss"] += exits["stop_loss"]
+            result["closed_by_take_profit"] += exits["take_profit"]
         except Exception as exc:
             result["errors"].append({"instrument": instrument, "error": str(exc)[:300]})
     return result
