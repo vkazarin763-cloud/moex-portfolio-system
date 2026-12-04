@@ -13,7 +13,7 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> 
     pending = ledger.pending_virtual_signals()
     result = {"provider": "Finam Trade API", "quotes": 0, "opened_virtual_trades": 0,
               "updated_open_trades": 0, "skipped_prepublication": 0,
-              "rejected_pending_instruments": 0, "errors": []}
+              "rejected_pending_instruments": 0, "invalidated_open_trades": 0, "errors": []}
     # Validate old queued symbols against Finam active instruments before requesting quotes.
     if hasattr(client, "resolve_symbol"):
         for item in pending:
@@ -34,7 +34,8 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> 
                 client.resolve_symbol(instrument)
             valid_open_instruments.add(instrument)
         except LookupError as exc:
-            ledger.invalidate_open_trades_for_instrument(instrument, str(exc))
+            result["invalidated_open_trades"] += ledger.invalidate_open_trades_for_instrument(
+                instrument, str(exc))
     instruments = valid_open_instruments
     instruments.update(item["instrument"] for item in pending)
     quotes = {}
