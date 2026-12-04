@@ -50,8 +50,8 @@ jobs:
 
       - name: Validate inputs
         env:
-          PROBE_DAYS: ${{ inputs.days }}
-          PROBE_MAX_PAGES: ${{ inputs.max_pages }}
+          PROBE_DAYS: ${{ inputs.days || '7' }}
+          PROBE_MAX_PAGES: ${{ inputs.max_pages || '5' }}
         run: |
           python - <<'PY'
           import os
@@ -66,9 +66,9 @@ jobs:
       - name: Fetch news and intraday sample (read-only)
         env:
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
-          PROBE_DAYS: ${{ inputs.days }}
-          PROBE_MAX_PAGES: ${{ inputs.max_pages }}
-          PROBE_SYMBOL: ${{ inputs.symbol }}
+          PROBE_DAYS: ${{ inputs.days || '7' }}
+          PROBE_MAX_PAGES: ${{ inputs.max_pages || '5' }}
+          PROBE_SYMBOL: ${{ inputs.symbol || 'SBER@MISX' }}
         run: |
           python scripts/news_intraday_probe.py \
             --days "$PROBE_DAYS" \
