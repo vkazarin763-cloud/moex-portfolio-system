@@ -36,5 +36,43 @@ class VirtualLedgerTests(unittest.TestCase):
             ledger.close()
 
 
+class FakeFinam:
+    def __init__(self, quote):
+        self.quote = quote
+
+    def latest_quote(self, symbol):
+        return {**self.quote, "instrument": symbol}
+
+
+class FinamSyncTests(unittest.TestCase):
+    def test_quote_before_publication_does_not_open_trade(self):
+        from signal_hub.finam_sync import sync_finam_prices
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u", "SBER LONG среднесрок",
+                                  published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            fake = FakeFinam({"price": 250.0, "observed_at": "2026-12-04T09:59:00+00:00",
+                              "source": "Finam Trade API"})
+            result = sync_finam_prices(ledger, fake)
+            self.assertEqual(result["opened_virtual_trades"], 0)
+            self.assertEqual(ledger.report()["virtual_trades_total"], 0)
+            ledger.close()
+
+    def test_post_publication_quote_opens_virtual_trade(self):
+        from signal_hub.finam_sync import sync_finam_prices
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u", "SBER SHORT среднесрок",
+                                  published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            fake = FakeFinam({"price": 250.0, "observed_at": "2026-12-04T10:05:00+00:00",
+                              "source": "Finam Trade API"})
+            result = sync_finam_prices(ledger, fake)
+            self.assertEqual(result["opened_virtual_trades"], 1)
+            self.assertEqual(ledger.report()["virtual_trades_total"], 1)
+            ledger.close()
+
+
 if __name__ == "__main__":
     unittest.main()
