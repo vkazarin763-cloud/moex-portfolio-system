@@ -99,8 +99,12 @@ class FinamMarketData:
         ticker, separator, mic = raw.partition("@")
         ticker = self.TICKER_ALIASES.get(ticker, ticker)
         if separator:
-            # Never silently substitute a different exchange for an explicit MIC.
+            # Keep explicit MICs exact, except for verified legacy MOEX futures:
+            # Finam's active derivatives catalog uses RTSX rather than FORTS.
+            # Substitute only when the exact same contract ticker exists on RTSX.
             symbol = self._assets_by_ticker.get(f"{ticker}@{mic}")
+            if not symbol and mic == "FORTS":
+                symbol = self._assets_by_ticker.get(f"{ticker}@RTSX")
         else:
             symbol = self._assets_by_ticker.get(f"{ticker}@MISX") or self._assets_by_ticker.get(ticker)
         if not symbol:
