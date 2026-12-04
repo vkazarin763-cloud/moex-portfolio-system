@@ -36,19 +36,21 @@ def panel_features(dates,daily):
                 "current_dispersion":daily[d]["dispersion_iqr"],
                 "dispersion_median20":statistics.median(x["dispersion_iqr"] for x in prior),
                 "cross_section_n":daily[d]["n"]}
+    return out
 
 def candidates(dates,daily,threshold,events):
     event_dates={x["signal_date"] for x in events}
     event_by_date={x["signal_date"]:x for x in events}
     shock_only=[]; ordinary=[]
+    shock_level=threshold["shock_dispersion_iqr_q80_train"]
     for i in range(LOOKBACK+1,len(dates)):
         prev,d=dates[i-1],dates[i]
         if prev not in daily or d not in daily: continue
-        shock=daily[prev]["dispersion_iqr"]>=threshold["shock_dispersion_iqr_q80_train"]
-        compressed=(daily[d]["dispersion_iqr"]<=COMPRESSION_RATIO*daily[prev]["dispersion_iqr"] and
-                    daily[d]["dispersion_iqr"]<statistics.median(
-                        daily[dates[k]]["dispersion_iqr"] for k in range(i-LOOKBACK,i)
-                        if dates[k] in daily) if sum(dates[k] in daily for k in range(i-LOOKBACK,i))>=15 else False)
+        prior=[daily[dates[k]]["dispersion_iqr"] for k in range(i-LOOKBACK,i) if dates[k] in daily]
+        if len(prior)<15: continue
+        shock=daily[prev]["dispersion_iqr"]>=shock_level
+        compressed=(daily[d]["dispersion_iqr"]<=COMPRESSION_RATIO*daily[prev]["dispersion_iqr"]
+                    and daily[d]["dispersion_iqr"]<statistics.median(prior))
         if d in event_dates: continue
         if shock and not compressed: shock_only.append(d)
         elif not shock: ordinary.append(d)
