@@ -49,7 +49,9 @@ def parse_option_idea(raw_text: str) -> dict[str, Any] | None:
 
     strike_match = re.search(r"(?:STRIKE|СТРАЙК|\bK)\s*[:=]?\s*(\d{1,7}(?:[.,]\d+)?)", upper)
     if not strike_match:
-        # Accept a number immediately followed by CALL/PUT, e.g. SBER 300 CALL.
+        # Accept explicit strike after CALL/PUT or immediately before it.
+        strike_match = re.search(r"(?:CALL|PUT|КОЛЛ|ПУТ)\s+(\d{1,7}(?:[.,]\d+)?)", upper)
+    if not strike_match:
         strike_match = re.search(r"(\d{1,7}(?:[.,]\d+)?)\s*(?:CALL|PUT|КОЛЛ|ПУТ)", upper)
     if not strike_match:
         return None
