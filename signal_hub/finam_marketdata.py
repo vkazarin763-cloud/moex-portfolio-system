@@ -113,6 +113,37 @@ class FinamMarketData:
             )
         return symbol
 
+    def options_chain(self, underlying_symbol: str, root: str | None = None,
+                     expiration_date: dict | None = None) -> list[dict]:
+        """Return the active option chain for a verified underlying symbol.
+
+        The endpoint is read-only. Contract symbols and strikes are taken from
+        Finam's chain response; this client never constructs option tickers.
+        """
+        resolved = self.resolve_symbol(underlying_symbol)
+        params = {}
+        if root:
+            params["root"] = root
+        if expiration_date:
+            for key in ("year", "month", "day"):
+                if key in expiration_date and expiration_date[key] is not None:
+                    params[f"expiration_date.{key}"] = int(expiration_date[key])
+        response = self.session.get(
+            f"{self.BASE_URL}/v1/assets/{quote(resolved, safe='@')}/options",
+            headers=self._headers(), params=params or None, timeout=30,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        options = payload.get("options", [])
+        if not isinstance(options, list):
+            raise ValueError(f"Finam options chain for {resolved} has no options list")
+        result = []
+        for item in options:
+            if not isinstance(item, dict) or not item.get("symbol"):
+                continue
+            result.append({**item, "underlying_symbol": resolved})
+        return result
+
     def latest_quote(self, symbol: str) -> dict:
         resolved = self.resolve_symbol(symbol)
         response = self.session.get(
