@@ -116,6 +116,17 @@ class Ledger:
         self.db.commit()
         return True
 
+    def pending_virtual_signals(self) -> list[dict[str, Any]]:
+        rows = self.db.execute("""SELECT s.signal_id,s.instrument,s.direction,s.published_at
+            FROM signals s LEFT JOIN virtual_trades t ON t.signal_id=s.signal_id
+            WHERE t.signal_id IS NULL AND s.instrument IS NOT NULL
+              AND s.direction IN ('LONG','SHORT') AND s.published_at IS NOT NULL""").fetchall()
+        return [{"signal_id":r[0],"instrument":r[1],"direction":r[2],"published_at":r[3]} for r in rows]
+
+    def open_trade_instruments(self) -> list[str]:
+        rows = self.db.execute("SELECT DISTINCT instrument FROM virtual_trades WHERE status='open'").fetchall()
+        return [r[0] for r in rows]
+
     def report(self) -> dict[str, Any]:
         signals = self.db.execute("SELECT COUNT(*), SUM(completeness='complete'), SUM(completeness='incomplete') FROM signals").fetchone()
         trades = self.db.execute("SELECT COUNT(*), SUM(status='open'), AVG(gross_return_pct) FROM virtual_trades").fetchone()
