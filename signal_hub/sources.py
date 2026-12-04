@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import hashlib
 from datetime import datetime, timezone
 from urllib.parse import urljoin
 
@@ -108,6 +109,58 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
     return collected
 
 
+def collect_bcs_option_strategies(ledger, url: str, timeout: int = 25) -> dict:
+    """Capture BCS multi-leg analyses without converting them into stock signals."""
+    response = requests.get(url, timeout=timeout, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; MOEXSignalResearch/1.0)"
+    })
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+    saved = 0
+    seen = set()
+    for node in soup.select("article, [class*='post'], [class*='publication'], [class*='feed']"):
+        raw = node.get_text(" ", strip=True)
+        if len(raw) < 120 or not re.search(
+            r"опцион|CALL|PUT|колл|пут|стрэддл|стрэнгл", raw, re.I
+        ):
+            continue
+        post_link = next((a.get("href") for a in node.select("a[href]")
+                          if "/profit/post/" in a.get("href", "")), None)
+        post_url = urljoin(url, post_link) if post_link else url
+        if post_url in seen:
+            continue
+        seen.add(post_url)
+        author_node = node.select_one("[class*='author'], [class*='username'], [class*='name']")
+        author = author_node.get_text(" ", strip=True)[:120] if author_node else None
+        upper = raw.upper()
+        underlying = None
+        for ticker in ("SNGSP", "SBER", "GAZP", "LKOH", "ROSN", "NVTK", "GMKN",
+                       "YDEX", "VTBR", "TATN", "MGNT", "CHMF", "ALRS", "AFKS",
+                       "MOEX", "RUAL", "SIBN", "OZON", "POSI", "GLDRUB", "CNYRUB"):
+            if re.search(rf"(?<![A-ZА-ЯЁ0-9])\$?{ticker}(?![A-ZА-ЯЁ0-9])", upper):
+                underlying = ticker
+                break
+        strategy_type = next((v for v in ("STRADDLE", "STRANGLE", "СТРЭДДЛ", "СТРЭНГЛ")
+                              if v in upper), None)
+        legs = []
+        for match in re.finditer(r"\b(CALL|PUT)\s*(\d{1,7}(?:[.,]\d+)?)", upper):
+            legs.append({"option_type": match.group(1),
+                         "strike": float(match.group(2).replace(",", ".")),
+                         "action": None, "expiration_date": None,
+                         "resolution_status": "incomplete"})
+        digest = hashlib.sha256((post_url + "|" + raw[:2000]).encode("utf-8")).hexdigest()[:24]
+        ledger.save_option_strategy_idea({
+            "strategy_id": digest, "source": "bcs-options", "source_url": post_url,
+            "author": author, "published_at": _published_at(node),
+            "underlying_symbol": f"{underlying}@MISX" if underlying else None,
+            "strategy_type": strategy_type, "parsed_legs": legs,
+            "parsing_status": "review_required", "raw_text": raw,
+            "collected_at": datetime.now(timezone.utc).isoformat(),
+        })
+        saved += 1
+    return {"source": "bcs-options", "url": url, "strategies_saved": saved, "status": "ok"}
+
+
 def collect_all(ledger, source_names: list[str] | None = None) -> dict:
     names = source_names or list(PUBLIC_SOURCES)
     report = {"started_at": datetime.now(timezone.utc).isoformat(), "pages": [], "signals_saved": 0}
@@ -117,6 +170,11 @@ def collect_all(ledger, source_names: list[str] | None = None) -> dict:
             continue
         for url in PUBLIC_SOURCES[name]:
             try:
+                if name == "bcs-options":
+                    report.setdefault("option_strategies", []).append(
+                        collect_bcs_option_strategies(ledger, url)
+                    )
+                    continue
                 signals = collect_page(name, url)
                 option_ideas = 0
                 for signal in signals:
