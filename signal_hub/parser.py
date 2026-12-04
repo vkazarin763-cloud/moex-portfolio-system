@@ -41,11 +41,12 @@ def parse_signal(source: str, source_url: str, raw_text: str,
         notes.append("Instrument not recognized")
 
     horizon = None
-    if re.search(r"интрадей|внутридн|скальп|минут", upper):
+    lower = text.lower()
+    if re.search(r"интрадей|внутридн|скальп|минут", lower):
         horizon = "short"
-    elif re.search(r"среднесрок|среднесроч|недел|несколько дней", upper):
+    elif re.search(r"среднесрок|среднесроч|недел|несколько дней", lower):
         horizon = "medium"
-    elif re.search(r"долгосрок|долгосроч|инвест|месяц|квартал", upper):
+    elif re.search(r"долгосрок|долгосроч|инвест|месяц|квартал", lower):
         horizon = "long"
     if horizon is None:
         notes.append("Horizon not specified")
