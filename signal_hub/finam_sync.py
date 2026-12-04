@@ -11,10 +11,22 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> 
     """Open paper entries on the first observed post-publication quote and update open trades."""
     client = client or FinamMarketData()
     pending = ledger.pending_virtual_signals()
+    result = {"provider": "Finam Trade API", "quotes": 0, "opened_virtual_trades": 0,
+              "updated_open_trades": 0, "skipped_prepublication": 0,
+              "rejected_pending_instruments": 0, "errors": []}
+    # Validate old queued symbols against Finam active instruments before requesting quotes.
+    if hasattr(client, "resolve_symbol"):
+        for item in pending:
+            try:
+                resolved = client.resolve_symbol(item["instrument"])
+                if resolved != item["instrument"]:
+                    ledger.normalize_pending_instrument(item["signal_id"], resolved)
+            except LookupError as exc:
+                if ledger.reject_pending_instrument(item["signal_id"], str(exc)):
+                    result["rejected_pending_instruments"] += 1
+        pending = ledger.pending_virtual_signals()
     instruments = set(ledger.open_trade_instruments())
     instruments.update(item["instrument"] for item in pending)
-    result = {"provider": "Finam Trade API", "quotes": 0, "opened_virtual_trades": 0,
-              "updated_open_trades": 0, "skipped_prepublication": 0, "errors": []}
     quotes = {}
     for instrument in sorted(instruments):
         try:
