@@ -586,7 +586,8 @@ class OptionPremiumLedgerTests(unittest.TestCase):
             row = ledger.db.execute(
                 "SELECT entry_premium,latest_premium,gross_return_pct FROM option_virtual_trades WHERE signal_id=?",
                 (sid,)).fetchone()
-            self.assertEqual(row, (10.0, 12.0, 20.0))
+            self.assertEqual(row[:2], (10.0, 12.0))
+            self.assertAlmostEqual(row[2], 20.0)
             ledger.close()
 
     def test_sell_option_return_is_inverse_of_premium_change(self):
@@ -600,7 +601,7 @@ class OptionPremiumLedgerTests(unittest.TestCase):
             row = ledger.db.execute(
                 "SELECT gross_return_pct FROM option_virtual_trades WHERE signal_id=?",
                 (sid,)).fetchone()
-            self.assertEqual(row[0], -20.0)
+            self.assertAlmostEqual(row[0], -20.0)
             ledger.close()
 
     def test_option_trade_cannot_open_before_signal_publication(self):
