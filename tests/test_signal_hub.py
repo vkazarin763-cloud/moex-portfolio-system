@@ -120,6 +120,47 @@ class VirtualLedgerTests(unittest.TestCase):
             self.assertEqual(ledger.report()["signals_total"], 1)
             ledger.close()
 
+    def test_virtual_trade_does_not_close_on_entry_quote_or_stale_levels(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u",
+                "$SBER LONG вход 250 стоп 260 цель 240 интрадей",
+                published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(signal.signal_id,
+                "2026-12-04T10:05:00+00:00", 250, "test"))
+            # Same timestamp cannot trigger; both supplied levels are on the
+            # wrong side of the actual entry and must be ignored thereafter.
+            self.assertEqual(ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T10:05:00+00:00", 250),
+                {"stop_loss": 0, "take_profit": 0})
+            self.assertEqual(ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T11:00:00+00:00", 239),
+                {"stop_loss": 0, "take_profit": 0})
+            status = ledger.db.execute(
+                "SELECT status FROM virtual_trades WHERE signal_id=?",
+                (signal.signal_id,)).fetchone()[0]
+            self.assertEqual(status, "open")
+            ledger.close()
+
+    def test_virtual_trade_ignores_level_already_crossed_at_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u",
+                "$SBER LONG вход 250 стоп 240 цель 270 интрадей",
+                published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(signal.signal_id,
+                "2026-12-04T10:05:00+00:00", 280, "test"))
+            self.assertEqual(ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T11:00:00+00:00", 290),
+                {"stop_loss": 0, "take_profit": 0})
+            status = ledger.db.execute(
+                "SELECT status FROM virtual_trades WHERE signal_id=?",
+                (signal.signal_id,)).fetchone()[0]
+            self.assertEqual(status, "open")
+            ledger.close()
+
     def test_long_virtual_trade_closes_at_stop_loss(self):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
