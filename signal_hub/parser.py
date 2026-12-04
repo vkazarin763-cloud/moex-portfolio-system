@@ -37,9 +37,9 @@ RESERVED = {
 MOEX_FUTURES_ROOTS = {"SI", "BR", "RI", "MX", "EU", "CNY", "NG", "GOLD", "SILV", "PLT", "PLD"}
 MOEX_FUTURES_CODE_ROOTS = {
     "BR", "GZ", "YD", "RI", "RM", "MX", "MM", "SI", "EU", "CNY",
-    "NG", "GL", "RTS", "MIX", "SPYF", "NASD", "GOLD", "SILV",
-    "PLD", "PLT", "SBRF", "GAZR", "ROSN", "GMKN", "LKOH", "VTBR",
-    "TATN", "MGNT", "YNDF", "IMOEX"
+    "CR", "NG", "GL", "RTS", "MIX", "SPYF", "NASD", "GOLD", "SV",
+    "SILV", "PT", "CC", "MN", "SR", "PLD", "PLT", "SBRF", "GAZR",
+    "ROSN", "GMKN", "LKOH", "VTBR", "TATN", "MGNT", "YNDF", "IMOEX"
 }
 MOEX_FUTURES_MONTH_CODES = "FGHJKMNQUVXZ"
 FUTURES_CODE_RE = re.compile(
