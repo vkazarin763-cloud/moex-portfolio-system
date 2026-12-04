@@ -82,6 +82,7 @@ def simulate_period(histories, signals, start, end, cost_bps):
             continue
         entries[sig["entry_date"]].append(sig)
     cash = 1.0
+    minimum_cash = cash
     positions = {}
     nav_curve = [1.0]
     daily_rows = []
@@ -104,7 +105,8 @@ def simulate_period(histories, signals, start, end, cost_bps):
             bar = by_symbol_date[sig["symbol"]].get(day)
             if not bar:
                 continue
-            budget = min(SLOT_WEIGHT * nav_curve[-1], cash)
+            budget = min(SLOT_WEIGHT * nav_curve[-1] / (1.0 + cost_rate / 2.0),
+                          cash / (1.0 + cost_rate / 2.0))
             if budget <= 0:
                 continue
             entry = float(bar["open"])
@@ -112,6 +114,7 @@ def simulate_period(histories, signals, start, end, cost_bps):
                 continue
             cash -= budget
             cash -= budget * cost_rate / 2.0
+            minimum_cash = min(minimum_cash, cash)
             positions[sig["symbol"]] = {
                 **sig, "entry_price": entry, "budget": budget,
                 "last_mark": entry, "equity_value": budget,
@@ -135,6 +138,7 @@ def simulate_period(histories, signals, start, end, cost_bps):
         for symbol in exits:
             pos = positions.pop(symbol)
             cash += max(0.0, pos["equity_value"] - pos["budget"] * cost_rate / 2.0)
+            minimum_cash = min(minimum_cash, cash)
             exited_count += 1
         nav = cash + sum(max(0.0, p["equity_value"]) for p in positions.values())
         if not math.isfinite(nav) or nav <= 0:
@@ -154,7 +158,8 @@ def simulate_period(histories, signals, start, end, cost_bps):
         "total_return_pct": total_return * 100, "annualized_return_pct": cagr * 100,
         "max_drawdown_pct": max_drawdown(nav_curve) * 100,
         "sharpe_daily_252": avg / sd * math.sqrt(252) if sd > 0 else None,
-        "final_nav": nav_curve[-1], "trades_entered": entered_count, "trades_exited": exited_count,
+        "final_nav": nav_curve[-1], "ending_cash": cash, "minimum_cash": minimum_cash,
+        "trades_entered": entered_count, "trades_exited": exited_count,
         "candidate_signals": sum(len(v) for v in entries.values()),
         "capacity_skips": skipped_capacity, "same_symbol_busy_skips": skipped_symbol_busy,
         "max_positions_cap": MAX_POSITIONS, "max_positions_observed": peak_positions,
