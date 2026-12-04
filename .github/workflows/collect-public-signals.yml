@@ -106,6 +106,9 @@ jobs:
           git add data/signals.sqlite3
           if ! git diff --cached --quiet; then
             git commit -m "Update external signal archive [skip ci]"
+            # Another scheduled/manual run may have pushed while this runner
+            # was collecting. Rebase the local SQLite update before pushing.
+            git pull --rebase origin main
             git push
           fi
       - name: Export open virtual trades by instrument
@@ -254,6 +257,6 @@ jobs:
             finam-instrument-diagnostics.json
             closed-trades-summary.json
             options-summary.json
-            bcs-option-strategies-summary.json
+            option-strategy-archive-summary.json
           if-no-files-found: warn
           retention-days: 30
