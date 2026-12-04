@@ -120,6 +120,64 @@ class VirtualLedgerTests(unittest.TestCase):
             self.assertEqual(ledger.report()["signals_total"], 1)
             ledger.close()
 
+    def test_long_virtual_trade_closes_at_stop_loss(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u",
+                "$SBER LONG вход 250 стоп 240 цель 270 интрадей",
+                published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(signal.signal_id,
+                "2026-12-04T10:05:00+00:00", 250, "test"))
+            exits = ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T11:00:00+00:00", 239)
+            row = ledger.db.execute(
+                "SELECT status,exit_price,exit_reason,gross_return_pct FROM virtual_trades WHERE signal_id=?",
+                (signal.signal_id,)).fetchone()
+            self.assertEqual(exits, {"stop_loss": 1, "take_profit": 0})
+            self.assertEqual(row[:3], ("closed", 239.0, "stop_loss"))
+            self.assertAlmostEqual(row[3], -4.4)
+            self.assertEqual(ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T12:00:00+00:00", 230),
+                {"stop_loss": 0, "take_profit": 0})
+            ledger.close()
+
+    def test_short_virtual_trade_closes_at_take_profit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u",
+                "$SBER SHORT вход 250 стоп 260 цель 230 интрадей",
+                published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(signal.signal_id,
+                "2026-12-04T10:05:00+00:00", 250, "test"))
+            exits = ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T11:00:00+00:00", 229)
+            row = ledger.db.execute(
+                "SELECT status,exit_price,exit_reason,gross_return_pct FROM virtual_trades WHERE signal_id=?",
+                (signal.signal_id,)).fetchone()
+            self.assertEqual(exits, {"stop_loss": 0, "take_profit": 1})
+            self.assertEqual(row[:3], ("closed", 229.0, "take_profit"))
+            self.assertAlmostEqual(row[3], 8.4)
+            ledger.close()
+
+    def test_missing_stop_and_target_leave_virtual_trade_open(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u", "$SBER LONG интрадей",
+                                  published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(signal.signal_id,
+                "2026-12-04T10:05:00+00:00", 250, "test"))
+            self.assertEqual(ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T11:00:00+00:00", 300),
+                {"stop_loss": 0, "take_profit": 0})
+            status = ledger.db.execute(
+                "SELECT status FROM virtual_trades WHERE signal_id=?",
+                (signal.signal_id,)).fetchone()[0]
+            self.assertEqual(status, "open")
+            ledger.close()
+
     def test_entry_cannot_precede_publication(self):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
