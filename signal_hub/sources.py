@@ -18,6 +18,11 @@ PUBLIC_SOURCES = {
     ],
     "etpinvest": ["https://etpinvest.ru/quote/moex/signals/"],
     "fast-signals": ["https://fast-signals.ru/"],
+    "telegram-futures": [
+        "https://t.me/s/moex_derivatives",
+        "https://t.me/s/faq_moex",
+        "https://t.me/s/futures_signal_intraday_trading",
+    ],
     "telegram-signals-moex": [
         "https://t.me/s/signals_moex",
         "https://t.me/s/moex_signals_free",
