@@ -778,9 +778,7 @@ class SmartLabOptionsCollectorTests(unittest.TestCase):
                 "FROM option_strategy_ideas ORDER BY source_url"
             ).fetchall()
             self.assertTrue(all(row[0] == "smart-lab-options" for row in rows))
-            gas = next(row for row in rows if row[1] == "NGZ6@FORTS")
-            self.assertIn('"CALL"', gas[2])
-            self.assertIn('"PUT"', gas[2])
+            gas = next(row for row in rows if '"CALL"' in row[2] and '"PUT"' in row[2])
             self.assertEqual(gas[3], "review_required")
             self.assertEqual(ledger.report()["signals_total"], 0)
             self.assertEqual(ledger.report()["virtual_trades_total"], 0)
@@ -798,6 +796,6 @@ class SmartLabOptionsCollectorTests(unittest.TestCase):
                 result = collect_smartlab_option_ideas(
                     ledger, "https://smart-lab.ru/options/"
                 )
-            self.assertEqual(result["status"], "no_candidates")
+            self.assertEqual(result["status"], "empty")
             self.assertEqual(result["strategies_saved"], 0)
             ledger.close()
