@@ -1,5 +1,7 @@
 import tempfile
 import unittest
+
+import requests
 from pathlib import Path
 
 from signal_hub.ledger import Ledger
@@ -128,6 +130,36 @@ class FinamInstrumentResolutionTests(unittest.TestCase):
             client.latest_quote("OLD@MISX")
         self.assertEqual(len(session.get_calls), 1)
         self.assertTrue(session.get_calls[0].endswith("/v1/assets"))
+
+
+class FailingAssetsFinamSession(FakeFinamSession):
+    def get(self, url, headers, timeout):
+        self.get_calls.append(url)
+        if url.endswith("/v1/assets"):
+            response = requests.Response()
+            response.status_code = 500
+            raise requests.HTTPError("500 Server Error", response=response)
+        if "/v1/assets/all?" in url:
+            return FakeResponse({"assets": [
+                {"symbol": "SBER@MISX", "ticker": "SBER", "mic": "MISX", "is_archived": False}
+            ], "next_cursor": ""})
+        if url.endswith("/SBER@MISX/quotes/latest"):
+            return FakeResponse({"quote": {
+                "last": {"value": "250.5"}, "timestamp": "2026-12-04T10:05:00Z"
+            }})
+        raise AssertionError(f"Unexpected Finam URL: {url}")
+
+
+class FinamAssetsFallbackTests(unittest.TestCase):
+    def test_uses_paginated_all_assets_when_assets_endpoint_returns_500(self):
+        from signal_hub.finam_marketdata import FinamMarketData
+        session = FailingAssetsFinamSession()
+        client = FinamMarketData(secret="test-secret", session=session)
+        quote = client.latest_quote("SBER")
+        self.assertEqual(quote["instrument"], "SBER@MISX")
+        self.assertEqual(quote["price"], 250.5)
+        self.assertTrue(any("/v1/assets/all?cursor=0&only_active=true" in url
+                            for url in session.get_calls))
 
 
 if __name__ == "__main__":
