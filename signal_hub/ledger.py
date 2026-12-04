@@ -234,6 +234,7 @@ class Ledger:
             FROM signals s LEFT JOIN virtual_trades t ON t.signal_id=s.signal_id
             WHERE t.signal_id IS NULL AND s.instrument IS NOT NULL
               AND s.direction IN ('LONG','SHORT') AND s.published_at IS NOT NULL
+              AND NOT EXISTS (SELECT 1 FROM option_ideas o WHERE o.signal_id=s.signal_id)
               AND NOT EXISTS (
                   SELECT 1 FROM paper_tracking_exclusions x WHERE x.signal_id=s.signal_id
               )""").fetchall()
