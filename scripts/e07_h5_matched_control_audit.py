@@ -95,13 +95,14 @@ def period(d):
         if d>=start and (end is None or d<=end): return name
     return None
 
-def matched_pairs(treatments,controls,features,scales,outcomes,used):
+def matched_pairs(treatments,controls,features,scales,outcomes,used,date_indices):
     pairs=[]
     for d in treatments:
         if d not in features or d not in outcomes: continue
         options=[]
         for c in controls:
             if c in used or c not in features or c not in outcomes: continue
+            if any(abs(date_indices[c]-date_indices[u]) < HORIZON for u in used): continue
             if period(c)!=period(d): continue
             dist=distance(features[d],features[c],scales)
             if dist<=MAX_DISTANCE: options.append((dist,c))
@@ -153,7 +154,7 @@ def run(data_dir,calendar_path,out_dir):
     scales=fit_scales(feat,dates)
     results={}
     for control_name,control_dates in (("shock_only",shock_only),("ordinary_matched",ordinary)):
-        pairs=matched_pairs(treatments,control_dates,feat,scales,outcomes,set())
+        pairs=matched_pairs(treatments,control_dates,feat,scales,outcomes,set(),date_index)
         results[control_name]={}
         for p,(start,end) in PERIODS.items():
             pp=[x for x in pairs if period(x["treated_date"])==p]
