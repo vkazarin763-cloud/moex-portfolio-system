@@ -30,6 +30,11 @@ def main() -> None:
     mark.add_argument("--observed-at", required=True)
     mark.add_argument("--price", type=float, required=True)
     mark.add_argument("--price-source", required=True)
+    close_paper = sub.add_parser("close-paper")
+    close_paper.add_argument("--signal-id", required=True)
+    close_paper.add_argument("--observed-at", required=True)
+    close_paper.add_argument("--price", type=float, required=True)
+    close_paper.add_argument("--reason", required=True)
     sub.add_parser("report")
     args = parser.parse_args()
     ledger = Ledger()
@@ -45,6 +50,9 @@ def main() -> None:
     elif args.command == "mark":
         updated = ledger.mark_to_market(args.instrument, args.observed_at, args.price, args.price_source)
         print(json.dumps({"updated_open_trades": updated}, ensure_ascii=False))
+    elif args.command == "close-paper":
+        closed = ledger.close_virtual_trade(args.signal_id, args.observed_at, args.price, args.reason)
+        print(json.dumps({"closed": closed, "signal_id": args.signal_id}, ensure_ascii=False))
     elif args.command == "report":
         print(json.dumps(ledger.report(), ensure_ascii=False, indent=2))
     else:
