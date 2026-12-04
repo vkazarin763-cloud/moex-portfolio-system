@@ -99,3 +99,15 @@ Stop or downgrade the project if:
 ## Current conclusion
 
 The **news-data path is promising enough for a small read-only access and coverage test**, because Finam documents a dedicated stored-news history endpoint with source publication timestamps and linked symbols. The **historical intraday price path remains the blocker**: Finam's own M1 history is only seven days, and the longer-history vendor lead needs verification and licensing review. Thus the next sensible action is a low-cost sample validation, not building a trading strategy or scalper yet.
+
+
+## Probe implementation
+
+A manual GitHub Actions workflow and a read-only Python probe have been added:
+- `.github/workflows/finam-news-intraday-probe.yml`
+- `scripts/news_intraday_probe.py`
+- `tests/test_news_intraday_probe.py`
+
+The workflow reads only `FINAM_API_SECRET` from GitHub Actions secrets and calls authentication, news-source/history, and market-bars endpoints. It never calls account, order, position or execution endpoints. M1 requests are capped at the documented 7-day limit; M5 uses the requested 1–30 day interval. The output is uploaded as a 14-day artifact.
+
+**Access prerequisite:** this workflow requires a repository Actions secret named `FINAM_API_SECRET`. The existing Finam AI Screener MCP connection in another project does not establish that this separate Trade API secret is already available here. Do not paste the secret into chat or commit it to the repository. No API request has been run from this environment because no Trade API credential was supplied to this task.
