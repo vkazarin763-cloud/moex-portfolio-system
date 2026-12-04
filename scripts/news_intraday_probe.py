@@ -114,9 +114,11 @@ def main() -> int:
     # Probe M1 and M5 price bars for one liquid instrument over the same period.
     bars_payloads: dict[str, Any] = {}
     for timeframe in ("TIME_FRAME_M1", "TIME_FRAME_M5"):
+        # Finam documents only 7 days for M1, versus 30 days for M5.
+        bars_start = now - timedelta(days=min(args.days, 7) if timeframe == "TIME_FRAME_M1" else args.days)
         params = {
             "timeframe": timeframe,
-            "interval.start_time": start_iso,
+            "interval.start_time": iso_utc(bars_start),
             "interval.end_time": end_iso,
         }
         bars = api_get(session, f"/v1/instruments/{args.symbol}/bars", token, params=params)
