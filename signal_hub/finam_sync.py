@@ -3,6 +3,8 @@ from __future__ import annotations
 from .finam_marketdata import FinamMarketData
 from .ledger import Ledger
 from .ledger import _dt
+from .options import resolve_option_contract
+from datetime import date
 
 
 def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> dict:
@@ -12,7 +14,10 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> 
     result = {"provider": "Finam Trade API", "quotes": 0, "opened_virtual_trades": 0,
               "updated_open_trades": 0, "skipped_prepublication": 0,
               "rejected_pending_instruments": 0, "invalidated_open_trades": 0,
-              "closed_by_stop_loss": 0, "closed_by_take_profit": 0, "errors": []}
+              "closed_by_stop_loss": 0, "closed_by_take_profit": 0,
+              "option_chains_checked": 0, "option_contracts_resolved": 0,
+              "option_quotes": 0, "opened_option_trades": 0,
+              "updated_option_trades": 0, "option_errors": [], "errors": []}
     # Validate old queued symbols against Finam active instruments before requesting quotes.
     if hasattr(client, "resolve_symbol"):
         for item in pending:
@@ -70,4 +75,48 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> 
             result["closed_by_take_profit"] += exits["take_profit"]
         except Exception as exc:
             result["errors"].append({"instrument": instrument, "error": str(exc)[:300]})
+
+    # Resolve and price options independently from the underlying.
+    for idea in ledger.pending_option_ideas():
+        try:
+            expiry = date.fromisoformat(idea["expiration_date"])
+            chain = client.options_chain(
+                idea["underlying_symbol"],
+                expiration_date={"year": expiry.year, "month": expiry.month, "day": expiry.day},
+            )
+            result["option_chains_checked"] += 1
+            contract = resolve_option_contract(chain, idea)
+            if not contract:
+                continue
+            option_symbol = contract["symbol"]
+            ledger.resolve_option_idea(idea["signal_id"], option_symbol)
+            result["option_contracts_resolved"] += 1
+            quote = client.latest_quote(option_symbol)
+            result["option_quotes"] += 1
+            if _dt(quote["observed_at"]) < _dt(idea["published_at"]):
+                continue
+            if ledger.open_option_virtual_trade(
+                idea["signal_id"], quote["observed_at"], quote["price"], quote["source"]
+            ):
+                result["opened_option_trades"] += 1
+        except Exception as exc:
+            result["option_errors"].append({
+                "signal_id": idea["signal_id"], "error": str(exc)[:300]
+            })
+
+    # Mark option positions using their own premium, never the underlying price.
+    open_options = ledger.db.execute(
+        "SELECT DISTINCT option_symbol FROM option_virtual_trades WHERE status='open'"
+    ).fetchall()
+    for (option_symbol,) in open_options:
+        try:
+            quote = client.latest_quote(option_symbol)
+            result["option_quotes"] += 1
+            result["updated_option_trades"] += ledger.mark_option_to_market(
+                option_symbol, quote["observed_at"], quote["price"]
+            )
+        except Exception as exc:
+            result["option_errors"].append({
+                "option_symbol": option_symbol, "error": str(exc)[:300]
+            })
     return result
