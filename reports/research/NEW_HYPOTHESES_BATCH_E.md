@@ -189,3 +189,14 @@ The frozen Batch E04 baseline is saved in [MARKET_BREADTH_BATCH_E04_BASELINE.md]
 - At 30 bps, combined annualized return: train -1.09%, 2025 +6.47%, partial 2026 +29.63%; max drawdown in train -45.33%.
 - Single-strategy ablations: E08 +6.82% / +0.02% / +21.06%; false-breakdown SHORT +5.53% / +16.75% / +18.15% (train / 2025 / partial 2026).
 - **Decision: no stable 15% portfolio demonstrated.** The combination is weaker than false-breakdown alone in train and 2025, and the partial-2026 result is not a blind holdout. Do not tune the candidates on these same periods.
+
+
+## E03 failed overnight gap acceptance — audit completed
+
+- Baseline saved in [E03_FAILED_GAP_ACCEPTANCE_BASELINE.md](E03_FAILED_GAP_ACCEPTANCE_BASELINE.md).
+- Workflow [#47255085212](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/47255085212) passed unit tests, compile, restored the persisted snapshot and uploaded the report; no candle download.
+- 39 usable equities; last candle 2026-12-03; 1,122 unmapped calendar dates. Training-only absolute-gap q80 = 0.9150% (19,791 training observations).
+- Crucial execution rule: signal only after the gap-day close, enter next available instrument open. No same-day opening fill.
+- 50% retracement fade H1 at 30bps: -13.7 bps in 2025 and +8.2 bps in partial 2026. Strict cross-through-previous-close H1: -14.2 / +26.3 bps.
+- Both rejection definitions lose across 2025 and partial 2026 at H3/H5. H1 is period-dependent; ordinary-gap controls are diagnostic and not matched.
+- **Decision: reject E03 as a tradable strategy in its current form.** No robust edge or evidence of a stable 15% annualized portfolio return. Do not tune against these same periods.
