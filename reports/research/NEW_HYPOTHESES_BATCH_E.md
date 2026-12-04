@@ -184,7 +184,7 @@ The frozen Batch E04 baseline is saved in [MARKET_BREADTH_BATCH_E04_BASELINE.md]
 ## Portfolio feasibility — E08 + false-breakdown SHORT (2026-12-04)
 
 - Frozen portfolio simulation saved in [FROZEN_SIGNAL_PORTFOLIO_FEASIBILITY_V1.md](FROZEN_SIGNAL_PORTFOLIO_FEASIBILITY_V1.md).
-- Workflow #47254038936 passed tests, restored the persisted snapshot and completed the portfolio run.
+- Workflow #47254047174 passed tests, restored the persisted snapshot and completed the portfolio run.
 - Five slots at 20% each, no leverage, 10/20/30/50 bps assumed round-trip costs.
 - At 30 bps, combined annualized return: train -1.09%, 2025 +6.47%, partial 2026 +29.63%; max drawdown in train -45.33%.
 - Single-strategy ablations: E08 +6.82% / +0.02% / +21.06%; false-breakdown SHORT +5.53% / +16.75% / +18.15% (train / 2025 / partial 2026).
