@@ -17,3 +17,5 @@ if __name__=="__main__":unittest.main()
 # Re-run after wiring F02 unconditional correlation series.
 
 # Re-run after returning F02 correlation series from generator.
+
+# Re-run after adding train-period diagnostics and purged F02 controls.
