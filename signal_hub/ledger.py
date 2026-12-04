@@ -33,6 +33,12 @@ CREATE TABLE IF NOT EXISTS option_ideas (
  option_symbol TEXT, resolution_status TEXT NOT NULL DEFAULT 'unresolved',
  FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
 );
+CREATE TABLE IF NOT EXISTS option_virtual_trades (
+ signal_id TEXT PRIMARY KEY, option_symbol TEXT NOT NULL, action TEXT NOT NULL,
+ opened_at TEXT NOT NULL, entry_premium REAL NOT NULL, latest_at TEXT NOT NULL,
+ latest_premium REAL NOT NULL, gross_return_pct REAL NOT NULL,
+ status TEXT NOT NULL DEFAULT 'open', FOREIGN KEY(signal_id) REFERENCES option_ideas(signal_id)
+);
 CREATE TABLE IF NOT EXISTS paper_tracking_exclusions (
  signal_id TEXT PRIMARY KEY, reason TEXT NOT NULL,
  FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
@@ -311,6 +317,77 @@ class Ledger:
              idea.get("resolution_status", "unresolved")),
         )
         self.db.commit()
+
+    def pending_option_ideas(self) -> list[dict[str, Any]]:
+        rows = self.db.execute("""SELECT o.signal_id,o.underlying_symbol,o.option_type,o.strike,
+            o.expiration_date,o.action,o.option_symbol,o.resolution_status,s.published_at
+            FROM option_ideas o JOIN signals s ON s.signal_id=o.signal_id
+            LEFT JOIN paper_tracking_exclusions x ON x.signal_id=o.signal_id
+            WHERE o.resolution_status='unresolved' AND x.signal_id IS NULL
+            ORDER BY s.published_at""").fetchall()
+        keys = ("signal_id","underlying_symbol","option_type","strike","expiration_date",
+                "action","option_symbol","resolution_status","published_at")
+        return [dict(zip(keys, row)) for row in rows]
+
+    def resolve_option_idea(self, signal_id: str, option_symbol: str) -> None:
+        self.db.execute("""UPDATE option_ideas SET option_symbol=?,resolution_status='resolved'
+            WHERE signal_id=? AND resolution_status='unresolved'""", (option_symbol, signal_id))
+        self.db.commit()
+
+    def open_option_virtual_trade(self, signal_id: str, observed_at: str,
+                                  premium: float, source: str) -> bool:
+        row = self.db.execute("""SELECT o.option_symbol,o.action,s.published_at
+            FROM option_ideas o JOIN signals s ON s.signal_id=o.signal_id
+            WHERE o.signal_id=? AND o.resolution_status='resolved'""", (signal_id,)).fetchone()
+        if not row:
+            return False
+        option_symbol, action, published_at = row
+        if not option_symbol or not published_at or premium <= 0 or _dt(observed_at) < _dt(published_at):
+            return False
+        if self.db.execute("SELECT 1 FROM option_virtual_trades WHERE signal_id=?", (signal_id,)).fetchone():
+            return False
+        self.db.execute("""INSERT INTO option_virtual_trades
+            (signal_id,option_symbol,action,opened_at,entry_premium,latest_at,latest_premium,gross_return_pct)
+            VALUES(?,?,?,?,?,?,?,0)""",
+            (signal_id, option_symbol, action, observed_at, premium, observed_at, premium))
+        self.db.commit()
+        return True
+
+    def mark_option_to_market(self, option_symbol: str, observed_at: str, premium: float) -> int:
+        if premium <= 0:
+            return 0
+        rows = self.db.execute("""SELECT signal_id,action,entry_premium,opened_at
+            FROM option_virtual_trades WHERE option_symbol=? AND status='open'""",
+            (option_symbol,)).fetchall()
+        updated = 0
+        for signal_id, action, entry, opened_at in rows:
+            if _dt(observed_at) < _dt(opened_at):
+                continue
+            ret = ((premium / entry) - 1) * 100
+            if action == "SELL":
+                ret = -ret
+            self.db.execute("""UPDATE option_virtual_trades SET latest_at=?,latest_premium=?,
+                gross_return_pct=? WHERE signal_id=?""", (observed_at, premium, ret, signal_id))
+            updated += 1
+        self.db.commit()
+        return updated
+
+    def option_report(self) -> dict[str, Any]:
+        ideas = self.db.execute("""SELECT COUNT(*),SUM(resolution_status='resolved'),
+            SUM(resolution_status='unresolved') FROM option_ideas""").fetchone()
+        trades = self.db.execute("""SELECT COUNT(*),SUM(status='open'),AVG(gross_return_pct)
+            FROM option_virtual_trades WHERE status='open'""").fetchone()
+        by_contract = self.db.execute("""SELECT i.option_type,i.action,COUNT(t.signal_id),
+            AVG(t.gross_return_pct) FROM option_ideas i LEFT JOIN option_virtual_trades t
+            ON t.signal_id=i.signal_id AND t.status='open'
+            GROUP BY i.option_type,i.action ORDER BY i.option_type,i.action""").fetchall()
+        return {"option_ideas_total": ideas[0] or 0, "option_ideas_resolved": ideas[1] or 0,
+            "option_ideas_unresolved": ideas[2] or 0, "option_virtual_trades_open": trades[1] or 0,
+            "option_virtual_trades_total": trades[0] or 0,
+            "option_avg_open_return_pct": trades[2],
+            "option_performance_by_type_action": [
+                {"option_type":r[0],"action":r[1],"trades":r[2],"avg_return_pct":r[3]}
+                for r in by_contract]}
 
     def report(self) -> dict[str, Any]:
         signals = self.db.execute("SELECT COUNT(*), SUM(completeness='complete'), SUM(completeness='incomplete') FROM signals").fetchone()
