@@ -20,7 +20,16 @@ PUBLIC_SOURCES = {
     ],
     "etpinvest": ["https://etpinvest.ru/quote/moex/signals/"],
     "fast-signals": ["https://fast-signals.ru/"],
-    "bcs-options": ["https://bcs-express.ru/profit/tags/%D0%BE%D0%BF%D1%86%D0%B8%D0%BE%D0%BD%D1%81%D0%B5%D1%81"],
+    "bcs-options": [
+        # Direct article URLs discovered from BCS public search results. The tag index
+        # is retained as a diagnostic only because it may return a JS anti-bot shell.
+        "https://bcs-express.ru/profit/post/b6ff1e90-3fa9-4e11-a124-d4a370c791f3",
+        "https://bcs-express.ru/profit/post/99fee925-d421-4a11-be29-0ba904f302d3",
+        "https://bcs-express.ru/profit/post/73dacb1a-c68c-478e-bca3-23f095aad4da",
+        "https://bcs-express.ru/profit/post/95715fc7-747a-4389-9660-60533e148ac9",
+        "https://bcs-express.ru/profit/post/24664cc4-d827-4287-bc94-d0d3cb028ec1",
+        "https://bcs-express.ru/profit/tags/%D0%BE%D0%BF%D1%86%D0%B8%D0%BE%D0%BD%D1%81%D0%B5%D1%81",
+    ],
     "telegram-options": [
         # Official exchange channel: option market commentary and strategy posts.
         # Only posts with explicit action, underlying, strike and expiry become ideas.
@@ -117,13 +126,20 @@ def collect_bcs_option_strategies(ledger, url: str, timeout: int = 25) -> dict:
     })
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
+    page_text = soup.get_text(" ", strip=True)
+    challenge_markers = ("js-challenge-loader", "captcha_frame", "проверка браузера")
+    if len(page_text) < 80 and any(marker in response.text.lower() for marker in challenge_markers):
+        return {"source": "bcs-options", "url": url, "strategies_saved": 0,
+                "status": "blocked", "error": "JavaScript anti-bot challenge; no article content"}
     saved = 0
     seen = set()
-    for node in soup.select("article, [class*='post'], [class*='publication'], [class*='feed']"):
+    nodes = list(soup.select("article, [class*='post'], [class*='publication'], [class*='feed']"))
+    if not nodes and len(page_text) >= 120:
+        nodes = [soup.body or soup]
         raw = node.get_text(" ", strip=True)
         if len(raw) < 120 or not re.search(
             r"опцион|CALL|PUT|колл|пут|стрэддл|стрэнгл", raw, re.I
-        ):
+        ) or not re.search(r"CALL|PUT|колл|пут|страйк|стрэддл|стрэнгл", raw, re.I):
             continue
         post_link = next((a.get("href") for a in node.select("a[href]")
                           if "/profit/post/" in a.get("href", "")), None)
@@ -159,7 +175,9 @@ def collect_bcs_option_strategies(ledger, url: str, timeout: int = 25) -> dict:
             "collected_at": datetime.now(timezone.utc).isoformat(),
         })
         saved += 1
-    return {"source": "bcs-options", "url": url, "strategies_saved": saved, "status": "ok"}
+    status = "ok" if saved else ("empty" if len(page_text) >= 120 else "blocked")
+    return {"source": "bcs-options", "url": url, "strategies_saved": saved,
+            "status": status, "page_text_chars": len(page_text)}
 
 
 def collect_all(ledger, source_names: list[str] | None = None) -> dict:
