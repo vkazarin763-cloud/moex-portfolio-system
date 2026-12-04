@@ -36,9 +36,9 @@ RESERVED = {
 # Recognized MOEX futures roots; dated contracts only.
 MOEX_FUTURES_ROOTS = {"SI", "BR", "RI", "MX", "EU", "CNY", "NG", "GOLD", "SILV", "PLT", "PLD"}
 FUTURES_RE = re.compile(
-    r"(?<![A-ZА-ЯЁ0-9])(?:ФЬЮЧЕРС\\s+)?(" +
+    r"(?<![A-ZА-ЯЁ0-9])(?:ФЬЮЧЕРС\s+)?(" +
     "|".join(sorted(MOEX_FUTURES_ROOTS, key=len, reverse=True)) +
-    r")[- ](\\d{1,2})[./-](\\d{2,4})(?!\\d)", re.I
+    r")[- ](\d{1,2})[./-](\d{2,4})(?!\d)", re.I
 )
 PRICE_RE = re.compile(r"(?:цель|тейк|tp|target|стоп|sl|вход|entry)?\s*[:=]?\s*(\d{1,6}(?:[.,]\d{1,4})?)", re.I)
 
