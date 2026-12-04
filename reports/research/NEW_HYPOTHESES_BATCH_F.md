@@ -102,3 +102,17 @@ No candidate advances solely because a single period/horizon is positive. Requir
 5. F05 residual trend efficiency.
 
 All five remain untested until a separate audit script and workflow are implemented.
+
+
+## Audit status — completed
+
+- Full results: [BATCH_F_AUDIT_BASELINE.md](BATCH_F_AUDIT_BASELINE.md).
+- Successful workflow [#47257503434](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/47257503434); tests and compile passed, persisted snapshot restored, no candle download.
+- F01 residual shock: rejected as a general fade.
+- F02 correlation shock: descriptive signal of correlation decline after high-correlation events; not a tradable strategy, effect weakens in partial 2026 and needs composition/volatility-matched controls.
+- F03 downside semivariance + negative shock: reversal rejected. Continuation SHORT H5 retained only as a frozen research candidate for a separate matched-control audit; at 30bps net means: train +1.8bps, 2025 +54.5bps, partial 2026 +46.2bps. Not promoted.
+- F03 upside-shock variants: unstable across horizons/periods; rejected.
+- F04 concentration: positive H3 in 2025 but negative partial 2026; rejected.
+- F05 residual trend efficiency: negative across later periods; rejected.
+- 39 usable equities; last candle 2026-12-03; 1,122 unmapped calendar dates.
+- No strategy approved; no proof of stable 15% annualized portfolio return.
