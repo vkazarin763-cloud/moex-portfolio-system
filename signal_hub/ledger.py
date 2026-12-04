@@ -27,6 +27,12 @@ CREATE TABLE IF NOT EXISTS virtual_trades (
  status TEXT NOT NULL DEFAULT 'open', exit_at TEXT, exit_price REAL,
  exit_reason TEXT, FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
 );
+CREATE TABLE IF NOT EXISTS option_ideas (
+ signal_id TEXT PRIMARY KEY, underlying_symbol TEXT NOT NULL, option_type TEXT NOT NULL,
+ strike REAL NOT NULL, expiration_date TEXT NOT NULL, action TEXT NOT NULL,
+ option_symbol TEXT, resolution_status TEXT NOT NULL DEFAULT 'unresolved',
+ FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
+);
 CREATE TABLE IF NOT EXISTS paper_tracking_exclusions (
  signal_id TEXT PRIMARY KEY, reason TEXT NOT NULL,
  FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
@@ -288,6 +294,23 @@ class Ledger:
     def open_trade_instruments(self) -> list[str]:
         rows = self.db.execute("SELECT DISTINCT instrument FROM virtual_trades WHERE status='open'").fetchall()
         return [r[0] for r in rows]
+
+    def save_option_idea(self, signal_id: str, idea: dict[str, Any]) -> None:
+        """Persist a fully specified option idea separately from stock/futures signals."""
+        required = ("underlying_symbol", "option_type", "strike", "expiration_date", "action")
+        if any(idea.get(key) in (None, "") for key in required):
+            return
+        if idea["option_type"] not in ("CALL", "PUT") or idea["action"] not in ("BUY", "SELL"):
+            return
+        self.db.execute(
+            """INSERT OR IGNORE INTO option_ideas
+               (signal_id,underlying_symbol,option_type,strike,expiration_date,action,
+                option_symbol,resolution_status) VALUES(?,?,?,?,?,?,?,?)""",
+            (signal_id, idea["underlying_symbol"], idea["option_type"], float(idea["strike"]),
+             idea["expiration_date"], idea["action"], idea.get("option_symbol"),
+             idea.get("resolution_status", "unresolved")),
+        )
+        self.db.commit()
 
     def report(self) -> dict[str, Any]:
         signals = self.db.execute("SELECT COUNT(*), SUM(completeness='complete'), SUM(completeness='incomplete') FROM signals").fetchone()
