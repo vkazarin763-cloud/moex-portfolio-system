@@ -976,3 +976,33 @@ class ExpandedOptionParsingTests(unittest.TestCase):
                 result = resolve_moex_underlying("Опционная идея " + source)
                 self.assertEqual(result["market"], "MOEX_FORTS")
                 self.assertEqual(result["symbol"], expected)
+
+
+class OptionExpiryAssociationTests(unittest.TestCase):
+    def test_multiple_expiries_are_associated_with_nearest_option_leg(self):
+        from signal_hub.option_strategy_parser import extract_option_legs
+        legs = extract_option_legs(
+            "BUY CALL 300. Экспирация 18.12.2026. "
+            "SELL PUT 280. Экспирация 25.12.2026."
+        )
+        self.assertEqual(len(legs), 2)
+        self.assertEqual(
+            [leg["expiration_date"] for leg in legs],
+            ["2026-12-18", "2026-12-25"],
+        )
+        self.assertEqual([leg["action"] for leg in legs], ["BUY", "SELL"])
+
+    def test_invalid_calendar_date_is_not_accepted_as_expiry(self):
+        from signal_hub.option_strategy_parser import extract_option_legs
+        legs = extract_option_legs("BUY CALL 300. Экспирация 31.02.2026.")
+        self.assertEqual(len(legs), 1)
+        self.assertIsNone(legs[0]["expiration_date"])
+        self.assertEqual(legs[0]["resolution_status"], "incomplete")
+
+    def test_single_expiry_can_be_shared_by_explicit_multi_leg_strategy(self):
+        from signal_hub.option_strategy_parser import extract_option_legs
+        legs = extract_option_legs(
+            "BUY CALL 300 + SELL PUT 280. Экспирация 18.12.2026."
+        )
+        self.assertEqual([leg["expiration_date"] for leg in legs],
+                         ["2026-12-18", "2026-12-18"])
