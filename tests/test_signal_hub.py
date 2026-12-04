@@ -505,3 +505,60 @@ class FinamOptionsChainTests(unittest.TestCase):
         with self.assertRaises(LookupError):
             client.options_chain("UNKNOWN@MISX")
         self.assertEqual(len(session.get_calls), 1)
+
+
+class OptionIdeaParsingTests(unittest.TestCase):
+    def test_parses_explicit_call_buy_with_expiry_and_strike(self):
+        from signal_hub.options import parse_option_idea
+        idea = parse_option_idea("SBER BUY CALL strike 300 expiry 2026-12-18")
+        self.assertEqual(idea["underlying_symbol"], "SBER@MISX")
+        self.assertEqual(idea["option_type"], "CALL")
+        self.assertEqual(idea["action"], "BUY")
+        self.assertEqual(idea["strike"], 300.0)
+        self.assertEqual(idea["expiration_date"], "2026-12-18")
+
+    def test_parses_put_sell_and_dmy_expiry(self):
+        from signal_hub.options import parse_option_idea
+        idea = parse_option_idea("GAZP SELL PUT 150 18.12.2026")
+        self.assertEqual(idea["option_type"], "PUT")
+        self.assertEqual(idea["action"], "SELL")
+        self.assertEqual(idea["expiration_date"], "2026-12-18")
+
+    def test_ambiguous_or_incomplete_option_text_is_not_tracked(self):
+        from signal_hub.options import parse_option_idea
+        self.assertIsNone(parse_option_idea("SBER CALL 300"))
+        self.assertIsNone(parse_option_idea("SBER BUY CALL PUT 300 2026-12-18"))
+        self.assertIsNone(parse_option_idea("SBER CALL 300 2026-12-18"))
+
+    def test_resolves_only_exact_finam_chain_contract(self):
+        from signal_hub.options import resolve_option_contract
+        idea = {"option_type": "CALL", "strike": 300.0,
+                "expiration_date": "2026-12-18"}
+        chain = [
+            {"symbol": "SBER-12.26-300-C@RTSX", "type": "CALL",
+             "strike": {"value": "300"},
+             "expiration_last_day": {"year": 2026, "month": 12, "day": 18}},
+            {"symbol": "SBER-12.26-300-P@RTSX", "type": "PUT",
+             "strike": {"value": "300"},
+             "expiration_last_day": {"year": 2026, "month": 12, "day": 18}},
+        ]
+        resolved = resolve_option_contract(chain, idea)
+        self.assertEqual(resolved["symbol"], "SBER-12.26-300-C@RTSX")
+        self.assertIsNone(resolve_option_contract(chain[1:], idea))
+
+    def test_option_ideas_are_saved_separately_from_underlying_trades(self):
+        from signal_hub.options import parse_option_idea
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "options.sqlite")
+            signal = parse_signal("telegram", "u",
+                "SBER BUY CALL strike 300 expiry 2026-12-18",
+                published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            ledger.save_option_idea(signal.signal_id, parse_option_idea(signal.raw_text))
+            row = ledger.db.execute(
+                "SELECT underlying_symbol,option_type,strike,expiration_date,action,option_symbol,resolution_status FROM option_ideas"
+            ).fetchone()
+            self.assertEqual(row, ("SBER@MISX", "CALL", 300.0, "2026-12-18",
+                                   "BUY", None, "unresolved"))
+            self.assertEqual(ledger.report()["virtual_trades_total"], 0)
+            ledger.close()
