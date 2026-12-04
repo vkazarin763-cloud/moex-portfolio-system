@@ -97,8 +97,7 @@ def parse_signal(source: str, source_url: str, raw_text: str,
         if explicitly_marked or ticker in MOEX_STOCK_TICKERS:
             ticker_match = match
             break
-    instrument = None
-    if ticker_match:
+    if ticker_match and instrument is None:
         ticker = ticker_match.group(1).upper()
         mic = ticker_match.group(2)
         if mic in (None, "MISX"):
