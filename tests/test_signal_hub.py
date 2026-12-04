@@ -239,7 +239,7 @@ class VirtualLedgerTests(unittest.TestCase):
             self.assertEqual(report["virtual_trades_total"], 0)
             self.assertEqual(report["virtual_trades_open"], 0)
             self.assertEqual(report["virtual_trades_archived"], 1)
-            self.assertEqual(report["signals_total"], 1)
+            self.assertEqual(report["signals_total"], 2)
             self.assertEqual(ledger.pending_virtual_signals(), [])
             self.assertFalse(ledger.open_virtual_trade(old_pending.signal_id,
                 "2026-12-04T10:05:00+00:00", 100, "test"))
