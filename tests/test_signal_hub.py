@@ -653,3 +653,41 @@ class OptionFinamSyncTests(unittest.TestCase):
             self.assertEqual(ledger.report()["virtual_trades_total"], 0)
             self.assertEqual(ledger.option_report()["option_virtual_trades_total"], 1)
             ledger.close()
+
+
+class BCSOptionStrategyCollectorTests(unittest.TestCase):
+    def test_bcs_multi_leg_posts_are_archived_without_stock_signals(self):
+        from unittest.mock import patch
+        from signal_hub.sources import collect_bcs_option_strategies
+        html = """
+        <article class="post">
+          <a href="/profit/post/example-id">Разбор опционной доски $SNGSP</a>
+          <a class="author">ua1cec_invest</a>
+          <time datetime="2026-11-24T10:51:00+03:00"></time>
+          Для покупки волатильности Long: ATM стрэддл strike 40.
+          Стрэнгл (Call 44 + Put 38). Для продажи волатильности Short.
+          Экспирация 18.12.2026.
+        </article>
+        """
+        class Response:
+            text = html
+            def raise_for_status(self):
+                return None
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "bcs.sqlite")
+            with patch("signal_hub.sources.requests.get", return_value=Response()):
+                result = collect_bcs_option_strategies(
+                    ledger, "https://bcs-express.ru/profit/tags/options"
+                )
+            self.assertEqual(result["strategies_saved"], 1)
+            row = ledger.db.execute(
+                "SELECT underlying_symbol,strategy_type,parsed_legs,parsing_status "
+                "FROM option_strategy_ideas"
+            ).fetchone()
+            self.assertEqual(row[0], "SNGSP@MISX")
+            self.assertEqual(row[1], "СТРЭДДЛ")
+            self.assertIn('"option_type": "CALL"', row[2])
+            self.assertEqual(row[3], "review_required")
+            self.assertEqual(ledger.report()["signals_total"], 0)
+            self.assertEqual(ledger.report()["virtual_trades_total"], 0)
+            ledger.close()
