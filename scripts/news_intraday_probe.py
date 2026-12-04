@@ -49,18 +49,46 @@ def unwrap_number(value: Any) -> float | None:
         return None
 
 
+def audit_bars(payload: dict[str, Any]) -> dict[str, Any]:
+    bars = payload.get("bars") or []
+    invalid = []
+    timestamps = []
+    for index, bar in enumerate(bars):
+        ts = bar.get("timestamp")
+        if ts:
+            timestamps.append(ts)
+        o, h, low, c = (
+            unwrap_number(bar.get("open")),
+            unwrap_number(bar.get("high")),
+            unwrap_number(bar.get("low")),
+            unwrap_number(bar.get("close")),
+        )
+        if None in (o, h, low, c) or h < max(o, c, low) or low > min(o, c, h):
+            invalid.append(index)
+    return {
+        "count": len(bars),
+        "first_timestamp": min(timestamps) if timestamps else None,
+        "last_timestamp": max(timestamps) if timestamps else None,
+        "duplicate_timestamps": len(timestamps) - len(set(timestamps)),
+        "invalid_ohlc_rows": len(invalid),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--days", type=int, default=7)
-    parser.add_argument("--max-pages", type=int, default=5)
+    parser.add_argument("--max-pages", type=int, default=50)
     parser.add_argument("--output-dir", default="probe-output")
-    parser.add_argument("--symbol", default="SBER@MISX")
+    parser.add_argument("--symbols", default="SBER@MISX,GAZP@MISX,LKOH@MISX,ROSN@MISX,NVTK@MISX,GMKN@MISX,VTBR@MISX,MOEX@MISX")
     args = parser.parse_args()
 
     if not 1 <= args.days <= 30:
         parser.error("--days must be between 1 and 30")
     if not 1 <= args.max_pages <= 50:
         parser.error("--max-pages must be between 1 and 50")
+    symbols = list(dict.fromkeys(s.strip() for s in args.symbols.split(",") if s.strip()))
+    if not symbols or len(symbols) > 12:
+        parser.error("--symbols must contain 1–12 comma-separated ticker@MIC symbols")
 
     secret = os.environ.get("FINAM_API_SECRET", "").strip()
     if not secret:
@@ -86,11 +114,9 @@ def main() -> int:
     if not token:
         raise RuntimeError("Finam authentication response did not contain a token")
 
-    # Discover only sources exposed to this authenticated API client.
     sources = api_get(session, "/v1/news/sources", token)
     write_json(out / "news_sources.json", sources)
 
-    # Read a bounded sample of the full available feed. Keep each page immutable.
     news_items: list[dict[str, Any]] = []
     cursor = ""
     page_count = 0
@@ -111,19 +137,19 @@ def main() -> int:
         if not cursor or not items:
             break
 
-    # Probe M1 and M5 price bars for one liquid instrument over the same period.
-    bars_payloads: dict[str, Any] = {}
-    for timeframe in ("TIME_FRAME_M1", "TIME_FRAME_M5"):
-        # Finam documents only 7 days for M1, versus 30 days for M5.
-        bars_start = now - timedelta(days=min(args.days, 7) if timeframe == "TIME_FRAME_M1" else args.days)
-        params = {
-            "timeframe": timeframe,
-            "interval.start_time": iso_utc(bars_start),
-            "interval.end_time": end_iso,
-        }
-        bars = api_get(session, f"/v1/instruments/{args.symbol}/bars", token, params=params)
-        bars_payloads[timeframe] = bars
-        write_json(out / f"bars_{timeframe.lower()}.json", bars)
+    bars_audit: dict[str, Any] = {}
+    for symbol in symbols:
+        safe_symbol = symbol.replace("@", "_").replace("/", "_")
+        for timeframe in ("TIME_FRAME_M1", "TIME_FRAME_M5"):
+            bars_start = now - timedelta(days=min(args.days, 7) if timeframe == "TIME_FRAME_M1" else args.days)
+            params = {
+                "timeframe": timeframe,
+                "interval.start_time": iso_utc(bars_start),
+                "interval.end_time": end_iso,
+            }
+            bars = api_get(session, f"/v1/instruments/{symbol}/bars", token, params=params)
+            write_json(out / f"bars_{safe_symbol}_{timeframe.lower()}.json", bars)
+            bars_audit.setdefault(symbol, {})[timeframe] = audit_bars(bars)
 
     unique_news = {
         (item.get("source"), str(item.get("id")), str(item.get("version")))
@@ -139,35 +165,10 @@ def main() -> int:
         for symbol in (item.get("symbols") or [])
     )
 
-    bar_audit: dict[str, Any] = {}
-    for timeframe, payload in bars_payloads.items():
-        bars = payload.get("bars") or []
-        invalid = []
-        timestamps_seen = []
-        for index, bar in enumerate(bars):
-            ts = bar.get("timestamp")
-            if ts:
-                timestamps_seen.append(ts)
-            o, h, low, c = (
-                unwrap_number(bar.get("open")),
-                unwrap_number(bar.get("high")),
-                unwrap_number(bar.get("low")),
-                unwrap_number(bar.get("close")),
-            )
-            if None in (o, h, low, c) or h < max(o, c, low) or low > min(o, c, h):
-                invalid.append(index)
-        bar_audit[timeframe] = {
-            "count": len(bars),
-            "first_timestamp": min(timestamps_seen) if timestamps_seen else None,
-            "last_timestamp": max(timestamps_seen) if timestamps_seen else None,
-            "duplicate_timestamps": len(timestamps_seen) - len(set(timestamps_seen)),
-            "invalid_ohlc_rows": len(invalid),
-        }
-
     summary = {
         "probe_created_at_utc": iso_utc(now),
         "requested_interval_utc": {"from_inclusive": start_iso, "to_exclusive": end_iso},
-        "symbol": args.symbol,
+        "symbols": symbols,
         "news": {
             "pages_fetched": page_count,
             "items_fetched": len(news_items),
@@ -177,10 +178,10 @@ def main() -> int:
             "earliest_published_at_in_sample": min(timestamps) if timestamps else None,
             "latest_published_at_in_sample": max(timestamps) if timestamps else None,
             "source_counts": dict(source_counts),
-            "top_linked_symbols": dict(symbol_counts.most_common(30)),
+            "top_linked_symbols": dict(symbol_counts.most_common(50)),
             "next_cursor_present": bool(cursor),
         },
-        "bars": bar_audit,
+        "bars": bars_audit,
         "important_timestamp_rule": (
             "For historical/backfill/GetNews responses, Finam documents received_at as response "
             "formation time, not original live receipt time. Only live SubscribeNews received_at "
