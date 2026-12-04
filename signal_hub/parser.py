@@ -15,6 +15,7 @@ MOEX_STOCK_TICKERS = {
     "POSI", "RAGR", "RENI", "ROSN", "RTKM", "RUAL", "SBER", "SBERP",
     "SNGS", "SNGSP", "SVCB", "T", "TATN", "TATNP", "TRNFP", "UGLD",
     "VKCO", "VTBR", "X5", "YDEX",
+    "ALROSA", "LUKOIL", "SBRF",
     # Other actively traded MOEX shares commonly present in public ideas.
     "ASTR", "BELU", "BANE", "BANEP", "BSPBP", "CARM", "DATA", "DIAS",
     "EUTR", "FEES", "GEMC", "GLTR", "HYDR", "IVAT", "KMAZ", "LEAS",
@@ -27,6 +28,7 @@ TICKER_RE = re.compile(
     r"(?<![A-ZА-ЯЁ0-9])(?:\$|#|тикер\s*[:=]?\s*)?([A-Z]{1,10})(?:@([A-Z]{4}))?(?![A-ZА-ЯЁ0-9])",
     re.I,
 )
+TICKER_ALIASES = {"ALROSA": "ALRS", "LUKOIL": "LKOH", "SBRF": "SBER"}
 RESERVED = {"LONG", "SHORT", "BUY", "SELL", "ENTRY", "STOP", "TARGET", "TAKE", "PROFIT", "LOSS", "TP", "SL"}
 PRICE_RE = re.compile(r"(?:цель|тейк|tp|target|стоп|sl|вход|entry)?\s*[:=]?\s*(\d{1,6}(?:[.,]\d{1,4})?)", re.I)
 
@@ -69,6 +71,8 @@ def parse_signal(source: str, source_url: str, raw_text: str,
     if ticker_match:
         ticker = ticker_match.group(1).upper()
         mic = ticker_match.group(2)
+        if mic in (None, "MISX"):
+            ticker = TICKER_ALIASES.get(ticker, ticker)
         instrument = f"{ticker}@{mic or 'MISX'}"
     if instrument is None:
         notes.append("Instrument not recognized")
