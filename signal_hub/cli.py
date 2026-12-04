@@ -6,6 +6,7 @@ import json
 from .ledger import Ledger
 from .parser import parse_signal
 from .sources import PUBLIC_SOURCES, collect_all
+from .finam_sync import sync_finam_prices
 
 
 def main() -> None:
@@ -35,6 +36,7 @@ def main() -> None:
     close_paper.add_argument("--observed-at", required=True)
     close_paper.add_argument("--price", type=float, required=True)
     close_paper.add_argument("--reason", required=True)
+    sub.add_parser("sync-finam")
     sub.add_parser("report")
     args = parser.parse_args()
     ledger = Ledger()
@@ -53,6 +55,8 @@ def main() -> None:
     elif args.command == "close-paper":
         closed = ledger.close_virtual_trade(args.signal_id, args.observed_at, args.price, args.reason)
         print(json.dumps({"closed": closed, "signal_id": args.signal_id}, ensure_ascii=False))
+    elif args.command == "sync-finam":
+        print(json.dumps(sync_finam_prices(ledger), ensure_ascii=False, indent=2))
     elif args.command == "report":
         print(json.dumps(ledger.report(), ensure_ascii=False, indent=2))
     else:
