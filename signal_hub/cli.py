@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 
 from .ledger import Ledger
 from .parser import parse_signal
+from .sources import PUBLIC_SOURCES, collect_all
 
 
 def main() -> None:
@@ -18,6 +18,18 @@ def main() -> None:
     ingest.add_argument("--text", required=True)
     ingest.add_argument("--author")
     ingest.add_argument("--published-at")
+    collect = sub.add_parser("collect-public")
+    collect.add_argument("--source", action="append", choices=sorted(PUBLIC_SOURCES))
+    open_paper = sub.add_parser("open-paper")
+    open_paper.add_argument("--signal-id", required=True)
+    open_paper.add_argument("--observed-at", required=True)
+    open_paper.add_argument("--price", type=float, required=True)
+    open_paper.add_argument("--price-source", required=True)
+    mark = sub.add_parser("mark")
+    mark.add_argument("--instrument", required=True)
+    mark.add_argument("--observed-at", required=True)
+    mark.add_argument("--price", type=float, required=True)
+    mark.add_argument("--price-source", required=True)
     sub.add_parser("report")
     args = parser.parse_args()
     ledger = Ledger()
@@ -25,6 +37,14 @@ def main() -> None:
         signal = parse_signal(args.source, args.url, args.text, args.published_at, args.author)
         ledger.save_signal(signal.to_dict())
         print(json.dumps(signal.to_dict(), ensure_ascii=False, indent=2))
+    elif args.command == "collect-public":
+        print(json.dumps(collect_all(ledger, args.source), ensure_ascii=False, indent=2))
+    elif args.command == "open-paper":
+        opened = ledger.open_virtual_trade(args.signal_id, args.observed_at, args.price, args.price_source)
+        print(json.dumps({"opened": opened, "signal_id": args.signal_id}, ensure_ascii=False))
+    elif args.command == "mark":
+        updated = ledger.mark_to_market(args.instrument, args.observed_at, args.price, args.price_source)
+        print(json.dumps({"updated_open_trades": updated}, ensure_ascii=False))
     elif args.command == "report":
         print(json.dumps(ledger.report(), ensure_ascii=False, indent=2))
     else:
