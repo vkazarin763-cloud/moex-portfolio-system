@@ -208,10 +208,18 @@ def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: in
             article_response = requests.get(post_url, timeout=timeout, headers=headers)
             article_response.raise_for_status()
             article = BeautifulSoup(article_response.text, "html.parser")
-            node = article.select_one("article, [class*='post-content'], [class*='content']") or article.body
+            topic = article.select_one(".topic")
+            # Smart-Lab blog articles use .topic > .content; generic .content
+            # selectors hit the hidden login modal before the actual article.
+            node = topic.select_one("div.content") if topic else None
+            if node is None:
+                node = article.select_one("article, [class*='post-content']") or article.body
             raw = node.get_text(" ", strip=True) if node else ""
-            if len(raw) < 100 or not re.search(
-                r"опцион|option|CALL|PUT|колл|пут|стрэддл|стрэнгл", raw, re.I
+            title_node = topic.select_one("h1.title") if topic else article.select_one("h1")
+            article_title = title_node.get_text(" ", strip=True) if title_node else title
+            if len(raw) < 60 or not re.search(
+                r"опцион|option|CALL|PUT|колл|пут|стрэддл|стрэнгл|тета|дельт|волатильност", 
+                article_title + " " + raw, re.I
             ):
                 continue
             upper = raw.upper()
@@ -245,7 +253,20 @@ def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: in
                              "resolution_status": "incomplete"})
             time_node = article.select_one("time[datetime]")
             published_at = _published_at(time_node.parent if time_node else node)
-            author_node = article.select_one("[class*='author'], [class*='username']")
+            if not published_at and topic:
+                date_node = topic.select_one("li.date")
+                date_text = date_node.get_text(" ", strip=True) if date_node else ""
+                month_names = {
+                    "января": 1, "февраля": 2, "марта": 3, "апреля": 4,
+                    "мая": 5, "июня": 6, "июля": 7, "августа": 8,
+                    "сентября": 9, "октября": 10, "ноября": 11, "декабря": 12,
+                }
+                date_match = re.search(r"(\\d{1,2})\\s+([а-яё]+)\\s+(\\d{4})(?:,\\s*(\\d{1,2}):(\\d{2}))?", date_text, re.I)
+                if date_match and date_match.group(2).lower() in month_names:
+                    day, month, year = int(date_match.group(1)), month_names[date_match.group(2).lower()], int(date_match.group(3))
+                    hour, minute = int(date_match.group(4) or 0), int(date_match.group(5) or 0)
+                    published_at = datetime(year, month, day, hour, minute, tzinfo=timezone.utc).isoformat()
+            author_node = topic.select_one("li.author a") if topic else article.select_one("[class*='author'], [class*='username']")
             author = author_node.get_text(" ", strip=True)[:120] if author_node else None
             digest = hashlib.sha256((post_url + "|" + raw[:2000]).encode("utf-8")).hexdigest()[:24]
             ledger.save_option_strategy_idea({
