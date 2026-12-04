@@ -917,3 +917,11 @@ class OptionContractExtractionTests(unittest.TestCase):
         self.assertEqual(resolve_moex_underlying("Опционы на NGZ6")["market"], "MOEX_FORTS")
         self.assertEqual(resolve_moex_underlying("NVDA CALL 150")["market"], "NON_MOEX")
         self.assertEqual(resolve_moex_underlying("Опционный рынок без тикера")["market"], "UNKNOWN")
+
+
+    def test_opposite_actions_are_assigned_to_their_own_option_legs(self):
+        from signal_hub.option_strategy_parser import extract_option_legs
+        legs = extract_option_legs(
+            "BUY CALL 300, SELL PUT 280. Экспирация 18.12.2026."
+        )
+        self.assertEqual([leg["action"] for leg in legs], ["BUY", "SELL"])
