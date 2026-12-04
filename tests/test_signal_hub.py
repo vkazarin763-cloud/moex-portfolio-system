@@ -228,6 +228,9 @@ class VirtualLedgerTests(unittest.TestCase):
             self.assertTrue(ledger.open_virtual_trade(old.signal_id,
                 "2026-12-03T10:05:00+00:00", 250, "test"))
             ledger.mark_to_market("SBER@MISX", "2026-12-03T11:00:00+00:00", 255, "test")
+            old_pending = parse_signal("telegram", "u", "$LKOH SHORT интрадей",
+                                       published_at="2026-12-03T12:00:00+00:00")
+            ledger.save_signal(old_pending.to_dict())
 
             reset = ledger.archive_virtual_statistics()
             self.assertEqual(reset["archived_virtual_trades"], 1)
@@ -238,8 +241,10 @@ class VirtualLedgerTests(unittest.TestCase):
             self.assertEqual(report["virtual_trades_archived"], 1)
             self.assertEqual(report["signals_total"], 1)
             self.assertEqual(ledger.pending_virtual_signals(), [])
+            self.assertFalse(ledger.open_virtual_trade(old_pending.signal_id,
+                "2026-12-04T10:05:00+00:00", 100, "test"))
 
-            fresh = parse_signal("telegram", "u", "$LKOH SHORT интрадей",
+            fresh = parse_signal("telegram", "u", "$GAZP SHORT интрадей",
                                  published_at="2026-12-04T10:00:00+00:00")
             ledger.save_signal(fresh.to_dict())
             self.assertEqual(
