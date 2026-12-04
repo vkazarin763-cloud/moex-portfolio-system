@@ -218,7 +218,7 @@ def run(data_dir,calendar_path,out_dir):
     cum_train=[cum for (s,d),(eff,cum) in efficiency.items() if d<=TRAIN_END]
     thresholds={"f03_semivar_q80":qtile(semi_train,.80),"f04_concentration_q80":qtile(f04_train,.80),
       "f05_efficiency_q80":qtile(comp,.80),"f05_residual_q33":qtile(cum_train,1/3),"f05_residual_q67":qtile(cum_train,2/3)}
-    events,extra=generate_events(histories,bydate,market,residual,semis,efficiency,thresholds)
+    events,extra,corr_series=generate_events(histories,bydate,market,residual,semis,efficiency,thresholds)
     thresholds.update(extra)
     report={"run_date":date.today().isoformat(),"module":"Batch F cross-sectional residual and risk asymmetry v1",
       "data_source":"existing persisted daily OHLCV snapshot; no candle download","universe":coverage,
