@@ -20,7 +20,8 @@ PUBLIC_SOURCES = {
     ],
     "etpinvest": ["https://etpinvest.ru/quote/moex/signals/"],
     "fast-signals": ["https://fast-signals.ru/"],
-    "bcs-options": ["https://bcs-express.ru/profit/tags/%D0%BE%D0%BF%D1%86%D0%B8%D0%BE%D0%BD%D1%81%D0%B5%D1%81"],\n    "telegram-options": [
+    "bcs-options": ["https://bcs-express.ru/profit/tags/%D0%BE%D0%BF%D1%86%D0%B8%D0%BE%D0%BD%D1%81%D0%B5%D1%81"],
+    "telegram-options": [
         # Official exchange channel: option market commentary and strategy posts.
         # Only posts with explicit action, underlying, strike and expiry become ideas.
         "https://t.me/s/MoscowExchangeOfficial",
