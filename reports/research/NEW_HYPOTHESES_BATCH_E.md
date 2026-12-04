@@ -200,3 +200,14 @@ The frozen Batch E04 baseline is saved in [MARKET_BREADTH_BATCH_E04_BASELINE.md]
 - 50% retracement fade H1 at 30bps: -13.7 bps in 2025 and +8.2 bps in partial 2026. Strict cross-through-previous-close H1: -14.2 / +26.3 bps.
 - Both rejection definitions lose across 2025 and partial 2026 at H3/H5. H1 is period-dependent; ordinary-gap controls are diagnostic and not matched.
 - **Decision: reject E03 as a tradable strategy in its current form.** No robust edge or evidence of a stable 15% annualized portfolio return. Do not tune against these same periods.
+
+
+
+## E08 H5 matched-control audit — completed
+
+- Baseline saved in [E08_H5_MATCHED_CONTROL_BASELINE.md](E08_H5_MATCHED_CONTROL_BASELINE.md).
+- Workflow [#47255516550](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/47255516550) passed unit tests, compile, persisted snapshot restore, audit and artifact upload; no candle download.
+- Frozen E08 flat-continuation H5 treatment: 339 eligible events, 331 matched pairs (180 train, 79 in 2025, 72 partial 2026).
+- At 30 bps, paired incremental mean/median: train +125.6/+26.1 bps; 2025 -7.2/-9.2; partial 2026 -30.7/-20.9. The control outperformed E08 in both later periods.
+- Only 8/17 symbols with >=2 matched pairs were incrementally positive in 2025, and 7/16 in partial 2026. Training increment is outlier-sensitive.
+- **Decision: do not promote E08 H5.** It does not show incremental advantage over matched ordinary flat-return windows in later periods. No evidence of a stable 15% annualized portfolio.
