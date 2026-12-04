@@ -152,28 +152,16 @@ def collect_bcs_option_strategies(ledger, url: str, timeout: int = 25) -> dict:
         seen.add(post_url)
         author_node = node.select_one("[class*='author'], [class*='username'], [class*='name']")
         author = author_node.get_text(" ", strip=True)[:120] if author_node else None
-        upper = raw.upper()
-        underlying = None
-        for ticker in ("SNGSP", "SBER", "GAZP", "LKOH", "ROSN", "NVTK", "GMKN",
-                       "YDEX", "VTBR", "TATN", "MGNT", "CHMF", "ALRS", "AFKS",
-                       "MOEX", "RUAL", "SIBN", "OZON", "POSI", "GLDRUB", "CNYRUB"):
-            if re.search(rf"(?<![A-ZА-ЯЁ0-9])\$?{ticker}(?![A-ZА-ЯЁ0-9])", upper):
-                underlying = ticker
-                break
-        strategy_type = next((v for v in ("STRADDLE", "STRANGLE", "СТРЭДДЛ", "СТРЭНГЛ")
-                              if v in upper), None)
-        legs = []
-        for match in re.finditer(r"\b(CALL|PUT)\s*(\d{1,7}(?:[.,]\d+)?)", upper):
-            legs.append({"option_type": match.group(1),
-                         "strike": float(match.group(2).replace(",", ".")),
-                         "action": None, "expiration_date": None,
-                         "resolution_status": "incomplete"})
+        market_info = resolve_moex_underlying(raw)
+        underlying = market_info["symbol"]
+        legs = extract_option_legs(raw)
         analysis = analyze_option_strategy("", raw, legs)
         digest = hashlib.sha256((post_url + "|" + raw[:2000]).encode("utf-8")).hexdigest()[:24]
         ledger.save_option_strategy_idea({
             "strategy_id": digest, "source": "bcs-options", "source_url": post_url,
             "author": author, "published_at": _published_at(node),
-            "underlying_symbol": f"{underlying}@MISX" if underlying else None,
+            "underlying_symbol": (f"{underlying}@FORTS" if market_info["market"] == "MOEX_FORTS"
+                                 else f"{underlying}@MISX" if underlying else None),
             "strategy_type": f"{market_info['market']}:{analysis['content_class']}:{analysis['strategy_family']}",
             "parsed_legs": analysis["legs"],
             "parsing_status": ("non_moex" if market_info["market"] == "NON_MOEX" else
@@ -226,35 +214,9 @@ def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: in
                 article_title + " " + raw, re.I
             ):
                 continue
-            upper = raw.upper()
-            underlying = None
-            futures_match = re.search(r"(?<![A-Z0-9])((?:NG|BR|SI|RI|MX|SR|SV|CR|CNY|GZ)[FGHJKMNQUVXZ]6)(?![A-Z0-9])", upper)
-            if futures_match:
-                underlying = futures_match.group(1)
-            tickers = ("SNGSP", "SBER", "GAZP", "LKOH", "ROSN", "NVTK", "GMKN",
-                       "YDEX", "VTBR", "TATN", "MGNT", "CHMF", "ALRS", "AFKS",
-                       "MOEX", "RUAL", "SIBN", "OZON", "POSI", "GLDRUB", "CNYRUB",
-                       "SI", "RI", "BR", "NG", "MX")
-            for ticker in tickers:
-                if underlying:
-                    break
-                if re.search(rf"(?<![A-ZА-ЯЁ0-9])\$?{ticker}(?![A-ZА-ЯЁ0-9])", upper):
-                    underlying = ticker
-                    break
-            strategy_type = next((v for v in ("STRADDLE", "STRANGLE", "СТРЭДДЛ",
-                                                "СТРЭНГЛ", "СПРЕД", "SPREAD")
-                                  if v in upper), None)
-            legs = []
-            for match in re.finditer(
-                r"\b(CALL|PUT)\s*(\d{1,7}(?:[.,]\d+)?)|\b(КОЛЛ|ПУТ)\s*(\d{1,7}(?:[.,]\d+)?)",
-                upper
-            ):
-                opt_type = match.group(1) or ("CALL" if match.group(3) == "КОЛЛ" else "PUT")
-                strike = match.group(2) or match.group(4)
-                legs.append({"option_type": opt_type,
-                             "strike": float(strike.replace(",", ".")),
-                             "action": None, "expiration_date": None,
-                             "resolution_status": "incomplete"})
+            market_info = resolve_moex_underlying(raw)
+            underlying = market_info["symbol"]
+            legs = extract_option_legs(raw)
             time_node = article.select_one("time[datetime]")
             published_at = _published_at(time_node.parent if time_node else node)
             if not published_at and topic:
@@ -278,8 +240,8 @@ def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: in
                 "strategy_id": digest, "source": "smart-lab-options",
                 "source_url": post_url, "author": author,
                 "published_at": published_at,
-                "underlying_symbol": f"{underlying}@FORTS" if underlying in {"SI", "RI", "BR", "NG", "MX"}
-                                     else (f"{underlying}@MISX" if underlying else None),
+                "underlying_symbol": (f"{underlying}@FORTS" if market_info["market"] == "MOEX_FORTS"
+                                     else f"{underlying}@MISX" if underlying else None),
                 "strategy_type": f"{market_info['market']}:{analysis['content_class']}:{analysis['strategy_family']}",
                 "parsed_legs": analysis["legs"],
                 "parsing_status": ("non_moex" if market_info["market"] == "NON_MOEX" else
