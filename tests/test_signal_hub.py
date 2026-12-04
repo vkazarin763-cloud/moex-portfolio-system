@@ -27,6 +27,11 @@ class SignalParserTests(unittest.TestCase):
         self.assertEqual(parse_signal("x", "u", "тикер: ABCD LONG").instrument, "ABCD@MISX")
         self.assertEqual(parse_signal("x", "u", "SBER@MISX LONG").instrument, "SBER@MISX")
 
+    def test_common_issuer_aliases_are_normalized(self):
+        self.assertEqual(parse_signal("x", "u", "ALROSA LONG").instrument, "ALRS@MISX")
+        self.assertEqual(parse_signal("x", "u", "$LUKOIL LONG").instrument, "LKOH@MISX")
+        self.assertEqual(parse_signal("x", "u", "SBRF SHORT").instrument, "SBER@MISX")
+
     def test_short_medium_long_horizons(self):
         self.assertEqual(parse_signal("x", "u", "GAZP SHORT интрадей").horizon, "short")
         self.assertEqual(parse_signal("x", "u", "LKOH LONG среднесрок").horizon, "medium")
@@ -113,6 +118,8 @@ class FakeFinamSession:
             return FakeResponse({"assets": [
                 {"symbol": "SBER@MISX", "ticker": "SBER", "mic": "MISX", "is_archived": False},
                 {"symbol": "LKOH@MISX", "ticker": "LKOH", "mic": "MISX", "is_archived": False},
+                {"symbol": "ALRS@MISX", "ticker": "ALRS", "mic": "MISX", "is_archived": False},
+                {"symbol": "ALL@XASX", "ticker": "ALL", "mic": "XASX", "is_archived": False},
                 {"symbol": "OLD@MISX", "ticker": "OLD", "mic": "MISX", "is_archived": True},
             ]})
         if url.endswith("/SBER@MISX/quotes/latest"):
@@ -172,6 +179,21 @@ class FinamAssetsFallbackTests(unittest.TestCase):
         self.assertEqual(quote["price"], 250.5)
         self.assertTrue(any("/v1/assets/all?cursor=0&only_active=true" in url
                             for url in session.get_calls))
+
+
+class FinamMarketAliasTests(unittest.TestCase):
+    def test_issuer_aliases_resolve_to_moex_tickers(self):
+        from signal_hub.finam_marketdata import FinamMarketData
+        client = FinamMarketData(secret="test-secret", session=FakeFinamSession())
+        self.assertEqual(client.resolve_symbol("ALROSA@MISX"), "ALRS@MISX")
+        self.assertEqual(client.resolve_symbol("LUKOIL@MISX"), "LKOH@MISX")
+        self.assertEqual(client.resolve_symbol("SBRF@MISX"), "SBER@MISX")
+
+    def test_explicit_mic_never_falls_back_to_another_exchange(self):
+        from signal_hub.finam_marketdata import FinamMarketData
+        client = FinamMarketData(secret="test-secret", session=FakeFinamSession())
+        with self.assertRaises(LookupError):
+            client.resolve_symbol("ALL@MISX")
 
 
 if __name__ == "__main__":
