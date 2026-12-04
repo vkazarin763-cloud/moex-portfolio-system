@@ -109,17 +109,17 @@ def extract_option_legs(raw_text: str) -> list[dict]:
 
     legs = []
     pattern = re.compile(
-        r"\\b(CALL|PUT)\\s*(\\d{1,7}(?:[.,]\\d+)?)"
-        r"|\\b(КОЛЛ|ПУТ)\\s*(\\d{1,7}(?:[.,]\\d+)?)"
+        r"\b(CALL|PUT)\s*(\d{1,7}(?:[.,]\d+)?)"
+        r"|\b(КОЛЛ|ПУТ)\s*(\d{1,7}(?:[.,]\d+)?)"
     )
     for match in pattern.finditer(text):
         option_type = match.group(1) or ("CALL" if match.group(3) == "КОЛЛ" else "PUT")
         strike_text = match.group(2) or match.group(4)
         context = text[max(0, match.start() - 42):min(len(text), match.end() + 24)]
         action = None
-        if re.search(r"\\bBUY\\b|КУПИТЬ|ПОКУПАЮ|КУПЛЮ", context):
+        if re.search(r"\bBUY\b|КУПИТЬ|ПОКУПАЮ|КУПЛЮ", context):
             action = "BUY"
-        elif re.search(r"\\bSELL\\b|ПРОДАТЬ|ПРОДАЮ|ПРОДАМ", context):
+        elif re.search(r"\bSELL\b|ПРОДАТЬ|ПРОДАЮ|ПРОДАМ", context):
             action = "SELL"
         legs.append({
             "option_type": option_type,
@@ -143,9 +143,9 @@ def resolve_moex_underlying(raw_text: str) -> dict:
         return {"symbol": futures.group(1) + futures.group(0)[len(futures.group(1)):],
                 "market": "MOEX_FORTS"}
     for ticker in sorted(MOEX_STOCKS, key=len, reverse=True):
-        if re.search(rf"(?<![A-ZА-ЯЁ0-9])\\$?{ticker}(?![A-ZА-ЯЁ0-9])", text):
+        if re.search(rf"(?<![A-ZА-ЯЁ0-9])\$?{ticker}(?![A-ZА-ЯЁ0-9])", text):
             return {"symbol": ticker, "market": "MOEX_STOCKS"}
     for ticker in FOREIGN_TICKERS:
-        if re.search(rf"(?<![A-Z0-9])\\$?{ticker}(?![A-Z0-9])", text):
+        if re.search(rf"(?<![A-Z0-9])\$?{ticker}(?![A-Z0-9])", text):
             return {"symbol": None, "market": "NON_MOEX"}
     return {"symbol": None, "market": "UNKNOWN"}
