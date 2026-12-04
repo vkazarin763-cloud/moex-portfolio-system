@@ -159,6 +159,45 @@ class Ledger:
         self.db.commit()
         return True
 
+    def close_trades_on_levels(self, instrument: str, observed_at: str, price: float) -> dict[str, int]:
+        """Close paper trades when a latest quote crosses a signal's stop or first target.
+
+        If a quote gaps through a level, the observed quote is used as the simulated
+        exit price. Stop loss takes priority if malformed levels overlap.
+        """
+        counts = {"stop_loss": 0, "take_profit": 0}
+        if price <= 0:
+            return counts
+        rows = self.db.execute(
+            """SELECT t.signal_id,t.direction,s.stop_price,s.target_prices,t.opened_at
+               FROM virtual_trades t JOIN signals s ON s.signal_id=t.signal_id
+               WHERE t.instrument=? AND t.status='open'""",
+            (instrument,),
+        ).fetchall()
+        for signal_id, direction, stop_price, target_json, opened_at in rows:
+            if _dt(observed_at) < _dt(opened_at):
+                continue
+            try:
+                targets = json.loads(target_json or "[]")
+            except (TypeError, ValueError):
+                targets = []
+            targets = [float(value) for value in targets
+                       if isinstance(value, (int, float)) and float(value) > 0]
+            stop_hit = False
+            if isinstance(stop_price, (int, float)) and stop_price > 0:
+                stop_hit = price <= stop_price if direction == "LONG" else price >= stop_price
+            target_hit = any(
+                price >= target if direction == "LONG" else price <= target
+                for target in targets
+            )
+            if stop_hit:
+                if self.close_virtual_trade(signal_id, observed_at, price, "stop_loss"):
+                    counts["stop_loss"] += 1
+            elif target_hit:
+                if self.close_virtual_trade(signal_id, observed_at, price, "take_profit"):
+                    counts["take_profit"] += 1
+        return counts
+
     def pending_virtual_signals(self) -> list[dict[str, Any]]:
         rows = self.db.execute("""SELECT s.signal_id,s.instrument,s.direction,s.published_at
             FROM signals s LEFT JOIN virtual_trades t ON t.signal_id=s.signal_id
