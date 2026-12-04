@@ -13,12 +13,12 @@ on:
       days:
         description: "UTC lookback window (1-30 days)"
         required: true
-        default: "7"
+        default: "30"
         type: string
       max_pages:
         description: "Maximum news pages (100 items per page)"
         required: true
-        default: "5"
+        default: "50"
         type: string
       symbol:
         description: "Instrument in ticker@MIC format"
@@ -32,7 +32,7 @@ permissions:
 jobs:
   read-only-probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -50,8 +50,8 @@ jobs:
 
       - name: Validate inputs
         env:
-          PROBE_DAYS: ${{ inputs.days || '7' }}
-          PROBE_MAX_PAGES: ${{ inputs.max_pages || '5' }}
+          PROBE_DAYS: ${{ inputs.days || '30' }}
+          PROBE_MAX_PAGES: ${{ inputs.max_pages || '50' }}
         run: |
           python - <<'PY'
           import os
@@ -66,8 +66,8 @@ jobs:
       - name: Fetch news and intraday sample (read-only)
         env:
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
-          PROBE_DAYS: ${{ inputs.days || '7' }}
-          PROBE_MAX_PAGES: ${{ inputs.max_pages || '5' }}
+          PROBE_DAYS: ${{ inputs.days || '30' }}
+          PROBE_MAX_PAGES: ${{ inputs.max_pages || '50' }}
           PROBE_SYMBOL: ${{ inputs.symbol || 'SBER@MISX' }}
         run: |
           python scripts/news_intraday_probe.py \
