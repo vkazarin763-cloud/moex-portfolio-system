@@ -214,7 +214,8 @@ def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: in
                 article_title + " " + raw, re.I
             ):
                 continue
-            market_info = resolve_moex_underlying(raw)
+            # Tickers often appear in the article heading, not the body text.
+            market_info = resolve_moex_underlying(f"{article_title} {raw}")
             underlying = market_info["symbol"]
             legs = extract_option_legs(raw)
             time_node = article.select_one("time[datetime]")
