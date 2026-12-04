@@ -939,6 +939,13 @@ class ExpandedOptionParsingTests(unittest.TestCase):
         )
         self.assertEqual([x["action"] for x in mixed], ["BUY", "SELL"])
 
+    def test_expiry_day_is_not_misread_as_option_strike(self):
+        from signal_hub.option_strategy_parser import extract_option_legs
+        legs = extract_option_legs(
+            "PUT 155 (4 DEC), PUT 144 (11 DEC), BUY CALL 300. Экспирация 18.12.2026."
+        )
+        self.assertEqual([x["strike"] for x in legs], [155.0, 144.0, 300.0])
+
     def test_action_does_not_leak_into_next_sentence(self):
         from signal_hub.option_strategy_parser import extract_option_legs
         legs = extract_option_legs(
