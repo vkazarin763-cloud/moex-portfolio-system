@@ -105,7 +105,7 @@ def period_for(d):
     return None
 
 def match_pairs(histories,treatments,control_rows,scale):
-    pairs=[]; used=defaultdict(set); last_control=defaultdict(lambda:-10**9)
+    pairs=[]; used=defaultdict(set); used_control_indices=defaultdict(set)
     # Chronological treatment order; deterministic tie-breaks.
     for t in sorted(treatments,key=lambda x:(x["signal_date"],x["symbol"])):
         period=period_for(t["signal_date"])
@@ -122,7 +122,7 @@ def match_pairs(histories,treatments,control_rows,scale):
             if ci+H>=len(rows): continue
             if PERIODS[period][1] and rows[ci+H]["date"]>PERIODS[period][1]: continue
             # Keep controls in the same chronological split and avoid overlapping control outcomes.
-            if period_for(c["signal_date"])!=period or abs(ci-last_control[t["symbol"]])<H: continue
+            if period_for(c["signal_date"])!=period or any(abs(ci-used_i)<H for used_i in used_control_indices[t["symbol"]]): continue
             d=distance(tf,c,scale)
             if d<=MAX_MATCH_DISTANCE:
                 candidates.append((d,abs(ci-t["index"]),ci,c))
@@ -131,7 +131,7 @@ def match_pairs(histories,treatments,control_rows,scale):
         entry,exitp=val(rows[ci+1],"open"),val(rows[ci+H],"close")
         if not entry or not exitp or entry<=0: continue
         control_return=(exitp/entry-1)*t["direction"]
-        used[t["symbol"]].add(ci); last_control[t["symbol"]]=ci
+        used[t["symbol"]].add(ci); used_control_indices[t["symbol"]].add(ci)
         pairs.append({"symbol":t["symbol"],"period":period,"treatment_date":t["signal_date"],
             "control_date":c["signal_date"],"direction":"LONG" if t["direction"]>0 else "SHORT",
             "match_distance":d,"treatment_gross":t["gross_return"],
