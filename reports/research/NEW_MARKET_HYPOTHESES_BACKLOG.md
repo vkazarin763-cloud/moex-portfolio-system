@@ -66,3 +66,17 @@ New candidates:
 - E08 multi-session close-location persistence
 
 These are proposed hypotheses only; none is a strategy or a claimed edge.
+
+
+## Status update — deferred A03–A05 / D01–D03 first audit completed
+
+- Full report: [DEFERRED_HYPOTHESES_A03_A05_D01_D03_BASELINE.md](DEFERRED_HYPOTHESES_A03_A05_D01_D03_BASELINE.md).
+- Workflow [#47256333791](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/47256333791) succeeded: tests, compile, persisted snapshot restore, audit and artifact upload all passed; no new candle download.
+- A03 support/resistance rejection: rejected; negative means in both 2025 and partial 2026 at all tested horizons.
+- A04 partial gap-fill/rejection: not testable from daily OHLC because intraday path ordering is unknown; requires intraday data. Not counted as a failed hypothesis.
+- A05 continuation/exhaustion: rejected; apparent positive cells switch by period and are not robust.
+- D01 volatility contraction after directional move: rejected; 2025 is negative across horizons and partial-2026 positives at H5/H10 do not confirm it.
+- D02 volatility shock then failed extension: rejected; mostly negative, with H10 changing from +96.2 bps in 2025 to -133.4 bps in partial 2026 at 30 bps costs.
+- D03 pattern/regime interaction: diagnostic stratification completed; no stable regime cell across train, 2025 and partial 2026. No promotion.
+- 39 usable equities; last candle 2026-12-03; 1,122 unmapped calendar dates. Thresholds were fitted on train only. Costs stressed 10/20/30 bps; headline report shows 30 bps.
+- **Decision: no candidate promoted; no evidence of a stable 15% annualized portfolio.** This is a first screen, not matched-control confirmation; 2025/2026 were previously inspected and 2026 is partial.
