@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 
 
 def analyze_option_strategy(title: str, raw_text: str, legs: list[dict] | None = None) -> dict:
@@ -94,19 +95,26 @@ FOREIGN_TICKERS = {
 def extract_option_legs(raw_text: str) -> list[dict]:
     """Extract explicit option legs; actions carry forward only within a sentence."""
     text = raw_text.upper()
-    expiry_match = re.search(
+    expiry_pattern = re.compile(
         r"(?:ЭКСПИРАЦ\w*|EXPIR\w*|СРОК\s+ИСПОЛНЕНИЯ)[^0-9]{0,24}"
         r"(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})"
         r"|(?:ЭКСПИРАЦ\w*|EXPIR\w*|СРОК\s+ИСПОЛНЕНИЯ)[^0-9]{0,24}"
-        r"(\d{1,2})[./](\d{1,2})[./](20\d{2})", text)
-    expiry = None
-    if expiry_match:
-        if expiry_match.group(1):
-            year, month, day = map(int, expiry_match.group(1, 2, 3))
-        else:
-            day, month, year = map(int, expiry_match.group(4, 5, 6))
-        if 1 <= day <= 31 and 1 <= month <= 12:
-            expiry = f"{year:04d}-{month:02d}-{day:02d}"
+        r"(\d{1,2})[./](\d{1,2})[./](20\d{2})")
+    expiries = []
+    for expiry_match in expiry_pattern.finditer(text):
+        try:
+            if expiry_match.group(1):
+                year, month, day = map(int, expiry_match.group(1, 2, 3))
+            else:
+                day, month, year = map(int, expiry_match.group(4, 5, 6))
+            expiry_date = date(year, month, day).isoformat()
+            expiries.append((expiry_match.start(), expiry_match.end(), expiry_date))
+        except ValueError:
+            continue
+    # A single explicit expiry can apply to a listed multi-leg strategy. If an
+    # article mentions several expiries (e.g. calendar spreads), bind each leg
+    # only to a nearby explicit expiry statement; never reuse the first date.
+    expiry = expiries[0][2] if len(expiries) == 1 else None
 
     pattern = re.compile(
         r"\b(CALL|PUT)\s*(\d{1,7}(?:[.,]\d+)?)(?!\s*(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:TEMBER)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?|ЯНВАР\w*|ФЕВРАЛ\w*|МАРТ\w*|АПРЕЛ\w*|МА\w*|ИЮН\w*|ИЮЛ\w*|АВГУСТ\w*|СЕНТЯБР\w*|ОКТЯБР\w*|НОЯБР\w*|ДЕК\w*))"
@@ -129,12 +137,19 @@ def extract_option_legs(raw_text: str) -> list[dict]:
                 "BUY" if token in {"BUY", "КУПИТЬ", "ПОКУПАЮ", "КУПЛЮ"} else "SELL")
         option_type = match.group(1) or ("CALL" if match.group(3) == "КОЛЛ" else "PUT")
         strike_text = match.group(2) or match.group(4)
+        leg_expiry = expiry
+        if len(expiries) > 1:
+            nearby = [(abs(start - match.start()), value)
+                      for start, end, value in expiries
+                      if min(abs(start - match.start()), abs(end - match.end())) <= 120]
+            if nearby:
+                leg_expiry = min(nearby, key=lambda item: item[0])[1]
         legs.append({
             "option_type": option_type,
             "strike": float(strike_text.replace(",", ".")),
             "action": active_action,
-            "expiration_date": expiry,
-            "resolution_status": "incomplete" if not (active_action and expiry) else "parsed",
+            "expiration_date": leg_expiry,
+            "resolution_status": "incomplete" if not (active_action and leg_expiry) else "parsed",
         })
     return legs
 
