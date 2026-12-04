@@ -98,12 +98,17 @@ def extract_option_legs(raw_text: str) -> list[dict]:
     text = raw_text.upper()
     expiry_match = re.search(
         r"(?:ЭКСПИРАЦ\w*|EXPIR\w*|СРОК\s+ИСПОЛНЕНИЯ)[^0-9]{0,24}"
+        r"(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})"
+        r"|(?:ЭКСПИРАЦ\w*|EXPIR\w*|СРОК\s+ИСПОЛНЕНИЯ)[^0-9]{0,24}"
         r"(\d{1,2})[./](\d{1,2})[./](20\d{2})",
         text,
     )
     expiry = None
     if expiry_match:
-        day, month, year = map(int, expiry_match.groups())
+        if expiry_match.group(1):
+            year, month, day = map(int, expiry_match.group(1, 2, 3))
+        else:
+            day, month, year = map(int, expiry_match.group(4, 5, 6))
         if 1 <= day <= 31 and 1 <= month <= 12:
             expiry = f"{year:04d}-{month:02d}-{day:02d}"
 
