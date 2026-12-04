@@ -13,17 +13,17 @@ on:
       days:
         description: "UTC lookback window (1-30 days)"
         required: true
-        default: "30"
+        default: "7"
         type: string
       max_pages:
         description: "Maximum news pages (100 items per page)"
         required: true
         default: "50"
         type: string
-      symbol:
-        description: "Instrument in ticker@MIC format"
+      symbols:
+        description: "Comma-separated ticker@MIC basket (1-12 symbols)"
         required: true
-        default: "SBER@MISX"
+        default: "SBER@MISX,GAZP@MISX,LKOH@MISX,ROSN@MISX,NVTK@MISX,GMKN@MISX,VTBR@MISX,MOEX@MISX"
         type: string
 
 permissions:
@@ -32,7 +32,7 @@ permissions:
 jobs:
   read-only-probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -50,30 +50,34 @@ jobs:
 
       - name: Validate inputs
         env:
-          PROBE_DAYS: ${{ inputs.days || '30' }}
+          PROBE_DAYS: ${{ inputs.days || '7' }}
           PROBE_MAX_PAGES: ${{ inputs.max_pages || '50' }}
+          PROBE_SYMBOLS: ${{ inputs.symbols || 'SBER@MISX,GAZP@MISX,LKOH@MISX,ROSN@MISX,NVTK@MISX,GMKN@MISX,VTBR@MISX,MOEX@MISX' }}
         run: |
           python - <<'PY'
           import os
           days = int(os.environ["PROBE_DAYS"])
           pages = int(os.environ["PROBE_MAX_PAGES"])
+          symbols = [s.strip() for s in os.environ["PROBE_SYMBOLS"].split(",") if s.strip()]
           if not 1 <= days <= 30:
               raise SystemExit("days must be between 1 and 30")
           if not 1 <= pages <= 50:
               raise SystemExit("max_pages must be between 1 and 50")
+          if not 1 <= len(symbols) <= 12:
+              raise SystemExit("symbols must contain 1–12 instruments")
           PY
 
       - name: Fetch news and intraday sample (read-only)
         env:
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
-          PROBE_DAYS: ${{ inputs.days || '30' }}
+          PROBE_DAYS: ${{ inputs.days || '7' }}
           PROBE_MAX_PAGES: ${{ inputs.max_pages || '50' }}
           PROBE_SYMBOLS: ${{ inputs.symbols || 'SBER@MISX,GAZP@MISX,LKOH@MISX,ROSN@MISX,NVTK@MISX,GMKN@MISX,VTBR@MISX,MOEX@MISX' }}
         run: |
           python scripts/news_intraday_probe.py \
             --days "$PROBE_DAYS" \
             --max-pages "$PROBE_MAX_PAGES" \
-            --symbol "$PROBE_SYMBOL" \
+            --symbols "$PROBE_SYMBOLS" \
             --output-dir probe-output
 
       - name: Upload probe evidence
