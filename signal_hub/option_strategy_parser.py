@@ -120,12 +120,21 @@ def extract_option_legs(raw_text: str) -> list[dict]:
     for match in pattern.finditer(text):
         option_type = match.group(1) or ("CALL" if match.group(3) == "КОЛЛ" else "PUT")
         strike_text = match.group(2) or match.group(4)
-        context = text[max(0, match.start() - 42):min(len(text), match.end() + 24)]
+        context_start = max(0, match.start() - 42)
+        context_end = min(len(text), match.end() + 24)
+        context = text[context_start:context_end]
         action = None
-        if re.search(r"\bBUY\b|КУПИТЬ|ПОКУПАЮ|КУПЛЮ", context):
-            action = "BUY"
-        elif re.search(r"\bSELL\b|ПРОДАТЬ|ПРОДАЮ|ПРОДАМ", context):
-            action = "SELL"
+        action_pattern = re.compile(r"\bBUY\b|\bSELL\b|КУПИТЬ|ПОКУПАЮ|КУПЛЮ|ПРОДАТЬ|ПРОДАЮ|ПРОДАМ")
+        nearby_actions = list(action_pattern.finditer(context))
+        if nearby_actions:
+            closest = min(
+                nearby_actions,
+                key=lambda item: min(
+                    abs(context_start + item.end() - match.start()),
+                    abs(context_start + item.start() - match.end()),
+                ),
+            )
+            action = "BUY" if closest.group(0) in {"BUY", "КУПИТЬ", "ПОКУПАЮ", "КУПЛЮ"} else "SELL"
         legs.append({
             "option_type": option_type,
             "strike": float(strike_text.replace(",", ".")),
