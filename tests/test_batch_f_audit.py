@@ -13,3 +13,5 @@ class BatchFTests(unittest.TestCase):
 if __name__=="__main__":unittest.main()
 
 # Re-run after fixing Batch F event-generation indentation.
+
+# Re-run after wiring F02 unconditional correlation series.
