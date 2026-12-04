@@ -16,6 +16,8 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,12 +27,8 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Collect public signal pages
         run: python -m signal_hub.cli collect-public | tee collection-summary.json
-        env:
-          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
       - name: Sync virtual trades with Finam quotes
         if: env.FINAM_API_SECRET != ''
-        env:
-          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
         run: python -m signal_hub.cli sync-finam
       - name: Persist signal archive
         run: |
