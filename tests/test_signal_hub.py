@@ -825,7 +825,7 @@ class OptionStrategyClassificationTests(unittest.TestCase):
             legs,
         )
         self.assertEqual(result["content_class"], "TRADE_JOURNAL")
-        self.assertEqual(result["strategy_family"], "SINGLE_OPTION")
+        self.assertEqual(result["strategy_family"], "MULTI_LEG_UNCLASSIFIED")
         self.assertEqual(len(result["legs"]), 2)
         self.assertFalse(result["is_actionable_candidate"])
 
