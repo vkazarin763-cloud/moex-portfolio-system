@@ -855,3 +855,39 @@ class OptionStrategyClassificationTests(unittest.TestCase):
         self.assertEqual(result["strategy_family"], "STRANGLE")
         self.assertEqual(len(result["legs"]), 2)
         self.assertFalse(result["is_actionable_candidate"])
+
+
+class OptionStrategyLedgerRefreshTests(unittest.TestCase):
+    def test_recollection_updates_existing_strategy_instead_of_preserving_stale_parse(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "refresh.sqlite")
+            base = {
+                "strategy_id": "same-post-id",
+                "source": "smart-lab-options",
+                "source_url": "https://smart-lab.ru/blog/123.php",
+                "author": "author",
+                "published_at": "2026-12-04T10:00:00+00:00",
+                "underlying_symbol": None,
+                "strategy_type": "COMMENTARY:UNSPECIFIED",
+                "parsed_legs": [],
+                "parsing_status": "review_required",
+                "raw_text": "old parse",
+                "collected_at": "2026-12-04T10:01:00+00:00",
+            }
+            ledger.save_option_strategy_idea(base)
+            refreshed = dict(base)
+            refreshed.update({
+                "strategy_type": "TRADE_JOURNAL:MULTI_LEG_UNCLASSIFIED",
+                "parsed_legs": [{"option_type": "PUT", "strike": 155.0}],
+                "raw_text": "new parse",
+                "collected_at": "2026-12-04T11:01:00+00:00",
+            })
+            ledger.save_option_strategy_idea(refreshed)
+            row = ledger.db.execute(
+                "SELECT strategy_type,parsed_legs,raw_text FROM option_strategy_ideas WHERE strategy_id=?",
+                ("same-post-id",),
+            ).fetchone()
+            self.assertEqual(row[0], "TRADE_JOURNAL:MULTI_LEG_UNCLASSIFIED")
+            self.assertIn('"strike": 155.0', row[1])
+            self.assertEqual(row[2], "new parse")
+            ledger.close()
