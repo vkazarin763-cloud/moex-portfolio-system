@@ -169,3 +169,13 @@ The frozen Batch E04 baseline is saved in [MARKET_BREADTH_BATCH_E04_BASELINE.md]
 - 39 equities, 1,247 panel dates, 67 raw events, 51 non-overlapping H5 treatment dates; matched sample 37 train, 6 in 2025, 8 in partial 2026 per control group.
 - At 30bps, treatment net mean = +13.0 / +29.6 / +45.2 bps. Against ordinary matched controls, incremental mean = +47.5 / +8.7 / +100.5 bps, but training median difference is -3.8 bps and later sample sizes are only 6 and 8. Against shock-only controls, train median difference is -87 bps; results are unstable.
 - **Decision: not promoted.** No robust evidence of incremental edge or 15% annualized portfolio performance. Freeze E07 H5 and require a larger future holdout; do not tune on these samples.
+
+
+## E08 multi-session close-location persistence — first audit completed
+
+- Baseline saved in [E08_CLOSE_LOCATION_PERSISTENCE_BASELINE.md](E08_CLOSE_LOCATION_PERSISTENCE_BASELINE.md).
+- Workflow #47251868590 passed five unit tests, compile, persisted snapshot restore, audit and artifact upload; no candle download.
+- 39 usable equities; 1,434 events; last candle 2026-12-03; 1,122 unmapped calendar dates.
+- The only cell with positive means in train, 2025 and partial 2026 across H1/H3/H5/H10 is flat-regime continuation. H5 is the most balanced: +65.0 / +7.9 / +131.8 bps mean net at 30bps, with medians +30.3 / +3.0 / +48.8, n=166/71/69. Breadth: 14/19, 7/13, 8/11 symbols positive among those with >=3 trades.
+- H10 is outlier-sensitive; H1 has negative medians; H3 2025 median is slightly negative. Flat-regime reversal is strongly negative.
+- **Decision: not approved.** Freeze flat-continuation H5 as a research candidate for a pre-registered matched-control audit. The 2025 mean is small and the later sample is limited; no evidence of a 15% annualized portfolio return.
