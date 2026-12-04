@@ -50,6 +50,19 @@ class SignalParserTests(unittest.TestCase):
 
 
 class VirtualLedgerTests(unittest.TestCase):
+    def test_cross_provider_duplicate_is_not_inserted_against_legacy_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            first = parse_signal("telegram-a", "https://t.me/a/1", "SBER LONG интрадей",
+                                 published_at="2026-12-04T10:00:00+00:00").to_dict()
+            first["signal_id"] = "legacy-source-url-hash"
+            ledger.save_signal(first)
+            second = parse_signal("telegram-b", "https://t.me/b/9", "SBER LONG интрадей",
+                                  published_at="2026-12-04T10:00:05+00:00").to_dict()
+            ledger.save_signal(second)
+            self.assertEqual(ledger.report()["signals_total"], 1)
+            ledger.close()
+
     def test_entry_cannot_precede_publication(self):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
