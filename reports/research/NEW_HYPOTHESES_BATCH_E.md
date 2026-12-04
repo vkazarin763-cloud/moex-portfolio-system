@@ -179,3 +179,13 @@ The frozen Batch E04 baseline is saved in [MARKET_BREADTH_BATCH_E04_BASELINE.md]
 - The only cell with positive means in train, 2025 and partial 2026 across H1/H3/H5/H10 is flat-regime continuation. H5 is the most balanced: +65.0 / +7.9 / +131.8 bps mean net at 30bps, with medians +30.3 / +3.0 / +48.8, n=166/71/69. Breadth: 14/19, 7/13, 8/11 symbols positive among those with >=3 trades.
 - H10 is outlier-sensitive; H1 has negative medians; H3 2025 median is slightly negative. Flat-regime reversal is strongly negative.
 - **Decision: not approved.** Freeze flat-continuation H5 as a research candidate for a pre-registered matched-control audit. The 2025 mean is small and the later sample is limited; no evidence of a 15% annualized portfolio return.
+
+
+## Portfolio feasibility — E08 + false-breakdown SHORT (2026-12-04)
+
+- Frozen portfolio simulation saved in [FROZEN_SIGNAL_PORTFOLIO_FEASIBILITY_V1.md](FROZEN_SIGNAL_PORTFOLIO_FEASIBILITY_V1.md).
+- Workflow #47254038936 passed tests, restored the persisted snapshot and completed the portfolio run.
+- Five slots at 20% each, no leverage, 10/20/30/50 bps assumed round-trip costs.
+- At 30 bps, combined annualized return: train -1.09%, 2025 +6.47%, partial 2026 +29.63%; max drawdown in train -45.33%.
+- Single-strategy ablations: E08 +6.82% / +0.02% / +21.06%; false-breakdown SHORT +5.53% / +16.75% / +18.15% (train / 2025 / partial 2026).
+- **Decision: no stable 15% portfolio demonstrated.** The combination is weaker than false-breakdown alone in train and 2025, and the partial-2026 result is not a blind holdout. Do not tune the candidates on these same periods.
