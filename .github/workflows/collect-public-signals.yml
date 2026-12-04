@@ -39,11 +39,45 @@ jobs:
             git commit -m "Update external signal archive [skip ci]"
             git push
           fi
+      - name: Export open virtual trades by instrument
+        run: |
+          python - <<'PY'
+          import json, sqlite3
+          db = sqlite3.connect("data/signals.sqlite3")
+          rows = db.execute("""
+            SELECT instrument, direction, COUNT(*),
+                   ROUND(AVG(gross_return_pct), 4),
+                   ROUND(SUM(gross_return_pct), 4),
+                   MAX(latest_at)
+            FROM virtual_trades
+            WHERE status='open'
+            GROUP BY instrument, direction
+            ORDER BY instrument, direction
+          """).fetchall()
+          totals = db.execute("""
+            SELECT COUNT(*), COUNT(DISTINCT instrument)
+            FROM virtual_trades WHERE status='open'
+          """).fetchone()
+          result = {
+            "open_trades_total": totals[0],
+            "open_instruments_total": totals[1],
+            "by_instrument_direction": [
+              {"instrument": r[0], "direction": r[1], "trades": r[2],
+               "avg_return_pct": r[3], "sum_return_pct": r[4],
+               "last_mark_at": r[5]} for r in rows
+            ]
+          }
+          with open("open-trades-summary.json", "w", encoding="utf-8") as f:
+            json.dump(result, f, ensure_ascii=False, indent=2)
+          print(json.dumps(result, ensure_ascii=False))
+          PY
       - name: Upload collection summary
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: external-signal-collection-${{ github.run_id }}
-          path: collection-summary.json
+          path: |
+            collection-summary.json
+            open-trades-summary.json
           if-no-files-found: warn
           retention-days: 30
