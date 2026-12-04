@@ -215,6 +215,34 @@ jobs:
             json.dump(result, f, ensure_ascii=False, indent=2)
           print(json.dumps({k:v for k,v in result.items() if not k.startswith("recent_")}, ensure_ascii=False))
           PY
+      - name: Export BCS multi-leg option strategy archive
+        run: |
+          python - <<'PY'
+          import json, sqlite3
+          db = sqlite3.connect("data/signals.sqlite3")
+          db.row_factory = sqlite3.Row
+          rows = db.execute("""
+            SELECT strategy_id, source_url, author, published_at, underlying_symbol,
+                   strategy_type, parsed_legs, parsing_status, raw_text
+            FROM option_strategy_ideas
+            ORDER BY published_at DESC LIMIT 300
+          """).fetchall()
+          result = {
+            "option_strategy_ideas_total": db.execute(
+              "SELECT COUNT(*) FROM option_strategy_ideas"
+            ).fetchone()[0],
+            "review_required_total": db.execute(
+              "SELECT COUNT(*) FROM option_strategy_ideas WHERE parsing_status='review_required'"
+            ).fetchone()[0],
+            "strategies": [
+              {**dict(r), "parsed_legs": json.loads(r["parsed_legs"] or "[]")}
+              for r in rows
+            ]
+          }
+          with open("bcs-option-strategies-summary.json", "w", encoding="utf-8") as f:
+            json.dump(result, f, ensure_ascii=False, indent=2)
+          print(json.dumps({k:v for k,v in result.items() if k != "strategies"}, ensure_ascii=False))
+          PY
       - name: Upload collection summary
         if: always()
         uses: actions/upload-artifact@v4
@@ -226,5 +254,6 @@ jobs:
             finam-instrument-diagnostics.json
             closed-trades-summary.json
             options-summary.json
+            bcs-option-strategies-summary.json
           if-no-files-found: warn
           retention-days: 30
