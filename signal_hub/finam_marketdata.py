@@ -8,6 +8,8 @@ import requests
 
 
 class FinamMarketData:
+    TICKER_ALIASES = {"ALROSA": "ALRS", "LUKOIL": "LKOH", "SBRF": "SBER"}
+
     """Read-only Finam Trade API client. No account/order endpoints are implemented."""
 
     BASE_URL = "https://api.finam.ru"
@@ -82,18 +84,23 @@ class FinamMarketData:
                 continue
             symbol = str(symbol).upper()
             if ticker:
-                index[str(ticker).upper()] = symbol
+                ticker_key = str(ticker).upper()
+                if symbol.endswith("@MISX"):
+                    index[ticker_key] = symbol
             index[symbol] = symbol
-            # External posts sometimes include ticker@MIC already.
-            index[symbol.split("@", 1)[0]] = symbol
         self._assets_by_ticker = index
 
     def resolve_symbol(self, instrument: str) -> str:
         if self._assets_by_ticker is None:
             self._load_assets()
         raw = instrument.strip().upper()
-        ticker = raw.split("@", 1)[0]
-        symbol = self._assets_by_ticker.get(raw) or self._assets_by_ticker.get(ticker)
+        ticker, separator, mic = raw.partition("@")
+        ticker = self.TICKER_ALIASES.get(ticker, ticker)
+        if separator:
+            # Never silently substitute a different exchange for an explicit MIC.
+            symbol = self._assets_by_ticker.get(f"{ticker}@{mic}")
+        else:
+            symbol = self._assets_by_ticker.get(f"{ticker}@MISX") or self._assets_by_ticker.get(ticker)
         if not symbol:
             raise LookupError(
                 f"{instrument} is not present in Finam's active instrument directory"
