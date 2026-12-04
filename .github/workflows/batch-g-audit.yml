@@ -37,7 +37,7 @@ jobs:
         with:
           name: batch-g-audit-v1
           path: |
-            reports/batch_g_audit_report.json
+            reports/research/batch_g_audit_report.json
             reports/research/BATCH_G_AUDIT_BASELINE.md
           if-no-files-found: error
           retention-days: 30
