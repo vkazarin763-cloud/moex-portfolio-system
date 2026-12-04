@@ -196,5 +196,33 @@ class FinamMarketAliasTests(unittest.TestCase):
             client.resolve_symbol("ALL@MISX")
 
 
+class ValidatingFakeFinam(FakeFinam):
+    def resolve_symbol(self, symbol):
+        if symbol == "SBER@MISX":
+            return symbol
+        raise LookupError(f"{symbol} is not an active MOEX instrument")
+
+
+class PendingInstrumentCleanupTests(unittest.TestCase):
+    def test_invalid_legacy_ticker_is_quarantined_but_signal_is_kept(self):
+        from signal_hub.finam_sync import sync_finam_prices
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u", "$ALL LONG интрадей",
+                                  published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            fake = ValidatingFakeFinam({"price": 1.0, "observed_at": "2026-12-04T10:05:00+00:00",
+                                        "source": "Finam Trade API"})
+            result = sync_finam_prices(ledger, fake)
+            row = ledger.db.execute("SELECT instrument,raw_text,parse_notes FROM signals WHERE signal_id=?",
+                                    (signal.signal_id,)).fetchone()
+            self.assertEqual(result["rejected_pending_instruments"], 1)
+            self.assertIsNone(row[0])
+            self.assertEqual(row[1], "$ALL LONG интрадей")
+            self.assertIn("Excluded from Finam virtual tracking", row[2])
+            self.assertEqual(ledger.report()["virtual_trades_total"], 0)
+            ledger.close()
+
+
 if __name__ == "__main__":
     unittest.main()
