@@ -47,6 +47,21 @@ class SignalParserTests(unittest.TestCase):
         gazprom = parse_signal("telegram", "u", "#GZZ6 SHORT среднесрок")
         self.assertEqual(gazprom.instrument, "GZZ6@FORTS")
 
+    def test_iquant_futures_contract_codes_are_recognized(self):
+        cases = {
+            "#NGX6 LONG интрадей": "NGX6@FORTS",
+            "#CRZ6 SHORT интрадей": "CRZ6@FORTS",
+            "#RIZ6 LONG среднесрок": "RIZ6@FORTS",
+            "#MNZ6 SHORT среднесрок": "MNZ6@FORTS",
+            "#SVZ6 LONG интрадей": "SVZ6@FORTS",
+            "#PTZ6 SHORT интрадей": "PTZ6@FORTS",
+            "#CCX6 LONG интрадей": "CCX6@FORTS",
+            "#SRZ6 SHORT интрадей": "SRZ6@FORTS",
+        }
+        for raw, expected in cases.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(parse_signal("telegram", "u", raw).instrument, expected)
+
     def test_invalid_futures_expiry_is_not_accepted(self):
         item = parse_signal("telegram", "u", "BR-13.26 SHORT")
         self.assertIsNone(item.instrument)
