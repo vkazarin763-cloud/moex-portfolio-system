@@ -104,9 +104,10 @@ def generate_events(histories,indices,features,t):
             for sym,f in items: events["H01_breadth_confirmed_thrust"].append((sym,d,1))
         elif m<=-abs_cut and b<=t["breadth_q20"]:
             for sym,f in items: events["H01_breadth_confirmed_thrust"].append((sym,d,-1))
-        if m>0 and b<=t["breadth_q20"]:
+        prior_trend=items[0][1]["market_trend_20_prior"]
+        if prior_trend>0 and b<=t["breadth_q20"]:
             for sym,f in items: events["H03_breadth_price_disagreement"].append((sym,d,-1))
-        elif m<0 and b>=t["breadth_q80"]:
+        elif prior_trend<0 and b>=t["breadth_q80"]:
             for sym,f in items: events["H03_breadth_price_disagreement"].append((sym,d,1))
         if items[0][1]["dispersion"]>=t["dispersion_q80"] and abs(m)>1e-12:
             direction=1 if m>0 else -1
