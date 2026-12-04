@@ -30,6 +30,52 @@ jobs:
       - name: Sync virtual trades with Finam quotes
         if: env.FINAM_API_SECRET != ''
         run: python -m signal_hub.cli sync-finam
+      - name: Diagnose rejected instruments and Finam FORTS catalog
+        if: env.FINAM_API_SECRET != ''
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import json, sqlite3
+          from collections import Counter
+          from signal_hub.finam_marketdata import FinamMarketData
+
+          db = sqlite3.connect("data/signals.sqlite3")
+          rows = db.execute("""
+            SELECT signal_id, source, published_at, raw_text, parse_notes
+            FROM signals
+            WHERE instrument IS NULL AND parse_notes LIKE '%Excluded from Finam virtual tracking%'
+            ORDER BY published_at DESC
+          """).fetchall()
+          rejected = []
+          reasons = Counter()
+          for signal_id, source, published_at, raw_text, notes_json in rows:
+              notes = json.loads(notes_json or "[]")
+              reason = next((n for n in notes if n.startswith("Excluded from Finam virtual tracking:")), "unknown")
+              reasons[reason] += 1
+              rejected.append({
+                  "signal_id": signal_id, "source": source, "published_at": published_at,
+                  "reason": reason, "raw_text": raw_text[:500]
+              })
+
+          client = FinamMarketData()
+          client._load_assets()
+          forts = sorted({v for v in client._assets_by_ticker.values() if v.endswith("@FORTS")})
+          result = {
+              "rejected_instruments_total": len(rejected),
+              "rejection_reasons": [{"reason": k, "count": v} for k, v in reasons.most_common()],
+              "rejected_signals": rejected[:250],
+              "finam_active_forts_symbols_total": len(forts),
+              "finam_active_forts_symbols_sample": forts[:300],
+          }
+          with open("finam-instrument-diagnostics.json", "w", encoding="utf-8") as f:
+              json.dump(result, f, ensure_ascii=False, indent=2)
+          print(json.dumps({
+              "rejected_instruments_total": len(rejected),
+              "rejection_reasons": result["rejection_reasons"],
+              "finam_active_forts_symbols_total": len(forts),
+              "finam_active_forts_symbols_sample": forts[:80],
+          }, ensure_ascii=False))
+          PY
       - name: Persist signal archive
         run: |
           git config user.name "github-actions[bot]"
@@ -79,5 +125,6 @@ jobs:
           path: |
             collection-summary.json
             open-trades-summary.json
+            finam-instrument-diagnostics.json
           if-no-files-found: warn
           retention-days: 30
