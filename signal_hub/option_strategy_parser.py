@@ -79,3 +79,73 @@ def analyze_option_strategy(title: str, raw_text: str, legs: list[dict] | None =
             and all(leg.get("action") and leg.get("expiration_date") for leg in unique)
         ),
     }
+
+
+MOEX_STOCKS = {
+    "SBER", "GAZP", "LKOH", "ROSN", "NVTK", "GMKN", "YDEX", "VTBR",
+    "TATN", "MGNT", "CHMF", "ALRS", "AFKS", "MOEX", "RUAL", "SIBN",
+    "OZON", "POSI", "SNGSP", "SNGS", "NLMK", "MAGN", "MTSS", "AFLT",
+    "FLOT", "PHOR", "PLZL", "ENPG", "TRNFP", "RTKM", "DOMRF", "CBOM",
+    "BSPB", "RENI", "SVCB", "X5", "HEAD", "MDMG", "RAGR", "UGLD",
+    "GLDRUB", "CNYRUB",
+}
+MOEX_FUTURES_ROOTS = {"NG", "BR", "SI", "RI", "MX", "SR", "SV", "CR", "CNY", "GZ"}
+FOREIGN_TICKERS = {"NVDA", "AAPL", "TSLA", "MSFT", "AMZN", "GOOGL", "META", "AMD", "COIN", "PLTR", "NASDAQ", "SPX", "SPY", "QQQ"}
+
+
+def extract_option_legs(raw_text: str) -> list[dict]:
+    """Extract only explicit option type/strike mentions; action/expiry require explicit text."""
+    text = raw_text.upper()
+    expiry_match = re.search(
+        r"(?:ЭКСПИРАЦ\w*|EXPIR\w*|СРОК\s+ИСПОЛНЕНИЯ)[^0-9]{0,24}"
+        r"(\d{1,2})[./](\d{1,2})[./](20\d{2})",
+        text,
+    )
+    expiry = None
+    if expiry_match:
+        day, month, year = map(int, expiry_match.groups())
+        if 1 <= day <= 31 and 1 <= month <= 12:
+            expiry = f"{year:04d}-{month:02d}-{day:02d}"
+
+    legs = []
+    pattern = re.compile(
+        r"\\b(CALL|PUT)\\s*(\\d{1,7}(?:[.,]\\d+)?)"
+        r"|\\b(КОЛЛ|ПУТ)\\s*(\\d{1,7}(?:[.,]\\d+)?)"
+    )
+    for match in pattern.finditer(text):
+        option_type = match.group(1) or ("CALL" if match.group(3) == "КОЛЛ" else "PUT")
+        strike_text = match.group(2) or match.group(4)
+        context = text[max(0, match.start() - 42):min(len(text), match.end() + 24)]
+        action = None
+        if re.search(r"\\bBUY\\b|КУПИТЬ|ПОКУПАЮ|КУПЛЮ", context):
+            action = "BUY"
+        elif re.search(r"\\bSELL\\b|ПРОДАТЬ|ПРОДАЮ|ПРОДАМ", context):
+            action = "SELL"
+        legs.append({
+            "option_type": option_type,
+            "strike": float(strike_text.replace(",", ".")),
+            "action": action,
+            "expiration_date": expiry,
+            "resolution_status": "incomplete" if not (action and expiry) else "parsed",
+        })
+    return legs
+
+
+def resolve_moex_underlying(raw_text: str) -> dict:
+    """Return a whitelisted MOEX instrument or explicitly quarantine known foreign tickers."""
+    text = raw_text.upper()
+    futures = re.search(
+        r"(?<![A-Z0-9])(" + "|".join(sorted(MOEX_FUTURES_ROOTS, key=len, reverse=True))
+        + r")[FGHJKMNQUVXZ](20)?[0-9]{1,2}(?![A-Z0-9])",
+        text,
+    )
+    if futures:
+        return {"symbol": futures.group(1) + futures.group(0)[len(futures.group(1)):],
+                "market": "MOEX_FORTS"}
+    for ticker in sorted(MOEX_STOCKS, key=len, reverse=True):
+        if re.search(rf"(?<![A-ZА-ЯЁ0-9])\\$?{ticker}(?![A-ZА-ЯЁ0-9])", text):
+            return {"symbol": ticker, "market": "MOEX_STOCKS"}
+    for ticker in FOREIGN_TICKERS:
+        if re.search(rf"(?<![A-Z0-9])\\$?{ticker}(?![A-Z0-9])", text):
+            return {"symbol": None, "market": "NON_MOEX"}
+    return {"symbol": None, "market": "UNKNOWN"}
