@@ -54,3 +54,13 @@ No candidate promoted from one positive horizon or period. Require stable direct
 
 ## Planned execution
 G01-G05 in one reproducible audit script/workflow using the persisted data snapshot. All five are untested until a successful run and report inspection.
+
+
+## Audit status — completed, no promotion
+
+- Full audit summary: [BATCH_G_AUDIT_BASELINE.md](BATCH_G_AUDIT_BASELINE.md).
+- Successful workflow [#47279692631](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/47279692631); tests/compile, persisted snapshot restore and audit passed; no new candle download.
+- 39 usable equities; last candle 2026-12-03; 1,122 unmapped calendar dates; 0 invalid OHLC and 0 duplicates among included symbols.
+- 1,880 eligible downside-shock windows; train-fitted downside shock q10 = -3.8777%.
+- At H5 / 30 bps, G04 failed-bounce SHORT was +0.1 bps train, +39.0 bps 2025 and +41.7 bps partial 2026. Training expectancy is effectively flat; no matched controls. This is only a possible audit target, not a promoted candidate.
+- Other H5 variants were inconsistent or negative across periods. No candidate accepted; no proof of stable 15% annualized portfolio return.
