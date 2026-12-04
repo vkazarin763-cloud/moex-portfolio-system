@@ -215,7 +215,7 @@ jobs:
             json.dump(result, f, ensure_ascii=False, indent=2)
           print(json.dumps({k:v for k,v in result.items() if not k.startswith("recent_")}, ensure_ascii=False))
           PY
-      - name: Export BCS multi-leg option strategy archive
+      - name: Export multi-source option strategy archive
         run: |
           python - <<'PY'
           import json, sqlite3
@@ -239,7 +239,7 @@ jobs:
               for r in rows
             ]
           }
-          with open("bcs-option-strategies-summary.json", "w", encoding="utf-8") as f:
+          with open("option-strategy-archive-summary.json", "w", encoding="utf-8") as f:
             json.dump(result, f, ensure_ascii=False, indent=2)
           print(json.dumps({k:v for k,v in result.items() if k != "strategies"}, ensure_ascii=False))
           PY
