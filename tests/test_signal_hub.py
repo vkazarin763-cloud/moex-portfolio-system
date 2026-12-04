@@ -925,3 +925,47 @@ class OptionContractExtractionTests(unittest.TestCase):
             "BUY CALL 300, SELL PUT 280. Экспирация 18.12.2026."
         )
         self.assertEqual([leg["action"] for leg in legs], ["BUY", "SELL"])
+
+
+class ExpandedOptionParsingTests(unittest.TestCase):
+    def test_action_inherits_across_legs_but_resets_for_opposite_action(self):
+        from signal_hub.option_strategy_parser import extract_option_legs
+        inherited = extract_option_legs(
+            "BUY CALL 300 + PUT 280. Экспирация 18.12.2026."
+        )
+        self.assertEqual([x["action"] for x in inherited], ["BUY", "BUY"])
+        mixed = extract_option_legs(
+            "BUY CALL 300, SELL PUT 280. Экспирация 18.12.2026."
+        )
+        self.assertEqual([x["action"] for x in mixed], ["BUY", "SELL"])
+
+    def test_action_does_not_leak_into_next_sentence(self):
+        from signal_hub.option_strategy_parser import extract_option_legs
+        legs = extract_option_legs(
+            "BUY CALL 300. PUT 280 рассматриваю как альтернативу."
+        )
+        self.assertEqual([x["action"] for x in legs], ["BUY", None])
+
+    def test_additional_moex_stock_tickers_are_recognized(self):
+        from signal_hub.option_strategy_parser import resolve_moex_underlying
+        for ticker in ("IRAO", "CNRU", "TRMK", "SOFL", "EUTR", "ASTR"):
+            with self.subTest(ticker=ticker):
+                self.assertEqual(resolve_moex_underlying("Опцион на " + ticker)["symbol"], ticker)
+
+    def test_futures_roots_and_russian_aliases_are_recognized(self):
+        from signal_hub.option_strategy_parser import resolve_moex_underlying
+        cases = {
+            "NGZ6": "NGZ6",
+            "SIZ6": "SIZ6",
+            "RIU6": "RIU6",
+            "MXZ6": "MXZ6",
+            "CNYZ6": "CNYZ6",
+            "СИ Z6": "SIZ6",
+            "РИ U6": "RIU6",
+            "МХ Z6": "MXZ6",
+        }
+        for source, expected in cases.items():
+            with self.subTest(source=source):
+                result = resolve_moex_underlying("Опционная идея " + source)
+                self.assertEqual(result["market"], "MOEX_FORTS")
+                self.assertEqual(result["symbol"], expected)
