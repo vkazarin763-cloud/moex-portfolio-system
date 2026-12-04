@@ -83,6 +83,30 @@ class SignalParserTests(unittest.TestCase):
 
 
 class VirtualLedgerTests(unittest.TestCase):
+    def test_recollected_signal_restores_instrument_after_quarantine(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            raw = "#SVZ6 LONG интрадей"
+            old_parse = parse_signal("telegram", "u", raw,
+                                     published_at="2026-12-04T10:00:00+00:00")
+            old_data = old_parse.to_dict()
+            old_data["instrument"] = None
+            old_data["parse_notes"] = ["Excluded from Finam virtual tracking: old MIC"]
+            ledger.save_signal(old_data)
+
+            reparsed = parse_signal("telegram", "u", raw,
+                                    published_at="2026-12-04T10:00:00+00:00")
+            self.assertEqual(reparsed.instrument, "SVZ6@FORTS")
+            ledger.save_signal(reparsed.to_dict())
+
+            row = ledger.db.execute(
+                "SELECT instrument,direction,horizon FROM signals WHERE signal_id=?",
+                (old_parse.signal_id,),
+            ).fetchone()
+            self.assertEqual(row, ("SVZ6@FORTS", "LONG", "short"))
+            self.assertEqual(ledger.report()["signals_total"], 1)
+            ledger.close()
+
     def test_cross_provider_duplicate_is_not_inserted_against_legacy_id(self):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
