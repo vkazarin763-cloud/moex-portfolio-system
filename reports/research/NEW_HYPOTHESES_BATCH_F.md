@@ -116,3 +116,14 @@ All five remain untested until a separate audit script and workflow are implemen
 - F05 residual trend efficiency: negative across later periods; rejected.
 - 39 usable equities; last candle 2026-12-03; 1,122 unmapped calendar dates.
 - No strategy approved; no proof of stable 15% annualized portfolio return.
+
+## F03 H5 matched-control audit — completed, not promoted
+
+- Report: [F03_DOWNSHOCK_H5_MATCHED_CONTROL_BASELINE.md](F03_DOWNSHOCK_H5_MATCHED_CONTROL_BASELINE.md).
+- Successful workflow [#47279192937](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/47279192937); tests/compile and stored snapshot restore passed; no new candle download.
+- Frozen treatment: 20-session downside/upside semivariance ratio >= train q80 and daily return <= train q10; SHORT next open, exit after H5 sessions.
+- Control: same symbol/split and high semivariance imbalance, but daily return above train q10; one-to-one matched on semivariance ratio, daily return, volatility and market context.
+- 876 treatment events; 669 matched pairs (76.4% coverage): 345 train, 153 in 2025, 171 in partial 2026.
+- At 30 bps, paired incremental mean: train +82.6 bps; 2025 +57.4 bps; partial 2026 -27.9 bps. Positive paired differences 53.6%, 52.9%, 45.0%.
+- Treatment net mean: +36.0 / +33.2 / +97.0 bps; control net mean: -46.7 / -24.2 / +124.9 bps.
+- **Decision: not promoted; unstable incremental edge.** Partial 2026 controls outperformed the signal. No evidence of stable 15% annualized portfolio return.
