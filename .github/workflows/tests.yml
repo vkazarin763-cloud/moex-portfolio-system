@@ -3,6 +3,7 @@ name: External Signal Hub tests
 on:
   push:
     branches:
+      - main
       - rebuild/external-signals
   pull_request:
     branches:
