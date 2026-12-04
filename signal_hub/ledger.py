@@ -62,10 +62,34 @@ class Ledger:
         if published_at:
             day = published_at[:10]
             existing = self.db.execute(
-                "SELECT raw_text FROM signals WHERE substr(published_at,1,10)=?", (day,)
+                "SELECT signal_id, raw_text, instrument FROM signals WHERE substr(published_at,1,10)=?",
+                (day,),
             ).fetchall()
             normalized = _normalized_signal_text(raw_text)
-            if any(_normalized_signal_text(row[0]) == normalized for row in existing):
+            duplicate = next(
+                (row for row in existing if _normalized_signal_text(row[1]) == normalized),
+                None,
+            )
+            if duplicate:
+                # A previous parser/catalog version may have quarantined this idea by
+                # clearing its instrument. Re-collection must be able to restore it
+                # when the current parser recognizes the contract and Finam can resolve it.
+                if duplicate[2] is None and signal.get("instrument"):
+                    self.db.execute(
+                        """UPDATE signals SET instrument=?, direction=?, horizon=?, timeframe=?,
+                           entry_text=?, entry_price=?, stop_price=?, target_prices=?,
+                           completeness=?, parse_notes=? WHERE signal_id=?""",
+                        (
+                            signal.get("instrument"), signal.get("direction"), signal.get("horizon"),
+                            signal.get("timeframe"), signal.get("entry_text"), signal.get("entry_price"),
+                            signal.get("stop_price"),
+                            json.dumps(signal.get("target_prices") or [], ensure_ascii=False),
+                            signal.get("completeness") or "incomplete",
+                            json.dumps(signal.get("parse_notes") or [], ensure_ascii=False),
+                            duplicate[0],
+                        ),
+                    )
+                    self.db.commit()
                 return
         values[13] = json.dumps(values[13] or [], ensure_ascii=False)
         values[16] = json.dumps(values[16] or [], ensure_ascii=False)
