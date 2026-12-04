@@ -1,0 +1,43 @@
+name: Batch H — stock market interaction
+on:
+  push:
+    branches: [experiment/market-pattern-discovery]
+    paths:
+      - "scripts/batch_h_audit.py"
+      - "tests/test_batch_h_audit.py"
+      - ".github/workflows/batch-h-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests and compile
+        run: |
+          python -m unittest discover -s tests -p "test_batch_h_audit.py" -v
+          python -m py_compile scripts/batch_h_audit.py
+      - name: Restore persisted market data (no candle download)
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          curl --fail --show-error --location --retry 3 https://github.com/vkazarin763-cloud/moex-portfolio-system/releases/download/market-data/market-data.zip --output reports/market-data.zip
+          unzip -q -o reports/market-data.zip -d .
+          rm reports/market-data.zip
+          test -s reports/moex_stock_calendar.json
+          find reports/multi_timeframe_candles -name "*_daily.csv" -print -quit | grep -q .
+      - name: Run Batch H audit
+        run: python scripts/batch_h_audit.py
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: batch-h-audit-v1
+          path: |
+            reports/research/batch_h_audit_report.json
+            reports/research/BATCH_H_AUDIT_BASELINE.md
+          if-no-files-found: error
+          retention-days: 30
