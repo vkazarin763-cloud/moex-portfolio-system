@@ -324,8 +324,11 @@ class Ledger:
             o.expiration_date,o.action,o.option_symbol,o.resolution_status,s.published_at
             FROM option_ideas o JOIN signals s ON s.signal_id=o.signal_id
             LEFT JOIN paper_tracking_exclusions x ON x.signal_id=o.signal_id
-            WHERE o.resolution_status='unresolved' AND x.signal_id IS NULL
-            ORDER BY s.published_at""").fetchall()
+            WHERE x.signal_id IS NULL AND (
+                o.resolution_status='unresolved' OR
+                (o.resolution_status='resolved' AND o.option_symbol IS NOT NULL AND
+                 NOT EXISTS (SELECT 1 FROM option_virtual_trades t WHERE t.signal_id=o.signal_id))
+            ) ORDER BY s.published_at""").fetchall()
         keys = ("signal_id","underlying_symbol","option_type","strike","expiration_date",
                 "action","option_symbol","resolution_status","published_at")
         return [dict(zip(keys, row)) for row in rows]
