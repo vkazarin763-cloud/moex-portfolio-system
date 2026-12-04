@@ -68,12 +68,15 @@ def make_outcome(histories,date_maps,d,rankings):
             if i is None or i+1+HORIZON>=len(rows): continue
             entry,exit_px=val(rows[i+1],"open"),val(rows[i+HORIZON],"close")
             if entry is None or exit_px is None or entry<=0 or exit_px<=0: continue
-            trades.append({"symbol":s,"gross_return":(exit_px/entry-1)*direction})
+            trades.append({"symbol":s,"gross_return":(exit_px/entry-1)*direction,
+                           "exit_date":rows[i+HORIZON]["date"]})
         if not trades: return None
         legs[leg]=trades
+    exit_date=max(t["exit_date"] for leg in legs.values() for t in leg)
+    if period(d)!=period(exit_date): return None
     paired=(statistics.fmean(t["gross_return"] for t in legs["long_weak"])+
             statistics.fmean(t["gross_return"] for t in legs["short_strong"]))*0.5
-    return {"signal_date":d,"gross_paired_return":paired,
+    return {"signal_date":d,"exit_date":exit_date,"gross_paired_return":paired,
             "long_weak":legs["long_weak"],"short_strong":legs["short_strong"]}
 
 def fit_scales(features,dates):
