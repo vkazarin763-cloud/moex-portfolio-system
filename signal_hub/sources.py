@@ -136,6 +136,7 @@ def collect_bcs_option_strategies(ledger, url: str, timeout: int = 25) -> dict:
     nodes = list(soup.select("article, [class*='post'], [class*='publication'], [class*='feed']"))
     if not nodes and len(page_text) >= 120:
         nodes = [soup.body or soup]
+    for node in nodes:
         raw = node.get_text(" ", strip=True)
         if len(raw) < 120 or not re.search(
             r"опцион|CALL|PUT|колл|пут|стрэддл|стрэнгл", raw, re.I
