@@ -109,8 +109,8 @@ def extract_option_legs(raw_text: str) -> list[dict]:
             expiry = f"{year:04d}-{month:02d}-{day:02d}"
 
     pattern = re.compile(
-        r"\b(CALL|PUT)\s*(\d{1,7}(?:[.,]\d+)?)"
-        r"|\b(КОЛЛ|ПУТ)\s*(\d{1,7}(?:[.,]\d+)?)")
+        r"\b(CALL|PUT)\s*(\d{1,7}(?:[.,]\d+)?)(?!\s*(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:TEMBER)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?|ЯНВАР\w*|ФЕВРАЛ\w*|МАРТ\w*|АПРЕЛ\w*|МА\w*|ИЮН\w*|ИЮЛ\w*|АВГУСТ\w*|СЕНТЯБР\w*|ОКТЯБР\w*|НОЯБР\w*|ДЕК\w*))"
+        r"|\b(КОЛЛ|ПУТ)\s*(\d{1,7}(?:[.,]\d+)?)(?!\s*(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:TEMBER)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?|ЯНВАР\w*|ФЕВРАЛ\w*|МАРТ\w*|АПРЕЛ\w*|МА\w*|ИЮН\w*|ИЮЛ\w*|АВГУСТ\w*|СЕНТЯБР\w*|ОКТЯБР\w*|НОЯБР\w*|ДЕК\w*))")
     action_pattern = re.compile(
         r"\bBUY\b|\bSELL\b|КУПИТЬ|ПОКУПАЮ|КУПЛЮ|ПРОДАТЬ|ПРОДАЮ|ПРОДАМ")
     matches = list(pattern.finditer(text))
