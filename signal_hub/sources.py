@@ -20,6 +20,7 @@ PUBLIC_SOURCES = {
     ],
     "etpinvest": ["https://etpinvest.ru/quote/moex/signals/"],
     "fast-signals": ["https://fast-signals.ru/"],
+    "smart-lab-options": ["https://smart-lab.ru/options/"],
     "bcs-options": [
         # Direct article URLs discovered from BCS public search results. The tag index
         # is retained as a diagnostic only because it may return a JS anti-bot shell.
@@ -181,6 +182,85 @@ def collect_bcs_option_strategies(ledger, url: str, timeout: int = 25) -> dict:
             "status": status, "page_text_chars": len(page_text)}
 
 
+
+def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: int = 18) -> dict:
+    """Archive public Smart-Lab option posts for review; never infer trade actions."""
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; MOEXSignalResearch/1.0)"}
+    response = requests.get(url, timeout=timeout, headers=headers)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+    candidates = []
+    seen = set()
+    for anchor in soup.select("a[href]"):
+        href = anchor.get("href", "")
+        if not re.search(r"/blog/(?:tradesignals/)?\d+\.php", href):
+            continue
+        post_url = urljoin(url, href)
+        title = anchor.get_text(" ", strip=True)
+        if post_url in seen or not re.search(r"опцион|option|call|put|стрэддл|стрэнгл", title, re.I):
+            continue
+        seen.add(post_url)
+        candidates.append((post_url, title))
+    saved = 0
+    errors = []
+    for post_url, title in candidates[:limit]:
+        try:
+            article_response = requests.get(post_url, timeout=timeout, headers=headers)
+            article_response.raise_for_status()
+            article = BeautifulSoup(article_response.text, "html.parser")
+            node = article.select_one("article, [class*='post-content'], [class*='content']") or article.body
+            raw = node.get_text(" ", strip=True) if node else ""
+            if len(raw) < 100 or not re.search(
+                r"опцион|option|CALL|PUT|колл|пут|стрэддл|стрэнгл", raw, re.I
+            ):
+                continue
+            upper = raw.upper()
+            underlying = None
+            tickers = ("SNGSP", "SBER", "GAZP", "LKOH", "ROSN", "NVTK", "GMKN",
+                       "YDEX", "VTBR", "TATN", "MGNT", "CHMF", "ALRS", "AFKS",
+                       "MOEX", "RUAL", "SIBN", "OZON", "POSI", "GLDRUB", "CNYRUB",
+                       "SI", "RI", "BR", "NG", "MX")
+            for ticker in tickers:
+                if re.search(rf"(?<![A-ZА-ЯЁ0-9])\$?{ticker}(?![A-ZА-ЯЁ0-9])", upper):
+                    underlying = ticker
+                    break
+            strategy_type = next((v for v in ("STRADDLE", "STRANGLE", "СТРЭДДЛ",
+                                                "СТРЭНГЛ", "СПРЕД", "SPREAD")
+                                  if v in upper), None)
+            legs = []
+            for match in re.finditer(
+                r"\b(CALL|PUT)\s*(\d{1,7}(?:[.,]\d+)?)|\b(КОЛЛ|ПУТ)\s*(\d{1,7}(?:[.,]\d+)?)",
+                upper
+            ):
+                opt_type = match.group(1) or ("CALL" if match.group(3) == "КОЛЛ" else "PUT")
+                strike = match.group(2) or match.group(4)
+                legs.append({"option_type": opt_type,
+                             "strike": float(strike.replace(",", ".")),
+                             "action": None, "expiration_date": None,
+                             "resolution_status": "incomplete"})
+            time_node = article.select_one("time[datetime]")
+            published_at = _published_at(time_node.parent if time_node else node)
+            author_node = article.select_one("[class*='author'], [class*='username']")
+            author = author_node.get_text(" ", strip=True)[:120] if author_node else None
+            digest = hashlib.sha256((post_url + "|" + raw[:2000]).encode("utf-8")).hexdigest()[:24]
+            ledger.save_option_strategy_idea({
+                "strategy_id": digest, "source": "smart-lab-options",
+                "source_url": post_url, "author": author,
+                "published_at": published_at,
+                "underlying_symbol": f"{underlying}@FORTS" if underlying in {"SI", "RI", "BR", "NG", "MX"}
+                                     else (f"{underlying}@MISX" if underlying else None),
+                "strategy_type": strategy_type, "parsed_legs": legs,
+                "parsing_status": "review_required", "raw_text": f"{title}. {raw}",
+                "collected_at": datetime.now(timezone.utc).isoformat(),
+            })
+            saved += 1
+        except Exception as exc:
+            errors.append({"url": post_url, "error": str(exc)[:200]})
+    status = "ok" if saved else ("empty" if candidates else "no_candidates")
+    return {"source": "smart-lab-options", "url": url, "candidates": len(candidates),
+            "strategies_saved": saved, "status": status, "errors": errors[:5]}
+
+
 def collect_all(ledger, source_names: list[str] | None = None) -> dict:
     names = source_names or list(PUBLIC_SOURCES)
     report = {"started_at": datetime.now(timezone.utc).isoformat(), "pages": [], "signals_saved": 0}
@@ -190,9 +270,10 @@ def collect_all(ledger, source_names: list[str] | None = None) -> dict:
             continue
         for url in PUBLIC_SOURCES[name]:
             try:
-                if name == "bcs-options":
+                if name in {"bcs-options", "smart-lab-options"}:
                     report.setdefault("option_strategies", []).append(
-                        collect_bcs_option_strategies(ledger, url)
+                        (collect_bcs_option_strategies(ledger, url) if name == "bcs-options"
+                         else collect_smartlab_option_ideas(ledger, url))
                     )
                     continue
                 signals = collect_page(name, url)
