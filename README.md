@@ -19,9 +19,10 @@ python -m pip install -r requirements.txt
 python -m signal_hub.cli init
 python -m signal_hub.cli ingest-text --source smart-lab --url https://smart-lab.ru/allsignals/list/ --text "SBER LONG среднесрок"
 python -m signal_hub.cli report
+python -m signal_hub.cli sync-finam  # requires FINAM_API_SECRET
 ```
 
-The first version provides the storage, parser and paper ledger. Public-source adapters are added incrementally and must preserve source links and publication timestamps. Scraping failures are recorded, not silently treated as an empty signal feed.
+The system includes public-source adapters, SQLite storage, a virtual-trade ledger and a read-only Finam Trade API market-data adapter. Set the GitHub Actions secret `FINAM_API_SECRET` to enable quote synchronization. This is a Finam Trade API credential, not an AI Screener MCP token. The code only calls session authentication and market-data quote endpoints; it does not call account, order or trading endpoints. If the secret is absent, public collection continues and price synchronization is skipped.
 
 ## Data policy
 - Do not use candles dated before a signal's publication to open or score a virtual trade.
