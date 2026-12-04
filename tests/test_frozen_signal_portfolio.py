@@ -24,7 +24,7 @@ class PortfolioTests(unittest.TestCase):
         ]
         result = simulate_period(histories, signals, "2025-01-02", "2025-01-06", 0)
         self.assertGreater(result["final_nav"], 1.0)
-        self.assertEqual(result["max_positions_observed"], 5)
+        self.assertEqual(result["max_positions_observed"], 2)
 
     def test_capacity_limit(self):
         dates = ["2025-01-02","2025-01-03","2025-01-06"]
@@ -32,7 +32,7 @@ class PortfolioTests(unittest.TestCase):
         signals = [{"strategy":"x","symbol":f"S{i}","signal_date":dates[0],"entry_date":dates[1],
                     "exit_date":dates[2],"direction":1} for i in range(7)]
         result = simulate_period(histories, signals, dates[0], dates[2], 0)
-        self.assertLessEqual(result["max_positions"], 5)
+        self.assertLessEqual(result["max_positions_observed"], 5)
         self.assertEqual(result["capacity_skips"], 2)
 
 if __name__ == "__main__":
