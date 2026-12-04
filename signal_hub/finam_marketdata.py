@@ -42,16 +42,34 @@ class FinamMarketData:
 
         Never guess a market ticker: only quote symbols returned by Finam itself.
         """
-        response = self.session.get(
-            f"{self.BASE_URL}/v1/assets",
-            headers=self._headers(),
-            timeout=30,
-        )
-        response.raise_for_status()
-        payload = response.json()
-        assets = payload.get("assets", [])
-        if not isinstance(assets, list):
-            raise ValueError("Finam assets response has no assets list")
+        headers = self._headers()
+        # /v1/assets may intermittently return HTTP 500. The documented
+        # paginated AllAssets endpoint is a supported fallback.
+        try:
+            response = self.session.get(
+                f"{self.BASE_URL}/v1/assets",
+                headers=headers,
+                timeout=30,
+            )
+            response.raise_for_status()
+            payload = response.json()
+            assets = payload.get("assets", [])
+            if not isinstance(assets, list):
+                raise ValueError("Finam assets response has no assets list")
+        except requests.HTTPError:
+            assets = []
+            cursor = "0"
+            while cursor:
+                url = f"{self.BASE_URL}/v1/assets/all?cursor={quote(cursor)}&only_active=true"
+                fallback = self.session.get(url, headers=headers, timeout=30)
+                fallback.raise_for_status()
+                page = fallback.json()
+                page_assets = page.get("assets", [])
+                if not isinstance(page_assets, list):
+                    raise ValueError("Finam all-assets response has no assets list")
+                assets.extend(page_assets)
+                next_cursor = page.get("next_cursor")
+                cursor = str(next_cursor) if next_cursor not in (None, "", "0") else ""
         index: dict[str, str] = {}
         for asset in assets:
             if not isinstance(asset, dict) or asset.get("is_archived"):
