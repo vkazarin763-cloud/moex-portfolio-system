@@ -40,6 +40,13 @@ class SignalParserTests(unittest.TestCase):
         self.assertEqual(item.horizon, "short")
         self.assertTrue(any("MOEX futures contract" in note for note in item.parse_notes))
 
+    def test_exchange_month_code_futures_symbols_are_recognized(self):
+        item = parse_signal("telegram", "u", "#BRZ6 LONG интрадей")
+        self.assertEqual(item.instrument, "BRZ6@FORTS")
+        self.assertEqual(item.direction, "LONG")
+        gazprom = parse_signal("telegram", "u", "#GZZ6 SHORT среднесрок")
+        self.assertEqual(gazprom.instrument, "GZZ6@FORTS")
+
     def test_invalid_futures_expiry_is_not_accepted(self):
         item = parse_signal("telegram", "u", "BR-13.26 SHORT")
         self.assertIsNone(item.instrument)
