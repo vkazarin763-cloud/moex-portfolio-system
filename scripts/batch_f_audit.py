@@ -156,7 +156,7 @@ def generate_events(histories,bydate,market,residual,semis,efficiency,thresholds
             corr_next=c2-corr
             disp_next=dispersion[ds[-1]]-dispersion[d] if d in dispersion else None
             events["F02_correlation_shock"].append({"date":d,"corr":corr,"delta_corr_h5":corr_next,"delta_dispersion_h5":disp_next,"pairs":n_pairs,"end_date":d2})
-    return events,{"f01_residual_q10":rlo,"f01_residual_q90":rhi,"f03_shock_q10":negshock,"f03_shock_q90":posshock}
+    return events,{"f01_residual_q10":rlo,"f01_residual_q90":rhi,"f03_shock_q10":negshock,"f03_shock_q90":posshock},corr_series
 
 def trade_stats(trades,cost):
     vals=[x["gross_bps"]-cost for x in trades]
