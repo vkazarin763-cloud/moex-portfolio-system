@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 
 from .parser import parse_signal
 from .options import parse_option_idea
-from .option_strategy_parser import analyze_option_strategy
+from .option_strategy_parser import analyze_option_strategy, extract_option_legs, resolve_moex_underlying
 
 # Public pages only. Telegram sources are public preview pages; no private groups or user sessions.
 PUBLIC_SOURCES = {
@@ -174,9 +174,10 @@ def collect_bcs_option_strategies(ledger, url: str, timeout: int = 25) -> dict:
             "strategy_id": digest, "source": "bcs-options", "source_url": post_url,
             "author": author, "published_at": _published_at(node),
             "underlying_symbol": f"{underlying}@MISX" if underlying else None,
-            "strategy_type": f"{analysis['content_class']}:{analysis['strategy_family']}",
+            "strategy_type": f"{market_info['market']}:{analysis['content_class']}:{analysis['strategy_family']}",
             "parsed_legs": analysis["legs"],
-            "parsing_status": "ready_for_review" if analysis["is_actionable_candidate"] else "review_required",
+            "parsing_status": ("non_moex" if market_info["market"] == "NON_MOEX" else
+                               "ready_for_review" if analysis["is_actionable_candidate"] else "review_required"),
             "raw_text": raw, "collected_at": datetime.now(timezone.utc).isoformat(),
         })
         saved += 1
@@ -279,9 +280,10 @@ def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: in
                 "published_at": published_at,
                 "underlying_symbol": f"{underlying}@FORTS" if underlying in {"SI", "RI", "BR", "NG", "MX"}
                                      else (f"{underlying}@MISX" if underlying else None),
-                "strategy_type": f"{analysis['content_class']}:{analysis['strategy_family']}",
+                "strategy_type": f"{market_info['market']}:{analysis['content_class']}:{analysis['strategy_family']}",
                 "parsed_legs": analysis["legs"],
-                "parsing_status": "ready_for_review" if analysis["is_actionable_candidate"] else "review_required",
+                "parsing_status": ("non_moex" if market_info["market"] == "NON_MOEX" else
+                                   "ready_for_review" if analysis["is_actionable_candidate"] else "review_required"),
                 "raw_text": f"{title}. {raw}",
                 "collected_at": datetime.now(timezone.utc).isoformat(),
             })
