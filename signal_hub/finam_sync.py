@@ -25,7 +25,17 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> 
                 if ledger.reject_pending_instrument(item["signal_id"], str(exc)):
                     result["rejected_pending_instruments"] += 1
         pending = ledger.pending_virtual_signals()
-    instruments = set(ledger.open_trade_instruments())
+    # Validate already-open legacy trades too. Invalid records remain archived but
+    # are removed from open tracking and all performance calculations.
+    valid_open_instruments = set()
+    for instrument in ledger.open_trade_instruments():
+        try:
+            if hasattr(client, "resolve_symbol"):
+                client.resolve_symbol(instrument)
+            valid_open_instruments.add(instrument)
+        except LookupError as exc:
+            ledger.invalidate_open_trades_for_instrument(instrument, str(exc))
+    instruments = valid_open_instruments
     instruments.update(item["instrument"] for item in pending)
     quotes = {}
     for instrument in sorted(instruments):
