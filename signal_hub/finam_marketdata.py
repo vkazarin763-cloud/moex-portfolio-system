@@ -21,6 +21,7 @@ class FinamMarketData:
         self.session = session or requests.Session()
         self.token: str | None = None
         self._assets_by_ticker: dict[str, str] | None = None
+        self._assets_metadata: list[dict] | None = None
 
     def authenticate(self) -> None:
         response = self.session.post(
@@ -73,6 +74,7 @@ class FinamMarketData:
                 next_cursor = page.get("next_cursor")
                 cursor = str(next_cursor) if next_cursor not in (None, "", "0") else ""
         index: dict[str, str] = {}
+        self._assets_metadata = [a for a in assets if isinstance(a, dict) and not a.get("is_archived")]
         for asset in assets:
             if not isinstance(asset, dict) or asset.get("is_archived"):
                 continue
