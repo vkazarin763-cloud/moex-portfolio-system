@@ -79,18 +79,20 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> 
     # Resolve and price options independently from the underlying.
     for idea in ledger.pending_option_ideas():
         try:
-            expiry = date.fromisoformat(idea["expiration_date"])
-            chain = client.options_chain(
-                idea["underlying_symbol"],
-                expiration_date={"year": expiry.year, "month": expiry.month, "day": expiry.day},
-            )
-            result["option_chains_checked"] += 1
-            contract = resolve_option_contract(chain, idea)
-            if not contract:
-                continue
-            option_symbol = contract["symbol"]
-            ledger.resolve_option_idea(idea["signal_id"], option_symbol)
-            result["option_contracts_resolved"] += 1
+            option_symbol = idea.get("option_symbol")
+            if not option_symbol:
+                expiry = date.fromisoformat(idea["expiration_date"])
+                chain = client.options_chain(
+                    idea["underlying_symbol"],
+                    expiration_date={"year": expiry.year, "month": expiry.month, "day": expiry.day},
+                )
+                result["option_chains_checked"] += 1
+                contract = resolve_option_contract(chain, idea)
+                if not contract:
+                    continue
+                option_symbol = contract["symbol"]
+                ledger.resolve_option_idea(idea["signal_id"], option_symbol)
+                result["option_contracts_resolved"] += 1
             quote = client.latest_quote(option_symbol)
             result["option_quotes"] += 1
             if _dt(quote["observed_at"]) < _dt(idea["published_at"]):
