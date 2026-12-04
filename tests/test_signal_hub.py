@@ -564,6 +564,14 @@ class OptionIdeaParsingTests(unittest.TestCase):
             ledger.close()
 
 
+class OptionSourceCoverageTests(unittest.TestCase):
+    def test_official_moex_public_channel_is_in_options_sources(self):
+        from signal_hub.sources import PUBLIC_SOURCES
+        self.assertIn("telegram-options", PUBLIC_SOURCES)
+        self.assertIn("https://t.me/s/MoscowExchangeOfficial",
+                      PUBLIC_SOURCES["telegram-options"])
+
+
 class OptionPremiumLedgerTests(unittest.TestCase):
     def _seed(self, ledger, action="BUY"):
         from signal_hub.options import parse_option_idea
