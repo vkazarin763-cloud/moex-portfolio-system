@@ -24,3 +24,5 @@ If the secret is absent, forwarding is skipped. Existing signal collection and T
 - The Worker validates freshness and schema, then sends a preview card to its allowlisted Telegram chat.
 
 This is a preview-only handoff. It does not create an order, access the Finam account, request a live quote, or submit/cancel/replace any broker order. It does not change virtual-trade accounting or the existing signal decision rules.
+
+Implementation note: the handoff is attempted only after the original signal notification is marked sent; delivery failures are recorded and retried on subsequent notifier runs.
