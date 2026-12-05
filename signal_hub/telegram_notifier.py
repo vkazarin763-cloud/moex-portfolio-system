@@ -6,11 +6,12 @@ import sqlite3
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .finam_marketdata import FinamMarketData
 from .signal_filter import evaluate_signal
+from .technical_confirmation import analyze_technical_confirmation
 
 DB_PATH = os.getenv("SIGNAL_DB_PATH", "data/signals.sqlite3")
 TELEGRAM_API = "https://api.telegram.org"
@@ -32,6 +33,18 @@ def _connect() -> sqlite3.Connection:
             message TEXT NOT NULL,
             updated_at TEXT NOT NULL,
             sent_at TEXT,
+            last_error TEXT
+        )
+    """)
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS telegram_technical_cache (
+            instrument TEXT PRIMARY KEY,
+            fetched_at TEXT NOT NULL,
+            long_h1 INTEGER NOT NULL,
+            long_trend INTEGER NOT NULL,
+            short_h1 INTEGER NOT NULL,
+            short_trend INTEGER NOT NULL,
+            details TEXT NOT NULL,
             last_error TEXT
         )
     """)
@@ -88,10 +101,10 @@ def _message(signal: sqlite3.Row, score: int, decision: str) -> str:
     return "\n".join(parts)
 
 
-def _verified_futures() -> set[str]:
-    """Resolve futures against Finam's active derivatives directory; fail closed."""
+def _finam_context() -> tuple[FinamMarketData | None, set[str]]:
+    """Load Finam's active directory once; catalog/API failure fails closed."""
     if not os.getenv("FINAM_API_SECRET"):
-        return set()
+        return None, set()
     try:
         client = FinamMarketData()
         client._load_assets()
@@ -106,21 +119,107 @@ def _verified_futures() -> set[str]:
             ticker = asset.get("ticker")
             if not ticker:
                 continue
-            candidate = f"{str(ticker).upper()}@{mic}"
-            try:
-                resolved = client.resolve_symbol(candidate)
-            except (LookupError, ValueError):
-                continue
-            if resolved.endswith("@" + mic):
-                verified.add(candidate)
-        return verified
+            candidates = {f"{str(ticker).upper()}@{mic}"}
+            if asset.get("name"):
+                candidates.add(f"{str(asset['name']).upper()}@{mic}")
+            if asset.get("symbol") and "@" in str(asset["symbol"]):
+                candidates.add(str(asset["symbol"]).upper())
+            for candidate in candidates:
+                try:
+                    resolved = client.resolve_symbol(candidate)
+                except (LookupError, ValueError):
+                    continue
+                if resolved.endswith("@" + mic):
+                    verified.add(candidate)
+        return client, verified
     except Exception as exc:
-        # A catalog outage must not turn an unverified contract into an alert.
-        print(f"Finam futures verification unavailable: {str(exc)[:200]}")
-        return set()
+        print(f"Finam market data unavailable; technical checks disabled: {str(exc)[:200]}")
+        return None, set()
 
 
-def _evaluate_pending(db: sqlite3.Connection, verified_futures: set[str]) -> int:
+def _technical_cache_fresh(
+    db: sqlite3.Connection, instrument: str, now: datetime
+) -> bool:
+    row = db.execute(
+        "SELECT fetched_at FROM telegram_technical_cache WHERE instrument=?",
+        (instrument,),
+    ).fetchone()
+    if not row:
+        return False
+    try:
+        age = now - datetime.fromisoformat(row["fetched_at"].replace("Z", "+00:00"))
+        return age.total_seconds() < 3600
+    except (TypeError, ValueError):
+        return False
+
+
+def _technical_for(
+    db: sqlite3.Connection,
+    client: FinamMarketData | None,
+    instrument: str,
+    direction: str,
+) -> tuple[bool, bool]:
+    now = datetime.now(timezone.utc)
+    cached = db.execute(
+        "SELECT fetched_at,long_h1,long_trend,short_h1,short_trend "
+        "FROM telegram_technical_cache WHERE instrument=?",
+        (instrument,),
+    ).fetchone()
+    if cached:
+        try:
+            age = now - datetime.fromisoformat(cached["fetched_at"].replace("Z", "+00:00"))
+            if age.total_seconds() < 3600:
+                if direction == "LONG":
+                    return bool(cached["long_h1"]), bool(cached["long_trend"])
+                return bool(cached["short_h1"]), bool(cached["short_trend"])
+        except (TypeError, ValueError):
+            pass
+    if client is None:
+        return False, False
+
+    details: dict[str, Any] = {}
+    error = None
+    try:
+        h1_bars = client.historical_bars(
+            instrument, "TIME_FRAME_H1", now - timedelta(days=30), now
+        )
+        daily_bars = client.historical_bars(
+            instrument, "TIME_FRAME_D", now - timedelta(days=365), now
+        )
+        long_result = analyze_technical_confirmation(h1_bars, daily_bars, "LONG", now=now)
+        short_result = analyze_technical_confirmation(h1_bars, daily_bars, "SHORT", now=now)
+        details = {"long": long_result, "short": short_result}
+    except Exception as exc:
+        error = str(exc)[:300]
+        details = {"error": error}
+
+    db.execute("""
+        INSERT INTO telegram_technical_cache
+            (instrument,fetched_at,long_h1,long_trend,short_h1,short_trend,details,last_error)
+        VALUES(?,?,?,?,?,?,?,?)
+        ON CONFLICT(instrument) DO UPDATE SET
+            fetched_at=excluded.fetched_at,long_h1=excluded.long_h1,
+            long_trend=excluded.long_trend,short_h1=excluded.short_h1,
+            short_trend=excluded.short_trend,details=excluded.details,
+            last_error=excluded.last_error
+    """, (
+        instrument, now.isoformat(),
+        int(bool(details.get("long", {}).get("h1_confirmed"))),
+        int(bool(details.get("long", {}).get("trend_confirmed"))),
+        int(bool(details.get("short", {}).get("h1_confirmed"))),
+        int(bool(details.get("short", {}).get("trend_confirmed"))),
+        json.dumps(details, ensure_ascii=False, default=str), error,
+    ))
+    db.commit()
+    selected = details.get(direction.lower(), {})
+    return bool(selected.get("h1_confirmed")), bool(selected.get("trend_confirmed"))
+
+
+def _evaluate_pending(
+    db: sqlite3.Connection,
+    verified_futures: set[str],
+    finam_client: FinamMarketData | None,
+) -> int:
     rows = db.execute("""
         SELECT s.*,
                (SELECT COUNT(DISTINCT o.source) FROM signal_observations o
@@ -144,16 +243,27 @@ def _evaluate_pending(db: sqlite3.Connection, verified_futures: set[str]) -> int
         LIMIT 500
     """).fetchall()
     changed = 0
+    technical_refreshes = 0
     for row in rows:
-        source_count = int(row["independent_sources"] or 1)
+        instrument = str(row["instrument"])
+        direction = str(row["direction"])
+        cache_fresh = _technical_cache_fresh(db, instrument, datetime.now(timezone.utc))
+        if cache_fresh or technical_refreshes < 2:
+            if not cache_fresh and finam_client is not None:
+                technical_refreshes += 1
+            h1_confirmed, trend_confirmed = _technical_for(
+                db, finam_client, instrument, direction
+            )
+        else:
+            h1_confirmed, trend_confirmed = False, False
         result = evaluate_signal(
             dict(row),
             source_closed_trades=int(row["source_closed_trades"] or 0),
             source_win_rate_pct=(float(row["source_win_rate_pct"])
                                  if row["source_win_rate_pct"] is not None else None),
-            independent_sources=source_count,
-            h1_confirmed=False,
-            trend_confirmed=False,
+            h1_confirmed=h1_confirmed,
+            trend_confirmed=trend_confirmed,
+            independent_sources=int(row["independent_sources"] or 1),
             verified_futures=verified_futures,
         )
         decision = result["decision"]
@@ -246,11 +356,12 @@ def main() -> None:
         raise SystemExit("Usage: python -m signal_hub.telegram_notifier [immediate|digest]")
     db = _connect()
     try:
-        verified_futures = _verified_futures()
-        evaluated = _evaluate_pending(db, verified_futures)
+        finam_client, verified_futures = _finam_context()
+        evaluated = _evaluate_pending(db, verified_futures, finam_client)
         sent = _dispatch_immediate(db) if mode == "immediate" else _dispatch_digest(db)
         print(json.dumps({"mode": mode, "evaluated_or_updated": evaluated,
                           "verified_futures": len(verified_futures),
+                          "technical_data_available": finam_client is not None,
                           "signals_sent": sent}, ensure_ascii=False))
     finally:
         db.close()
