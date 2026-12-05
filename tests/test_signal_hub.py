@@ -241,6 +241,46 @@ class VirtualLedgerTests(unittest.TestCase):
             self.assertEqual(status, "open")
             ledger.close()
 
+    def test_legacy_duplicate_signals_are_quarantined_without_deleting_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            first = parse_signal("telegram-a", "u",
+                "SBER LONG интрадей 👍 2 100 views",
+                "2026-12-04T10:00:00+00:00").to_dict()
+            second = parse_signal("telegram-b", "v",
+                "SBER LONG интрадей 👍 9 250 views",
+                "2026-12-04T10:03:00+00:00").to_dict()
+            second["signal_id"] = "legacy-duplicate-id"
+            # Simulate records already persisted before the fingerprint fix.
+            ledger.save_signal(first)
+            fields = ["signal_id","source","source_url","author","published_at","collected_at",
+                      "instrument","direction","horizon","timeframe","entry_text","entry_price",
+                      "stop_price","target_prices","raw_text","completeness","parse_notes"]
+            values = [second.get(k) for k in fields]
+            import json
+            values[13] = json.dumps(values[13] or [])
+            values[16] = json.dumps(values[16] or [])
+            ledger.db.execute(
+                "INSERT INTO signals (" + ",".join(fields) + ") VALUES (" +
+                ",".join("?" for _ in fields) + ")", values)
+            ledger.db.commit()
+            self.assertTrue(ledger.open_virtual_trade(first["signal_id"],
+                "2026-12-04T10:05:00+00:00", 250, "test"))
+            self.assertTrue(ledger.open_virtual_trade(second["signal_id"],
+                "2026-12-04T10:06:00+00:00", 251, "test"))
+
+            result = ledger.deduplicate_existing_signals()
+            self.assertEqual(result["duplicate_signals_quarantined"], 1)
+            self.assertEqual(result["duplicate_virtual_trades_quarantined"], 1)
+            statuses = dict(ledger.db.execute(
+                "SELECT signal_id,status FROM virtual_trades").fetchall())
+            self.assertEqual(statuses[first["signal_id"]], "open")
+            self.assertEqual(statuses[second["signal_id"]], "duplicate")
+            self.assertEqual(ledger.report()["virtual_trades_open"], 1)
+            self.assertEqual(ledger.db.execute(
+                "SELECT COUNT(*) FROM virtual_trades WHERE status='duplicate'").fetchone()[0], 1)
+            ledger.close()
+
     def test_statistics_reset_archives_old_trades_without_reopening_old_signals(self):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
