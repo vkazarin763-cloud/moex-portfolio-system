@@ -42,6 +42,13 @@ class TelegramNotifierTests(unittest.TestCase):
     def tearDown(self):
         self.temp_dir.cleanup()
 
+    def test_signal_timestamp_is_formatted_in_moscow_time(self):
+        # 09:30 UTC is 12:30 in Moscow (UTC+3).
+        self.assertEqual(
+            notifier._format_moscow_time("2026-12-05T09:30:00+00:00"),
+            "05.12.2026 12:30 МСК",
+        )
+
     def test_digest_is_queued_then_sent_once(self):
         with patch.object(notifier, "DB_PATH", self.db_path):
             db = notifier._connect()
