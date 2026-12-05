@@ -30,8 +30,14 @@ class SignalParserTests(unittest.TestCase):
 
     def test_explicit_ticker_notation_is_preserved(self):
         self.assertEqual(parse_signal("x", "u", "$SBER LONG").instrument, "SBER@MISX")
-        self.assertEqual(parse_signal("x", "u", "тикер: ABCD LONG").instrument, "ABCD@MISX")
+        self.assertIsNone(parse_signal("x", "u", "тикер: ABCD LONG").instrument)
         self.assertEqual(parse_signal("x", "u", "SBER@MISX LONG").instrument, "SBER@MISX")
+
+    def test_tradingview_uppercase_words_do_not_become_tickers(self):
+        for raw in ("$AI LONG", "#MOSCOW LONG", "$STOCK LONG",
+                    "#THINK LONG", "$SILVER LONG", "$GAS LONG"):
+            with self.subTest(raw=raw):
+                self.assertIsNone(parse_signal("tradingview", "u", raw).instrument)
 
     def test_dated_moex_futures_contracts_are_recognized(self):
         item = parse_signal("telegram", "https://t.me/futures/1", "Si-3.26 LONG интрадей")
@@ -338,6 +344,16 @@ class FakeFinam:
             self.assertEqual(report["virtual_trades_open"], 0)
             ledger.close()
 
+class AlwaysOpenTradingCalendar:
+    def is_open_at(self, timestamp, market):
+        return True
+
+
+class ClosedTradingCalendar:
+    def is_open_at(self, timestamp, market):
+        return False
+
+
 class FinamSyncTests(unittest.TestCase):
     def test_quote_before_publication_does_not_open_trade(self):
         from signal_hub.finam_sync import sync_finam_prices
@@ -348,8 +364,23 @@ class FinamSyncTests(unittest.TestCase):
             ledger.save_signal(signal.to_dict())
             fake = FakeFinam({"price": 250.0, "observed_at": "2026-12-04T09:59:00+00:00",
                               "source": "Finam Trade API"})
-            result = sync_finam_prices(ledger, fake)
+            result = sync_finam_prices(ledger, fake, AlwaysOpenTradingCalendar())
             self.assertEqual(result["opened_virtual_trades"], 0)
+            self.assertEqual(ledger.report()["virtual_trades_total"], 0)
+            ledger.close()
+
+    def test_quote_outside_moex_session_does_not_open_trade(self):
+        from signal_hub.finam_sync import sync_finam_prices
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u", "SBER LONG среднесрок",
+                                  published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            fake = FakeFinam({"price": 250.0, "observed_at": "2026-12-04T10:05:00+00:00",
+                              "source": "Finam Trade API"})
+            result = sync_finam_prices(ledger, fake, ClosedTradingCalendar())
+            self.assertEqual(result["opened_virtual_trades"], 0)
+            self.assertEqual(result["skipped_outside_session"], 1)
             self.assertEqual(ledger.report()["virtual_trades_total"], 0)
             ledger.close()
 
@@ -401,6 +432,50 @@ class FakeFinamSession:
                 "last": {"value": "250.5"}, "timestamp": "2026-12-04T10:05:00Z"
             }})
         raise AssertionError(f"Unexpected Finam URL: {url}")
+
+
+class MoexTradingCalendarTests(unittest.TestCase):
+    def test_weekday_session_bounds_and_weekend_calendar(self):
+        from signal_hub.market_hours import MoexTradingCalendar
+
+        class CalendarSession:
+            def __init__(self):
+                self.calls = 0
+
+            def get(self, url, params, timeout):
+                self.calls += 1
+                return FakeResponse({"off_days": {
+                    "columns": ["tradedate", "is_traded", "reason"],
+                    "data": [
+                        ["2026-12-04", 1, "N"],
+                        ["2026-12-05", 1, "W"],
+                        ["2026-12-06", 0, "H"],
+                        ["2026-12-07", 1, "N"],
+                    ],
+                }})
+
+        session = CalendarSession()
+        calendar = MoexTradingCalendar(session=session)
+        self.assertFalse(calendar.is_open_at("2026-12-04T03:59:00Z", "stock"))
+        self.assertTrue(calendar.is_open_at("2026-12-04T04:00:00Z", "stock"))
+        self.assertTrue(calendar.is_open_at("2026-12-04T20:49:00Z", "futures"))
+        self.assertFalse(calendar.is_open_at("2026-12-04T20:50:00Z", "futures"))
+        self.assertFalse(calendar.is_open_at("2026-12-05T06:59:00Z", "stock"))
+        self.assertTrue(calendar.is_open_at("2026-12-05T07:00:00Z", "stock"))
+        self.assertTrue(calendar.is_open_at("2026-12-05T07:00:00Z", "futures"))
+        self.assertFalse(calendar.is_open_at("2026-12-06T08:00:00Z", "futures"))
+        self.assertEqual(session.calls, 2)
+
+    def test_calendar_failure_is_not_treated_as_open(self):
+        from signal_hub.market_hours import MoexTradingCalendar
+
+        class BrokenSession:
+            def get(self, url, params, timeout):
+                raise RuntimeError("calendar unavailable")
+
+        calendar = MoexTradingCalendar(session=BrokenSession())
+        with self.assertRaises(RuntimeError):
+            calendar.is_open_at("2026-12-04T10:05:00Z", "stock")
 
 
 class FinamInstrumentResolutionTests(unittest.TestCase):
@@ -705,7 +780,7 @@ class OptionFinamSyncTests(unittest.TestCase):
                             "observed_at": "2026-12-04T10:05:00+00:00",
                             "source": "Finam option premium"}
 
-            result = sync_finam_prices(ledger, FakeOptionsFinam())
+            result = sync_finam_prices(ledger, FakeOptionsFinam(), AlwaysOpenTradingCalendar())
             self.assertEqual(result["option_contracts_resolved"], 1)
             self.assertEqual(result["opened_option_trades"], 1)
             row = ledger.db.execute(
