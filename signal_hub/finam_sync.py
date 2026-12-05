@@ -5,18 +5,29 @@ from .ledger import Ledger
 from .ledger import _dt
 from .options import resolve_option_contract
 from .market_hours import MoexTradingCalendar, market_for_instrument
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 
 def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
-                      calendar: MoexTradingCalendar | None = None) -> dict:
-    """Open/update paper entries only on valid post-publication MOEX session quotes."""
+                      calendar: MoexTradingCalendar | None = None,
+                      now: datetime | None = None,
+                      max_quote_age_seconds: int = 300) -> dict:
+    """Open/update paper entries only from fresh quotes during the current MOEX session.
+
+    Historical last-trade quotes are never used to create backdated virtual entries.
+    """
     client = client or FinamMarketData()
     calendar = calendar or MoexTradingCalendar()
+    sync_now = now or datetime.now(timezone.utc)
+    if sync_now.tzinfo is None:
+        sync_now = sync_now.replace(tzinfo=timezone.utc)
+    sync_now = sync_now.astimezone(timezone.utc)
+    sync_now_iso = sync_now.isoformat()
     pending = ledger.pending_virtual_signals()
     result = {"provider": "Finam Trade API", "quotes": 0, "opened_virtual_trades": 0,
               "updated_open_trades": 0, "skipped_prepublication": 0,
               "skipped_outside_session": 0, "skipped_outside_session_updates": 0,
+              "skipped_stale_quotes": 0, "skipped_stale_quote_updates": 0,
               "calendar_errors": [], "opened_virtual_trade_details": [],
               "rejected_pending_instruments": 0, "invalidated_open_trades": 0,
               "closed_by_stop_loss": 0, "closed_by_take_profit": 0,
@@ -37,6 +48,13 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
                 "policy": "fail_closed_no_new_entries_or_marks",
             })
             return False
+
+    def quote_is_fresh(quote: dict) -> bool:
+        observed = _dt(quote["observed_at"])
+        if observed.tzinfo is None:
+            observed = observed.replace(tzinfo=timezone.utc)
+        age_seconds = (sync_now - observed.astimezone(timezone.utc)).total_seconds()
+        return 0 <= age_seconds <= max_quote_age_seconds
 
     # Validate old queued symbols against Finam active instruments before requesting quotes.
     if hasattr(client, "resolve_symbol"):
@@ -77,6 +95,13 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
             result["skipped_prepublication"] += 1
             continue
         market = market_for_instrument(item["instrument"])
+        # The exchange must be open now, not merely at the historical quote timestamp.
+        if not session_is_open(sync_now_iso, market):
+            result["skipped_outside_session"] += 1
+            continue
+        if not quote_is_fresh(quote):
+            result["skipped_stale_quotes"] += 1
+            continue
         if not session_is_open(quote["observed_at"], market):
             result["skipped_outside_session"] += 1
             continue
@@ -103,6 +128,12 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
         if not quote:
             continue
         market = market_for_instrument(instrument)
+        if not session_is_open(sync_now_iso, market):
+            result["skipped_outside_session_updates"] += 1
+            continue
+        if not quote_is_fresh(quote):
+            result["skipped_stale_quote_updates"] += 1
+            continue
         if not session_is_open(quote["observed_at"], market):
             result["skipped_outside_session_updates"] += 1
             continue
@@ -137,6 +168,12 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
             result["option_quotes"] += 1
             if _dt(quote["observed_at"]) < _dt(idea["published_at"]):
                 continue
+            if not session_is_open(sync_now_iso, "futures"):
+                result["skipped_outside_session"] += 1
+                continue
+            if not quote_is_fresh(quote):
+                result["skipped_stale_quotes"] += 1
+                continue
             if not session_is_open(quote["observed_at"], "futures"):
                 result["skipped_outside_session"] += 1
                 continue
@@ -157,6 +194,12 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
         try:
             quote = client.latest_quote(option_symbol)
             result["option_quotes"] += 1
+            if not session_is_open(sync_now_iso, "futures"):
+                result["skipped_outside_session_updates"] += 1
+                continue
+            if not quote_is_fresh(quote):
+                result["skipped_stale_quote_updates"] += 1
+                continue
             if not session_is_open(quote["observed_at"], "futures"):
                 result["skipped_outside_session_updates"] += 1
                 continue
