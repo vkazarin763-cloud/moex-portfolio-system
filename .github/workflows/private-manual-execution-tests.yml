@@ -22,11 +22,11 @@ jobs:
     timeout-minutes: 10
     environment: private-repo-read
     steps:
-      - name: Checkout private worker account snapshot branch
+      - name: Checkout private worker signal parameter branch
         uses: actions/checkout@v4
         with:
           repository: vkazarin763-cloud/moex-finam-manual-execution
-          ref: feature/finam-account-snapshot
+          ref: feature/signal-order-parameter-contract
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-worker
           persist-credentials: false
@@ -44,12 +44,12 @@ jobs:
         working-directory: private-worker
         run: npm run typecheck
 
-      - name: Run read-only integration tests
+      - name: Run unit tests
         working-directory: private-worker
         run: npm test
 
-      - name: Confirm read-only boundary
+      - name: Confirm safe boundary
         run: |
-          echo "Finam account snapshot uses GET account data only."
+          echo "Signal contract validation is local and broker-neutral."
           echo "No credentials or external broker calls were used by tests."
           echo "No deployment or order submission was performed."
