@@ -122,7 +122,7 @@ def extract_option_legs(raw_text: str, published_at: str | None = None) -> list[
     # the publication timestamp and is never sufficient to auto-open a trade.
     yearless_pattern = re.compile(
         r"(?:ДАТА\s+ИСПОЛНЕНИЯ|ДАТОЙ\s+ИСПОЛНЕНИЯ|ИСПОЛНЕНИЯ|ЭКСПИРАЦ\w*|EXPIR\w*|"
-        r"(?<![А-ЯЁA-Z])(?:К|ДО|НА))"
+        r"(?<![А-ЯЁA-Z])(?:К|ДО|НА)(?![А-ЯЁA-Z]))"
         r"[^0-9]{0,60}(\d{1,2})\s+"
         r"(JAN(?:UARY)?|ФЕВРАЛЯ|МАРТА|АПРЕЛЯ|МАЯ|ИЮНЯ|ИЮЛЯ|АВГУСТА|СЕНТЯБРЯ|ОКТЯБРЯ|НОЯБРЯ|ДЕКАБРЯ)")
     publication_date = None
