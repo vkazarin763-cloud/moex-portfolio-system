@@ -1,3 +1,4 @@
+import json
 import os
 import tempfile
 import unittest
@@ -67,6 +68,34 @@ class TelegramNotifierTests(unittest.TestCase):
                 self.assertEqual(client.instrument, "SBER@MISX")
             finally:
                 db.close()
+
+    def test_send_adds_copy_text_button_for_verified_finam_ticker(self):
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return b'{"ok": true, "result": {}}'
+
+        with patch.dict(os.environ, {
+            "TELEGRAM_BOT_TOKEN": "test-token",
+            "TELEGRAM_CHAT_ID": "-100123",
+        }):
+            with patch.object(notifier.urllib.request, "urlopen",
+                               return_value=FakeResponse()) as urlopen:
+                message = "Signal\\nПоиск в Финаме: MXZ6"
+                notifier._send(message, notifier._finam_copy_codes(message))
+                request = urlopen.call_args.args[0]
+                payload = json.loads(request.data.decode("utf-8"))
+                button = payload["reply_markup"]["inline_keyboard"][0][0]
+                self.assertEqual(button["text"], "📋 MXZ6")
+                self.assertEqual(button["copy_text"]["text"], "MXZ6")
+
+    def test_unverified_instrument_has_no_copy_button_code(self):
+        self.assertEqual(notifier._finam_copy_codes("Signal\\nИсточник: feed"), [])
 
     def test_message_omits_finam_code_when_catalog_cannot_resolve_instrument(self):
         class FakeFinam:
