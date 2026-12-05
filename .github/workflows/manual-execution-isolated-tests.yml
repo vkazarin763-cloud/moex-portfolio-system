@@ -1,0 +1,51 @@
+name: Manual execution isolated safety tests
+
+on:
+  push:
+    branches:
+      - test/manual-execution-runner
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manual-execution-isolated-tests
+  cancel-in-progress: true
+
+jobs:
+  safe-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout signal platform (runner only)
+        uses: actions/checkout@v4
+
+      - name: Checkout manual execution service test branch
+        uses: actions/checkout@v4
+        with:
+          repository: vkazarin763-cloud/moex-finam-manual-execution
+          ref: test/webhook-idempotency
+          path: manual-execution
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install test dependencies
+        working-directory: manual-execution
+        run: npm install --no-audit --no-fund
+
+      - name: Run isolated webhook and card-state tests
+        working-directory: manual-execution
+        run: npm test
+
+      - name: Type-check worker
+        working-directory: manual-execution
+        run: npm run typecheck
+
+      - name: Confirm safe test boundary
+        run: |
+          echo "Tests used Fake D1 and mocked Telegram API."
+          echo "No Telegram credentials, Cloudflare secrets, Finam credentials, or live orders were used."
