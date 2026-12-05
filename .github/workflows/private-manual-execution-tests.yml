@@ -2,6 +2,11 @@ name: Private manual-execution worker tests
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/private-manual-execution-tests.yml
   schedule:
     # Weekdays at 05:00 UTC (07:00 in Finland during winter time).
     - cron: "0 5 * * 1-5"
