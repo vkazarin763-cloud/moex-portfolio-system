@@ -393,7 +393,7 @@ class FinamSyncTests(unittest.TestCase):
             ledger.save_signal(signal.to_dict())
             fake = FakeFinam({"price": 250.0, "observed_at": "2026-12-04T10:05:00+00:00",
                               "source": "Finam Trade API"})
-            result = sync_finam_prices(ledger, fake)
+            result = sync_finam_prices(ledger, fake, AlwaysOpenTradingCalendar())
             self.assertEqual(result["opened_virtual_trades"], 1)
             self.assertEqual(ledger.report()["virtual_trades_total"], 1)
             ledger.close()
@@ -587,7 +587,7 @@ class PendingInstrumentCleanupTests(unittest.TestCase):
             ledger.save_signal(signal.to_dict())
             fake = ValidatingFakeFinam({"price": 1.0, "observed_at": "2026-12-04T10:05:00+00:00",
                                         "source": "Finam Trade API"})
-            result = sync_finam_prices(ledger, fake)
+            result = sync_finam_prices(ledger, fake, AlwaysOpenTradingCalendar())
             row = ledger.db.execute("SELECT instrument,raw_text,parse_notes FROM signals WHERE signal_id=?",
                                     (signal.signal_id,)).fetchone()
             self.assertEqual(result["rejected_pending_instruments"], 1)
