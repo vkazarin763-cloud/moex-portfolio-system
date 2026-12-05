@@ -507,7 +507,8 @@ def _forward_worker_pending(db: sqlite3.Connection) -> dict[str, int]:
           AND s.instrument IS NOT NULL
           AND s.direction IN ('LONG','SHORT')
           AND (s.instrument LIKE '%@MISX'
-               OR s.instrument LIKE '%@RTSX' OR s.instrument LIKE '%@RUSX')
+               OR s.instrument LIKE '%@RTSX' OR s.instrument LIKE '%@RUSX'
+               OR s.instrument LIKE '%@FORTS')
           AND NOT EXISTS (SELECT 1 FROM option_ideas o WHERE o.signal_id=s.signal_id)
         ORDER BY n.sent_at,s.signal_id
         LIMIT 100
