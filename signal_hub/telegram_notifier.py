@@ -6,6 +6,7 @@ import sqlite3
 import sys
 import urllib.error
 import urllib.request
+from urllib.parse import urlencode
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -50,6 +51,27 @@ def _connect() -> sqlite3.Connection:
     """)
     db.commit()
     return db
+
+
+def _validate_telegram() -> None:
+    """Verify bot token and target chat without sending a visible test message."""
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        raise RuntimeError("TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID must be configured")
+    for method, params in (("getMe", {}), ("getChat", {"chat_id": chat_id})):
+        url = f"{TELEGRAM_API}/bot{token}/{method}"
+        if params:
+            url += "?" + urlencode(params)
+        request = urllib.request.Request(url, method="GET")
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                result = json.loads(response.read().decode("utf-8"))
+        except Exception as exc:
+            # Never include the request URL: it contains the bot token.
+            raise RuntimeError(f"Telegram {method} validation failed: {type(exc).__name__}") from exc
+        if not result.get("ok"):
+            raise RuntimeError(f"Telegram {method} validation failed")
 
 
 def _send(message: str) -> None:
@@ -356,12 +378,14 @@ def main() -> None:
         raise SystemExit("Usage: python -m signal_hub.telegram_notifier [immediate|digest]")
     db = _connect()
     try:
+        _validate_telegram()
         finam_client, verified_futures = _finam_context()
         evaluated = _evaluate_pending(db, verified_futures, finam_client)
         sent = _dispatch_immediate(db) if mode == "immediate" else _dispatch_digest(db)
         print(json.dumps({"mode": mode, "evaluated_or_updated": evaluated,
                           "verified_futures": len(verified_futures),
                           "technical_data_available": finam_client is not None,
+                          "telegram_connection_verified": True,
                           "signals_sent": sent}, ensure_ascii=False))
     finally:
         db.close()
