@@ -10,9 +10,9 @@ def analyze_option_strategy(title: str, raw_text: str, legs: list[dict] | None =
     legs = legs or []
     if re.search(r"bull\s+(?:call|put)\s+spread|bear\s+(?:call|put)\s+spread|бычь\w* спред|медвеж\w* спред|вертикальн\w* спред|vertical spread", text):
         family = "VERTICAL_SPREAD"
-    elif re.search(r"календарн\\w* спред|calendar spread", text):
+    elif re.search(r"календарн\w* спред|calendar spread", text):
         family = "CALENDAR_SPREAD"
-    elif re.search(r"диагональн\\w* спред|diagonal spread", text):
+    elif re.search(r"диагональн\w* спред|diagonal spread", text):
         family = "DIAGONAL_SPREAD"
     elif re.search(r"стрэддл|straddle", text):
         family = "STRADDLE"
