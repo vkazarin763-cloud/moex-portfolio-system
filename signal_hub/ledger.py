@@ -263,6 +263,26 @@ class Ledger:
         exists = self.db.execute("SELECT 1 FROM virtual_trades WHERE signal_id=?", (signal_id,)).fetchone()
         if exists:
             return False
+        # A fresh same-direction post while a paper position is already open is
+        # treated as confirmation, not as another stacked entry. Quarantine it
+        # permanently so it cannot open later after the original trade closes.
+        same_direction_open = self.db.execute(
+            """SELECT signal_id FROM virtual_trades
+               WHERE instrument=? AND direction=? AND status='open'
+               ORDER BY opened_at LIMIT 1""",
+            (instrument, direction),
+        ).fetchone()
+        if same_direction_open:
+            reason = (
+                "Repeated same-direction signal while virtual trade "
+                f"{same_direction_open[0]} is already open; treated as confirmation"
+            )
+            self.db.execute(
+                "INSERT OR IGNORE INTO paper_tracking_exclusions(signal_id,reason) VALUES(?,?)",
+                (signal_id, reason),
+            )
+            self.db.commit()
+            return False
         self.add_price(instrument, observed_at, price, price_source)
         self.db.execute("""INSERT INTO virtual_trades
             (signal_id,instrument,direction,horizon,opened_at,entry_price,latest_at,latest_price,gross_return_pct)
@@ -270,6 +290,13 @@ class Ledger:
             (signal_id,instrument,direction,horizon,observed_at,price,observed_at,price))
         self.db.commit()
         return True
+
+    def paper_tracking_exclusion_reason(self, signal_id: str) -> str | None:
+        row = self.db.execute(
+            "SELECT reason FROM paper_tracking_exclusions WHERE signal_id=?",
+            (signal_id,),
+        ).fetchone()
+        return str(row[0]) if row else None
 
     def mark_to_market(self, instrument: str, observed_at: str, price: float, source: str) -> int:
         self.add_price(instrument, observed_at, price, source)
