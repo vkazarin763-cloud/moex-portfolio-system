@@ -435,7 +435,7 @@ class FakeFinamSession:
 
 
 class MoexTradingCalendarTests(unittest.TestCase):
-    def test_weekday_session_bounds_and_weekend_calendar(self):
+    def test_weekly_timetable_and_daily_exceptions(self):
         from signal_hub.market_hours import MoexTradingCalendar
 
         class CalendarSession:
@@ -444,15 +444,28 @@ class MoexTradingCalendarTests(unittest.TestCase):
 
             def get(self, url, params, timeout):
                 self.calls += 1
-                return FakeResponse({"off_days": {
-                    "columns": ["tradedate", "is_traded", "reason"],
-                    "data": [
-                        ["2026-12-04", 1, "N"],
-                        ["2026-12-05", 1, "W"],
-                        ["2026-12-06", 0, "H"],
-                        ["2026-12-07", 1, "N"],
-                    ],
-                }})
+                return FakeResponse({
+                    "timetable": {
+                        "columns": ["week_day", "is_work_day", "start_time", "stop_time"],
+                        "data": [
+                            [1, 1, "07:00:00", "23:50:00"],
+                            [2, 1, "07:00:00", "23:50:00"],
+                            [3, 1, "07:00:00", "23:50:00"],
+                            [4, 1, "07:00:00", "23:50:00"],
+                            [5, 1, "07:00:00", "23:50:00"],
+                            [6, 1, "10:00:00", "19:00:00"],
+                            [7, 0, None, None],
+                        ],
+                    },
+                    "dailytable": {
+                        "columns": ["date", "is_work_day", "start_time", "stop_time"],
+                        "data": [
+                            ["2026-12-05", 1, "10:00:00", "19:00:00"],
+                            ["2026-12-06", 0, None, None],
+                            ["2026-12-07", 1, "08:00:00", "18:00:00"],
+                        ],
+                    },
+                })
 
         session = CalendarSession()
         calendar = MoexTradingCalendar(session=session)
@@ -462,8 +475,10 @@ class MoexTradingCalendarTests(unittest.TestCase):
         self.assertFalse(calendar.is_open_at("2026-12-04T20:50:00Z", "futures"))
         self.assertFalse(calendar.is_open_at("2026-12-05T06:59:00Z", "stock"))
         self.assertTrue(calendar.is_open_at("2026-12-05T07:00:00Z", "stock"))
-        self.assertTrue(calendar.is_open_at("2026-12-05T07:00:00Z", "futures"))
+        self.assertFalse(calendar.is_open_at("2026-12-05T19:00:00Z", "futures"))
         self.assertFalse(calendar.is_open_at("2026-12-06T08:00:00Z", "futures"))
+        self.assertTrue(calendar.is_open_at("2026-12-07T05:00:00Z", "stock"))
+        self.assertFalse(calendar.is_open_at("2026-12-07T16:00:00Z", "stock"))
         self.assertEqual(session.calls, 2)
 
     def test_calendar_failure_is_not_treated_as_open(self):
