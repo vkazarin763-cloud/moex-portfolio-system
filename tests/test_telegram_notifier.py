@@ -217,6 +217,51 @@ class TelegramNotifierTests(unittest.TestCase):
             finally:
                 db.close()
 
+    def test_forward_forts_future_and_fallback_missing_publication_time(self):
+        class FakeResponse:
+            status = 200
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self):
+                return b'{"ok": true, "delivered": true}'
+
+        signal_id = "fedcba9876543210abcd"
+        collected = datetime.now(timezone.utc).isoformat()
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            try:
+                db.execute("""
+                    INSERT INTO signals
+                    (signal_id,source,source_url,published_at,collected_at,instrument,
+                     direction,horizon,timeframe,entry_text,entry_price,stop_price,
+                     target_prices,raw_text,completeness,parse_notes)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """, (signal_id,"telegram-futures","https://t.me/s/futures",None,collected,
+                      "SI-6.26@FORTS","SHORT","short","H1",None,95000.0,None,
+                      "[]","SI-6.26 SHORT","incomplete","[]"))
+                db.execute("""
+                    INSERT INTO telegram_notification_state
+                    (signal_id,decision,score,status,message,updated_at,sent_at)
+                    VALUES(?,?,?,?,?,?,?)
+                """, (signal_id,"immediate",70,"sent","signal",collected,collected))
+                db.commit()
+                with patch.dict(os.environ, {
+                    "FINAM_WORKER_SIGNAL_URL": "https://worker.example/ingest/external-signal",
+                    "FINAM_WORKER_SIGNAL_SECRET": "test-secret",
+                }):
+                    with patch.object(notifier.urllib.request, "urlopen",
+                                      return_value=FakeResponse()) as urlopen:
+                        result = notifier._forward_worker_pending(db)
+                self.assertEqual(result["forwarded"], 1)
+                payload = json.loads(urlopen.call_args.args[0].data.decode("utf-8"))
+                self.assertEqual(payload["instrument"], "SI-6.26@FORTS")
+                self.assertEqual(payload["direction"], "SHORT")
+                self.assertEqual(payload["published_at"], collected)
+            finally:
+                db.close()
+
     def test_worker_handoff_is_skipped_when_secret_is_not_configured(self):
         with patch.dict(os.environ, {
             "FINAM_WORKER_SIGNAL_URL": "https://worker.example/ingest/external-signal",
