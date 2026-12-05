@@ -25,6 +25,8 @@ class MoexTradingCalendar:
 
     def __init__(self, session=None, timeout: int = 12):
         self.session = session or requests.Session()
+        if hasattr(self.session, "headers"):
+            self.session.headers.update({"Accept": "application/json", "User-Agent": "moex-portfolio-system/1.0"})
         self.timeout = timeout
         self._cache: dict[tuple[str, int], dict[date, dict]] = {}
 
@@ -41,7 +43,6 @@ class MoexTradingCalendar:
                 "iss.only": "off_days",
             },
             timeout=self.timeout,
-            headers={"Accept": "application/json", "User-Agent": "moex-portfolio-system/1.0"},
         )
         response.raise_for_status()
         content_type = response.headers.get("Content-Type", "")
