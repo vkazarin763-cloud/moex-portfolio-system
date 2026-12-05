@@ -8,6 +8,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlencode
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from typing import Any
 
 from .finam_marketdata import FinamMarketData
@@ -100,13 +101,21 @@ def _send(message: str) -> None:
         raise RuntimeError("Telegram API rejected the message")
 
 
+def _format_moscow_time(value: str) -> str:
+    """Format a stored timestamp in the Moscow time zone for Telegram."""
+    parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(ZoneInfo("Europe/Moscow")).strftime("%d.%m.%Y %H:%M МСК")
+
+
 def _message(signal: sqlite3.Row, score: int, decision: str) -> str:
     label = "СИЛЬНЫЙ СИГНАЛ" if decision == "immediate" else "СИГНАЛ В ДАЙДЖЕСТЕ"
     parts = [
         f"{label} · {score}/100",
         f"{signal['instrument']} · {signal['direction']}",
         f"Источник: {signal['source']}",
-        f"Опубликован: {signal['published_at']}",
+        f"Опубликован: {_format_moscow_time(signal['published_at'])}",
     ]
     if signal["timeframe"]:
         parts.append(f"Таймфрейм: {signal['timeframe']}")
