@@ -154,12 +154,13 @@ def collect_bcs_option_strategies(ledger, url: str, timeout: int = 25) -> dict:
         author = author_node.get_text(" ", strip=True)[:120] if author_node else None
         market_info = resolve_moex_underlying(raw)
         underlying = market_info["symbol"]
-        legs = extract_option_legs(raw)
+        published_at = _published_at(node)
+        legs = extract_option_legs(raw, published_at)
         analysis = analyze_option_strategy("", raw, legs)
         digest = hashlib.sha256((post_url + "|" + raw[:2000]).encode("utf-8")).hexdigest()[:24]
         ledger.save_option_strategy_idea({
             "strategy_id": digest, "source": "bcs-options", "source_url": post_url,
-            "author": author, "published_at": _published_at(node),
+            "author": author, "published_at": published_at,
             "underlying_symbol": (f"{underlying}@FORTS" if market_info["market"] == "MOEX_FORTS"
                                  else f"{underlying}@MISX" if underlying else None),
             "strategy_type": f"{market_info['market']}:{analysis['content_class']}:{analysis['strategy_family']}",
@@ -217,7 +218,6 @@ def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: in
             # Tickers often appear in the article heading, not the body text.
             market_info = resolve_moex_underlying(f"{article_title} {raw}")
             underlying = market_info["symbol"]
-            legs = extract_option_legs(raw)
             time_node = article.select_one("time[datetime]")
             published_at = _published_at(time_node.parent if time_node else node)
             if not published_at and topic:
@@ -233,6 +233,7 @@ def collect_smartlab_option_ideas(ledger, url: str, timeout: int = 20, limit: in
                     day, month, year = int(date_match.group(1)), month_names[date_match.group(2).lower()], int(date_match.group(3))
                     hour, minute = int(date_match.group(4) or 0), int(date_match.group(5) or 0)
                     published_at = datetime(year, month, day, hour, minute, tzinfo=timezone.utc).isoformat()
+            legs = extract_option_legs(raw, published_at)
             author_node = topic.select_one("li.author a") if topic else article.select_one("[class*='author'], [class*='username']")
             author = author_node.get_text(" ", strip=True)[:120] if author_node else None
             analysis = analyze_option_strategy(article_title, raw, legs)
