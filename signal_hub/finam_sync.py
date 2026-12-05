@@ -17,7 +17,7 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
     result = {"provider": "Finam Trade API", "quotes": 0, "opened_virtual_trades": 0,
               "updated_open_trades": 0, "skipped_prepublication": 0,
               "skipped_outside_session": 0, "skipped_outside_session_updates": 0,
-              "calendar_errors": [],
+              "calendar_errors": [], "opened_virtual_trade_details": [],
               "rejected_pending_instruments": 0, "invalidated_open_trades": 0,
               "closed_by_stop_loss": 0, "closed_by_take_profit": 0,
               "option_chains_checked": 0, "option_contracts_resolved": 0,
@@ -84,6 +84,18 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
             if ledger.open_virtual_trade(item["signal_id"], quote["observed_at"],
                                          quote["price"], quote["source"]):
                 result["opened_virtual_trades"] += 1
+                result["opened_virtual_trade_details"].append({
+                    "signal_id": item["signal_id"],
+                    "instrument": item["instrument"],
+                    "direction": item["direction"],
+                    "published_at": item["published_at"],
+                    "quote_observed_at": quote["observed_at"],
+                    "opened_at": quote["observed_at"],
+                    "entry_price": quote["price"],
+                    "price_source": quote["source"],
+                    "market": market,
+                    "session_validated_at_quote_timestamp": True,
+                })
         except Exception as exc:
             result["errors"].append({"signal_id": item["signal_id"], "error": str(exc)[:300]})
     for instrument in ledger.open_trade_instruments():
