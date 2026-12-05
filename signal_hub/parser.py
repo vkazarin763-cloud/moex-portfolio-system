@@ -106,8 +106,6 @@ def parse_signal(source: str, source_url: str, raw_text: str,
     ticker_match = None
     for match in TICKER_RE.finditer(upper):
         ticker, mic = match.group(1).upper(), match.group(2)
-        prefix = match.group(0)[:match.start(1) - match.start(0)]
-        explicitly_marked = bool(prefix.strip()) or mic is not None
         if ticker in RESERVED:
             continue
         # A hashtag, dollar sign or "ticker:" label alone is not proof that
