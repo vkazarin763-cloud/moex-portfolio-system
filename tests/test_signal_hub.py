@@ -311,6 +311,11 @@ class VirtualLedgerTests(unittest.TestCase):
             self.assertEqual(item["win_rate_pct"], 50.0)
             self.assertEqual(item["avg_closed_return_pct"], 1.0)
             self.assertEqual(item["avg_open_return_pct"], 3.0)
+            self.assertEqual(len(report["ranked_sources"]), 1)
+            self.assertEqual(report["ranked_sources"][0]["source"], "test-source")
+            self.assertEqual(report["ranked_authors"][0]["author"], "Test Author")
+            self.assertEqual(report["ranked_sources"][0]["closed_trades"], 2)
+            self.assertIn("fewer than 5", report["minimum_sample_warning"])
             ledger.close()
 
 
