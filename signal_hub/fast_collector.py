@@ -5,7 +5,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
 from .ledger import Ledger
-from .option_strategy_parser import resolve_moex_underlying
 from .options import parse_option_idea
 from .sources import PUBLIC_SOURCES, collect_page
 
@@ -84,7 +83,7 @@ def main() -> None:
         "pages_total": len(pages),
         "pages_ok": sum(item["status"] == "ok" for item in page_results),
         "pages_with_errors": len(errors),
-        "actionable_signals_seen_and_saved": saved,
+        "actionable_signal_candidates_accepted": saved,
         "option_candidates_skipped": skipped_options,
         "non_trade_candidates_skipped": skipped_non_trade,
         "errors": errors,
