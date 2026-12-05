@@ -384,7 +384,8 @@ class FinamSyncTests(unittest.TestCase):
             self.assertEqual(ledger.report()["virtual_trades_total"], 0)
             ledger.close()
 
-    def test_post_publication_quote_opens_virtual_trade(self):
+    def test_post_publication_fresh_quote_opens_during_current_session(self):
+        from datetime import datetime, timezone
         from signal_hub.finam_sync import sync_finam_prices
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
@@ -393,9 +394,55 @@ class FinamSyncTests(unittest.TestCase):
             ledger.save_signal(signal.to_dict())
             fake = FakeFinam({"price": 250.0, "observed_at": "2026-12-04T10:05:00+00:00",
                               "source": "Finam Trade API"})
-            result = sync_finam_prices(ledger, fake, AlwaysOpenTradingCalendar())
+            result = sync_finam_prices(
+                ledger, fake, AlwaysOpenTradingCalendar(),
+                now=datetime.fromisoformat("2026-12-04T10:05:30+00:00"),
+            )
             self.assertEqual(result["opened_virtual_trades"], 1)
             self.assertEqual(ledger.report()["virtual_trades_total"], 1)
+            ledger.close()
+
+    def test_friday_quote_does_not_backdate_entry_when_sync_runs_on_saturday(self):
+        from datetime import datetime
+        from signal_hub.finam_sync import sync_finam_prices
+
+        class FridayOnlyCalendar:
+            def is_open_at(self, timestamp, market):
+                return str(timestamp).startswith("2026-12-04")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u", "SBER LONG среднесрок",
+                                  published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            fake = FakeFinam({"price": 250.0, "observed_at": "2026-12-04T20:49:00+00:00",
+                              "source": "Finam Trade API"})
+            result = sync_finam_prices(
+                ledger, fake, FridayOnlyCalendar(),
+                now=datetime.fromisoformat("2026-12-05T04:00:00+00:00"),
+            )
+            self.assertEqual(result["opened_virtual_trades"], 0)
+            self.assertEqual(result["skipped_outside_session"], 1)
+            self.assertEqual(ledger.report()["virtual_trades_total"], 0)
+            ledger.close()
+
+    def test_stale_quote_is_rejected_even_if_calendar_reports_open(self):
+        from datetime import datetime
+        from signal_hub.finam_sync import sync_finam_prices
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u", "SBER LONG среднесрок",
+                                  published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            fake = FakeFinam({"price": 250.0, "observed_at": "2026-12-04T10:00:00+00:00",
+                              "source": "Finam Trade API"})
+            result = sync_finam_prices(
+                ledger, fake, AlwaysOpenTradingCalendar(),
+                now=datetime.fromisoformat("2026-12-04T10:10:00+00:00"),
+            )
+            self.assertEqual(result["opened_virtual_trades"], 0)
+            self.assertEqual(result["skipped_stale_quotes"], 1)
+            self.assertEqual(ledger.report()["virtual_trades_total"], 0)
             ledger.close()
 
 
