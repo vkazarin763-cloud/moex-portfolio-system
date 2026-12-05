@@ -1348,3 +1348,75 @@ class RealWorldOptionSpreadParsingTests(unittest.TestCase):
         self.assertEqual(legs[0]["expiration_date"], "2026-12-17")
         self.assertFalse(legs[0]["expiration_year_inferred"])
         self.assertEqual(legs[0]["resolution_status"], "parsed")
+
+
+class VirtualTradeAutomaticExitTests(unittest.TestCase):
+    def test_opposite_signal_closes_existing_virtual_trade(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            original = parse_signal(
+                "telegram", "u", "$SBER LONG интрадей",
+                published_at="2026-12-04T10:00:00+00:00",
+            )
+            ledger.save_signal(original.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(
+                original.signal_id, "2026-12-04T10:05:00+00:00", 250, "test"
+            ))
+            opposite = parse_signal(
+                "telegram", "u", "$SBER SHORT интрадей",
+                published_at="2026-12-04T10:30:00+00:00",
+            )
+            ledger.save_signal(opposite.to_dict())
+            exits = ledger.close_trades_on_signal_or_timeout(
+                "SBER@MISX", "2026-12-04T10:35:00+00:00", 245
+            )
+            row = ledger.db.execute(
+                "SELECT status,exit_reason,exit_price FROM virtual_trades WHERE signal_id=?",
+                (original.signal_id,),
+            ).fetchone()
+            self.assertEqual(exits, {"reverse_signal": 1, "time_exit": 0})
+            self.assertEqual(row, ("closed", "reverse_signal", 245.0))
+            ledger.close()
+
+    def test_short_horizon_times_out_after_eight_hours_not_before(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal(
+                "telegram", "u", "$SBER LONG интрадей",
+                published_at="2026-12-04T10:00:00+00:00",
+            )
+            ledger.save_signal(signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(
+                signal.signal_id, "2026-12-04T10:05:00+00:00", 250, "test"
+            ))
+            early = ledger.close_trades_on_signal_or_timeout(
+                "SBER@MISX", "2026-12-04T18:04:59+00:00", 255
+            )
+            self.assertEqual(early, {"reverse_signal": 0, "time_exit": 0})
+            due = ledger.close_trades_on_signal_or_timeout(
+                "SBER@MISX", "2026-12-04T18:05:00+00:00", 255
+            )
+            row = ledger.db.execute(
+                "SELECT status,exit_reason,exit_price FROM virtual_trades WHERE signal_id=?",
+                (signal.signal_id,),
+            ).fetchone()
+            self.assertEqual(due, {"reverse_signal": 0, "time_exit": 1})
+            self.assertEqual(row, ("closed", "time_exit", 255.0))
+            ledger.close()
+
+    def test_missing_horizon_uses_twenty_four_hour_safety_cap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal(
+                "telegram", "u", "$SBER LONG",
+                published_at="2026-12-04T10:00:00+00:00",
+            )
+            ledger.save_signal(signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(
+                signal.signal_id, "2026-12-04T10:05:00+00:00", 250, "test"
+            ))
+            exits = ledger.close_trades_on_signal_or_timeout(
+                "SBER@MISX", "2026-12-05T10:05:00+00:00", 252
+            )
+            self.assertEqual(exits, {"reverse_signal": 0, "time_exit": 1})
+            ledger.close()

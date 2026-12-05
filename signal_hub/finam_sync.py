@@ -32,6 +32,7 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
               "calendar_errors": [], "opened_virtual_trade_details": [],
               "rejected_pending_instruments": 0, "invalidated_open_trades": 0,
               "closed_by_stop_loss": 0, "closed_by_take_profit": 0,
+              "closed_by_reverse_signal": 0, "closed_by_time_exit": 0,
               **dedup,
               "option_chains_checked": 0, "option_contracts_resolved": 0,
               "option_quotes": 0, "opened_option_trades": 0,
@@ -146,6 +147,10 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
                 instrument, quote["observed_at"], quote["price"])
             result["closed_by_stop_loss"] += exits["stop_loss"]
             result["closed_by_take_profit"] += exits["take_profit"]
+            automatic_exits = ledger.close_trades_on_signal_or_timeout(
+                instrument, quote["observed_at"], quote["price"])
+            result["closed_by_reverse_signal"] += automatic_exits["reverse_signal"]
+            result["closed_by_time_exit"] += automatic_exits["time_exit"]
         except Exception as exc:
             result["errors"].append({"instrument": instrument, "error": str(exc)[:300]})
 
