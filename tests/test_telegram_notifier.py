@@ -86,7 +86,7 @@ class TelegramNotifierTests(unittest.TestCase):
         }):
             with patch.object(notifier.urllib.request, "urlopen",
                                return_value=FakeResponse()) as urlopen:
-                message = "Signal\\nПоиск в Финаме: MXZ6"
+                message = "Signal\nПоиск в Финаме: MXZ6"
                 notifier._send(message, notifier._finam_copy_codes(message))
                 request = urlopen.call_args.args[0]
                 payload = json.loads(request.data.decode("utf-8"))
@@ -95,7 +95,7 @@ class TelegramNotifierTests(unittest.TestCase):
                 self.assertEqual(button["copy_text"]["text"], "MXZ6")
 
     def test_unverified_instrument_has_no_copy_button_code(self):
-        self.assertEqual(notifier._finam_copy_codes("Signal\\nИсточник: feed"), [])
+        self.assertEqual(notifier._finam_copy_codes("Signal\nИсточник: feed"), [])
 
     def test_message_omits_finam_code_when_catalog_cannot_resolve_instrument(self):
         class FakeFinam:
