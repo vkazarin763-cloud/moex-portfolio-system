@@ -20,7 +20,7 @@ def analyze_option_strategy(title: str, raw_text: str, legs: list[dict] | None =
         family = "BUTTERFLY"
     elif re.search(r"кондор|condor", text):
         family = "CONDOR"
-    elif re.search(r"вертикальн\w* спред|vertical spread|бычь\w* спред|медвеж\w* спред", text):
+    elif re.search(r"вертикальн\\w* спред|vertical spread|bull\\s+(?:call|put)\\s+spread|bear\\s+(?:call|put)\\s+spread|бычь\\w* спред|медвеж\\w* спред", text):
         family = "VERTICAL_SPREAD"
     elif re.search(r"коллар|collar|покрыт\w* колл|covered call", text):
         family = "COLLAR_OR_COVERED_CALL"
@@ -64,7 +64,7 @@ def analyze_option_strategy(title: str, raw_text: str, legs: list[dict] | None =
         "legs": unique,
         "is_actionable_candidate": (
             content_class == "RECOMMENDATION_CANDIDATE" and bool(unique)
-            and all(leg.get("action") and leg.get("expiration_date") for leg in unique)
+            and all(leg.get("action") and leg.get("expiration_date") and not leg.get("expiration_year_inferred") for leg in unique)
         ),
     }
 
@@ -92,9 +92,14 @@ FOREIGN_TICKERS = {
 }
 
 
-def extract_option_legs(raw_text: str) -> list[dict]:
-    """Extract explicit option legs; actions carry forward only within a sentence."""
+def extract_option_legs(raw_text: str, published_at: str | None = None) -> list[dict]:
+    """Extract explicit option legs, including grouped strikes and review-only inferred years."""
     text = raw_text.upper()
+    month_numbers = {
+        "JAN": 1, "JANUARY": 1, "ЯНВАРЯ": 1, "ФЕВРАЛЯ": 2, "МАРТА": 3,
+        "АПРЕЛЯ": 4, "МАЯ": 5, "ИЮНЯ": 6, "ИЮЛЯ": 7, "АВГУСТА": 8,
+        "СЕНТЯБРЯ": 9, "ОКТЯБРЯ": 10, "НОЯБРЯ": 11, "ДЕКАБРЯ": 12,
+    }
     expiry_pattern = re.compile(
         r"(?:ЭКСПИРАЦ\w*|EXPIR\w*|СРОК\s+ИСПОЛНЕНИЯ)[^0-9]{0,24}"
         r"(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})"
@@ -107,24 +112,60 @@ def extract_option_legs(raw_text: str) -> list[dict]:
                 year, month, day = map(int, expiry_match.group(1, 2, 3))
             else:
                 day, month, year = map(int, expiry_match.group(4, 5, 6))
-            expiry_date = date(year, month, day).isoformat()
-            expiries.append((expiry_match.start(), expiry_match.end(), expiry_date))
+            expiries.append((expiry_match.start(), expiry_match.end(),
+                             date(year, month, day).isoformat(), False))
         except ValueError:
             continue
-    # A single explicit expiry can apply to a listed multi-leg strategy. If an
-    # article mentions several expiries (e.g. calendar spreads), bind each leg
-    # only to a nearby explicit expiry statement; never reuse the first date.
-    expiry = expiries[0][2] if len(expiries) == 1 else None
 
+    # Month/day-only expiry is retained for review; the year is inferred from
+    # the publication timestamp and is never sufficient to auto-open a trade.
+    yearless_pattern = re.compile(
+        r"(?:ДАТА\s+ИСПОЛНЕНИЯ|ДАТОЙ\s+ИСПОЛНЕНИЯ|ИСПОЛНЕНИЯ|ЭКСПИРАЦ\w*|EXPIR\w*)"
+        r"[^0-9]{0,45}(\d{1,2})\s+"
+        r"(JAN(?:UARY)?|ФЕВРАЛЯ|МАРТА|АПРЕЛЯ|МАЯ|ИЮНЯ|ИЮЛЯ|АВГУСТА|СЕНТЯБРЯ|ОКТЯБРЯ|НОЯБРЯ|ДЕКАБРЯ)")
+    publication_date = None
+    if published_at:
+        try:
+            publication_date = datetime.fromisoformat(
+                published_at.replace("Z", "+00:00")).date()
+        except (ValueError, TypeError):
+            publication_date = None
+    if publication_date:
+        for match in yearless_pattern.finditer(text):
+            day = int(match.group(1))
+            month_token = match.group(2)
+            month = month_numbers.get(month_token, month_numbers.get(month_token[:3]))
+            if not month:
+                continue
+            year = publication_date.year + (1 if month < publication_date.month else 0)
+            try:
+                inferred = date(year, month, day).isoformat()
+            except ValueError:
+                continue
+            expiries.append((match.start(), match.end(), inferred, True))
+    expiries.sort(key=lambda item: item[0])
+    expiry = expiries[0][2] if len(expiries) == 1 else None
+    expiry_inferred = expiries[0][3] if len(expiries) == 1 else False
+
+    number = r"(?:\d{1,3}(?:[ \u00A0]\d{3})+(?:[.,]\d+)?|\d{1,7}(?:[.,]\d+)?)"
+    month_guard = (
+        r"(?!\s*(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|"
+        r"JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:TEMBER)?|OCT(?:OBER)?|"
+        r"NOV(?:EMBER)?|DEC(?:EMBER)?|ЯНВАР\w*|ФЕВРАЛ\w*|МАРТ\w*|"
+        r"АПРЕЛ\w*|МА\w*|ИЮН\w*|ИЮЛ\w*|АВГУСТ\w*|СЕНТЯБР\w*|"
+        r"ОКТЯБР\w*|НОЯБР\w*|ДЕК\w*))"
+    )
     pattern = re.compile(
-        r"\b(CALL|PUT)\s*(\d{1,7}(?:[.,]\d+)?)(?!\s*(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:TEMBER)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?|ЯНВАР\w*|ФЕВРАЛ\w*|МАРТ\w*|АПРЕЛ\w*|МА\w*|ИЮН\w*|ИЮЛ\w*|АВГУСТ\w*|СЕНТЯБР\w*|ОКТЯБР\w*|НОЯБР\w*|ДЕК\w*))"
-        r"|\b(КОЛЛ|ПУТ)\s*(\d{1,7}(?:[.,]\d+)?)(?!\s*(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:TEMBER)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?|ЯНВАР\w*|ФЕВРАЛ\w*|МАРТ\w*|АПРЕЛ\w*|МА\w*|ИЮН\w*|ИЮЛ\w*|АВГУСТ\w*|СЕНТЯБР\w*|ОКТЯБР\w*|НОЯБР\w*|ДЕК\w*))")
+        r"\b(CALL|PUT)\s*(" + number + ")" + month_guard
+        + r"|\b(КОЛЛ|ПУТ)\s*(" + number + ")" + month_guard
+    )
     action_pattern = re.compile(
-        r"\bBUY\b|\bSELL\b|КУПИТЬ|ПОКУПАЮ|КУПЛЮ|ПРОДАТЬ|ПРОДАЮ|ПРОДАМ")
+        r"\bBUY\b|\bSELL\b|КУПИТЬ|КУПЛЮ|КУПЛЯ|ПОКУП\w*|"
+        r"ПРОДАТЬ|ПРОДАМ|ПРОДА\w*|ЦЕНА\s+ПОКУПКИ|ЦЕНА\s+ПРОДАЖИ"
+    )
     matches = list(pattern.finditer(text))
     legs, clause_start, active_action = [], 0, None
-    for match in matches:
-        # Sentence/paragraph boundaries reset inherited action.
+    for index, match in enumerate(matches):
         boundaries = [text.rfind(mark, clause_start, match.start())
                       for mark in (".", ";", "!", "?", "\n")]
         boundary = max(boundaries)
@@ -133,26 +174,42 @@ def extract_option_legs(raw_text: str) -> list[dict]:
         actions = list(action_pattern.finditer(text, clause_start, match.start()))
         if actions:
             token = actions[-1].group(0)
-            active_action = (
-                "BUY" if token in {"BUY", "КУПИТЬ", "ПОКУПАЮ", "КУПЛЮ"} else "SELL")
+            active_action = "BUY" if (
+                token in {"BUY", "КУПИТЬ", "КУПЛЮ", "КУПЛЯ"}
+                or token.startswith("ПОКУП") or token == "ЦЕНА ПОКУПКИ"
+            ) else "SELL"
+
+        # Descriptive examples often put the action after the contract name:
+        # "Call 81 000 — цена покупки", "Call 83 500 — цена продажи".
+        tail_end = matches[index + 1].start() if index + 1 < len(matches) else min(len(text), match.end() + 120)
+        tail = text[match.end():min(tail_end, match.end() + 120)]
+        if re.search(r"ЦЕНА\s+ПРОДАЖИ|ПРОДАЖА|ПРОДАТЬ|ПРОДАЕМ|ПРОДАЁМ", tail):
+            leg_action = "SELL"
+        elif re.search(r"ЦЕНА\s+ПОКУПКИ|ПОКУПКА|КУПИТЬ|ПОКУПАЕМ", tail):
+            leg_action = "BUY"
+        else:
+            leg_action = active_action
+
         option_type = match.group(1) or ("CALL" if match.group(3) == "КОЛЛ" else "PUT")
-        strike_text = match.group(2) or match.group(4)
-        leg_expiry = expiry
+        strike_text = (match.group(2) or match.group(4)).replace("\u00A0", "").replace(" ", "")
+        leg_expiry, leg_expiry_inferred = expiry, expiry_inferred
         if len(expiries) > 1:
-            nearby = [(abs(start - match.start()), value)
-                      for start, end, value in expiries
+            nearby = [(min(abs(start - match.start()), abs(end - match.end())), value, inferred)
+                      for start, end, value, inferred in expiries
                       if min(abs(start - match.start()), abs(end - match.end())) <= 120]
             if nearby:
-                leg_expiry = min(nearby, key=lambda item: item[0])[1]
+                _, leg_expiry, leg_expiry_inferred = min(nearby, key=lambda item: item[0])
         legs.append({
             "option_type": option_type,
             "strike": float(strike_text.replace(",", ".")),
-            "action": active_action,
+            "action": leg_action,
             "expiration_date": leg_expiry,
-            "resolution_status": "incomplete" if not (active_action and leg_expiry) else "parsed",
+            "expiration_year_inferred": leg_expiry_inferred,
+            "resolution_status": "incomplete" if not (
+                leg_action and leg_expiry and not leg_expiry_inferred
+            ) else "parsed",
         })
     return legs
-
 
 def resolve_moex_underlying(raw_text: str) -> dict:
     """Resolve whitelisted MOEX stocks/FORTS contracts; quarantine known foreign tickers."""
