@@ -336,6 +336,9 @@ def _evaluate_pending(
                OR s.instrument LIKE '%@RTSX' OR s.instrument LIKE '%@RUSX')
           AND NOT EXISTS (SELECT 1 FROM option_ideas oi WHERE oi.signal_id=s.signal_id)
           AND NOT EXISTS (
+              SELECT 1 FROM paper_tracking_exclusions x WHERE x.signal_id=s.signal_id
+          )
+          AND NOT EXISTS (
               SELECT 1 FROM telegram_notification_state n
               WHERE n.signal_id=s.signal_id AND n.status='sent'
           )
