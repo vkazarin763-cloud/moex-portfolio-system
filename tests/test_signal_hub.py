@@ -315,7 +315,12 @@ class VirtualLedgerTests(unittest.TestCase):
             self.assertEqual(report["ranked_sources"][0]["source"], "test-source")
             self.assertEqual(report["ranked_authors"][0]["author"], "Test Author")
             self.assertEqual(report["ranked_sources"][0]["closed_trades"], 2)
-            self.assertIn("fewer than 5", report["minimum_sample_warning"])
+            self.assertIsNone(report["ranked_sources"][0]["rank"])
+            self.assertEqual(report["ranked_sources"][0]["sample_status"], "preliminary")
+            self.assertIn("at least 5", report["minimum_sample_warning"])
+            self.assertEqual(report["performance_by_direction"][0]["direction"], "LONG")
+            self.assertEqual(report["performance_by_instrument"][0]["instrument"], "SBER@MISX")
+            self.assertEqual(len(report["performance_by_horizon"]), 2)
             ledger.close()
 
 
