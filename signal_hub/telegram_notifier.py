@@ -137,6 +137,22 @@ def _finam_context() -> tuple[FinamMarketData | None, set[str]]:
         return None, set()
 
 
+def _technical_cache_fresh(
+    db: sqlite3.Connection, instrument: str, now: datetime
+) -> bool:
+    row = db.execute(
+        "SELECT fetched_at FROM telegram_technical_cache WHERE instrument=?",
+        (instrument,),
+    ).fetchone()
+    if not row:
+        return False
+    try:
+        age = now - datetime.fromisoformat(row["fetched_at"].replace("Z", "+00:00"))
+        return age.total_seconds() < 3600
+    except (TypeError, ValueError):
+        return False
+
+
 def _technical_for(
     db: sqlite3.Connection,
     client: FinamMarketData | None,
@@ -227,10 +243,19 @@ def _evaluate_pending(
         LIMIT 500
     """).fetchall()
     changed = 0
+    technical_refreshes = 0
     for row in rows:
-        h1_confirmed, trend_confirmed = _technical_for(
-            db, finam_client, str(row["instrument"]), str(row["direction"])
-        )
+        instrument = str(row["instrument"])
+        direction = str(row["direction"])
+        cache_fresh = _technical_cache_fresh(db, instrument, datetime.now(timezone.utc))
+        if cache_fresh or technical_refreshes < 2:
+            if not cache_fresh and finam_client is not None:
+                technical_refreshes += 1
+            h1_confirmed, trend_confirmed = _technical_for(
+                db, finam_client, instrument, direction
+            )
+        else:
+            h1_confirmed, trend_confirmed = False, False
         result = evaluate_signal(
             dict(row),
             source_closed_trades=int(row["source_closed_trades"] or 0),
