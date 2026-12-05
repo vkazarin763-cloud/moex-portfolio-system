@@ -8,9 +8,11 @@ def analyze_option_strategy(title: str, raw_text: str, legs: list[dict] | None =
     """Conservative classification of option articles; never invent trade instructions."""
     text = f"{title} {raw_text}".lower()
     legs = legs or []
-    if re.search(r"календарн\w* спред|calendar spread", text):
+    if re.search(r"bull\\s+(?:call|put)\\s+spread|bear\\s+(?:call|put)\\s+spread|бычь\\w* спред|медвеж\\w* спред|вертикальн\\w* спред|vertical spread", text):
+        family = "VERTICAL_SPREAD"
+    elif re.search(r"календарн\\w* спред|calendar spread", text):
         family = "CALENDAR_SPREAD"
-    elif re.search(r"диагональн\w* спред|diagonal spread", text):
+    elif re.search(r"диагональн\\w* спред|diagonal spread", text):
         family = "DIAGONAL_SPREAD"
     elif re.search(r"стрэддл|straddle", text):
         family = "STRADDLE"
@@ -20,8 +22,6 @@ def analyze_option_strategy(title: str, raw_text: str, legs: list[dict] | None =
         family = "BUTTERFLY"
     elif re.search(r"кондор|condor", text):
         family = "CONDOR"
-    elif re.search(r"вертикальн\w* спред|vertical spread|bull\s+(?:call|put)\s+spread|bear\s+(?:call|put)\s+spread|бычь\w* спред|медвеж\w* спред", text):
-        family = "VERTICAL_SPREAD"
     elif re.search(r"коллар|collar|покрыт\w* колл|covered call", text):
         family = "COLLAR_OR_COVERED_CALL"
     elif re.search(r"продаж\w* тет|short volatility|продаж\w* волатильност", text):
@@ -38,7 +38,8 @@ def analyze_option_strategy(title: str, raw_text: str, legs: list[dict] | None =
         r"вход\s*[:=]|средняя цена|транш\w*|тейк[- ]?план", text)
     educational = re.search(
         r"что такое|как работает|калькулятор|обзор|обучен|разбор теори|"
-        r"можно ли заработать|тестирование новой|личное мнение", text)
+        r"можно ли заработать|тестирование новой|личное мнение|"
+        r"попробую объяснить|предлагаю даже не торговать|информационно-образовательн", text)
     explicit_recommendation = re.search(
         r"рекомендую|предлагаю (?:купить|продать|открыть)|идея (?:купить|продать)|"
         r"сигнал на (?:покупку|продажу)|точка входа|входить в позицию", text)
@@ -120,8 +121,9 @@ def extract_option_legs(raw_text: str, published_at: str | None = None) -> list[
     # Month/day-only expiry is retained for review; the year is inferred from
     # the publication timestamp and is never sufficient to auto-open a trade.
     yearless_pattern = re.compile(
-        r"(?:ДАТА\s+ИСПОЛНЕНИЯ|ДАТОЙ\s+ИСПОЛНЕНИЯ|ИСПОЛНЕНИЯ|ЭКСПИРАЦ\w*|EXPIR\w*|К|ДО|НА)"
-        r"[^0-9]{0,45}(\d{1,2})\s+"
+        r"(?:ДАТА\\s+ИСПОЛНЕНИЯ|ДАТОЙ\\s+ИСПОЛНЕНИЯ|ИСПОЛНЕНИЯ|ЭКСПИРАЦ\\w*|EXPIR\\w*|"
+        r"(?<![А-ЯЁA-Z])(?:К|ДО|НА))"
+        r"[^0-9]{0,60}(\\d{1,2})\\s+"
         r"(JAN(?:UARY)?|ФЕВРАЛЯ|МАРТА|АПРЕЛЯ|МАЯ|ИЮНЯ|ИЮЛЯ|АВГУСТА|СЕНТЯБРЯ|ОКТЯБРЯ|НОЯБРЯ|ДЕКАБРЯ)")
     publication_date = None
     if published_at:
