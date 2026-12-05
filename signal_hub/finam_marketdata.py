@@ -80,15 +80,29 @@ class FinamMarketData:
                 continue
             symbol = asset.get("symbol")
             ticker = asset.get("ticker")
-            if not symbol and ticker and asset.get("mic"):
-                symbol = f"{ticker}@{asset['mic']}"
+            mic = str(asset.get("mic") or "").upper()
+            # Some Finam catalog records expose a bare symbol (e.g. SVZ6)
+            # alongside ticker + MIC. Always build the qualified symbol from
+            # those fields instead of indexing the bare ticker as if it were
+            # already a complete instrument identifier.
+            if ticker and mic and (not symbol or "@" not in str(symbol)):
+                symbol = f"{ticker}@{mic}"
             if not symbol:
                 continue
             symbol = str(symbol).upper()
-            if ticker:
-                ticker_key = str(ticker).upper()
-                if symbol.endswith("@MISX"):
-                    index[ticker_key] = symbol
+            if ticker and mic:
+                index[f"{str(ticker).upper()}@{mic}"] = symbol
+                if mic == "MISX":
+                    index[str(ticker).upper()] = symbol
+            # Finam sometimes exposes the exchange contract name separately
+            # from its ticker (e.g. BR-1.27 -> BRF7, SILV-12.26 -> SVZ6).
+            # Index the exact name only within the same derivatives MIC.
+            name = asset.get("name")
+            asset_type = str(asset.get("type") or "").lower()
+            if name and mic in {"RTSX", "RUSX"} and (
+                "future" in asset_type or asset.get("future_details")
+            ):
+                index[f"{str(name).upper()}@{mic}"] = symbol
             index[symbol] = symbol
         self._assets_by_ticker = index
 
