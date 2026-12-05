@@ -312,15 +312,17 @@ jobs:
           python - <<'PY'
           import json, sqlite3
           from collections import Counter
-          from datetime import datetime, timezone
+          from datetime import datetime, timedelta, timezone
           from signal_hub.signal_filter import evaluate_signal
           from signal_hub.finam_marketdata import FinamMarketData
+          from signal_hub.technical_confirmation import analyze_technical_confirmation
 
           # RTSX/RUSX are Finam's actual MICs for MOEX futures. Only allow
           # exact active contracts found in the Finam catalog; never trust a
           # ticker suffix by itself. If catalog access fails, fail closed.
           verified_futures = set()
           catalog_status = "unavailable"
+          finam = None
           try:
               finam = FinamMarketData()
               finam._load_assets()
@@ -362,6 +364,49 @@ jobs:
             ORDER BY s.published_at DESC
           """).fetchall()
 
+          # Fetch at most one H1 + one D1 history request per fresh instrument.
+          # Finam documents 30 days of H1 and 365 days of D1 history.
+          technical_cache = {}
+          technical_errors = []
+          for row in rows:
+              instrument = str(row["instrument"] or "").upper()
+              try:
+                  published = datetime.fromisoformat(
+                      str(row["published_at"]).replace("Z", "+00:00")
+                  )
+                  if published.tzinfo is None:
+                      published = published.replace(tzinfo=timezone.utc)
+                  age_hours = (now - published.astimezone(timezone.utc)).total_seconds() / 3600
+              except (TypeError, ValueError):
+                  age_hours = -1
+              suffix = instrument.rsplit("@", 1)[-1] if "@" in instrument else ""
+              supported = suffix == "MISX" or (
+                  suffix in {"RTSX", "RUSX"} and instrument in verified_futures
+              )
+              if (instrument not in technical_cache and finam is not None
+                      and supported and 0 <= age_hours <= 72
+                      and row["direction"] in {"LONG", "SHORT"}):
+                  try:
+                      h1_bars = finam.historical_bars(
+                          instrument, "TIME_FRAME_H1",
+                          now - timedelta(days=30), now,
+                      )
+                      daily_bars = finam.historical_bars(
+                          instrument, "TIME_FRAME_D",
+                          now - timedelta(days=365), now,
+                      )
+                      technical_cache[instrument] = analyze_technical_confirmation(
+                          h1_bars, daily_bars, row["direction"], now=now,
+                      )
+                  except Exception as exc:
+                      technical_cache[instrument] = {
+                          "h1_confirmed": False, "trend_confirmed": False,
+                          "reasons": ["Finam historical candles unavailable"],
+                      }
+                      technical_errors.append({
+                          "instrument": instrument, "error": str(exc)[:300],
+                      })
+
           results = []
           for row in rows:
               independent = 1
@@ -379,8 +424,14 @@ jobs:
                       """, (row["instrument"], row["direction"], row["source"], start, end)).fetchone()[0]
                   except (ValueError, TypeError):
                       pass
+              technical = technical_cache.get(row["instrument"], {
+                  "h1_confirmed": False, "trend_confirmed": False,
+                  "reasons": ["technical candles not fetched or unavailable"],
+              })
               result = evaluate_signal(
                   dict(row), now=now,
+                  h1_confirmed=technical["h1_confirmed"],
+                  trend_confirmed=technical["trend_confirmed"],
                   source_closed_trades=row["source_closed_trades"] or 0,
                   source_win_rate_pct=row["source_win_rate"],
                   independent_sources=independent,
@@ -389,7 +440,9 @@ jobs:
               results.append({
                   "signal_id": row["signal_id"], "source": row["source"],
                   "instrument": row["instrument"], "direction": row["direction"],
-                  "published_at": row["published_at"], **result
+                  "published_at": row["published_at"],
+                  "technical_confirmation": technical,
+                  **result
               })
 
           counts = Counter(item["decision"] for item in results)
@@ -397,7 +450,10 @@ jobs:
               "mode": "shadow_preview_only_no_telegram_messages_sent",
               "scope": "MOEX stocks and futures; options excluded",
               "thresholds": {"immediate": 70, "digest": 45, "archive_below": 45},
-              "technical_confirmation": "not yet connected; no H1/trend points awarded",
+              "technical_confirmation": "Finam Trade API H1 and D1 historical bars; closed candles only; no points on missing/invalid data",
+              "technical_instruments_checked": len(technical_cache),
+              "technical_instruments_with_errors": len(technical_errors),
+              "technical_errors": technical_errors[:100],
               "finam_futures_catalog_status": catalog_status,
               "verified_rtsx_rusx_contracts": len(verified_futures),
               "evaluated_signals": len(results),
