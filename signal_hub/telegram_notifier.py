@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -23,6 +24,22 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _notification_fingerprint(signal: sqlite3.Row) -> str:
+    """Stable identity for the same source event, even if ingestion created two IDs."""
+    fields = (
+        str(signal["instrument"] or "").strip().upper(),
+        str(signal["direction"] or "").strip().upper(),
+        str(signal["source"] or "").strip().lower(),
+        str(signal["published_at"] or "").strip(),
+        str(signal["timeframe"] or "").strip().upper(),
+        str(signal["entry_text"] or "").strip().lower(),
+        str(signal["stop_price"] if signal["stop_price"] is not None else ""),
+        str(signal["target_prices"] or "[]").strip(),
+    )
+    payload = json.dumps(fields, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 def _connect() -> sqlite3.Connection:
     db = sqlite3.connect(DB_PATH, timeout=20)
     db.row_factory = sqlite3.Row
@@ -36,6 +53,13 @@ def _connect() -> sqlite3.Connection:
             updated_at TEXT NOT NULL,
             sent_at TEXT,
             last_error TEXT
+        )
+    """)
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS telegram_notification_fingerprints (
+            fingerprint TEXT PRIMARY KEY,
+            signal_id TEXT NOT NULL,
+            created_at TEXT NOT NULL
         )
     """)
     db.execute("""
@@ -307,6 +331,15 @@ def _evaluate_pending(
                     updated_at=?
                 WHERE signal_id=?
             """, (decision, score, _now(), row["signal_id"]))
+            continue
+        fingerprint = _notification_fingerprint(row)
+        reserved = db.execute(
+            "INSERT OR IGNORE INTO telegram_notification_fingerprints "
+            "(fingerprint,signal_id,created_at) VALUES(?,?,?)",
+            (fingerprint, row["signal_id"], _now()),
+        )
+        if reserved.rowcount == 0:
+            # The same source event was already queued or sent under another signal ID.
             continue
         message = _message(row, score, decision)
         db.execute("""
