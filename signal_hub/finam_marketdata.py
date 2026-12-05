@@ -158,6 +158,38 @@ class FinamMarketData:
             result.append({**item, "underlying_symbol": resolved})
         return result
 
+    def historical_bars(self, symbol: str, timeframe: str, start_time: datetime,
+                        end_time: datetime) -> list[dict]:
+        """Fetch read-only OHLC bars from the official Finam Trade REST API.
+
+        Finam documents H1 history for up to 30 days and D1 for up to 365 days.
+        The caller is responsible for excluding unfinished candles.
+        """
+        allowed = {"TIME_FRAME_H1", "TIME_FRAME_D"}
+        if timeframe not in allowed:
+            raise ValueError(f"Unsupported confirmation timeframe: {timeframe}")
+        if start_time.tzinfo is None or end_time.tzinfo is None:
+            raise ValueError("Historical bar interval must be timezone-aware")
+        if start_time >= end_time:
+            raise ValueError("Historical bar interval start must precede end")
+        resolved = self.resolve_symbol(symbol)
+        response = self.session.get(
+            f"{self.BASE_URL}/v1/instruments/{quote(resolved, safe='@')}/bars",
+            headers=self._headers(),
+            params={
+                "timeframe": timeframe,
+                "interval.start_time": start_time.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+                "interval.end_time": end_time.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+            },
+            timeout=30,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        bars = payload.get("bars", [])
+        if not isinstance(bars, list):
+            raise ValueError(f"Finam bars response for {resolved} has no bars list")
+        return bars
+
     def latest_quote(self, symbol: str) -> dict:
         resolved = self.resolve_symbol(symbol)
         response = self.session.get(

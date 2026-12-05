@@ -24,6 +24,7 @@ def evaluate_signal(
     trend_confirmed: bool = False,
     independent_sources: int = 1,
     is_option: bool = False,
+    verified_futures: set[str] | None = None,
 ) -> dict[str, Any]:
     """Score a stock/futures signal for Telegram without changing paper tracking.
 
@@ -37,7 +38,19 @@ def evaluate_signal(
 
     instrument = str(signal.get("instrument") or "").upper()
     direction = str(signal.get("direction") or "").upper()
-    if not (instrument.endswith("@MISX") or instrument.endswith("@FORTS")):
+    suffix = instrument.rsplit("@", 1)[-1] if "@" in instrument else ""
+    if suffix == "MISX" or suffix == "FORTS":
+        instrument_supported = True
+    elif suffix in {"RTSX", "RUSX"}:
+        # Finam's live directory uses RTSX/RUSX for active futures, not FORTS.
+        # Require exact catalog membership; a MIC suffix alone is not proof.
+        instrument_supported = instrument in (verified_futures or set())
+        if not instrument_supported:
+            reasons.append("futures contract is not verified in Finam's active derivatives catalog")
+    else:
+        instrument_supported = False
+        reasons.append("instrument is not a supported MOEX stock/futures market")
+    if not instrument_supported and not reasons:
         reasons.append("instrument is not a resolved MOEX stock/futures contract")
     if direction not in {"LONG", "SHORT"}:
         reasons.append("direction must be LONG or SHORT")

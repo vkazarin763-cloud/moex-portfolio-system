@@ -52,6 +52,20 @@ class BalancedTelegramFilterTests(unittest.TestCase):
         self.assertEqual(stale["decision"], "rejected")
         self.assertEqual(future["decision"], "rejected")
 
+    def test_rtsx_rusx_futures_require_exact_finam_catalog_verification(self):
+        future = {**self.signal, "instrument": "RIZ6@RTSX"}
+        unverified = evaluate_signal(future, now=self.now)
+        verified = evaluate_signal(
+            future, now=self.now, verified_futures={"RIZ6@RTSX"}
+        )
+        rusx = evaluate_signal(
+            {**future, "instrument": "SOMEFUT@RUSX"}, now=self.now,
+            verified_futures={"RIZ6@RTSX"},
+        )
+        self.assertEqual(unverified["decision"], "rejected")
+        self.assertEqual(verified["decision"], "archive")
+        self.assertEqual(rusx["decision"], "rejected")
+
     def test_source_history_requires_at_least_twenty_closed_trades(self):
         result = evaluate_signal(
             self.signal, now=self.now, source_closed_trades=19,

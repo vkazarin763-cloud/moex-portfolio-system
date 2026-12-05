@@ -312,8 +312,34 @@ jobs:
           python - <<'PY'
           import json, sqlite3
           from collections import Counter
-          from datetime import datetime, timezone
+          from datetime import datetime, timedelta, timezone
           from signal_hub.signal_filter import evaluate_signal
+          from signal_hub.finam_marketdata import FinamMarketData
+          from signal_hub.technical_confirmation import analyze_technical_confirmation
+
+          # RTSX/RUSX are Finam's actual MICs for MOEX futures. Only allow
+          # exact active contracts found in the Finam catalog; never trust a
+          # ticker suffix by itself. If catalog access fails, fail closed.
+          verified_futures = set()
+          catalog_status = "unavailable"
+          finam = None
+          try:
+              finam = FinamMarketData()
+              finam._load_assets()
+              for asset in finam._assets_metadata or []:
+                  mic = str(asset.get("mic") or "").upper()
+                  asset_type = str(asset.get("type") or "").upper()
+                  if mic not in {"RTSX", "RUSX"} or "FUTURE" not in asset_type:
+                      continue
+                  ticker = str(asset.get("ticker") or "").upper()
+                  name = str(asset.get("name") or "").upper()
+                  if ticker:
+                      verified_futures.add(f"{ticker}@{mic}")
+                  if name:
+                      verified_futures.add(f"{name}@{mic}")
+              catalog_status = "loaded"
+          except Exception as exc:
+              print(f"Finam futures catalog unavailable; RTSX/RUSX fail closed: {exc}")
 
           db = sqlite3.connect("data/signals.sqlite3")
           db.row_factory = sqlite3.Row
@@ -338,6 +364,46 @@ jobs:
             ORDER BY s.published_at DESC
           """).fetchall()
 
+          # Fetch at most one H1 + one D1 history request per fresh instrument.
+          # Finam documents 30 days of H1 and 365 days of D1 history.
+          bars_cache = {}
+          technical_errors = []
+          for row in rows:
+              instrument = str(row["instrument"] or "").upper()
+              try:
+                  published = datetime.fromisoformat(
+                      str(row["published_at"]).replace("Z", "+00:00")
+                  )
+                  if published.tzinfo is None:
+                      published = published.replace(tzinfo=timezone.utc)
+                  age_hours = (now - published.astimezone(timezone.utc)).total_seconds() / 3600
+              except (TypeError, ValueError):
+                  age_hours = -1
+              suffix = instrument.rsplit("@", 1)[-1] if "@" in instrument else ""
+              supported = suffix == "MISX" or (
+                  suffix in {"RTSX", "RUSX"} and instrument in verified_futures
+              )
+              if (instrument not in bars_cache and finam is not None
+                      and supported and 0 <= age_hours <= 72
+                      and row["direction"] in {"LONG", "SHORT"}):
+                  try:
+                      h1_bars = finam.historical_bars(
+                          instrument, "TIME_FRAME_H1",
+                          now - timedelta(days=30), now,
+                      )
+                      daily_bars = finam.historical_bars(
+                          instrument, "TIME_FRAME_D",
+                          now - timedelta(days=365), now,
+                      )
+                      bars_cache[instrument] = {
+                          "h1": h1_bars, "daily": daily_bars,
+                      }
+                  except Exception as exc:
+                      bars_cache[instrument] = None
+                      technical_errors.append({
+                          "instrument": instrument, "error": str(exc)[:300],
+                      })
+
           results = []
           for row in rows:
               independent = 1
@@ -355,16 +421,32 @@ jobs:
                       """, (row["instrument"], row["direction"], row["source"], start, end)).fetchone()[0]
                   except (ValueError, TypeError):
                       pass
+              cached_bars = bars_cache.get(row["instrument"])
+              if cached_bars:
+                  technical = analyze_technical_confirmation(
+                      cached_bars["h1"], cached_bars["daily"],
+                      row["direction"], now=now,
+                  )
+              else:
+                  technical = {
+                      "h1_confirmed": False, "trend_confirmed": False,
+                      "reasons": ["technical candles not fetched or unavailable"],
+                  }
               result = evaluate_signal(
                   dict(row), now=now,
+                  h1_confirmed=technical["h1_confirmed"],
+                  trend_confirmed=technical["trend_confirmed"],
                   source_closed_trades=row["source_closed_trades"] or 0,
                   source_win_rate_pct=row["source_win_rate"],
                   independent_sources=independent,
+                  verified_futures=verified_futures,
               )
               results.append({
                   "signal_id": row["signal_id"], "source": row["source"],
                   "instrument": row["instrument"], "direction": row["direction"],
-                  "published_at": row["published_at"], **result
+                  "published_at": row["published_at"],
+                  "technical_confirmation": technical,
+                  **result
               })
 
           counts = Counter(item["decision"] for item in results)
@@ -372,7 +454,12 @@ jobs:
               "mode": "shadow_preview_only_no_telegram_messages_sent",
               "scope": "MOEX stocks and futures; options excluded",
               "thresholds": {"immediate": 70, "digest": 45, "archive_below": 45},
-              "technical_confirmation": "not yet connected; no H1/trend points awarded",
+              "technical_confirmation": "Finam Trade API H1 and D1 historical bars; closed candles only; no points on missing/invalid data",
+              "technical_instruments_checked": sum(1 for value in bars_cache.values() if value),
+              "technical_instruments_with_errors": len(technical_errors),
+              "technical_errors": technical_errors[:100],
+              "finam_futures_catalog_status": catalog_status,
+              "verified_rtsx_rusx_contracts": len(verified_futures),
               "evaluated_signals": len(results),
               "decision_counts": dict(counts),
               "items": results[:500]
