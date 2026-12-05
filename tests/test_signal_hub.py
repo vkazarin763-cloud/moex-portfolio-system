@@ -266,8 +266,18 @@ class VirtualLedgerTests(unittest.TestCase):
             ledger.db.commit()
             self.assertTrue(ledger.open_virtual_trade(first["signal_id"],
                 "2026-12-04T10:05:00+00:00", 250, "test"))
-            self.assertTrue(ledger.open_virtual_trade(second["signal_id"],
-                "2026-12-04T10:06:00+00:00", 251, "test"))
+            # Simulate a second trade that was already persisted before the
+            # same-direction stacking guard was introduced.
+            ledger.db.execute(
+                """INSERT INTO virtual_trades
+                   (signal_id,instrument,direction,horizon,opened_at,entry_price,
+                    latest_at,latest_price,gross_return_pct)
+                   VALUES(?,?,?,?,?,?,?,?,0)""",
+                (second["signal_id"], second["instrument"], second["direction"],
+                 second["horizon"], "2026-12-04T10:06:00+00:00", 251,
+                 "2026-12-04T10:06:00+00:00", 251),
+            )
+            ledger.db.commit()
 
             result = ledger.deduplicate_existing_signals()
             self.assertEqual(result["duplicate_signals_quarantined"], 1)
