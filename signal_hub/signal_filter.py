@@ -39,7 +39,7 @@ def evaluate_signal(
     instrument = str(signal.get("instrument") or "").upper()
     direction = str(signal.get("direction") or "").upper()
     suffix = instrument.rsplit("@", 1)[-1] if "@" in instrument else ""
-    if suffix == "MISX" or suffix == "FORTS":
+    if suffix == "MISX":
         instrument_supported = True
     elif suffix in {"RTSX", "RUSX"}:
         # Finam's live directory uses RTSX/RUSX for active futures, not FORTS.
@@ -47,6 +47,9 @@ def evaluate_signal(
         instrument_supported = instrument in (verified_futures or set())
         if not instrument_supported:
             reasons.append("futures contract is not verified in Finam's active derivatives catalog")
+    elif suffix == "FORTS":
+        instrument_supported = False
+        reasons.append("FORTS contract is not verified against the active Finam derivatives catalog")
     else:
         instrument_supported = False
         reasons.append("instrument is not a supported MOEX stock/futures market")
