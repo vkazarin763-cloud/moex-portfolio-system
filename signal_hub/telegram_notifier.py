@@ -159,8 +159,6 @@ def _technical_for(
     instrument: str,
     direction: str,
 ) -> tuple[bool, bool]:
-    if client is None:
-        return False, False
     now = datetime.now(timezone.utc)
     cached = db.execute(
         "SELECT fetched_at,long_h1,long_trend,short_h1,short_trend "
@@ -176,6 +174,8 @@ def _technical_for(
                 return bool(cached["short_h1"]), bool(cached["short_trend"])
         except (TypeError, ValueError):
             pass
+    if client is None:
+        return False, False
 
     details: dict[str, Any] = {}
     error = None
