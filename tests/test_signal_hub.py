@@ -1420,3 +1420,56 @@ class VirtualTradeAutomaticExitTests(unittest.TestCase):
             )
             self.assertEqual(exits, {"reverse_signal": 0, "time_exit": 1})
             ledger.close()
+
+
+class RepeatedVirtualEntryProtectionTests(unittest.TestCase):
+    def test_new_same_direction_signal_does_not_stack_open_virtual_trade(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            first = parse_signal(
+                "telegram", "u", "#SRZ6 SHORT интрадей",
+                published_at="2026-12-04T10:00:00+00:00",
+            )
+            second = parse_signal(
+                "telegram", "u", "#SRZ6 SHORT интрадей",
+                published_at="2026-12-04T13:00:00+00:00",
+            )
+            ledger.save_signal(first.to_dict())
+            ledger.save_signal(second.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(
+                first.signal_id, "2026-12-04T10:05:00+00:00", 28500, "test"
+            ))
+            self.assertFalse(ledger.open_virtual_trade(
+                second.signal_id, "2026-12-04T13:05:00+00:00", 28400, "test"
+            ))
+            self.assertIn(
+                "treated as confirmation",
+                ledger.paper_tracking_exclusion_reason(second.signal_id),
+            )
+            count = ledger.db.execute(
+                "SELECT COUNT(*) FROM virtual_trades WHERE instrument=? AND status='open'",
+                ("SRZ6@FORTS",),
+            ).fetchone()[0]
+            self.assertEqual(count, 1)
+            ledger.close()
+
+    def test_opposite_direction_signal_can_open_and_replace_old_direction(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            long_signal = parse_signal(
+                "telegram", "u", "#SRZ6 LONG интрадей",
+                published_at="2026-12-04T10:00:00+00:00",
+            )
+            short_signal = parse_signal(
+                "telegram", "u", "#SRZ6 SHORT интрадей",
+                published_at="2026-12-04T11:00:00+00:00",
+            )
+            ledger.save_signal(long_signal.to_dict())
+            ledger.save_signal(short_signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(
+                long_signal.signal_id, "2026-12-04T10:05:00+00:00", 28500, "test"
+            ))
+            self.assertTrue(ledger.open_virtual_trade(
+                short_signal.signal_id, "2026-12-04T11:05:00+00:00", 28400, "test"
+            ))
+            ledger.close()
