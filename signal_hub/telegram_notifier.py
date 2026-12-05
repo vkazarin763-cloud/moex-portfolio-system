@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -8,6 +9,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlencode
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from typing import Any
 
 from .finam_marketdata import FinamMarketData
@@ -20,6 +22,22 @@ TELEGRAM_API = "https://api.telegram.org"
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _notification_fingerprint(signal: sqlite3.Row) -> str:
+    """Stable identity for the same source event, even if ingestion created two IDs."""
+    fields = (
+        str(signal["instrument"] or "").strip().upper(),
+        str(signal["direction"] or "").strip().upper(),
+        str(signal["source"] or "").strip().lower(),
+        str(signal["published_at"] or "").strip(),
+        str(signal["timeframe"] or "").strip().upper(),
+        str(signal["entry_text"] or "").strip().lower(),
+        str(signal["stop_price"] if signal["stop_price"] is not None else ""),
+        str(signal["target_prices"] or "[]").strip(),
+    )
+    payload = json.dumps(fields, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def _connect() -> sqlite3.Connection:
@@ -35,6 +53,13 @@ def _connect() -> sqlite3.Connection:
             updated_at TEXT NOT NULL,
             sent_at TEXT,
             last_error TEXT
+        )
+    """)
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS telegram_notification_fingerprints (
+            fingerprint TEXT PRIMARY KEY,
+            signal_id TEXT NOT NULL,
+            created_at TEXT NOT NULL
         )
     """)
     db.execute("""
@@ -100,13 +125,21 @@ def _send(message: str) -> None:
         raise RuntimeError("Telegram API rejected the message")
 
 
+def _format_moscow_time(value: str) -> str:
+    """Format a stored timestamp in the Moscow time zone for Telegram."""
+    parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(ZoneInfo("Europe/Moscow")).strftime("%d.%m.%Y %H:%M МСК")
+
+
 def _message(signal: sqlite3.Row, score: int, decision: str) -> str:
     label = "СИЛЬНЫЙ СИГНАЛ" if decision == "immediate" else "СИГНАЛ В ДАЙДЖЕСТЕ"
     parts = [
         f"{label} · {score}/100",
         f"{signal['instrument']} · {signal['direction']}",
         f"Источник: {signal['source']}",
-        f"Опубликован: {signal['published_at']}",
+        f"Опубликован: {_format_moscow_time(signal['published_at'])}",
     ]
     if signal["timeframe"]:
         parts.append(f"Таймфрейм: {signal['timeframe']}")
@@ -298,6 +331,15 @@ def _evaluate_pending(
                     updated_at=?
                 WHERE signal_id=?
             """, (decision, score, _now(), row["signal_id"]))
+            continue
+        fingerprint = _notification_fingerprint(row)
+        reserved = db.execute(
+            "INSERT OR IGNORE INTO telegram_notification_fingerprints "
+            "(fingerprint,signal_id,created_at) VALUES(?,?,?)",
+            (fingerprint, row["signal_id"], _now()),
+        )
+        if reserved.rowcount == 0:
+            # The same source event was already queued or sent under another signal ID.
             continue
         message = _message(row, score, decision)
         db.execute("""
