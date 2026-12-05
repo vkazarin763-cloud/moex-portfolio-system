@@ -49,6 +49,41 @@ class TelegramNotifierTests(unittest.TestCase):
             "05.12.2026 12:30 МСК",
         )
 
+    def test_message_includes_bare_ticker_verified_by_finam(self):
+        class FakeFinam:
+            def resolve_symbol(self, instrument):
+                self.instrument = instrument
+                return "MXZ6@RTSX"
+
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            try:
+                row = db.execute(
+                    "SELECT * FROM signals WHERE signal_id='signal-1'"
+                ).fetchone()
+                client = FakeFinam()
+                message = notifier._message(row, 70, "immediate", client)
+                self.assertIn("Поиск в Финаме: MXZ6", message)
+                self.assertEqual(client.instrument, "SBER@MISX")
+            finally:
+                db.close()
+
+    def test_message_omits_finam_code_when_catalog_cannot_resolve_instrument(self):
+        class FakeFinam:
+            def resolve_symbol(self, instrument):
+                raise LookupError("not found")
+
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            try:
+                row = db.execute(
+                    "SELECT * FROM signals WHERE signal_id='signal-1'"
+                ).fetchone()
+                message = notifier._message(row, 70, "immediate", FakeFinam())
+                self.assertNotIn("Поиск в Финаме:", message)
+            finally:
+                db.close()
+
     def test_identical_source_event_is_queued_only_once_across_signal_ids(self):
         with patch.object(notifier, "DB_PATH", self.db_path):
             db = notifier._connect()
