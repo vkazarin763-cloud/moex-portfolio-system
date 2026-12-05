@@ -4,20 +4,40 @@ from .finam_marketdata import FinamMarketData
 from .ledger import Ledger
 from .ledger import _dt
 from .options import resolve_option_contract
+from .market_hours import MoexTradingCalendar, market_for_instrument
 from datetime import date
 
 
-def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> dict:
-    """Open paper entries on the first observed post-publication quote and update open trades."""
+def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
+                      calendar: MoexTradingCalendar | None = None) -> dict:
+    """Open/update paper entries only on valid post-publication MOEX session quotes."""
     client = client or FinamMarketData()
+    calendar = calendar or MoexTradingCalendar()
     pending = ledger.pending_virtual_signals()
     result = {"provider": "Finam Trade API", "quotes": 0, "opened_virtual_trades": 0,
               "updated_open_trades": 0, "skipped_prepublication": 0,
+              "skipped_outside_session": 0, "skipped_outside_session_updates": 0,
+              "calendar_errors": [],
               "rejected_pending_instruments": 0, "invalidated_open_trades": 0,
               "closed_by_stop_loss": 0, "closed_by_take_profit": 0,
               "option_chains_checked": 0, "option_contracts_resolved": 0,
               "option_quotes": 0, "opened_option_trades": 0,
               "updated_option_trades": 0, "option_errors": [], "errors": []}
+    calendar_failed_markets: set[str] = set()
+
+    def session_is_open(timestamp: str, market: str) -> bool:
+        if market in calendar_failed_markets:
+            return False
+        try:
+            return calendar.is_open_at(timestamp, market)
+        except Exception as exc:
+            calendar_failed_markets.add(market)
+            result["calendar_errors"].append({
+                "market": market, "error": str(exc)[:300],
+                "policy": "fail_closed_no_new_entries_or_marks",
+            })
+            return False
+
     # Validate old queued symbols against Finam active instruments before requesting quotes.
     if hasattr(client, "resolve_symbol"):
         for item in pending:
@@ -56,6 +76,10 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> 
         if _dt(quote["observed_at"]) < _dt(item["published_at"]):
             result["skipped_prepublication"] += 1
             continue
+        market = market_for_instrument(item["instrument"])
+        if not session_is_open(quote["observed_at"], market):
+            result["skipped_outside_session"] += 1
+            continue
         try:
             if ledger.open_virtual_trade(item["signal_id"], quote["observed_at"],
                                          quote["price"], quote["source"]):
@@ -65,6 +89,10 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> 
     for instrument in ledger.open_trade_instruments():
         quote = quotes.get(instrument)
         if not quote:
+            continue
+        market = market_for_instrument(instrument)
+        if not session_is_open(quote["observed_at"], market):
+            result["skipped_outside_session_updates"] += 1
             continue
         try:
             result["updated_open_trades"] += ledger.mark_to_market(
@@ -97,6 +125,9 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> 
             result["option_quotes"] += 1
             if _dt(quote["observed_at"]) < _dt(idea["published_at"]):
                 continue
+            if not session_is_open(quote["observed_at"], "futures"):
+                result["skipped_outside_session"] += 1
+                continue
             if ledger.open_option_virtual_trade(
                 idea["signal_id"], quote["observed_at"], quote["price"], quote["source"]
             ):
@@ -114,6 +145,9 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None) -> 
         try:
             quote = client.latest_quote(option_symbol)
             result["option_quotes"] += 1
+            if not session_is_open(quote["observed_at"], "futures"):
+                result["skipped_outside_session_updates"] += 1
+                continue
             result["updated_option_trades"] += ledger.mark_option_to_market(
                 option_symbol, quote["observed_at"], quote["price"]
             )
