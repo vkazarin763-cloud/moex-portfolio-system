@@ -127,6 +127,13 @@ def _evaluate_pending(db: sqlite3.Connection) -> int:
         decision = result["decision"]
         score = int(result["score"])
         if decision not in {"immediate", "digest"}:
+            db.execute("""
+                UPDATE telegram_notification_state
+                SET decision=?,score=?,status=CASE WHEN status='sent' THEN 'sent'
+                                                   ELSE 'archived' END,
+                    updated_at=?
+                WHERE signal_id=?
+            """, (decision, score, _now(), row["signal_id"]))
             continue
         message = _message(row, score, decision)
         db.execute("""
