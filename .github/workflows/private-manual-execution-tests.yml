@@ -44,6 +44,10 @@ jobs:
         working-directory: private-worker
         run: npm run typecheck
 
+      - name: Run read-only integration tests
+        working-directory: private-worker
+        run: npm test
+
       - name: Confirm read-only boundary
         run: |
           echo "Finam connection check is read-only."
