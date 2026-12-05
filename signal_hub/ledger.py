@@ -59,13 +59,13 @@ def _dt(value: str) -> datetime:
 
 def _normalized_signal_text(value: str) -> str:
     value = value.lower()
-    value = re.sub(r"https?://\\S+", " ", value)
+    value = re.sub(r"https?://\S+", " ", value)
     value = re.sub(r"@[a-z0-9_]+", " ", value)
     # Ignore Telegram preview metadata that changes on every collection.
-    value = re.sub(r"(?:👍|🔥|❤|❤️|👏|💬)\\s*\\d+", " ", value)
-    value = re.sub(r"\\b\\d+\\s*(?:views?|просмотр(?:а|ов)?)\\b", " ", value)
-    value = re.sub(r"\\s+\\d{1,2}:\\d{2}\\s*$", " ", value)
-    value = re.sub(r"[^\\w]+", " ", value, flags=re.UNICODE)
+    value = re.sub(r"(?:👍|🔥|❤|❤️|👏|💬)\s*\d+", " ", value)
+    value = re.sub(r"\b\d+\s*(?:views?|просмотр(?:а|ов)?)\b", " ", value)
+    value = re.sub(r"\s+\d{1,2}:\d{2}\s*$", " ", value)
+    value = re.sub(r"[^\w]+", " ", value, flags=re.UNICODE)
     return " ".join(value.split())
 
 class Ledger:
