@@ -120,7 +120,7 @@ def extract_option_legs(raw_text: str, published_at: str | None = None) -> list[
     # Month/day-only expiry is retained for review; the year is inferred from
     # the publication timestamp and is never sufficient to auto-open a trade.
     yearless_pattern = re.compile(
-        r"(?:ДАТА\s+ИСПОЛНЕНИЯ|ДАТОЙ\s+ИСПОЛНЕНИЯ|ИСПОЛНЕНИЯ|ЭКСПИРАЦ\w*|EXPIR\w*)"
+        r"(?:ДАТА\s+ИСПОЛНЕНИЯ|ДАТОЙ\s+ИСПОЛНЕНИЯ|ИСПОЛНЕНИЯ|ЭКСПИРАЦ\w*|EXPIR\w*|К|ДО|НА)"
         r"[^0-9]{0,45}(\d{1,2})\s+"
         r"(JAN(?:UARY)?|ФЕВРАЛЯ|МАРТА|АПРЕЛЯ|МАЯ|ИЮНЯ|ИЮЛЯ|АВГУСТА|СЕНТЯБРЯ|ОКТЯБРЯ|НОЯБРЯ|ДЕКАБРЯ)")
     publication_date = None
