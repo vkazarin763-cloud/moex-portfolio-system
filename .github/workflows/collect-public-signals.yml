@@ -307,6 +307,81 @@ jobs:
               json.dump(result, f, ensure_ascii=False, indent=2)
           print(json.dumps(result, ensure_ascii=False))
           PY
+      - name: Preview balanced Telegram filtering (MOEX stocks and futures only)
+        run: |
+          python - <<'PY'
+          import json, sqlite3
+          from collections import Counter
+          from datetime import datetime, timezone
+          from signal_hub.signal_filter import evaluate_signal
+
+          db = sqlite3.connect("data/signals.sqlite3")
+          db.row_factory = sqlite3.Row
+          now = datetime.now(timezone.utc)
+          rows = db.execute("""
+            SELECT s.signal_id, s.source, s.author, s.published_at,
+                   s.instrument, s.direction,
+                   (SELECT COUNT(*) FROM virtual_trades t
+                    JOIN signals old ON old.signal_id=t.signal_id
+                    WHERE old.source=s.source
+                      AND COALESCE(old.author,'')=COALESCE(s.author,'')
+                      AND t.status='closed') AS source_closed_trades,
+                   (SELECT AVG(CASE WHEN t.gross_return_pct > 0 THEN 100.0 ELSE 0.0 END)
+                    FROM virtual_trades t
+                    JOIN signals old ON old.signal_id=t.signal_id
+                    WHERE old.source=s.source
+                      AND COALESCE(old.author,'')=COALESCE(s.author,'')
+                      AND t.status='closed') AS source_win_rate
+            FROM signals s
+            WHERE s.instrument IS NOT NULL AND s.direction IN ('LONG','SHORT')
+              AND NOT EXISTS (SELECT 1 FROM option_ideas o WHERE o.signal_id=s.signal_id)
+            ORDER BY s.published_at DESC
+          """).fetchall()
+
+          results = []
+          for row in rows:
+              independent = 1
+              if row["published_at"]:
+                  try:
+                      published = datetime.fromisoformat(row["published_at"].replace("Z","+00:00"))
+                      if published.tzinfo is None:
+                          published = published.replace(tzinfo=timezone.utc)
+                      start = published.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+                      end = published.replace(hour=23, minute=59, second=59, microsecond=999999).isoformat()
+                      independent += db.execute("""
+                        SELECT COUNT(DISTINCT source) FROM signals
+                        WHERE instrument=? AND direction=? AND source<>?
+                          AND published_at BETWEEN ? AND ?
+                      """, (row["instrument"], row["direction"], row["source"], start, end)).fetchone()[0]
+                  except (ValueError, TypeError):
+                      pass
+              result = evaluate_signal(
+                  dict(row), now=now,
+                  source_closed_trades=row["source_closed_trades"] or 0,
+                  source_win_rate_pct=row["source_win_rate"],
+                  independent_sources=independent,
+              )
+              results.append({
+                  "signal_id": row["signal_id"], "source": row["source"],
+                  "instrument": row["instrument"], "direction": row["direction"],
+                  "published_at": row["published_at"], **result
+              })
+
+          counts = Counter(item["decision"] for item in results)
+          preview = {
+              "mode": "shadow_preview_only_no_telegram_messages_sent",
+              "scope": "MOEX stocks and futures; options excluded",
+              "thresholds": {"immediate": 70, "digest": 45, "archive_below": 45},
+              "technical_confirmation": "not yet connected; no H1/trend points awarded",
+              "evaluated_signals": len(results),
+              "decision_counts": dict(counts),
+              "items": results[:500]
+          }
+          with open("telegram-filter-preview.json", "w", encoding="utf-8") as f:
+              json.dump(preview, f, ensure_ascii=False, indent=2)
+          print(json.dumps({k:v for k,v in preview.items() if k != "items"},
+                           ensure_ascii=False))
+          PY
       - name: Upload collection summary
         if: always()
         uses: actions/upload-artifact@v4
@@ -321,5 +396,6 @@ jobs:
             options-summary.json
             option-strategy-archive-summary.json
             source-performance-summary.json
+            telegram-filter-preview.json
           if-no-files-found: warn
           retention-days: 30
