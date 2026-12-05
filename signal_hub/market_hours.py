@@ -41,9 +41,25 @@ class MoexTradingCalendar:
                 "iss.only": "off_days",
             },
             timeout=self.timeout,
+            headers={"Accept": "application/json", "User-Agent": "moex-portfolio-system/1.0"},
         )
         response.raise_for_status()
-        payload = response.json()
+        content_type = response.headers.get("Content-Type", "")
+        body = response.text.strip()
+        if not body:
+            raise ValueError(
+                f"MOEX {market} calendar returned an empty body "
+                f"(HTTP {response.status_code}, Content-Type={content_type!r}, URL={response.url})"
+            )
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            preview = " ".join(body[:300].split())
+            raise ValueError(
+                f"MOEX {market} calendar returned non-JSON content "
+                f"(HTTP {response.status_code}, Content-Type={content_type!r}, "
+                f"URL={response.url}, body={preview!r})"
+            ) from exc
         table = payload.get("off_days") or {}
         columns = table.get("columns") or []
         rows = table.get("data") or []
