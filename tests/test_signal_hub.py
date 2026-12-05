@@ -271,6 +271,43 @@ class VirtualLedgerTests(unittest.TestCase):
             ledger.close()
 
 
+    def test_source_author_ranking_uses_closed_trades_and_separates_open(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            cases = [
+                ("https://example.com/1", "SBER LONG интрадей", 100.0, 104.0),
+                ("https://example.com/2", "SBER SHORT интрадей", 100.0, 102.0),
+                ("https://example.com/3", "SBER LONG среднесрок", 100.0, None),
+            ]
+            for index, (url, raw, entry, exit_price) in enumerate(cases):
+                signal = parse_signal("test-source", url, raw,
+                    published_at=f"2026-12-04T10:0{index}:00+00:00", author="Test Author")
+                ledger.save_signal(signal.to_dict())
+                opened_at = f"2026-12-04T10:1{index}:00+00:00"
+                self.assertTrue(ledger.open_virtual_trade(
+                    signal.signal_id, opened_at, entry, "test"))
+                if exit_price is not None:
+                    self.assertTrue(ledger.close_virtual_trade(
+                        signal.signal_id, f"2026-12-04T11:1{index}:00+00:00",
+                        exit_price, "test"))
+                else:
+                    ledger.mark_to_market("SBER@MISX",
+                        "2026-12-04T12:00:00+00:00", 103.0, "test")
+            report = ledger.source_performance_report()
+            self.assertEqual(len(report["ranked_sources_authors"]), 1)
+            item = report["ranked_sources_authors"][0]
+            self.assertEqual(item["source"], "test-source")
+            self.assertEqual(item["author"], "Test Author")
+            self.assertEqual(item["closed_trades"], 2)
+            self.assertEqual(item["open_trades"], 1)
+            self.assertEqual(item["wins"], 1)
+            self.assertEqual(item["losses"], 1)
+            self.assertEqual(item["win_rate_pct"], 50.0)
+            self.assertEqual(item["avg_closed_return_pct"], 1.0)
+            self.assertEqual(item["avg_open_return_pct"], 3.0)
+            ledger.close()
+
+
 class FakeFinam:
     def __init__(self, quote):
         self.quote = quote
