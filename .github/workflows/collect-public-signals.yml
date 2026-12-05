@@ -462,7 +462,10 @@ jobs:
               "verified_rtsx_rusx_contracts": len(verified_futures),
               "evaluated_signals": len(results),
               "decision_counts": dict(counts),
-              "items": results[:500]
+              "items_total": len(results),
+              # Keep every evaluated signal and its decision/reasons for audit.
+              # The artifact is the complete record; console output stays compact.
+              "items": results
           }
           with open("telegram-filter-preview.json", "w", encoding="utf-8") as f:
               json.dump(preview, f, ensure_ascii=False, indent=2)
