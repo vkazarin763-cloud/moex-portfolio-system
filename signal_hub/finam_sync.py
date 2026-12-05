@@ -31,6 +31,7 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
               "skipped_stale_quotes": 0, "skipped_stale_quote_updates": 0,
               "calendar_errors": [], "opened_virtual_trade_details": [],
               "rejected_pending_instruments": 0, "invalidated_open_trades": 0,
+              "blocked_repeated_same_direction": 0,
               "closed_by_stop_loss": 0, "closed_by_take_profit": 0,
               "closed_by_reverse_signal": 0, "closed_by_time_exit": 0,
               **dedup,
@@ -124,6 +125,10 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
                     "market": market,
                     "session_validated_at_quote_timestamp": True,
                 })
+            elif (ledger.paper_tracking_exclusion_reason(item["signal_id"]) or "").startswith(
+                "Repeated same-direction signal"
+            ):
+                result["blocked_repeated_same_direction"] += 1
         except Exception as exc:
             result["errors"].append({"signal_id": item["signal_id"], "error": str(exc)[:300]})
     for instrument in ledger.open_trade_instruments():
