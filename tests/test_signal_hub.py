@@ -1057,6 +1057,18 @@ class RealWorldOptionSpreadParsingTests(unittest.TestCase):
         self.assertEqual(analysis["content_class"], "EDUCATIONAL")
         self.assertFalse(analysis["is_actionable_candidate"])
 
+    def test_yearless_expiry_does_not_match_month_inside_author_name(self):
+        from signal_hub.option_strategy_parser import extract_option_legs
+        raw = (
+            "Готовых опционных конструкций СинАппс. "
+            "Инвестор ожидает умеренное ослабление рубля к 17 декабря. "
+            "Call 81 000 — цена покупки. Call 83 500 — цена продажи."
+        )
+        legs = extract_option_legs(raw, "2026-11-27T10:00:00+00:00")
+        self.assertEqual([x["expiration_date"] for x in legs],
+                         ["2026-12-17", "2026-12-17"])
+        self.assertTrue(all(x["expiration_year_inferred"] for x in legs))
+
     def test_explicit_year_expiry_is_not_marked_inferred(self):
         from signal_hub.option_strategy_parser import extract_option_legs
         legs = extract_option_legs(
