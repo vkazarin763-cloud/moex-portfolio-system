@@ -443,6 +443,31 @@ class FailingAssetsFinamSession(FakeFinamSession):
         raise AssertionError(f"Unexpected Finam URL: {url}")
 
 
+class FinamDerivativeSymbolNormalizationTests(unittest.TestCase):
+    def test_bare_finam_derivative_symbol_is_qualified_with_mic(self):
+        from signal_hub.finam_marketdata import FinamMarketData
+
+        class DerivativesSession(FakeFinamSession):
+            def get(self, url, headers, timeout):
+                self.get_calls.append(url)
+                if url.endswith("/v1/assets"):
+                    return FakeResponse({"assets": [
+                        {"symbol": "SVZ6", "ticker": "SVZ6", "mic": "RTSX",
+                         "type": "FUTURES", "is_archived": False},
+                        {"symbol": "BRF7", "ticker": "BRF7", "mic": "RTSX",
+                         "name": "BR-1.27", "type": "FUTURES", "is_archived": False},
+                        {"symbol": "SVZ6", "ticker": "SVZ6", "mic": "RTSX",
+                         "name": "SILV-12.26", "type": "FUTURES", "is_archived": False},
+                    ]})
+                raise AssertionError(f"Unexpected Finam URL: {url}")
+
+        client = FinamMarketData(secret="test-secret", session=DerivativesSession())
+        self.assertEqual(client.resolve_symbol("SVZ6@FORTS"), "SVZ6@RTSX")
+        self.assertEqual(client.resolve_symbol("BRF7@FORTS"), "BRF7@RTSX")
+        self.assertEqual(client.resolve_symbol("BR-1.27@FORTS"), "BRF7@RTSX")
+        self.assertEqual(client.resolve_symbol("SILV-12.26@FORTS"), "SVZ6@RTSX")
+
+
 class FinamAssetsFallbackTests(unittest.TestCase):
     def test_uses_paginated_all_assets_when_assets_endpoint_returns_500(self):
         from signal_hub.finam_marketdata import FinamMarketData
