@@ -1,4 +1,4 @@
-name: Manual execution isolated safety tests
+name: Public runner Actions smoke test
 
 on:
   push:
@@ -10,42 +10,30 @@ permissions:
   contents: read
 
 concurrency:
-  group: manual-execution-isolated-tests
+  group: public-runner-smoke-test
   cancel-in-progress: true
 
 jobs:
-  safe-tests:
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout signal platform (runner only)
+      - name: Checkout public signal platform
         uses: actions/checkout@v4
 
-      - name: Checkout manual execution service test branch
-        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          repository: vkazarin763-cloud/moex-finam-manual-execution
-          ref: test/webhook-idempotency
-          path: manual-execution
+          python-version: "3.12"
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
 
-      - name: Install test dependencies
-        working-directory: manual-execution
-        run: npm install --no-audit --no-fund
-
-      - name: Run isolated webhook and card-state tests
-        working-directory: manual-execution
-        run: npm test
-
-      - name: Type-check worker
-        working-directory: manual-execution
-        run: npm run typecheck
+      - name: Run isolated unit tests
+        run: python -m unittest discover -s tests -v
 
       - name: Confirm safe test boundary
         run: |
-          echo "Tests used Fake D1 and mocked Telegram API."
-          echo "No Telegram credentials, Cloudflare secrets, Finam credentials, or live orders were used."
+          echo "Only the public repository unit tests were executed."
+          echo "No Telegram, Cloudflare, or Finam credentials were used."
+          echo "No live orders or production data were changed."
