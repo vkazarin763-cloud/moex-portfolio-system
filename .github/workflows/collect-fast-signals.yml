@@ -30,6 +30,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
         run: python -m signal_hub.telegram_notifier immediate
       - name: Persist external signal archive
         run: |
