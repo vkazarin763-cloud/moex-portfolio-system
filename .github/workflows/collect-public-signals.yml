@@ -246,6 +246,18 @@ jobs:
             json.dump(result, f, ensure_ascii=False, indent=2)
           print(json.dumps({k:v for k,v in result.items() if k != "strategies"}, ensure_ascii=False))
           PY
+      - name: Export source and author performance ranking
+        run: |
+          python - <<'PY'
+          import json
+          from signal_hub.ledger import Ledger
+          ledger = Ledger()
+          result = ledger.source_performance_report()
+          ledger.close()
+          with open("source-performance-summary.json", "w", encoding="utf-8") as f:
+              json.dump(result, f, ensure_ascii=False, indent=2)
+          print(json.dumps(result, ensure_ascii=False))
+          PY
       - name: Upload collection summary
         if: always()
         uses: actions/upload-artifact@v4
@@ -258,5 +270,6 @@ jobs:
             closed-trades-summary.json
             options-summary.json
             option-strategy-archive-summary.json
+            source-performance-summary.json
           if-no-files-found: warn
           retention-days: 30
