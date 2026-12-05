@@ -16,12 +16,7 @@ def market_for_instrument(instrument: str) -> str:
 
 
 class MoexTradingCalendar:
-    """Fail-closed MOEX trading calendar and session-time validator.
-
-    Calendar dates are loaded from MOEX ISS for the relevant market/year.
-    If the official calendar cannot be read or has no row for a date, that
-    timestamp is not considered tradable.
-    """
+    """Fail-closed MOEX trading calendar and session-time validator."""
 
     def __init__(self, session=None, timeout: int = 12):
         self.session = session or requests.Session()
@@ -47,22 +42,19 @@ class MoexTradingCalendar:
         response.raise_for_status()
         headers = getattr(response, "headers", {}) or {}
         content_type = headers.get("Content-Type", "")
-        body = response.text.strip()
+        body = (getattr(response, "text", "") or "").strip()
         status_code = getattr(response, "status_code", "unknown")
         response_url = getattr(response, "url", f"{MOEX_ISS}/{market}.json")
-        if not body:
-            raise ValueError(
-                f"MOEX {market} calendar returned an empty body "
-                f"(HTTP {status_code}, Content-Type={content_type!r}, URL={response_url})"
-            )
         try:
             payload = response.json()
         except ValueError as exc:
-            preview = " ".join(body[:300].split())
+            if not body:
+                detail = "empty body"
+            else:
+                detail = f"non-JSON body={' '.join(body[:300].split())!r}"
             raise ValueError(
-                f"MOEX {market} calendar returned non-JSON content "
-                f"(HTTP {status_code}, Content-Type={content_type!r}, "
-                f"URL={response_url}, body={preview!r})"
+                f"MOEX {market} calendar returned {detail} "
+                f"(HTTP {status_code}, Content-Type={content_type!r}, URL={response_url})"
             ) from exc
         table = payload.get("off_days") or {}
         columns = table.get("columns") or []
@@ -111,17 +103,10 @@ class MoexTradingCalendar:
         reason = str(row.get("reason") or "").upper()
         current = local.time().replace(tzinfo=None)
         if reason == "W":
-            # Additional weekend session (ДСВД): stock market opens at 10:00
-            # after the 09:50-10:00 opening auction; futures opens at 10:00.
             start, end = time(10, 0), time(19, 0)
         elif local.weekday() < 5 or reason == "T":
-            # Since 14 Sep 2026: 06:50-07:00 opening auction, continuous
-            # morning trading 07:00-09:00, main 09:00-19:00, evening
-            # 19:00-23:50. Use actual trade periods, not the auction.
             start, end = time(7, 0), time(23, 50)
         else:
-            # A weekend date without an explicit MOEX weekend/transfer flag
-            # is not assumed to be tradable.
             return False
         return start <= current < end
 
