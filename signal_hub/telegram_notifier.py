@@ -353,7 +353,8 @@ def _evaluate_pending(
         WHERE s.published_at IS NOT NULL
           AND s.direction IN ('LONG','SHORT')
           AND (s.instrument LIKE '%@MISX'
-               OR s.instrument LIKE '%@RTSX' OR s.instrument LIKE '%@RUSX')
+               OR s.instrument LIKE '%@RTSX' OR s.instrument LIKE '%@RUSX'
+               OR s.instrument LIKE '%@FORTS')
           AND NOT EXISTS (SELECT 1 FROM option_ideas oi WHERE oi.signal_id=s.signal_id)
           AND NOT EXISTS (
               SELECT 1 FROM paper_tracking_exclusions x WHERE x.signal_id=s.signal_id
@@ -523,7 +524,7 @@ def _forward_worker_pending(db: sqlite3.Connection) -> dict[str, int]:
             "signal_id": str(row["signal_id"]),
             "source": str(row["source"] or "unknown")[:80],
             "source_url": str(row["source_url"] or ""),
-            "published_at": row["published_at"],
+            "published_at": row["published_at"] or row["collected_at"],
             "collected_at": row["collected_at"],
             "instrument": str(row["instrument"] or "").upper(),
             "direction": str(row["direction"] or "").upper(),
