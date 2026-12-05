@@ -92,8 +92,11 @@ def _evaluate_pending(db: sqlite3.Connection) -> int:
         SELECT s.*,
                (SELECT COUNT(DISTINCT o.source) FROM signal_observations o
                 WHERE o.canonical_signal_id=s.signal_id) AS independent_sources,
-               (SELECT COUNT(*) FROM virtual_trades t
-                WHERE t.signal_id=s.signal_id AND t.status='closed') AS source_closed_trades
+               (SELECT COUNT(*) FROM signals ss JOIN virtual_trades t ON t.signal_id=ss.signal_id
+                WHERE ss.source=s.source AND t.status='closed') AS source_closed_trades,
+               (SELECT AVG(CASE WHEN t.gross_return_pct > 0 THEN 100.0 ELSE 0.0 END)
+                FROM signals ss JOIN virtual_trades t ON t.signal_id=ss.signal_id
+                WHERE ss.source=s.source AND t.status='closed') AS source_win_rate_pct
         FROM signals s
         WHERE s.published_at IS NOT NULL
           AND s.direction IN ('LONG','SHORT')
@@ -114,6 +117,8 @@ def _evaluate_pending(db: sqlite3.Connection) -> int:
         result = evaluate_signal(
             dict(row),
             source_closed_trades=int(row["source_closed_trades"] or 0),
+            source_win_rate_pct=(float(row["source_win_rate_pct"])
+                                 if row["source_win_rate_pct"] is not None else None),
             independent_sources=source_count,
             h1_confirmed=False,
             trend_confirmed=False,
