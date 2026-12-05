@@ -66,6 +66,17 @@ class BalancedTelegramFilterTests(unittest.TestCase):
         self.assertEqual(verified["decision"], "archive")
         self.assertEqual(rusx["decision"], "rejected")
 
+    def test_forts_suffix_is_rejected_without_authoritative_catalog_mapping(self):
+        result = evaluate_signal(
+            {**self.signal, "instrument": "RIZ6@FORTS"}, now=self.now,
+            verified_futures={"RIZ6@RTSX"},
+        )
+        self.assertEqual(result["decision"], "rejected")
+        self.assertIn(
+            "FORTS contract is not verified against the active Finam derivatives catalog",
+            result["reasons"],
+        )
+
     def test_source_history_requires_at_least_twenty_closed_trades(self):
         result = evaluate_signal(
             self.signal, now=self.now, source_closed_trades=19,
