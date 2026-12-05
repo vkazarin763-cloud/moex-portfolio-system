@@ -44,9 +44,8 @@ jobs:
         working-directory: private-worker
         run: npm run typecheck
 
-      - name: Confirm safe test boundary
+      - name: Confirm read-only boundary
         run: |
-          echo "Read-only Finam connection code was checked out."
-          echo "No Finam credentials were used."
-          echo "No Telegram, Cloudflare, or Finam API calls were made."
-          echo "No deployment or live order submission was performed."
+          echo "Finam connection check is read-only."
+          echo "No credentials or external broker calls were used."
+          echo "No deployment or order submission was performed."
