@@ -8,7 +8,7 @@ def analyze_option_strategy(title: str, raw_text: str, legs: list[dict] | None =
     """Conservative classification of option articles; never invent trade instructions."""
     text = f"{title} {raw_text}".lower()
     legs = legs or []
-    if re.search(r"bull\\s+(?:call|put)\\s+spread|bear\\s+(?:call|put)\\s+spread|бычь\\w* спред|медвеж\\w* спред|вертикальн\\w* спред|vertical spread", text):
+    if re.search(r"bull\s+(?:call|put)\s+spread|bear\s+(?:call|put)\s+spread|бычь\w* спред|медвеж\w* спред|вертикальн\w* спред|vertical spread", text):
         family = "VERTICAL_SPREAD"
     elif re.search(r"календарн\\w* спред|calendar spread", text):
         family = "CALENDAR_SPREAD"
@@ -121,9 +121,9 @@ def extract_option_legs(raw_text: str, published_at: str | None = None) -> list[
     # Month/day-only expiry is retained for review; the year is inferred from
     # the publication timestamp and is never sufficient to auto-open a trade.
     yearless_pattern = re.compile(
-        r"(?:ДАТА\\s+ИСПОЛНЕНИЯ|ДАТОЙ\\s+ИСПОЛНЕНИЯ|ИСПОЛНЕНИЯ|ЭКСПИРАЦ\\w*|EXPIR\\w*|"
+        r"(?:ДАТА\s+ИСПОЛНЕНИЯ|ДАТОЙ\s+ИСПОЛНЕНИЯ|ИСПОЛНЕНИЯ|ЭКСПИРАЦ\w*|EXPIR\w*|"
         r"(?<![А-ЯЁA-Z])(?:К|ДО|НА))"
-        r"[^0-9]{0,60}(\\d{1,2})\\s+"
+        r"[^0-9]{0,60}(\d{1,2})\s+"
         r"(JAN(?:UARY)?|ФЕВРАЛЯ|МАРТА|АПРЕЛЯ|МАЯ|ИЮНЯ|ИЮЛЯ|АВГУСТА|СЕНТЯБРЯ|ОКТЯБРЯ|НОЯБРЯ|ДЕКАБРЯ)")
     publication_date = None
     if published_at:
