@@ -45,12 +45,15 @@ class MoexTradingCalendar:
             timeout=self.timeout,
         )
         response.raise_for_status()
-        content_type = response.headers.get("Content-Type", "")
+        headers = getattr(response, "headers", {}) or {}
+        content_type = headers.get("Content-Type", "")
         body = response.text.strip()
+        status_code = getattr(response, "status_code", "unknown")
+        response_url = getattr(response, "url", f"{MOEX_ISS}/{market}.json")
         if not body:
             raise ValueError(
                 f"MOEX {market} calendar returned an empty body "
-                f"(HTTP {response.status_code}, Content-Type={content_type!r}, URL={response.url})"
+                f"(HTTP {status_code}, Content-Type={content_type!r}, URL={response_url})"
             )
         try:
             payload = response.json()
@@ -58,8 +61,8 @@ class MoexTradingCalendar:
             preview = " ".join(body[:300].split())
             raise ValueError(
                 f"MOEX {market} calendar returned non-JSON content "
-                f"(HTTP {response.status_code}, Content-Type={content_type!r}, "
-                f"URL={response.url}, body={preview!r})"
+                f"(HTTP {status_code}, Content-Type={content_type!r}, "
+                f"URL={response_url}, body={preview!r})"
             ) from exc
         table = payload.get("off_days") or {}
         columns = table.get("columns") or []
