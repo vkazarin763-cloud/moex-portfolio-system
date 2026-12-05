@@ -1,0 +1,42 @@
+name: Telegram MOEX signal digest (hourly)
+
+on:
+  schedule:
+    # 07:47–22:47 Moscow time, daily (UTC is Moscow minus 3 hours).
+    - cron: "47 4-19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: external-signal-collection
+  cancel-in-progress: false
+
+jobs:
+  telegram-digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Send pending Telegram digest
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: python -m signal_hub.telegram_notifier digest
+      - name: Persist Telegram delivery state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/signals.sqlite3
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist Telegram notification state [skip ci]"
+            git pull --rebase origin main
+            git push
+          fi
