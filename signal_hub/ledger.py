@@ -529,32 +529,59 @@ class Ledger:
         return cur.rowcount
 
     def archive_virtual_statistics(self) -> dict[str, int]:
-        """Start a clean paper-trading baseline without replaying historical signals.
+        """Start a clean paper-trading baseline while retaining the complete audit history.
 
-        Existing trade rows are retained as archived so their signal IDs continue
-        to block accidental re-opening of old signals. Price observations are
-        cleared because they belong to the previous statistics period.
+        Every pre-reset signal is quarantined so neither paper trading nor Telegram
+        can replay it. Existing stock/futures and option trades are archived, old
+        price observations and technical cache are cleared, and queued notifications
+        are archived. Already-sent Telegram messages and fingerprints are retained.
         """
         trades = self.db.execute(
-            "SELECT COUNT(*) FROM virtual_trades WHERE status IN ('open','closed','invalid','archived')"
+            "SELECT COUNT(*) FROM virtual_trades WHERE status != 'archived'"
+        ).fetchone()[0]
+        option_trades = self.db.execute(
+            "SELECT COUNT(*) FROM option_virtual_trades WHERE status != 'archived'"
         ).fetchone()[0]
         observations = self.db.execute("SELECT COUNT(*) FROM price_observations").fetchone()[0]
         # Freeze every signal collected before the reset, including those that
         # had never opened a virtual trade, so none can be replayed as a new entry.
-        self.db.execute(
+        excluded = self.db.execute(
             """INSERT OR IGNORE INTO paper_tracking_exclusions(signal_id,reason)
                SELECT signal_id,'Pre-reset signal; excluded from clean baseline'
                FROM signals"""
-        )
+        ).rowcount
         self.db.execute(
             """UPDATE virtual_trades SET status='archived',
                exit_reason='Archived at clean statistics reset'
                WHERE status != 'archived'"""
         )
+        self.db.execute(
+            """UPDATE option_virtual_trades SET status='archived'
+               WHERE status != 'archived'"""
+        )
+        tables = {row[0] for row in self.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        ).fetchall()}
+        queued_notifications = 0
+        if "telegram_notification_state" in tables:
+            queued_notifications = self.db.execute(
+                """UPDATE telegram_notification_state
+                   SET status='archived',updated_at=?,
+                       last_error='Pre-reset notification archived'
+                   WHERE status NOT IN ('sent','archived')""",
+                (datetime.now(timezone.utc).isoformat(),),
+            ).rowcount
+        if "telegram_technical_cache" in tables:
+            self.db.execute("DELETE FROM telegram_technical_cache")
         self.db.execute("DELETE FROM price_observations")
         self.db.commit()
-        return {"archived_virtual_trades": trades,
-                "cleared_price_observations": observations}
+        return {
+            "archived_virtual_trades": trades,
+            "archived_option_virtual_trades": option_trades,
+            "pre_reset_signals_quarantined": excluded,
+            "archived_queued_telegram_notifications": queued_notifications,
+            "cleared_price_observations": observations,
+        }
 
     def open_trade_instruments(self) -> list[str]:
         rows = self.db.execute("SELECT DISTINCT instrument FROM virtual_trades WHERE status='open'").fetchall()
