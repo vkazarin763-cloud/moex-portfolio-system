@@ -352,6 +352,52 @@ class Ledger:
                     counts["take_profit"] += 1
         return counts
 
+    def close_trades_on_signal_or_timeout(self, instrument: str, observed_at: str,
+                                          price: float) -> dict[str, int]:
+        """Close open paper trades on a later opposite signal or horizon timeout.
+
+        Maximum holding periods are elapsed-time safeguards, evaluated only
+        against a fresh in-session quote by the Finam sync workflow:
+        short=8h, medium=5d, long=20d, unspecified=24h.
+        """
+        counts = {"reverse_signal": 0, "time_exit": 0}
+        if price <= 0:
+            return counts
+        holding_periods = {
+            "short": timedelta(hours=8),
+            "medium": timedelta(days=5),
+            "long": timedelta(days=20),
+        }
+        rows = self.db.execute(
+            """SELECT signal_id,direction,horizon,opened_at
+               FROM virtual_trades
+               WHERE instrument=? AND status='open'""",
+            (instrument,),
+        ).fetchall()
+        for signal_id, direction, horizon, opened_at in rows:
+            if _dt(observed_at) <= _dt(opened_at):
+                continue
+            opposite = "SHORT" if direction == "LONG" else "LONG"
+            reverse = self.db.execute(
+                """SELECT 1 FROM signals s
+                   WHERE s.instrument=? AND s.direction=?
+                     AND s.published_at>? AND s.published_at<=?
+                     AND NOT EXISTS (SELECT 1 FROM option_ideas o WHERE o.signal_id=s.signal_id)
+                     AND NOT EXISTS (SELECT 1 FROM paper_tracking_exclusions x WHERE x.signal_id=s.signal_id)
+                   LIMIT 1""",
+                (instrument, opposite, opened_at, observed_at),
+            ).fetchone()
+            if reverse:
+                if self.close_virtual_trade(signal_id, observed_at, price, "reverse_signal"):
+                    counts["reverse_signal"] += 1
+                continue
+            # Unknown or absent horizon gets a conservative 24-hour safety cap.
+            max_holding = holding_periods.get(horizon, timedelta(hours=24))
+            if _dt(observed_at) - _dt(opened_at) >= max_holding:
+                if self.close_virtual_trade(signal_id, observed_at, price, "time_exit"):
+                    counts["time_exit"] += 1
+        return counts
+
     def pending_virtual_signals(self) -> list[dict[str, Any]]:
         rows = self.db.execute("""SELECT s.signal_id,s.instrument,s.direction,s.published_at
             FROM signals s LEFT JOIN virtual_trades t ON t.signal_id=s.signal_id
