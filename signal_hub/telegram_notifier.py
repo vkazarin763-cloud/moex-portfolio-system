@@ -119,13 +119,18 @@ def _finam_context() -> tuple[FinamMarketData | None, set[str]]:
             ticker = asset.get("ticker")
             if not ticker:
                 continue
-            candidate = f"{str(ticker).upper()}@{mic}"
-            try:
-                resolved = client.resolve_symbol(candidate)
-            except (LookupError, ValueError):
-                continue
-            if resolved.endswith("@" + mic):
-                verified.add(candidate)
+            candidates = {f"{str(ticker).upper()}@{mic}"}
+            if asset.get("name"):
+                candidates.add(f"{str(asset['name']).upper()}@{mic}")
+            if asset.get("symbol") and "@" in str(asset["symbol"]):
+                candidates.add(str(asset["symbol"]).upper())
+            for candidate in candidates:
+                try:
+                    resolved = client.resolve_symbol(candidate)
+                except (LookupError, ValueError):
+                    continue
+                if resolved.endswith("@" + mic):
+                    verified.add(candidate)
         return client, verified
     except Exception as exc:
         print(f"Finam market data unavailable; technical checks disabled: {str(exc)[:200]}")
