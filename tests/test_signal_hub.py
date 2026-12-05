@@ -824,6 +824,7 @@ class OptionPremiumLedgerTests(unittest.TestCase):
 
 class OptionFinamSyncTests(unittest.TestCase):
     def test_sync_resolves_exact_contract_and_opens_on_premium_quote(self):
+        from datetime import datetime
         from signal_hub.options import parse_option_idea
         from signal_hub.finam_sync import sync_finam_prices
         with tempfile.TemporaryDirectory() as tmp:
@@ -844,7 +845,10 @@ class OptionFinamSyncTests(unittest.TestCase):
                             "observed_at": "2026-12-04T10:05:00+00:00",
                             "source": "Finam option premium"}
 
-            result = sync_finam_prices(ledger, FakeOptionsFinam(), AlwaysOpenTradingCalendar())
+            result = sync_finam_prices(
+                ledger, FakeOptionsFinam(), AlwaysOpenTradingCalendar(),
+                now=datetime.fromisoformat("2026-12-04T10:05:30+00:00"),
+            )
             self.assertEqual(result["option_contracts_resolved"], 1)
             self.assertEqual(result["opened_option_trades"], 1)
             row = ledger.db.execute(
