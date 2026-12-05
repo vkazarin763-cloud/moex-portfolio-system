@@ -133,14 +133,38 @@ def _format_moscow_time(value: str) -> str:
     return parsed.astimezone(ZoneInfo("Europe/Moscow")).strftime("%d.%m.%Y %H:%M МСК")
 
 
-def _message(signal: sqlite3.Row, score: int, decision: str) -> str:
+def _finam_search_code(
+    finam_client: FinamMarketData | None, instrument: str
+) -> str | None:
+    """Return a bare search ticker only when Finam resolves the exact instrument."""
+    if finam_client is None:
+        return None
+    try:
+        resolved = str(finam_client.resolve_symbol(instrument)).strip().upper()
+    except Exception:
+        return None
+    ticker, separator, mic = resolved.partition("@")
+    if not ticker or not separator or not mic:
+        return None
+    return ticker
+
+
+def _message(
+    signal: sqlite3.Row, score: int, decision: str,
+    finam_client: FinamMarketData | None = None,
+) -> str:
     label = "СИЛЬНЫЙ СИГНАЛ" if decision == "immediate" else "СИГНАЛ В ДАЙДЖЕСТЕ"
     parts = [
         f"{label} · {score}/100",
         f"{signal['instrument']} · {signal['direction']}",
+    ]
+    finam_code = _finam_search_code(finam_client, str(signal["instrument"]))
+    if finam_code:
+        parts.append(f"Поиск в Финаме: {finam_code}")
+    parts.extend([
         f"Источник: {signal['source']}",
         f"Опубликован: {_format_moscow_time(signal['published_at'])}",
-    ]
+    ])
     if signal["timeframe"]:
         parts.append(f"Таймфрейм: {signal['timeframe']}")
     if signal["entry_text"]:
@@ -341,7 +365,7 @@ def _evaluate_pending(
         if reserved.rowcount == 0:
             # The same source event was already queued or sent under another signal ID.
             continue
-        message = _message(row, score, decision)
+        message = _message(row, score, decision, finam_client)
         db.execute("""
             INSERT INTO telegram_notification_state
                 (signal_id,decision,score,status,message,updated_at)
