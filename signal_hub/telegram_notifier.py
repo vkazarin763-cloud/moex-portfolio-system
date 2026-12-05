@@ -155,7 +155,7 @@ def _technical_for(
                 return bool(cached["short_h1"]), bool(cached["short_trend"])
         except (TypeError, ValueError):
             pass
-    h1_ok = trend_ok = False
+
     details: dict[str, Any] = {}
     error = None
     try:
@@ -167,14 +167,11 @@ def _technical_for(
         )
         long_result = analyze_technical_confirmation(h1_bars, daily_bars, "LONG", now=now)
         short_result = analyze_technical_confirmation(h1_bars, daily_bars, "SHORT", now=now)
-        h1_ok = bool(long_result["h1_confirmed"] if direction == "LONG"
-                     else short_result["h1_confirmed"])
-        trend_ok = bool(long_result["trend_confirmed"] if direction == "LONG"
-                        else short_result["trend_confirmed"])
         details = {"long": long_result, "short": short_result}
     except Exception as exc:
         error = str(exc)[:300]
         details = {"error": error}
+
     db.execute("""
         INSERT INTO telegram_technical_cache
             (instrument,fetched_at,long_h1,long_trend,short_h1,short_trend,details,last_error)
@@ -193,5 +190,152 @@ def _technical_for(
         json.dumps(details, ensure_ascii=False, default=str), error,
     ))
     db.commit()
-    return h1_ok, trend_ok
+    selected = details.get(direction.lower(), {})
+    return bool(selected.get("h1_confirmed")), bool(selected.get("trend_confirmed"))
 
+
+def _evaluate_pending(
+    db: sqlite3.Connection,
+    verified_futures: set[str],
+    finam_client: FinamMarketData | None,
+) -> int:
+    rows = db.execute("""
+        SELECT s.*,
+               (SELECT COUNT(DISTINCT o.source) FROM signal_observations o
+                WHERE o.canonical_signal_id=s.signal_id) AS independent_sources,
+               (SELECT COUNT(*) FROM signals ss JOIN virtual_trades t ON t.signal_id=ss.signal_id
+                WHERE ss.source=s.source AND t.status='closed') AS source_closed_trades,
+               (SELECT AVG(CASE WHEN t.gross_return_pct > 0 THEN 100.0 ELSE 0.0 END)
+                FROM signals ss JOIN virtual_trades t ON t.signal_id=ss.signal_id
+                WHERE ss.source=s.source AND t.status='closed') AS source_win_rate_pct
+        FROM signals s
+        WHERE s.published_at IS NOT NULL
+          AND s.direction IN ('LONG','SHORT')
+          AND (s.instrument LIKE '%@MISX'
+               OR s.instrument LIKE '%@RTSX' OR s.instrument LIKE '%@RUSX')
+          AND NOT EXISTS (SELECT 1 FROM option_ideas oi WHERE oi.signal_id=s.signal_id)
+          AND NOT EXISTS (
+              SELECT 1 FROM telegram_notification_state n
+              WHERE n.signal_id=s.signal_id AND n.status='sent'
+          )
+        ORDER BY s.published_at DESC
+        LIMIT 500
+    """).fetchall()
+    changed = 0
+    for row in rows:
+        h1_confirmed, trend_confirmed = _technical_for(
+            db, finam_client, str(row["instrument"]), str(row["direction"])
+        )
+        result = evaluate_signal(
+            dict(row),
+            source_closed_trades=int(row["source_closed_trades"] or 0),
+            source_win_rate_pct=(float(row["source_win_rate_pct"])
+                                 if row["source_win_rate_pct"] is not None else None),
+            h1_confirmed=h1_confirmed,
+            trend_confirmed=trend_confirmed,
+            independent_sources=int(row["independent_sources"] or 1),
+            verified_futures=verified_futures,
+        )
+        decision = result["decision"]
+        score = int(result["score"])
+        if decision not in {"immediate", "digest"}:
+            db.execute("""
+                UPDATE telegram_notification_state
+                SET decision=?,score=?,status=CASE WHEN status='sent' THEN 'sent'
+                                                   ELSE 'archived' END,
+                    updated_at=?
+                WHERE signal_id=?
+            """, (decision, score, _now(), row["signal_id"]))
+            continue
+        message = _message(row, score, decision)
+        db.execute("""
+            INSERT INTO telegram_notification_state
+                (signal_id,decision,score,status,message,updated_at)
+            VALUES(?,?,?,?,?,?)
+            ON CONFLICT(signal_id) DO UPDATE SET
+                decision=excluded.decision, score=excluded.score,
+                status=CASE WHEN telegram_notification_state.status='sent'
+                            THEN 'sent' ELSE 'queued' END,
+                message=excluded.message, updated_at=excluded.updated_at
+        """, (row["signal_id"], decision, score, "queued", message, _now()))
+        changed += 1
+    db.commit()
+    return changed
+
+
+def _dispatch_immediate(db: sqlite3.Connection) -> int:
+    rows = db.execute("""
+        SELECT signal_id,message FROM telegram_notification_state
+        WHERE decision='immediate' AND status='queued'
+        ORDER BY updated_at,signal_id
+    """).fetchall()
+    sent = 0
+    for row in rows:
+        try:
+            _send(row["message"])
+        except Exception as exc:
+            db.execute("UPDATE telegram_notification_state SET last_error=?,updated_at=? WHERE signal_id=?",
+                       (str(exc)[:500], _now(), row["signal_id"]))
+            db.commit()
+            raise
+        db.execute("""
+            UPDATE telegram_notification_state
+            SET status='sent',sent_at=?,updated_at=?,last_error=NULL
+            WHERE signal_id=?
+        """, (_now(), _now(), row["signal_id"]))
+        db.commit()
+        sent += 1
+    return sent
+
+
+def _dispatch_digest(db: sqlite3.Connection) -> int:
+    rows = db.execute("""
+        SELECT signal_id,message FROM telegram_notification_state
+        WHERE decision='digest' AND status='queued'
+        ORDER BY updated_at,signal_id
+    """).fetchall()
+    if not rows:
+        return 0
+    message = "MOEX · ДАЙДЖЕСТ СИГНАЛОВ\n\n" + "\n\n".join(row["message"] for row in rows)
+    # Telegram text limit is 4096 characters; split into bounded messages.
+    chunks: list[str] = []
+    current = "MOEX · ДАЙДЖЕСТ СИГНАЛОВ\n\n"
+    for row in rows:
+        item = row["message"] + "\n\n"
+        if len(current) + len(item) > 3800 and current.strip():
+            chunks.append(current.rstrip())
+            current = "MOEX · ДАЙДЖЕСТ СИГНАЛОВ (продолжение)\n\n"
+        current += item
+    if current.strip():
+        chunks.append(current.rstrip())
+    for chunk in chunks:
+        _send(chunk)
+    ids = [row["signal_id"] for row in rows]
+    db.executemany("""
+        UPDATE telegram_notification_state
+        SET status='sent',sent_at=?,updated_at=?,last_error=NULL
+        WHERE signal_id=?
+    """, [(_now(), _now(), signal_id) for signal_id in ids])
+    db.commit()
+    return len(rows)
+
+
+def main() -> None:
+    mode = sys.argv[1] if len(sys.argv) > 1 else "immediate"
+    if mode not in {"immediate", "digest"}:
+        raise SystemExit("Usage: python -m signal_hub.telegram_notifier [immediate|digest]")
+    db = _connect()
+    try:
+        finam_client, verified_futures = _finam_context()
+        evaluated = _evaluate_pending(db, verified_futures, finam_client)
+        sent = _dispatch_immediate(db) if mode == "immediate" else _dispatch_digest(db)
+        print(json.dumps({"mode": mode, "evaluated_or_updated": evaluated,
+                          "verified_futures": len(verified_futures),
+                          "technical_data_available": finam_client is not None,
+                          "signals_sent": sent}, ensure_ascii=False))
+    finally:
+        db.close()
+
+
+if __name__ == "__main__":
+    main()
