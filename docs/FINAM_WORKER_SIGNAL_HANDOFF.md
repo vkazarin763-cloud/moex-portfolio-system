@@ -17,8 +17,8 @@ If the secret is absent, forwarding is skipped. Existing signal collection and T
 ## Delivery behavior
 
 - Only signals already sent by the signal hub's Telegram notifier are eligible.
-- Only LONG/SHORT MOEX stocks and futures are forwarded; option ideas are excluded.
-- Signal IDs are used for sender-side delivery state and Worker-side idempotency.
+- Only LONG/SHORT MOEX stocks (`@MISX`, `@RTSX`, `@RUSX`) and dated futures (`@FORTS`) are forwarded; option ideas are excluded.
+- Signal IDs are used for sender-side delivery state and Worker-side idempotency. When a source post has no publication time, collection time is used for freshness checks.
 - Failed deliveries are retried on a later notifier run.
 - Payload contains source identity, timestamp, instrument, direction, horizon/timeframe and source-provided entry/stop/target metadata plus filter score/decision.
 - The Worker validates freshness and schema, then sends a preview card to its allowlisted Telegram chat.
