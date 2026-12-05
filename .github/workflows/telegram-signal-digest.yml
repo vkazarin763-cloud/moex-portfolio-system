@@ -29,6 +29,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+          FINAM_WORKER_SIGNAL_URL: https://moex-finam-manual-execution.vkazarin763.workers.dev/ingest/external-signal
+          FINAM_WORKER_SIGNAL_SECRET: ${{ secrets.FINAM_WORKER_SIGNAL_SECRET }}
         run: python -m signal_hub.telegram_notifier digest
       - name: Persist Telegram delivery state
         run: |
