@@ -49,6 +49,37 @@ class TelegramNotifierTests(unittest.TestCase):
             "05.12.2026 12:30 МСК",
         )
 
+    def test_identical_source_event_is_queued_only_once_across_signal_ids(self):
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            try:
+                original = db.execute(
+                    "SELECT * FROM signals WHERE signal_id='signal-1'"
+                ).fetchone()
+                values = dict(original)
+                values["signal_id"] = "signal-duplicate-id"
+                values["raw_text"] = "SBER LONG signal copied with different formatting"
+                columns = list(values)
+                db.execute(
+                    "INSERT INTO signals (" + ",".join(columns) + ") VALUES (" +
+                    ",".join("?" for _ in columns) + ")",
+                    [values[column] for column in columns],
+                )
+                db.commit()
+
+                changed = notifier._evaluate_pending(db, set(), None)
+                queued = db.execute(
+                    "SELECT COUNT(*) FROM telegram_notification_state"
+                ).fetchone()[0]
+                fingerprints = db.execute(
+                    "SELECT COUNT(*) FROM telegram_notification_fingerprints"
+                ).fetchone()[0]
+                self.assertEqual(changed, 1)
+                self.assertEqual(queued, 1)
+                self.assertEqual(fingerprints, 1)
+            finally:
+                db.close()
+
     def test_digest_is_queued_then_sent_once(self):
         with patch.object(notifier, "DB_PATH", self.db_path):
             db = notifier._connect()
