@@ -584,6 +584,8 @@ class PendingInstrumentCleanupTests(unittest.TestCase):
             ledger = Ledger(Path(tmp) / "test.sqlite")
             signal = parse_signal("telegram", "u", "$FAKE LONG интрадей",
                                   published_at="2026-12-04T10:00:00+00:00")
+            # Simulate a bad ticker written by an older parser version.
+            signal.instrument = "FAKE@MISX"
             ledger.save_signal(signal.to_dict())
             fake = ValidatingFakeFinam({"price": 1.0, "observed_at": "2026-12-04T10:05:00+00:00",
                                         "source": "Finam Trade API"})
