@@ -110,7 +110,10 @@ def parse_signal(source: str, source_url: str, raw_text: str,
         explicitly_marked = bool(prefix.strip()) or mic is not None
         if ticker in RESERVED:
             continue
-        if explicitly_marked or ticker in MOEX_STOCK_TICKERS:
+        # A hashtag, dollar sign or "ticker:" label alone is not proof that
+        # an uppercase word is a MOEX instrument. Accept known MOEX shares,
+        # or an explicitly exchange-qualified MOEX symbol only.
+        if mic in {"MISX", "RTSX", "RUSX"} or ticker in MOEX_STOCK_TICKERS:
             ticker_match = match
             break
     if ticker_match and instrument is None:
