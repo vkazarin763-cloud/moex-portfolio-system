@@ -1,4 +1,3 @@
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,7 +16,7 @@ class FakeFinam:
 
 
 class InstrumentMetadataTests(unittest.TestCase):
-    def test_finам_catalog_identifies_future_and_underlying(self):
+    def test_finam_catalog_identifies_future_and_underlying(self):
         client = FakeFinam("MXZ6@RTSX", [{
             "symbol": "MXZ6@RTSX", "ticker": "MXZ6", "mic": "RTSX",
             "type": "future", "future_details": {"underlying_symbol": "IMOEX"},
