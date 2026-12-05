@@ -314,6 +314,30 @@ jobs:
           from collections import Counter
           from datetime import datetime, timezone
           from signal_hub.signal_filter import evaluate_signal
+          from signal_hub.finam_marketdata import FinamMarketData
+
+          # RTSX/RUSX are Finam's actual MICs for MOEX futures. Only allow
+          # exact active contracts found in the Finam catalog; never trust a
+          # ticker suffix by itself. If catalog access fails, fail closed.
+          verified_futures = set()
+          catalog_status = "unavailable"
+          try:
+              finam = FinamMarketData()
+              finam._load_assets()
+              for asset in finam._assets_metadata or []:
+                  mic = str(asset.get("mic") or "").upper()
+                  asset_type = str(asset.get("type") or "").upper()
+                  if mic not in {"RTSX", "RUSX"} or "FUTURE" not in asset_type:
+                      continue
+                  ticker = str(asset.get("ticker") or "").upper()
+                  name = str(asset.get("name") or "").upper()
+                  if ticker:
+                      verified_futures.add(f"{ticker}@{mic}")
+                  if name:
+                      verified_futures.add(f"{name}@{mic}")
+              catalog_status = "loaded"
+          except Exception as exc:
+              print(f"Finam futures catalog unavailable; RTSX/RUSX fail closed: {exc}")
 
           db = sqlite3.connect("data/signals.sqlite3")
           db.row_factory = sqlite3.Row
@@ -360,6 +384,7 @@ jobs:
                   source_closed_trades=row["source_closed_trades"] or 0,
                   source_win_rate_pct=row["source_win_rate"],
                   independent_sources=independent,
+                  verified_futures=verified_futures,
               )
               results.append({
                   "signal_id": row["signal_id"], "source": row["source"],
@@ -373,6 +398,8 @@ jobs:
               "scope": "MOEX stocks and futures; options excluded",
               "thresholds": {"immediate": 70, "digest": 45, "archive_below": 45},
               "technical_confirmation": "not yet connected; no H1/trend points awarded",
+              "finam_futures_catalog_status": catalog_status,
+              "verified_rtsx_rusx_contracts": len(verified_futures),
               "evaluated_signals": len(results),
               "decision_counts": dict(counts),
               "items": results[:500]
