@@ -49,6 +49,16 @@ CREATE TABLE IF NOT EXISTS paper_tracking_exclusions (
  signal_id TEXT PRIMARY KEY, reason TEXT NOT NULL,
  FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
 );
+CREATE TABLE IF NOT EXISTS signal_observations (
+ canonical_signal_id TEXT NOT NULL,
+ source TEXT NOT NULL,
+ source_url TEXT NOT NULL,
+ first_seen_at TEXT NOT NULL,
+ last_seen_at TEXT NOT NULL,
+ seen_count INTEGER NOT NULL DEFAULT 1,
+ PRIMARY KEY(canonical_signal_id, source, source_url),
+ FOREIGN KEY(canonical_signal_id) REFERENCES signals(signal_id)
+);
 """
 
 
@@ -77,7 +87,36 @@ class Ledger:
         self.db.executescript(SCHEMA)
         self.db.commit()
 
-    def save_signal(self, signal: dict[str, Any]) -> None:
+    def _record_signal_observation(self, canonical_id: str, signal: dict[str, Any]) -> dict[str, Any]:
+        source = str(signal.get("source") or "unknown")
+        source_url = str(signal.get("source_url") or "")
+        now = str(signal.get("collected_at") or datetime.now(timezone.utc).isoformat())
+        prior = self.db.execute(
+            "SELECT 1 FROM signal_observations WHERE canonical_signal_id=? AND source=? AND source_url=?",
+            (canonical_id, source, source_url),
+        ).fetchone()
+        self.db.execute(
+            """INSERT INTO signal_observations
+               (canonical_signal_id,source,source_url,first_seen_at,last_seen_at,seen_count)
+               VALUES(?,?,?,?,?,1)
+               ON CONFLICT(canonical_signal_id,source,source_url) DO UPDATE SET
+                 last_seen_at=excluded.last_seen_at,
+                 seen_count=signal_observations.seen_count+1""",
+            (canonical_id, source, source_url, now, now),
+        )
+        sources = self.db.execute(
+            "SELECT COUNT(DISTINCT source) FROM signal_observations WHERE canonical_signal_id=?",
+            (canonical_id,),
+        ).fetchone()[0]
+        self.db.commit()
+        return {
+            "canonical_signal_id": canonical_id,
+            "observation_repeat": bool(prior),
+            "distinct_sources": int(sources or 0),
+            "cross_source_confirmed": int(sources or 0) > 1,
+        }
+
+    def save_signal(self, signal: dict[str, Any]) -> dict[str, Any]:
         fields = ["signal_id","source","source_url","author","published_at","collected_at",
                   "instrument","direction","horizon","timeframe","entry_text","entry_price",
                   "stop_price","target_prices","raw_text","completeness","parse_notes"]
@@ -105,7 +144,6 @@ class Ledger:
                 duplicate = row
                 break
             if duplicate:
-                # Restore an instrument previously quarantined by an older parser.
                 if duplicate[2] is None and signal.get("instrument"):
                     self.db.execute(
                         """UPDATE signals SET instrument=?, direction=?, horizon=?, timeframe=?,
@@ -121,14 +159,25 @@ class Ledger:
                             duplicate[0],
                         ),
                     )
-                    self.db.commit()
-                return
+                observed = self._record_signal_observation(duplicate[0], signal)
+                return {"status": "duplicate", **observed}
+
         values[13] = json.dumps(values[13] or [], ensure_ascii=False)
         values[16] = json.dumps(values[16] or [], ensure_ascii=False)
-        self.db.execute(
+        cur = self.db.execute(
             "INSERT OR IGNORE INTO signals (" + ",".join(fields) + ") VALUES (" +
             ",".join("?" for _ in fields) + ")", values)
-        self.db.commit()
+        if cur.rowcount:
+            canonical_id = str(signal["signal_id"])
+            status = "new"
+        else:
+            row = self.db.execute(
+                "SELECT signal_id FROM signals WHERE signal_id=?", (signal.get("signal_id"),)
+            ).fetchone()
+            canonical_id = str(row[0]) if row else str(signal.get("signal_id") or "")
+            status = "duplicate"
+        observed = self._record_signal_observation(canonical_id, signal)
+        return {"status": status, **observed}
 
     def deduplicate_existing_signals(self) -> dict[str, int]:
         """Quarantine legacy copies of the same near-simultaneous public post.
