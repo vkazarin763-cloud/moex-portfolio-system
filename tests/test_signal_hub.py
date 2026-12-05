@@ -91,6 +91,13 @@ class SignalParserTests(unittest.TestCase):
             published_at="2026-12-04T10:00:05+00:00")
         self.assertEqual(first.signal_id, second.signal_id)
 
+    def test_repeated_same_signal_after_ten_minutes_gets_new_id(self):
+        first = parse_signal("telegram", "u", "SBER LONG интрадей",
+                             "2026-12-04T10:00:00+00:00")
+        later = parse_signal("telegram", "u", "SBER LONG интрадей",
+                             "2026-12-04T10:20:00+00:00")
+        self.assertNotEqual(first.signal_id, later.signal_id)
+
     def test_same_post_from_two_providers_has_same_id(self):
         a = parse_signal("telegram-a", "https://t.me/a/1", "SBER LONG интрадей", "2026-12-04T10:00:00+00:00")
         b = parse_signal("telegram-b", "https://t.me/b/9", "SBER LONG интрадей", "2026-12-04T10:00:05+00:00")
