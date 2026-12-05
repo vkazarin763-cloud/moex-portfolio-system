@@ -1433,6 +1433,7 @@ class VirtualTradeAutomaticExitTests(unittest.TestCase):
 
 
 class RepeatedVirtualEntryProtectionTests(unittest.TestCase):
+    # Regression coverage for same-direction signal stacking.
     def test_new_same_direction_signal_does_not_stack_open_virtual_trade(self):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
