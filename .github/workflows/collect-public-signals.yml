@@ -165,6 +165,33 @@ jobs:
             json.dump(result, f, ensure_ascii=False, indent=2)
           print(json.dumps(result, ensure_ascii=False))
           PY
+      - name: Export recent open trade entry audit
+        run: |
+          python - <<'PY'
+          import json, sqlite3
+          db = sqlite3.connect("data/signals.sqlite3")
+          db.row_factory = sqlite3.Row
+          rows = db.execute("""
+            SELECT v.signal_id, v.instrument, v.direction, v.opened_at,
+                   v.entry_price, s.published_at, s.source, s.author,
+                   CASE WHEN v.opened_at >= s.published_at THEN 1 ELSE 0 END
+                     AS quote_not_before_publication
+            FROM virtual_trades v
+            LEFT JOIN signals s ON s.signal_id = v.signal_id
+            WHERE v.status = 'open'
+            ORDER BY v.opened_at DESC
+            LIMIT 200
+          """).fetchall()
+          result = {
+            "open_trade_entries_audited": len(rows),
+            "entries": [dict(r) for r in rows]
+          }
+          with open("recent-open-trades-audit.json", "w", encoding="utf-8") as f:
+            json.dump(result, f, ensure_ascii=False, indent=2)
+          print(json.dumps({"open_trade_entries_audited": len(rows),
+                            "latest_entries": [dict(r) for r in rows[:20]]},
+                           ensure_ascii=False))
+          PY
       - name: Export recently closed virtual trades
         run: |
           python - <<'PY'
@@ -288,6 +315,7 @@ jobs:
           path: |
             collection-summary.json
             open-trades-summary.json
+            recent-open-trades-audit.json
             finam-instrument-diagnostics.json
             closed-trades-summary.json
             options-summary.json
