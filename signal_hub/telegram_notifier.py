@@ -75,6 +75,14 @@ def _connect() -> sqlite3.Connection:
             last_error TEXT
         )
     """)
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS finam_worker_delivery_state (
+            signal_id TEXT PRIMARY KEY,
+            status TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            last_error TEXT
+        )
+    """)
     db.commit()
     return db
 
@@ -477,6 +485,90 @@ def _dispatch_digest(db: sqlite3.Connection) -> int:
     db.commit()
     return len(rows)
 
+
+def _forward_worker_pending(db: sqlite3.Connection) -> dict[str, int]:
+    """Forward already-approved informational signals to the separate manual-execution Worker."""
+    endpoint = os.getenv("FINAM_WORKER_SIGNAL_URL", "").strip()
+    secret = os.getenv("FINAM_WORKER_SIGNAL_SECRET", "").strip()
+    if not endpoint or not secret:
+        return {"forwarded": 0, "skipped_unconfigured": 1, "failed": 0}
+
+    rows = db.execute("""
+        SELECT s.signal_id,s.source,s.source_url,s.published_at,s.collected_at,
+               s.instrument,s.direction,s.horizon,s.timeframe,s.entry_text,
+               s.entry_price,s.stop_price,s.target_prices,
+               n.score,n.decision
+        FROM telegram_notification_state n
+        JOIN signals s ON s.signal_id=n.signal_id
+        LEFT JOIN finam_worker_delivery_state d ON d.signal_id=s.signal_id
+        WHERE n.status='sent'
+          AND d.status IS NOT 'delivered'
+          AND s.instrument IS NOT NULL
+          AND s.direction IN ('LONG','SHORT')
+          AND (s.instrument LIKE '%@MISX'
+               OR s.instrument LIKE '%@RTSX' OR s.instrument LIKE '%@RUSX')
+          AND NOT EXISTS (SELECT 1 FROM option_ideas o WHERE o.signal_id=s.signal_id)
+        ORDER BY n.sent_at,s.signal_id
+        LIMIT 100
+    """).fetchall()
+
+    forwarded = 0
+    failed = 0
+    for row in rows:
+        try:
+            targets = json.loads(row["target_prices"] or "[]")
+        except (TypeError, ValueError):
+            targets = []
+        payload = {
+            "signal_id": str(row["signal_id"]),
+            "source": str(row["source"] or "unknown")[:80],
+            "source_url": str(row["source_url"] or ""),
+            "published_at": row["published_at"],
+            "collected_at": row["collected_at"],
+            "instrument": str(row["instrument"] or "").upper(),
+            "direction": str(row["direction"] or "").upper(),
+            "horizon": row["horizon"],
+            "timeframe": row["timeframe"],
+            "entry_text": row["entry_text"],
+            "entry_price": row["entry_price"],
+            "stop_price": row["stop_price"],
+            "target_prices": targets if isinstance(targets, list) else [],
+            "completeness": "complete" if row["entry_price"] is not None else "incomplete",
+            "score": int(row["score"] or 0),
+            "decision": str(row["decision"] or ""),
+        }
+        try:
+            request = urllib.request.Request(
+                endpoint,
+                data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                headers={
+                    "Content-Type": "application/json",
+                    "X-Signal-Ingest-Secret": secret,
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(request, timeout=15) as response:
+                result = json.loads(response.read().decode("utf-8"))
+                if response.status < 200 or response.status >= 300 or not result.get("ok"):
+                    raise RuntimeError("Worker rejected signal handoff")
+            db.execute("""
+                INSERT INTO finam_worker_delivery_state(signal_id,status,updated_at,last_error)
+                VALUES(?,'delivered',?,NULL)
+                ON CONFLICT(signal_id) DO UPDATE SET
+                    status='delivered',updated_at=excluded.updated_at,last_error=NULL
+            """, (row["signal_id"], _now()))
+            forwarded += 1
+        except Exception as exc:
+            db.execute("""
+                INSERT INTO finam_worker_delivery_state(signal_id,status,updated_at,last_error)
+                VALUES(?,'failed',?,?)
+                ON CONFLICT(signal_id) DO UPDATE SET
+                    status='failed',updated_at=excluded.updated_at,last_error=excluded.last_error
+            """, (row["signal_id"], _now(), type(exc).__name__))
+            failed += 1
+    db.commit()
+    return {"forwarded": forwarded, "skipped_unconfigured": 0, "failed": failed}
+
 def main() -> None:
     mode = sys.argv[1] if len(sys.argv) > 1 else "immediate"
     if mode not in {"immediate", "digest"}:
@@ -487,11 +579,13 @@ def main() -> None:
         finam_client, verified_futures = _finam_context()
         evaluated = _evaluate_pending(db, verified_futures, finam_client)
         sent = _dispatch_immediate(db) if mode == "immediate" else _dispatch_digest(db)
+        worker_delivery = _forward_worker_pending(db)
         print(json.dumps({"mode": mode, "evaluated_or_updated": evaluated,
                           "verified_futures": len(verified_futures),
                           "technical_data_available": finam_client is not None,
                           "telegram_connection_verified": True,
-                          "signals_sent": sent}, ensure_ascii=False))
+                          "signals_sent": sent,
+                          "finam_worker_delivery": worker_delivery}, ensure_ascii=False))
     finally:
         db.close()
 
