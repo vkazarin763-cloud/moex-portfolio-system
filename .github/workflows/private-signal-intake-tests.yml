@@ -1,4 +1,4 @@
-name: Private signal-intake Worker tests
+name: Private signal-intake and source handoff tests
 
 on:
   push:
