@@ -7,6 +7,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from .signal_filter import MAX_SIGNAL_AGE_HOURS
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS signals (
  signal_id TEXT PRIMARY KEY, source TEXT NOT NULL, source_url TEXT NOT NULL,
@@ -237,6 +239,54 @@ class Ledger:
         return {"duplicate_signals_quarantined": duplicate_signals,
                 "duplicate_virtual_trades_quarantined": duplicate_trades}
 
+    def quarantine_stale_pending_signals(self, now: datetime | None = None) -> dict[str, int]:
+        """Permanently exclude pending signals outside the same 72-hour age policy as Telegram."""
+        current = now or datetime.now(timezone.utc)
+        if current.tzinfo is None:
+            current = current.replace(tzinfo=timezone.utc)
+        rows = self.db.execute(
+            """SELECT s.signal_id,s.published_at
+               FROM signals s
+               LEFT JOIN virtual_trades t ON t.signal_id=s.signal_id
+               WHERE t.signal_id IS NULL AND s.instrument IS NOT NULL
+                 AND s.direction IN ('LONG','SHORT') AND s.published_at IS NOT NULL
+                 AND NOT EXISTS (SELECT 1 FROM option_ideas o WHERE o.signal_id=s.signal_id)
+                 AND NOT EXISTS (
+                     SELECT 1 FROM paper_tracking_exclusions x WHERE x.signal_id=s.signal_id
+                 )"""
+        ).fetchall()
+        stale = 0
+        future = 0
+        invalid = 0
+        for signal_id, published_at in rows:
+            try:
+                age_hours = (current - _dt(published_at)).total_seconds() / 3600
+            except (TypeError, ValueError):
+                reason = "Invalid publication timestamp; excluded from virtual tracking"
+                invalid += 1
+            else:
+                if age_hours > MAX_SIGNAL_AGE_HOURS:
+                    reason = (
+                        f"Stale signal: publication is older than "
+                        f"{MAX_SIGNAL_AGE_HOURS} hours; excluded from virtual tracking"
+                    )
+                    stale += 1
+                elif age_hours < 0:
+                    reason = "Future publication timestamp; excluded from virtual tracking"
+                    future += 1
+                else:
+                    continue
+            self.db.execute(
+                "INSERT OR IGNORE INTO paper_tracking_exclusions(signal_id,reason) VALUES(?,?)",
+                (signal_id, reason),
+            )
+        self.db.commit()
+        return {
+            "stale_signals_quarantined": stale,
+            "future_timestamp_signals_quarantined": future,
+            "invalid_timestamp_signals_quarantined": invalid,
+        }
+
     def add_price(self, instrument: str, observed_at: str, price: float, source: str) -> None:
         if price <= 0:
             raise ValueError("Price must be positive")
@@ -258,7 +308,19 @@ class Ledger:
         instrument, direction, published_at, horizon = row
         if not instrument or direction not in ("LONG", "SHORT") or not published_at:
             return False
-        if _dt(observed_at) < _dt(published_at) or price <= 0:
+        try:
+            age_hours = (_dt(observed_at) - _dt(published_at)).total_seconds() / 3600
+        except (TypeError, ValueError):
+            return False
+        if age_hours < 0 or price <= 0:
+            return False
+        if age_hours > MAX_SIGNAL_AGE_HOURS:
+            self.db.execute(
+                """INSERT OR IGNORE INTO paper_tracking_exclusions(signal_id,reason)
+                   VALUES(?,?)""",
+                (signal_id, f"Stale signal: publication is older than {MAX_SIGNAL_AGE_HOURS} hours; excluded from virtual tracking"),
+            )
+            self.db.commit()
             return False
         exists = self.db.execute("SELECT 1 FROM virtual_trades WHERE signal_id=?", (signal_id,)).fetchone()
         if exists:

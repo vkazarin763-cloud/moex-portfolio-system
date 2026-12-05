@@ -24,6 +24,7 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
     sync_now = sync_now.astimezone(timezone.utc)
     sync_now_iso = sync_now.isoformat()
     dedup = ledger.deduplicate_existing_signals()
+    stale_signal_audit = ledger.quarantine_stale_pending_signals(sync_now)
     pending = ledger.pending_virtual_signals()
     result = {"provider": "Finam Trade API", "quotes": 0, "opened_virtual_trades": 0,
               "updated_open_trades": 0, "skipped_prepublication": 0,
@@ -32,6 +33,7 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
               "calendar_errors": [], "opened_virtual_trade_details": [],
               "rejected_pending_instruments": 0, "invalidated_open_trades": 0,
               "blocked_repeated_same_direction": 0,
+              **stale_signal_audit,
               "closed_by_stop_loss": 0, "closed_by_take_profit": 0,
               "closed_by_reverse_signal": 0, "closed_by_time_exit": 0,
               **dedup,
