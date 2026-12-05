@@ -2,6 +2,11 @@ name: Private manual-execution worker tests
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - test/manual-execution-runner
+    paths:
+      - .github/workflows/private-manual-execution-tests.yml
 
 permissions:
   contents: read
