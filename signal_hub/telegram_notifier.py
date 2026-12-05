@@ -15,6 +15,7 @@ from typing import Any
 from .finam_marketdata import FinamMarketData
 from .signal_filter import evaluate_signal
 from .technical_confirmation import analyze_technical_confirmation
+from .instrument_metadata import describe_instrument, validate_trade_levels
 
 DB_PATH = os.getenv("SIGNAL_DB_PATH", "data/signals.sqlite3")
 TELEGRAM_API = "https://api.telegram.org"
@@ -179,6 +180,10 @@ def _message(
         f"{label} · {score}/100",
         f"{signal['instrument']} · {signal['direction']}",
     ]
+    metadata = describe_instrument(finam_client, str(signal["instrument"]))
+    parts.append(f"Тип инструмента: {metadata['instrument_type']}")
+    if metadata.get("underlying_asset"):
+        parts.append(f"Базовый актив: {metadata['underlying_asset']}")
     finam_code = _finam_search_code(finam_client, str(signal["instrument"]))
     if finam_code:
         parts.append(f"Поиск в Финаме: {finam_code}")
@@ -191,13 +196,20 @@ def _message(
     if signal["entry_text"]:
         parts.append(f"Вход: {signal['entry_text']}")
     if signal["stop_price"] is not None:
-        parts.append(f"Стоп: {signal['stop_price']}")
+        parts.append(f"Стоп из источника: {signal['stop_price']}")
     try:
         targets = json.loads(signal["target_prices"] or "[]")
     except (TypeError, ValueError):
         targets = []
     if targets:
-        parts.append("Цели: " + ", ".join(str(value) for value in targets))
+        parts.append("Цели из источника: " + ", ".join(str(value) for value in targets))
+    levels = validate_trade_levels(
+        signal["direction"], signal["entry_price"], signal["stop_price"], targets
+    )
+    if levels["level_warnings"]:
+        parts.append("⚠️ Проверка уровней: " + "; ".join(levels["level_warnings"]))
+    elif signal["entry_price"] is not None and signal["stop_price"] is not None:
+        parts.append("Проверка стопа: корректен относительно цены входа источника")
     return "\n".join(parts)
 
 
