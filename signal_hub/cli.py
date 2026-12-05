@@ -7,6 +7,8 @@ from .ledger import Ledger
 from .parser import parse_signal
 from .sources import PUBLIC_SOURCES, collect_all
 from .finam_sync import sync_finam_prices
+from .finam_marketdata import FinamMarketData
+import os
 
 
 def main() -> None:
@@ -61,7 +63,15 @@ def main() -> None:
     elif args.command == "reset-paper-statistics":
         print(json.dumps(ledger.archive_virtual_statistics(), ensure_ascii=False, indent=2))
     elif args.command == "report":
-        print(json.dumps({**ledger.report(), **ledger.option_report()}, ensure_ascii=False, indent=2))
+        finam_client = None
+        if os.getenv("FINAM_API_SECRET"):
+            try:
+                finam_client = FinamMarketData()
+                finam_client._load_assets()
+            except Exception:
+                finam_client = None
+        print(json.dumps({**ledger.report(finam_client), **ledger.option_report()},
+                         ensure_ascii=False, indent=2))
     else:
         print(f"Initialized {ledger.path}")
     ledger.close()
