@@ -1,0 +1,54 @@
+name: Private manual-execution worker tests
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekdays at 05:00 UTC (07:00 in Finland during winter time).
+    - cron: "0 5 * * 1-5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-manual-execution-tests
+  cancel-in-progress: true
+
+jobs:
+  test-private-worker:
+    # Scheduled runs use main; manual validation can also use the isolated test branch.
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/test/manual-execution-runner'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: private-repo-read
+    steps:
+      - name: Checkout private worker source
+        uses: actions/checkout@v4
+        with:
+          repository: vkazarin763-cloud/moex-finam-manual-execution
+          ref: test/webhook-idempotency
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-worker
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install test dependencies
+        working-directory: private-worker
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Run type check
+        working-directory: private-worker
+        run: npm run typecheck
+
+      - name: Run private worker unit tests
+        working-directory: private-worker
+        run: npm test
+
+      - name: Confirm safe test boundary
+        run: |
+          echo "Private worker source was checked out read-only."
+          echo "No Telegram, Cloudflare, or Finam credentials were used."
+          echo "No deployment or live order submission was performed."
