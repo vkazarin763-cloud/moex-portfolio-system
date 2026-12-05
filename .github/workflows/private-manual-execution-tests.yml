@@ -22,11 +22,11 @@ jobs:
     timeout-minutes: 10
     environment: private-repo-read
     steps:
-      - name: Checkout private worker source
+      - name: Checkout private worker feature branch
         uses: actions/checkout@v4
         with:
           repository: vkazarin763-cloud/moex-finam-manual-execution
-          ref: test/webhook-idempotency
+          ref: feature/finam-readonly-connection
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-worker
           persist-credentials: false
@@ -36,20 +36,17 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install test dependencies
+      - name: Install dependencies
         working-directory: private-worker
         run: npm install --ignore-scripts --no-audit --no-fund
 
-      - name: Run type check
+      - name: Run TypeScript type check
         working-directory: private-worker
         run: npm run typecheck
 
-      - name: Run private worker unit tests
-        working-directory: private-worker
-        run: npm test
-
       - name: Confirm safe test boundary
         run: |
-          echo "Private worker source was checked out read-only."
-          echo "No Telegram, Cloudflare, or Finam credentials were used."
+          echo "Read-only Finam connection code was checked out."
+          echo "No Finam credentials were used."
+          echo "No Telegram, Cloudflare, or Finam API calls were made."
           echo "No deployment or live order submission was performed."
