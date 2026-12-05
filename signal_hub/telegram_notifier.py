@@ -99,16 +99,37 @@ def _validate_telegram() -> None:
             raise RuntimeError(f"Telegram {method} validation failed")
 
 
-def _send(message: str) -> None:
+def _finam_copy_codes(message: str) -> list[str]:
+    """Extract only Finam-resolved bare tickers already included in the message."""
+    prefix = "Поиск в Финаме:"
+    codes: list[str] = []
+    for line in message.splitlines():
+        if line.startswith(prefix):
+            code = line[len(prefix):].strip().upper()
+            if code and len(code) <= 256 and code not in codes:
+                codes.append(code)
+    return codes
+
+
+def _send(message: str, finam_codes: list[str] | None = None) -> None:
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
         raise RuntimeError("TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID must be configured")
-    payload = json.dumps({
+    payload_data: dict[str, Any] = {
         "chat_id": chat_id,
         "text": message,
         "disable_web_page_preview": True,
-    }).encode("utf-8")
+    }
+    codes = list(dict.fromkeys(code.strip().upper() for code in (finam_codes or []) if code.strip()))
+    if codes:
+        payload_data["reply_markup"] = {
+            "inline_keyboard": [
+                [{"text": f"📋 {code}", "copy_text": {"text": code}}]
+                for code in codes
+            ]
+        }
+    payload = json.dumps(payload_data, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(
         f"{TELEGRAM_API}/bot{token}/sendMessage",
         data=payload,
@@ -390,7 +411,7 @@ def _dispatch_immediate(db: sqlite3.Connection) -> int:
     sent = 0
     for row in rows:
         try:
-            _send(row["message"])
+            _send(row["message"], _finam_copy_codes(row["message"]))
         except Exception as exc:
             db.execute("UPDATE telegram_notification_state SET last_error=?,updated_at=? WHERE signal_id=?",
                        (str(exc)[:500], _now(), row["signal_id"]))
@@ -414,20 +435,24 @@ def _dispatch_digest(db: sqlite3.Connection) -> int:
     """).fetchall()
     if not rows:
         return 0
-    message = "MOEX · ДАЙДЖЕСТ СИГНАЛОВ\n\n" + "\n\n".join(row["message"] for row in rows)
     # Telegram text limit is 4096 characters; split into bounded messages.
-    chunks: list[str] = []
+    chunks: list[tuple[str, list[str]]] = []
     current = "MOEX · ДАЙДЖЕСТ СИГНАЛОВ\n\n"
+    current_codes: list[str] = []
     for row in rows:
         item = row["message"] + "\n\n"
         if len(current) + len(item) > 3800 and current.strip():
-            chunks.append(current.rstrip())
+            chunks.append((current.rstrip(), current_codes))
             current = "MOEX · ДАЙДЖЕСТ СИГНАЛОВ (продолжение)\n\n"
+            current_codes = []
         current += item
+        for code in _finam_copy_codes(row["message"]):
+            if code not in current_codes:
+                current_codes.append(code)
     if current.strip():
-        chunks.append(current.rstrip())
-    for chunk in chunks:
-        _send(chunk)
+        chunks.append((current.rstrip(), current_codes))
+    for chunk, codes in chunks:
+        _send(chunk, codes)
     ids = [row["signal_id"] for row in rows]
     db.executemany("""
         UPDATE telegram_notification_state
@@ -436,7 +461,6 @@ def _dispatch_digest(db: sqlite3.Connection) -> int:
     """, [(_now(), _now(), signal_id) for signal_id in ids])
     db.commit()
     return len(rows)
-
 
 def main() -> None:
     mode = sys.argv[1] if len(sys.argv) > 1 else "immediate"
