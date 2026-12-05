@@ -68,6 +68,26 @@ class TelegramNotifierTests(unittest.TestCase):
         with patch.dict(os.environ, {"FINAM_API_SECRET": ""}):
             self.assertEqual(notifier._finam_context(), (None, set()))
 
+    def test_telegram_credentials_and_chat_are_validated_without_sending(self):
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return b'{"ok": true, "result": {}}'
+
+        with patch.dict(os.environ, {
+            "TELEGRAM_BOT_TOKEN": "test-token",
+            "TELEGRAM_CHAT_ID": "-100123",
+        }):
+            with patch.object(notifier.urllib.request, "urlopen",
+                               side_effect=[FakeResponse(), FakeResponse()]) as urlopen:
+                notifier._validate_telegram()
+                self.assertEqual(urlopen.call_count, 2)
+
     def test_technical_confirmation_is_cached_for_both_directions(self):
         class FakeFinam:
             def __init__(self):
