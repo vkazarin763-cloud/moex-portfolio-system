@@ -67,12 +67,12 @@ def _price(text: str, labels: str) -> float | None:
 
 def _dedup_text(text: str) -> str:
     value = text.lower()
-    value = re.sub(r"https?://\\S+", " ", value)
+    value = re.sub(r"https?://\S+", " ", value)
     value = re.sub(r"@[a-z0-9_]+", " ", value)
-    value = re.sub(r"(?:👍|🔥|❤|❤️|👏|💬)\\s*\\d+", " ", value)
-    value = re.sub(r"\\b\\d+\\s*(?:views?|просмотр(?:а|ов)?)\\b", " ", value)
-    value = re.sub(r"\\s+\\d{1,2}:\\d{2}\\s*$", " ", value)
-    value = re.sub(r"[^\\w]+", " ", value, flags=re.UNICODE)
+    value = re.sub(r"(?:👍|🔥|❤|❤️|👏|💬)\s*\d+", " ", value)
+    value = re.sub(r"\b\d+\s*(?:views?|просмотр(?:а|ов)?)\b", " ", value)
+    value = re.sub(r"\s+\d{1,2}:\d{2}\s*$", " ", value)
+    value = re.sub(r"[^\w]+", " ", value, flags=re.UNICODE)
     return " ".join(value.split())
 
 def parse_signal(source: str, source_url: str, raw_text: str,
