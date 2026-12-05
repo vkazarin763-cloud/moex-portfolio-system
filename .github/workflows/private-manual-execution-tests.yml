@@ -22,11 +22,11 @@ jobs:
     timeout-minutes: 10
     environment: private-repo-read
     steps:
-      - name: Checkout private worker feature branch
+      - name: Checkout private worker account snapshot branch
         uses: actions/checkout@v4
         with:
           repository: vkazarin763-cloud/moex-finam-manual-execution
-          ref: feature/finam-readonly-connection
+          ref: feature/finam-account-snapshot
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-worker
           persist-credentials: false
@@ -50,6 +50,6 @@ jobs:
 
       - name: Confirm read-only boundary
         run: |
-          echo "Finam connection check is read-only."
-          echo "No credentials or external broker calls were used."
+          echo "Finam account snapshot uses GET account data only."
+          echo "No credentials or external broker calls were used by tests."
           echo "No deployment or order submission was performed."
