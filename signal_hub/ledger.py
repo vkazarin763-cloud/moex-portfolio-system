@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .signal_filter import MAX_SIGNAL_AGE_HOURS
+from .instrument_metadata import describe_instrument, validate_trade_levels
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS signals (
@@ -712,7 +713,7 @@ class Ledger:
                 {"option_type":r[0],"action":r[1],"trades":r[2],"avg_return_pct":r[3]}
                 for r in by_contract]}
 
-    def report(self) -> dict[str, Any]:
+    def report(self, finam_client=None) -> dict[str, Any]:
         signals = self.db.execute("SELECT COUNT(*), SUM(completeness='complete'), SUM(completeness='incomplete') FROM signals").fetchone()
         trades = self.db.execute("""SELECT COUNT(*), SUM(status='open'), AVG(gross_return_pct)
             FROM virtual_trades WHERE status IN ('open','closed')""").fetchone()
@@ -728,10 +729,58 @@ class Ledger:
             GROUP BY s.source,s.author,s.direction,s.horizon ORDER BY s.source,s.author,s.direction,s.horizon""").fetchall()
         performance = [{"source":r[0],"author":r[1],"direction":r[2],"horizon":r[3],
                         "virtual_trades":r[4],"avg_gross_return_pct":r[5]} for r in grouped]
+        trade_rows = self.db.execute("""
+            SELECT t.signal_id,t.instrument,t.direction,t.horizon,t.opened_at,t.entry_price,
+                   t.latest_at,t.latest_price,t.gross_return_pct,t.status,t.exit_at,t.exit_price,
+                   t.exit_reason,s.stop_price,s.target_prices
+            FROM virtual_trades t JOIN signals s ON s.signal_id=t.signal_id
+            WHERE t.status IN ('open','closed')
+            ORDER BY t.opened_at DESC,t.signal_id
+        """).fetchall()
+        virtual_trade_details = []
+        type_groups: dict[str, dict[str, Any]] = {}
+        for row in trade_rows:
+            (signal_id,instrument,direction,horizon,opened_at,entry_price,latest_at,
+             latest_price,return_pct,status,exit_at,exit_price,exit_reason,stop_price,
+             target_json) = row
+            metadata = describe_instrument(finam_client, instrument)
+            levels = validate_trade_levels(direction, entry_price, stop_price, target_json)
+            virtual_trade_details.append({
+                "signal_id": signal_id, "instrument": instrument, **metadata,
+                "direction": direction, "horizon": horizon, "status": status,
+                "opened_at": opened_at, "entry_price": entry_price,
+                "latest_at": latest_at, "latest_price": latest_price,
+                "gross_return_pct": round(return_pct, 4), "stop_price": stop_price,
+                "target_prices": json.loads(target_json or "[]") if target_json else [],
+                **levels, "exit_at": exit_at, "exit_price": exit_price,
+                "exit_reason": exit_reason,
+            })
+            group = type_groups.setdefault(metadata["instrument_type"], {
+                "instrument_type": metadata["instrument_type"], "tracked_trades": 0,
+                "open_trades": 0, "closed_trades": 0, "wins": 0, "losses": 0,
+                "avg_closed_return_pct": None,
+            })
+            group["tracked_trades"] += 1
+            if status == "open":
+                group["open_trades"] += 1
+            else:
+                group["closed_trades"] += 1
+                group["wins"] += int(return_pct > 0)
+                group["losses"] += int(return_pct < 0)
+        for group in type_groups.values():
+            returns = [item["gross_return_pct"] for item in virtual_trade_details
+                       if item["instrument_type"] == group["instrument_type"]
+                       and item["status"] == "closed"]
+            if returns:
+                group["avg_closed_return_pct"] = round(sum(returns) / len(returns), 4)
+            closed = group["closed_trades"]
+            group["win_rate_pct"] = round(group["wins"] / closed * 100, 2) if closed else None
         return {"signals_total": signals[0], "signals_complete": signals[1] or 0,
                 "signals_incomplete": signals[2] or 0, "virtual_trades_total": trades[0],
                 "virtual_trades_open": trades[1] or 0, "virtual_trades_invalid": invalid_trades, "virtual_trades_archived": archived_trades,
                 "all_virtual_trades_avg_gross_return_pct": trades[2],
+                "virtual_trade_details": virtual_trade_details,
+                "performance_by_instrument_type": list(type_groups.values()),
                 "signals_by_source": {k:v for k,v in sources},
                 "performance_by_source_author_direction_horizon": performance}
 
