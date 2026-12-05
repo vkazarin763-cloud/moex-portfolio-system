@@ -457,8 +457,47 @@ class Ledger:
                 "performance_by_source_author_direction_horizon": performance}
 
     def source_performance_report(self) -> dict[str, Any]:
-        """Rank signal sources/authors using closed trades; show open trades separately."""
-        rows = self.db.execute("""
+        """Rank sources and authors on closed trades; expose open trades separately."""
+        def aggregate(group_field: str) -> list[dict[str, Any]]:
+            if group_field not in {"source", "author"}:
+                raise ValueError("Unsupported performance grouping")
+            key_expr = ("s.source" if group_field == "source" else
+                        "COALESCE(NULLIF(TRIM(s.author), ''), 'unknown')")
+            rows = self.db.execute(f"""
+                SELECT {key_expr} AS group_name,
+                       COUNT(t.signal_id) AS tracked_trades,
+                       SUM(CASE WHEN t.status='closed' THEN 1 ELSE 0 END) AS closed_trades,
+                       SUM(CASE WHEN t.status='open' THEN 1 ELSE 0 END) AS open_trades,
+                       SUM(CASE WHEN t.status='closed' AND t.gross_return_pct > 0 THEN 1 ELSE 0 END) AS wins,
+                       SUM(CASE WHEN t.status='closed' AND t.gross_return_pct < 0 THEN 1 ELSE 0 END) AS losses,
+                       AVG(CASE WHEN t.status='closed' THEN t.gross_return_pct END) AS avg_closed_return_pct,
+                       SUM(CASE WHEN t.status='closed' THEN t.gross_return_pct ELSE 0 END) AS sum_closed_return_pct,
+                       AVG(CASE WHEN t.status='open' THEN t.gross_return_pct END) AS avg_open_return_pct
+                FROM signals s
+                JOIN virtual_trades t ON t.signal_id=s.signal_id
+                WHERE t.status IN ('open','closed')
+                GROUP BY group_name
+                ORDER BY avg_closed_return_pct DESC, closed_trades DESC, group_name
+            """).fetchall()
+            groups = []
+            for row in rows:
+                closed = row[2] or 0
+                wins = row[4] or 0
+                groups.append({
+                    group_field: row[0], "tracked_trades": row[1],
+                    "closed_trades": closed, "open_trades": row[3] or 0,
+                    "wins": wins, "losses": row[5] or 0,
+                    "win_rate_pct": round(wins / closed * 100, 2) if closed else None,
+                    "avg_closed_return_pct": round(row[6], 4) if row[6] is not None else None,
+                    "sum_closed_return_pct": round(row[7] or 0, 4),
+                    "avg_open_return_pct": round(row[8], 4) if row[8] is not None else None,
+                })
+            ranked = [item for item in groups if item["closed_trades"] > 0]
+            for index, item in enumerate(ranked, 1):
+                item["rank"] = index
+            return ranked
+
+        pair_rows = self.db.execute("""
             SELECT s.source, COALESCE(NULLIF(TRIM(s.author), ''), 'unknown') AS author,
                    COUNT(t.signal_id) AS tracked_trades,
                    SUM(CASE WHEN t.status='closed' THEN 1 ELSE 0 END) AS closed_trades,
@@ -467,19 +506,16 @@ class Ledger:
                    SUM(CASE WHEN t.status='closed' AND t.gross_return_pct < 0 THEN 1 ELSE 0 END) AS losses,
                    AVG(CASE WHEN t.status='closed' THEN t.gross_return_pct END) AS avg_closed_return_pct,
                    SUM(CASE WHEN t.status='closed' THEN t.gross_return_pct ELSE 0 END) AS sum_closed_return_pct,
-                   AVG(CASE WHEN t.status='open' THEN t.gross_return_pct END) AS avg_open_return_pct,
-                   AVG(t.gross_return_pct) AS avg_all_return_pct
-            FROM signals s
-            JOIN virtual_trades t ON t.signal_id=s.signal_id
+                   AVG(CASE WHEN t.status='open' THEN t.gross_return_pct END) AS avg_open_return_pct
+            FROM signals s JOIN virtual_trades t ON t.signal_id=s.signal_id
             WHERE t.status IN ('open','closed')
             GROUP BY s.source, author
             ORDER BY avg_closed_return_pct DESC, closed_trades DESC, s.source, author
         """).fetchall()
-        groups = []
-        for row in rows:
-            closed = row[3] or 0
-            wins = row[5] or 0
-            groups.append({
+        pairs = []
+        for row in pair_rows:
+            closed, wins = row[3] or 0, row[5] or 0
+            pairs.append({
                 "source": row[0], "author": row[1], "tracked_trades": row[2],
                 "closed_trades": closed, "open_trades": row[4] or 0,
                 "wins": wins, "losses": row[6] or 0,
@@ -487,16 +523,17 @@ class Ledger:
                 "avg_closed_return_pct": round(row[7], 4) if row[7] is not None else None,
                 "sum_closed_return_pct": round(row[8] or 0, 4),
                 "avg_open_return_pct": round(row[9], 4) if row[9] is not None else None,
-                "avg_all_return_pct": round(row[10], 4) if row[10] is not None else None,
             })
-        ranked = [item for item in groups if item["closed_trades"] > 0]
-        for index, item in enumerate(ranked, 1):
+        ranked_pairs = [item for item in pairs if item["closed_trades"] > 0]
+        for index, item in enumerate(ranked_pairs, 1):
             item["rank"] = index
         return {
             "ranking_basis": "closed virtual trades only; gross return before fees",
-            "minimum_sample_warning": "Small samples are descriptive, not proof of source quality",
-            "ranked_sources_authors": ranked,
-            "all_sources_authors": groups,
+            "minimum_sample_warning": "Rankings with fewer than 5 closed trades are preliminary; small samples are not proof of source quality",
+            "ranked_sources": aggregate("source"),
+            "ranked_authors": aggregate("author"),
+            "ranked_sources_authors": ranked_pairs,
+            "all_sources_authors": pairs,
         }
 
     def close(self) -> None:
