@@ -9,6 +9,7 @@ import urllib.request
 from datetime import datetime, timezone
 from typing import Any
 
+from .finam_marketdata import FinamMarketData
 from .signal_filter import evaluate_signal
 
 DB_PATH = os.getenv("SIGNAL_DB_PATH", "data/signals.sqlite3")
@@ -87,7 +88,39 @@ def _message(signal: sqlite3.Row, score: int, decision: str) -> str:
     return "\n".join(parts)
 
 
-def _evaluate_pending(db: sqlite3.Connection) -> int:
+def _verified_futures() -> set[str]:
+    """Resolve futures against Finam's active derivatives directory; fail closed."""
+    if not os.getenv("FINAM_API_SECRET"):
+        return set()
+    try:
+        client = FinamMarketData()
+        client._load_assets()
+        verified: set[str] = set()
+        for asset in client._assets_metadata or []:
+            mic = str(asset.get("mic") or "").upper()
+            asset_type = str(asset.get("type") or "").lower()
+            if mic not in {"RTSX", "RUSX"} or not (
+                "future" in asset_type or asset.get("future_details")
+            ):
+                continue
+            ticker = asset.get("ticker")
+            if not ticker:
+                continue
+            candidate = f"{str(ticker).upper()}@{mic}"
+            try:
+                resolved = client.resolve_symbol(candidate)
+            except (LookupError, ValueError):
+                continue
+            if resolved.endswith("@" + mic):
+                verified.add(candidate)
+        return verified
+    except Exception as exc:
+        # A catalog outage must not turn an unverified contract into an alert.
+        print(f"Finam futures verification unavailable: {str(exc)[:200]}")
+        return set()
+
+
+def _evaluate_pending(db: sqlite3.Connection, verified_futures: set[str]) -> int:
     rows = db.execute("""
         SELECT s.*,
                (SELECT COUNT(DISTINCT o.source) FROM signal_observations o
@@ -100,7 +133,8 @@ def _evaluate_pending(db: sqlite3.Connection) -> int:
         FROM signals s
         WHERE s.published_at IS NOT NULL
           AND s.direction IN ('LONG','SHORT')
-          AND s.instrument LIKE '%@MISX'
+          AND (s.instrument LIKE '%@MISX'
+               OR s.instrument LIKE '%@RTSX' OR s.instrument LIKE '%@RUSX')
           AND NOT EXISTS (SELECT 1 FROM option_ideas oi WHERE oi.signal_id=s.signal_id)
           AND NOT EXISTS (
               SELECT 1 FROM telegram_notification_state n
@@ -111,8 +145,6 @@ def _evaluate_pending(db: sqlite3.Connection) -> int:
     """).fetchall()
     changed = 0
     for row in rows:
-        # Only MOEX-listed shares are eligible until futures are matched against
-        # the live Finam derivatives catalog. Never infer a futures contract.
         source_count = int(row["independent_sources"] or 1)
         result = evaluate_signal(
             dict(row),
@@ -122,7 +154,7 @@ def _evaluate_pending(db: sqlite3.Connection) -> int:
             independent_sources=source_count,
             h1_confirmed=False,
             trend_confirmed=False,
-            verified_futures=set(),
+            verified_futures=verified_futures,
         )
         decision = result["decision"]
         score = int(result["score"])
@@ -214,9 +246,11 @@ def main() -> None:
         raise SystemExit("Usage: python -m signal_hub.telegram_notifier [immediate|digest]")
     db = _connect()
     try:
-        evaluated = _evaluate_pending(db)
+        verified_futures = _verified_futures()
+        evaluated = _evaluate_pending(db, verified_futures)
         sent = _dispatch_immediate(db) if mode == "immediate" else _dispatch_digest(db)
         print(json.dumps({"mode": mode, "evaluated_or_updated": evaluated,
+                          "verified_futures": len(verified_futures),
                           "signals_sent": sent}, ensure_ascii=False))
     finally:
         db.close()
