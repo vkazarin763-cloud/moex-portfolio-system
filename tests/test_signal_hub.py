@@ -1006,3 +1006,38 @@ class OptionExpiryAssociationTests(unittest.TestCase):
         )
         self.assertEqual([leg["expiration_date"] for leg in legs],
                          ["2026-12-18", "2026-12-18"])
+
+
+class RealWorldOptionSpreadParsingTests(unittest.TestCase):
+    def test_smartlab_bull_call_spread_with_grouped_strikes(self):
+        from signal_hub.option_strategy_parser import (
+            analyze_option_strategy, extract_option_legs, resolve_moex_underlying,
+        )
+        title = "Как продать кусок будущего. Опционы на SiZ6"
+        raw = (
+            "Допустим, инвестор ожидает умеренное ослабление рубля к 17 декабря. "
+            "Покупаем право на рост. На скриншоте есть два опциона Call с одинаковой "
+            "датой исполнения: Call 81 000 — цена покупки 2 254 рубля. "
+            "Call 83 500 — цена продажи 650 рублей. "
+            "Так получается Bull Call Spread."
+        )
+        published = "2026-12-02T12:00:00+00:00"
+        legs = extract_option_legs(raw, published)
+        self.assertEqual([x["strike"] for x in legs], [81000.0, 83500.0])
+        self.assertEqual([x["action"] for x in legs], ["BUY", "SELL"])
+        self.assertEqual([x["expiration_date"] for x in legs],
+                         ["2026-12-17", "2026-12-17"])
+        self.assertTrue(all(x["expiration_year_inferred"] for x in legs))
+        self.assertEqual(resolve_moex_underlying(title + " " + raw)["symbol"], "SIZ6")
+        analysis = analyze_option_strategy(title, raw, legs)
+        self.assertEqual(analysis["strategy_family"], "VERTICAL_SPREAD")
+        self.assertFalse(analysis["is_actionable_candidate"])
+
+    def test_explicit_year_expiry_is_not_marked_inferred(self):
+        from signal_hub.option_strategy_parser import extract_option_legs
+        legs = extract_option_legs(
+            "BUY CALL 81 000. Экспирация 17.12.2026."
+        )
+        self.assertEqual(legs[0]["expiration_date"], "2026-12-17")
+        self.assertFalse(legs[0]["expiration_year_inferred"])
+        self.assertEqual(legs[0]["resolution_status"], "parsed")
