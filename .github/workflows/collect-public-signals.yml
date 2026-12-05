@@ -18,8 +18,30 @@ jobs:
     timeout-minutes: 15
     env:
       FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+      # Make the system CA store (including Russian Trusted CA) available to Python requests.
+      REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
     steps:
       - uses: actions/checkout@v4
+      - name: Install Russian Trusted CA certificates for MOEX ISS
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ca-certificates openssl curl
+          sudo install -d -m 0755 /usr/local/share/ca-certificates
+          curl --fail --show-error --location --retry 3 \
+            https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt \
+            -o /tmp/russian_trusted_root_ca.crt
+          curl --fail --show-error --location --retry 3 \
+            https://gu-st.ru/content/lending/russian_trusted_sub_ca_pem.crt \
+            -o /tmp/russian_trusted_sub_ca.crt
+          # Accept PEM certificates only; never disable TLS verification.
+          openssl x509 -in /tmp/russian_trusted_root_ca.crt -noout -subject
+          openssl x509 -in /tmp/russian_trusted_sub_ca.crt -noout -subject
+          sudo install -m 0644 /tmp/russian_trusted_root_ca.crt \
+            /usr/local/share/ca-certificates/russian_trusted_root_ca.crt
+          sudo install -m 0644 /tmp/russian_trusted_sub_ca.crt \
+            /usr/local/share/ca-certificates/russian_trusted_sub_ca.crt
+          sudo update-ca-certificates
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
