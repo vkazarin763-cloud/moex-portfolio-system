@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, datetime
 
 
 def analyze_option_strategy(title: str, raw_text: str, legs: list[dict] | None = None) -> dict:
@@ -20,7 +20,7 @@ def analyze_option_strategy(title: str, raw_text: str, legs: list[dict] | None =
         family = "BUTTERFLY"
     elif re.search(r"кондор|condor", text):
         family = "CONDOR"
-    elif re.search(r"вертикальн\\w* спред|vertical spread|bull\\s+(?:call|put)\\s+spread|bear\\s+(?:call|put)\\s+spread|бычь\\w* спред|медвеж\\w* спред", text):
+    elif re.search(r"вертикальн\w* спред|vertical spread|bull\s+(?:call|put)\s+spread|bear\s+(?:call|put)\s+spread|бычь\w* спред|медвеж\w* спред", text):
         family = "VERTICAL_SPREAD"
     elif re.search(r"коллар|collar|покрыт\w* колл|covered call", text):
         family = "COLLAR_OR_COVERED_CALL"
