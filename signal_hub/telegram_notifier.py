@@ -437,13 +437,13 @@ def _dispatch_digest(db: sqlite3.Connection) -> int:
         return 0
     # Telegram text limit is 4096 characters; split into bounded messages.
     chunks: list[tuple[str, list[str]]] = []
-    current = "MOEX · ДАЙДЖЕСТ СИГНАЛОВ\\n\\n"
+    current = "MOEX · ДАЙДЖЕСТ СИГНАЛОВ\n\n"
     current_codes: list[str] = []
     for row in rows:
-        item = row["message"] + "\\n\\n"
+        item = row["message"] + "\n\n"
         if len(current) + len(item) > 3800 and current.strip():
             chunks.append((current.rstrip(), current_codes))
-            current = "MOEX · ДАЙДЖЕСТ СИГНАЛОВ (продолжение)\\n\\n"
+            current = "MOEX · ДАЙДЖЕСТ СИГНАЛОВ (продолжение)\n\n"
             current_codes = []
         current += item
         for code in _finam_copy_codes(row["message"]):
