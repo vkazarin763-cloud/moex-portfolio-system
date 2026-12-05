@@ -82,6 +82,15 @@ class SignalParserTests(unittest.TestCase):
         self.assertEqual(parse_signal("x", "u", "LKOH LONG среднесрок").horizon, "medium")
         self.assertEqual(parse_signal("x", "u", "SBER LONG долгосрок").horizon, "long")
 
+    def test_signal_fingerprint_ignores_telegram_view_and_reaction_counters(self):
+        first = parse_signal("telegram-a", "https://t.me/a/1",
+            "SBER LONG интрадей 👍 4 120 views 10:00",
+            published_at="2026-12-04T10:00:00+00:00")
+        second = parse_signal("telegram-b", "https://t.me/b/9",
+            "SBER LONG интрадей 👍 9 245 views 10:00",
+            published_at="2026-12-04T10:00:05+00:00")
+        self.assertEqual(first.signal_id, second.signal_id)
+
     def test_same_post_from_two_providers_has_same_id(self):
         a = parse_signal("telegram-a", "https://t.me/a/1", "SBER LONG интрадей", "2026-12-04T10:00:00+00:00")
         b = parse_signal("telegram-b", "https://t.me/b/9", "SBER LONG интрадей", "2026-12-04T10:00:05+00:00")
