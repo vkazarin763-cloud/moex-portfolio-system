@@ -130,6 +130,64 @@ class Ledger:
             ",".join("?" for _ in fields) + ")", values)
         self.db.commit()
 
+    def deduplicate_existing_signals(self) -> dict[str, int]:
+        """Quarantine legacy copies of the same near-simultaneous public post.
+
+        Keep the earliest virtual entry as canonical. Duplicate rows and trades are
+        retained for audit, but excluded from future tracking and performance.
+        """
+        rows = self.db.execute(
+            """SELECT signal_id,raw_text,instrument,direction,published_at
+               FROM signals WHERE published_at IS NOT NULL
+               ORDER BY published_at,signal_id"""
+        ).fetchall()
+        groups: dict[tuple[str, str, str, str], list[tuple]] = {}
+        for row in rows:
+            signal_id, raw_text, instrument, direction, published_at = row
+            if direction not in ("LONG", "SHORT"):
+                continue
+            try:
+                published = _dt(published_at)
+                bucket_minute = (published.minute // 10) * 10
+                bucket = published.replace(minute=bucket_minute, second=0, microsecond=0).isoformat()
+            except (TypeError, ValueError):
+                continue
+            key = (bucket, direction, instrument or "unknown", _normalized_signal_text(raw_text or ""))
+            groups.setdefault(key, []).append(row)
+
+        duplicate_signals = 0
+        duplicate_trades = 0
+        for group in groups.values():
+            if len(group) < 2:
+                continue
+            ids = [row[0] for row in group]
+            placeholders = ",".join("?" for _ in ids)
+            trade_rows = self.db.execute(
+                f"""SELECT signal_id,opened_at FROM virtual_trades
+                    WHERE signal_id IN ({placeholders}) AND status IN ('open','closed')
+                    ORDER BY opened_at,signal_id""", ids
+            ).fetchall()
+            canonical_id = trade_rows[0][0] if trade_rows else group[0][0]
+            for row in group:
+                signal_id = row[0]
+                if signal_id == canonical_id:
+                    continue
+                cur = self.db.execute(
+                    """UPDATE virtual_trades SET status='duplicate',
+                       exit_reason=? WHERE signal_id=? AND status IN ('open','closed')""",
+                    (f"Duplicate public signal copy; canonical signal {canonical_id}", signal_id),
+                )
+                duplicate_trades += cur.rowcount
+                self.db.execute(
+                    """INSERT OR IGNORE INTO paper_tracking_exclusions(signal_id,reason)
+                       VALUES(?,?)""",
+                    (signal_id, f"Duplicate public signal copy; canonical signal {canonical_id}"),
+                )
+                duplicate_signals += 1
+        self.db.commit()
+        return {"duplicate_signals_quarantined": duplicate_signals,
+                "duplicate_virtual_trades_quarantined": duplicate_trades}
+
     def add_price(self, instrument: str, observed_at: str, price: float, source: str) -> None:
         if price <= 0:
             raise ValueError("Price must be positive")
