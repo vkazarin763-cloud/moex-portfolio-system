@@ -61,9 +61,12 @@ def _normalized_signal_text(value: str) -> str:
     value = value.lower()
     value = re.sub(r"https?://\S+", " ", value)
     value = re.sub(r"@[a-z0-9_]+", " ", value)
+    # Ignore Telegram preview metadata that changes on every collection.
+    value = re.sub(r"(?:👍|🔥|❤|❤️|👏|💬)\s*\d+", " ", value)
+    value = re.sub(r"\b\d+\s*(?:views?|просмотр(?:а|ов)?)\b", " ", value)
+    value = re.sub(r"\s+\d{1,2}:\d{2}\s*$", " ", value)
     value = re.sub(r"[^\w]+", " ", value, flags=re.UNICODE)
     return " ".join(value.split())
-
 
 class Ledger:
     def __init__(self, path: str | Path = "data/signals.sqlite3"):
@@ -84,18 +87,25 @@ class Ledger:
         if published_at:
             day = published_at[:10]
             existing = self.db.execute(
-                "SELECT signal_id, raw_text, instrument FROM signals WHERE substr(published_at,1,10)=?",
+                "SELECT signal_id, raw_text, instrument, direction, published_at FROM signals WHERE substr(published_at,1,10)=?",
                 (day,),
             ).fetchall()
             normalized = _normalized_signal_text(raw_text)
-            duplicate = next(
-                (row for row in existing if _normalized_signal_text(row[1]) == normalized),
-                None,
-            )
+            duplicate = None
+            for row in existing:
+                if _normalized_signal_text(row[1]) != normalized or row[3] != signal.get("direction"):
+                    continue
+                if row[2] and signal.get("instrument") and row[2] != signal.get("instrument"):
+                    continue
+                try:
+                    if row[4] and abs((_dt(published_at) - _dt(row[4])).total_seconds()) > 600:
+                        continue
+                except (TypeError, ValueError):
+                    continue
+                duplicate = row
+                break
             if duplicate:
-                # A previous parser/catalog version may have quarantined this idea by
-                # clearing its instrument. Re-collection must be able to restore it
-                # when the current parser recognizes the contract and Finam can resolve it.
+                # Restore an instrument previously quarantined by an older parser.
                 if duplicate[2] is None and signal.get("instrument"):
                     self.db.execute(
                         """UPDATE signals SET instrument=?, direction=?, horizon=?, timeframe=?,
@@ -493,8 +503,11 @@ class Ledger:
                     "avg_open_return_pct": round(row[8], 4) if row[8] is not None else None,
                 })
             ranked = [item for item in groups if item["closed_trades"] > 0]
-            for index, item in enumerate(ranked, 1):
-                item["rank"] = index
+            eligible = [item for item in ranked if item["closed_trades"] >= 5]
+            eligible_rank = {id(item): index for index, item in enumerate(eligible, 1)}
+            for item in ranked:
+                item["sample_status"] = "sufficient" if item["closed_trades"] >= 5 else "preliminary"
+                item["rank"] = eligible_rank.get(id(item))
             return ranked
 
         pair_rows = self.db.execute("""
@@ -525,15 +538,52 @@ class Ledger:
                 "avg_open_return_pct": round(row[9], 4) if row[9] is not None else None,
             })
         ranked_pairs = [item for item in pairs if item["closed_trades"] > 0]
-        for index, item in enumerate(ranked_pairs, 1):
+        for item in ranked_pairs:
+            item["sample_status"] = "sufficient" if item["closed_trades"] >= 5 else "preliminary"
+            item["rank"] = None
+        eligible_pairs = [item for item in ranked_pairs if item["closed_trades"] >= 5]
+        for index, item in enumerate(eligible_pairs, 1):
             item["rank"] = index
+        def aggregate_dimension(field: str) -> list[dict[str, Any]]:
+            if field not in {"direction", "instrument", "horizon"}:
+                raise ValueError("Unsupported performance dimension")
+            rows = self.db.execute(f"""
+                SELECT COALESCE(NULLIF(TRIM(s.{field}), ''), 'unknown') AS dimension,
+                       COUNT(*) AS tracked,
+                       SUM(t.status='closed') AS closed,
+                       SUM(t.status='open') AS opened,
+                       SUM(CASE WHEN t.status='closed' AND t.gross_return_pct > 0 THEN 1 ELSE 0 END) AS wins,
+                       AVG(CASE WHEN t.status='closed' THEN t.gross_return_pct END) AS avg_closed,
+                       SUM(CASE WHEN t.status='closed' THEN t.gross_return_pct ELSE 0 END) AS sum_closed
+                FROM signals s JOIN virtual_trades t ON t.signal_id=s.signal_id
+                WHERE t.status IN ('open','closed')
+                GROUP BY dimension
+                ORDER BY closed DESC, dimension
+            """).fetchall()
+            result = []
+            for row in rows:
+                closed = row[2] or 0
+                result.append({
+                    field: row[0], "tracked_trades": row[1], "closed_trades": closed,
+                    "open_trades": row[3] or 0, "wins": row[4] or 0,
+                    "win_rate_pct": round((row[4] or 0) / closed * 100, 2) if closed else None,
+                    "avg_closed_return_pct": round(row[5], 4) if row[5] is not None else None,
+                    "sum_closed_return_pct": round(row[6] or 0, 4),
+                    "sample_status": "sufficient" if closed >= 5 else "preliminary",
+                })
+            return result
+
         return {
             "ranking_basis": "closed virtual trades only; gross return before fees",
-            "minimum_sample_warning": "Rankings with fewer than 5 closed trades are preliminary; small samples are not proof of source quality",
+            "minimum_sample_trades": 5,
+            "minimum_sample_warning": "Only groups with at least 5 closed trades receive a rank; smaller samples are preliminary and must not be treated as evidence of source quality",
             "ranked_sources": aggregate("source"),
             "ranked_authors": aggregate("author"),
             "ranked_sources_authors": ranked_pairs,
             "all_sources_authors": pairs,
+            "performance_by_direction": aggregate_dimension("direction"),
+            "performance_by_instrument": aggregate_dimension("instrument"),
+            "performance_by_horizon": aggregate_dimension("horizon"),
         }
 
     def close(self) -> None:

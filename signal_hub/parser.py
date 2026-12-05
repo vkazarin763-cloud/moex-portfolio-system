@@ -69,9 +69,11 @@ def _dedup_text(text: str) -> str:
     value = text.lower()
     value = re.sub(r"https?://\S+", " ", value)
     value = re.sub(r"@[a-z0-9_]+", " ", value)
+    value = re.sub(r"(?:👍|🔥|❤|❤️|👏|💬)\s*\d+", " ", value)
+    value = re.sub(r"\b\d+\s*(?:views?|просмотр(?:а|ов)?)\b", " ", value)
+    value = re.sub(r"\s+\d{1,2}:\d{2}\s*$", " ", value)
     value = re.sub(r"[^\w]+", " ", value, flags=re.UNICODE)
     return " ".join(value.split())
-
 
 def parse_signal(source: str, source_url: str, raw_text: str,
                  published_at: str | None = None, author: str | None = None) -> Signal:
@@ -152,10 +154,18 @@ def parse_signal(source: str, source_url: str, raw_text: str,
         notes.append("Target not specified")
 
     completeness = "complete" if instrument and direction and horizon and (entry is not None or re.search(r"выше|ниже|пробой|закреп", text, re.I)) else "incomplete"
-    # Same normalized post copied between public providers on the same UTC date
-    # gets one stable ID. Different dates remain distinct.
-    day = published_at[:10] if published_at else "undated"
-    canonical = f"{day}|{_dedup_text(text)}"
+    # Copies collected by different public providers within the same 10-minute
+    # publication window share an ID; later repeated calls remain distinct.
+    if published_at:
+        try:
+            published_dt = datetime.fromisoformat(published_at.replace("Z", "+00:00"))
+            minute_bucket = (published_dt.minute // 10) * 10
+            publication_bucket = published_dt.replace(minute=minute_bucket, second=0, microsecond=0).isoformat()
+        except ValueError:
+            publication_bucket = published_at[:16]
+    else:
+        publication_bucket = "undated"
+    canonical = f"{publication_bucket}|{_dedup_text(text)}"
     digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:20]
     return Signal(
         signal_id=digest, source=source, source_url=source_url, author=author,

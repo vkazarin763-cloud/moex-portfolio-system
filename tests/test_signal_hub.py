@@ -82,6 +82,22 @@ class SignalParserTests(unittest.TestCase):
         self.assertEqual(parse_signal("x", "u", "LKOH LONG среднесрок").horizon, "medium")
         self.assertEqual(parse_signal("x", "u", "SBER LONG долгосрок").horizon, "long")
 
+    def test_signal_fingerprint_ignores_telegram_view_and_reaction_counters(self):
+        first = parse_signal("telegram-a", "https://t.me/a/1",
+            "SBER LONG интрадей 👍 4 120 views 10:00",
+            published_at="2026-12-04T10:00:00+00:00")
+        second = parse_signal("telegram-b", "https://t.me/b/9",
+            "SBER LONG интрадей 👍 9 245 views 10:00",
+            published_at="2026-12-04T10:00:05+00:00")
+        self.assertEqual(first.signal_id, second.signal_id)
+
+    def test_repeated_same_signal_after_ten_minutes_gets_new_id(self):
+        first = parse_signal("telegram", "u", "SBER LONG интрадей",
+                             "2026-12-04T10:00:00+00:00")
+        later = parse_signal("telegram", "u", "SBER LONG интрадей",
+                             "2026-12-04T10:20:00+00:00")
+        self.assertNotEqual(first.signal_id, later.signal_id)
+
     def test_same_post_from_two_providers_has_same_id(self):
         a = parse_signal("telegram-a", "https://t.me/a/1", "SBER LONG интрадей", "2026-12-04T10:00:00+00:00")
         b = parse_signal("telegram-b", "https://t.me/b/9", "SBER LONG интрадей", "2026-12-04T10:00:05+00:00")
@@ -315,7 +331,12 @@ class VirtualLedgerTests(unittest.TestCase):
             self.assertEqual(report["ranked_sources"][0]["source"], "test-source")
             self.assertEqual(report["ranked_authors"][0]["author"], "Test Author")
             self.assertEqual(report["ranked_sources"][0]["closed_trades"], 2)
-            self.assertIn("fewer than 5", report["minimum_sample_warning"])
+            self.assertIsNone(report["ranked_sources"][0]["rank"])
+            self.assertEqual(report["ranked_sources"][0]["sample_status"], "preliminary")
+            self.assertIn("at least 5", report["minimum_sample_warning"])
+            self.assertEqual(report["performance_by_direction"][0]["direction"], "LONG")
+            self.assertEqual(report["performance_by_instrument"][0]["instrument"], "SBER@MISX")
+            self.assertEqual(len(report["performance_by_horizon"]), 2)
             ledger.close()
 
 
