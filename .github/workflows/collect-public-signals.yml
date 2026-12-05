@@ -366,7 +366,7 @@ jobs:
 
           # Fetch at most one H1 + one D1 history request per fresh instrument.
           # Finam documents 30 days of H1 and 365 days of D1 history.
-          technical_cache = {}
+          bars_cache = {}
           technical_errors = []
           for row in rows:
               instrument = str(row["instrument"] or "").upper()
@@ -383,7 +383,7 @@ jobs:
               supported = suffix == "MISX" or (
                   suffix in {"RTSX", "RUSX"} and instrument in verified_futures
               )
-              if (instrument not in technical_cache and finam is not None
+              if (instrument not in bars_cache and finam is not None
                       and supported and 0 <= age_hours <= 72
                       and row["direction"] in {"LONG", "SHORT"}):
                   try:
@@ -395,14 +395,11 @@ jobs:
                           instrument, "TIME_FRAME_D",
                           now - timedelta(days=365), now,
                       )
-                      technical_cache[instrument] = analyze_technical_confirmation(
-                          h1_bars, daily_bars, row["direction"], now=now,
-                      )
-                  except Exception as exc:
-                      technical_cache[instrument] = {
-                          "h1_confirmed": False, "trend_confirmed": False,
-                          "reasons": ["Finam historical candles unavailable"],
+                      bars_cache[instrument] = {
+                          "h1": h1_bars, "daily": daily_bars,
                       }
+                  except Exception as exc:
+                      bars_cache[instrument] = None
                       technical_errors.append({
                           "instrument": instrument, "error": str(exc)[:300],
                       })
@@ -424,10 +421,17 @@ jobs:
                       """, (row["instrument"], row["direction"], row["source"], start, end)).fetchone()[0]
                   except (ValueError, TypeError):
                       pass
-              technical = technical_cache.get(row["instrument"], {
-                  "h1_confirmed": False, "trend_confirmed": False,
-                  "reasons": ["technical candles not fetched or unavailable"],
-              })
+              cached_bars = bars_cache.get(row["instrument"])
+              if cached_bars:
+                  technical = analyze_technical_confirmation(
+                      cached_bars["h1"], cached_bars["daily"],
+                      row["direction"], now=now,
+                  )
+              else:
+                  technical = {
+                      "h1_confirmed": False, "trend_confirmed": False,
+                      "reasons": ["technical candles not fetched or unavailable"],
+                  }
               result = evaluate_signal(
                   dict(row), now=now,
                   h1_confirmed=technical["h1_confirmed"],
@@ -451,7 +455,7 @@ jobs:
               "scope": "MOEX stocks and futures; options excluded",
               "thresholds": {"immediate": 70, "digest": 45, "archive_below": 45},
               "technical_confirmation": "Finam Trade API H1 and D1 historical bars; closed candles only; no points on missing/invalid data",
-              "technical_instruments_checked": len(technical_cache),
+              "technical_instruments_checked": sum(1 for value in bars_cache.values() if value),
               "technical_instruments_with_errors": len(technical_errors),
               "technical_errors": technical_errors[:100],
               "finam_futures_catalog_status": catalog_status,
