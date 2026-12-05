@@ -1,4 +1,4 @@
-name: Private manual-execution worker tests
+name: Private signal-intake and source handoff tests
 
 on:
   workflow_dispatch:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: vkazarin763-cloud/moex-finam-manual-execution
-          ref: feature/signal-order-parameter-contract
+          ref: feature/external-moex-signal-intake
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-worker
           persist-credentials: false
@@ -47,6 +47,27 @@ jobs:
       - name: Run unit tests
         working-directory: private-worker
         run: npm test
+
+      - name: Checkout signal hub handoff branch
+        uses: actions/checkout@v4
+        with:
+          repository: vkazarin763-cloud/moex-portfolio-system
+          ref: feature/finam-worker-signal-handoff
+          path: signal-hub-source
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install signal hub dependencies
+        working-directory: signal-hub-source
+        run: python -m pip install -r requirements.txt
+
+      - name: Run signal hub unit tests
+        working-directory: signal-hub-source
+        run: python -m unittest discover -s tests -v
 
       - name: Confirm safe boundary
         run: |
