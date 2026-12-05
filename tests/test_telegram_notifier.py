@@ -1,7 +1,7 @@
 import os
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -13,7 +13,7 @@ class TelegramNotifierTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.db_path = str(Path(self.temp_dir.name) / "signals.sqlite3")
-        self.ledger = Ledger(self.db_path)
+        ledger = Ledger(self.db_path)
         now = datetime.now(timezone.utc).isoformat()
         signal = {
             "signal_id": "signal-1",
@@ -34,11 +34,10 @@ class TelegramNotifierTests(unittest.TestCase):
             "completeness": "complete",
             "parse_notes": [],
         }
-        self.ledger.save_signal(signal)
-        corroborating = {**signal, "source": "feed-b",
-                         "source_url": "https://example.test/b"}
-        self.ledger.save_signal(corroborating)
-        self.ledger.close()
+        ledger.save_signal(signal)
+        ledger.save_signal({**signal, "source": "feed-b",
+                            "source_url": "https://example.test/b"})
+        ledger.close()
 
     def tearDown(self):
         self.temp_dir.cleanup()
@@ -47,7 +46,7 @@ class TelegramNotifierTests(unittest.TestCase):
         with patch.object(notifier, "DB_PATH", self.db_path):
             db = notifier._connect()
             try:
-                changed = notifier._evaluate_pending(db, set())
+                changed = notifier._evaluate_pending(db, set(), None)
                 self.assertEqual(changed, 1)
                 row = db.execute(
                     "SELECT decision,score,status FROM telegram_notification_state "
@@ -67,7 +66,39 @@ class TelegramNotifierTests(unittest.TestCase):
 
     def test_futures_verification_fails_closed_without_finam_secret(self):
         with patch.dict(os.environ, {"FINAM_API_SECRET": ""}):
-            self.assertEqual(notifier._verified_futures(), set())
+            self.assertEqual(notifier._finam_context(), (None, set()))
+
+    def test_technical_confirmation_is_cached_for_both_directions(self):
+        class FakeFinam:
+            def __init__(self):
+                self.calls = 0
+
+            def historical_bars(self, instrument, timeframe, start, end):
+                self.calls += 1
+                interval = timedelta(hours=1) if timeframe == "TIME_FRAME_H1" else timedelta(days=1)
+                return [
+                    {
+                        "timestamp": (end - interval * (80 - index)).isoformat(),
+                        "open": 99.9 + index,
+                        "high": 100.5 + index,
+                        "low": 99.8 + index,
+                        "close": 100.0 + index,
+                        "is_data_snapshot": False,
+                    }
+                    for index in range(80)
+                ]
+
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            client = FakeFinam()
+            try:
+                long_result = notifier._technical_for(db, client, "SBER@MISX", "LONG")
+                short_result = notifier._technical_for(db, client, "SBER@MISX", "SHORT")
+                self.assertEqual(long_result, (True, True))
+                self.assertEqual(short_result, (False, False))
+                self.assertEqual(client.calls, 2)
+            finally:
+                db.close()
 
 
 if __name__ == "__main__":
