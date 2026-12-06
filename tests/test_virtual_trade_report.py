@@ -1,0 +1,46 @@
+import sqlite3
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+from signal_hub.virtual_trade_report import build_report, previous_business_report_time
+
+
+class VirtualTradeReportTests(unittest.TestCase):
+    def test_monday_report_uses_friday_cutoff(self):
+        monday = datetime(2026, 12, 7, 2, 40, tzinfo=timezone.utc)
+        cutoff = previous_business_report_time(monday)
+        self.assertEqual(cutoff.isoformat(), "2026-12-04T05:40:00+03:00")
+
+    def test_report_contains_open_closed_and_directional_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "signals.sqlite3"
+            db = sqlite3.connect(path)
+            db.executescript("""
+                CREATE TABLE virtual_trades (
+                    signal_id TEXT, instrument TEXT, direction TEXT, opened_at TEXT,
+                    entry_price REAL, latest_at TEXT, latest_price REAL,
+                    gross_return_pct REAL, status TEXT, exit_at TEXT, exit_reason TEXT
+                );
+                INSERT INTO virtual_trades VALUES
+                    ('a','SBER@MISX','LONG','2026-12-06T08:00:00+00:00',100,
+                     '2026-12-06T09:00:00+00:00',102,2,'open',NULL,NULL),
+                    ('b','SiZ6@RTSX','SHORT','2026-12-06T08:00:00+00:00',90000,
+                     '2026-12-06T09:00:00+00:00',89100,1,'closed',
+                     '2026-12-06T09:00:00+00:00','take_profit');
+            """)
+            db.commit()
+            db.close()
+            report = build_report(
+                str(path), datetime(2026, 12, 7, 2, 40, tzinfo=timezone.utc)
+            )
+            self.assertIn("Открыто сейчас: 1", report)
+            self.assertIn("SBER@MISX LONG", report)
+            self.assertIn("Закрыто всего: 1", report)
+            self.assertIn("SiZ6@RTSX SHORT", report)
+            self.assertIn("Валовая", report)
+
+
+if __name__ == "__main__":
+    unittest.main()
