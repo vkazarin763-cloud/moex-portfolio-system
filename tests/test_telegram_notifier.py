@@ -469,6 +469,42 @@ class TelegramNotifierTests(unittest.TestCase):
                 db.close()
 
 
+    def test_technical_cache_stores_atr_targets_from_fresh_finam_quote(self):
+        class FakeFinam:
+            def historical_bars(self, instrument, timeframe, start, end):
+                interval = timedelta(hours=1) if timeframe == "TIME_FRAME_H1" else timedelta(days=1)
+                return [
+                    {
+                        "timestamp": (end - interval * (80 - index)).isoformat(),
+                        "open": 99.9 + index,
+                        "high": 100.5 + index,
+                        "low": 99.8 + index,
+                        "close": 100.0 + index,
+                        "is_data_snapshot": False,
+                    }
+                    for index in range(80)
+                ]
+
+            def latest_quote(self, instrument):
+                return {
+                    "price": 180.0,
+                    "observed_at": (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat(),
+                }
+
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            try:
+                notifier._technical_for(db, FakeFinam(), "SBER@MISX", "LONG")
+                targets = notifier._cached_system_targets(db, "SBER@MISX", "LONG")
+                self.assertIsNotNone(targets)
+                self.assertTrue(targets["available"])
+                self.assertEqual(targets["reference_price"], 180.0)
+                self.assertEqual(len(targets["targets"]), 2)
+                self.assertGreater(targets["targets"][0], 180.0)
+                self.assertGreater(targets["targets"][1], targets["targets"][0])
+            finally:
+                db.close()
+
     def test_finam_refresh_budget_caches_repeated_instrument_and_reports_deferred_work(self):
         class FakeFinam:
             def historical_bars(self, instrument, timeframe, start, end):
