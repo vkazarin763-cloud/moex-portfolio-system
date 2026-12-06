@@ -205,6 +205,18 @@ def _message(
         parts.append(f"Таймфрейм: {signal['timeframe']}")
     if signal["entry_text"]:
         parts.append(f"Вход: {signal['entry_text']}")
+    # A live quote is useful context, but it is never a substitute for the
+    # source's entry price and must not be used to validate historical levels.
+    if signal["entry_price"] is None and finam_client is not None:
+        try:
+            quote = finam_client.latest_quote(str(signal["instrument"]))
+            observed_at = _format_moscow_time(str(quote["observed_at"]))
+            parts.append(
+                f"Текущая цена в Финаме: {quote['price']} "
+                f"(котировка на {observed_at}; не является ценой входа)"
+            )
+        except Exception as exc:
+            parts.append(f"Текущая цена в Финаме: недоступна ({type(exc).__name__})")
     if signal["stop_price"] is not None:
         parts.append(f"Стоп из источника: {signal['stop_price']}")
     try:
