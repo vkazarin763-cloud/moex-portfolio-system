@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from signal_hub.technical_confirmation import analyze_technical_confirmation
+from signal_hub.technical_confirmation import analyze_technical_confirmation, calculate_atr_targets
 
 
 class TechnicalConfirmationTests(unittest.TestCase):
@@ -71,6 +71,26 @@ class TechnicalConfirmationTests(unittest.TestCase):
         self.assertFalse(result["h1_confirmed"])
         self.assertFalse(result["trend_confirmed"])
         self.assertEqual(result["h1_data_quality"]["invalid_or_unparseable"], 1)
+
+
+    def test_atr_targets_are_directional_and_use_closed_h1_bars(self):
+        h1 = self.bars(80, interval=timedelta(hours=1), rising=True)
+        long_result = calculate_atr_targets(h1, "LONG", 180.0, now=self.now)
+        short_result = calculate_atr_targets(h1, "SHORT", 180.0, now=self.now)
+        self.assertTrue(long_result["available"])
+        self.assertTrue(short_result["available"])
+        self.assertEqual(long_result["method"], "H1 ATR(14)")
+        self.assertEqual(len(long_result["targets"]), 2)
+        self.assertGreater(long_result["targets"][0], 180.0)
+        self.assertGreater(long_result["targets"][1], long_result["targets"][0])
+        self.assertLess(short_result["targets"][0], 180.0)
+        self.assertLess(short_result["targets"][1], short_result["targets"][0])
+
+    def test_atr_targets_fail_closed_without_enough_closed_bars(self):
+        h1 = self.bars(10, interval=timedelta(hours=1), rising=True)
+        result = calculate_atr_targets(h1, "LONG", 180.0, now=self.now)
+        self.assertFalse(result["available"])
+        self.assertEqual(result["reason"], "insufficient closed H1 history")
 
 
 if __name__ == "__main__":
