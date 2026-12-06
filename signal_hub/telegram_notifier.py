@@ -251,6 +251,12 @@ def _finam_context() -> tuple[FinamMarketData | None, set[str]]:
                     continue
                 if resolved.endswith("@" + mic):
                     verified.add(candidate)
+                    # Legacy signal feeds label MOEX derivatives as @FORTS,
+                    # while Finam's active directory exposes the same contracts
+                    # under @RTSX. Add the legacy alias only after exact resolution.
+                    if mic == "RTSX":
+                        ticker_or_name = candidate.rsplit("@", 1)[0]
+                        verified.add(f"{ticker_or_name}@FORTS")
         return client, verified
     except Exception as exc:
         print(f"Finam market data unavailable; technical checks disabled: {str(exc)[:200]}")

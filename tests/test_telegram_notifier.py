@@ -275,6 +275,34 @@ class TelegramNotifierTests(unittest.TestCase):
                 finally:
                     db.close()
 
+    def test_forts_alias_is_added_only_for_exact_active_rtsx_contract(self):
+        class FakeFinam:
+            def __init__(self):
+                self._assets_metadata = [{
+                    "mic": "RTSX", "type": "future",
+                    "ticker": "RIZ6", "name": "RI-12.26",
+                }]
+
+            def _load_assets(self):
+                return None
+
+            def resolve_symbol(self, instrument):
+                mapping = {
+                    "RIZ6@RTSX": "RIZ6@RTSX",
+                    "RI-12.26@RTSX": "RIZ6@RTSX",
+                }
+                if instrument not in mapping:
+                    raise LookupError(instrument)
+                return mapping[instrument]
+
+        with patch.dict(os.environ, {"FINAM_API_SECRET": "configured"}):
+            with patch.object(notifier, "FinamMarketData", FakeFinam):
+                client, verified = notifier._finam_context()
+        self.assertIsNotNone(client)
+        self.assertIn("RIZ6@RTSX", verified)
+        self.assertIn("RIZ6@FORTS", verified)
+        self.assertIn("RI-12.26@FORTS", verified)
+
     def test_futures_verification_fails_closed_without_finam_secret(self):
         with patch.dict(os.environ, {"FINAM_API_SECRET": ""}):
             self.assertEqual(notifier._finam_context(), (None, set()))
