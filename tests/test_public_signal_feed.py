@@ -43,6 +43,7 @@ class PublicSignalFeedTests(unittest.TestCase):
             "parse_notes": [],
         }
         signal.update(overrides)
+        signal["raw_text"] = overrides.get("raw_text", f"raw post for {signal['signal_id']}")
         self.ledger.save_signal(signal)
 
     def test_exports_only_whitelisted_fields_and_fresh_long_short(self):
