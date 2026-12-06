@@ -62,6 +62,11 @@ def main() -> None:
                 continue
 
             page_saved = 0
+            page_new_unique = 0
+            page_duplicates = 0
+            page_repeat_observations = 0
+            page_cross_source_confirmations = 0
+            page_directions = {"LONG": 0, "SHORT": 0}
             source_stats[source]["candidates"] += len(signals or [])
             for signal in signals or []:
                 raw_text = signal.get("raw_text", "")
@@ -80,23 +85,33 @@ def main() -> None:
                 saved += 1
                 page_saved += 1
                 direction_counts[direction] += 1
+                page_directions[direction] += 1
                 source_stats[source]["actionable"] += 1
                 source_stats[source][direction] += 1
                 if result.get("status") == "new":
                     new_unique += 1
                     source_stats[source]["new_unique"] += 1
+                    page_new_unique += 1
                 else:
                     duplicate_candidates += 1
                     source_stats[source]["duplicates"] += 1
+                    page_duplicates += 1
                 if result.get("observation_repeat"):
                     repeat_observations += 1
+                    page_repeat_observations += 1
                 elif result.get("cross_source_confirmed"):
                     cross_source_confirmations += 1
+                    page_cross_source_confirmations += 1
                     source_stats[source]["cross_source_confirmations"] += 1
 
             page_results.append({
                 "source": source, "url": url, "status": "ok",
                 "candidates": len(signals or []), "actionable_saved": page_saved,
+                "new_unique_signals": page_new_unique,
+                "duplicate_candidates": page_duplicates,
+                "repeat_observations_same_page": page_repeat_observations,
+                "cross_source_confirmations": page_cross_source_confirmations,
+                "LONG": page_directions["LONG"], "SHORT": page_directions["SHORT"],
             })
 
     ledger.close()
