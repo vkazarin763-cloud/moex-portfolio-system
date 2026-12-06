@@ -129,6 +129,20 @@ class TelegramNotifierTests(unittest.TestCase):
                     ",".join("?" for _ in columns) + ")",
                     [values[column] for column in columns],
                 )
+                # The duplicate-ID record needs its own corroboration observation:
+                # the independent feed was recorded against the original canonical ID.
+                db.execute(
+                    """INSERT INTO signal_observations
+                       (canonical_signal_id,source,source_url,first_seen_at,last_seen_at,seen_count)
+                       VALUES(?,?,?,?,?,1)""",
+                    (
+                        "signal-duplicate-id",
+                        "feed-b",
+                        "https://example.test/b",
+                        values["collected_at"],
+                        values["collected_at"],
+                    ),
+                )
                 db.commit()
 
                 diagnostics = {}
