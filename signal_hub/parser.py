@@ -25,6 +25,61 @@ TICKER_RE = re.compile(
     re.I,
 )
 TICKER_ALIASES = {"ALROSA": "ALRS", "LUKOIL": "LKOH", "SBRF": "SBER"}
+
+# Conservative Russian issuer-name aliases. Match whole words/phrases only;
+# ambiguous generic words are intentionally omitted.
+STOCK_NAME_ALIASES = {
+    "SBER": ("сбербанк", "сбер"),
+    "GAZP": ("газпром",),
+    "LKOH": ("лукойл",),
+    "ROSN": ("роснефть",),
+    "NVTK": ("новатэк", "новатек"),
+    "GMKN": ("норильский никель", "норникель"),
+    "YDEX": ("яндекс",),
+    "OZON": ("озон",),
+    "T": ("т-технологии", "т-техно", "тинькофф"),
+    "VTBR": ("втб",),
+    "SNGS": ("сургутнефтегаз",),
+    "TATN": ("татнефть",),
+    "PLZL": ("полюс",),
+    "CHMF": ("северсталь",),
+    "NLMK": ("нлмк",),
+    "MAGN": ("магнитогорский металлургический комбинат",),
+    "MTSS": ("мтс",),
+    "RTKM": ("ростелеком",),
+    "FLOT": ("совкомфлот",),
+    "ALRS": ("алроса",),
+    "AFKS": ("афк система",),
+    "AFLT": ("аэрофлот",),
+    "MOEX": ("мосбиржа", "московская биржа"),
+    "CBOM": ("мкб", "московский кредитный банк"),
+    "BSPB": ("банк санкт-петербург", "банк санкт петербург"),
+    "PHOR": ("фосагро",),
+    "ENPG": ("эн плюс", "эн+ групп"),
+    "RUAL": ("русал",),
+    "X5": ("икс 5", "x5 group"),
+    "HEAD": ("хедхантер",),
+    "POSI": ("позитив", "positive technologies"),
+    "MDMG": ("мать и дитя",),
+    "PIKK": ("группа пик", "гк пик"),
+    "SMLT": ("самолет", "самолёт"),
+    "BELU": ("новабев", "белуга групп"),
+    "BANE": ("башнефть",),
+    "HYDR": ("русгидро",),
+    "MVID": ("мвидео", "м-видео"),
+    "KMAZ": ("камаз",),
+    "NMTP": ("новороссийский морской торговый порт", "нмтп"),
+    "TRMK": ("тмк",),
+    "LSNG": ("ленэнерго",),
+    "MSNG": ("мосэнерго",),
+    "OGKB": ("огк-2", "огк 2"),
+    "OKEY": ("окей",),
+    "SVCB": ("совкомбанк",),
+    "RAGR": ("русагро",),
+    "RENI": ("ренессанс страхование",),
+    "TASB": ("таттелеком",),
+    "YAKG": ("якутская топливно-энергетическая компания",),
+}
 RESERVED = {
     "LONG", "SHORT", "BUY", "SELL", "ENTRY", "STOP", "TARGET", "TAKE",
     "PROFIT", "LOSS", "TP", "SL", "EMA", "SMA", "WMA", "VWAP", "RSI",
@@ -105,6 +160,23 @@ def parse_signal(source: str, source_url: str, raw_text: str,
     if futures_code_match and instrument is None:
         instrument = f"{futures_code_match.group(1).upper()}{futures_code_match.group(2).upper()}{futures_code_match.group(3)}@FORTS"
         notes.append("MOEX futures contract code; quote must be validated against Finam active instruments")
+    # Resolve known Russian issuer names before generic Latin ticker scanning.
+    normalized_text = re.sub(r"ё", "е", text.lower())
+    if instrument is None:
+        alias_matches = []
+        for symbol, aliases in STOCK_NAME_ALIASES.items():
+            for alias in aliases:
+                normalized_alias = alias.replace("ё", "е")
+                if re.search(r"(?<![а-яa-z0-9])" + re.escape(normalized_alias) +
+                             r"(?![а-яa-z0-9])", normalized_text, re.I):
+                    alias_matches.append((len(normalized_alias), symbol))
+        # Prefer the most specific phrase. If multiple different issuers are
+        # named in one post, do not guess which one the direction refers to.
+        matched_symbols = {symbol for _, symbol in alias_matches}
+        if len(matched_symbols) == 1:
+            instrument = f"{next(iter(matched_symbols))}@MISX"
+        elif len(matched_symbols) > 1:
+            notes.append("Multiple MOEX issuer names found; instrument requires review")
     ticker_match = None
     for match in TICKER_RE.finditer(upper):
         ticker, mic = match.group(1).upper(), match.group(2)
