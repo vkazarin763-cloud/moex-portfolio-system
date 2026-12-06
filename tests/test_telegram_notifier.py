@@ -99,6 +99,32 @@ class TelegramNotifierTests(unittest.TestCase):
             finally:
                 db.close()
 
+    def test_message_labels_system_atr_targets_separately_from_provider_targets(self):
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            try:
+                row = db.execute(
+                    "SELECT * FROM signals WHERE signal_id='signal-1'"
+                ).fetchone()
+                message = notifier._message(
+                    row, 70, "immediate", None,
+                    {
+                        "available": True,
+                        "method": "H1 ATR(14)",
+                        "atr": 2.0,
+                        "reference_price": 100.0,
+                        "observed_at": "2026-12-06T09:45:00+00:00",
+                        "targets": [103.0, 105.0],
+                    },
+                )
+                self.assertIn("Цели системы по H1 ATR(14), не цели поставщика", message)
+                self.assertIn("TP1 (1,5 ATR) 103.0", message)
+                self.assertIn("TP2 (2,5 ATR) 105.0", message)
+                self.assertIn("это не цена входа", message)
+                self.assertNotIn("Цели поставщика:", message)
+            finally:
+                db.close()
+
     def test_message_reports_unavailable_finam_quote_without_failing(self):
         class FakeFinam:
             def resolve_symbol(self, instrument):
