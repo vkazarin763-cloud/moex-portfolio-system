@@ -117,9 +117,9 @@ FUTURES_RE = re.compile(
 PRICE_RE = re.compile(r"(?:цель|тейк|tp|target|стоп|sl|вход|entry)?\s*[:=]?\s*(\d{1,6}(?:[.,]\d{1,4})?)", re.I)
 
 TP_CUE_RE = re.compile(
-    r"(?<![A-ZА-ЯЁ0-9])(?:TP\\s*#?\\s*[1-9]?|TARGET\\s*#?\\s*[1-9]?|"
-    r"TAKE[\\s-]*PROFIT|тейк(?:[\\s-]*профит)?(?:\\s*#?\\s*[1-9])?|"
-    r"цель(?:\\s*#?\\s*[1-9])?|цели)(?![A-ZА-ЯЁ0-9])",
+    r"(?<![A-ZА-ЯЁ0-9])(?:TP\s*#?\s*[1-9]?|TARGET\s*#?\s*[1-9]?|"
+    r"TAKE[\s-]*PROFIT|тейк(?:[\s-]*профит)?(?:\s*#?\s*[1-9])?|"
+    r"цель(?:\s*#?\s*[1-9])?|цели)(?![A-ZА-ЯЁ0-9])",
     re.I,
 )
 
@@ -260,11 +260,11 @@ def parse_signal(source: str, source_url: str, raw_text: str,
     # Consume optional numbering for Russian and English TP labels, including
     # "тейк 1: 265" and "TP #1 — 265"; never treat the index as a price.
     target_pattern = (
-        r"(?<![\\w])(?:тейк(?:[-\\s]?профит)?(?:\\s*#?\\s*[1-9])?|"
-        r"take[\\s-]?profit(?:\\s*#?\\s*[1-9])?|"
-        r"(?:tp|target|цель)\\s*#?\\s*[1-9]?|цели)"
-        r"\\s*(?:[:=—-]\\s*|\\s+(?:на\\s+)?)"
-        r"(\\d{1,6}(?:[.,]\\d{1,4})?)"
+        r"(?<![\w])(?:тейк(?:[-\s]?профит)?(?:\s*#?\s*[1-9])?|"
+        r"take[\s-]?profit(?:\s*#?\s*[1-9])?|"
+        r"(?:tp|target|цель)\s*#?\s*[1-9]?|цели)"
+        r"\s*(?:[:=—-]\s*|\s+(?:на\s+)?)"
+        r"(\d{1,6}(?:[.,]\d{1,4})?)"
     )
     for match in re.finditer(target_pattern, text, re.I):
         try:
