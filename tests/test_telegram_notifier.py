@@ -69,6 +69,56 @@ class TelegramNotifierTests(unittest.TestCase):
             finally:
                 db.close()
 
+    def test_message_shows_finam_quote_without_using_it_as_entry_price(self):
+        class FakeFinam:
+            def resolve_symbol(self, instrument):
+                return "SVZ6@RTSX"
+
+            def latest_quote(self, instrument):
+                self.instrument = instrument
+                return {
+                    "instrument": "SVZ6@RTSX",
+                    "price": 46.25,
+                    "observed_at": "2026-12-06T09:45:00+00:00",
+                    "source": "Finam Trade API",
+                }
+
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            try:
+                row = db.execute(
+                    "SELECT * FROM signals WHERE signal_id='signal-1'"
+                ).fetchone()
+                client = FakeFinam()
+                message = notifier._message(row, 55, "digest", client)
+                self.assertIn("Текущая цена в Финаме: 46.25", message)
+                self.assertIn("не является ценой входа", message)
+                self.assertIn("нет корректной цены входа", message)
+                self.assertIsNone(row["entry_price"])
+                self.assertEqual(client.instrument, "SBER@MISX")
+            finally:
+                db.close()
+
+    def test_message_reports_unavailable_finam_quote_without_failing(self):
+        class FakeFinam:
+            def resolve_symbol(self, instrument):
+                return "SVZ6@RTSX"
+
+            def latest_quote(self, instrument):
+                raise TimeoutError("quote timeout")
+
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            try:
+                row = db.execute(
+                    "SELECT * FROM signals WHERE signal_id='signal-1'"
+                ).fetchone()
+                message = notifier._message(row, 55, "digest", FakeFinam())
+                self.assertIn("Текущая цена в Финаме: недоступна (TimeoutError)", message)
+                self.assertIn("нет корректной цены входа", message)
+            finally:
+                db.close()
+
     def test_send_adds_copy_text_button_for_verified_finam_ticker(self):
         class FakeResponse:
             def __enter__(self):
