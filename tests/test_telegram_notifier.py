@@ -129,12 +129,26 @@ class TelegramNotifierTests(unittest.TestCase):
                     ",".join("?" for _ in columns) + ")",
                     [values[column] for column in columns],
                 )
+                # The duplicate-ID record needs its own corroboration observation:
+                # the independent feed was recorded against the original canonical ID.
+                db.execute(
+                    """INSERT INTO signal_observations
+                       (canonical_signal_id,source,source_url,first_seen_at,last_seen_at,seen_count)
+                       VALUES(?,?,?,?,?,1)""",
+                    (
+                        "signal-duplicate-id",
+                        "feed-b",
+                        "https://example.test/b",
+                        values["collected_at"],
+                        values["collected_at"],
+                    ),
+                )
                 db.commit()
 
                 diagnostics = {}
                 changed = notifier._evaluate_pending(db, set(), None, diagnostics)
                 self.assertEqual(diagnostics["feed-a"]["evaluated"], 2)
-                self.assertEqual(diagnostics["feed-a"]["digest"], 1)
+                self.assertEqual(diagnostics["feed-a"]["digest"], 2)
                 self.assertIn("H1 confirmation unavailable", diagnostics["feed-a"]["reasons"])
                 queued = db.execute(
                     "SELECT COUNT(*) FROM telegram_notification_state"
@@ -145,6 +159,10 @@ class TelegramNotifierTests(unittest.TestCase):
                 self.assertEqual(changed, 1)
                 self.assertEqual(queued, 1)
                 self.assertEqual(fingerprints, 1)
+                self.assertEqual(diagnostics["feed-a"]["fingerprint_duplicates"], 1)
+                self.assertEqual(
+                    diagnostics["feed-a"]["fingerprint_duplicate_status"]["queued"], 1
+                )
             finally:
                 db.close()
 
@@ -189,6 +207,10 @@ class TelegramNotifierTests(unittest.TestCase):
             try:
                 changed = notifier._evaluate_pending(db, set(), None)
                 self.assertEqual(changed, 1)
+                self.assertEqual(
+                    notifier._notification_queue_diagnostics(db),
+                    {"digest": {"queued": 1}},
+                )
                 row = db.execute(
                     "SELECT decision,score,status FROM telegram_notification_state "
                     "WHERE signal_id='signal-1'"

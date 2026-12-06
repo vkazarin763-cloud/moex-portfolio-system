@@ -457,6 +457,13 @@ def _evaluate_pending(
                     source_report["fingerprint_duplicates"] = (
                         source_report.get("fingerprint_duplicates", 0) + 1
                     )
+                    duplicate_statuses = source_report.setdefault(
+                        "fingerprint_duplicate_status", {}
+                    )
+                    status_key = existing_status or "missing_state"
+                    duplicate_statuses[status_key] = (
+                        duplicate_statuses.get(status_key, 0) + 1
+                    )
                 continue
             # Recover a fingerprint whose previous notification was archived or missing.
             # Otherwise a stale reservation can permanently suppress a valid digest item.
@@ -630,6 +637,22 @@ def _forward_worker_pending(db: sqlite3.Connection) -> dict[str, int]:
     db.commit()
     return {"forwarded": forwarded, "skipped_unconfigured": 0, "failed": failed}
 
+def _notification_queue_diagnostics(db: sqlite3.Connection) -> dict[str, dict[str, int]]:
+    """Count notification states by decision and status without changing the queue."""
+    result: dict[str, dict[str, int]] = {}
+    rows = db.execute("""
+        SELECT decision,status,COUNT(*) AS total
+        FROM telegram_notification_state
+        GROUP BY decision,status
+        ORDER BY decision,status
+    """).fetchall()
+    for row in rows:
+        decision = str(row["decision"] or "unknown")
+        status = str(row["status"] or "unknown")
+        result.setdefault(decision, {})[status] = int(row["total"])
+    return result
+
+
 def main() -> None:
     mode = sys.argv[1] if len(sys.argv) > 1 else "immediate"
     if mode not in {"immediate", "digest"}:
@@ -640,13 +663,17 @@ def main() -> None:
         finam_client, verified_futures = _finam_context()
         quality_diagnostics: dict[str, Any] = {}
         evaluated = _evaluate_pending(db, verified_futures, finam_client, quality_diagnostics)
+        queue_before_dispatch = _notification_queue_diagnostics(db)
         sent = _dispatch_immediate(db) if mode == "immediate" else _dispatch_digest(db)
+        queue_after_dispatch = _notification_queue_diagnostics(db)
         worker_delivery = _forward_worker_pending(db)
         print(json.dumps({"mode": mode, "evaluated_or_updated": evaluated,
                           "verified_futures": len(verified_futures),
                           "technical_data_available": finam_client is not None,
                           "telegram_connection_verified": True,
                           "signals_sent": sent,
+                          "notification_queue_before_dispatch": queue_before_dispatch,
+                          "notification_queue_after_dispatch": queue_after_dispatch,
                           "quality_diagnostics_by_source": quality_diagnostics,
                           "finam_worker_delivery": worker_delivery}, ensure_ascii=False))
     finally:
