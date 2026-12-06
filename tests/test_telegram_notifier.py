@@ -117,7 +117,7 @@ class TelegramNotifierTests(unittest.TestCase):
                         "targets": [103.0, 105.0],
                     },
                 )
-                self.assertIn("Цели системы по H1 ATR(14), не цели поставщика", message)
+                self.assertIn("Расчёт системы по H1 ATR(14), не цели поставщика", message)
                 self.assertIn("TP1 (1,5 ATR) 103.0", message)
                 self.assertIn("TP2 (2,5 ATR) 105.0", message)
                 self.assertIn("это не цена входа", message)
