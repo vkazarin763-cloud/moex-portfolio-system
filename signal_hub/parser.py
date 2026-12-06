@@ -20,8 +20,15 @@ MOEX_STOCK_TICKERS = {
     "PIKK", "RASP", "RNFT", "ROLO", "SFIN", "SMLT", "SPBE", "TASB",
     "TASBP", "TRMK", "TTLK", "UWGN", "VSEH", "WUSH", "YAKG",
 }
+# Exchange-qualified stock symbols (for example, MOEX:SBER) must be
+# resolved before scanning the exchange prefix as a possible ticker itself.
+EXCHANGE_TICKER_RE = re.compile(
+    r"(?<![A-ZА-ЯЁ0-9])(?:MOEX|MISX)[:/]([A-Z]{1,10}[0-9]{0,2})(?![A-ZА-ЯЁ0-9])",
+    re.I,
+)
+# Numeric suffixes are needed for valid MOEX symbols such as X5.
 TICKER_RE = re.compile(
-    r"(?<![A-ZА-ЯЁ0-9])(?:\$|#|тикер\s*[:=]?\s*)?([A-Z]{1,10})(?:@([A-Z]{4}))?(?![A-ZА-ЯЁ0-9])",
+    r"(?<![A-ZА-ЯЁ0-9])(?:\$|#|тикер\s*[:=]?\s*)?([A-Z]{1,10}[0-9]{0,2})(?:@([A-Z]{4}))?(?![A-ZА-ЯЁ0-9])",
     re.I,
 )
 TICKER_ALIASES = {"ALROSA": "ALRS", "LUKOIL": "LKOH", "SBRF": "SBER"}
@@ -136,9 +143,21 @@ def parse_signal(source: str, source_url: str, raw_text: str,
     upper = text.upper()
     notes: list[str] = []
     direction = None
-    if re.search(r"\bLONG\b|\bBUY\b|\bПОКУПКА\b|\bЛОНГ\b|\bКУПИТЬ\b", upper):
+    if re.search(
+        r"\bLONG\b|\bBUY\b|\bПОКУП(?:КА|АТЬ|АЮ|АЕМ|АЕТ|АЮТ|АЙТЕ|АЛ|АЛИ)\b|"
+        r"\bЛОНГ\b|\bКУПИТЬ\b|\bВХОД\s+В\s+ЛОНГ\b|"
+        r"\bОТКРЫ(?:ТЬ|ВАЕМ|ВАЮ)\s+ЛОНГ\b",
+        upper,
+    ):
         direction = "LONG"
-    if re.search(r"\bSHORT\b|\bSELL\b|\bШОРТ\b|\bПРОДАЖА\b|\bПРОДАТЬ\b", upper):
+    if re.search(
+        r"\bSHORT\b|\bSELL\b|\bШОРТ\b|"
+        r"\bПРОДАЖА\b|\bПРОДАВАТЬ\b|\bПРОДАЮ\b|"
+        r"\bПРОДАЕМ\b|\bПРОДАЁМ\b|\bПРОДАЕТ\b|"
+        r"\bПРОДАЮТ\b|\bПРОДАЙТЕ\b|\bПРОДАТЬ\b|"
+        r"\bВХОД\s+В\s+ШОРТ\b|\bОТКРЫ(?:ТЬ|ВАЕМ|ВАЮ)\s+ШОРТ\b",
+        upper,
+    ):
         if direction is None:
             direction = "SHORT"
         else:
@@ -178,7 +197,14 @@ def parse_signal(source: str, source_url: str, raw_text: str,
         elif len(matched_symbols) > 1:
             notes.append("Multiple MOEX issuer names found; instrument requires review")
     ticker_match = None
-    for match in TICKER_RE.finditer(upper):
+    exchange_match = EXCHANGE_TICKER_RE.search(upper)
+    if exchange_match and exchange_match.group(1).upper() in MOEX_STOCK_TICKERS:
+        ticker_match = exchange_match
+        # The exchange prefix is context, not a MIC suffix.
+        ticker_is_exchange_qualified = True
+    else:
+        ticker_is_exchange_qualified = False
+    for match in (() if ticker_match else TICKER_RE.finditer(upper)):
         ticker, mic = match.group(1).upper(), match.group(2)
         if ticker in RESERVED:
             continue
@@ -190,7 +216,7 @@ def parse_signal(source: str, source_url: str, raw_text: str,
             break
     if ticker_match and instrument is None:
         ticker = ticker_match.group(1).upper()
-        mic = ticker_match.group(2)
+        mic = None if ticker_is_exchange_qualified else ticker_match.group(2)
         if mic in (None, "MISX"):
             ticker = TICKER_ALIASES.get(ticker, ticker)
         instrument = f"{ticker}@{mic or 'MISX'}"
