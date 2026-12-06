@@ -65,7 +65,7 @@ def main() -> None:
                "other_duplicate_observations": 0, "cross_source_confirmations": 0,
                "LONG": 0, "SHORT": 0, "signals_with_provider_targets": 0,
                "candidates_with_targets": 0, "candidates_without_target_marker": 0,
-               "candidates_with_unparsed_target_marker": 0,
+               "candidates_with_unparsed_target_marker": 0, "pages_ok": 0,
                "rejected_missing_instrument": 0, "rejected_invalid_direction": 0,
                "rejected_unsupported_market": 0}
         for name in FAST_SOURCES
@@ -84,6 +84,7 @@ def main() -> None:
                 page_results.append({"source": source, "url": url, "status": "error"})
                 continue
 
+            source_stats[source]["pages_ok"] += 1
             page_saved = 0
             page_new_unique = 0
             page_duplicates = 0
@@ -182,6 +183,8 @@ def main() -> None:
         )
     """)
     for source, stats in source_stats.items():
+        if stats["pages_ok"] == 0:
+            continue
         ledger.db.execute("""
             INSERT INTO source_take_profit_audit
                 (source,observed_at,candidates,actionable,with_targets,
