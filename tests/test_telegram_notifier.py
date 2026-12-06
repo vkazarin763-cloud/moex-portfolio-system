@@ -148,6 +148,41 @@ class TelegramNotifierTests(unittest.TestCase):
             finally:
                 db.close()
 
+    def test_archived_fingerprint_is_recovered_and_queued_for_digest(self):
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            try:
+                original = db.execute(
+                    "SELECT * FROM signals WHERE signal_id='signal-1'"
+                ).fetchone()
+                fingerprint = notifier._notification_fingerprint(original)
+                now = datetime.now(timezone.utc).isoformat()
+                db.execute("""
+                    INSERT INTO telegram_notification_fingerprints
+                    (fingerprint,signal_id,created_at) VALUES(?,?,?)
+                """, (fingerprint, "signal-1", now))
+                db.execute("""
+                    INSERT INTO telegram_notification_state
+                    (signal_id,decision,score,status,message,updated_at)
+                    VALUES(?,?,?,?,?,?)
+                """, ("signal-1", "archive", 40, "archived", "", now))
+                db.commit()
+
+                diagnostics = {}
+                changed = notifier._evaluate_pending(db, set(), None, diagnostics)
+                row = db.execute("""
+                    SELECT decision,score,status FROM telegram_notification_state
+                    WHERE signal_id='signal-1'
+                """).fetchone()
+                self.assertEqual(changed, 1)
+                self.assertEqual(tuple(row), ("digest", 50, "queued"))
+                self.assertEqual(diagnostics["feed-a"]["fingerprint_recovered"], 1)
+                with patch.object(notifier, "_send") as send:
+                    self.assertEqual(notifier._dispatch_digest(db), 1)
+                    send.assert_called_once()
+            finally:
+                db.close()
+
     def test_digest_is_queued_then_sent_once(self):
         with patch.object(notifier, "DB_PATH", self.db_path):
             db = notifier._connect()
