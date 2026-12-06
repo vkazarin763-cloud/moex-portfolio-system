@@ -78,16 +78,26 @@ def count_independent_sources(db: sqlite3.Connection, signal_id: str) -> int:
     one another. Repeated pages from one source count only once.
     """
     row = db.execute(
-        """SELECT COUNT(DISTINCT other.source)
-           FROM signals current
-           JOIN signals other
-             ON other.instrument=current.instrument
-            AND other.direction=current.direction
-            AND COALESCE(other.horizon,'')=COALESCE(current.horizon,'')
-            AND COALESCE(other.timeframe,'')=COALESCE(current.timeframe,'')
-            AND ABS((julianday(other.published_at)-julianday(current.published_at))*1440)<=10
-           WHERE current.signal_id=? AND other.published_at IS NOT NULL""",
-        (signal_id,),
+        """WITH current AS (
+               SELECT * FROM signals WHERE signal_id=?
+           ), corroborating_sources AS (
+               SELECT o.source
+               FROM signal_observations o
+               WHERE o.canonical_signal_id=?
+               UNION
+               SELECT other.source
+               FROM current
+               JOIN signals other
+                 ON other.instrument=current.instrument
+                AND other.direction=current.direction
+                AND COALESCE(other.horizon,'')=COALESCE(current.horizon,'')
+                AND COALESCE(other.timeframe,'')=COALESCE(current.timeframe,'')
+                AND other.published_at IS NOT NULL
+                AND ABS((julianday(other.published_at)-
+                         julianday(current.published_at))*1440)<=10
+           )
+           SELECT COUNT(DISTINCT source) FROM corroborating_sources""",
+        (signal_id, signal_id),
     ).fetchone()
     return int(row[0] or 0) if row else 0
 
