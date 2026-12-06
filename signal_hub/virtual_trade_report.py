@@ -153,7 +153,6 @@ def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
                 "изображения и скрытый/не загруженный текст не проверяются."
             )
         lines.extend(["", "ОТКРЫТЫЕ ПОЗИЦИИ"])
-        ]
         if open_rows:
             for row in open_rows[:35]:
                 progress = (
