@@ -14,7 +14,7 @@ from typing import Any
 
 from .finam_marketdata import FinamMarketData
 from .signal_filter import evaluate_signal
-from .technical_confirmation import analyze_technical_confirmation
+from .technical_confirmation import analyze_technical_confirmation, calculate_atr_targets
 from .instrument_metadata import describe_instrument, validate_trade_levels
 from .ledger import count_independent_sources
 
@@ -184,6 +184,7 @@ def _finam_search_code(
 def _message(
     signal: sqlite3.Row, score: int, decision: str,
     finam_client: FinamMarketData | None = None,
+    system_targets: dict[str, Any] | None = None,
 ) -> str:
     label = "СИЛЬНЫЙ СИГНАЛ" if decision == "immediate" else "СИГНАЛ В ДАЙДЖЕСТЕ"
     parts = [
@@ -225,8 +226,26 @@ def _message(
         targets = []
     if targets:
         parts.append("Цели поставщика: " + ", ".join(str(value) for value in targets))
-    else:
-        parts.append("⚠️ Поставщик не указал тейк-профит; цели не подменяются выдуманными значениями")
+    if system_targets and system_targets.get("available"):
+        calculated = system_targets.get("targets") or []
+        if len(calculated) == 2:
+            reference_at = system_targets.get("observed_at")
+            reference_stamp = (
+                _format_moscow_time(reference_at) if reference_at else "время неизвестно"
+            )
+            parts.append(
+                "Расчёт системы по H1 ATR(14), не цели поставщика: "
+                f"TP1 (1,5 ATR) {calculated[0]} · TP2 (2,5 ATR) {calculated[1]}"
+            )
+            parts.append(
+                f"Ориентир расчёта: {system_targets.get('reference_price')} "
+                f"на {reference_stamp}; это не цена входа"
+            )
+    elif not targets:
+        parts.append(
+            "⚠️ Поставщик не указал тейк-профит; расчёт системы недоступен "
+            "из-за недостатка подтверждённых данных H1"
+        )
     levels = validate_trade_levels(
         signal["direction"], signal["entry_price"], signal["stop_price"], targets
     )
@@ -327,6 +346,25 @@ def _technical_for(
         long_result = analyze_technical_confirmation(h1_bars, daily_bars, "LONG", now=now)
         short_result = analyze_technical_confirmation(h1_bars, daily_bars, "SHORT", now=now)
         details = {"long": long_result, "short": short_result}
+        # Target estimation is optional and isolated: quote/ATR failure must not
+        # disable otherwise valid H1/trend confirmation.
+        try:
+            quote = client.latest_quote(instrument)
+            reference = float(quote["price"])
+            details["atr_targets"] = {
+                "LONG": {
+                    **calculate_atr_targets(h1_bars, "LONG", reference, now=now),
+                    "reference_price": reference,
+                    "observed_at": quote["observed_at"],
+                },
+                "SHORT": {
+                    **calculate_atr_targets(h1_bars, "SHORT", reference, now=now),
+                    "reference_price": reference,
+                    "observed_at": quote["observed_at"],
+                },
+            }
+        except Exception as quote_exc:
+            details["atr_target_error"] = type(quote_exc).__name__
     except Exception as exc:
         error = str(exc)[:300]
         details = {"error": error}
@@ -351,6 +389,25 @@ def _technical_for(
     db.commit()
     selected = details.get(direction.lower(), {})
     return bool(selected.get("h1_confirmed")), bool(selected.get("trend_confirmed"))
+
+
+def _cached_system_targets(
+    db: sqlite3.Connection, instrument: str, direction: str,
+) -> dict[str, Any] | None:
+    row = db.execute(
+        "SELECT details FROM telegram_technical_cache WHERE instrument=?",
+        (instrument,),
+    ).fetchone()
+    if not row:
+        return None
+    try:
+        details = json.loads(row["details"] or "{}")
+        result = details.get("atr_targets", {}).get(direction.upper())
+    except (TypeError, ValueError, AttributeError):
+        return None
+    if not isinstance(result, dict) or not result.get("available"):
+        return None
+    return result
 
 
 def _evaluate_pending(
@@ -417,6 +474,21 @@ def _evaluate_pending(
                     technical_stats["finam_unavailable"] += 1
                 else:
                     technical_stats["deferred_by_refresh_budget"] += 1
+        system_targets = _cached_system_targets(db, instrument, direction)
+        if system_targets:
+            db.execute(
+                """UPDATE signals
+                   SET system_target_prices=?,system_target_reference_price=?,
+                       system_target_observed_at=?,system_target_atr=?
+                   WHERE signal_id=?""",
+                (
+                    json.dumps(system_targets.get("targets") or [], ensure_ascii=False),
+                    system_targets.get("reference_price"),
+                    system_targets.get("observed_at"),
+                    system_targets.get("atr"),
+                    row["signal_id"],
+                ),
+            )
         signal_data = dict(row)
         signal_data["independent_sources"] = count_independent_sources(
             db, str(row["signal_id"])
@@ -492,7 +564,7 @@ def _evaluate_pending(
                 source_report["fingerprint_recovered"] = (
                     source_report.get("fingerprint_recovered", 0) + 1
                 )
-        message = _message(row, score, decision, finam_client)
+        message = _message(row, score, decision, finam_client, system_targets)
         db.execute("""
             INSERT INTO telegram_notification_state
                 (signal_id,decision,score,status,message,updated_at)
