@@ -71,11 +71,11 @@ def _dt(value: str) -> datetime:
 
 
 def count_independent_sources(db: sqlite3.Connection, signal_id: str) -> int:
-    """Count distinct sources reporting the same instrument/direction in a 10-minute window.
+    """Count distinct sources reporting the same instrument/direction in 10 minutes.
 
-    Keep separate signal records intact: matching is used only as corroboration.
-    Horizon and timeframe must agree, preventing unrelated setups from confirming
-    one another. Repeated pages from one source count only once.
+    Matching is corroboration only; signal records remain separate. Known, conflicting
+    horizon/timeframe values block a match. Missing metadata on either side is treated
+    as unknown rather than as a contradiction. Repeated pages from one source count once.
     """
     row = db.execute(
         """WITH current AS (
@@ -90,8 +90,16 @@ def count_independent_sources(db: sqlite3.Connection, signal_id: str) -> int:
                JOIN signals other
                  ON other.instrument=current.instrument
                 AND other.direction=current.direction
-                AND COALESCE(other.horizon,'')=COALESCE(current.horizon,'')
-                AND COALESCE(other.timeframe,'')=COALESCE(current.timeframe,'')
+                AND (
+                    NULLIF(TRIM(other.horizon),'') IS NULL
+                    OR NULLIF(TRIM(current.horizon),'') IS NULL
+                    OR LOWER(TRIM(other.horizon))=LOWER(TRIM(current.horizon))
+                )
+                AND (
+                    NULLIF(TRIM(other.timeframe),'') IS NULL
+                    OR NULLIF(TRIM(current.timeframe),'') IS NULL
+                    OR LOWER(TRIM(other.timeframe))=LOWER(TRIM(current.timeframe))
+                )
                 AND other.published_at IS NOT NULL
                 AND ABS((julianday(other.published_at)-
                          julianday(current.published_at))*1440)<=10
