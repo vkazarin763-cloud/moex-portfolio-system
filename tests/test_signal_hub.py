@@ -293,6 +293,38 @@ class VirtualLedgerTests(unittest.TestCase):
             self.assertEqual(closed[3], "take_profit_2")
             ledger.close()
 
+    def test_short_two_targets_realize_half_at_tp1_and_rest_at_tp2(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal(
+                "telegram", "u",
+                "$SBER SHORT вход 250 стоп 260 цель 1: 235 цель 2: 225 интрадей",
+                published_at="2026-12-04T10:00:00+00:00",
+            )
+            ledger.save_signal(signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(
+                signal.signal_id, "2026-12-04T10:05:00+00:00", 250, "test"
+            ))
+            first = ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T11:00:00+00:00", 234
+            )
+            self.assertEqual(first, {
+                "stop_loss": 0, "take_profit": 0, "partial_take_profit": 1
+            })
+            second = ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T12:00:00+00:00", 224
+            )
+            self.assertEqual(second, {
+                "stop_loss": 0, "take_profit": 1, "partial_take_profit": 0
+            })
+            row = ledger.db.execute(
+                "SELECT status,gross_return_pct FROM virtual_trades WHERE signal_id=?",
+                (signal.signal_id,),
+            ).fetchone()
+            self.assertEqual(row[0], "closed")
+            self.assertAlmostEqual(row[1], 8.4)
+            ledger.close()
+
     def test_stop_after_tp1_keeps_realized_half_profit(self):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
