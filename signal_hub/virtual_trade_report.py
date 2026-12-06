@@ -54,11 +54,41 @@ def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
     db = sqlite3.connect(db_path)
     db.row_factory = sqlite3.Row
     try:
-        open_rows = db.execute("""
+        trade_columns = {
+            row[1] for row in db.execute("PRAGMA table_info(virtual_trades)").fetchall()
+        }
+        tables = {
+            row[0] for row in db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
+        }
+        tp1_expr = "t.tp1_hit" if "tp1_hit" in trade_columns else "0 AS tp1_hit"
+        remaining_expr = (
+            "t.remaining_fraction" if "remaining_fraction" in trade_columns
+            else "1.0 AS remaining_fraction"
+        )
+        if "signals" in tables:
+            signal_columns = {
+                row[1] for row in db.execute("PRAGMA table_info(signals)").fetchall()
+            }
+            provider_targets_expr = (
+                "s.target_prices" if "target_prices" in signal_columns
+                else "'[]' AS target_prices"
+            )
+            system_targets_expr = (
+                "s.system_target_prices" if "system_target_prices" in signal_columns
+                else "'[]' AS system_target_prices"
+            )
+            signal_join = "LEFT JOIN signals s ON s.signal_id=t.signal_id"
+        else:
+            provider_targets_expr = "'[]' AS target_prices"
+            system_targets_expr = "'[]' AS system_target_prices"
+            signal_join = ""
+        open_rows = db.execute(f"""
             SELECT t.instrument,t.direction,t.opened_at,t.entry_price,t.latest_at,
-                   t.latest_price,t.gross_return_pct,t.tp1_hit,t.remaining_fraction,
-                   s.target_prices,s.system_target_prices
-            FROM virtual_trades t JOIN signals s ON s.signal_id=t.signal_id
+                   t.latest_price,t.gross_return_pct,{tp1_expr},{remaining_expr},
+                   {provider_targets_expr},{system_targets_expr}
+            FROM virtual_trades t {signal_join}
             WHERE t.status='open'
             ORDER BY t.opened_at DESC,t.instrument,t.direction
         """).fetchall()
