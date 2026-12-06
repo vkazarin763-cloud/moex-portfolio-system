@@ -16,6 +16,7 @@ from .finam_marketdata import FinamMarketData
 from .signal_filter import evaluate_signal
 from .technical_confirmation import analyze_technical_confirmation
 from .instrument_metadata import describe_instrument, validate_trade_levels
+from .ledger import count_independent_sources
 
 DB_PATH = os.getenv("SIGNAL_DB_PATH", "data/signals.sqlite3")
 TELEGRAM_API = "https://api.telegram.org"
@@ -343,8 +344,7 @@ def _evaluate_pending(
 ) -> int:
     rows = db.execute("""
         SELECT s.*,
-               (SELECT COUNT(DISTINCT o.source) FROM signal_observations o
-                WHERE o.canonical_signal_id=s.signal_id) AS independent_sources,
+               0 AS independent_sources,
                (SELECT COUNT(*) FROM signals ss JOIN virtual_trades t ON t.signal_id=ss.signal_id
                 WHERE ss.source=s.source AND t.status='closed') AS source_closed_trades,
                (SELECT AVG(CASE WHEN t.gross_return_pct > 0 THEN 100.0 ELSE 0.0 END)
@@ -381,14 +381,18 @@ def _evaluate_pending(
             )
         else:
             h1_confirmed, trend_confirmed = False, False
+        signal_data = dict(row)
+        signal_data["independent_sources"] = count_independent_sources(
+            db, str(row["signal_id"])
+        )
         result = evaluate_signal(
-            dict(row),
+            signal_data,
             source_closed_trades=int(row["source_closed_trades"] or 0),
             source_win_rate_pct=(float(row["source_win_rate_pct"])
                                  if row["source_win_rate_pct"] is not None else None),
             h1_confirmed=h1_confirmed,
             trend_confirmed=trend_confirmed,
-            independent_sources=int(row["independent_sources"] or 1),
+            independent_sources=int(signal_data["independent_sources"] or 1),
             verified_futures=verified_futures,
         )
         decision = result["decision"]
