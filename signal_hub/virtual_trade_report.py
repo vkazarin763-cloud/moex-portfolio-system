@@ -136,15 +136,25 @@ def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
                     if row["tp1_hit"] else "TP1 ещё не достигнут"
                 )
                 try:
-                    targets = json.loads(
-                        row["target_prices"] or row["system_target_prices"] or "[]"
-                    )
+                    provider_targets = json.loads(row["target_prices"] or "[]")
                 except (TypeError, ValueError):
-                    targets = []
-                target_text = (
-                    " · цели " + "/".join(str(value) for value in targets)
-                    if targets else ""
-                )
+                    provider_targets = []
+                try:
+                    system_targets = json.loads(row["system_target_prices"] or "[]")
+                except (TypeError, ValueError):
+                    system_targets = []
+                if provider_targets:
+                    target_text = (
+                        " · цели поставщика " +
+                        "/".join(str(value) for value in provider_targets)
+                    )
+                elif system_targets:
+                    target_text = (
+                        " · цели системы H1 ATR " +
+                        "/".join(str(value) for value in system_targets)
+                    )
+                else:
+                    target_text = ""
                 lines.append(
                     f"{row['instrument']} {row['direction']} · вход {row['entry_price']} · "
                     f"последняя цена {row['latest_price']} · {_pct(row['gross_return_pct'])} · "
