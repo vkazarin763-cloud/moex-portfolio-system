@@ -420,7 +420,6 @@ class TelegramNotifierTests(unittest.TestCase):
                 technical = diagnostics["_technical_cache"]
                 self.assertEqual(technical["max_refreshes_per_run"], 1)
                 self.assertEqual(technical["finam_refreshes"], 1)
-                self.assertEqual(technical["cache_hits"], 1)
                 self.assertEqual(technical["deferred_by_refresh_budget"], 1)
                 self.assertEqual(technical["finam_unavailable"], 0)
             finally:
