@@ -208,16 +208,24 @@ def _message(
         parts.append(f"Вход: {signal['entry_text']}")
     # A live quote is useful context, but it is never a substitute for the
     # source's entry price and must not be used to validate historical levels.
-    if signal["entry_price"] is None and finam_client is not None:
-        try:
-            quote = finam_client.latest_quote(str(signal["instrument"]))
-            observed_at = _format_moscow_time(str(quote["observed_at"]))
+    if signal["entry_price"] is None:
+        if system_targets and system_targets.get("reference_price") is not None:
+            observed = system_targets.get("observed_at")
+            observed_at = _format_moscow_time(observed) if observed else "время неизвестно"
             parts.append(
-                f"Текущая цена в Финаме: {quote['price']} "
+                f"Текущая цена в Финаме: {system_targets['reference_price']} "
                 f"(котировка на {observed_at}; не является ценой входа)"
             )
-        except Exception as exc:
-            parts.append(f"Текущая цена в Финаме: недоступна ({type(exc).__name__})")
+        elif finam_client is not None:
+            try:
+                quote = finam_client.latest_quote(str(signal["instrument"]))
+                observed_at = _format_moscow_time(str(quote["observed_at"]))
+                parts.append(
+                    f"Текущая цена в Финаме: {quote['price']} "
+                    f"(котировка на {observed_at}; не является ценой входа)"
+                )
+            except Exception as exc:
+                parts.append(f"Текущая цена в Финаме: недоступна ({type(exc).__name__})")
     if signal["stop_price"] is not None:
         parts.append(f"Стоп из источника: {signal['stop_price']}")
     try:
@@ -351,6 +359,14 @@ def _technical_for(
         try:
             quote = client.latest_quote(instrument)
             reference = float(quote["price"])
+            observed = datetime.fromisoformat(
+                str(quote["observed_at"]).replace("Z", "+00:00")
+            )
+            if observed.tzinfo is None:
+                observed = observed.replace(tzinfo=timezone.utc)
+            quote_age = (now - observed.astimezone(timezone.utc)).total_seconds()
+            if not 0 <= quote_age <= 300:
+                raise ValueError("Finam quote is stale or future-dated")
             details["atr_targets"] = {
                 "LONG": {
                     **calculate_atr_targets(h1_bars, "LONG", reference, now=now),
