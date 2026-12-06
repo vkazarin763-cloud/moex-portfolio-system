@@ -198,13 +198,17 @@ def parse_signal(source: str, source_url: str, raw_text: str,
             notes.append("Multiple MOEX issuer names found; instrument requires review")
     ticker_match = None
     exchange_match = EXCHANGE_TICKER_RE.search(upper)
-    if exchange_match and exchange_match.group(1).upper() in MOEX_STOCK_TICKERS:
-        ticker_match = exchange_match
-        # The exchange prefix is context, not a MIC suffix.
-        ticker_is_exchange_qualified = True
+    if exchange_match:
+        if exchange_match.group(1).upper() in MOEX_STOCK_TICKERS:
+            ticker_match = exchange_match
+            # The exchange prefix is context, not a MIC suffix.
+            ticker_is_exchange_qualified = True
+        else:
+            # Do not reinterpret an unknown MOEX: symbol as the MOEX ticker.
+            ticker_is_exchange_qualified = False
     else:
         ticker_is_exchange_qualified = False
-    for match in (() if ticker_match else TICKER_RE.finditer(upper)):
+    for match in (() if exchange_match else TICKER_RE.finditer(upper)):
         ticker, mic = match.group(1).upper(), match.group(2)
         if ticker in RESERVED:
             continue
