@@ -145,6 +145,10 @@ class TelegramNotifierTests(unittest.TestCase):
                 self.assertEqual(changed, 1)
                 self.assertEqual(queued, 1)
                 self.assertEqual(fingerprints, 1)
+                self.assertEqual(diagnostics["feed-a"]["fingerprint_duplicates"], 1)
+                self.assertEqual(
+                    diagnostics["feed-a"]["fingerprint_duplicate_status"]["queued"], 1
+                )
             finally:
                 db.close()
 
@@ -189,6 +193,10 @@ class TelegramNotifierTests(unittest.TestCase):
             try:
                 changed = notifier._evaluate_pending(db, set(), None)
                 self.assertEqual(changed, 1)
+                self.assertEqual(
+                    notifier._notification_queue_diagnostics(db),
+                    {"digest": {"queued": 1}},
+                )
                 row = db.execute(
                     "SELECT decision,score,status FROM telegram_notification_state "
                     "WHERE signal_id='signal-1'"
