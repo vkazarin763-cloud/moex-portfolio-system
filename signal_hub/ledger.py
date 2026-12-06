@@ -16,7 +16,10 @@ CREATE TABLE IF NOT EXISTS signals (
  author TEXT, published_at TEXT, collected_at TEXT NOT NULL, instrument TEXT,
  direction TEXT, horizon TEXT, timeframe TEXT, entry_text TEXT, entry_price REAL,
  stop_price REAL, target_prices TEXT NOT NULL, raw_text TEXT NOT NULL,
- completeness TEXT NOT NULL, parse_notes TEXT NOT NULL
+ completeness TEXT NOT NULL, parse_notes TEXT NOT NULL,
+ system_target_prices TEXT NOT NULL DEFAULT '[]',
+ system_target_reference_price REAL, system_target_observed_at TEXT,
+ system_target_atr REAL
 );
 CREATE TABLE IF NOT EXISTS price_observations (
  id INTEGER PRIMARY KEY AUTOINCREMENT, instrument TEXT NOT NULL,
@@ -28,7 +31,10 @@ CREATE TABLE IF NOT EXISTS virtual_trades (
  horizon TEXT, opened_at TEXT NOT NULL, entry_price REAL NOT NULL,
  latest_at TEXT NOT NULL, latest_price REAL NOT NULL, gross_return_pct REAL NOT NULL,
  status TEXT NOT NULL DEFAULT 'open', exit_at TEXT, exit_price REAL,
- exit_reason TEXT, FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
+ exit_reason TEXT, remaining_fraction REAL NOT NULL DEFAULT 1.0,
+ realized_return_pct REAL NOT NULL DEFAULT 0.0, tp1_hit INTEGER NOT NULL DEFAULT 0,
+ tp1_exit_at TEXT, tp1_exit_price REAL,
+ FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
 );
 CREATE TABLE IF NOT EXISTS option_ideas (
  signal_id TEXT PRIMARY KEY, underlying_symbol TEXT NOT NULL, option_type TEXT NOT NULL,
@@ -128,6 +134,31 @@ class Ledger:
         self.db = sqlite3.connect(self.path)
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.executescript(SCHEMA)
+        # Additive migrations keep existing paper-trade databases compatible.
+        migrations = {
+            "signals": {
+                "system_target_prices": "TEXT NOT NULL DEFAULT '[]'",
+                "system_target_reference_price": "REAL",
+                "system_target_observed_at": "TEXT",
+                "system_target_atr": "REAL",
+            },
+            "virtual_trades": {
+                "remaining_fraction": "REAL NOT NULL DEFAULT 1.0",
+                "realized_return_pct": "REAL NOT NULL DEFAULT 0.0",
+                "tp1_hit": "INTEGER NOT NULL DEFAULT 0",
+                "tp1_exit_at": "TEXT",
+                "tp1_exit_price": "REAL",
+            },
+        }
+        for table, columns in migrations.items():
+            present = {
+                row[1] for row in self.db.execute(f"PRAGMA table_info({table})").fetchall()
+            }
+            for column, definition in columns.items():
+                if column not in present:
+                    self.db.execute(
+                        f"ALTER TABLE {table} ADD COLUMN {column} {definition}"
+                    )
         self.db.commit()
 
     def _record_signal_observation(self, canonical_id: str, signal: dict[str, Any]) -> dict[str, Any]:
@@ -403,82 +434,162 @@ class Ledger:
 
     def mark_to_market(self, instrument: str, observed_at: str, price: float, source: str) -> int:
         self.add_price(instrument, observed_at, price, source)
-        rows = self.db.execute("SELECT signal_id,direction,entry_price,latest_at FROM virtual_trades WHERE instrument=? AND status='open'",
-                               (instrument,)).fetchall()
+        rows = self.db.execute(
+            """SELECT signal_id,direction,entry_price,latest_at,
+                      remaining_fraction,realized_return_pct
+               FROM virtual_trades WHERE instrument=? AND status='open'""",
+            (instrument,),
+        ).fetchall()
         updated = 0
-        for signal_id, direction, entry, opened_at in rows:
+        for signal_id, direction, entry, opened_at, remaining, realized in rows:
             if _dt(observed_at) < _dt(opened_at):
                 continue
             ret = ((price / entry) - 1) * 100
             if direction == "SHORT":
                 ret = -ret
-            self.db.execute("UPDATE virtual_trades SET latest_at=?,latest_price=?,gross_return_pct=? WHERE signal_id=?",
-                            (observed_at, price, ret, signal_id))
+            total_return = float(realized or 0) + float(remaining) * ret
+            self.db.execute(
+                """UPDATE virtual_trades
+                   SET latest_at=?,latest_price=?,gross_return_pct=?
+                   WHERE signal_id=?""",
+                (observed_at, price, total_return, signal_id),
+            )
             updated += 1
         self.db.commit()
         return updated
 
     def close_virtual_trade(self, signal_id: str, observed_at: str, price: float, reason: str) -> bool:
-        row = self.db.execute("SELECT direction,entry_price,status,opened_at FROM virtual_trades WHERE signal_id=?",
-                              (signal_id,)).fetchone()
+        row = self.db.execute(
+            """SELECT direction,entry_price,status,opened_at,
+                      remaining_fraction,realized_return_pct
+               FROM virtual_trades WHERE signal_id=?""",
+            (signal_id,),
+        ).fetchone()
         if not row or row[2] != "open" or price <= 0 or _dt(observed_at) < _dt(row[3]):
             return False
-        direction, entry, _, _ = row
+        direction, entry, _, _, remaining, realized = row
         ret = ((price / entry) - 1) * 100
         if direction == "SHORT":
             ret = -ret
-        self.db.execute("""UPDATE virtual_trades SET latest_at=?,latest_price=?,gross_return_pct=?,
-            status='closed',exit_at=?,exit_price=?,exit_reason=? WHERE signal_id=?""",
-            (observed_at, price, ret, observed_at, price, reason, signal_id))
+        total_return = float(realized or 0) + float(remaining) * ret
+        self.db.execute(
+            """UPDATE virtual_trades SET latest_at=?,latest_price=?,gross_return_pct=?,
+               status='closed',exit_at=?,exit_price=?,exit_reason=?,remaining_fraction=0
+               WHERE signal_id=?""",
+            (observed_at, price, total_return, observed_at, price, reason, signal_id),
+        )
+        self.db.commit()
+        return True
+
+    def partially_close_virtual_trade(
+        self, signal_id: str, observed_at: str, price: float,
+        reason: str = "take_profit_1",
+    ) -> bool:
+        """Realize 50% of the original paper position at TP1; keep the rest open."""
+        row = self.db.execute(
+            """SELECT direction,entry_price,status,opened_at,
+                      remaining_fraction,realized_return_pct,tp1_hit
+               FROM virtual_trades WHERE signal_id=?""",
+            (signal_id,),
+        ).fetchone()
+        if (
+            not row or row[2] != "open" or row[6] or price <= 0
+            or _dt(observed_at) <= _dt(row[3]) or float(row[4]) < 0.5
+        ):
+            return False
+        direction, entry, _, _, remaining, realized, _ = row
+        ret = ((price / entry) - 1) * 100
+        if direction == "SHORT":
+            ret = -ret
+        closed_fraction = 0.5
+        new_remaining = max(0.0, float(remaining) - closed_fraction)
+        new_realized = float(realized or 0) + closed_fraction * ret
+        total_return = new_realized + new_remaining * ret
+        self.db.execute(
+            """UPDATE virtual_trades
+               SET latest_at=?,latest_price=?,gross_return_pct=?,
+                   remaining_fraction=?,realized_return_pct=?,tp1_hit=1,
+                   tp1_exit_at=?,tp1_exit_price=?,exit_reason=?
+               WHERE signal_id=?""",
+            (
+                observed_at, price, total_return, new_remaining, new_realized,
+                observed_at, price, reason, signal_id,
+            ),
+        )
         self.db.commit()
         return True
 
     def close_trades_on_levels(self, instrument: str, observed_at: str, price: float) -> dict[str, int]:
-        """Close paper trades only when a later quote crosses a valid level.
-
-        Levels must be on the correct side of the actual virtual entry price;
-        stale signal levels already crossed at entry are ignored. If a later
-        quote gaps through a valid level, the observed quote is the exit price.
-        """
-        counts = {"stop_loss": 0, "take_profit": 0}
+        """Apply stop loss, then 50% TP1 and final TP2 to open paper trades."""
+        counts = {"stop_loss": 0, "take_profit": 0, "partial_take_profit": 0}
         if price <= 0:
             return counts
         rows = self.db.execute(
             """SELECT t.signal_id,t.direction,s.stop_price,s.target_prices,
-                      t.opened_at,t.entry_price
+                      s.system_target_prices,t.opened_at,t.entry_price,t.tp1_hit
                FROM virtual_trades t JOIN signals s ON s.signal_id=t.signal_id
                WHERE t.instrument=? AND t.status='open'""",
             (instrument,),
         ).fetchall()
-        for signal_id, direction, stop_price, target_json, opened_at, entry_price in rows:
-            # The opening quote establishes the entry; it cannot also trigger an exit.
+        for (
+            signal_id, direction, stop_price, provider_target_json,
+            system_target_json, opened_at, entry_price, tp1_hit,
+        ) in rows:
             if _dt(observed_at) <= _dt(opened_at):
                 continue
             try:
-                targets = json.loads(target_json or "[]")
+                provider_targets = json.loads(provider_target_json or "[]")
             except (TypeError, ValueError):
-                targets = []
-            targets = [float(value) for value in targets
-                       if isinstance(value, (int, float)) and float(value) > 0]
+                provider_targets = []
+            try:
+                system_targets = json.loads(system_target_json or "[]")
+            except (TypeError, ValueError):
+                system_targets = []
+            raw_targets = provider_targets if provider_targets else system_targets
+            targets = []
+            for value in raw_targets if isinstance(raw_targets, list) else []:
+                try:
+                    number = float(value)
+                except (TypeError, ValueError):
+                    continue
+                if number > 0:
+                    targets.append(number)
             if direction == "LONG":
-                valid_stop = (isinstance(stop_price, (int, float))
-                              and 0 < stop_price < entry_price)
-                valid_targets = [target for target in targets if target > entry_price]
+                valid_stop = isinstance(stop_price, (int, float)) and 0 < stop_price < entry_price
+                valid_targets = sorted(target for target in targets if target > entry_price)
                 stop_hit = valid_stop and price <= stop_price
-                target_hit = any(price >= target for target in valid_targets)
+                tp1_hit_now = bool(valid_targets) and price >= valid_targets[0]
+                tp2_hit_now = len(valid_targets) > 1 and price >= valid_targets[1]
             elif direction == "SHORT":
-                valid_stop = (isinstance(stop_price, (int, float))
-                              and stop_price > entry_price)
-                valid_targets = [target for target in targets if target < entry_price]
+                valid_stop = isinstance(stop_price, (int, float)) and stop_price > entry_price
+                valid_targets = sorted(
+                    (target for target in targets if target < entry_price), reverse=True
+                )
                 stop_hit = valid_stop and price >= stop_price
-                target_hit = any(price <= target for target in valid_targets)
+                tp1_hit_now = bool(valid_targets) and price <= valid_targets[0]
+                tp2_hit_now = len(valid_targets) > 1 and price <= valid_targets[1]
             else:
                 continue
+
             if stop_hit:
                 if self.close_virtual_trade(signal_id, observed_at, price, "stop_loss"):
                     counts["stop_loss"] += 1
-            elif target_hit:
+                continue
+
+            # A single provider target retains legacy full-exit behavior.
+            if len(valid_targets) == 1 and tp1_hit_now:
                 if self.close_virtual_trade(signal_id, observed_at, price, "take_profit"):
+                    counts["take_profit"] += 1
+                continue
+
+            if len(valid_targets) > 1 and tp1_hit_now and not tp1_hit:
+                if self.partially_close_virtual_trade(signal_id, observed_at, price):
+                    counts["partial_take_profit"] += 1
+
+            # If one quote gaps through both targets, the partial and final
+            # realization use that observed quote; no unobserved fill is invented.
+            if len(valid_targets) > 1 and tp2_hit_now:
+                if self.close_virtual_trade(signal_id, observed_at, price, "take_profit_2"):
                     counts["take_profit"] += 1
         return counts
 

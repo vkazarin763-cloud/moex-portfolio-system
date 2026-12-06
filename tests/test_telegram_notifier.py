@@ -99,6 +99,32 @@ class TelegramNotifierTests(unittest.TestCase):
             finally:
                 db.close()
 
+    def test_message_labels_system_atr_targets_separately_from_provider_targets(self):
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            try:
+                row = db.execute(
+                    "SELECT * FROM signals WHERE signal_id='signal-1'"
+                ).fetchone()
+                message = notifier._message(
+                    row, 70, "immediate", None,
+                    {
+                        "available": True,
+                        "method": "H1 ATR(14)",
+                        "atr": 2.0,
+                        "reference_price": 100.0,
+                        "observed_at": "2026-12-06T09:45:00+00:00",
+                        "targets": [103.0, 105.0],
+                    },
+                )
+                self.assertIn("Расчёт системы по H1 ATR(14), не цели поставщика", message)
+                self.assertIn("TP1 (1,5 ATR) 103.0", message)
+                self.assertIn("TP2 (2,5 ATR) 105.0", message)
+                self.assertIn("это не цена входа", message)
+                self.assertNotIn("Цели поставщика:", message)
+            finally:
+                db.close()
+
     def test_message_reports_unavailable_finam_quote_without_failing(self):
         class FakeFinam:
             def resolve_symbol(self, instrument):
@@ -442,6 +468,42 @@ class TelegramNotifierTests(unittest.TestCase):
             finally:
                 db.close()
 
+
+    def test_technical_cache_stores_atr_targets_from_fresh_finam_quote(self):
+        class FakeFinam:
+            def historical_bars(self, instrument, timeframe, start, end):
+                interval = timedelta(hours=1) if timeframe == "TIME_FRAME_H1" else timedelta(days=1)
+                return [
+                    {
+                        "timestamp": (end - interval * (80 - index)).isoformat(),
+                        "open": 99.9 + index,
+                        "high": 100.5 + index,
+                        "low": 99.8 + index,
+                        "close": 100.0 + index,
+                        "is_data_snapshot": False,
+                    }
+                    for index in range(80)
+                ]
+
+            def latest_quote(self, instrument):
+                return {
+                    "price": 180.0,
+                    "observed_at": (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat(),
+                }
+
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            try:
+                notifier._technical_for(db, FakeFinam(), "SBER@MISX", "LONG")
+                targets = notifier._cached_system_targets(db, "SBER@MISX", "LONG")
+                self.assertIsNotNone(targets)
+                self.assertTrue(targets["available"])
+                self.assertEqual(targets["reference_price"], 180.0)
+                self.assertEqual(len(targets["targets"]), 2)
+                self.assertGreater(targets["targets"][0], 180.0)
+                self.assertGreater(targets["targets"][1], targets["targets"][0])
+            finally:
+                db.close()
 
     def test_finam_refresh_budget_caches_repeated_instrument_and_reports_deferred_work(self):
         class FakeFinam:

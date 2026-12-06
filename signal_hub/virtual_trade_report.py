@@ -54,11 +54,43 @@ def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
     db = sqlite3.connect(db_path)
     db.row_factory = sqlite3.Row
     try:
-        open_rows = db.execute("""
-            SELECT instrument,direction,opened_at,entry_price,latest_at,latest_price,
-                   gross_return_pct
-            FROM virtual_trades WHERE status='open'
-            ORDER BY opened_at DESC,instrument,direction
+        trade_columns = {
+            row[1] for row in db.execute("PRAGMA table_info(virtual_trades)").fetchall()
+        }
+        tables = {
+            row[0] for row in db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
+        }
+        tp1_expr = "t.tp1_hit" if "tp1_hit" in trade_columns else "0 AS tp1_hit"
+        remaining_expr = (
+            "t.remaining_fraction" if "remaining_fraction" in trade_columns
+            else "1.0 AS remaining_fraction"
+        )
+        if "signals" in tables:
+            signal_columns = {
+                row[1] for row in db.execute("PRAGMA table_info(signals)").fetchall()
+            }
+            provider_targets_expr = (
+                "s.target_prices" if "target_prices" in signal_columns
+                else "'[]' AS target_prices"
+            )
+            system_targets_expr = (
+                "s.system_target_prices" if "system_target_prices" in signal_columns
+                else "'[]' AS system_target_prices"
+            )
+            signal_join = "LEFT JOIN signals s ON s.signal_id=t.signal_id"
+        else:
+            provider_targets_expr = "'[]' AS target_prices"
+            system_targets_expr = "'[]' AS system_target_prices"
+            signal_join = ""
+        open_rows = db.execute(f"""
+            SELECT t.instrument,t.direction,t.opened_at,t.entry_price,t.latest_at,
+                   t.latest_price,t.gross_return_pct,{tp1_expr},{remaining_expr},
+                   {provider_targets_expr},{system_targets_expr}
+            FROM virtual_trades t {signal_join}
+            WHERE t.status='open'
+            ORDER BY t.opened_at DESC,t.instrument,t.direction
         """).fetchall()
         closed_rows = db.execute("""
             SELECT direction,gross_return_pct,exit_at,exit_reason,instrument
@@ -99,10 +131,34 @@ def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
         ]
         if open_rows:
             for row in open_rows[:35]:
+                progress = (
+                    f"TP1 зафиксирован · остаток {float(row['remaining_fraction']) * 100:.0f}%"
+                    if row["tp1_hit"] else "TP1 ещё не достигнут"
+                )
+                try:
+                    provider_targets = json.loads(row["target_prices"] or "[]")
+                except (TypeError, ValueError):
+                    provider_targets = []
+                try:
+                    system_targets = json.loads(row["system_target_prices"] or "[]")
+                except (TypeError, ValueError):
+                    system_targets = []
+                if provider_targets:
+                    target_text = (
+                        " · цели поставщика " +
+                        "/".join(str(value) for value in provider_targets)
+                    )
+                elif system_targets:
+                    target_text = (
+                        " · цели системы H1 ATR " +
+                        "/".join(str(value) for value in system_targets)
+                    )
+                else:
+                    target_text = ""
                 lines.append(
                     f"{row['instrument']} {row['direction']} · вход {row['entry_price']} · "
                     f"последняя цена {row['latest_price']} · {_pct(row['gross_return_pct'])} · "
-                    f"котировка {_moscow_stamp(row['latest_at'])}"
+                    f"{progress}{target_text} · котировка {_moscow_stamp(row['latest_at'])}"
                 )
             if len(open_rows) > 35:
                 lines.append(f"…ещё {len(open_rows) - 35} позиций не показано")

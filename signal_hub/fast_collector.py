@@ -62,7 +62,7 @@ def main() -> None:
         name: {"candidates": 0, "actionable": 0, "new_unique": 0,
                "duplicates": 0, "same_source_same_page_repeats": 0,
                "other_duplicate_observations": 0, "cross_source_confirmations": 0,
-               "LONG": 0, "SHORT": 0}
+               "LONG": 0, "SHORT": 0, "signals_with_provider_targets": 0}
         for name in FAST_SOURCES
     }
     skipped_options = 0
@@ -116,6 +116,8 @@ def main() -> None:
                 page_directions[direction] += 1
                 source_stats[source]["actionable"] += 1
                 source_stats[source][direction] += 1
+                if signal.get("target_prices"):
+                    source_stats[source]["signals_with_provider_targets"] += 1
                 if result.get("status") == "new":
                     new_unique += 1
                     source_stats[source]["new_unique"] += 1
@@ -166,6 +168,23 @@ def main() -> None:
         ),
         "distinct_direction_counts": direction_counts,
         "source_statistics": source_stats,
+        "provider_take_profit_coverage": {
+            "signals_with_provider_targets": sum(
+                stats["signals_with_provider_targets"] for stats in source_stats.values()
+            ),
+            "signals_without_provider_targets": sum(
+                stats["actionable"] - stats["signals_with_provider_targets"]
+                for stats in source_stats.values()
+            ),
+            "by_source": {
+                name: {
+                    "actionable": stats["actionable"],
+                    "with_targets": stats["signals_with_provider_targets"],
+                    "without_targets": stats["actionable"] - stats["signals_with_provider_targets"],
+                }
+                for name, stats in source_stats.items()
+            },
+        },
         "option_candidates_skipped": skipped_options,
         "non_trade_candidates_skipped": skipped_non_trade,
         "rejected_by_reason": {

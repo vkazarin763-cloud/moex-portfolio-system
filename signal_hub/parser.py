@@ -241,11 +241,21 @@ def parse_signal(source: str, source_url: str, raw_text: str,
     entry = _price(text, r"(?:вход|entry)")
     stop = _price(text, r"(?:стоп|stop|sl)")
     targets = []
-    for match in re.finditer(r"(?:цель|тейк|tp|target)\s*[:=]?\s*(\d{1,6}(?:[.,]\d{1,4})?)", text, re.I):
+    # Public providers use several equivalent labels. Consume an optional TP
+    # index (TP1/TP2, Цель 1/2) as part of the label, not as the price.
+    target_pattern = (
+        r"(?<![\w])(?:тейк(?:[-\s]?профит)?|take[\s-]?profit|"
+        r"(?:tp|target|цель)(?:\s*[1-9](?=\s*[:=—-]|\s+))?|цели)\s*[:=—-]?\s*"
+        r"(\d{1,6}(?:[.,]\d{1,4})?)"
+    )
+    for match in re.finditer(target_pattern, text, re.I):
         try:
-            targets.append(float(match.group(1).replace(",", ".")))
+            value = float(match.group(1).replace(",", "."))
+            if value > 0 and value not in targets:
+                targets.append(value)
         except ValueError:
             pass
+
     if direction is None:
         notes.append("Direction not recognized; retained as an unclassified idea")
     if entry is None:
