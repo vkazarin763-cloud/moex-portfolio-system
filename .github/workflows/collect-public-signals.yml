@@ -22,6 +22,8 @@ jobs:
       REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Install Russian Trusted CA certificates for MOEX ISS
         run: |
           set -euo pipefail
