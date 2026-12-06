@@ -47,3 +47,13 @@ def test_same_signal_from_another_source_is_cross_source_confirmation(tmp_path):
     assert second["distinct_sources"] == 2
     assert second["cross_source_confirmed"] is True
     ledger.close()
+
+
+def test_futures_only_telegram_pages_are_not_polled_as_stock_sources():
+    from signal_hub.sources import PUBLIC_SOURCES
+
+    futures = set(PUBLIC_SOURCES["telegram-futures"])
+    stocks = set(PUBLIC_SOURCES["telegram-signals-moex"])
+    assert "https://t.me/s/ng_moex" in futures
+    assert "https://t.me/s/futures_signal_intraday_trading" in futures
+    assert not (futures & stocks)

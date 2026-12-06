@@ -339,6 +339,7 @@ def _evaluate_pending(
     db: sqlite3.Connection,
     verified_futures: set[str],
     finam_client: FinamMarketData | None,
+    diagnostics: dict[str, Any] | None = None,
 ) -> int:
     rows = db.execute("""
         SELECT s.*,
@@ -392,6 +393,18 @@ def _evaluate_pending(
         )
         decision = result["decision"]
         score = int(result["score"])
+        if diagnostics is not None:
+            source = str(row["source"] or "unknown")
+            source_report = diagnostics.setdefault(source, {
+                "evaluated": 0, "immediate": 0, "digest": 0,
+                "archive": 0, "rejected": 0, "reasons": {},
+            })
+            source_report["evaluated"] += 1
+            source_report[decision] = source_report.get(decision, 0) + 1
+            for reason in result.get("reasons", []):
+                if reason.startswith("signal age:"):
+                    continue
+                source_report["reasons"][reason] = source_report["reasons"].get(reason, 0) + 1
         if decision not in {"immediate", "digest"}:
             db.execute("""
                 UPDATE telegram_notification_state
@@ -579,7 +592,8 @@ def main() -> None:
     try:
         _validate_telegram()
         finam_client, verified_futures = _finam_context()
-        evaluated = _evaluate_pending(db, verified_futures, finam_client)
+        quality_diagnostics: dict[str, Any] = {}
+        evaluated = _evaluate_pending(db, verified_futures, finam_client, quality_diagnostics)
         sent = _dispatch_immediate(db) if mode == "immediate" else _dispatch_digest(db)
         worker_delivery = _forward_worker_pending(db)
         print(json.dumps({"mode": mode, "evaluated_or_updated": evaluated,
@@ -587,6 +601,7 @@ def main() -> None:
                           "technical_data_available": finam_client is not None,
                           "telegram_connection_verified": True,
                           "signals_sent": sent,
+                          "quality_diagnostics_by_source": quality_diagnostics,
                           "finam_worker_delivery": worker_delivery}, ensure_ascii=False))
     finally:
         db.close()
