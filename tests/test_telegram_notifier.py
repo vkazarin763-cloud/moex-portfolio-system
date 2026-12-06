@@ -371,5 +371,60 @@ class TelegramNotifierTests(unittest.TestCase):
                 db.close()
 
 
+    def test_finam_refresh_budget_caches_repeated_instrument_and_reports_deferred_work(self):
+        class FakeFinam:
+            def historical_bars(self, instrument, timeframe, start, end):
+                interval = timedelta(hours=1) if timeframe == "TIME_FRAME_H1" else timedelta(days=1)
+                return [
+                    {
+                        "timestamp": (end - interval * (80 - index)).isoformat(),
+                        "open": 99.9 + index,
+                        "high": 100.5 + index,
+                        "low": 99.8 + index,
+                        "close": 100.0 + index,
+                        "is_data_snapshot": False,
+                    }
+                    for index in range(80)
+                ]
+
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            try:
+                original = db.execute(
+                    "SELECT * FROM signals WHERE signal_id='signal-1'"
+                ).fetchone()
+                values = dict(original)
+                values.update({
+                    "signal_id": "signal-gazp",
+                    "source": "feed-c",
+                    "source_url": "https://example.test/gazp",
+                    "instrument": "GAZP@MISX",
+                    "published_at": (
+                        datetime.fromisoformat(original["published_at"])
+                        - timedelta(minutes=1)
+                    ).isoformat(),
+                    "raw_text": "GAZP LONG signal",
+                })
+                columns = list(values)
+                db.execute(
+                    "INSERT INTO signals (" + ",".join(columns) + ") VALUES (" +
+                    ",".join("?" for _ in columns) + ")",
+                    [values[column] for column in columns],
+                )
+                db.commit()
+
+                diagnostics = {}
+                with patch.object(notifier, "MAX_TECHNICAL_REFRESHES_PER_RUN", 1):
+                    notifier._evaluate_pending(db, set(), FakeFinam(), diagnostics)
+
+                technical = diagnostics["_technical_cache"]
+                self.assertEqual(technical["max_refreshes_per_run"], 1)
+                self.assertEqual(technical["finam_refreshes"], 1)
+                self.assertEqual(technical["deferred_by_refresh_budget"], 1)
+                self.assertEqual(technical["finam_unavailable"], 0)
+            finally:
+                db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

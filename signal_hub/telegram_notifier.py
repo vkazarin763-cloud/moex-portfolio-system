@@ -20,6 +20,7 @@ from .ledger import count_independent_sources
 
 DB_PATH = os.getenv("SIGNAL_DB_PATH", "data/signals.sqlite3")
 TELEGRAM_API = "https://api.telegram.org"
+MAX_TECHNICAL_REFRESHES_PER_RUN = 8
 
 
 def _now() -> str:
@@ -369,18 +370,37 @@ def _evaluate_pending(
     """).fetchall()
     changed = 0
     technical_refreshes = 0
+    technical_stats = diagnostics.setdefault("_technical_cache", {
+        "max_refreshes_per_run": MAX_TECHNICAL_REFRESHES_PER_RUN,
+        "cache_hits": 0,
+        "finam_refreshes": 0,
+        "deferred_by_refresh_budget": 0,
+        "finam_unavailable": 0,
+    }) if diagnostics is not None else None
     for row in rows:
         instrument = str(row["instrument"])
         direction = str(row["direction"])
         cache_fresh = _technical_cache_fresh(db, instrument, datetime.now(timezone.utc))
-        if cache_fresh or technical_refreshes < 2:
-            if not cache_fresh and finam_client is not None:
-                technical_refreshes += 1
+        if cache_fresh:
+            if technical_stats is not None:
+                technical_stats["cache_hits"] += 1
+            h1_confirmed, trend_confirmed = _technical_for(
+                db, finam_client, instrument, direction
+            )
+        elif finam_client is not None and technical_refreshes < MAX_TECHNICAL_REFRESHES_PER_RUN:
+            technical_refreshes += 1
+            if technical_stats is not None:
+                technical_stats["finam_refreshes"] += 1
             h1_confirmed, trend_confirmed = _technical_for(
                 db, finam_client, instrument, direction
             )
         else:
             h1_confirmed, trend_confirmed = False, False
+            if technical_stats is not None:
+                if finam_client is None:
+                    technical_stats["finam_unavailable"] += 1
+                else:
+                    technical_stats["deferred_by_refresh_budget"] += 1
         signal_data = dict(row)
         signal_data["independent_sources"] = count_independent_sources(
             db, str(row["signal_id"])
