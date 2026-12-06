@@ -8,7 +8,7 @@ from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 
-from .parser import parse_signal
+from .parser import MOEX_STOCK_TICKERS, parse_signal
 from .options import parse_option_idea
 from .option_strategy_parser import analyze_option_strategy, extract_option_legs, resolve_moex_underlying
 
@@ -161,6 +161,16 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
         raw = node.get_text(" ", strip=True)
         if not raw:
             continue
+        if source == "tradingview":
+            # TradingView often stores the exchange ticker only in the symbol-badge URL
+            # (for example /symbols/RUS-SBER/), not in visible card text or image alt text.
+            for symbol_link in node.select('a[href*="/symbols/RUS-"]'):
+                symbol_match = re.search(r"/symbols/RUS-([A-Z0-9]+)/?", symbol_link.get("href", ""), re.I)
+                if symbol_match:
+                    symbol = symbol_match.group(1).upper()
+                    if symbol in MOEX_STOCK_TICKERS:
+                        raw = f"MOEX:{symbol} {raw}"
+                        break
         link = node.find("a", href=True)
         item_url = urljoin(url, link["href"]) if link else url
         author_node = node.select_one("[class*='author'], [class*='username'], [class*='name']")
