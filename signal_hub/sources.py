@@ -101,11 +101,62 @@ def _candidate_nodes(soup: BeautifulSoup):
             yield body
 
 
+
+def _collect_etpinvest_positions(soup: BeautifulSoup, url: str) -> list[dict]:
+    """Extract active strategy positions from ETP Invest's single-instrument page."""
+    strategy_table = None
+    for table in soup.select("table.data-table"):
+        header = [cell.get_text(" ", strip=True).lower() for cell in table.select("thead th")]
+        if len(header) >= 2 and header[0] == "стратегия" and header[1] == "позиция":
+            strategy_table = table
+            break
+    if strategy_table is None:
+        return []
+
+    collected = []
+    rows = strategy_table.select("tbody tr") or strategy_table.select("tr")[1:]
+    for row in rows:
+        cells = row.find_all("td", recursive=False)
+        if len(cells) < 3:
+            continue
+        position = cells[1].get_text(" ", strip=True).casefold()
+        if position not in {"лонг", "шорт"}:
+            continue
+        strategy_anchor = cells[0].find("a", href=True)
+        strategy_name = cells[0].get_text(" ", strip=True)
+        entry_date_text = cells[2].get_text(" ", strip=True)
+        if not strategy_name or not entry_date_text or entry_date_text in {"—", "-"}:
+            continue
+        try:
+            published_at = datetime.strptime(entry_date_text, "%d.%m.%Y").replace(
+                tzinfo=timezone.utc
+            ).isoformat()
+        except ValueError:
+            published_at = None
+        direction = "LONG" if position == "лонг" else "SHORT"
+        item_url = urljoin(url, strategy_anchor["href"]) if strategy_anchor else url
+        raw = (
+            f"MOEX {direction} | ETP Invest strategy: {strategy_name} | "
+            f"Position: {position} | Entry date: {entry_date_text}"
+        )
+        signal = parse_signal("etpinvest", item_url, raw, published_at, strategy_name)
+        signal.instrument = "MOEX@MISX"
+        signal.direction = direction
+        signal.timeframe = "1D"
+        signal.entry_text = f"Strategy position opened {entry_date_text}"
+        signal.parse_notes.append(
+            "Existing daily-strategy position, not a newly published intraday entry"
+        )
+        collected.append(signal.to_dict())
+    return collected
+
 def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
     response = requests.get(url, timeout=timeout, headers={"User-Agent": "Mozilla/5.0 (compatible; MOEXSignalResearch/1.0)"})
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
     collected = []
+    if source == "etpinvest":
+        return _collect_etpinvest_positions(soup, url)
     for node in _candidate_nodes(soup):
         raw = node.get_text(" ", strip=True)
         if not raw:

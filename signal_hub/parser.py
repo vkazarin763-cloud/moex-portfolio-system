@@ -98,7 +98,7 @@ RESERVED = {
 # Recognized MOEX futures roots; dated contracts only.
 MOEX_FUTURES_ROOTS = {"SI", "BR", "RI", "MX", "EU", "CNY", "NG", "GOLD", "SILV", "PLT", "PLD"}
 MOEX_FUTURES_CODE_ROOTS = {
-    "BR", "GZ", "YD", "RI", "RM", "MX", "MM", "SI", "EU", "CNY",
+    "BR", "GZ", "YD", "RI", "RM", "MX", "MM", "SI", "EU", "ED", "CNY",
     "CR", "NG", "GL", "RTS", "MIX", "SPYF", "NASD", "GOLD", "SV",
     "SILV", "PT", "CC", "MN", "SR", "PLD", "PLT", "SBRF", "GAZR",
     "ROSN", "GMKN", "LKOH", "VTBR", "TATN", "MGNT", "YNDF", "IMOEX"
