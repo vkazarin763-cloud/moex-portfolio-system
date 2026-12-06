@@ -1,0 +1,30 @@
+name: Weekday virtual-trade Telegram report
+
+on:
+  schedule:
+    # 05:40 Moscow time (UTC+3), Monday-Friday.
+    - cron: "40 2 * * 1-5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekday-virtual-trade-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send virtual-trade report to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m signal_hub.virtual_trade_report

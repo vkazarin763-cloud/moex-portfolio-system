@@ -1,0 +1,166 @@
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+import urllib.error
+import urllib.request
+from datetime import datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+DB_PATH = os.getenv("SIGNAL_DB_PATH", "data/signals.sqlite3")
+MOSCOW = ZoneInfo("Europe/Moscow")
+TELEGRAM_API = "https://api.telegram.org"
+
+
+def previous_business_report_time(now: datetime) -> datetime:
+    """Previous weekday's 05:40 Moscow report boundary (Friday for Monday)."""
+    local = now.astimezone(MOSCOW)
+    day = local.date() - timedelta(days=1)
+    while day.weekday() >= 5:
+        day -= timedelta(days=1)
+    return datetime.combine(day, time(5, 40), tzinfo=MOSCOW)
+
+
+def _pct(value: float | None) -> str:
+    return "н/д" if value is None else f"{value:+.3f}%"
+
+
+def _moscow_stamp(value: str) -> str:
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(MOSCOW).strftime("%d.%m %H:%M МСК")
+
+
+def _direction_stats(rows: list[sqlite3.Row], direction: str) -> str:
+    selected = [r for r in rows if r["direction"] == direction]
+    if not selected:
+        return f"{direction}: 0 закрытий"
+    wins = sum(float(r["gross_return_pct"] or 0) > 0 for r in selected)
+    losses = sum(float(r["gross_return_pct"] or 0) < 0 for r in selected)
+    win_rate = wins / len(selected) * 100
+    total = sum(float(r["gross_return_pct"] or 0) for r in selected)
+    return f"{direction}: {len(selected)} закр. · win rate {win_rate:.1f}% · сумма {_pct(total)} · +{wins}/-{losses}"
+
+
+def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    current = current.astimezone(timezone.utc)
+    cutoff = previous_business_report_time(current).astimezone(timezone.utc).isoformat()
+
+    db = sqlite3.connect(db_path)
+    db.row_factory = sqlite3.Row
+    try:
+        open_rows = db.execute("""
+            SELECT instrument,direction,opened_at,entry_price,latest_at,latest_price,
+                   gross_return_pct
+            FROM virtual_trades WHERE status='open'
+            ORDER BY opened_at DESC,instrument,direction
+        """).fetchall()
+        closed_rows = db.execute("""
+            SELECT direction,gross_return_pct,exit_at,exit_reason,instrument
+            FROM virtual_trades WHERE status='closed'
+        """).fetchall()
+        recent_closed = db.execute("""
+            SELECT COUNT(*), SUM(gross_return_pct)
+            FROM virtual_trades WHERE status='closed' AND exit_at>=?
+        """, (cutoff,)).fetchone()
+        recent_opened = db.execute("""
+            SELECT COUNT(*) FROM virtual_trades
+            WHERE opened_at>=? AND status IN ('open','closed')
+        """, (cutoff,)).fetchone()[0]
+
+        open_return = sum(float(r["gross_return_pct"] or 0) for r in open_rows)
+        closed_return = sum(float(r["gross_return_pct"] or 0) for r in closed_rows)
+        closed_count = len(closed_rows)
+        wins = sum(float(r["gross_return_pct"] or 0) > 0 for r in closed_rows)
+        losses = sum(float(r["gross_return_pct"] or 0) < 0 for r in closed_rows)
+        win_rate = f"{wins / closed_count * 100:.1f}%" if closed_count else "пока нет закрытий"
+
+        lines = [
+            "📊 ВИРТУАЛЬНЫЕ СДЕЛКИ · ЕЖЕДНЕВНЫЙ ОТЧЁТ",
+            f"На {current.astimezone(MOSCOW):%d.%m.%Y %H:%M} МСК",
+            "",
+            f"Открыто сейчас: {len(open_rows)}",
+            f"Сумма доходностей открытых: {_pct(open_return)}",
+            f"Закрыто всего: {closed_count} · прибыльных {wins} · убыточных {losses}",
+            f"Win rate закрытых: {win_rate}",
+            f"Сумма доходностей закрытых: {_pct(closed_return)}",
+            _direction_stats(closed_rows, "LONG"),
+            _direction_stats(closed_rows, "SHORT"),
+            "",
+            f"С прошлого буднего отчёта: открыто новых {recent_opened}, закрыто {recent_closed[0] or 0}",
+            f"Сумма доходностей закрытых за период: {_pct(recent_closed[1])}",
+            "",
+            "ОТКРЫТЫЕ ПОЗИЦИИ",
+        ]
+        if open_rows:
+            for row in open_rows[:35]:
+                lines.append(
+                    f"{row['instrument']} {row['direction']} · вход {row['entry_price']} · "
+                    f"последняя цена {row['latest_price']} · {_pct(row['gross_return_pct'])} · "
+                    f"котировка {_moscow_stamp(row['latest_at'])}"
+                )
+            if len(open_rows) > 35:
+                lines.append(f"…ещё {len(open_rows) - 35} позиций не показано")
+        else:
+            lines.append("Нет открытых виртуальных позиций")
+
+        lines.extend(["", "ЗАКРЫТИЯ С ПРОШЛОГО БУДНЕГО ОТЧЁТА"])
+        recent_details = db.execute("""
+            SELECT instrument,direction,gross_return_pct,exit_reason,exit_at
+            FROM virtual_trades
+            WHERE status='closed' AND exit_at>=?
+            ORDER BY exit_at DESC LIMIT 15
+        """, (cutoff,)).fetchall()
+        if recent_details:
+            for row in recent_details:
+                reason = (row["exit_reason"] or "причина не указана").replace("_", " ")
+                lines.append(
+                    f"{row['instrument']} {row['direction']} · {_pct(row['gross_return_pct'])} · "
+                    f"{reason} · {_moscow_stamp(row['exit_at'])}"
+                )
+        else:
+            lines.append("Новых закрытий нет")
+
+        lines.extend([
+            "",
+            "Доходность валовая: без комиссий и проскальзывания. "
+            "Суммы процентов — арифметическая сумма доходностей отдельных сделок, "
+            "не доходность единого портфеля. Открытые позиции оценены по последней "
+            "сохранённой котировке.",
+        ])
+        return "\n".join(lines)[:3900]
+    finally:
+        db.close()
+
+
+def send_report(message: str) -> None:
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        raise RuntimeError("TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID must be configured")
+    payload = json.dumps({
+        "chat_id": chat_id, "text": message, "disable_web_page_preview": True
+    }, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        f"{TELEGRAM_API}/bot{token}/sendMessage", data=payload,
+        headers={"Content-Type": "application/json"}, method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:400]
+        raise RuntimeError(f"Telegram API HTTP {exc.code}: {detail}") from exc
+    if not result.get("ok"):
+        raise RuntimeError("Telegram API rejected virtual-trade report")
+
+
+if __name__ == "__main__":
+    report = build_report()
+    send_report(report)
+    print(report)
