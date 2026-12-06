@@ -228,9 +228,11 @@ def _message(
     levels = validate_trade_levels(
         signal["direction"], signal["entry_price"], signal["stop_price"], targets
     )
-    if levels["level_warnings"]:
+    if signal["entry_price"] is None:
+        parts.append("⚠️ Проверка уровней: нет корректной цены входа из источника; текущая котировка Финама не используется для проверки стопа")
+    elif levels["level_warnings"]:
         parts.append("⚠️ Проверка уровней: " + "; ".join(levels["level_warnings"]))
-    elif signal["entry_price"] is not None and signal["stop_price"] is not None:
+    elif signal["stop_price"] is not None:
         parts.append("Проверка стопа: корректен относительно цены входа источника")
     return "\n".join(parts)
 
