@@ -234,6 +234,8 @@ def _message(
         targets = []
     if targets:
         parts.append("Цели поставщика: " + ", ".join(str(value) for value in targets))
+    else:
+        parts.append("Поставщик тейк-профит не указал")
     if system_targets and system_targets.get("available"):
         calculated = system_targets.get("targets") or []
         if len(calculated) == 2:
@@ -251,8 +253,8 @@ def _message(
             )
     elif not targets:
         parts.append(
-            "⚠️ Поставщик не указал тейк-профит; расчёт системы недоступен "
-            "из-за недостатка подтверждённых данных H1"
+            "⚠️ Расчёт системы недоступен: нет свежей котировки или достаточной "
+            "истории закрытых H1-свечей"
         )
     levels = validate_trade_levels(
         signal["direction"], signal["entry_price"], signal["stop_price"], targets
