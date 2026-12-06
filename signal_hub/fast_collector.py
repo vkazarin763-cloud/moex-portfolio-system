@@ -22,6 +22,23 @@ MAX_WORKERS = 8
 REQUEST_TIMEOUT_SECONDS = 12
 
 
+def _duplicate_observation_breakdown(
+    duplicate_candidates: int,
+    repeat_observations: int,
+    cross_source_confirmations: int,
+) -> dict[str, int]:
+    """Split duplicate observations without treating them as new unique signals."""
+    same_page = repeat_observations
+    cross_source = cross_source_confirmations
+    other = max(0, duplicate_candidates - same_page - cross_source)
+    return {
+        "total_duplicate_observations": duplicate_candidates,
+        "same_source_same_page_repeats": same_page,
+        "cross_source_confirmations": cross_source,
+        "other_duplicate_observations": other,
+    }
+
+
 def _collect_one(source: str, url: str) -> tuple[str, str, list[dict] | None, str | None]:
     try:
         # Keep each request bounded so a slow public page cannot stall the cycle.
@@ -43,7 +60,8 @@ def main() -> None:
     direction_counts = {"LONG": 0, "SHORT": 0}
     source_stats = {
         name: {"candidates": 0, "actionable": 0, "new_unique": 0,
-               "duplicates": 0, "cross_source_confirmations": 0,
+               "duplicates": 0, "same_source_same_page_repeats": 0,
+               "other_duplicate_observations": 0, "cross_source_confirmations": 0,
                "LONG": 0, "SHORT": 0}
         for name in FAST_SOURCES
     }
@@ -135,11 +153,17 @@ def main() -> None:
         "pages_total": len(pages),
         "pages_ok": sum(item["status"] == "ok" for item in page_results),
         "pages_with_errors": len(errors),
+        # Legacy field retained for compatibility; it counts observations passed
+        # through validation, including duplicates, not unique signal records.
         "actionable_signal_candidates_accepted": saved,
+        "actionable_observations_processed": saved,
         "new_unique_signals": new_unique,
         "duplicate_candidates": duplicate_candidates,
         "repeat_observations_same_source_and_page": repeat_observations,
         "new_cross_source_confirmations": cross_source_confirmations,
+        "duplicate_observation_breakdown": _duplicate_observation_breakdown(
+            duplicate_candidates, repeat_observations, cross_source_confirmations
+        ),
         "distinct_direction_counts": direction_counts,
         "source_statistics": source_stats,
         "option_candidates_skipped": skipped_options,
