@@ -131,7 +131,11 @@ class TelegramNotifierTests(unittest.TestCase):
                 )
                 db.commit()
 
-                changed = notifier._evaluate_pending(db, set(), None)
+                diagnostics = {}
+                changed = notifier._evaluate_pending(db, set(), None, diagnostics)
+                self.assertEqual(diagnostics["feed-a"]["evaluated"], 1)
+                self.assertEqual(diagnostics["feed-a"]["digest"], 1)
+                self.assertIn("H1 confirmation unavailable", diagnostics["feed-a"]["reasons"])
                 queued = db.execute(
                     "SELECT COUNT(*) FROM telegram_notification_state"
                 ).fetchone()[0]
