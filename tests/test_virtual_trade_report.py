@@ -39,7 +39,7 @@ class VirtualTradeReportTests(unittest.TestCase):
             self.assertIn("SBER@MISX LONG", report)
             self.assertIn("Закрыто всего: 1", report)
             self.assertIn("SiZ6@RTSX SHORT", report)
-            self.assertIn("Валовая", report)
+            self.assertIn("Доходность валовая", report)
 
 
 if __name__ == "__main__":
