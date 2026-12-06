@@ -116,6 +116,22 @@ FUTURES_RE = re.compile(
 )
 PRICE_RE = re.compile(r"(?:цель|тейк|tp|target|стоп|sl|вход|entry)?\s*[:=]?\s*(\d{1,6}(?:[.,]\d{1,4})?)", re.I)
 
+TP_CUE_RE = re.compile(
+    r"(?<![A-ZА-ЯЁ0-9])(?:TP\s*#?\s*[1-9]?|TARGET\s*#?\s*[1-9]?|"
+    r"TAKE[\s-]*PROFIT|тейк(?:[\s-]*профит)?(?:\s*#?\s*[1-9])?|"
+    r"цель(?:\s*#?\s*[1-9])?|цели)(?![A-ZА-ЯЁ0-9])",
+    re.I,
+)
+
+
+def target_parse_status(raw_text: str, target_prices: list[float] | None) -> str:
+    """Classify target evidence in collected text without guessing about images or omitted content."""
+    if target_prices:
+        return "recognized"
+    if TP_CUE_RE.search(raw_text or ""):
+        return "marker_unparsed"
+    return "no_target_marker"
+
 
 def _price(text: str, labels: str) -> float | None:
     match = re.search(labels + r"\s*[:=]?\s*(\d{1,6}(?:[.,]\d{1,4})?)", text, re.I)
@@ -241,11 +257,13 @@ def parse_signal(source: str, source_url: str, raw_text: str,
     entry = _price(text, r"(?:вход|entry)")
     stop = _price(text, r"(?:стоп|stop|sl)")
     targets = []
-    # Public providers use several equivalent labels. Consume an optional TP
-    # index (TP1/TP2, Цель 1/2) as part of the label, not as the price.
+    # Consume optional numbering for Russian and English TP labels, including
+    # "тейк 1: 265" and "TP #1 — 265"; never treat the index as a price.
     target_pattern = (
-        r"(?<![\w])(?:тейк(?:[-\s]?профит)?|take[\s-]?profit|"
-        r"(?:tp|target|цель)(?:\s*[1-9](?=\s*[:=—-]|\s+))?|цели)\s*[:=—-]?\s*"
+        r"(?<![\w])(?:тейк(?:[-\s]?профит)?(?:\s*#?\s*[1-9])?|"
+        r"take[\s-]?profit(?:\s*#?\s*[1-9])?|"
+        r"(?:tp|target|цель)\s*#?\s*[1-9]?|цели)"
+        r"\s*(?:[:=—-]\s*|\s+(?:на\s+)?)"
         r"(\d{1,6}(?:[.,]\d{1,4})?)"
     )
     for match in re.finditer(target_pattern, text, re.I):

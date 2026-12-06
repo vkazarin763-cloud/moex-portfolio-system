@@ -105,6 +105,18 @@ def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
             WHERE opened_at>=? AND status IN ('open','closed')
         """, (cutoff,)).fetchone()[0]
 
+        take_profit_audit = []
+        if "source_take_profit_audit" in tables:
+            take_profit_audit = db.execute("""
+                SELECT source,observed_at,candidates,actionable,with_targets,
+                       without_target_marker,marker_unparsed,
+                       rejected_missing_instrument,rejected_invalid_direction
+                FROM source_take_profit_audit
+                ORDER BY marker_unparsed DESC, without_target_marker DESC,
+                         candidates DESC, source
+                LIMIT 8
+            """).fetchall()
+
         open_return = sum(float(r["gross_return_pct"] or 0) for r in open_rows)
         closed_return = sum(float(r["gross_return_pct"] or 0) for r in closed_rows)
         closed_count = len(closed_rows)
@@ -126,9 +138,22 @@ def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
             "",
             f"С прошлого буднего отчёта: открыто новых {recent_opened}, закрыто {recent_closed[0] or 0}",
             f"Сумма доходностей закрытых за период: {_pct(recent_closed[1])}",
-            "",
-            "ОТКРЫТЫЕ ПОЗИЦИИ",
         ]
+        if take_profit_audit:
+            lines.extend(["", "АУДИТ ТЕЙКОВ ПО ПОСТАВЩИКАМ"])
+            for row in take_profit_audit:
+                lines.append(
+                    f"{row['source']} · сбор {_moscow_stamp(row['observed_at'])}: "
+                    f"публикаций {row['candidates']} · "
+                    f"тейк распознан {row['with_targets']} · "
+                    f"маркер есть, цена не распознана {row['marker_unparsed']} · "
+                    f"маркера нет в тексте {row['without_target_marker']}"
+                )
+            lines.append(
+                "Важно: проверяется только текст, полученный со страницы; "
+                "изображения и скрытый/не загруженный текст не проверяются."
+            )
+        lines.extend(["", "ОТКРЫТЫЕ ПОЗИЦИИ"])
         if open_rows:
             for row in open_rows[:35]:
                 progress = (

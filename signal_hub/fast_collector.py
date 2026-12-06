@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 
 from .ledger import Ledger
 from .options import parse_option_idea
+from .parser import target_parse_status
 from .sources import PUBLIC_SOURCES, collect_page
 
 # Only public stock/futures signal feeds. Dedicated option feeds are deliberately
@@ -62,7 +63,11 @@ def main() -> None:
         name: {"candidates": 0, "actionable": 0, "new_unique": 0,
                "duplicates": 0, "same_source_same_page_repeats": 0,
                "other_duplicate_observations": 0, "cross_source_confirmations": 0,
-               "LONG": 0, "SHORT": 0, "signals_with_provider_targets": 0}
+               "LONG": 0, "SHORT": 0, "signals_with_provider_targets": 0,
+               "candidates_with_targets": 0, "candidates_without_target_marker": 0,
+               "candidates_with_unparsed_target_marker": 0, "pages_ok": 0,
+               "rejected_missing_instrument": 0, "rejected_invalid_direction": 0,
+               "rejected_unsupported_market": 0}
         for name in FAST_SOURCES
     }
     skipped_options = 0
@@ -79,6 +84,7 @@ def main() -> None:
                 page_results.append({"source": source, "url": url, "status": "error"})
                 continue
 
+            source_stats[source]["pages_ok"] += 1
             page_saved = 0
             page_new_unique = 0
             page_duplicates = 0
@@ -87,7 +93,6 @@ def main() -> None:
             page_directions = {"LONG": 0, "SHORT": 0}
             page_rejections = {"options": 0, "missing_instrument": 0,
                                "unsupported_market": 0, "invalid_direction": 0}
-            source_stats[source]["candidates"] += len(signals or [])
             for signal in signals or []:
                 raw_text = signal.get("raw_text", "")
                 # Never place parsed option ideas into the stock/futures fast lane.
@@ -95,18 +100,33 @@ def main() -> None:
                     skipped_options += 1
                     page_rejections["options"] += 1
                     continue
+
+                source_stats[source]["candidates"] += 1
+                target_status = target_parse_status(
+                    raw_text, signal.get("target_prices") or []
+                )
+                if target_status == "recognized":
+                    source_stats[source]["candidates_with_targets"] += 1
+                elif target_status == "marker_unparsed":
+                    source_stats[source]["candidates_with_unparsed_target_marker"] += 1
+                else:
+                    source_stats[source]["candidates_without_target_marker"] += 1
+
                 instrument = str(signal.get("instrument") or "").upper()
                 direction = signal.get("direction")
                 if not instrument or "@" not in instrument:
                     page_rejections["missing_instrument"] += 1
+                    source_stats[source]["rejected_missing_instrument"] += 1
                     skipped_non_trade += 1
                     continue
                 if instrument.rsplit("@", 1)[-1] not in {"MISX", "FORTS", "RTSX", "RUSX"}:
                     page_rejections["unsupported_market"] += 1
+                    source_stats[source]["rejected_unsupported_market"] += 1
                     skipped_non_trade += 1
                     continue
                 if direction not in {"LONG", "SHORT"}:
                     page_rejections["invalid_direction"] += 1
+                    source_stats[source]["rejected_invalid_direction"] += 1
                     skipped_non_trade += 1
                     continue
                 result = ledger.save_signal(signal)
@@ -145,6 +165,48 @@ def main() -> None:
                 "rejected_by_reason": page_rejections,
             })
 
+    # Keep only compact per-source counters from the latest collection cycle.
+    # Raw publication text is already retained with accepted signals; rejected
+    # candidates are not copied into a second unbounded archive.
+    ledger.db.execute("""
+        CREATE TABLE IF NOT EXISTS source_take_profit_audit (
+            source TEXT PRIMARY KEY,
+            observed_at TEXT NOT NULL,
+            candidates INTEGER NOT NULL,
+            actionable INTEGER NOT NULL,
+            with_targets INTEGER NOT NULL,
+            without_target_marker INTEGER NOT NULL,
+            marker_unparsed INTEGER NOT NULL,
+            rejected_missing_instrument INTEGER NOT NULL,
+            rejected_invalid_direction INTEGER NOT NULL,
+            rejected_unsupported_market INTEGER NOT NULL
+        )
+    """)
+    for source, stats in source_stats.items():
+        if stats["pages_ok"] == 0:
+            continue
+        ledger.db.execute("""
+            INSERT INTO source_take_profit_audit
+                (source,observed_at,candidates,actionable,with_targets,
+                 without_target_marker,marker_unparsed,rejected_missing_instrument,
+                 rejected_invalid_direction,rejected_unsupported_market)
+            VALUES(?,?,?,?,?,?,?,?,?,?)
+            ON CONFLICT(source) DO UPDATE SET
+                observed_at=excluded.observed_at,candidates=excluded.candidates,
+                actionable=excluded.actionable,with_targets=excluded.with_targets,
+                without_target_marker=excluded.without_target_marker,
+                marker_unparsed=excluded.marker_unparsed,
+                rejected_missing_instrument=excluded.rejected_missing_instrument,
+                rejected_invalid_direction=excluded.rejected_invalid_direction,
+                rejected_unsupported_market=excluded.rejected_unsupported_market
+        """, (
+            source, started.isoformat(), stats["candidates"], stats["actionable"],
+            stats["candidates_with_targets"], stats["candidates_without_target_marker"],
+            stats["candidates_with_unparsed_target_marker"],
+            stats["rejected_missing_instrument"], stats["rejected_invalid_direction"],
+            stats["rejected_unsupported_market"],
+        ))
+    ledger.db.commit()
     ledger.close()
     report = {
         "mode": "fast_external_signals_only",
@@ -181,6 +243,13 @@ def main() -> None:
                     "actionable": stats["actionable"],
                     "with_targets": stats["signals_with_provider_targets"],
                     "without_targets": stats["actionable"] - stats["signals_with_provider_targets"],
+                    "all_candidates": stats["candidates"],
+                    "candidate_text_with_targets": stats["candidates_with_targets"],
+                    "candidate_text_without_target_marker": stats["candidates_without_target_marker"],
+                    "candidate_text_with_unparsed_target_marker": stats["candidates_with_unparsed_target_marker"],
+                    "rejected_missing_instrument": stats["rejected_missing_instrument"],
+                    "rejected_invalid_direction": stats["rejected_invalid_direction"],
+                    "rejected_unsupported_market": stats["rejected_unsupported_market"],
                 }
                 for name, stats in source_stats.items()
             },
