@@ -92,7 +92,6 @@ def main() -> None:
             page_directions = {"LONG": 0, "SHORT": 0}
             page_rejections = {"options": 0, "missing_instrument": 0,
                                "unsupported_market": 0, "invalid_direction": 0}
-            source_stats[source]["candidates"] += len(signals or [])
             for signal in signals or []:
                 raw_text = signal.get("raw_text", "")
                 # Never place parsed option ideas into the stock/futures fast lane.
@@ -101,6 +100,7 @@ def main() -> None:
                     page_rejections["options"] += 1
                     continue
 
+                source_stats[source]["candidates"] += 1
                 target_status = target_parse_status(
                     raw_text, signal.get("target_prices") or []
                 )
