@@ -60,7 +60,8 @@ def main() -> None:
     direction_counts = {"LONG": 0, "SHORT": 0}
     source_stats = {
         name: {"candidates": 0, "actionable": 0, "new_unique": 0,
-               "duplicates": 0, "same_source_same_page_repeats": 0,\n               "other_duplicate_observations": 0, "cross_source_confirmations": 0,
+               "duplicates": 0, "same_source_same_page_repeats": 0,
+               "other_duplicate_observations": 0, "cross_source_confirmations": 0,
                "LONG": 0, "SHORT": 0}
         for name in FAST_SOURCES
     }
