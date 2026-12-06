@@ -244,10 +244,9 @@ def parse_signal(source: str, source_url: str, raw_text: str,
     # Public providers use several equivalent labels. Consume an optional TP
     # index (TP1/TP2, Цель 1/2) as part of the label, not as the price.
     target_pattern = (
-        r"(?:\\bтейк(?:[-\\s]?профит)?\\b|\\btake[\\s-]?profit\\b|"
-        r"\\btp\\s*[1-9]?\\b|\\btarget\\s*[1-9]?\\b|"
-        r"цель\\s*[1-9]?\\b|цели)\\s*[:=—-]?\\s*"
-        r"(\\d{1,6}(?:[.,]\\d{1,4})?)"
+        r"(?<![\w])(?:тейк(?:[-\s]?профит)?|take[\s-]?profit|"
+        r"(?:tp|target|цель)\s*[1-9]?|цели)\s*[:=—-]?\s*"
+        r"(\d{1,6}(?:[.,]\d{1,4})?)"
     )
     for match in re.finditer(target_pattern, text, re.I):
         try:
