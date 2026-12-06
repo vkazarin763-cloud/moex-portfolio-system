@@ -67,18 +67,28 @@ def main() -> None:
             page_repeat_observations = 0
             page_cross_source_confirmations = 0
             page_directions = {"LONG": 0, "SHORT": 0}
+            page_rejections = {"options": 0, "missing_instrument": 0,
+                               "unsupported_market": 0, "invalid_direction": 0}
             source_stats[source]["candidates"] += len(signals or [])
             for signal in signals or []:
                 raw_text = signal.get("raw_text", "")
                 # Never place parsed option ideas into the stock/futures fast lane.
                 if parse_option_idea(raw_text):
                     skipped_options += 1
+                    page_rejections["options"] += 1
                     continue
                 instrument = str(signal.get("instrument") or "").upper()
                 direction = signal.get("direction")
-                if (direction not in {"LONG", "SHORT"}
-                        or "@" not in instrument
-                        or instrument.rsplit("@", 1)[-1] not in {"MISX", "FORTS", "RTSX", "RUSX"}):
+                if not instrument or "@" not in instrument:
+                    page_rejections["missing_instrument"] += 1
+                    skipped_non_trade += 1
+                    continue
+                if instrument.rsplit("@", 1)[-1] not in {"MISX", "FORTS", "RTSX", "RUSX"}:
+                    page_rejections["unsupported_market"] += 1
+                    skipped_non_trade += 1
+                    continue
+                if direction not in {"LONG", "SHORT"}:
+                    page_rejections["invalid_direction"] += 1
                     skipped_non_trade += 1
                     continue
                 result = ledger.save_signal(signal)
@@ -112,6 +122,7 @@ def main() -> None:
                 "repeat_observations_same_page": page_repeat_observations,
                 "cross_source_confirmations": page_cross_source_confirmations,
                 "LONG": page_directions["LONG"], "SHORT": page_directions["SHORT"],
+                "rejected_by_reason": page_rejections,
             })
 
     ledger.close()
@@ -133,6 +144,10 @@ def main() -> None:
         "source_statistics": source_stats,
         "option_candidates_skipped": skipped_options,
         "non_trade_candidates_skipped": skipped_non_trade,
+        "rejected_by_reason": {
+            reason: sum(page.get("rejected_by_reason", {}).get(reason, 0) for page in page_results)
+            for reason in ("options", "missing_instrument", "unsupported_market", "invalid_direction")
+        },
         "errors": errors,
         "pages": sorted(page_results, key=lambda item: (item["source"], item["url"])),
     }
