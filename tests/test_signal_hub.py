@@ -1506,3 +1506,30 @@ class RepeatedVirtualEntryProtectionTests(unittest.TestCase):
                 short_signal.signal_id, "2026-12-04T11:05:00+00:00", 28400, "test"
             ))
             ledger.close()
+
+
+class ProviderTakeProfitParsingTests(unittest.TestCase):
+    def test_numbered_tp_labels_are_parsed_as_prices_not_indices(self):
+        item = parse_signal(
+            "telegram", "u",
+            "$SBER LONG вход 250 стоп 240 TP1: 265 TP2: 275 интрадей",
+        )
+        self.assertEqual(item.target_prices, [265.0, 275.0])
+
+    def test_russian_and_english_take_profit_variants_are_parsed(self):
+        cases = (
+            ("SBER LONG тейк-профит 270", [270.0]),
+            ("SBER LONG цель 1: 265 цель 2: 275", [265.0, 275.0]),
+            ("SBER LONG take profit: 280", [280.0]),
+            ("SBER LONG target 1=265 target 2=275", [265.0, 275.0]),
+        )
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                self.assertEqual(
+                    parse_signal("telegram", "u", raw).target_prices, expected
+                )
+
+    def test_missing_provider_targets_remain_missing_not_invented(self):
+        item = parse_signal("telegram", "u", "SBER LONG стоп 240 интрадей")
+        self.assertEqual(item.target_prices, [])
+        self.assertTrue(any("Target not specified" in note for note in item.parse_notes))
