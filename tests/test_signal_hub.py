@@ -177,10 +177,10 @@ class VirtualLedgerTests(unittest.TestCase):
             # wrong side of the actual entry and must be ignored thereafter.
             self.assertEqual(ledger.close_trades_on_levels(
                 "SBER@MISX", "2026-12-04T10:05:00+00:00", 250),
-                {"stop_loss": 0, "take_profit": 0})
+                {"stop_loss": 0, "take_profit": 0, "partial_take_profit": 0})
             self.assertEqual(ledger.close_trades_on_levels(
                 "SBER@MISX", "2026-12-04T11:00:00+00:00", 239),
-                {"stop_loss": 0, "take_profit": 0})
+                {"stop_loss": 0, "take_profit": 0, "partial_take_profit": 0})
             status = ledger.db.execute(
                 "SELECT status FROM virtual_trades WHERE signal_id=?",
                 (signal.signal_id,)).fetchone()[0]
@@ -198,7 +198,7 @@ class VirtualLedgerTests(unittest.TestCase):
                 "2026-12-04T10:05:00+00:00", 280, "test"))
             self.assertEqual(ledger.close_trades_on_levels(
                 "SBER@MISX", "2026-12-04T11:00:00+00:00", 290),
-                {"stop_loss": 0, "take_profit": 0})
+                {"stop_loss": 0, "take_profit": 0, "partial_take_profit": 0})
             status = ledger.db.execute(
                 "SELECT status FROM virtual_trades WHERE signal_id=?",
                 (signal.signal_id,)).fetchone()[0]
@@ -219,12 +219,12 @@ class VirtualLedgerTests(unittest.TestCase):
             row = ledger.db.execute(
                 "SELECT status,exit_price,exit_reason,gross_return_pct FROM virtual_trades WHERE signal_id=?",
                 (signal.signal_id,)).fetchone()
-            self.assertEqual(exits, {"stop_loss": 1, "take_profit": 0})
+            self.assertEqual(exits, {"stop_loss": 1, "take_profit": 0, "partial_take_profit": 0})
             self.assertEqual(row[:3], ("closed", 239.0, "stop_loss"))
             self.assertAlmostEqual(row[3], -4.4)
             self.assertEqual(ledger.close_trades_on_levels(
                 "SBER@MISX", "2026-12-04T12:00:00+00:00", 230),
-                {"stop_loss": 0, "take_profit": 0})
+                {"stop_loss": 0, "take_profit": 0, "partial_take_profit": 0})
             ledger.close()
 
     def test_short_virtual_trade_closes_at_take_profit(self):
@@ -241,9 +241,109 @@ class VirtualLedgerTests(unittest.TestCase):
             row = ledger.db.execute(
                 "SELECT status,exit_price,exit_reason,gross_return_pct FROM virtual_trades WHERE signal_id=?",
                 (signal.signal_id,)).fetchone()
-            self.assertEqual(exits, {"stop_loss": 0, "take_profit": 1})
+            self.assertEqual(exits, {"stop_loss": 0, "take_profit": 1, "partial_take_profit": 0})
             self.assertEqual(row[:3], ("closed", 229.0, "take_profit"))
             self.assertAlmostEqual(row[3], 8.4)
+            ledger.close()
+
+    def test_two_targets_realize_half_at_tp1_and_rest_at_tp2(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal(
+                "telegram", "u",
+                "$SBER LONG вход 250 стоп 240 цель 1: 265 цель 2: 275 интрадей",
+                published_at="2026-12-04T10:00:00+00:00",
+            )
+            ledger.save_signal(signal.to_dict())
+            self.assertEqual(signal.target_prices, [265.0, 275.0])
+            self.assertTrue(ledger.open_virtual_trade(
+                signal.signal_id, "2026-12-04T10:05:00+00:00", 250, "test"
+            ))
+            first = ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T11:00:00+00:00", 266
+            )
+            self.assertEqual(first, {
+                "stop_loss": 0, "take_profit": 0, "partial_take_profit": 1
+            })
+            row = ledger.db.execute(
+                """SELECT status,gross_return_pct,remaining_fraction,
+                          realized_return_pct,tp1_hit
+                   FROM virtual_trades WHERE signal_id=?""",
+                (signal.signal_id,),
+            ).fetchone()
+            self.assertEqual(row[0], "open")
+            self.assertAlmostEqual(row[1], 6.4)
+            self.assertAlmostEqual(row[2], 0.5)
+            self.assertAlmostEqual(row[3], 3.2)
+            self.assertEqual(row[4], 1)
+            second = ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T12:00:00+00:00", 276
+            )
+            self.assertEqual(second, {
+                "stop_loss": 0, "take_profit": 1, "partial_take_profit": 0
+            })
+            closed = ledger.db.execute(
+                "SELECT status,gross_return_pct,remaining_fraction,exit_reason "
+                "FROM virtual_trades WHERE signal_id=?",
+                (signal.signal_id,),
+            ).fetchone()
+            self.assertEqual(closed[0], "closed")
+            self.assertAlmostEqual(closed[1], 8.4)
+            self.assertEqual(closed[2], 0.0)
+            self.assertEqual(closed[3], "take_profit_2")
+            ledger.close()
+
+    def test_stop_after_tp1_keeps_realized_half_profit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal(
+                "telegram", "u",
+                "$SBER LONG вход 250 стоп 240 цель 1: 265 цель 2: 275 интрадей",
+                published_at="2026-12-04T10:00:00+00:00",
+            )
+            ledger.save_signal(signal.to_dict())
+            ledger.open_virtual_trade(
+                signal.signal_id, "2026-12-04T10:05:00+00:00", 250, "test"
+            )
+            ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T11:00:00+00:00", 266
+            )
+            result = ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T12:00:00+00:00", 239
+            )
+            self.assertEqual(result, {
+                "stop_loss": 1, "take_profit": 0, "partial_take_profit": 0
+            })
+            row = ledger.db.execute(
+                "SELECT status,gross_return_pct FROM virtual_trades WHERE signal_id=?",
+                (signal.signal_id,),
+            ).fetchone()
+            self.assertEqual(row[0], "closed")
+            self.assertAlmostEqual(row[1], 1.0)
+            ledger.close()
+
+    def test_system_targets_are_used_when_provider_has_no_targets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal(
+                "telegram", "u", "$SBER LONG вход 250 стоп 240 интрадей",
+                published_at="2026-12-04T10:00:00+00:00",
+            )
+            ledger.save_signal(signal.to_dict())
+            ledger.db.execute(
+                "UPDATE signals SET system_target_prices='[265.0,275.0]' WHERE signal_id=?",
+                (signal.signal_id,),
+            )
+            ledger.db.commit()
+            ledger.open_virtual_trade(
+                signal.signal_id, "2026-12-04T10:05:00+00:00", 250, "test"
+            )
+            result = ledger.close_trades_on_levels(
+                "SBER@MISX", "2026-12-04T11:00:00+00:00", 266
+            )
+            self.assertEqual(result, {
+                "stop_loss": 0, "take_profit": 0, "partial_take_profit": 1
+            })
             ledger.close()
 
     def test_missing_stop_and_target_leave_virtual_trade_open(self):
@@ -256,7 +356,7 @@ class VirtualLedgerTests(unittest.TestCase):
                 "2026-12-04T10:05:00+00:00", 250, "test"))
             self.assertEqual(ledger.close_trades_on_levels(
                 "SBER@MISX", "2026-12-04T11:00:00+00:00", 300),
-                {"stop_loss": 0, "take_profit": 0})
+                {"stop_loss": 0, "take_profit": 0, "partial_take_profit": 0})
             status = ledger.db.execute(
                 "SELECT status FROM virtual_trades WHERE signal_id=?",
                 (signal.signal_id,)).fetchone()[0]
