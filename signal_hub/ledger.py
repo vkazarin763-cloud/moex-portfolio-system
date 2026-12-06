@@ -70,6 +70,28 @@ def _dt(value: str) -> datetime:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
+def count_independent_sources(db: sqlite3.Connection, signal_id: str) -> int:
+    """Count distinct sources reporting the same instrument/direction in a 10-minute window.
+
+    Keep separate signal records intact: matching is used only as corroboration.
+    Horizon and timeframe must agree, preventing unrelated setups from confirming
+    one another. Repeated pages from one source count only once.
+    """
+    row = db.execute(
+        """SELECT COUNT(DISTINCT other.source)
+           FROM signals current
+           JOIN signals other
+             ON other.instrument=current.instrument
+            AND other.direction=current.direction
+            AND COALESCE(other.horizon,'')=COALESCE(current.horizon,'')
+            AND COALESCE(other.timeframe,'')=COALESCE(current.timeframe,'')
+            AND ABS((julianday(other.published_at)-julianday(current.published_at))*1440)<=10
+           WHERE current.signal_id=? AND other.published_at IS NOT NULL""",
+        (signal_id,),
+    ).fetchone()
+    return int(row[0] or 0) if row else 0
+
+
 def _normalized_signal_text(value: str) -> str:
     value = value.lower()
     value = re.sub(r"https?://\S+", " ", value)
