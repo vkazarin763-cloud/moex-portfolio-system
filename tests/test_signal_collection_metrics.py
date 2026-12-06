@@ -107,3 +107,33 @@ def test_cross_source_confirmation_requires_compatible_horizon_and_timeframe(tmp
 
     assert count_independent_sources(ledger.db, "one") == 1
     ledger.close()
+
+
+def test_duplicate_observation_breakdown_separates_repeats_and_confirmations():
+    from signal_hub.fast_collector import _duplicate_observation_breakdown
+
+    counts = _duplicate_observation_breakdown(
+        duplicate_candidates=413,
+        repeat_observations=400,
+        cross_source_confirmations=10,
+    )
+
+    assert counts == {
+        "total_duplicate_observations": 413,
+        "same_source_same_page_repeats": 400,
+        "cross_source_confirmations": 10,
+        "other_duplicate_observations": 3,
+    }
+
+
+def test_duplicate_observation_breakdown_does_not_create_negative_other_count():
+    from signal_hub.fast_collector import _duplicate_observation_breakdown
+
+    counts = _duplicate_observation_breakdown(
+        duplicate_candidates=5,
+        repeat_observations=4,
+        cross_source_confirmations=4,
+    )
+
+    assert counts["total_duplicate_observations"] == 5
+    assert counts["other_duplicate_observations"] == 0
