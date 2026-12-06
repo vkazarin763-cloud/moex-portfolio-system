@@ -143,7 +143,8 @@ def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
             lines.extend(["", "АУДИТ ТЕЙКОВ ПО ПОСТАВЩИКАМ"])
             for row in take_profit_audit:
                 lines.append(
-                    f"{row['source']}: публикаций {row['candidates']} · "
+                    f"{row['source']} · сбор {_moscow_stamp(row['observed_at'])}: "
+                    f"публикаций {row['candidates']} · "
                     f"тейк распознан {row['with_targets']} · "
                     f"маркер есть, цена не распознана {row['marker_unparsed']} · "
                     f"маркера нет в тексте {row['without_target_marker']}"
