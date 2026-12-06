@@ -144,3 +144,71 @@ def analyze_technical_confirmation(
             f"D1 trend unavailable: need at least {MIN_BARS} closed valid bars"
         )
     return result
+
+def calculate_atr_targets(
+    h1_bars: list[dict[str, Any]],
+    direction: str,
+    reference_price: float,
+    *,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Build transparent 1.5-ATR / 2.5-ATR planning targets from closed H1 bars.
+
+    These are system estimates, not provider targets or guaranteed execution prices.
+    At least 20 clean, closed H1 candles are required; missing/poor data fails closed.
+    """
+    direction = str(direction or "").upper()
+    try:
+        reference = float(reference_price)
+    except (TypeError, ValueError):
+        reference = 0.0
+    if direction not in {"LONG", "SHORT"} or not math.isfinite(reference) or reference <= 0:
+        return {"available": False, "reason": "invalid direction or reference price"}
+
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    bars, quality = _clean_closed_bars(h1_bars, timeframe="H1", now=current)
+    if len(bars) < 20:
+        return {
+            "available": False,
+            "reason": "insufficient closed H1 history",
+            "h1_bars_used": len(bars),
+            "data_quality": quality,
+        }
+
+    true_ranges: list[float] = []
+    for index, bar in enumerate(bars):
+        intrabar = bar["high"] - bar["low"]
+        if index == 0:
+            true_ranges.append(intrabar)
+            continue
+        previous_close = bars[index - 1]["close"]
+        true_ranges.append(max(
+            intrabar,
+            abs(bar["high"] - previous_close),
+            abs(bar["low"] - previous_close),
+        ))
+    atr = sum(true_ranges[-14:]) / 14
+    if not math.isfinite(atr) or atr <= 0:
+        return {
+            "available": False,
+            "reason": "ATR could not be calculated from valid H1 bars",
+            "h1_bars_used": len(bars),
+            "data_quality": quality,
+        }
+
+    sign = 1.0 if direction == "LONG" else -1.0
+    return {
+        "available": True,
+        "method": "H1 ATR(14)",
+        "h1_bars_used": len(bars),
+        "data_quality": quality,
+        "atr": round(atr, 8),
+        "reference_price": reference,
+        "targets": [
+            round(reference + sign * 1.5 * atr, 8),
+            round(reference + sign * 2.5 * atr, 8),
+        ],
+    }
+
