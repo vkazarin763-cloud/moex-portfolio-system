@@ -224,7 +224,9 @@ def _message(
     except (TypeError, ValueError):
         targets = []
     if targets:
-        parts.append("Цели из источника: " + ", ".join(str(value) for value in targets))
+        parts.append("Цели поставщика: " + ", ".join(str(value) for value in targets))
+    else:
+        parts.append("⚠️ Поставщик не указал тейк-профит; цели не подменяются выдуманными значениями")
     levels = validate_trade_levels(
         signal["direction"], signal["entry_price"], signal["stop_price"], targets
     )
