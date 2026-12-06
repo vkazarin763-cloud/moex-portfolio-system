@@ -77,6 +77,28 @@ class SignalParserTests(unittest.TestCase):
         self.assertEqual(parse_signal("x", "u", "$LUKOIL LONG").instrument, "LKOH@MISX")
         self.assertEqual(parse_signal("x", "u", "SBRF SHORT").instrument, "SBER@MISX")
 
+    def test_russian_issuer_names_are_recognized_conservatively(self):
+        cases = {
+            "Сбербанк LONG": "SBER@MISX",
+            "Газпром SHORT": "GAZP@MISX",
+            "Лукойл LONG": "LKOH@MISX",
+            "Норникель SHORT": "GMKN@MISX",
+            "Яндекс LONG": "YDEX@MISX",
+            "Ростелеком SHORT": "RTKM@MISX",
+            "Московская биржа LONG": "MOEX@MISX",
+            "Совкомбанк SHORT": "SVCB@MISX",
+            "Т-Технологии LONG": "T@MISX",
+            "Мать и дитя LONG": "MDMG@MISX",
+        }
+        for raw, expected in cases.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(parse_signal("telegram", "u", raw).instrument, expected)
+
+    def test_multiple_issuer_names_are_not_guessed(self):
+        item = parse_signal("telegram", "u", "Сбербанк и Газпром LONG")
+        self.assertIsNone(item.instrument)
+        self.assertTrue(any("Multiple MOEX issuer names" in note for note in item.parse_notes))
+
     def test_short_medium_long_horizons(self):
         self.assertEqual(parse_signal("x", "u", "GAZP SHORT интрадей").horizon, "short")
         self.assertEqual(parse_signal("x", "u", "LKOH LONG среднесрок").horizon, "medium")
