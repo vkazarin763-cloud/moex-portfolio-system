@@ -425,8 +425,30 @@ def _evaluate_pending(
             (fingerprint, row["signal_id"], _now()),
         )
         if reserved.rowcount == 0:
-            # The same source event was already queued or sent under another signal ID.
-            continue
+            existing = db.execute("""
+                SELECT n.status
+                FROM telegram_notification_fingerprints f
+                LEFT JOIN telegram_notification_state n ON n.signal_id=f.signal_id
+                WHERE f.fingerprint=?
+            """, (fingerprint,)).fetchone()
+            existing_status = existing["status"] if existing else None
+            if existing_status in {"queued", "sent"}:
+                if diagnostics is not None:
+                    source_report["fingerprint_duplicates"] = (
+                        source_report.get("fingerprint_duplicates", 0) + 1
+                    )
+                continue
+            # Recover a fingerprint whose previous notification was archived or missing.
+            # Otherwise a stale reservation can permanently suppress a valid digest item.
+            db.execute("""
+                UPDATE telegram_notification_fingerprints
+                SET signal_id=?, created_at=?
+                WHERE fingerprint=?
+            """, (row["signal_id"], _now(), fingerprint))
+            if diagnostics is not None:
+                source_report["fingerprint_recovered"] = (
+                    source_report.get("fingerprint_recovered", 0) + 1
+                )
         message = _message(row, score, decision, finam_client)
         db.execute("""
             INSERT INTO telegram_notification_state
