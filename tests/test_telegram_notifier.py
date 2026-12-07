@@ -561,6 +561,9 @@ class TelegramNotifierTests(unittest.TestCase):
 
     def test_finam_refresh_budget_caches_repeated_instrument_and_reports_deferred_work(self):
         class FakeFinam:
+            def resolve_symbol(self, instrument):
+                return instrument
+
             def historical_bars(self, instrument, timeframe, start, end):
                 interval = timedelta(hours=1) if timeframe == "TIME_FRAME_H1" else timedelta(days=1)
                 return [
