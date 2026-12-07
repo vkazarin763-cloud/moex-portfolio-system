@@ -124,7 +124,8 @@ class TelegramNotifierTests(unittest.TestCase):
                 self.assertNotIn("Расчёт системы по H1 ATR(14)", message)
                 self.assertNotIn("TP1 (1,5 ATR) 103.0", message)
                 self.assertNotIn("TP2 (2,5 ATR) 105.0", message)
-                self.assertIn("это не цена входа", message)
+                self.assertNotIn("это не цена входа", message)
+                self.assertIn("Сейчас: 100.0", message)
                 self.assertIn("TP: —", message)
             finally:
                 db.close()
@@ -145,7 +146,8 @@ class TelegramNotifierTests(unittest.TestCase):
                 ).fetchone()
                 message = notifier._message(row, 55, "digest", FakeFinam())
                 self.assertNotIn("недоступна", message)
-                self.assertIn("нет корректной цены входа", message)
+                self.assertNotIn("нет корректной цены входа", message)
+                self.assertNotIn("⚠️", message)
             finally:
                 db.close()
 
@@ -166,7 +168,7 @@ class TelegramNotifierTests(unittest.TestCase):
         }):
             with patch.object(notifier.urllib.request, "urlopen",
                                return_value=FakeResponse()) as urlopen:
-                message = "Signal\nПоиск в Финаме: MXZ6"
+                message = "Signal\nFinam: MXZ6"
                 notifier._send(message, notifier._finam_copy_codes(message))
                 request = urlopen.call_args.args[0]
                 payload = json.loads(request.data.decode("utf-8"))
