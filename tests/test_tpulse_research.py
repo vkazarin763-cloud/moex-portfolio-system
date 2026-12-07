@@ -137,6 +137,52 @@ class TPulseResearchCollectorTests(unittest.TestCase):
             self.assertEqual(second["duplicates"], 1)
             archive.close()
 
+    def test_response_bytes_are_decoded_as_utf8_not_requests_guessed_text(self):
+        post = {
+            "discriminator": "post",
+            "id": "utf8-post",
+            "version": 1,
+            "publishedAt": "2026-12-07T18:52:26Z",
+            "owner": {"nickname": "russian_author"},
+            "content": {
+                "discriminator": "simple",
+                "body": "Покупка SBER — торговая идея",
+            },
+        }
+        html = _html([post])
+        response = FakeResponse(html)
+        response.text = html.encode("utf-8").decode("latin-1")
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = ResearchArchive(Path(tmp) / "tpulse.sqlite3")
+            with patch(
+                "signal_hub.tpulse_research.requests.get",
+                return_value=response,
+            ):
+                result = collect_tpulse_research(archive)
+            row = archive.db.execute(
+                "SELECT raw_text FROM research_ideas WHERE author='russian_author'"
+            ).fetchone()
+            self.assertEqual(result["posts_saved"], 1)
+            self.assertEqual(row[0], "Покупка SBER — торговая идея")
+            self.assertNotIn("Ð", row[0])
+            archive.close()
+
+    def test_cursor_is_not_sent_to_undocumented_endpoint(self):
+        html = _html([], has_next=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = ResearchArchive(Path(tmp) / "tpulse.sqlite3")
+            with patch(
+                "signal_hub.tpulse_research.requests.get",
+                return_value=FakeResponse(html),
+            ) as get:
+                result = collect_tpulse_research(archive)
+            self.assertEqual(get.call_count, 1)
+            self.assertEqual(
+                result["pagination_status"],
+                "cursor_present_but_no_documented_public_next_url",
+            )
+            archive.close()
+
     def test_missing_ssr_state_fails_closed(self):
         with self.assertRaises(ValueError):
             _feed_state("<html><body>Pulse is loading</body></html>")
