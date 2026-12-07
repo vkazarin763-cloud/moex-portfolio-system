@@ -3,7 +3,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from signal_hub.bcs_research import collect_bcs_research
+from bs4 import BeautifulSoup
+
+from signal_hub.bcs_research import collect_bcs_research, _published_at
 from signal_hub.research_archive import ResearchArchive
 
 
@@ -46,6 +48,10 @@ class BCSResearchCollectorTests(unittest.TestCase):
                 "bcs-express-research", "SBER@MISX", "LONG", "medium", "Аналитик БКС"
             ))
             archive.close()
+
+    def test_visible_moscow_publication_date_is_parsed(self):
+        soup = BeautifulSoup("<div>19.11.2026 в 15:21</div>", "html.parser")
+        self.assertEqual(_published_at(soup), "2026-11-19T12:21:00+00:00")
 
     def test_index_without_readable_content_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
