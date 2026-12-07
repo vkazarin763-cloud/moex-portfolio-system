@@ -40,6 +40,7 @@ class BCSResearchCollectorTests(unittest.TestCase):
 
             self.assertEqual(result["status"], "ok")
             self.assertEqual(result["ideas_saved"], 1)
+            self.assertEqual(result["metadata_only"], 1)
             self.assertFalse(result["scoring_eligible"])
             row = archive.db.execute(
                 "SELECT source,instrument,direction,horizon,author FROM research_ideas"
@@ -61,6 +62,8 @@ class BCSResearchCollectorTests(unittest.TestCase):
                 result = collect_bcs_research(archive)
             self.assertEqual(result["status"], "blocked")
             self.assertEqual(result["ideas_saved"], 0)
+            self.assertIn("diagnostics", result)
+            self.assertIn("visible_text_chars", result["diagnostics"])
             archive.close()
 
 
