@@ -101,7 +101,10 @@ def collect_tpulse_research(
     response.raise_for_status()
     html = response.text
     diagnostics = _response_diagnostics(response, html)
-    if diagnostics["visible_text_chars"] < 100:
+    # Pulse posts live in the server-rendered JSON script, not necessarily in
+    # visible HTML text. Validate the response payload size here and let the
+    # strict SSR parser below reject missing or malformed feed state.
+    if diagnostics["response_bytes"] < 100:
         return {
             "source": TPULSE_SOURCE,
             "status": "blocked_or_empty",
@@ -112,7 +115,7 @@ def collect_tpulse_research(
             "diagnostics": diagnostics,
             "scoring_eligible": False,
             "telegram_eligible": False,
-            "note": "The public page contained too little readable text; no posts were inferred",
+            "note": "The public page response was too small; no posts were inferred",
         }
 
     feed = _feed_state(html)
