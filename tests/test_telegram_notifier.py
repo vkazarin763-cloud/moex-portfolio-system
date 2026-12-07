@@ -69,6 +69,7 @@ class TelegramNotifierTests(unittest.TestCase):
                 client = FakeFinam()
                 message = notifier._message(row, 70, "immediate", client)
                 self.assertIn("Finam: MXZ6", message)
+                self.assertIn("Горизонт: Внутри дня", message)
                 self.assertEqual(client.instrument, "SBER@MISX")
             finally:
                 db.close()

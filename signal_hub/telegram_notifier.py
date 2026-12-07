@@ -17,6 +17,7 @@ from .signal_filter import evaluate_signal
 from .technical_confirmation import analyze_technical_confirmation, calculate_atr_targets
 from .instrument_metadata import describe_instrument, validate_trade_levels
 from .ledger import count_independent_sources
+from .horizons import HORIZON_LABELS
 
 DB_PATH = os.getenv("SIGNAL_DB_PATH", "data/signals.sqlite3")
 TELEGRAM_API = "https://api.telegram.org"
@@ -199,6 +200,8 @@ def _message(
     descriptor = " · ".join(value for value in (instrument_type, source) if value)
     if descriptor:
         parts.append(descriptor)
+    horizon = str(signal["horizon"] or "").strip().lower()
+    parts.append(f"Горизонт: {HORIZON_LABELS.get(horizon, 'не указан')}")
     parts.append(_format_moscow_time(signal["published_at"]))
 
     finam_code = _finam_search_code(finam_client, str(signal["instrument"]))
