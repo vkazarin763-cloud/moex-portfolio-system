@@ -213,7 +213,9 @@ def _message(
 
     if signal["entry_price"] is not None:
         parts.append(f"Вход: {signal['entry_price']}")
-    elif signal["entry_text"]:
+    elif signal["entry_text"] and str(signal["entry_text"]).strip().lower() not in {
+        "market", "по рынку", "рыночная цена"
+    }:
         parts.append(f"Вход: {signal['entry_text']}")
     else:
         quote_data = system_targets if (
