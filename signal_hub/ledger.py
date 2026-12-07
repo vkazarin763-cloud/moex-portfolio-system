@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS signal_observations (
  first_seen_at TEXT NOT NULL,
  last_seen_at TEXT NOT NULL,
  seen_count INTEGER NOT NULL DEFAULT 1,
- provider_id TEXT, content_fingerprint TEXT,
+ author TEXT, provider_id TEXT, content_fingerprint TEXT,
  PRIMARY KEY(canonical_signal_id, source, source_url),
  FOREIGN KEY(canonical_signal_id) REFERENCES signals(signal_id)
 );
@@ -164,6 +164,7 @@ class Ledger:
                 "content_fingerprint": "TEXT",
             },
             "signal_observations": {
+                "author": "TEXT",
                 "provider_id": "TEXT",
                 "content_fingerprint": "TEXT",
             },
@@ -204,10 +205,11 @@ class Ledger:
         for canonical_id, source, source_url, canonical_source, author, raw_text in observation_rows:
             observation_author = author if source == canonical_source else None
             self.db.execute(
-                """UPDATE signal_observations SET provider_id=?,content_fingerprint=?
-                   WHERE canonical_signal_id=? AND source=? AND source_url=?
-                     AND (provider_id IS NULL OR content_fingerprint IS NULL)""",
-                (provider_identity(source, source_url, observation_author),
+                """UPDATE signal_observations SET author=COALESCE(NULLIF(author,''),?),
+                       provider_id=COALESCE(provider_id,?),
+                       content_fingerprint=COALESCE(content_fingerprint,?)
+                   WHERE canonical_signal_id=? AND source=? AND source_url=?""",
+                (observation_author, provider_identity(source, source_url, observation_author),
                  content_fingerprint(raw_text), canonical_id, source, source_url),
             )
         self.db.commit()
@@ -226,14 +228,15 @@ class Ledger:
         self.db.execute(
             """INSERT INTO signal_observations
                (canonical_signal_id,source,source_url,first_seen_at,last_seen_at,
-                seen_count,provider_id,content_fingerprint)
-               VALUES(?,?,?,?,?,1,?,?)
+                seen_count,author,provider_id,content_fingerprint)
+               VALUES(?,?,?,?,?,1,?,?,?)
                ON CONFLICT(canonical_signal_id,source,source_url) DO UPDATE SET
                  last_seen_at=excluded.last_seen_at,
                  seen_count=signal_observations.seen_count+1,
+                 author=COALESCE(NULLIF(excluded.author,''),signal_observations.author),
                  provider_id=excluded.provider_id,
                  content_fingerprint=excluded.content_fingerprint""",
-            (canonical_id, source, source_url, now, now, provider_id, fingerprint),
+            (canonical_id, source, source_url, now, now, author, provider_id, fingerprint),
         )
         self.db.commit()
         independent = count_independent_sources(self.db, canonical_id)
