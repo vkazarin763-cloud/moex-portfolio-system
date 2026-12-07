@@ -112,7 +112,7 @@ def _validate_telegram() -> None:
 
 def _finam_copy_codes(message: str) -> list[str]:
     """Extract only Finam-resolved bare tickers already included in the message."""
-    prefix = "Поиск в Финаме:"
+    prefix = "Finam:"
     codes: list[str] = []
     for line in message.splitlines():
         if line.startswith(prefix):
@@ -186,94 +186,71 @@ def _message(
     finam_client: FinamMarketData | None = None,
     system_targets: dict[str, Any] | None = None,
 ) -> str:
-    label = "СИЛЬНЫЙ СИГНАЛ" if decision == "immediate" else "СИГНАЛ В ДАЙДЖЕСТЕ"
+    """Build a compact Telegram card; omit unavailable data instead of warnings."""
+    label = "СИЛЬНЫЙ" if decision == "immediate" else "ДАЙДЖЕСТ"
     parts = [
         f"{label} · {score}/100",
-        f"{signal['instrument']} · {signal['direction']}",
+        f"{signal['instrument']}  |  {signal['direction']}",
     ]
+
     metadata = describe_instrument(finam_client, str(signal["instrument"]))
-    parts.append(f"Тип инструмента: {metadata['instrument_type']}")
-    if metadata.get("underlying_asset"):
-        parts.append(f"Базовый актив: {metadata['underlying_asset']}")
+    instrument_type = str(metadata.get("instrument_type") or "").strip()
+    source = str(signal["source"] or "").strip()
+    descriptor = " · ".join(value for value in (instrument_type, source) if value)
+    if descriptor:
+        parts.append(descriptor)
+    parts.append(_format_moscow_time(signal["published_at"]))
+
     finam_code = _finam_search_code(finam_client, str(signal["instrument"]))
     if finam_code:
-        parts.append(f"Поиск в Финаме: {finam_code}")
-    else:
-        parts.append(
-            "⚠️ Finam не подтвердил инструмент: сигнал публикуется информационно, "
-            "без котировки и технического подтверждения"
-        )
-    parts.extend([
-        f"Источник: {signal['source']}",
-        f"Опубликован: {_format_moscow_time(signal['published_at'])}",
-    ])
+        parts.append(f"Finam: {finam_code}")
+    elif finam_client is not None:
+        # Neutral status, with no warning language or technical error details.
+        parts.append("Finam: не найден")
+
     if signal["timeframe"]:
-        parts.append(f"Таймфрейм: {signal['timeframe']}")
-    if signal["entry_text"]:
+        parts.append(f"ТФ: {signal['timeframe']}")
+
+    if signal["entry_price"] is not None:
+        parts.append(f"Вход: {signal['entry_price']}")
+    elif signal["entry_text"] and str(signal["entry_text"]).strip().lower() not in {
+        "market", "по рынку", "рыночная цена"
+    }:
         parts.append(f"Вход: {signal['entry_text']}")
-    # A live quote is useful context, but it is never a substitute for the
-    # source's entry price and must not be used to validate historical levels.
-    if signal["entry_price"] is None:
-        if system_targets and system_targets.get("reference_price") is not None:
-            observed = system_targets.get("observed_at")
-            observed_at = _format_moscow_time(observed) if observed else "время неизвестно"
-            parts.append(
-                f"Текущая цена в Финаме: {system_targets['reference_price']} "
-                f"(котировка на {observed_at}; не является ценой входа)"
-            )
+    else:
+        quote_data = system_targets if (
+            system_targets and system_targets.get("reference_price") is not None
+        ) else None
+        if quote_data is not None:
+            quote_price = quote_data.get("reference_price")
+            observed = quote_data.get("observed_at")
         elif finam_client is not None and finam_code:
             try:
                 quote = finam_client.latest_quote(str(signal["instrument"]))
-                observed_at = _format_moscow_time(str(quote["observed_at"]))
-                parts.append(
-                    f"Текущая цена в Финаме: {quote['price']} "
-                    f"(котировка на {observed_at}; не является ценой входа)"
-                )
-            except Exception as exc:
-                parts.append(f"Текущая цена в Финаме: недоступна ({type(exc).__name__})")
-        elif not finam_code:
-            parts.append("Текущая цена в Финаме: не запрашивалась — инструмент не подтверждён")
-    if signal["stop_price"] is not None:
-        parts.append(f"Стоп из источника: {signal['stop_price']}")
+                quote_price = quote.get("price")
+                observed = quote.get("observed_at")
+            except Exception:
+                quote_price = None
+                observed = None
+        else:
+            quote_price = None
+            observed = None
+        if quote_price is not None:
+            stamp = f" · {_format_moscow_time(str(observed))}" if observed else ""
+            # This is explicitly a live market quote, never a source entry.
+            parts.append(f"Сейчас: {quote_price}{stamp}")
+
     try:
         targets = json.loads(signal["target_prices"] or "[]")
     except (TypeError, ValueError):
         targets = []
-    if targets:
-        parts.append("Цели поставщика: " + ", ".join(str(value) for value in targets))
-    else:
-        parts.append("Поставщик тейк-профит не указал")
-    if system_targets and system_targets.get("available"):
-        calculated = system_targets.get("targets") or []
-        if len(calculated) == 2:
-            reference_at = system_targets.get("observed_at")
-            reference_stamp = (
-                _format_moscow_time(reference_at) if reference_at else "время неизвестно"
-            )
-            parts.append(
-                "Расчёт системы по H1 ATR(14), не цели поставщика: "
-                f"TP1 (1,5 ATR) {calculated[0]} · TP2 (2,5 ATR) {calculated[1]}"
-            )
-            parts.append(
-                f"Ориентир расчёта: {system_targets.get('reference_price')} "
-                f"на {reference_stamp}; это не цена входа"
-            )
-    elif not targets:
-        parts.append(
-            "⚠️ Расчёт системы недоступен: нет свежей котировки или достаточной "
-            "истории закрытых H1-свечей"
-        )
-    levels = validate_trade_levels(
-        signal["direction"], signal["entry_price"], signal["stop_price"], targets
-    )
-    if signal["entry_price"] is None:
-        parts.append("⚠️ Проверка уровней: нет корректной цены входа из источника; текущая котировка Финама не используется для проверки стопа")
-    elif levels["level_warnings"]:
-        parts.append("⚠️ Проверка уровней: " + "; ".join(levels["level_warnings"]))
-    elif signal["stop_price"] is not None:
-        parts.append("Проверка стопа: корректен относительно цены входа источника")
-    return "\n".join(parts)
+    levels = []
+    if signal["stop_price"] is not None:
+        levels.append(f"SL: {signal['stop_price']}")
+    levels.append("TP: " + (", ".join(str(value) for value in targets) if targets else "—"))
+    parts.append("  ·  ".join(levels))
 
+    return "\n".join(parts)
 
 def _finam_context() -> tuple[FinamMarketData | None, set[str]]:
     """Load Finam's active directory once; catalog/API failure fails closed."""
