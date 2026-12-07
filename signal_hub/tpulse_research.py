@@ -20,11 +20,36 @@ USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
-TRADE_INTENT_RE = re.compile(
-    r"\b(?:лонг|шорт|long|short|buy|sell|вход\w*|открыва\w*|покуп\w*|прода\w*|"
-    r"торгов(?:ая|ой)\s+иде[яи]|торговый план|тейк|стоп[- ]?лосс)\b",
+# A ticker + direction + entry/stop levels is not enough: reviews, watchlists,
+# and hypothetical setups often contain all three. Require an explicit present-
+# tense action that matches the parsed direction.
+GENERAL_OPEN_INTENT_RE = re.compile(
+    r"\b(?:вхожу|захожу|открываю|открываем)\s+(?:в\s+)?(?:позици\w*|сделк\w*)\b|"
+    r"\b(?:entering|opening)\s+(?:a\s+)?position\b",
     re.IGNORECASE,
 )
+LONG_OPEN_INTENT_RE = re.compile(
+    r"\b(?:вхожу|захожу|открываю|открываем)\s+(?:в\s+)?(?:лонг|long)\b|"
+    r"\b(?:покупаю|покупаем)\b|\b(?:entering|going)\s+long\b|\bbuying\b",
+    re.IGNORECASE,
+)
+SHORT_OPEN_INTENT_RE = re.compile(
+    r"\b(?:вхожу|захожу|открываю|открываем)\s+(?:в\s+)?(?:шорт|short)\b|"
+    r"\bшорчу\b|\b(?:entering|going)\s+short\b|\bshorting\b",
+    re.IGNORECASE,
+)
+
+
+def _has_explicit_trade_intent(raw_text: str, direction: str | None) -> bool:
+    if direction == "LONG" and LONG_OPEN_INTENT_RE.search(raw_text):
+        return True
+    if direction == "SHORT" and SHORT_OPEN_INTENT_RE.search(raw_text):
+        return True
+    return bool(
+        direction
+        and GENERAL_OPEN_INTENT_RE.search(raw_text)
+        and re.search(r"\b(?:LONG|SHORT|ЛОНГ|ШОРТ)\b", raw_text, re.IGNORECASE)
+    )
 
 
 def _response_diagnostics(response, html: str) -> dict[str, Any]:
@@ -163,7 +188,7 @@ def collect_tpulse_research(
                 parsed.instrument
                 and parsed.direction
                 and not ambiguous_direction
-                and TRADE_INTENT_RE.search(raw_text)
+                and _has_explicit_trade_intent(raw_text, parsed.direction)
             )
             if trade_candidate:
                 candidates += 1
