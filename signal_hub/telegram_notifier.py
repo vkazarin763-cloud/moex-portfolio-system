@@ -198,6 +198,11 @@ def _message(
     finam_code = _finam_search_code(finam_client, str(signal["instrument"]))
     if finam_code:
         parts.append(f"Поиск в Финаме: {finam_code}")
+    else:
+        parts.append(
+            "⚠️ Finam не подтвердил инструмент: сигнал публикуется информационно, "
+            "без котировки и технического подтверждения"
+        )
     parts.extend([
         f"Источник: {signal['source']}",
         f"Опубликован: {_format_moscow_time(signal['published_at'])}",
@@ -216,7 +221,7 @@ def _message(
                 f"Текущая цена в Финаме: {system_targets['reference_price']} "
                 f"(котировка на {observed_at}; не является ценой входа)"
             )
-        elif finam_client is not None:
+        elif finam_client is not None and finam_code:
             try:
                 quote = finam_client.latest_quote(str(signal["instrument"]))
                 observed_at = _format_moscow_time(str(quote["observed_at"]))
@@ -226,6 +231,8 @@ def _message(
                 )
             except Exception as exc:
                 parts.append(f"Текущая цена в Финаме: недоступна ({type(exc).__name__})")
+        elif not finam_code:
+            parts.append("Текущая цена в Финаме: не запрашивалась — инструмент не подтверждён")
     if signal["stop_price"] is not None:
         parts.append(f"Стоп из источника: {signal['stop_price']}")
     try:
@@ -471,8 +478,16 @@ def _evaluate_pending(
     for row in rows:
         instrument = str(row["instrument"])
         direction = str(row["direction"])
-        cache_fresh = _technical_cache_fresh(db, instrument, datetime.now(timezone.utc))
-        if cache_fresh:
+        finam_resolved = _finam_search_code(finam_client, instrument) is not None
+        cache_fresh = finam_resolved and _technical_cache_fresh(
+            db, instrument, datetime.now(timezone.utc)
+        )
+        if not finam_resolved:
+            h1_confirmed, trend_confirmed = False, False
+            if technical_stats is not None:
+                technical_stats.setdefault("finam_unresolved", 0)
+                technical_stats["finam_unresolved"] += 1
+        elif cache_fresh:
             if technical_stats is not None:
                 technical_stats["cache_hits"] += 1
             h1_confirmed, trend_confirmed = _technical_for(
@@ -492,7 +507,9 @@ def _evaluate_pending(
                     technical_stats["finam_unavailable"] += 1
                 else:
                     technical_stats["deferred_by_refresh_budget"] += 1
-        system_targets = _cached_system_targets(db, instrument, direction)
+        system_targets = (
+            _cached_system_targets(db, instrument, direction) if finam_resolved else None
+        )
         if system_targets:
             db.execute(
                 """UPDATE signals
@@ -659,12 +676,15 @@ def _dispatch_digest(db: sqlite3.Connection) -> int:
     return len(rows)
 
 
-def _forward_worker_pending(db: sqlite3.Connection) -> dict[str, int]:
+def _forward_worker_pending(
+    db: sqlite3.Connection, finam_client: FinamMarketData | None = None,
+) -> dict[str, int]:
     """Forward already-approved informational signals to the separate manual-execution Worker."""
     endpoint = os.getenv("FINAM_WORKER_SIGNAL_URL", "").strip()
     secret = os.getenv("FINAM_WORKER_SIGNAL_SECRET", "").strip()
     if not endpoint or not secret:
-        return {"forwarded": 0, "skipped_unconfigured": 1, "failed": 0}
+        return {"forwarded": 0, "skipped_unconfigured": 1,
+                "skipped_unresolved": 0, "failed": 0}
 
     rows = db.execute("""
         SELECT s.signal_id,s.source,s.source_url,s.published_at,s.collected_at,
@@ -687,8 +707,14 @@ def _forward_worker_pending(db: sqlite3.Connection) -> dict[str, int]:
     """).fetchall()
 
     forwarded = 0
+    skipped_unresolved = 0
     failed = 0
     for row in rows:
+        # Telegram publication is independent of Finam resolution. The separate
+        # manual-execution handoff is not: never forward an unresolved contract.
+        if _finam_search_code(finam_client, str(row["instrument"])) is None:
+            skipped_unresolved += 1
+            continue
         try:
             targets = json.loads(row["target_prices"] or "[]")
         except (TypeError, ValueError):
@@ -741,7 +767,8 @@ def _forward_worker_pending(db: sqlite3.Connection) -> dict[str, int]:
             """, (row["signal_id"], _now(), type(exc).__name__))
             failed += 1
     db.commit()
-    return {"forwarded": forwarded, "skipped_unconfigured": 0, "failed": failed}
+    return {"forwarded": forwarded, "skipped_unconfigured": 0,
+            "skipped_unresolved": skipped_unresolved, "failed": failed}
 
 def _notification_queue_diagnostics(db: sqlite3.Connection) -> dict[str, dict[str, int]]:
     """Count notification states by decision and status without changing the queue."""
@@ -772,7 +799,7 @@ def main() -> None:
         queue_before_dispatch = _notification_queue_diagnostics(db)
         sent = _dispatch_immediate(db) if mode == "immediate" else _dispatch_digest(db)
         queue_after_dispatch = _notification_queue_diagnostics(db)
-        worker_delivery = _forward_worker_pending(db)
+        worker_delivery = _forward_worker_pending(db, finam_client)
         print(json.dumps({"mode": mode, "evaluated_or_updated": evaluated,
                           "verified_futures": len(verified_futures),
                           "technical_data_available": finam_client is not None,

@@ -190,6 +190,8 @@ class TelegramNotifierTests(unittest.TestCase):
                 ).fetchone()
                 message = notifier._message(row, 70, "immediate", FakeFinam())
                 self.assertNotIn("Поиск в Финаме:", message)
+                self.assertIn("сигнал публикуется информационно", message)
+                self.assertIn("без котировки и технического подтверждения", message)
             finally:
                 db.close()
 
@@ -342,13 +344,16 @@ class TelegramNotifierTests(unittest.TestCase):
                     VALUES(?,?,?,?,?,?,?)
                 """, (signal_id,"immediate",75,"sent","signal",now,now))
                 db.commit()
+                class FakeFinam:
+                    def resolve_symbol(self, instrument):
+                        return instrument
                 with patch.dict(os.environ, {
                     "FINAM_WORKER_SIGNAL_URL": "https://worker.example/ingest/external-signal",
                     "FINAM_WORKER_SIGNAL_SECRET": "test-secret",
                 }):
                     with patch.object(notifier.urllib.request, "urlopen",
                                       return_value=FakeResponse()) as urlopen:
-                        result = notifier._forward_worker_pending(db)
+                        result = notifier._forward_worker_pending(db, FakeFinam())
                 self.assertEqual(result["forwarded"], 1)
                 request = urlopen.call_args.args[0]
                 self.assertEqual(request.get_header("X-signal-ingest-secret"), "test-secret")
@@ -397,14 +402,54 @@ class TelegramNotifierTests(unittest.TestCase):
                     "FINAM_WORKER_SIGNAL_URL": "https://worker.example/ingest/external-signal",
                     "FINAM_WORKER_SIGNAL_SECRET": "test-secret",
                 }):
+                    class FakeFinam:
+                        def resolve_symbol(self, instrument):
+                            return instrument
                     with patch.object(notifier.urllib.request, "urlopen",
                                       return_value=FakeResponse()) as urlopen:
-                        result = notifier._forward_worker_pending(db)
+                        result = notifier._forward_worker_pending(db, FakeFinam())
                 self.assertEqual(result["forwarded"], 1)
                 payload = json.loads(urlopen.call_args.args[0].data.decode("utf-8"))
                 self.assertEqual(payload["instrument"], "SI-6.26@FORTS")
                 self.assertEqual(payload["direction"], "SHORT")
                 self.assertEqual(payload["published_at"], collected)
+            finally:
+                db.close()
+
+    def test_unresolved_finam_instrument_is_published_but_not_forwarded_to_worker(self):
+        class FakeFinam:
+            def resolve_symbol(self, instrument):
+                raise LookupError("not found")
+
+        signal_id = "unresolved-finam-001"
+        now = datetime.now(timezone.utc).isoformat()
+        with patch.object(notifier, "DB_PATH", self.db_path):
+            db = notifier._connect()
+            try:
+                db.execute("""
+                    INSERT INTO signals
+                    (signal_id,source,source_url,published_at,collected_at,instrument,
+                     direction,horizon,timeframe,entry_text,entry_price,stop_price,
+                     target_prices,raw_text,completeness,parse_notes)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """, (signal_id,"feed-a","https://example.test/unresolved",now,now,
+                      "UNKNOWNFUT@RTSX","LONG","short","H1",None,None,None,
+                      "[]","UNKNOWNFUT LONG","incomplete","[]"))
+                db.execute("""
+                    INSERT INTO telegram_notification_state
+                    (signal_id,decision,score,status,message,updated_at,sent_at)
+                    VALUES(?,?,?,?,?,?,?)
+                """, (signal_id,"digest",50,"sent","signal",now,now))
+                db.commit()
+                with patch.dict(os.environ, {
+                    "FINAM_WORKER_SIGNAL_URL": "https://worker.example/ingest/external-signal",
+                    "FINAM_WORKER_SIGNAL_SECRET": "test-secret",
+                }):
+                    with patch.object(notifier.urllib.request, "urlopen") as urlopen:
+                        result = notifier._forward_worker_pending(db, FakeFinam())
+                self.assertEqual(result["forwarded"], 0)
+                self.assertEqual(result["skipped_unresolved"], 1)
+                urlopen.assert_not_called()
             finally:
                 db.close()
 
@@ -516,6 +561,9 @@ class TelegramNotifierTests(unittest.TestCase):
 
     def test_finam_refresh_budget_caches_repeated_instrument_and_reports_deferred_work(self):
         class FakeFinam:
+            def resolve_symbol(self, instrument):
+                return instrument
+
             def historical_bars(self, instrument, timeframe, start, end):
                 interval = timedelta(hours=1) if timeframe == "TIME_FRAME_H1" else timedelta(days=1)
                 return [
