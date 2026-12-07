@@ -65,9 +65,6 @@ class DuplicateProviderAuthorTests(unittest.TestCase):
         self.assertEqual(canonical[1], "tradingview:author:alpha_trader")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class ObservationAuthorRetentionTests(unittest.TestCase):
     def setUp(self):
@@ -108,3 +105,7 @@ class ObservationAuthorRetentionTests(unittest.TestCase):
         self.assertEqual(result["status"], "duplicate")
         self.assertEqual(canonical_author, "alpha_trader")
         self.assertEqual(observation_author, "beta_trader")
+
+
+if __name__ == "__main__":
+    unittest.main()
