@@ -26,7 +26,7 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Collect public T-Pulse posts into isolated archive
-        run: python -m signal_hub.cli collect-tpulse-research --limit "${{ inputs.limit }}"
+        run: python -m signal_hub.cli collect-tpulse-research --limit "${{ inputs.limit }}" | tee tpulse-research-summary.json
       - name: Upload research archive and summary
         uses: actions/upload-artifact@v4
         with:
