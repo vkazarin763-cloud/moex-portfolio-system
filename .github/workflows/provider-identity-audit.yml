@@ -22,7 +22,7 @@ jobs:
       - name: Upload provider identity report
         uses: actions/upload-artifact@v4
         with:
-          name: provider-identity-audit-${{ github.run_id }}
-          path: provider-identity-audit.json
+          name: provider-identity-impact-audit-${{ github.run_id }}
+          path: provider-identity-impact-audit.json
           if-no-files-found: error
           retention-days: 7
