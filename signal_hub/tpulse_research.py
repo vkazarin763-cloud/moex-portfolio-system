@@ -99,7 +99,12 @@ def collect_tpulse_research(
         },
     )
     response.raise_for_status()
-    html = response.text
+    # requests may guess an incorrect legacy charset for this page. The SSR
+    # payload is UTF-8; decode response bytes explicitly to preserve Russian text.
+    try:
+        html = response.content.decode("utf-8-sig")
+    except (AttributeError, UnicodeDecodeError) as exc:
+        raise ValueError("Public Pulse HTML was not valid UTF-8") from exc
     diagnostics = _response_diagnostics(response, html)
     # Pulse posts live in the server-rendered JSON script, not necessarily in
     # visible HTML text. Validate the response payload size here and let the
@@ -217,6 +222,11 @@ def collect_tpulse_research(
         "feed_has_next": bool(feed.get("hasNext")),
         "next_cursor_available": bool(feed.get("nextCursor")),
         "partial_feed": bool(feed.get("hasNext")),
+        "pagination_status": (
+            "cursor_present_but_no_documented_public_next_url"
+            if feed.get("hasNext") and feed.get("nextCursor")
+            else "no_next_page"
+        ),
         "errors": errors[:10],
         "index_diagnostics": diagnostics,
         "archive": str(archive.path),
@@ -224,7 +234,8 @@ def collect_tpulse_research(
         "telegram_eligible": False,
         "virtual_trade_eligible": False,
         "note": (
-            "Only the publicly rendered first feed page is inspected; "
+            "Only the publicly rendered first feed page is inspected. The SSR "
+            "cursor is recorded but not sent to an undocumented endpoint; "
             "no login, hidden endpoints, or authenticated content is used"
         ),
     }
