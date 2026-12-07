@@ -7,6 +7,7 @@ from .ledger import Ledger
 from .parser import parse_signal
 from .sources import PUBLIC_SOURCES, collect_all
 from .bcs_research import BCS_RECOMMENDATIONS_URL, collect_bcs_research
+from .tpulse_research import TPULSE_FEED_URL, collect_tpulse_research
 from .research_archive import ResearchArchive
 from .finam_sync import sync_finam_prices
 from .finam_marketdata import FinamMarketData
@@ -29,6 +30,10 @@ def main() -> None:
     bcs_research.add_argument("--url", default=BCS_RECOMMENDATIONS_URL)
     bcs_research.add_argument("--limit", type=int, default=20)
     bcs_research.add_argument("--archive", default="data/source_research.sqlite3")
+    tpulse_research = sub.add_parser("collect-tpulse-research")
+    tpulse_research.add_argument("--url", default=TPULSE_FEED_URL)
+    tpulse_research.add_argument("--limit", type=int, default=50)
+    tpulse_research.add_argument("--archive", default="data/tpulse_research.sqlite3")
     open_paper = sub.add_parser("open-paper")
     open_paper.add_argument("--signal-id", required=True)
     open_paper.add_argument("--observed-at", required=True)
@@ -50,6 +55,17 @@ def main() -> None:
     args = parser.parse_args()
 
     # Keep research-only collection completely separate from the live signal ledger.
+    if args.command == "collect-tpulse-research":
+        archive = ResearchArchive(args.archive)
+        try:
+            result = collect_tpulse_research(
+                archive, url=args.url, limit=args.limit
+            )
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        finally:
+            archive.close()
+        return
+
     if args.command == "collect-bcs-research":
         archive = ResearchArchive(args.archive)
         try:

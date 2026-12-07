@@ -31,3 +31,10 @@ The system includes public-source adapters, SQLite storage, a virtual-trade ledg
 - Model-generated exits must be labeled separately from an author's stated exit.
 - Deduplicate copies while retaining all source references.
 - Report source performance only when enough independent, timestamped observations exist.
+
+
+## T-Pulse public research (manual, isolated)
+
+Run `python -m signal_hub.cli collect-tpulse-research --limit 50` to archive the publicly rendered first page of T-Bank Pulse. The collector reads the public server-rendered page only; it does not log in, call hidden/authenticated APIs, or inspect closed-channel content. It stores all readable public posts in `data/tpulse_research.sqlite3`, preserving author, post URL, publication timestamp and original text. Posts with a recognized MOEX instrument and an explicit direction/trading-intent marker are counted as candidates for manual review; this is not a validated signal classification.
+
+The manual GitHub Actions workflow uploads the isolated SQLite archive and collection summary. It is not scheduled and does not connect to the main signal ledger, scoring, independent-source confirmation, virtual trades, or Telegram. The first public feed page can be incomplete when the feed reports additional pages; the summary marks this as `partial_feed`. No claims are made about unseen pages.
