@@ -17,6 +17,7 @@ class IndependentSourceConfirmationTests(unittest.TestCase):
     def add_signal(
         self, signal_id, source, published_at, *,
         horizon=None, timeframe=None, instrument="SBER@MISX", direction="LONG",
+        author=None, source_url=None, raw_text=None,
     ):
         self.ledger.db.execute(
             """
@@ -27,9 +28,10 @@ class IndependentSourceConfirmationTests(unittest.TestCase):
             ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """,
             (
-                signal_id, source, f"https://example.test/{signal_id}", None,
+                signal_id, source, source_url or f"https://example.test/{signal_id}", author,
                 published_at, published_at, instrument, direction, horizon,
-                timeframe, None, None, None, "[]", signal_id, "incomplete", "[]",
+                timeframe, None, None, None, "[]", raw_text or signal_id,
+                "incomplete", "[]",
             ),
         )
         self.ledger.db.commit()
@@ -111,6 +113,74 @@ class IndependentSourceConfirmationTests(unittest.TestCase):
             count_independent_sources(self.ledger.db, "a"),
             1,
         )
+
+    def test_distinct_telegram_channels_count_as_distinct_providers(self):
+        self.add_signal(
+            "a", "telegram-signals-moex", "2026-12-06T09:00:00+00:00",
+            source_url="https://t.me/s/channel_one/100", raw_text="SBER LONG idea one",
+        )
+        self.add_signal(
+            "b", "telegram-signals-moex", "2026-12-06T09:05:00+00:00",
+            source_url="https://t.me/s/channel_two/200", raw_text="SBER LONG idea two",
+        )
+        self.assertEqual(count_independent_sources(self.ledger.db, "a"), 2)
+
+    def test_same_telegram_channel_counts_once_across_posts(self):
+        self.add_signal(
+            "a", "telegram-signals-moex", "2026-12-06T09:00:00+00:00",
+            source_url="https://t.me/s/channel_one/100", raw_text="SBER LONG first",
+        )
+        self.add_signal(
+            "b", "telegram-signals-moex", "2026-12-06T09:05:00+00:00",
+            source_url="https://t.me/s/channel_one/101", raw_text="SBER LONG second",
+        )
+        self.assertEqual(count_independent_sources(self.ledger.db, "a"), 1)
+
+    def test_smartlab_authors_count_independently(self):
+        self.add_signal(
+            "a", "smart-lab", "2026-12-06T09:00:00+00:00",
+            author="trader_one", raw_text="SBER LONG setup alpha",
+        )
+        self.add_signal(
+            "b", "smart-lab", "2026-12-06T09:05:00+00:00",
+            author="trader_two", raw_text="SBER LONG setup beta",
+        )
+        self.assertEqual(count_independent_sources(self.ledger.db, "a"), 2)
+
+    def test_same_smartlab_author_counts_once(self):
+        self.add_signal(
+            "a", "smart-lab", "2026-12-06T09:00:00+00:00",
+            author="trader_one", raw_text="SBER LONG setup alpha",
+        )
+        self.add_signal(
+            "b", "smart-lab", "2026-12-06T09:05:00+00:00",
+            author="trader_one", raw_text="SBER LONG setup beta",
+        )
+        self.assertEqual(count_independent_sources(self.ledger.db, "a"), 1)
+
+    def test_etpinvest_strategies_are_not_independent_providers(self):
+        self.add_signal(
+            "a", "etpinvest", "2026-12-06T09:00:00+00:00",
+            author="EMA 20/50", raw_text="SBER LONG strategy alpha",
+        )
+        self.add_signal(
+            "b", "etpinvest", "2026-12-06T09:05:00+00:00",
+            author="MACD Classic", raw_text="SBER LONG strategy beta",
+        )
+        self.assertEqual(count_independent_sources(self.ledger.db, "a"), 1)
+
+    def test_exact_cross_provider_copy_is_not_independent_confirmation(self):
+        copied_text = "SBER LONG entry 250 stop 240 target 270"
+        self.add_signal(
+            "a", "smart-lab", "2026-12-06T09:00:00+00:00",
+            author="trader_one", raw_text=copied_text,
+        )
+        self.add_signal(
+            "b", "tradingview", "2026-12-06T09:05:00+00:00",
+            author="trader_two", raw_text=copied_text,
+        )
+        self.assertEqual(count_independent_sources(self.ledger.db, "a"), 1)
+
 
 
 if __name__ == "__main__":
