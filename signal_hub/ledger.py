@@ -198,12 +198,12 @@ class Ledger:
             )
         observation_rows = self.db.execute(
             """SELECT o.canonical_signal_id,o.source,o.source_url,
-                      s.source,s.author,s.raw_text
+                      s.source,s.source_url,s.author,s.raw_text
                FROM signal_observations o JOIN signals s
                  ON s.signal_id=o.canonical_signal_id"""
         ).fetchall()
-        for canonical_id, source, source_url, canonical_source, author, raw_text in observation_rows:
-            observation_author = author if source == canonical_source else None
+        for canonical_id, source, source_url, canonical_source, canonical_url, author, raw_text in observation_rows:
+            observation_author = author if source == canonical_source and source_url == canonical_url else None
             self.db.execute(
                 """UPDATE signal_observations SET author=COALESCE(NULLIF(author,''),?),
                        provider_id=COALESCE(provider_id,?),
