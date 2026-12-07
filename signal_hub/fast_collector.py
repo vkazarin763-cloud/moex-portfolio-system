@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
 from .ledger import Ledger
+from .collection_audit import ensure_schema, record_candidate, rolling_24h_report
 from .options import parse_option_idea
 from .parser import target_parse_status
 from .sources import PUBLIC_SOURCES, collect_page
@@ -53,6 +54,7 @@ def main() -> None:
     started = datetime.now(timezone.utc)
     pages = [(name, url) for name in FAST_SOURCES for url in PUBLIC_SOURCES[name]]
     ledger = Ledger()
+    ensure_schema(ledger.db)
     saved = 0
     new_unique = 0
     duplicate_candidates = 0
@@ -114,17 +116,41 @@ def main() -> None:
 
                 instrument = str(signal.get("instrument") or "").upper()
                 direction = signal.get("direction")
+                review_reasons = []
+                if target_status == "marker_unparsed":
+                    review_reasons.append("unparsed_target_marker")
                 if not instrument or "@" not in instrument:
+                    review_reasons.append("missing_instrument")
+                elif instrument.rsplit("@", 1)[-1] not in {"MISX", "FORTS", "RTSX", "RUSX"}:
+                    review_reasons.append("unsupported_market")
+                if direction not in {"LONG", "SHORT"}:
+                    review_reasons.append("invalid_direction")
+
+                actionable = not any(
+                    reason in {"missing_instrument", "unsupported_market", "invalid_direction"}
+                    for reason in review_reasons
+                )
+                record_candidate(
+                    ledger.db,
+                    source=source,
+                    source_url=str(signal.get("source_url") or url),
+                    signal=signal,
+                    actionable=actionable,
+                    review_reasons=review_reasons,
+                    observed_at=started.isoformat(),
+                )
+
+                if "missing_instrument" in review_reasons:
                     page_rejections["missing_instrument"] += 1
                     source_stats[source]["rejected_missing_instrument"] += 1
                     skipped_non_trade += 1
                     continue
-                if instrument.rsplit("@", 1)[-1] not in {"MISX", "FORTS", "RTSX", "RUSX"}:
+                if "unsupported_market" in review_reasons:
                     page_rejections["unsupported_market"] += 1
                     source_stats[source]["rejected_unsupported_market"] += 1
                     skipped_non_trade += 1
                     continue
-                if direction not in {"LONG", "SHORT"}:
+                if "invalid_direction" in review_reasons:
                     page_rejections["invalid_direction"] += 1
                     source_stats[source]["rejected_invalid_direction"] += 1
                     skipped_non_trade += 1
@@ -206,11 +232,13 @@ def main() -> None:
             stats["rejected_missing_instrument"], stats["rejected_invalid_direction"],
             stats["rejected_unsupported_market"],
         ))
+    rolling_audit = rolling_24h_report(ledger.db)
     ledger.db.commit()
     ledger.close()
     report = {
         "mode": "fast_external_signals_only",
         "scope": "MOEX stocks and futures; options excluded",
+        "rolling_24h_collection_audit": rolling_audit,
         "started_at": started.isoformat(),
         "finished_at": datetime.now(timezone.utc).isoformat(),
         "sources": list(FAST_SOURCES),
