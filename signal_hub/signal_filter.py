@@ -32,6 +32,7 @@ def evaluate_signal(
     Option ideas are deliberately excluded from this notification policy.
     """
     reasons: list[str] = []
+    rejection_reasons: list[str] = []
     if is_option:
         return {"eligible": False, "score": 0, "decision": "excluded",
                 "reasons": ["options use a separate notification channel"]}
@@ -41,26 +42,28 @@ def evaluate_signal(
     suffix = instrument.rsplit("@", 1)[-1] if "@" in instrument else ""
     if suffix == "MISX":
         instrument_supported = True
-    elif suffix in {"RTSX", "RUSX"}:
-        # Finam's live directory uses RTSX/RUSX for active futures, not FORTS.
-        # Require exact catalog membership; a MIC suffix alone is not proof.
-        instrument_supported = instrument in (verified_futures or set())
-        if not instrument_supported:
-            reasons.append("futures contract is not verified in Finam's active derivatives catalog")
-    elif suffix == "FORTS":
-        instrument_supported = False
-        reasons.append("FORTS contract is not verified against the active Finam derivatives catalog")
+    elif suffix in {"RTSX", "RUSX", "FORTS"}:
+        # A recognized MOEX derivatives MIC is enough for publication.
+        # Finam catalog resolution is an enrichment/execution capability, not
+        # a publication gate. Missing verification earns no technical points.
+        instrument_supported = True
+        if instrument not in (verified_futures or set()):
+            reasons.append(
+                "Finam не подтвердил контракт; публикация информационная, "
+                "без котировки и технического подтверждения"
+            )
     else:
         instrument_supported = False
-        reasons.append("instrument is not a supported MOEX stock/futures market")
-    if not instrument_supported and not reasons:
-        reasons.append("instrument is not a resolved MOEX stock/futures contract")
+        rejection_reasons.append("instrument does not have a supported MOEX market suffix")
+    if not instrument_supported and not rejection_reasons:
+        rejection_reasons.append("instrument is not a supported MOEX stock/futures market")
     if direction not in {"LONG", "SHORT"}:
-        reasons.append("direction must be LONG or SHORT")
-    if reasons:
-        return {"eligible": False, "score": 0, "decision": "rejected", "reasons": reasons}
+        rejection_reasons.append("direction must be LONG or SHORT")
+    if rejection_reasons:
+        return {"eligible": False, "score": 0, "decision": "rejected",
+                "reasons": rejection_reasons}
 
-    score = 15  # resolved MOEX instrument + explicit direction
+    score = 15  # recognized MOEX market suffix + explicit direction
 
     published_at = signal.get("published_at")
     if not published_at:
