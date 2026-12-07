@@ -9,6 +9,7 @@ from typing import Any
 
 from .signal_filter import MAX_SIGNAL_AGE_HOURS
 from .instrument_metadata import describe_instrument, validate_trade_levels
+from .provider_identity import content_fingerprint, provider_identity
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS signals (
@@ -19,7 +20,8 @@ CREATE TABLE IF NOT EXISTS signals (
  completeness TEXT NOT NULL, parse_notes TEXT NOT NULL,
  system_target_prices TEXT NOT NULL DEFAULT '[]',
  system_target_reference_price REAL, system_target_observed_at TEXT,
- system_target_atr REAL
+ system_target_atr REAL,
+ provider_id TEXT, content_fingerprint TEXT
 );
 CREATE TABLE IF NOT EXISTS price_observations (
  id INTEGER PRIMARY KEY AUTOINCREMENT, instrument TEXT NOT NULL,
@@ -65,6 +67,7 @@ CREATE TABLE IF NOT EXISTS signal_observations (
  first_seen_at TEXT NOT NULL,
  last_seen_at TEXT NOT NULL,
  seen_count INTEGER NOT NULL DEFAULT 1,
+ provider_id TEXT, content_fingerprint TEXT,
  PRIMARY KEY(canonical_signal_id, source, source_url),
  FOREIGN KEY(canonical_signal_id) REFERENCES signals(signal_id)
 );
@@ -77,43 +80,59 @@ def _dt(value: str) -> datetime:
 
 
 def count_independent_sources(db: sqlite3.Connection, signal_id: str) -> int:
-    """Count distinct sources reporting the same instrument/direction in 10 minutes.
-
-    Matching is corroboration only; signal records remain separate. Known, conflicting
-    horizon/timeframe values block a match. Missing metadata on either side is treated
-    as unknown rather than as a contradiction. Repeated pages from one source count once.
-    """
-    row = db.execute(
-        """WITH current AS (
-               SELECT * FROM signals WHERE signal_id=?
-           ), corroborating_sources AS (
-               SELECT o.source
-               FROM signal_observations o
-               WHERE o.canonical_signal_id=?
-               UNION
-               SELECT other.source
-               FROM current
-               JOIN signals other
-                 ON other.instrument=current.instrument
-                AND other.direction=current.direction
-                AND (
-                    NULLIF(TRIM(other.horizon),'') IS NULL
-                    OR NULLIF(TRIM(current.horizon),'') IS NULL
-                    OR LOWER(TRIM(other.horizon))=LOWER(TRIM(current.horizon))
-                )
-                AND (
-                    NULLIF(TRIM(other.timeframe),'') IS NULL
-                    OR NULLIF(TRIM(current.timeframe),'') IS NULL
-                    OR LOWER(TRIM(other.timeframe))=LOWER(TRIM(current.timeframe))
-                )
-                AND other.published_at IS NOT NULL
-                AND ABS((julianday(other.published_at)-
-                         julianday(current.published_at))*1440)<=10
-           )
-           SELECT COUNT(DISTINCT source) FROM corroborating_sources""",
-        (signal_id, signal_id),
+    """Count distinct providers while excluding exact cross-provider text copies."""
+    current = db.execute(
+        """SELECT instrument,direction,horizon,timeframe,published_at
+           FROM signals WHERE signal_id=?""", (signal_id,)
     ).fetchone()
-    return int(row[0] or 0) if row else 0
+    if not current:
+        return 0
+    instrument, direction, horizon, timeframe, published_at = current
+    if not instrument or not direction or not published_at:
+        return 0
+
+    candidates = db.execute(
+        """SELECT signal_id,source,source_url,author,raw_text,provider_id,content_fingerprint
+           FROM signals
+           WHERE instrument=? AND direction=? AND published_at IS NOT NULL
+             AND (NULLIF(TRIM(horizon),'') IS NULL OR NULLIF(TRIM(?),'') IS NULL
+                  OR LOWER(TRIM(horizon))=LOWER(TRIM(?)))
+             AND (NULLIF(TRIM(timeframe),'') IS NULL OR NULLIF(TRIM(?),'') IS NULL
+                  OR LOWER(TRIM(timeframe))=LOWER(TRIM(?)))
+             AND ABS((julianday(published_at)-julianday(?))*1440)<=10""",
+        (instrument, direction, horizon, horizon, timeframe, timeframe, published_at),
+    ).fetchall()
+
+    provider_fingerprints: dict[str, set[str]] = {}
+    for candidate_id, source, source_url, author, raw_text, stored_provider, stored_fp in candidates:
+        provider_id = stored_provider or provider_identity(source, source_url, author)
+        fingerprint = stored_fp or content_fingerprint(raw_text)
+        provider_fingerprints.setdefault(provider_id, set()).add(fingerprint)
+        observations = db.execute(
+            """SELECT source,source_url,provider_id,content_fingerprint
+               FROM signal_observations WHERE canonical_signal_id=?""",
+            (candidate_id,),
+        ).fetchall()
+        for obs_source, obs_url, obs_provider, obs_fp in observations:
+            obs_id = obs_provider or provider_identity(
+                obs_source, obs_url, author if obs_source == source else None
+            )
+            provider_fingerprints.setdefault(obs_id, set()).add(obs_fp or fingerprint)
+
+    fingerprint_owners: dict[str, set[str]] = {}
+    for provider_id, fingerprints in provider_fingerprints.items():
+        for fingerprint in fingerprints:
+            fingerprint_owners.setdefault(fingerprint, set()).add(provider_id)
+
+    credited = set()
+    for provider_id, fingerprints in provider_fingerprints.items():
+        if any(
+            len(fingerprint_owners[fingerprint]) == 1
+            or provider_id == sorted(fingerprint_owners[fingerprint])[0]
+            for fingerprint in fingerprints
+        ):
+            credited.add(provider_id)
+    return len(credited)
 
 
 def _normalized_signal_text(value: str) -> str:
@@ -141,6 +160,12 @@ class Ledger:
                 "system_target_reference_price": "REAL",
                 "system_target_observed_at": "TEXT",
                 "system_target_atr": "REAL",
+                "provider_id": "TEXT",
+                "content_fingerprint": "TEXT",
+            },
+            "signal_observations": {
+                "provider_id": "TEXT",
+                "content_fingerprint": "TEXT",
             },
             "virtual_trades": {
                 "remaining_fraction": "REAL NOT NULL DEFAULT 1.0",
@@ -159,11 +184,40 @@ class Ledger:
                     self.db.execute(
                         f"ALTER TABLE {table} ADD COLUMN {column} {definition}"
                     )
+        # Backfill identity metadata for existing databases without changing trade data.
+        signal_rows = self.db.execute(
+            "SELECT signal_id,source,source_url,author,raw_text FROM signals"
+        ).fetchall()
+        for signal_id, source, source_url, author, raw_text in signal_rows:
+            self.db.execute(
+                """UPDATE signals SET provider_id=?,content_fingerprint=?
+                   WHERE signal_id=? AND (provider_id IS NULL OR content_fingerprint IS NULL)""",
+                (provider_identity(source, source_url, author),
+                 content_fingerprint(raw_text), signal_id),
+            )
+        observation_rows = self.db.execute(
+            """SELECT o.canonical_signal_id,o.source,o.source_url,
+                      s.source,s.author,s.raw_text
+               FROM signal_observations o JOIN signals s
+                 ON s.signal_id=o.canonical_signal_id"""
+        ).fetchall()
+        for canonical_id, source, source_url, canonical_source, author, raw_text in observation_rows:
+            observation_author = author if source == canonical_source else None
+            self.db.execute(
+                """UPDATE signal_observations SET provider_id=?,content_fingerprint=?
+                   WHERE canonical_signal_id=? AND source=? AND source_url=?
+                     AND (provider_id IS NULL OR content_fingerprint IS NULL)""",
+                (provider_identity(source, source_url, observation_author),
+                 content_fingerprint(raw_text), canonical_id, source, source_url),
+            )
         self.db.commit()
 
     def _record_signal_observation(self, canonical_id: str, signal: dict[str, Any]) -> dict[str, Any]:
         source = str(signal.get("source") or "unknown")
         source_url = str(signal.get("source_url") or "")
+        author = signal.get("author")
+        provider_id = provider_identity(source, source_url, author)
+        fingerprint = content_fingerprint(signal.get("raw_text"))
         now = str(signal.get("collected_at") or datetime.now(timezone.utc).isoformat())
         prior = self.db.execute(
             "SELECT 1 FROM signal_observations WHERE canonical_signal_id=? AND source=? AND source_url=?",
@@ -171,30 +225,36 @@ class Ledger:
         ).fetchone()
         self.db.execute(
             """INSERT INTO signal_observations
-               (canonical_signal_id,source,source_url,first_seen_at,last_seen_at,seen_count)
-               VALUES(?,?,?,?,?,1)
+               (canonical_signal_id,source,source_url,first_seen_at,last_seen_at,
+                seen_count,provider_id,content_fingerprint)
+               VALUES(?,?,?,?,?,1,?,?)
                ON CONFLICT(canonical_signal_id,source,source_url) DO UPDATE SET
                  last_seen_at=excluded.last_seen_at,
-                 seen_count=signal_observations.seen_count+1""",
-            (canonical_id, source, source_url, now, now),
+                 seen_count=signal_observations.seen_count+1,
+                 provider_id=excluded.provider_id,
+                 content_fingerprint=excluded.content_fingerprint""",
+            (canonical_id, source, source_url, now, now, provider_id, fingerprint),
         )
-        sources = self.db.execute(
-            "SELECT COUNT(DISTINCT source) FROM signal_observations WHERE canonical_signal_id=?",
-            (canonical_id,),
-        ).fetchone()[0]
         self.db.commit()
+        independent = count_independent_sources(self.db, canonical_id)
         return {
             "canonical_signal_id": canonical_id,
             "observation_repeat": bool(prior),
-            "distinct_sources": int(sources or 0),
-            "cross_source_confirmed": int(sources or 0) > 1,
+            "distinct_sources": independent,
+            "distinct_providers": independent,
+            "cross_source_confirmed": independent > 1,
         }
 
     def save_signal(self, signal: dict[str, Any]) -> dict[str, Any]:
         fields = ["signal_id","source","source_url","author","published_at","collected_at",
                   "instrument","direction","horizon","timeframe","entry_text","entry_price",
-                  "stop_price","target_prices","raw_text","completeness","parse_notes"]
+                  "stop_price","target_prices","raw_text","completeness","parse_notes",
+                  "provider_id","content_fingerprint"]
         values = [signal.get(k) for k in fields]
+        values[17] = values[17] or provider_identity(
+            signal.get("source"), signal.get("source_url"), signal.get("author")
+        )
+        values[18] = values[18] or content_fingerprint(signal.get("raw_text"))
         published_at = signal.get("published_at")
         raw_text = signal.get("raw_text") or ""
         if published_at:
