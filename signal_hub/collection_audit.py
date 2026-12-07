@@ -27,13 +27,17 @@ CREATE INDEX IF NOT EXISTS idx_collection_message_audit_first_seen
 
 def _normalized_text(value: str) -> str:
     value = (value or "").lower()
-    value = re.sub(r"https?://\\S+", " ", value)
+    value = re.sub(r"https?://\S+", " ", value)
     value = re.sub(r"@[a-z0-9_]+", " ", value)
-    value = re.sub(r"(?:👍|🔥|❤|❤️|👏|💬)\\s*\\d+", " ", value)
-    value = re.sub(r"\\b\\d+\\s*(?:views?|просмотр(?:а|ов)?)\\b", " ", value)
-    value = re.sub(r"\\s+\\d{1,2}:\\d{2}\\s*$", " ", value)
-    value = re.sub(r"[^\\w]+", " ", value, flags=re.UNICODE)
+    value = re.sub(r"(?:👍|🔥|❤|❤️|👏|💬)\s*\d+", " ", value)
+    value = re.sub(r"\b\d+\s*(?:views?|просмотр(?:а|ов)?)\b", " ", value)
+    value = re.sub(r"\s+\d{1,2}:\d{2}\s*$", " ", value)
+    value = re.sub(r"[^\w]+", " ", value, flags=re.UNICODE)
     return " ".join(value.split())
+
+
+def ensure_schema(db: sqlite3.Connection) -> None:
+    db.executescript(SCHEMA)
 
 
 def record_candidate(
@@ -47,7 +51,6 @@ def record_candidate(
     observed_at: str,
 ) -> None:
     """Persist only deduplication metadata, never raw publication text."""
-    db.executescript(SCHEMA)
     raw_text = str(signal.get("raw_text") or "")
     published_at = str(signal.get("published_at") or "")
     identity = {
@@ -83,7 +86,7 @@ def record_candidate(
 def rolling_24h_report(db: sqlite3.Connection, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     cutoff = (now - timedelta(hours=24)).isoformat()
-    db.executescript(SCHEMA)
+    ensure_schema(db)
     db.execute(
         "DELETE FROM collection_message_audit WHERE first_seen_at < ?",
         ((now - timedelta(days=45)).isoformat(),),
