@@ -6,6 +6,8 @@ import json
 from .ledger import Ledger
 from .parser import parse_signal
 from .sources import PUBLIC_SOURCES, collect_all
+from .bcs_research import BCS_RECOMMENDATIONS_URL, collect_bcs_research
+from .research_archive import ResearchArchive
 from .finam_sync import sync_finam_prices
 from .finam_marketdata import FinamMarketData
 import os
@@ -23,6 +25,10 @@ def main() -> None:
     ingest.add_argument("--published-at")
     collect = sub.add_parser("collect-public")
     collect.add_argument("--source", action="append", choices=sorted(PUBLIC_SOURCES))
+    bcs_research = sub.add_parser("collect-bcs-research")
+    bcs_research.add_argument("--url", default=BCS_RECOMMENDATIONS_URL)
+    bcs_research.add_argument("--limit", type=int, default=20)
+    bcs_research.add_argument("--archive", default="data/source_research.sqlite3")
     open_paper = sub.add_parser("open-paper")
     open_paper.add_argument("--signal-id", required=True)
     open_paper.add_argument("--observed-at", required=True)
