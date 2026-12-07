@@ -5,6 +5,7 @@ import re
 from datetime import datetime, timezone
 
 from .models import Signal
+from .horizons import classify_horizon
 
 MOEX_STOCK_TICKERS = {
     "AFKS", "AFLT", "ALRS", "BSPB", "CBOM", "CHMF", "CNRU", "DOMRF",
@@ -243,14 +244,7 @@ def parse_signal(source: str, source_url: str, raw_text: str,
     if instrument is None:
         notes.append("Instrument not recognized")
 
-    horizon = None
-    lower = text.lower()
-    if re.search(r"интрадей|внутридн|скальп|минут", lower):
-        horizon = "short"
-    elif re.search(r"среднесрок|среднесроч|недел|несколько дней", lower):
-        horizon = "medium"
-    elif re.search(r"долгосрок|долгосроч|инвест|месяц|квартал", lower):
-        horizon = "long"
+    horizon = classify_horizon(text)
     if horizon is None:
         notes.append("Horizon not specified")
 
