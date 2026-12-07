@@ -86,7 +86,14 @@ def _published_at(node) -> str | None:
     return None
 
 
-def _candidate_nodes(soup: BeautifulSoup):
+def _candidate_nodes(soup: BeautifulSoup, source: str | None = None):
+    # Smart-Lab's all-signals page renders one signal per h3.feed.title row.
+    # Selecting the whole page (the previous fallback) loses row-level authors.
+    if source == "smart-lab":
+        rows = soup.select("h3.feed.title")
+        if rows:
+            yield from rows
+            return
     nodes = soup.select("article, tr, [class*='signal'], [class*='idea'], [class*='post'], [class*='message']")
     seen = set()
     for node in nodes:
@@ -105,12 +112,16 @@ def _candidate_nodes(soup: BeautifulSoup):
 def _extract_provider_author(node, source: str) -> str | None:
     if source == "smart-lab":
         selectors = (
-            ".author a", ".username a", ".user_name a",
+            ".inside a.user[href*='/profile/']",
+            "a.user[href*='/profile/']",
             "a[href*='/profile/']", "a[href*='/user/']",
+            ".author a", ".username a", ".user_name a",
             "[class*='author']", "[class*='username']",
         )
     elif source == "tradingview":
         selectors = (
+            "[data-qa-id='ui-lib-card-link-author'] a[href*='/u/']",
+            "address.cardAuthorWrap a[href*='/u/']",
             ".tv-widget-idea__author-link", ".tv-widget-idea__author",
             "a[href*='/u/']", "[class*='author']",
         )
@@ -120,6 +131,12 @@ def _extract_provider_author(node, source: str) -> str | None:
         candidate = node.select_one(selector)
         if candidate:
             value = candidate.get_text(" ", strip=True).strip()
+            if source == "tradingview":
+                profile = re.search(r"/u/([^/?#]+)/?", candidate.get("href", ""), re.I)
+                if profile:
+                    value = profile.group(1)
+            if value.lower().startswith("by "):
+                value = value[3:].strip()
             if value and value.lower() not in {"author", "автор"}:
                 return value[:120]
     return None
@@ -180,7 +197,7 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
     collected = []
     if source == "etpinvest":
         return _collect_etpinvest_positions(soup, url)
-    for node in _candidate_nodes(soup):
+    for node in _candidate_nodes(soup, source):
         raw = node.get_text(" ", strip=True)
         if not raw:
             continue
