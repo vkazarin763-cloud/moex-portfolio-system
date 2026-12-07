@@ -18,7 +18,7 @@ class FakeResponse:
 class BCSResearchCollectorTests(unittest.TestCase):
     def test_bcs_articles_are_archived_outside_signal_ledger(self):
         index = """
-        <html><body><main>
+        <html><body><main><p>Открытая лента торговых рекомендаций БКС Экспресс с публикациями аналитиков и рыночными идеями для инвесторов.</p>
           <a href="/novosti-i-analitika/torgovye-rekomendacii/sber-long">Сбербанк: идея</a>
         </main></body></html>
         """
