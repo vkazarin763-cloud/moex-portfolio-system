@@ -36,8 +36,12 @@ class TelegramNotifierTests(unittest.TestCase):
             "parse_notes": [],
         }
         ledger.save_signal(signal)
-        ledger.save_signal({**signal, "source": "feed-b",
-                            "source_url": "https://example.test/b"})
+        ledger.save_signal({
+            **signal,
+            "source": "feed-b",
+            "source_url": "https://example.test/b",
+            "raw_text": "SBER LONG signal independently described by feed-b",
+        })
         ledger.close()
 
     def tearDown(self):
@@ -199,6 +203,8 @@ class TelegramNotifierTests(unittest.TestCase):
                 values = dict(original)
                 values["signal_id"] = "signal-duplicate-id"
                 values["raw_text"] = "SBER LONG signal copied with different formatting"
+                from signal_hub.provider_identity import content_fingerprint
+                values["content_fingerprint"] = content_fingerprint(values["raw_text"])
                 columns = list(values)
                 db.execute(
                     "INSERT INTO signals (" + ",".join(columns) + ") VALUES (" +
@@ -209,14 +215,17 @@ class TelegramNotifierTests(unittest.TestCase):
                 # the independent feed was recorded against the original canonical ID.
                 db.execute(
                     """INSERT INTO signal_observations
-                       (canonical_signal_id,source,source_url,first_seen_at,last_seen_at,seen_count)
-                       VALUES(?,?,?,?,?,1)""",
+                       (canonical_signal_id,source,source_url,first_seen_at,last_seen_at,
+                        seen_count,provider_id,content_fingerprint)
+                       VALUES(?,?,?,?,?,1,?,?)""",
                     (
                         "signal-duplicate-id",
                         "feed-b",
                         "https://example.test/b",
                         values["collected_at"],
                         values["collected_at"],
+                        "feed-b:platform",
+                        content_fingerprint("SBER LONG signal independently described by feed-b"),
                     ),
                 )
                 db.commit()

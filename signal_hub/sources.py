@@ -102,6 +102,29 @@ def _candidate_nodes(soup: BeautifulSoup):
 
 
 
+def _extract_provider_author(node, source: str) -> str | None:
+    if source == "smart-lab":
+        selectors = (
+            ".author a", ".username a", ".user_name a",
+            "a[href*='/profile/']", "a[href*='/user/']",
+            "[class*='author']", "[class*='username']",
+        )
+    elif source == "tradingview":
+        selectors = (
+            ".tv-widget-idea__author-link", ".tv-widget-idea__author",
+            "a[href*='/u/']", "[class*='author']",
+        )
+    else:
+        selectors = ("[class*='author']", "[class*='username']")
+    for selector in selectors:
+        candidate = node.select_one(selector)
+        if candidate:
+            value = candidate.get_text(" ", strip=True).strip()
+            if value and value.lower() not in {"author", "автор"}:
+                return value[:120]
+    return None
+
+
 def _collect_etpinvest_positions(soup: BeautifulSoup, url: str) -> list[dict]:
     """Extract active strategy positions from ETP Invest's single-instrument page."""
     strategy_table = None
@@ -173,8 +196,7 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
                         break
         link = node.find("a", href=True)
         item_url = urljoin(url, link["href"]) if link else url
-        author_node = node.select_one("[class*='author'], [class*='username'], [class*='name']")
-        author = author_node.get_text(" ", strip=True)[:120] if author_node else None
+        author = _extract_provider_author(node, source)
         signal = parse_signal(source, item_url, raw, _published_at(node), author)
         collected.append(signal.to_dict())
     return collected
