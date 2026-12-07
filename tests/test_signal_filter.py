@@ -52,30 +52,32 @@ class BalancedTelegramFilterTests(unittest.TestCase):
         self.assertEqual(stale["decision"], "rejected")
         self.assertEqual(future["decision"], "rejected")
 
-    def test_rtsx_rusx_futures_require_exact_finam_catalog_verification(self):
-        future = {**self.signal, "instrument": "RIZ6@RTSX"}
-        unverified = evaluate_signal(future, now=self.now)
-        verified = evaluate_signal(
-            future, now=self.now, verified_futures={"RIZ6@RTSX"}
-        )
-        rusx = evaluate_signal(
-            {**future, "instrument": "SOMEFUT@RUSX"}, now=self.now,
-            verified_futures={"RIZ6@RTSX"},
-        )
-        self.assertEqual(unverified["decision"], "rejected")
-        self.assertEqual(verified["decision"], "archive")
-        self.assertEqual(rusx["decision"], "rejected")
+    def test_unresolved_rtsx_rusx_futures_are_published_without_technical_points(self):
+        for instrument in ("RIZ6@RTSX", "SOMEFUT@RUSX"):
+            with self.subTest(instrument=instrument):
+                result = evaluate_signal(
+                    {**self.signal, "instrument": instrument}, now=self.now,
+                )
+                self.assertTrue(result["eligible"])
+                self.assertEqual(result["decision"], "archive")
+                self.assertEqual(result["score"], 35)
+                self.assertTrue(any("Finam не подтвердил контракт" in x
+                                    for x in result["reasons"]))
 
-    def test_forts_suffix_is_rejected_without_authoritative_catalog_mapping(self):
+    def test_forts_suffix_is_published_but_unresolved_contract_is_not_verified(self):
         result = evaluate_signal(
             {**self.signal, "instrument": "RIZ6@FORTS"}, now=self.now,
-            verified_futures={"RIZ6@RTSX"},
+        )
+        self.assertTrue(result["eligible"])
+        self.assertEqual(result["decision"], "archive")
+        self.assertTrue(any("Finam не подтвердил контракт" in x
+                            for x in result["reasons"]))
+
+    def test_unknown_market_suffix_is_still_rejected(self):
+        result = evaluate_signal(
+            {**self.signal, "instrument": "XYZ@UNKNOWN"}, now=self.now,
         )
         self.assertEqual(result["decision"], "rejected")
-        self.assertIn(
-            "FORTS contract is not verified against the active Finam derivatives catalog",
-            result["reasons"],
-        )
 
     def test_source_history_requires_at_least_twenty_closed_trades(self):
         result = evaluate_signal(
