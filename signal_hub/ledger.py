@@ -684,13 +684,14 @@ class Ledger:
 
         Maximum holding periods are elapsed-time safeguards, evaluated only
         against a fresh in-session quote by the Finam sync workflow:
-        short=8h, medium=5d, long=20d, unspecified=24h.
+        intraday=8h, short=3d, medium=5d, long=20d, unspecified=24h.
         """
         counts = {"reverse_signal": 0, "time_exit": 0}
         if price <= 0:
             return counts
         holding_periods = {
-            "short": timedelta(hours=8),
+            "intraday": timedelta(hours=8),
+            "short": timedelta(days=3),
             "medium": timedelta(days=5),
             "long": timedelta(days=20),
         }
