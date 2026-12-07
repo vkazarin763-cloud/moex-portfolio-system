@@ -293,6 +293,28 @@ class Ledger:
                             duplicate[0],
                         ),
                     )
+                # A later observation may expose the author missing from the
+                # canonical row. Promote it only for the same source URL, and
+                # never replace an author already attributed to that row.
+                incoming_author = str(signal.get("author") or "").strip()
+                if incoming_author:
+                    canonical = self.db.execute(
+                        """SELECT source,source_url,author FROM signals
+                           WHERE signal_id=?""",
+                        (duplicate[0],),
+                    ).fetchone()
+                    if (canonical and canonical[0] == signal.get("source")
+                            and canonical[1] == signal.get("source_url")
+                            and not str(canonical[2] or "").strip()):
+                        self.db.execute(
+                            """UPDATE signals SET author=?,provider_id=?
+                               WHERE signal_id=? AND (author IS NULL OR TRIM(author)='')""",
+                            (
+                                incoming_author,
+                                provider_identity(canonical[0], canonical[1], incoming_author),
+                                duplicate[0],
+                            ),
+                        )
                 observed = self._record_signal_observation(duplicate[0], signal)
                 return {"status": "duplicate", **observed}
 
