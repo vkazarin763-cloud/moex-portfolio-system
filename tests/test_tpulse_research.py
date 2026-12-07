@@ -67,7 +67,7 @@ class TPulseResearchCollectorTests(unittest.TestCase):
                 },
                 "content": {
                     "discriminator": "simple",
-                    "body": "Интрадей идея: SHORT $NVTK. Вход 1010, стоп 1030, цель 980.",
+                    "body": "Открываю SHORT $NVTK. Вход 1010, стоп 1030, цель 980.",
                 },
             },
             {
@@ -109,6 +109,48 @@ class TPulseResearchCollectorTests(unittest.TestCase):
             self.assertEqual(row[3], "SHORT")
             self.assertEqual(row[4], "intraday")
             self.assertIn("/trader_one/post-123/", row[5])
+            archive.close()
+
+    def test_candidates_require_explicit_direction_matched_opening_intent(self):
+        posts = []
+        examples = [
+            ("review", "Обзор рынка: SHORT $NVTK. Вход 1010, стоп 1030, цель 980."),
+            ("watch", "Если NVTK пробьет 1010, можно рассмотреть SHORT."),
+            ("closed", "Закрыл SHORT $NVTK с прибылью."),
+            ("short-open", "Открываю SHORT $NVTK. Вход 1010, стоп 1030."),
+            ("long-open", "Покупаю SBER. Вход 250, стоп 245."),
+        ]
+        for post_id, body in examples:
+            posts.append({
+                "discriminator": "post",
+                "id": post_id,
+                "version": 1,
+                "publishedAt": "2026-12-07T18:52:26Z",
+                "publicationStatus": "published",
+                "owner": {"nickname": "author_" + post_id},
+                "content": {"discriminator": "simple", "body": body},
+            })
+
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = ResearchArchive(Path(tmp) / "tpulse.sqlite3")
+            with patch(
+                "signal_hub.tpulse_research.requests.get",
+                return_value=FakeResponse(_html(posts)),
+            ):
+                result = collect_tpulse_research(archive)
+
+            self.assertEqual(result["posts_saved"], 5)
+            self.assertEqual(result["trade_candidates"], 2)
+            self.assertEqual(result["by_direction"]["SHORT"], 1)
+            self.assertEqual(result["by_direction"]["LONG"], 1)
+            candidates = archive.db.execute(
+                "SELECT author FROM research_ideas "
+                "WHERE json_extract(metadata, '$.trade_candidate_for_review') = 1"
+            ).fetchall()
+            self.assertEqual(
+                {row[0] for row in candidates},
+                {"author_short-open", "author_long-open"},
+            )
             archive.close()
 
     def test_repeat_run_is_deduplicated_by_post_and_version(self):
