@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 def _clean_author(value: str | None) -> str:
     value = (value or "").strip().lower()
     value = re.sub(r"^@", "", value)
-    value = re.sub(r"^https?://(?:www\\.)?", "", value)
+    value = re.sub(r"^https?://(?:www\.)?", "", value)
     value = re.sub(r"[^a-zа-яё0-9_.-]+", " ", value, flags=re.I)
     return " ".join(value.split())[:120]
 
@@ -47,11 +47,11 @@ def provider_identity(source: str | None, source_url: str | None,
 def content_fingerprint(raw_text: str | None) -> str:
     """Fingerprint normalized text so exact cross-provider copies are not corroboration."""
     value = (raw_text or "").lower()
-    value = re.sub(r"https?://\\S+", " ", value)
+    value = re.sub(r"https?://\S+", " ", value)
     value = re.sub(r"@[a-z0-9_]+", " ", value)
-    value = re.sub(r"(?:👍|🔥|❤|❤️|👏|💬)\\s*\\d+", " ", value)
-    value = re.sub(r"\\b\\d+\\s*(?:views?|просмотр(?:а|ов)?)\\b", " ", value)
-    value = re.sub(r"\\s+\\d{1,2}:\\d{2}\\s*$", " ", value)
-    value = re.sub(r"[^\\w]+", " ", value, flags=re.UNICODE)
+    value = re.sub(r"(?:👍|🔥|❤|❤️|👏|💬)\s*\d+", " ", value)
+    value = re.sub(r"\b\d+\s*(?:views?|просмотр(?:а|ов)?)\b", " ", value)
+    value = re.sub(r"\s+\d{1,2}:\d{2}\s*$", " ", value)
+    value = re.sub(r"[^\w]+", " ", value, flags=re.UNICODE)
     normalized = " ".join(value.split())
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
