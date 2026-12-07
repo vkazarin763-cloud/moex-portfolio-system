@@ -1,0 +1,28 @@
+name: Read-only provider identity audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provider-identity-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Audit provider identities (read-only)
+        run: python scripts/audit_provider_identity.py
+      - name: Upload provider identity report
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-identity-audit-${{ github.run_id }}
+          path: provider-identity-audit.json
+          if-no-files-found: error
+          retention-days: 7
