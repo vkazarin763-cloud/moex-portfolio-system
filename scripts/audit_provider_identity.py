@@ -115,6 +115,8 @@ def main():
             "o.first_seen_at", "o.last_seen_at", "o.seen_count",
             "s.instrument", "s.direction", "s.published_at",
         ]
+        if "author" in observation_columns:
+            observation_fields.append("o.author")
         for optional in ("provider_id", "content_fingerprint"):
             if optional in observation_columns:
                 observation_fields.append(f"o.{optional}")
@@ -160,7 +162,7 @@ def main():
             "distinct_signal_provider_ids": len(signal_providers),
             "distinct_observation_provider_ids": len(observation_providers),
             "signals_by_source": _source_summary(srows, "source", include_authors=True),
-            "observations_by_source": _source_summary(orows, "source"),
+            "observations_by_source": _source_summary(orows, "source", include_authors=True),
             "exact_copy_detection_signals": (
                 duplicate_copy_stats(srows, "published_at") if has_fingerprint else {
                     "available": False, "reason": "content_fingerprint migration not present"
@@ -205,6 +207,7 @@ def main():
         ),
         "schema": {
             "signals_provider_id": "provider_id" in signal_columns,
+            "observations_author": "author" in observation_columns,
             "observations_provider_id": "provider_id" in observation_columns,
             "signals_content_fingerprint": "content_fingerprint" in signal_columns,
             "observations_content_fingerprint": "content_fingerprint" in observation_columns,
