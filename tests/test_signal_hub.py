@@ -600,6 +600,7 @@ class FinamSyncTests(unittest.TestCase):
             ledger.close()
 
     def test_quote_outside_moex_session_does_not_open_trade(self):
+        from datetime import datetime
         from signal_hub.finam_sync import sync_finam_prices
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
@@ -608,7 +609,10 @@ class FinamSyncTests(unittest.TestCase):
             ledger.save_signal(signal.to_dict())
             fake = FakeFinam({"price": 250.0, "observed_at": "2026-12-04T10:05:00+00:00",
                               "source": "Finam Trade API"})
-            result = sync_finam_prices(ledger, fake, ClosedTradingCalendar())
+            result = sync_finam_prices(
+                ledger, fake, ClosedTradingCalendar(),
+                now=datetime.fromisoformat("2026-12-04T10:05:30+00:00"),
+            )
             self.assertEqual(result["opened_virtual_trades"], 0)
             self.assertEqual(result["skipped_outside_session"], 1)
             self.assertEqual(ledger.report()["virtual_trades_total"], 0)
@@ -871,6 +875,7 @@ class ValidatingFakeFinam(FakeFinam):
 
 class PendingInstrumentCleanupTests(unittest.TestCase):
     def test_invalid_legacy_ticker_is_quarantined_but_signal_is_kept(self):
+        from datetime import datetime
         from signal_hub.finam_sync import sync_finam_prices
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
@@ -881,7 +886,10 @@ class PendingInstrumentCleanupTests(unittest.TestCase):
             ledger.save_signal(signal.to_dict())
             fake = ValidatingFakeFinam({"price": 1.0, "observed_at": "2026-12-04T10:05:00+00:00",
                                         "source": "Finam Trade API"})
-            result = sync_finam_prices(ledger, fake, AlwaysOpenTradingCalendar())
+            result = sync_finam_prices(
+                ledger, fake, AlwaysOpenTradingCalendar(),
+                now=datetime.fromisoformat("2026-12-04T10:05:30+00:00"),
+            )
             row = ledger.db.execute("SELECT instrument,raw_text,parse_notes FROM signals WHERE signal_id=?",
                                     (signal.signal_id,)).fetchone()
             self.assertEqual(result["rejected_pending_instruments"], 1)
