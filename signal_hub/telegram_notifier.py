@@ -187,7 +187,7 @@ def _message(
     system_targets: dict[str, Any] | None = None,
 ) -> str:
     """Build a compact Telegram card; omit unavailable data instead of warnings."""
-    label = "🔥 СИЛЬНЫЙ" if decision == "immediate" else "📨 ДАЙДЖЕСТ"
+    label = "СИЛЬНЫЙ" if decision == "immediate" else "ДАЙДЖЕСТ"
     parts = [
         f"{label} · {score}/100",
         f"{signal['instrument']}  |  {signal['direction']}",
