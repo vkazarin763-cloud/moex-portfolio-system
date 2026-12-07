@@ -48,6 +48,19 @@ def main() -> None:
     sub.add_parser("reset-paper-statistics")
     sub.add_parser("report")
     args = parser.parse_args()
+
+    # Keep research-only collection completely separate from the live signal ledger.
+    if args.command == "collect-bcs-research":
+        archive = ResearchArchive(args.archive)
+        try:
+            result = collect_bcs_research(
+                archive, url=args.url, limit=args.limit
+            )
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        finally:
+            archive.close()
+        return
+
     ledger = Ledger()
     if args.command == "ingest-text":
         signal = parse_signal(args.source, args.url, args.text, args.published_at, args.author)
