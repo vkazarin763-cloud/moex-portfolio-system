@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 from datetime import datetime, timezone
 from urllib.parse import urljoin, urlparse
+from zoneinfo import ZoneInfo
+import re
 
 import requests
 from bs4 import BeautifulSoup
@@ -17,16 +19,27 @@ USER_AGENT = "Mozilla/5.0 (compatible; MOEXSignalResearch/1.0)"
 
 def _published_at(node) -> str | None:
     time_node = node.select_one("time[datetime]")
-    if not time_node:
+    value = time_node.get("datetime") if time_node else None
+    if value:
+        try:
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            return parsed.astimezone(timezone.utc).isoformat()
+        except ValueError:
+            pass
+
+    # BCS pages may expose time only as visible text, e.g. "19.11.2026 в 15:21".
+    match = re.search(
+        r"(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{4})\s*(?:в\s*)?(\d{1,2}):(\d{2})",
+        node.get_text(" ", strip=True),
+    )
+    if not match:
         return None
-    value = time_node.get("datetime")
-    if not value:
-        return None
+    day, month, year, hour, minute = map(int, match.groups())
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=timezone.utc)
-        return parsed.astimezone(timezone.utc).isoformat()
+        local = datetime(year, month, day, hour, minute, tzinfo=ZoneInfo("Europe/Moscow"))
+        return local.astimezone(timezone.utc).isoformat()
     except ValueError:
         return None
 
