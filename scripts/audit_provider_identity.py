@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""Read-only audit of provider identity fields in data/signals.sqlite3.
+"""Read-only audit of provider attribution and exact repost detection.
 
-This script never writes to the database and never emits signal text or trade data.
+Reads data/signals.sqlite3 in SQLite read-only mode. The report contains aggregate
+counts only: no raw signal text, prices, trade records, tokens, or secrets.
 """
 from __future__ import annotations
 
 import json
-import re
 import sqlite3
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlparse
 
 DB = Path("data/signals.sqlite3")
-OUT = Path("provider-identity-audit.json")
+OUT = Path("provider-identity-impact-audit.json")
 NOW = datetime.now(timezone.utc)
 
 
@@ -28,40 +27,45 @@ def parse_dt(value: str | None):
         return None
 
 
-def norm(value: str | None) -> str:
-    return " ".join((value or "").strip().lower().split())
+def counts(rows, field):
+    counter = Counter((r.get(field) or "(missing)") for r in rows)
+    return [{"identity": k, "records": v} for k, v in counter.most_common()]
 
 
-def url_identity(value: str | None) -> str:
-    if not value:
-        return "(missing)"
-    parsed = urlparse(value)
-    host = (parsed.netloc or "").lower()
-    parts = [p for p in (parsed.path or "").split("/") if p]
-    if "t.me" in host and parts:
-        if parts[0] == "s" and len(parts) > 1:
-            return "t.me/" + parts[1]
-        return "t.me/" + parts[0]
-    return host + ("/" + parts[0] if parts else "")
+def duplicate_copy_stats(rows):
+    """Count exact fingerprints shared by providers in a matching 10-minute window."""
+    groups = defaultdict(lambda: defaultdict(set))
+    for row in rows:
+        fingerprint = row.get("content_fingerprint")
+        provider = row.get("provider_id")
+        published = parse_dt(row.get("published_at"))
+        if not fingerprint or not provider or not published:
+            continue
+        key = (row.get("instrument"), row.get("direction"))
+        groups[key][(fingerprint, published)].add(provider)
 
-
-def telegram_channel(value: str | None) -> str | None:
-    if not value:
-        return None
-    parsed = urlparse(value)
-    if "t.me" not in (parsed.netloc or "").lower():
-        return None
-    parts = [p for p in (parsed.path or "").split("/") if p]
-    if parts and parts[0] == "s":
-        parts = parts[1:]
-    if not parts or parts[0].lower() in {"share", "joinchat", "addstickers", "proxy"}:
-        return None
-    return parts[0].lstrip("@")
-
-
-def safe_count(rows, key):
-    counts = Counter(key(row) for row in rows)
-    return [{"identity": k, "records": v} for k, v in counts.most_common()]
+    # Compare only records for the same instrument/direction and within 10 minutes.
+    records = []
+    for row in rows:
+        fp, provider, dt = (row.get("content_fingerprint"), row.get("provider_id"),
+                            parse_dt(row.get("published_at")))
+        if fp and provider and dt:
+            records.append((row.get("instrument"), row.get("direction"), fp, provider, dt))
+    copied_fingerprints = set()
+    copied_record_groups = 0
+    for i, left in enumerate(records):
+        for right in records[i + 1:]:
+            if left[0] != right[0] or left[1] != right[1] or left[2] != right[2]:
+                continue
+            if left[3] == right[3] or abs((left[4] - right[4]).total_seconds()) > 600:
+                continue
+            copied_fingerprints.add(left[2])
+            copied_record_groups += 1
+    return {
+        "exact_copy_fingerprints_shared_across_providers": len(copied_fingerprints),
+        "cross_provider_matching_pairs_within_10m": copied_record_groups,
+        "note": "Exact normalized-text matches only; paraphrases and semantic copies are not detected.",
+    }
 
 
 def main():
@@ -76,127 +80,98 @@ def main():
         )}
         if not {"signals", "signal_observations"}.issubset(tables):
             raise SystemExit("Required signal tables are missing")
-
+        signal_columns = {r["name"] for r in con.execute("PRAGMA table_info(signals)")}
+        observation_columns = {r["name"] for r in con.execute("PRAGMA table_info(signal_observations)")}
+        signal_fields = ["signal_id", "source", "source_url", "author", "published_at",
+                         "collected_at", "instrument", "direction"]
+        for optional in ("provider_id", "content_fingerprint"):
+            if optional in signal_columns:
+                signal_fields.append(optional)
+        observation_fields = ["canonical_signal_id", "source", "source_url",
+                              "first_seen_at", "last_seen_at", "seen_count"]
+        for optional in ("provider_id", "content_fingerprint"):
+            if optional in observation_columns:
+                observation_fields.append(optional)
         signals = [dict(r) for r in con.execute(
-            """SELECT signal_id, source, source_url, author, published_at, collected_at,
-                      instrument, direction
-               FROM signals"""
+            "SELECT " + ",".join(signal_fields) + " FROM signals"
         )]
         observations = [dict(r) for r in con.execute(
-            """SELECT canonical_signal_id, source, source_url, first_seen_at,
-                      last_seen_at, seen_count
-               FROM signal_observations"""
+            "SELECT " + ",".join(observation_fields) + " FROM signal_observations"
         )]
     finally:
         con.close()
 
-    cutoffs = {
-        "last_7_days": NOW - timedelta(days=7),
-        "last_30_days": NOW - timedelta(days=30),
-    }
-
-    def recent(row, field, cutoff):
-        dt = parse_dt(row.get(field))
-        return dt is not None and dt >= cutoff
+    has_provider = "provider_id" in signal_columns and "provider_id" in observation_columns
+    has_fingerprint = ("content_fingerprint" in signal_columns
+                       and "content_fingerprint" in observation_columns)
+    windows = {}
+    for days in (7, 30):
+        cutoff = NOW - timedelta(days=days)
+        srows = [r for r in signals if (parse_dt(r.get("collected_at")) or
+                 datetime.min.replace(tzinfo=timezone.utc)) >= cutoff]
+        orows = [r for r in observations if (parse_dt(r.get("last_seen_at")) or
+                 datetime.min.replace(tzinfo=timezone.utc)) >= cutoff]
+        providers = {r.get("provider_id") for r in srows if r.get("provider_id")}
+        observation_providers = {r.get("provider_id") for r in orows if r.get("provider_id")}
+        source_groups = defaultdict(list)
+        for row in srows:
+            source_groups[row.get("source") or "(missing)"].append(row)
+        by_source = []
+        for source, rows in sorted(source_groups.items()):
+            by_source.append({
+                "source": source,
+                "signals": len(rows),
+                "distinct_provider_ids": len({r.get("provider_id") for r in rows if r.get("provider_id")}),
+                "missing_provider_id_rows": sum(not r.get("provider_id") for r in rows),
+                "distinct_authors": len({(r.get("author") or "").strip().lower()
+                                         for r in rows if (r.get("author") or "").strip()}),
+            })
+        windows[f"last_{days}_days"] = {
+            "cutoff_utc": cutoff.isoformat(),
+            "signal_rows": len(srows),
+            "observation_rows": len(orows),
+            "distinct_signal_provider_ids": len(providers),
+            "distinct_observation_provider_ids": len(observation_providers),
+            "signals_by_source": by_source,
+            "exact_copy_detection": duplicate_copy_stats(srows) if has_fingerprint else {
+                "available": False, "reason": "content_fingerprint migration not present"
+            },
+            "timestamp_coverage": {
+                "signals_missing_or_invalid_collected_at": sum(parse_dt(r.get("collected_at")) is None for r in signals),
+                "observations_missing_or_invalid_last_seen_at": sum(parse_dt(r.get("last_seen_at")) is None for r in observations),
+                "signal_oldest_collected_at": min((r.get("collected_at") for r in srows if r.get("collected_at")), default=None),
+                "signal_newest_collected_at": max((r.get("collected_at") for r in srows if r.get("collected_at")), default=None),
+            },
+        }
 
     report = {
         "generated_at_utc": NOW.isoformat(),
         "database": str(DB),
         "database_size_bytes": DB.stat().st_size,
-        "privacy": "No raw signal text, prices, trade records, tokens, or secrets included.",
+        "privacy": "Aggregate identities and counts only; no raw signal text, prices, trades, tokens, or secrets.",
+        "schema": {
+            "signals_provider_id": "provider_id" in signal_columns,
+            "observations_provider_id": "provider_id" in observation_columns,
+            "signals_content_fingerprint": "content_fingerprint" in signal_columns,
+            "observations_content_fingerprint": "content_fingerprint" in observation_columns,
+            "provider_identity_migration_ready": has_provider and has_fingerprint,
+        },
         "totals": {
             "signals": len(signals),
             "observations": len(observations),
             "signal_sources": len({r.get("source") for r in signals}),
             "observation_sources": len({r.get("source") for r in observations}),
+            "signals_with_provider_id": sum(bool(r.get("provider_id")) for r in signals),
+            "observations_with_provider_id": sum(bool(r.get("provider_id")) for r in observations),
         },
-        "schema_notes": {
-            "signals_has_author": "author" in (signals[0].keys() if signals else []),
-            "observations_has_author": "author" in (observations[0].keys() if observations else []),
-            "observation_identity_fields": ["source", "source_url"],
-            "limitation": (
-                "signal_observations has no author column; author attribution is available "
-                "only on canonical signals rows, not separately for each observation."
-            ),
-        },
-        "windows": {},
+        "windows": windows,
     }
-
-    for label, cutoff in cutoffs.items():
-        srows = [r for r in signals if recent(r, "collected_at", cutoff)]
-        orows = [r for r in observations if recent(r, "last_seen_at", cutoff)]
-
-        by_source = defaultdict(list)
-        for r in srows:
-            by_source[r.get("source") or "(missing)"].append(r)
-
-        source_report = []
-        for source, rows in sorted(by_source.items()):
-            authors = {norm(r.get("author")) for r in rows if norm(r.get("author"))}
-            missing_authors = sum(not norm(r.get("author")) for r in rows)
-            identities = {url_identity(r.get("source_url")) for r in rows}
-            source_report.append({
-                "source": source,
-                "signal_rows": len(rows),
-                "distinct_authors": len(authors),
-                "missing_author_rows": missing_authors,
-                "distinct_url_identities": len(identities),
-                "author_examples": sorted(authors)[:20],
-                "url_identity_examples": sorted(identities)[:20],
-            })
-
-        obs_by_source = defaultdict(list)
-        for r in orows:
-            obs_by_source[r.get("source") or "(missing)"].append(r)
-
-        observation_report = []
-        for source, rows in sorted(obs_by_source.items()):
-            identities = {url_identity(r.get("source_url")) for r in rows}
-            channels = {telegram_channel(r.get("source_url")) for r in rows}
-            channels.discard(None)
-            observation_report.append({
-                "source": source,
-                "observation_rows": len(rows),
-                "distinct_url_identities": len(identities),
-                "telegram_channels_detected": len(channels),
-                "telegram_channel_examples": sorted(channels)[:30],
-                "url_identity_examples": sorted(identities)[:30],
-            })
-
-        smartlab = [r for r in srows if (r.get("source") or "").lower() == "smart-lab"]
-        smartlab_authors = sorted({norm(r.get("author")) for r in smartlab if norm(r.get("author"))})
-        telegram_obs = [r for r in orows if telegram_channel(r.get("source_url"))]
-        report["windows"][label] = {
-            "cutoff_utc": cutoff.isoformat(),
-            "signal_rows": len(srows),
-            "observation_rows": len(orows),
-            "signals_by_source": source_report,
-            "observations_by_source": observation_report,
-            "smartlab": {
-                "signal_rows": len(smartlab),
-                "distinct_authors": len(smartlab_authors),
-                "missing_author_rows": sum(not norm(r.get("author")) for r in smartlab),
-                "author_examples": smartlab_authors[:50],
-                "note": "Author count is based on canonical signal rows only.",
-            },
-            "telegram": {
-                "observation_rows_with_detectable_channel_url": len(telegram_obs),
-                "distinct_channels_detected": len({telegram_channel(r.get("source_url")) for r in telegram_obs}),
-                "channel_examples": sorted({telegram_channel(r.get("source_url")) for r in telegram_obs})[:50],
-            },
-        }
-
     OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "output": str(OUT),
-        "database_size_bytes": report["database_size_bytes"],
+        "schema": report["schema"],
         "totals": report["totals"],
-        "last_7_days": {
-            "signal_rows": report["windows"]["last_7_days"]["signal_rows"],
-            "observation_rows": report["windows"]["last_7_days"]["observation_rows"],
-            "smartlab": report["windows"]["last_7_days"]["smartlab"],
-            "telegram": report["windows"]["last_7_days"]["telegram"],
-        },
+        "last_7_days": windows["last_7_days"],
     }, ensure_ascii=False, indent=2))
 
 
