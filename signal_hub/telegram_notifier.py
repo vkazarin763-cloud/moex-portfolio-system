@@ -507,7 +507,9 @@ def _evaluate_pending(
                     technical_stats["finam_unavailable"] += 1
                 else:
                     technical_stats["deferred_by_refresh_budget"] += 1
-        system_targets = _cached_system_targets(db, instrument, direction)
+        system_targets = (
+            _cached_system_targets(db, instrument, direction) if finam_resolved else None
+        )
         if system_targets:
             db.execute(
                 """UPDATE signals
