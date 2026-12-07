@@ -190,6 +190,8 @@ class TelegramNotifierTests(unittest.TestCase):
                 ).fetchone()
                 message = notifier._message(row, 70, "immediate", FakeFinam())
                 self.assertNotIn("Поиск в Финаме:", message)
+                self.assertIn("сигнал публикуется информационно", message)
+                self.assertIn("без котировки и технического подтверждения", message)
             finally:
                 db.close()
 
