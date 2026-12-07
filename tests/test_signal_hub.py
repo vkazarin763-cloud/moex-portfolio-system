@@ -99,8 +99,8 @@ class SignalParserTests(unittest.TestCase):
         self.assertIsNone(item.instrument)
         self.assertTrue(any("Multiple MOEX issuer names" in note for note in item.parse_notes))
 
-    def test_short_medium_long_horizons(self):
-        self.assertEqual(parse_signal("x", "u", "GAZP SHORT интрадей").horizon, "short")
+    def test_intraday_short_medium_long_horizons(self):
+        self.assertEqual(parse_signal("x", "u", "GAZP SHORT интрадей").horizon, "intraday")
         self.assertEqual(parse_signal("x", "u", "LKOH LONG среднесрок").horizon, "medium")
         self.assertEqual(parse_signal("x", "u", "SBER LONG долгосрок").horizon, "long")
 
