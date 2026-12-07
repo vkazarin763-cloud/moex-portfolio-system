@@ -43,7 +43,7 @@ class SignalParserTests(unittest.TestCase):
         item = parse_signal("telegram", "https://t.me/futures/1", "Si-3.26 LONG интрадей")
         self.assertEqual(item.instrument, "SI-3.26@FORTS")
         self.assertEqual(item.direction, "LONG")
-        self.assertEqual(item.horizon, "short")
+        self.assertEqual(item.horizon, "intraday")
         self.assertTrue(any("MOEX futures contract" in note for note in item.parse_notes))
 
     def test_exchange_month_code_futures_symbols_are_recognized(self):
@@ -147,7 +147,7 @@ class VirtualLedgerTests(unittest.TestCase):
                 "SELECT instrument,direction,horizon FROM signals WHERE signal_id=?",
                 (old_parse.signal_id,),
             ).fetchone()
-            self.assertEqual(row, ("SVZ6@FORTS", "LONG", "short"))
+            self.assertEqual(row, ("SVZ6@FORTS", "LONG", "intraday"))
             self.assertEqual(ledger.report()["signals_total"], 1)
             ledger.close()
 
@@ -1550,7 +1550,7 @@ class VirtualTradeAutomaticExitTests(unittest.TestCase):
             self.assertEqual(row, ("closed", "reverse_signal", 245.0))
             ledger.close()
 
-    def test_short_horizon_times_out_after_eight_hours_not_before(self):
+    def test_intraday_horizon_times_out_after_eight_hours_not_before(self):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
             signal = parse_signal(
@@ -1576,6 +1576,21 @@ class VirtualTradeAutomaticExitTests(unittest.TestCase):
             self.assertEqual(row, ("closed", "time_exit", 255.0))
             ledger.close()
 
+    def test_short_horizon_times_out_after_three_days_not_before(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u", "$SBER LONG краткосрок",
+                                  published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(
+                signal.signal_id, "2026-12-04T10:05:00+00:00", 250, "test"))
+            early = ledger.close_trades_on_signal_or_timeout(
+                "SBER@MISX", "2026-12-07T10:04:59+00:00", 255)
+            self.assertEqual(early, {"reverse_signal": 0, "time_exit": 0})
+            due = ledger.close_trades_on_signal_or_timeout(
+                "SBER@MISX", "2026-12-07T10:05:00+00:00", 255)
+            self.assertEqual(due, {"reverse_signal": 0, "time_exit": 1})
+            ledger.close()
     def test_missing_horizon_uses_twenty_four_hour_safety_cap(self):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Ledger(Path(tmp) / "test.sqlite")
