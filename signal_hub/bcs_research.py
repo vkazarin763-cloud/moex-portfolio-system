@@ -160,10 +160,11 @@ def collect_bcs_research(
                 'meta[name="twitter:description"]',
             ) or ""
             article_node = soup.select_one("article")
+            body_available = bool(
+                article_node and len(article_node.get_text(" ", strip=True)) >= 300
+            )
             if article_node is None:
-                article_node = soup.select_one("main")
-            if article_node is None:
-                article_node = soup.body
+                article_node = soup.select_one("main") or soup.body
             visible_text = article_node.get_text(" ", strip=True) if article_node else ""
             # Exclude navigation/recommendation widgets where possible. OpenGraph metadata
             # is still retained when the article body is behind a subscription wall.
@@ -193,7 +194,6 @@ def collect_bcs_research(
 
             parsed = parse_signal("bcs-express-research", article_url, raw, published_at, author)
             digest = hashlib.sha256((article_url + "|" + raw[:3000]).encode("utf-8")).hexdigest()[:24]
-            body_available = bool(visible_text and len(visible_text) >= 300)
             item = {
                 "idea_id": digest,
                 "source": "bcs-express-research",
