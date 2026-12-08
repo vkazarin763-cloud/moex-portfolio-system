@@ -7,6 +7,7 @@ import urllib.request
 from typing import Any
 
 from .core import AgentOpinion
+from .json_output import parse_json_object
 
 
 class GroqReviewer:
@@ -92,8 +93,11 @@ class GroqReviewer:
             raise RuntimeError(
                 f"Groq API connection error: {type(exc).__name__}"
             ) from exc
-        content = result["choices"][0]["message"]["content"]
-        data = json.loads(content)
+        try:
+            content = result["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise RuntimeError("Groq API response has no message content") from exc
+        data = parse_json_object(content, "Groq")
         verdict = str(data.get("verdict") or "uncertain").lower()
         if verdict not in {"approve", "reject", "uncertain"}:
             verdict = "uncertain"
