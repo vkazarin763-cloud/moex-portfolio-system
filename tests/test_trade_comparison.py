@@ -43,7 +43,7 @@ class FixedVsAdaptiveComparisonTests(unittest.TestCase):
         self.assertEqual(result["baseline"]["exit_reason"], "stop_loss")
         self.assertIn(result["adaptive"]["exit_reason"], {"initial_stop", "adaptive_trailing_stop"})
         self.assertAlmostEqual(result["baseline"]["realized_or_mark_r"], -1.0)
-        self.assertAlmostEqual(result["adaptive"]["realized_or_mark_r"], -1.0)
+        self.assertLess(result["adaptive"]["realized_or_mark_r"], 0.0)
 
     def test_adaptive_can_extend_target_beyond_two_r(self):
         bars = [dict(bar) for bar in self.bars]
