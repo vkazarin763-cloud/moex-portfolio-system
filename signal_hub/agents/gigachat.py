@@ -22,7 +22,7 @@ class GigaChatReviewer:
         self.credentials = (credentials if credentials is not None
                             else os.getenv("GIGACHAT_CREDENTIALS", "")).strip()
         self.scope = scope or os.getenv("GIGACHAT_SCOPE") or "GIGACHAT_API_PERS"
-        self.model = model or os.getenv("GIGACHAT_MODEL") or "GigaChat"
+        self.model = model or os.getenv("GIGACHAT_MODEL") or "GigaChat-2-Lite"
         self.timeout = timeout
         self._access_token: str | None = None
         if not self.credentials:
