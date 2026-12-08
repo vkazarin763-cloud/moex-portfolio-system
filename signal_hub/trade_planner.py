@@ -1,10 +1,39 @@
 from __future__ import annotations
 
 import math
+import statistics
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .technical_confirmation import _clean_closed_bars
+
+
+def _pivot_levels(bars: list[dict[str, Any]], side: str, entry: float) -> list[float]:
+    """Return confirmed local H1 swing levels beyond entry, nearest first."""
+    sample = bars[-48:]
+    levels: list[float] = []
+    for index in range(2, len(sample) - 2):
+        bar = sample[index]
+        if side == "LONG":
+            level = float(bar["high"])
+            neighbors = sample[index - 2:index] + sample[index + 1:index + 3]
+            if level > entry and all(level >= float(other["high"]) for other in neighbors):
+                levels.append(level)
+        else:
+            level = float(bar["low"])
+            neighbors = sample[index - 2:index] + sample[index + 1:index + 3]
+            if level < entry and all(level <= float(other["low"]) for other in neighbors):
+                levels.append(level)
+    levels.sort(reverse=(side == "SHORT"))
+    return levels
+
+
+def _dedupe_levels(levels: list[float], tolerance: float) -> list[float]:
+    result: list[float] = []
+    for level in levels:
+        if not result or all(abs(level - existing) > tolerance for existing in result):
+            result.append(level)
+    return result
 
 
 def build_trade_plan(
@@ -22,7 +51,8 @@ def build_trade_plan(
 
     Entry uses ask for LONG / bid for SHORT when available, otherwise the
     timestamped last quote. Stop uses the recent 12-bar swing plus 0.2 ATR.
-    Targets are 1.5R and 2R. These are estimates, not execution instructions.
+    Targets adapt to confirmed H1 swing levels, trend alignment and volatility.
+    These are estimates, not execution instructions.
     """
     current = now or datetime.now(timezone.utc)
     if current.tzinfo is None:
@@ -95,16 +125,53 @@ def build_trade_plan(
             "stop_distance": round(risk, 8), "atr": round(atr, 8),
         }
 
+    closes = [float(bar["close"]) for bar in bars]
+    ema_fast = sum(closes[-9:]) / 9
+    ema_slow = sum(closes[-21:]) / 21
+    trend_aligned = ema_fast > ema_slow if side == "LONG" else ema_fast < ema_slow
+    median_range = statistics.median(ranges[-50:])
+    volatility_ratio = atr / median_range if median_range > 0 else 1.0
+
+    # Extend the second objective only when both the H1 trend and volatility
+    # support continuation. Otherwise retain a conservative 2R projection.
+    projected_main_r = 2.5 if trend_aligned and volatility_ratio >= 1.15 else 2.0
+    levels = _dedupe_levels(_pivot_levels(bars, side, entry), tolerance=0.25 * atr)
     sign = 1.0 if side == "LONG" else -1.0
+    structural_rr = [abs(level - entry) / risk for level in levels]
+
+    # The first structural objective must offer at least 1.2R; otherwise use
+    # the 1.5R fallback. The main objective must remain at least 2R.
     target1 = entry + sign * 1.5 * risk
-    target2 = entry + sign * 2.0 * risk
+    target1_method = "risk_multiple_1.5R"
+    for level, rr in zip(levels, structural_rr):
+        if rr >= 1.2:
+            target1 = level
+            target1_method = "nearest_confirmed_H1_swing"
+            break
+
+    target2 = entry + sign * projected_main_r * risk
+    target2_method = f"adaptive_projection_{projected_main_r:.1f}R"
+    for level, rr in zip(levels, structural_rr):
+        if rr >= max(min_main_rr, projected_main_r) and abs(level - entry) > abs(target1 - entry):
+            target2 = level
+            target2_method = "next_confirmed_H1_swing"
+            break
+
+    # Do not let a structural first target sit beyond the main target.
+    if abs(target2 - entry) <= abs(target1 - entry):
+        target1 = entry + sign * 1.5 * risk
+        target1_method = "risk_multiple_1.5R"
+    rr_first = abs(target1 - entry) / risk
     rr_main = abs(target2 - entry) / risk
-    if rr_main < min_main_rr:
-        return {"available": False, "reason": "main target risk/reward is below threshold"}
+    if rr_main < min_main_rr or rr_first <= 0 or rr_first >= rr_main:
+        return {"available": False, "reason": "adaptive target structure failed risk/reward validation"}
 
     return {
         "available": True,
-        "method": "Finam quote (ask/bid, fallback last) + H1 swing(12) +/- 0.2 ATR(14); targets 1.5R/2R",
+        "method": "Finam quote + H1 swing stop + adaptive H1 structure/trend/volatility targets",
+        "target_method": [target1_method, target2_method],
+        "trend": "aligned" if trend_aligned else "not_aligned",
+        "volatility_ratio": round(volatility_ratio, 4),
         "source": quote.get("source") or "Finam Trade API",
         "instrument": quote.get("instrument"),
         "quote_at": quote_time.astimezone(timezone.utc).isoformat(),
@@ -114,7 +181,7 @@ def build_trade_plan(
         "stop": round(stop, 8),
         "targets": [round(target1, 8), round(target2, 8)],
         "risk_per_unit": round(risk, 8),
-        "reward_risk": [1.5, round(rr_main, 4)],
+        "reward_risk": [round(rr_first, 4), round(rr_main, 4)],
         "atr_h1_14": round(atr, 8),
         "h1_bars_used": len(bars),
         "last_closed_h1_at": bars[-1]["timestamp"].isoformat(),
