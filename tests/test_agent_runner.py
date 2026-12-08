@@ -59,18 +59,18 @@ class RunnerIntegrationTests(unittest.TestCase):
         self.temp.cleanup()
 
     def test_approved_signal_is_reviewed_but_not_delivered_without_gateway(self):
-        with patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}, clear=True), \\
-             patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
-            result = runner.run(self.preview, self.database, self.output)
+        with patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}, clear=True):
+            with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
+                result = runner.run(self.preview, self.database, self.output)
         self.assertEqual(result["status"], "reviewed_no_gateway")
         self.assertEqual(result["approved"], 1)
         self.assertEqual(result["delivered"], 0)
         self.assertTrue(self.output.exists())
 
     def test_missing_ai_key_skips_review_and_never_delivers(self):
-        with patch.dict(os.environ, {}, clear=True), \\
-             patch.object(runner, "GroqReviewer") as reviewer:
-            result = runner.run(self.preview, self.database, self.output)
+        with patch.dict(os.environ, {}, clear=True):
+            with patch.object(runner, "GroqReviewer") as reviewer:
+                result = runner.run(self.preview, self.database, self.output)
         self.assertEqual(result["status"], "skipped_no_ai_provider")
         self.assertEqual(result["reviewed"], 0)
         self.assertEqual(result["delivered"], 0)
@@ -92,10 +92,10 @@ class RunnerIntegrationTests(unittest.TestCase):
 
         env = {"GROQ_API_KEY": "test-key", "AGENT_GATEWAY_URL": "https://gateway.example",
                "AGENT_GATEWAY_SECRET": "test-secret"}
-        with patch.dict(os.environ, env, clear=True), \\
-             patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()), \\
-             patch.object(runner.urllib.request, "urlopen", side_effect=fake_urlopen):
-            result = runner.run(self.preview, self.database, self.output)
+        with patch.dict(os.environ, env, clear=True):
+            with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
+                with patch.object(runner.urllib.request, "urlopen", side_effect=fake_urlopen):
+                    result = runner.run(self.preview, self.database, self.output)
         self.assertEqual(result["delivered"], 1)
         self.assertEqual(captured["url"], "https://gateway.example/ingest/agent-signal")
         self.assertEqual(captured["payload"]["origin"], "ai_agents")
