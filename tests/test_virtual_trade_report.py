@@ -42,5 +42,28 @@ class VirtualTradeReportTests(unittest.TestCase):
             self.assertIn("Доходность валовая", report)
 
 
+    def test_stale_open_quote_is_not_reported_as_current_zero_return(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "signals.sqlite3"
+            db = sqlite3.connect(path)
+            db.executescript("""
+                CREATE TABLE virtual_trades (
+                    signal_id TEXT, instrument TEXT, direction TEXT, opened_at TEXT,
+                    entry_price REAL, latest_at TEXT, latest_price REAL,
+                    gross_return_pct REAL, status TEXT, exit_at TEXT, exit_reason TEXT
+                );
+                INSERT INTO virtual_trades VALUES
+                    ('stale','SBER@MISX','LONG','2026-12-07T08:00:00+00:00',100,
+                     '2026-12-07T09:00:00+00:00',100,0,'open',NULL,NULL);
+            """)
+            db.commit()
+            db.close()
+            report = build_report(
+                str(path), datetime(2026, 12, 8, 6, 40, tzinfo=timezone.utc)
+            )
+            self.assertIn("доходность сейчас н/д (котировка устарела)", report)
+            self.assertIn("возраст 21.7 ч", report)
+            self.assertIn("Сумма доходностей открытых по актуальным котировкам: н/д", report)
+
 if __name__ == "__main__":
     unittest.main()

@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 DB_PATH = os.getenv("SIGNAL_DB_PATH", "data/signals.sqlite3")
 MOSCOW = ZoneInfo("Europe/Moscow")
 TELEGRAM_API = "https://api.telegram.org"
+MAX_REPORT_QUOTE_AGE_SECONDS = 900
 
 
 def previous_business_report_time(now: datetime) -> datetime:
@@ -31,6 +32,27 @@ def _moscow_stamp(value: str) -> str:
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
     return parsed.astimezone(MOSCOW).strftime("%d.%m %H:%M МСК")
+
+
+def _quote_age(latest_at: str | None, now: datetime) -> tuple[str, bool]:
+    if not latest_at:
+        return "время неизвестно", False
+    try:
+        parsed = datetime.fromisoformat(latest_at.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        age_seconds = (now - parsed.astimezone(timezone.utc)).total_seconds()
+    except (TypeError, ValueError):
+        return "время не распознано", False
+    if age_seconds < 0:
+        return "временная метка из будущего", False
+    if age_seconds < 3600:
+        age = f"{int(age_seconds // 60)} мин."
+    elif age_seconds < 86400:
+        age = f"{age_seconds / 3600:.1f} ч"
+    else:
+        age = f"{age_seconds / 86400:.1f} дн."
+    return age, age_seconds <= MAX_REPORT_QUOTE_AGE_SECONDS
 
 
 def _direction_stats(rows: list[sqlite3.Row], direction: str) -> str:
@@ -117,7 +139,9 @@ def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
                 LIMIT 8
             """).fetchall()
 
-        open_return = sum(float(r["gross_return_pct"] or 0) for r in open_rows)
+        fresh_open_rows = [r for r in open_rows if _quote_age(r["latest_at"], current)[1]]
+        stale_open_count = len(open_rows) - len(fresh_open_rows)
+        open_return = sum(float(r["gross_return_pct"] or 0) for r in fresh_open_rows)
         closed_return = sum(float(r["gross_return_pct"] or 0) for r in closed_rows)
         closed_count = len(closed_rows)
         wins = sum(float(r["gross_return_pct"] or 0) > 0 for r in closed_rows)
@@ -129,7 +153,9 @@ def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
             f"На {current.astimezone(MOSCOW):%d.%m.%Y %H:%M} МСК",
             "",
             f"Открыто сейчас: {len(open_rows)}",
-            f"Сумма доходностей открытых: {_pct(open_return)}",
+            f"Открытые с актуальной оценкой (котировка не старше 15 мин.): {len(fresh_open_rows)}",
+            f"Открытые с устаревшей/неизвестной котировкой: {stale_open_count}",
+            f"Сумма доходностей открытых по актуальным котировкам: {_pct(open_return) if fresh_open_rows else 'н/д'}",
             f"Закрыто всего: {closed_count} · прибыльных {wins} · убыточных {losses}",
             f"Win rate закрытых: {win_rate}",
             f"Сумма доходностей закрытых: {_pct(closed_return)}",
@@ -180,10 +206,13 @@ def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
                     )
                 else:
                     target_text = ""
+                age, is_fresh = _quote_age(row["latest_at"], current)
+                return_text = _pct(row["gross_return_pct"]) if is_fresh else "доходность сейчас н/д (котировка устарела)"
+                quote_stamp = _moscow_stamp(row["latest_at"]) if row["latest_at"] else "время неизвестно"
                 lines.append(
                     f"{row['instrument']} {row['direction']} · вход {row['entry_price']} · "
-                    f"последняя цена {row['latest_price']} · {_pct(row['gross_return_pct'])} · "
-                    f"{progress}{target_text} · котировка {_moscow_stamp(row['latest_at'])}"
+                    f"последняя цена {row['latest_price']} · {return_text} · "
+                    f"{progress}{target_text} · котировка {quote_stamp} · возраст {age}"
                 )
             if len(open_rows) > 35:
                 lines.append(f"…ещё {len(open_rows) - 35} позиций не показано")
@@ -212,7 +241,7 @@ def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
             "Доходность валовая: без комиссий и проскальзывания. "
             "Суммы процентов — арифметическая сумма доходностей отдельных сделок, "
             "не доходность единого портфеля. Открытые позиции оценены по последней "
-            "сохранённой котировке.",
+            "сохранённой котировке. Доходность открытой позиции считается текущей только при возрасте котировки не более 15 минут; устаревшие оценки исключены из суммы доходностей открытых позиций.",
         ])
         return "\n".join(lines)[:3900]
     finally:
