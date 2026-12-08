@@ -37,6 +37,30 @@ class TradePlannerTests(unittest.TestCase):
         self.assertTrue(all(x < plan["entry"] for x in plan["targets"]))
         self.assertGreaterEqual(plan["reward_risk"][1], 2.0)
 
+    def test_long_targets_use_confirmed_resistance_levels(self):
+        bars = [dict(bar) for bar in self.bars]
+        bars[20]["high"] = 103.0
+        bars[25]["high"] = 105.0
+        plan = build_trade_plan(bars, self.quote, "LONG", now=self.now)
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["target_method"], [
+            "nearest_confirmed_H1_swing", "next_confirmed_H1_swing"
+        ])
+        self.assertEqual(plan["targets"], [103.0, 105.0])
+        self.assertLess(plan["targets"][0], plan["targets"][1])
+
+    def test_short_targets_use_confirmed_support_levels(self):
+        bars = [dict(bar) for bar in self.bars]
+        bars[20]["low"] = 97.0
+        bars[25]["low"] = 95.0
+        plan = build_trade_plan(bars, self.quote, "SHORT", now=self.now)
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["target_method"], [
+            "nearest_confirmed_H1_swing", "next_confirmed_H1_swing"
+        ])
+        self.assertEqual(plan["targets"], [97.0, 95.0])
+        self.assertGreater(plan["targets"][0], plan["targets"][1])
+
     def test_stale_quote_fails_closed(self):
         quote = {**self.quote, "observed_at": (self.now - timedelta(minutes=16)).isoformat()}
         plan = build_trade_plan(self.bars, quote, "LONG", now=self.now)
