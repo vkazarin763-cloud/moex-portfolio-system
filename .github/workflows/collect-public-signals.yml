@@ -474,6 +474,13 @@ jobs:
           print(json.dumps({k:v for k,v in preview.items() if k != "items"},
                            ensure_ascii=False))
           PY
+      - name: Review strong candidates with AI agents and deliver approved signals only
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          AGENT_GATEWAY_URL: ${{ secrets.AGENT_GATEWAY_URL }}
+          AGENT_GATEWAY_SECRET: ${{ secrets.AGENT_GATEWAY_SECRET }}
+        run: python -m signal_hub.agents.runner --preview telegram-filter-preview.json --database data/signals.sqlite3 --output agent-review-summary.json
       - name: Upload collection summary
         if: always()
         uses: actions/upload-artifact@v4
@@ -489,5 +496,6 @@ jobs:
             option-strategy-archive-summary.json
             source-performance-summary.json
             telegram-filter-preview.json
+            agent-review-summary.json
           if-no-files-found: warn
           retention-days: 30
