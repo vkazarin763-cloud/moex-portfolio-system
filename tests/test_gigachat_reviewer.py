@@ -1,0 +1,45 @@
+import unittest
+from unittest.mock import patch
+
+from signal_hub.agents.gigachat import GigaChatReviewer
+
+
+class FakeResponse:
+    ok = True
+    text = ""
+
+    def json(self):
+        return {
+            "choices": [{
+                "message": {
+                    "content": (
+                        '{"verdict":"approve","confidence":82,'
+                        '"reasons":["осмысленная идея"],"blockers":[]}'
+                    )
+                }
+            }]
+        }
+
+
+class GigaChatReviewerTests(unittest.TestCase):
+    def test_requests_schema_constrained_json_and_parses_result(self):
+        reviewer = GigaChatReviewer(credentials="test-credentials")
+        with patch.object(reviewer, "_token", return_value="test-access-token"):
+            with patch("signal_hub.agents.gigachat.requests.post", return_value=FakeResponse()) as post:
+                result = reviewer.review({
+                    "instrument": "SBER@MISX",
+                    "direction": "LONG",
+                    "raw_text": "Покупка по тренду",
+                })
+
+        self.assertEqual(result.verdict, "approve")
+        self.assertEqual(result.confidence, 82)
+        payload = post.call_args.kwargs["json"]
+        schema_format = payload["response_format"]
+        self.assertEqual(schema_format["type"], "json_schema")
+        self.assertTrue(schema_format["strict"])
+        self.assertIn("verdict", schema_format["schema"]["required"])
+
+
+if __name__ == "__main__":
+    unittest.main()
