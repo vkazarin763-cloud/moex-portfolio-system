@@ -55,6 +55,11 @@ class AgentPipelineTests(unittest.TestCase):
         self.assertEqual(result.status, "rejected")
         self.assertTrue(any("стоп" in item.lower() for item in result.reasons))
 
+    def test_non_finite_levels_are_rejected(self):
+        candidate = {**self.candidate, "entry_price": float("nan")}
+        result = review_candidate(candidate, ApprovingAI())
+        self.assertEqual(result.status, "rejected")
+
     def test_short_levels_are_checked_in_the_opposite_direction(self):
         candidate = {**self.candidate, "direction": "SHORT",
                      "entry_price": 250.0, "stop_price": 255.0,
