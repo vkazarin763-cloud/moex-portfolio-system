@@ -4,15 +4,17 @@
 
 The hourly public-signal collection workflow first runs the existing deterministic filter and H1/D1 confirmation. The agent runner then considers only items marked `immediate` with a score of at least 70/100. It reviews at most five candidates per run by default (configurable from 1 to 10 with `AGENT_MAX_REVIEWS_PER_RUN`).
 
+Before AI review, a deterministic Trade Planner uses a fresh Finam quote and closed H1 candles to calculate a proposed entry, a structure-based stop and 1.5R/2R targets. LONG entries use ask (SHORT entries use bid); if the side quote is absent, the timestamped last price is used and labeled. Quotes older than 15 minutes, H1 candles older than 3 hours, insufficient history, invalid OHLC, a stop wider than 2.5 ATR, or a main reward/risk below 1:2 produce no plan. A missing plan blocks approval. Levels are estimates for review only, not orders.
+
 The review has five roles:
 
 1. Source verifier — checks instrument format, source URL, original text and publication time.
 2. Technical analyst — evaluates the existing closed-candle H1/D1 confirmation.
 3. Independent-source analyst — counts distinct providers while using the ledger's copy-aware provider identity logic.
-4. Risk critic — checks LONG/SHORT stop and target direction and rejects invalid/non-finite levels.
+4. Risk critic — validates the calculated plan, LONG/SHORT level direction, timestamps and minimum 1:2 main reward/risk.
 5. Groq reviewer — makes one compact JSON-only assessment of the candidate's actual source text and evidence.
 
-A candidate is approved only if the source verifier and risk critic pass, Groq returns approve with confidence >=70, the deterministic filter score is >=70, and either technical confirmation or independent-source corroboration passes. Missing facts are not invented. If Groq is unavailable or unconfigured, the run fails closed and sends nothing.
+A candidate is approved only if the source verifier and risk critic pass, Groq returns approve with confidence >=70, the deterministic filter score is >=70, and either technical confirmation or independent-source corroboration passes. The AI reviews the deterministic levels but cannot replace or invent them. Missing facts are not invented. If Groq is unavailable or unconfigured, the run fails closed and sends nothing.
 
 ## Delivery is opt-in
 
