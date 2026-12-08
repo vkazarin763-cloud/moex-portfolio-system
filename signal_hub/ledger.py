@@ -71,6 +71,25 @@ CREATE TABLE IF NOT EXISTS signal_observations (
  PRIMARY KEY(canonical_signal_id, source, source_url),
  FOREIGN KEY(canonical_signal_id) REFERENCES signals(signal_id)
 );
+CREATE TABLE IF NOT EXISTS agent_trade_plans (
+ signal_id TEXT PRIMARY KEY, plan_json TEXT NOT NULL, created_at TEXT NOT NULL,
+ FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
+);
+CREATE TABLE IF NOT EXISTS trade_management_state (
+ signal_id TEXT PRIMARY KEY, direction TEXT NOT NULL, entry_price REAL NOT NULL,
+ initial_stop REAL NOT NULL, current_stop REAL NOT NULL,
+ current_target REAL NOT NULL, targets_json TEXT NOT NULL,
+ last_bar_at TEXT, updated_at TEXT NOT NULL,
+ FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
+);
+CREATE TABLE IF NOT EXISTS trade_management_history (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, signal_id TEXT NOT NULL,
+ evaluated_at TEXT NOT NULL, bar_at TEXT NOT NULL, action TEXT NOT NULL,
+ close_price REAL, r_multiple REAL, current_stop REAL, proposed_stop REAL,
+ current_target REAL, proposed_target REAL, decision_json TEXT NOT NULL,
+ UNIQUE(signal_id,bar_at),
+ FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
+);
 """
 
 
@@ -824,6 +843,127 @@ class Ledger:
     def open_trade_instruments(self) -> list[str]:
         rows = self.db.execute("SELECT DISTINCT instrument FROM virtual_trades WHERE status='open'").fetchall()
         return [r[0] for r in rows]
+
+    def get_agent_trade_plan(self, signal_id: str) -> dict[str, Any] | None:
+        row = self.db.execute(
+            "SELECT plan_json FROM agent_trade_plans WHERE signal_id=?", (signal_id,)
+        ).fetchone()
+        if not row:
+            return None
+        try:
+            value = json.loads(row[0])
+            return value if isinstance(value, dict) and value.get("available") else None
+        except (TypeError, ValueError):
+            return None
+
+    def open_trade_management_candidates(self, instrument: str) -> list[dict[str, Any]]:
+        rows = self.db.execute(
+            """SELECT signal_id,direction,entry_price,opened_at
+               FROM virtual_trades WHERE instrument=? AND status='open'""",
+            (instrument,),
+        ).fetchall()
+        return [
+            {"signal_id": row[0], "direction": row[1],
+             "entry_price": float(row[2]), "opened_at": row[3]}
+            for row in rows
+        ]
+
+    def get_trade_management_state(self, signal_id: str) -> dict[str, Any] | None:
+        row = self.db.execute(
+            """SELECT direction,entry_price,initial_stop,current_stop,current_target,
+                      targets_json,last_bar_at
+               FROM trade_management_state WHERE signal_id=?""",
+            (signal_id,),
+        ).fetchone()
+        if not row:
+            return None
+        try:
+            targets = json.loads(row[5] or "[]")
+        except (TypeError, ValueError):
+            targets = []
+        return {
+            "direction": row[0], "entry": float(row[1]),
+            "initial_stop": float(row[2]), "current_stop": float(row[3]),
+            "current_target": float(row[4]), "targets": targets,
+            "last_bar_at": row[6],
+        }
+
+    def initialize_trade_management(
+        self, signal_id: str, direction: str, entry_price: float,
+        initial_stop: float, targets: list[float], observed_at: str,
+    ) -> bool:
+        if direction not in {"LONG", "SHORT"} or entry_price <= 0 or initial_stop <= 0:
+            return False
+        if not targets or any(float(value) <= 0 for value in targets):
+            return False
+        risk = entry_price - initial_stop if direction == "LONG" else initial_stop - entry_price
+        if risk <= 0:
+            return False
+        self.db.execute(
+            """INSERT OR IGNORE INTO trade_management_state
+               (signal_id,direction,entry_price,initial_stop,current_stop,current_target,
+                targets_json,last_bar_at,updated_at)
+               VALUES(?,?,?,?,?,?,?,?,?)""",
+            (signal_id, direction, entry_price, initial_stop, initial_stop,
+             float(targets[-1]), json.dumps(targets), None, observed_at),
+        )
+        self.db.commit()
+        return self.db.execute(
+            "SELECT 1 FROM trade_management_state WHERE signal_id=?", (signal_id,)
+        ).fetchone() is not None
+
+    def record_trade_management_decision(
+        self, signal_id: str, evaluated_at: str, decision: dict[str, Any],
+    ) -> bool:
+        if not decision.get("available"):
+            return False
+        bar_at = str(decision.get("last_closed_h1_at") or "")
+        if not bar_at:
+            return False
+        state = self.get_trade_management_state(signal_id)
+        if not state or (state.get("last_bar_at") and bar_at <= state["last_bar_at"]):
+            return False
+        action = str(decision.get("action") or "NO_UPDATE")
+        proposed_stop = float(decision.get("proposed_stop") or state["current_stop"])
+        proposed_target = float(decision.get("target") or state["current_target"])
+        if state["direction"] == "LONG":
+            proposed_stop = max(state["current_stop"], proposed_stop)
+            proposed_target = max(state["current_target"], proposed_target)
+        else:
+            proposed_stop = min(state["current_stop"], proposed_stop)
+            proposed_target = min(state["current_target"], proposed_target)
+        self.db.execute(
+            """INSERT OR IGNORE INTO trade_management_history
+               (signal_id,evaluated_at,bar_at,action,close_price,r_multiple,current_stop,
+                proposed_stop,current_target,proposed_target,decision_json)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            (signal_id, evaluated_at, bar_at, action, decision.get("close"),
+             decision.get("r_multiple"), state["current_stop"], proposed_stop,
+             state["current_target"], proposed_target,
+             json.dumps(decision, ensure_ascii=False)),
+        )
+        self.db.execute(
+            """UPDATE trade_management_state SET current_stop=?,current_target=?,
+               last_bar_at=?,updated_at=? WHERE signal_id=?""",
+            (proposed_stop, proposed_target, bar_at, evaluated_at, signal_id),
+        )
+        self.db.commit()
+        return True
+
+    def trade_management_report(self) -> dict[str, Any]:
+        totals = self.db.execute(
+            """SELECT COUNT(*),COUNT(DISTINCT signal_id) FROM trade_management_history"""
+        ).fetchone()
+        actions = self.db.execute(
+            """SELECT action,COUNT(*) AS decisions
+               FROM trade_management_history GROUP BY action ORDER BY decisions DESC"""
+        ).fetchall()
+        return {
+            "management_snapshots": totals[0] or 0,
+            "trades_with_management": totals[1] or 0,
+            "actions": [{"action": row[0], "count": row[1]} for row in actions],
+            "mode": "shadow_only_no_virtual_trade_exit_changes",
+        }
 
     def save_option_strategy_idea(self, idea: dict[str, Any]) -> None:
         """Store multi-leg option analysis separately; never treat it as an underlying signal."""
