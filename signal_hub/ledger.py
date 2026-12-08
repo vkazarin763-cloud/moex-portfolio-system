@@ -97,13 +97,6 @@ CREATE TABLE IF NOT EXISTS trade_management_comparisons (
  difference_r REAL NOT NULL, comparison_json TEXT NOT NULL,
  FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
 );
-CREATE TABLE IF NOT EXISTS trade_management_comparisons (
- signal_id TEXT PRIMARY KEY, evaluated_at TEXT NOT NULL, last_bar_at TEXT NOT NULL,
- baseline_status TEXT NOT NULL, baseline_r REAL NOT NULL,
- adaptive_status TEXT NOT NULL, adaptive_r REAL NOT NULL,
- difference_r REAL NOT NULL, comparison_json TEXT NOT NULL,
- FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
-);
 """
 
 
@@ -963,21 +956,6 @@ class Ledger:
         )
         self.db.commit()
         return True
-
-    def trade_management_report(self) -> dict[str, Any]:
-        totals = self.db.execute(
-            """SELECT COUNT(*),COUNT(DISTINCT signal_id) FROM trade_management_history"""
-        ).fetchone()
-        actions = self.db.execute(
-            """SELECT action,COUNT(*) AS decisions
-               FROM trade_management_history GROUP BY action ORDER BY decisions DESC"""
-        ).fetchall()
-        return {
-            "management_snapshots": totals[0] or 0,
-            "trades_with_management": totals[1] or 0,
-            "actions": [{"action": row[0], "count": row[1]} for row in actions],
-            "mode": "shadow_only_no_virtual_trade_exit_changes",
-        }
 
     def save_trade_management_comparison(
         self, signal_id: str, evaluated_at: str, comparison: dict[str, Any],
