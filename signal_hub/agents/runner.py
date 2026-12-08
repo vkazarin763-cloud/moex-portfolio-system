@@ -45,10 +45,20 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
     items = preview.get("items") or []
     candidates = [item for item in items
                   if item.get("decision") == "immediate" and int(item.get("score") or 0) >= 70]
+    candidates.sort(key=lambda item: (int(item.get("score") or 0),
+                                     str(item.get("published_at") or "")), reverse=True)
+    shortlisted_total = len(candidates)
+    try:
+        review_limit = max(1, min(10, int(os.getenv("AGENT_MAX_REVIEWS_PER_RUN", "5"))))
+    except ValueError:
+        review_limit = 5
+    candidates = candidates[:review_limit]
     result: dict[str, Any] = {
         "mode": "read_only_agent_review",
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "shortlisted": len(candidates), "reviewed": 0,
+        "shortlisted": shortlisted_total, "review_limit": review_limit,
+        "deferred_for_token_budget": max(0, shortlisted_total - len(candidates)),
+        "reviewed": 0,
         "approved": 0, "rejected": 0, "delivered": 0,
         "provider_configured": bool(os.getenv("GROQ_API_KEY")),
         "gateway_configured": bool(os.getenv("AGENT_GATEWAY_URL") and
