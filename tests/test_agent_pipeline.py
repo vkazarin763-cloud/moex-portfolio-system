@@ -28,6 +28,12 @@ class AgentPipelineTests(unittest.TestCase):
             "entry_price": 250.0,
             "stop_price": 245.0,
             "target_prices": [260.0],
+            "trade_plan": {
+                "available": True, "entry": 250.0, "stop": 245.0,
+                "targets": [257.5, 260.0], "reward_risk": [1.5, 2.0],
+                "quote_at": datetime.now(timezone.utc).isoformat(),
+                "last_closed_h1_at": datetime.now(timezone.utc).isoformat(),
+            },
             "technical_confirmation": {"h1_confirmed": True, "trend_confirmed": True},
             "independent_sources": 1,
             "filter_result": {"score": 85},
@@ -50,20 +56,20 @@ class AgentPipelineTests(unittest.TestCase):
         self.assertEqual(result.status, "rejected")
 
     def test_invalid_stop_blocks_signal(self):
-        candidate = {**self.candidate, "stop_price": 255.0}
+        candidate = {**self.candidate, "trade_plan": {**self.candidate["trade_plan"], "stop": 255.0}}
         result = review_candidate(candidate, ApprovingAI())
         self.assertEqual(result.status, "rejected")
         self.assertTrue(any("стоп" in item.lower() for item in result.reasons))
 
     def test_non_finite_levels_are_rejected(self):
-        candidate = {**self.candidate, "entry_price": float("nan")}
+        candidate = {**self.candidate, "trade_plan": {**self.candidate["trade_plan"], "entry": float("nan")}}
         result = review_candidate(candidate, ApprovingAI())
         self.assertEqual(result.status, "rejected")
 
     def test_short_levels_are_checked_in_the_opposite_direction(self):
         candidate = {**self.candidate, "direction": "SHORT",
-                     "entry_price": 250.0, "stop_price": 255.0,
-                     "target_prices": [240.0]}
+                     "trade_plan": {**self.candidate["trade_plan"], "entry": 250.0,
+                                    "stop": 255.0, "targets": [242.5, 240.0]}}
         result = review_candidate(candidate, ApprovingAI())
         self.assertEqual(result.status, "approved")
 
@@ -73,6 +79,12 @@ class AgentPipelineTests(unittest.TestCase):
         result = review_candidate(candidate, ApprovingAI())
         self.assertEqual(result.status, "approved")
         self.assertTrue(any("не указана" in item for item in result.opinions[3].reasons))
+
+    def test_missing_trade_plan_blocks_approval(self):
+        candidate = {**self.candidate, "trade_plan": {"available": False, "reason": "stale"}}
+        result = review_candidate(candidate, ApprovingAI())
+        self.assertEqual(result.status, "rejected")
+        self.assertTrue(any("плана входа" in item.lower() for item in result.reasons))
 
     def test_missing_ai_provider_fails_closed(self):
         class BrokenAI:
