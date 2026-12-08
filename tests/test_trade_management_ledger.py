@@ -98,4 +98,6 @@ class TradeManagementLedgerTests(unittest.TestCase):
         self.assertEqual(report["completed_adaptive_avg_r"], 2.0)
         self.assertEqual(report["completed_adaptive_minus_baseline_avg_r"], 0.5)
 
+
+if __name__ == "__main__":
     unittest.main()
