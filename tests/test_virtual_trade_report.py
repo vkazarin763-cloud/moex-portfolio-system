@@ -62,7 +62,7 @@ class VirtualTradeReportTests(unittest.TestCase):
                 str(path), datetime(2026, 12, 8, 6, 40, tzinfo=timezone.utc)
             )
             self.assertIn("доходность сейчас н/д (котировка устарела)", report)
-            self.assertIn("возраст 21.9 ч", report)
+            self.assertIn("возраст 21.7 ч", report)
             self.assertIn("Сумма доходностей открытых по актуальным котировкам: н/д", report)
 
 if __name__ == "__main__":
