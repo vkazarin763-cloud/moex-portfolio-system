@@ -52,7 +52,13 @@ class RunnerIntegrationTests(unittest.TestCase):
         self.preview.write_text(json.dumps({"items": [{
             "signal_id": "a" * 64, "decision": "immediate", "score": 85,
             "published_at": "2026-12-08T15:00:00+00:00",
-            "technical_confirmation": {"h1_confirmed": True, "trend_confirmed": True}
+            "technical_confirmation": {"h1_confirmed": True, "trend_confirmed": True},
+            "trade_plan": {
+                "available": True, "entry": 250.0, "stop": 245.0,
+                "targets": [257.5, 260.0], "reward_risk": [1.5, 2.0],
+                "quote_at": "2026-12-08T15:10:00+00:00",
+                "last_closed_h1_at": "2026-12-08T15:00:00+00:00",
+            }
         }]}, ensure_ascii=False), encoding="utf-8")
 
     def tearDown(self):
