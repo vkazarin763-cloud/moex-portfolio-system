@@ -146,7 +146,7 @@ def review_candidate(candidate: dict[str, Any], ai_reviewer: AIReviewer) -> Agen
         ai = ai_reviewer.review(candidate)
     except Exception as exc:
         ai = AgentOpinion("ai_reviewer", "uncertain", 0,
-                          (f"AI-проверка недоступна: {type(exc).__name__}",))
+                          (f"AI-проверка недоступна: {type(exc).__name__}: {str(exc)[:240]}",))
     opinions = (source, technical, corroboration, critic, ai)
     blockers = [reason for opinion in opinions for reason in opinion.blockers]
     evidence_path = technical.verdict == "approve" or corroboration.verdict == "approve"
