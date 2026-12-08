@@ -164,8 +164,8 @@ class TelegramNotifierTests(unittest.TestCase):
                 return b'{"ok": true, "result": {}}'
 
         with patch.dict(os.environ, {
-            "TELEGRAM_BOT_TOKEN": "test-token",
-            "TELEGRAM_CHAT_ID": "-100123",
+            "TRADING_TELEGRAM_BOT_TOKEN": "test-token",
+            "TRADING_TELEGRAM_CHAT_ID": "-100123",
         }):
             with patch.object(notifier.urllib.request, "urlopen",
                                return_value=FakeResponse()) as urlopen:
@@ -176,6 +176,14 @@ class TelegramNotifierTests(unittest.TestCase):
                 button = payload["reply_markup"]["inline_keyboard"][0][0]
                 self.assertEqual(button["text"], "📋 MXZ6")
                 self.assertEqual(button["copy_text"]["text"], "MXZ6")
+
+    def test_legacy_telegram_secrets_are_not_used_as_fallback(self):
+        with patch.dict(os.environ, {
+            "TELEGRAM_BOT_TOKEN": "other-bot-token",
+            "TELEGRAM_CHAT_ID": "-100999",
+        }, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "TRADING_TELEGRAM"):
+                notifier._send("must not be routed to the legacy bot")
 
     def test_unverified_instrument_has_no_copy_button_code(self):
         self.assertEqual(notifier._finam_copy_codes("Signal\nИсточник: feed"), [])
@@ -485,8 +493,8 @@ class TelegramNotifierTests(unittest.TestCase):
                 return b'{"ok": true, "result": {}}'
 
         with patch.dict(os.environ, {
-            "TELEGRAM_BOT_TOKEN": "test-token",
-            "TELEGRAM_CHAT_ID": "-100123",
+            "TRADING_TELEGRAM_BOT_TOKEN": "test-token",
+            "TRADING_TELEGRAM_CHAT_ID": "-100123",
         }):
             with patch.object(notifier.urllib.request, "urlopen",
                                side_effect=[FakeResponse(), FakeResponse()]) as urlopen:
