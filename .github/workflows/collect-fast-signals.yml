@@ -36,11 +36,13 @@ jobs:
           FINAM_WORKER_SIGNAL_URL: https://moex-finam-manual-execution.vkazarin763.workers.dev/ingest/external-signal
           FINAM_WORKER_SIGNAL_SECRET: ${{ secrets.FINAM_WORKER_SIGNAL_SECRET }}
         run: python -m signal_hub.telegram_notifier immediate
-      - name: Persist external signal archive
+      - name: Export sanitized public signal feed
+        run: python -m signal_hub.public_signal_feed --database data/signals.sqlite3 --output data/public_signal_feed.json
+      - name: Persist external signal archive and public feed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/signals.sqlite3
+          git add data/signals.sqlite3 data/public_signal_feed.json
           if ! git diff --cached --quiet; then
             git commit -m "Fast external signal update [skip ci]"
             git pull --rebase origin main
