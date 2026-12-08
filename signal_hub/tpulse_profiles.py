@@ -29,21 +29,21 @@ RU_MONTHS = {
 }
 MOSCOW = ZoneInfo("Europe/Moscow")
 TICKER_MARKER_RE = re.compile(
-    r"(?<![A-ZА-ЯЁ0-9])(?:\\$|#|тикер\\s*[:=]?\\s*|(?:MOEX|MISX)[:/])"
+    r"(?<![A-ZА-ЯЁ0-9])(?:\$|#|тикер\s*[:=]?\s*|(?:MOEX|MISX)[:/])"
     r"([A-Z]{1,10}[0-9]{0,2})(?![A-ZА-ЯЁ0-9])",
     re.IGNORECASE,
 )
 PROFILE_LONG_ACTION_RE = re.compile(
-    r"\\b(?:покупаю|покупаем|купил|купила|купили|"
-    r"открываю\\s+(?:позицию\\s+)?(?:лонг|long)|"
-    r"вхожу\\s+в\\s+(?:лонг|long)|"
-    r"entering\\s+long|buying)\\b",
+    r"\b(?:покупаю|покупаем|"
+    r"открываю\s+(?:позицию\s+)?(?:лонг|long)|"
+    r"вхожу\s+в\s+(?:лонг|long)|"
+    r"entering\s+long|buying)\b",
     re.IGNORECASE,
 )
 PROFILE_SHORT_ACTION_RE = re.compile(
-    r"\\b(?:шорчу|открываю\\s+(?:позицию\\s+)?(?:шорт|short)|"
-    r"вхожу\\s+в\\s+(?:шорт|short)|"
-    r"entering\\s+short|shorting)\\b",
+    r"\b(?:шорчу|открываю\s+(?:позицию\s+)?(?:шорт|short)|"
+    r"вхожу\s+в\s+(?:шорт|short)|"
+    r"entering\s+short|shorting)\b",
     re.IGNORECASE,
 )
 
@@ -54,7 +54,7 @@ def _normalize_profile_date(label: str | None, now: datetime | None = None) -> s
         return None
     reference = (now or datetime.now(timezone.utc)).astimezone(MOSCOW)
     value = " ".join(label.lower().replace("ё", "е").split())
-    time_match = re.search(r"(?<!\\d)([01]?\\d|2[0-3]):([0-5]\\d)(?!\\d)", value)
+    time_match = re.search(r"(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)", value)
     if not time_match:
         return None
     hour, minute = map(int, time_match.groups())
@@ -65,7 +65,7 @@ def _normalize_profile_date(label: str | None, now: datetime | None = None) -> s
                     + __import__("datetime").timedelta(days=day))
         local_dt = local_dt.replace(hour=hour, minute=minute)
         return local_dt.astimezone(timezone.utc).isoformat()
-    match = re.search(r"(?<!\\d)([0-3]?\\d)\\s+([а-я]+)", value)
+    match = re.search(r"(?<!\d)([0-3]?\d)\s+([а-я]+)", value)
     if not match or match.group(2) not in RU_MONTHS:
         return None
     date_day, month = int(match.group(1)), RU_MONTHS[match.group(2)]
@@ -96,9 +96,9 @@ def _has_profile_trade_evidence(raw_text: str, instrument: str | None, direction
         return False
     # Explicit negation and conditional setups are not executed entries.
     if re.search(
-        r"\\b(?:не\\s+(?:покупаю|покупаем|шорчу|открываю|вхожу)|"
-        r"если\\b|можно\\s+рассмотреть|планирую|буду\\s+покупать|"
-        r"жду\\s+подтвержден)\\b",
+        r"\b(?:не\s+(?:покупаю|покупаем|шорчу|открываю|вхожу)|"
+        r"если\b|можно\s+рассмотреть|планирую|буду\s+покупать|"
+        r"жду\s+подтвержден)\b",
         raw_text,
         re.IGNORECASE,
     ):
