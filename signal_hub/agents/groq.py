@@ -15,7 +15,7 @@ class GroqReviewer:
     def __init__(self, api_key: str | None = None, model: str | None = None,
                  timeout: int = 25) -> None:
         self.api_key = (api_key if api_key is not None else os.getenv("GROQ_API_KEY", "")).strip()
-        self.model = model or os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+        self.model = model or os.getenv("GROQ_MODEL") or "llama-3.3-70b-versatile"
         self.timeout = timeout
         if not self.api_key:
             raise RuntimeError("GROQ_API_KEY is not configured")
