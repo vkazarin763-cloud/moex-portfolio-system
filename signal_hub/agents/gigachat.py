@@ -8,6 +8,7 @@ from typing import Any
 import requests
 
 from .core import AgentOpinion
+from .json_output import parse_json_object
 
 
 class GigaChatReviewer:
@@ -76,7 +77,35 @@ class GigaChatReviewer:
             json={
                 "model": self.model,
                 "temperature": 0,
-                "max_tokens": 220,
+                "max_tokens": 260,
+                "response_format": {
+                    "type": "json_schema",
+                    "schema": {
+                        "type": "object",
+                        "properties": {
+                            "verdict": {
+                                "type": "string",
+                                "enum": ["approve", "reject", "uncertain"],
+                            },
+                            "confidence": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100,
+                            },
+                            "reasons": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                            },
+                            "blockers": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                            },
+                        },
+                        "required": ["verdict", "confidence", "reasons", "blockers"],
+                        "additionalProperties": False,
+                    },
+                    "strict": True,
+                },
                 "messages": [
                     {"role": "system", "content": system},
                     {"role": "user", "content": json.dumps(prompt_data, ensure_ascii=False)},
@@ -86,10 +115,15 @@ class GigaChatReviewer:
         )
         if not response.ok:
             raise RuntimeError(f"GigaChat API HTTP {response.status_code}: {response.text[:300]}")
-        content = str(response.json()["choices"][0]["message"]["content"]).strip()
-        if content.startswith("```"):
-            content = content.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
-        data = json.loads(content)
+        try:
+            response_data = response.json()
+            content = response_data["choices"][0]["message"]["content"]
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            body_excerpt = " ".join(response.text.split())[:220]
+            raise RuntimeError(
+                f"GigaChat API returned an invalid response envelope: {body_excerpt}"
+            ) from exc
+        data = parse_json_object(content, "GigaChat")
         verdict = str(data.get("verdict") or "uncertain").lower()
         if verdict not in {"approve", "reject", "uncertain"}:
             verdict = "uncertain"
