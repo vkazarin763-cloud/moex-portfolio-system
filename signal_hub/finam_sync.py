@@ -4,6 +4,7 @@ from .finam_marketdata import FinamMarketData
 from .ledger import Ledger
 from .ledger import _dt
 from .options import resolve_option_contract
+from .trade_management import evaluate_hourly_management
 from .market_hours import MoexTradingCalendar, market_for_instrument
 from datetime import date, datetime, timedelta, timezone
 
@@ -37,6 +38,8 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
               "closed_by_stop_loss": 0, "closed_by_take_profit": 0,
               "partially_closed_by_take_profit": 0,
               "closed_by_reverse_signal": 0, "closed_by_time_exit": 0,
+              "management_candidates": 0, "management_snapshots_saved": 0,
+              "management_data_unavailable": 0, "management_errors": [],
               **dedup,
               "option_chains_checked": 0, "option_contracts_resolved": 0,
               "option_quotes": 0, "opened_option_trades": 0,
@@ -134,6 +137,7 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
                 result["blocked_repeated_same_direction"] += 1
         except Exception as exc:
             result["errors"].append({"signal_id": item["signal_id"], "error": str(exc)[:300]})
+    management_bars_cache: dict[str, list[dict]] = {}
     for instrument in ledger.open_trade_instruments():
         quote = quotes.get(instrument)
         if not quote:
@@ -151,6 +155,60 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
         try:
             result["updated_open_trades"] += ledger.mark_to_market(
                 instrument, quote["observed_at"], quote["price"], quote["source"])
+
+            # Shadow-only H1 management: it records recommendations but never
+            # changes the existing virtual-trade stop/target or closes a trade.
+            if hasattr(client, "historical_bars"):
+                try:
+                    if instrument not in management_bars_cache:
+                        management_bars_cache[instrument] = client.historical_bars(
+                            instrument, "TIME_FRAME_H1",
+                            sync_now - timedelta(days=30), sync_now,
+                        )
+                    h1_bars = management_bars_cache[instrument]
+                    for trade in ledger.open_trade_management_candidates(instrument):
+                        result["management_candidates"] += 1
+                        plan = ledger.get_agent_trade_plan(trade["signal_id"])
+                        if not plan:
+                            result["management_data_unavailable"] += 1
+                            continue
+                        state = ledger.get_trade_management_state(trade["signal_id"])
+                        if not state:
+                            stop = float(plan.get("stop") or 0)
+                            targets = plan.get("targets") or []
+                            if not ledger.initialize_trade_management(
+                                trade["signal_id"], trade["direction"],
+                                trade["entry_price"], stop,
+                                [float(value) for value in targets],
+                                sync_now_iso,
+                            ):
+                                result["management_data_unavailable"] += 1
+                                continue
+                            state = ledger.get_trade_management_state(trade["signal_id"])
+                        management_plan = {
+                            "available": True,
+                            "direction": trade["direction"],
+                            "entry": trade["entry_price"],
+                            "initial_stop": state["initial_stop"],
+                            "current_stop": state["current_stop"],
+                            "targets": [
+                                *state["targets"][:-1], state["current_target"]
+                            ],
+                        }
+                        decision = evaluate_hourly_management(
+                            management_plan, h1_bars, now=sync_now,
+                        )
+                        if ledger.record_trade_management_decision(
+                            trade["signal_id"], sync_now_iso, decision,
+                        ):
+                            result["management_snapshots_saved"] += 1
+                except Exception as exc:
+                    result["management_errors"].append({
+                        "instrument": instrument, "error": str(exc)[:300],
+                    })
+            else:
+                result["management_data_unavailable"] += 1
+
             exits = ledger.close_trades_on_levels(
                 instrument, quote["observed_at"], quote["price"])
             result["closed_by_stop_loss"] += exits["stop_loss"]
