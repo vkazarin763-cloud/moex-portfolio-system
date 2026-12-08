@@ -1,0 +1,119 @@
+import json
+import os
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from signal_hub.agents.core import AgentOpinion
+from signal_hub.agents import runner
+
+
+class ApprovingReviewer:
+    def review(self, candidate):
+        return AgentOpinion("test_ai", "approve", 90, ("Тестовое подтверждение",))
+
+
+class RunnerIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.database = self.root / "signals.sqlite3"
+        self.preview = self.root / "preview.json"
+        self.output = self.root / "summary.json"
+        db = sqlite3.connect(self.database)
+        db.executescript("""
+            CREATE TABLE signals (
+                signal_id TEXT PRIMARY KEY, source TEXT NOT NULL,
+                source_url TEXT NOT NULL, author TEXT, published_at TEXT,
+                collected_at TEXT NOT NULL, instrument TEXT, direction TEXT,
+                horizon TEXT, timeframe TEXT, entry_text TEXT, entry_price REAL,
+                stop_price REAL, target_prices TEXT NOT NULL, raw_text TEXT NOT NULL,
+                completeness TEXT NOT NULL, parse_notes TEXT NOT NULL,
+                provider_id TEXT, content_fingerprint TEXT
+            );
+            CREATE TABLE signal_observations (
+                canonical_signal_id TEXT NOT NULL, source TEXT NOT NULL,
+                source_url TEXT NOT NULL, first_seen_at TEXT NOT NULL,
+                last_seen_at TEXT NOT NULL, seen_count INTEGER NOT NULL DEFAULT 1,
+                author TEXT, provider_id TEXT, content_fingerprint TEXT,
+                PRIMARY KEY(canonical_signal_id, source, source_url)
+            );
+        """)
+        db.execute("""INSERT INTO signals VALUES
+            (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            ("a" * 64, "test-channel", "https://t.me/example/123", "author",
+             "2026-12-08T15:00:00+00:00", "2026-12-08T15:05:00+00:00",
+             "SBER@MISX", "LONG", "intraday", "H1", "250", 250.0, 245.0,
+             "[260.0]", "SBER LONG", "complete", "[]", "provider-test", "fp-test"))
+        db.commit()
+        db.close()
+        self.preview.write_text(json.dumps({"items": [{
+            "signal_id": "a" * 64, "decision": "immediate", "score": 85,
+            "published_at": "2026-12-08T15:00:00+00:00",
+            "technical_confirmation": {"h1_confirmed": True, "trend_confirmed": True}
+        }]}, ensure_ascii=False), encoding="utf-8")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_approved_signal_is_reviewed_but_not_delivered_without_gateway(self):
+        with patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}, clear=True):
+            with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
+                result = runner.run(self.preview, self.database, self.output)
+        self.assertEqual(result["status"], "reviewed_no_gateway")
+        self.assertEqual(result["approved"], 1)
+        self.assertEqual(result["delivered"], 0)
+        self.assertTrue(self.output.exists())
+
+    def test_missing_ai_key_skips_review_and_never_delivers(self):
+        with patch.dict(os.environ, {}, clear=True):
+            with patch.object(runner, "GroqReviewer") as reviewer:
+                result = runner.run(self.preview, self.database, self.output)
+        self.assertEqual(result["status"], "skipped_no_ai_provider")
+        self.assertEqual(result["reviewed"], 0)
+        self.assertEqual(result["delivered"], 0)
+        reviewer.assert_not_called()
+
+    def test_gateway_credentials_alone_do_not_enable_delivery(self):
+        env = {"GROQ_API_KEY": "test-key", "AGENT_GATEWAY_URL": "https://gateway.example",
+               "AGENT_GATEWAY_SECRET": "test-secret"}
+        with patch.dict(os.environ, env, clear=True):
+            with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
+                with patch.object(runner.urllib.request, "urlopen") as send:
+                    result = runner.run(self.preview, self.database, self.output)
+        self.assertEqual(result["status"], "reviewed_no_gateway")
+        self.assertEqual(result["approved"], 1)
+        self.assertEqual(result["delivered"], 0)
+        send.assert_not_called()
+
+    def test_gateway_receives_only_agent_origin_after_approval(self):
+        class FakeResponse:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return b'{"ok":true,"delivered":true,"duplicate":false}'
+
+        captured = {}
+        def fake_urlopen(request, timeout):
+            captured["url"] = request.full_url
+            captured["payload"] = json.loads(request.data.decode("utf-8"))
+            captured["secret"] = request.get_header("X-signal-ingest-secret")
+            return FakeResponse()
+
+        env = {"GROQ_API_KEY": "test-key", "AGENT_GATEWAY_URL": "https://gateway.example",
+               "AGENT_GATEWAY_SECRET": "test-secret", "AGENT_DELIVERY_ENABLED": "true"}
+        with patch.dict(os.environ, env, clear=True):
+            with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
+                with patch.object(runner.urllib.request, "urlopen", side_effect=fake_urlopen):
+                    result = runner.run(self.preview, self.database, self.output)
+        self.assertEqual(result["delivered"], 1)
+        self.assertEqual(captured["url"], "https://gateway.example/ingest/agent-signal")
+        self.assertEqual(captured["payload"]["origin"], "ai_agents")
+        self.assertEqual(captured["payload"]["direction"], "LONG")
+        self.assertEqual(captured["secret"], "test-secret")
+
+
+if __name__ == "__main__":
+    unittest.main()

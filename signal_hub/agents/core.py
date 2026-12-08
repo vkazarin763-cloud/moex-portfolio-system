@@ -1,0 +1,178 @@
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+import math
+import re
+from datetime import datetime, timezone
+from typing import Any, Protocol
+
+
+@dataclass(frozen=True)
+class AgentOpinion:
+    agent: str
+    verdict: str
+    confidence: int
+    reasons: tuple[str, ...]
+    blockers: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class AgentDecision:
+    status: str
+    instrument: str
+    direction: str
+    horizon: str | None
+    score: int
+    consensus: int
+    opinions: tuple[AgentOpinion, ...]
+    reasons: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        value = asdict(self)
+        value["opinions"] = [asdict(item) for item in self.opinions]
+        return value
+
+
+class AIReviewer(Protocol):
+    def review(self, candidate: dict[str, Any]) -> AgentOpinion: ...
+
+
+def _timestamp(value: Any) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def _source_agent(candidate: dict[str, Any]) -> AgentOpinion:
+    blockers: list[str] = []
+    reasons: list[str] = []
+    instrument = str(candidate.get("instrument") or "").strip().upper()
+    direction = str(candidate.get("direction") or "").strip().upper()
+    if not re.fullmatch(r"[A-Z0-9][A-Z0-9.-]{0,30}@(MISX|RTSX|RUSX|FORTS)", instrument):
+        blockers.append("Нет однозначного биржевого инструмента с поддерживаемым MIC")
+    if direction not in {"LONG", "SHORT"}:
+        blockers.append("Направление не определено как LONG или SHORT")
+    if not str(candidate.get("source_url") or "").startswith("https://"):
+        blockers.append("Нет защищённой HTTPS-ссылки на первоисточник")
+    if not str(candidate.get("raw_text") or "").strip():
+        blockers.append("Нет исходного текста публикации")
+    published = _timestamp(candidate.get("published_at"))
+    if published is None:
+        blockers.append("Нет корректного времени публикации")
+    else:
+        age = (datetime.now(timezone.utc) - published.astimezone(timezone.utc)).total_seconds() / 3600
+        if age < -1:
+            blockers.append("Время публикации находится в будущем")
+        elif age > 72:
+            blockers.append("Публикация старше 72 часов")
+        else:
+            reasons.append(f"Время публикации проверено: {age:.1f} ч")
+    if candidate.get("source"):
+        reasons.append(f"Источник: {candidate['source']}")
+    return AgentOpinion("source_verifier", "reject" if blockers else "approve",
+                        95 if not blockers else 100, tuple(reasons), tuple(blockers))
+
+
+def _technical_agent(candidate: dict[str, Any]) -> AgentOpinion:
+    technical = candidate.get("technical_confirmation") or {}
+    h1 = technical.get("h1_confirmed") is True
+    trend = technical.get("trend_confirmed") is True
+    reasons = tuple(str(x) for x in technical.get("reasons", []) if x)
+    if h1 and trend:
+        return AgentOpinion("technical_analyst", "approve", 90,
+                            reasons or ("H1 и D1 подтверждают направление",))
+    return AgentOpinion("technical_analyst", "uncertain", 40,
+                        reasons or ("Нет полного подтверждения H1 и D1",))
+
+
+def _corroboration_agent(candidate: dict[str, Any]) -> AgentOpinion:
+    try:
+        count = int(candidate.get("independent_sources") or 0)
+    except (TypeError, ValueError):
+        count = 0
+    if count >= 2:
+        return AgentOpinion("corroboration_analyst", "approve", 85,
+                            (f"Есть {count} независимых источника",))
+    return AgentOpinion("corroboration_analyst", "uncertain", 35,
+                        ("Независимое подтверждение из второго источника отсутствует",))
+
+
+def _risk_critic(candidate: dict[str, Any]) -> AgentOpinion:
+    direction = str(candidate.get("direction") or "").upper()
+    entry = candidate.get("entry_price")
+    stop = candidate.get("stop_price")
+    targets = candidate.get("target_prices") or []
+    blockers: list[str] = []
+    reasons: list[str] = []
+    try:
+        entry_value = float(entry) if entry is not None else None
+        stop_value = float(stop) if stop is not None else None
+        target_values = [float(x) for x in targets]
+        values = [x for x in ([entry_value, stop_value] + target_values) if x is not None]
+        if any(not math.isfinite(x) or x <= 0 for x in values):
+            blockers.append("Ценовые уровни должны быть конечными положительными числами")
+        if entry_value is not None and stop_value is not None:
+            if direction == "LONG" and stop_value >= entry_value:
+                blockers.append("Для LONG стоп должен быть ниже входа")
+            if direction == "SHORT" and stop_value <= entry_value:
+                blockers.append("Для SHORT стоп должен быть выше входа")
+            if direction == "LONG" and any(x <= entry_value for x in target_values):
+                blockers.append("Для LONG цели должны быть выше входа")
+            if direction == "SHORT" and any(x >= entry_value for x in target_values):
+                blockers.append("Для SHORT цели должны быть ниже входа")
+        elif entry is None:
+            reasons.append("Цена входа не указана источником; не подставляется")
+        if stop is None:
+            reasons.append("Стоп-уровень отсутствует; риск нельзя количественно оценить")
+        if not target_values:
+            reasons.append("Цели отсутствуют; доходность не рассчитывается")
+    except (TypeError, ValueError, OverflowError):
+        blockers.append("Ценовые уровни содержат некорректные значения")
+    return AgentOpinion("risk_critic", "reject" if blockers else "approve",
+                        100 if blockers else 80, tuple(reasons), tuple(blockers))
+
+
+def review_candidate(candidate: dict[str, Any], ai_reviewer: AIReviewer) -> AgentDecision:
+    """Review one candidate; publish only when AI, source and an independent evidence path agree."""
+    source = _source_agent(candidate)
+    technical = _technical_agent(candidate)
+    corroboration = _corroboration_agent(candidate)
+    critic = _risk_critic(candidate)
+    try:
+        ai = ai_reviewer.review(candidate)
+    except Exception as exc:
+        ai = AgentOpinion("ai_reviewer", "uncertain", 0,
+                          (f"AI-проверка недоступна: {type(exc).__name__}",))
+    opinions = (source, technical, corroboration, critic, ai)
+    blockers = [reason for opinion in opinions for reason in opinion.blockers]
+    evidence_path = technical.verdict == "approve" or corroboration.verdict == "approve"
+    ai_ok = ai.verdict == "approve" and ai.confidence >= 70
+    consensus = sum(1 for opinion in opinions if opinion.verdict == "approve")
+    try:
+        score = int((candidate.get("filter_result") or {}).get("score") or 0)
+    except (TypeError, ValueError):
+        score = 0
+    approved = (source.verdict == "approve" and critic.verdict == "approve"
+                and ai_ok and evidence_path and not blockers and score >= 70)
+    reasons = [f"Подтверждение агентов: {consensus}/5"]
+    if not evidence_path:
+        reasons.append("Нет ни полного технического, ни независимого межисточникового подтверждения")
+    if not ai_ok:
+        reasons.append("AI-аналитик не дал уверенное подтверждение")
+    if score < 70:
+        reasons.append(f"Исходный фильтр ниже порога 70/100: {score}")
+    if blockers:
+        reasons.extend(blockers)
+    if approved:
+        reasons.append("Сигнал прошёл проверку источника, AI, критика и независимых доказательств")
+    return AgentDecision(
+        status="approved" if approved else "rejected",
+        instrument=str(candidate.get("instrument") or ""),
+        direction=str(candidate.get("direction") or ""),
+        horizon=candidate.get("horizon"), score=score, consensus=consensus,
+        opinions=opinions, reasons=tuple(reasons),
+    )
