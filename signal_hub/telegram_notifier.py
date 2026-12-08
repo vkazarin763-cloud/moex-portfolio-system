@@ -102,7 +102,7 @@ def _validate_telegram() -> None:
     """Verify the dedicated trading bot and target chat without sending a visible test message."""
     token, chat_id = _telegram_credentials()
     if not token or not chat_id:
-        raise RuntimeError("TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID must be configured")
+        raise RuntimeError("TRADING_TELEGRAM_BOT_TOKEN and TRADING_TELEGRAM_CHAT_ID must be configured")
     for method, params in (("getMe", {}), ("getChat", {"chat_id": chat_id})):
         url = f"{TELEGRAM_API}/bot{token}/{method}"
         if params:
@@ -133,7 +133,7 @@ def _finam_copy_codes(message: str) -> list[str]:
 def _send(message: str, finam_codes: list[str] | None = None) -> None:
     token, chat_id = _telegram_credentials()
     if not token or not chat_id:
-        raise RuntimeError("TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID must be configured")
+        raise RuntimeError("TRADING_TELEGRAM_BOT_TOKEN and TRADING_TELEGRAM_CHAT_ID must be configured")
     payload_data: dict[str, Any] = {
         "chat_id": chat_id,
         "text": message,
