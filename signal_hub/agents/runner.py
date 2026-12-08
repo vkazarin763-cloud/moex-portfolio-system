@@ -42,6 +42,30 @@ def _gateway_send(url: str, secret: str, payload: dict[str, Any]) -> dict[str, A
         raise RuntimeError(f"Gateway HTTP {exc.code}") from exc
 
 
+def _deduplicate_candidates(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
+    """Keep the highest-ranked candidate per instrument and direction.
+
+    Candidates must already be sorted best-first. Signals without an instrument
+    are kept separately by signal_id rather than being collapsed together.
+    """
+    unique: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+    duplicates = 0
+    for item in items:
+        instrument = str(item.get("instrument") or "").strip().upper()
+        direction = str(item.get("direction") or "").strip().upper()
+        if instrument and direction in {"LONG", "SHORT"}:
+            key = (instrument, direction)
+        else:
+            key = ("signal_id", str(item.get("signal_id") or ""))
+        if key in seen:
+            duplicates += 1
+            continue
+        seen.add(key)
+        unique.append(item)
+    return unique, duplicates
+
+
 def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str, Any]:
     preview = json.loads(preview_path.read_text(encoding="utf-8"))
     items = preview.get("items") or []
@@ -50,6 +74,8 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
     candidates.sort(key=lambda item: (int(item.get("score") or 0),
                                      str(item.get("published_at") or "")), reverse=True)
     shortlisted_total = len(candidates)
+    candidates, duplicate_candidates_collapsed = _deduplicate_candidates(candidates)
+    unique_candidates_total = len(candidates)
     try:
         review_limit = max(1, min(10, int(os.getenv("AGENT_MAX_REVIEWS_PER_RUN", "5"))))
     except ValueError:
@@ -58,8 +84,11 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
     result: dict[str, Any] = {
         "mode": "read_only_agent_review",
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "shortlisted": shortlisted_total, "review_limit": review_limit,
-        "deferred_for_token_budget": max(0, shortlisted_total - len(candidates)),
+        "shortlisted": shortlisted_total,
+        "unique_candidates": unique_candidates_total,
+        "duplicate_candidates_collapsed": duplicate_candidates_collapsed,
+        "review_limit": review_limit,
+        "deferred_for_token_budget": max(0, unique_candidates_total - len(candidates)),
         "reviewed": 0,
         "approved": 0, "rejected": 0, "delivered": 0,
         "provider_configured": bool(os.getenv("GROQ_API_KEY") or os.getenv("GIGACHAT_CREDENTIALS")),
