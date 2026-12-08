@@ -61,8 +61,11 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
         "reviewed": 0,
         "approved": 0, "rejected": 0, "delivered": 0,
         "provider_configured": bool(os.getenv("GROQ_API_KEY")),
-        "gateway_configured": bool(os.getenv("AGENT_GATEWAY_URL") and
-                                    os.getenv("AGENT_GATEWAY_SECRET")),
+        "gateway_configured": (
+            os.getenv("AGENT_DELIVERY_ENABLED", "").strip().lower() == "true"
+            and bool(os.getenv("AGENT_GATEWAY_URL"))
+            and bool(os.getenv("AGENT_GATEWAY_SECRET"))
+        ),
         "items": [],
     }
     if not result["provider_configured"]:
