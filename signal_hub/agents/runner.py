@@ -85,6 +85,9 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
     reviewer = FallbackAIReviewer(primary=primary, fallback=fallback)
     db = sqlite3.connect(database_path)
     db.row_factory = sqlite3.Row
+    db.execute("""CREATE TABLE IF NOT EXISTS agent_trade_plans (
+        signal_id TEXT PRIMARY KEY, plan_json TEXT NOT NULL, created_at TEXT NOT NULL
+    )""")
     try:
         for item in candidates:
             row = db.execute("SELECT * FROM signals WHERE signal_id=?",
@@ -115,6 +118,16 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
             result["reviewed"] += 1
             if decision.status == "approved":
                 result["approved"] += 1
+                approved_plan = candidate.get("trade_plan") or {}
+                if approved_plan.get("available"):
+                    db.execute(
+                        """INSERT INTO agent_trade_plans(signal_id,plan_json,created_at)
+                           VALUES(?,?,?) ON CONFLICT(signal_id) DO UPDATE SET
+                           plan_json=excluded.plan_json,created_at=excluded.created_at""",
+                        (row["signal_id"], json.dumps(approved_plan, ensure_ascii=False),
+                         datetime.now(timezone.utc).isoformat()),
+                    )
+                    db.commit()
             else:
                 result["rejected"] += 1
             item_result: dict[str, Any] = {

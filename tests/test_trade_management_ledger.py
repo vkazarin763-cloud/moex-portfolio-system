@@ -1,0 +1,85 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from signal_hub.ledger import Ledger
+
+
+class TradeManagementLedgerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.ledger = Ledger(Path(self.temp.name) / "signals.sqlite3")
+        self.ledger.db.execute(
+            """INSERT INTO signals
+               (signal_id,source,source_url,collected_at,target_prices,raw_text,
+                completeness,parse_notes)
+               VALUES('sig-1','test','https://example.test','2026-12-08T10:00:00Z',
+                      '[]','test signal','complete','[]')"""
+        )
+        self.ledger.db.execute(
+            """INSERT INTO virtual_trades
+               (signal_id,instrument,direction,opened_at,entry_price,latest_at,
+                latest_price,gross_return_pct,status)
+               VALUES('sig-1','SBER@MISX','LONG','2026-12-08T10:00:00Z',
+                      100,'2026-12-08T10:00:00Z',100,0,'open')"""
+        )
+        self.ledger.db.commit()
+
+    def tearDown(self):
+        self.ledger.close()
+        self.temp.cleanup()
+
+    def test_management_state_is_initialized_once(self):
+        self.assertTrue(self.ledger.initialize_trade_management(
+            "sig-1", "LONG", 100, 97, [104.5, 106],
+            "2026-12-08T11:00:00Z",
+        ))
+        self.assertTrue(self.ledger.initialize_trade_management(
+            "sig-1", "LONG", 100, 96, [105, 108],
+            "2026-12-08T12:00:00Z",
+        ))
+        state = self.ledger.get_trade_management_state("sig-1")
+        self.assertEqual(state["initial_stop"], 97)
+        self.assertEqual(state["current_target"], 106)
+
+    def test_history_is_idempotent_and_stop_only_tightens(self):
+        self.ledger.initialize_trade_management(
+            "sig-1", "LONG", 100, 97, [104.5, 106],
+            "2026-12-08T11:00:00Z",
+        )
+        decision = {
+            "available": True, "action": "TIGHTEN_STOP",
+            "last_closed_h1_at": "2026-12-08T12:00:00+00:00",
+            "close": 102, "r_multiple": 0.67,
+            "proposed_stop": 99, "target": 106,
+        }
+        self.assertTrue(self.ledger.record_trade_management_decision(
+            "sig-1", "2026-12-08T12:05:00Z", decision,
+        ))
+        self.assertFalse(self.ledger.record_trade_management_decision(
+            "sig-1", "2026-12-08T12:10:00Z", decision,
+        ))
+        state = self.ledger.get_trade_management_state("sig-1")
+        self.assertEqual(state["current_stop"], 99)
+        self.assertEqual(self.ledger.trade_management_report()["management_snapshots"], 1)
+
+    def test_short_stop_only_tightens_downward(self):
+        self.ledger.initialize_trade_management(
+            "sig-1", "SHORT", 100, 103, [95, 94],
+            "2026-12-08T11:00:00Z",
+        )
+        decision = {
+            "available": True, "action": "TIGHTEN_STOP",
+            "last_closed_h1_at": "2026-12-08T12:00:00+00:00",
+            "close": 98, "r_multiple": 0.67,
+            "proposed_stop": 101, "target": 94,
+        }
+        self.ledger.record_trade_management_decision(
+            "sig-1", "2026-12-08T12:05:00Z", decision,
+        )
+        state = self.ledger.get_trade_management_state("sig-1")
+        self.assertEqual(state["current_stop"], 101)
+
+
+if __name__ == "__main__":
+    unittest.main()
