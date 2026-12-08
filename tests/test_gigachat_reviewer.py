@@ -22,6 +22,10 @@ class FakeResponse:
 
 
 class GigaChatReviewerTests(unittest.TestCase):
+    def test_default_model_is_current_low_cost_lite_model(self):
+        reviewer = GigaChatReviewer(credentials="test-credentials", model=None)
+        self.assertEqual(reviewer.model, "GigaChat-2-Lite")
+
     def test_requests_schema_constrained_json_and_parses_result(self):
         reviewer = GigaChatReviewer(credentials="test-credentials")
         with patch.object(reviewer, "_token", return_value="test-access-token"):
