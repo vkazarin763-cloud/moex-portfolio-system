@@ -54,6 +54,7 @@ def _quote_age(latest_at: str | None, now: datetime) -> tuple[str, bool]:
         age = f"{age_seconds / 86400:.1f} дн."
     return age, age_seconds <= MAX_REPORT_QUOTE_AGE_SECONDS
 
+
 def _direction_stats(rows: list[sqlite3.Row], direction: str) -> str:
     selected = [r for r in rows if r["direction"] == direction]
     if not selected:
