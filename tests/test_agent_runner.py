@@ -76,6 +76,18 @@ class RunnerIntegrationTests(unittest.TestCase):
         self.assertEqual(result["delivered"], 0)
         reviewer.assert_not_called()
 
+    def test_gateway_credentials_alone_do_not_enable_delivery(self):
+        env = {"GROQ_API_KEY": "test-key", "AGENT_GATEWAY_URL": "https://gateway.example",
+               "AGENT_GATEWAY_SECRET": "test-secret"}
+        with patch.dict(os.environ, env, clear=True):
+            with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
+                with patch.object(runner.urllib.request, "urlopen") as send:
+                    result = runner.run(self.preview, self.database, self.output)
+        self.assertEqual(result["status"], "reviewed_no_gateway")
+        self.assertEqual(result["approved"], 1)
+        self.assertEqual(result["delivered"], 0)
+        send.assert_not_called()
+
     def test_gateway_receives_only_agent_origin_after_approval(self):
         class FakeResponse:
             status = 200
@@ -91,7 +103,7 @@ class RunnerIntegrationTests(unittest.TestCase):
             return FakeResponse()
 
         env = {"GROQ_API_KEY": "test-key", "AGENT_GATEWAY_URL": "https://gateway.example",
-               "AGENT_GATEWAY_SECRET": "test-secret"}
+               "AGENT_GATEWAY_SECRET": "test-secret", "AGENT_DELIVERY_ENABLED": "true"}
         with patch.dict(os.environ, env, clear=True):
             with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
                 with patch.object(runner.urllib.request, "urlopen", side_effect=fake_urlopen):
