@@ -1,0 +1,75 @@
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from signal_hub.trade_planner import build_trade_plan
+
+
+class TradePlannerTests(unittest.TestCase):
+    def setUp(self):
+        self.now = datetime(2026, 12, 8, 18, 0, tzinfo=timezone.utc)
+        self.bars = [
+            {
+                "timestamp": (self.now - timedelta(hours=30 - i)).isoformat(),
+                "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0,
+            }
+            for i in range(30)
+        ]
+        self.quote = {
+            "instrument": "SBER@MISX", "price": 100.0,
+            "bid": 99.9, "ask": 100.1,
+            "observed_at": (self.now - timedelta(minutes=2)).isoformat(),
+            "source": "Finam Trade API",
+        }
+
+    def test_long_plan_uses_ask_and_valid_directional_levels(self):
+        plan = build_trade_plan(self.bars, self.quote, "LONG", now=self.now)
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["entry_basis"], "ask")
+        self.assertGreater(plan["entry"], plan["stop"])
+        self.assertTrue(all(x > plan["entry"] for x in plan["targets"]))
+        self.assertGreaterEqual(plan["reward_risk"][1], 2.0)
+
+    def test_short_plan_uses_bid_and_valid_directional_levels(self):
+        plan = build_trade_plan(self.bars, self.quote, "SHORT", now=self.now)
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["entry_basis"], "bid")
+        self.assertLess(plan["entry"], plan["stop"])
+        self.assertTrue(all(x < plan["entry"] for x in plan["targets"]))
+        self.assertGreaterEqual(plan["reward_risk"][1], 2.0)
+
+    def test_stale_quote_fails_closed(self):
+        quote = {**self.quote, "observed_at": (self.now - timedelta(minutes=16)).isoformat()}
+        plan = build_trade_plan(self.bars, quote, "LONG", now=self.now)
+        self.assertFalse(plan["available"])
+        self.assertIn("stale", plan["reason"])
+
+    def test_stale_h1_bars_fail_closed(self):
+        bars = [
+            {**bar, "timestamp": (self.now - timedelta(hours=8 + 30 - i)).isoformat()}
+            for i, bar in enumerate(self.bars)
+        ]
+        plan = build_trade_plan(bars, self.quote, "LONG", now=self.now)
+        self.assertFalse(plan["available"])
+        self.assertIn("stale", plan["reason"])
+
+    def test_insufficient_bars_fail_closed(self):
+        plan = build_trade_plan(self.bars[:10], self.quote, "LONG", now=self.now)
+        self.assertFalse(plan["available"])
+
+    def test_invalid_ohlc_is_not_used_to_make_a_plan(self):
+        bars = [dict(bar) for bar in self.bars]
+        bars[-1]["high"] = 90.0
+        plan = build_trade_plan(bars, self.quote, "LONG", now=self.now)
+        self.assertFalse(plan["available"])
+
+    def test_missing_quote_fails_closed(self):
+        plan = build_trade_plan(self.bars, {}, "LONG", now=self.now)
+        self.assertFalse(plan["available"])
+
+    def test_invalid_direction_fails_closed(self):
+        plan = build_trade_plan(self.bars, self.quote, "FLAT", now=self.now)
+        self.assertFalse(plan["available"])
+
+
+if __name__ == "__main__":
+    unittest.main()
