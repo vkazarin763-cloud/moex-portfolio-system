@@ -1,0 +1,89 @@
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from signal_hub.agents.core import AgentOpinion, review_candidate
+
+
+class ApprovingAI:
+    def review(self, candidate):
+        return AgentOpinion("test_ai", "approve", 88, ("Идея подтверждена тестовым AI",))
+
+
+class UncertainAI:
+    def review(self, candidate):
+        return AgentOpinion("test_ai", "uncertain", 30, ("Недостаточно данных",))
+
+
+class AgentPipelineTests(unittest.TestCase):
+    def setUp(self):
+        published = datetime.now(timezone.utc) - timedelta(minutes=20)
+        self.candidate = {
+            "source": "test-channel",
+            "source_url": "https://t.me/example/123",
+            "published_at": published.isoformat(),
+            "instrument": "SBER@MISX",
+            "direction": "LONG",
+            "horizon": "intraday",
+            "raw_text": "SBER LONG, подтверждение идеи",
+            "entry_price": 250.0,
+            "stop_price": 245.0,
+            "target_prices": [260.0],
+            "technical_confirmation": {"h1_confirmed": True, "trend_confirmed": True},
+            "independent_sources": 1,
+            "filter_result": {"score": 85},
+        }
+
+    def test_approval_requires_ai_and_technical_or_independent_confirmation(self):
+        result = review_candidate(self.candidate, ApprovingAI())
+        self.assertEqual(result.status, "approved")
+        self.assertEqual(result.consensus, 4)
+
+    def test_second_independent_source_can_replace_missing_technical_confirmation(self):
+        candidate = {**self.candidate,
+                     "technical_confirmation": {"h1_confirmed": False, "trend_confirmed": False},
+                     "independent_sources": 2}
+        result = review_candidate(candidate, ApprovingAI())
+        self.assertEqual(result.status, "approved")
+
+    def test_ai_uncertainty_never_publishes(self):
+        result = review_candidate(self.candidate, UncertainAI())
+        self.assertEqual(result.status, "rejected")
+
+    def test_invalid_stop_blocks_signal(self):
+        candidate = {**self.candidate, "stop_price": 255.0}
+        result = review_candidate(candidate, ApprovingAI())
+        self.assertEqual(result.status, "rejected")
+        self.assertTrue(any("стоп" in item.lower() for item in result.reasons))
+
+    def test_short_levels_are_checked_in_the_opposite_direction(self):
+        candidate = {**self.candidate, "direction": "SHORT",
+                     "entry_price": 250.0, "stop_price": 255.0,
+                     "target_prices": [240.0]}
+        result = review_candidate(candidate, ApprovingAI())
+        self.assertEqual(result.status, "approved")
+
+    def test_missing_levels_are_not_fabricated_but_are_disclosed(self):
+        candidate = {**self.candidate, "entry_price": None,
+                     "stop_price": None, "target_prices": []}
+        result = review_candidate(candidate, ApprovingAI())
+        self.assertEqual(result.status, "approved")
+        self.assertTrue(any("не указана" in item for item in result.opinions[3].reasons))
+
+    def test_missing_ai_provider_fails_closed(self):
+        class BrokenAI:
+            def review(self, candidate):
+                raise RuntimeError("offline")
+        result = review_candidate(self.candidate, BrokenAI())
+        self.assertEqual(result.status, "rejected")
+        self.assertTrue(any("AI-проверка недоступна" in item
+                            for item in result.opinions[-1].reasons))
+
+    def test_unverified_instrument_and_old_signal_are_rejected(self):
+        candidate = {**self.candidate, "instrument": "SBER",
+                     "published_at": "2020-01-01T00:00:00Z"}
+        result = review_candidate(candidate, ApprovingAI())
+        self.assertEqual(result.status, "rejected")
+
+
+if __name__ == "__main__":
+    unittest.main()
