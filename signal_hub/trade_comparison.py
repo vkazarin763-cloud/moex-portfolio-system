@@ -137,7 +137,8 @@ def simulate_exit_comparison(
         # returned by the closed candle becomes active on the next candle.
         if adaptive_status == "open":
             stop_hit = low <= adaptive_stop if direction == "LONG" else high >= adaptive_stop
-            # Adaptive target changes are confirmed by the H1 close, not a wick.\n            target_hit = close >= adaptive_target if direction == "LONG" else close <= adaptive_target
+            # Adaptive target changes are confirmed by the H1 close, not a wick.
+            target_hit = close >= adaptive_target if direction == "LONG" else close <= adaptive_target
             if stop_hit:
                 fill = _stop_fill(bar, direction, adaptive_stop)
                 adaptive_status = "closed"
