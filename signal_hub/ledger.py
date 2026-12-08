@@ -993,6 +993,40 @@ class Ledger:
         self.db.commit()
         return True
 
+    def closed_trade_comparison_instruments(self) -> list[str]:
+        rows = self.db.execute(
+            """SELECT DISTINCT t.instrument
+               FROM trade_management_comparisons c
+               JOIN virtual_trades t ON t.signal_id=c.signal_id
+               WHERE t.status='closed'
+                 AND (c.baseline_status='open' OR c.adaptive_status='open')"""
+        ).fetchall()
+        return [row[0] for row in rows]
+
+    def closed_trade_comparison_candidates(self, instrument: str) -> list[dict[str, Any]]:
+        rows = self.db.execute(
+            """SELECT t.signal_id,t.direction,t.entry_price,t.opened_at,p.plan_json
+               FROM trade_management_comparisons c
+               JOIN virtual_trades t ON t.signal_id=c.signal_id
+               JOIN agent_trade_plans p ON p.signal_id=t.signal_id
+               WHERE t.instrument=? AND t.status='closed'
+                 AND (c.baseline_status='open' OR c.adaptive_status='open')""",
+            (instrument,),
+        ).fetchall()
+        result = []
+        for signal_id, direction, entry, opened_at, plan_json in rows:
+            try:
+                plan = json.loads(plan_json or "{}")
+            except (TypeError, ValueError):
+                plan = {}
+            if isinstance(plan, dict) and plan.get("available"):
+                result.append({
+                    "signal_id": signal_id, "direction": direction,
+                    "entry_price": float(entry), "opened_at": opened_at,
+                    "plan": plan,
+                })
+        return result
+
     def trade_management_report(self) -> dict[str, Any]:
         totals = self.db.execute(
             """SELECT COUNT(*),

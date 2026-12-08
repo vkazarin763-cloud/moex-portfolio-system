@@ -239,6 +239,43 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
         except Exception as exc:
             result["errors"].append({"instrument": instrument, "error": str(exc)[:300]})
 
+    # Continue shadow replays after the actual virtual trade closes, until
+    # both comparison methods have reached their own exit. This does not reopen
+    # the virtual position or affect its recorded P&L.
+    if hasattr(client, "historical_bars"):
+        for instrument in ledger.closed_trade_comparison_instruments():
+            market = market_for_instrument(instrument)
+            if not session_is_open(sync_now_iso, market):
+                continue
+            try:
+                if instrument not in management_bars_cache:
+                    management_bars_cache[instrument] = client.historical_bars(
+                        instrument, "TIME_FRAME_H1",
+                        sync_now - timedelta(days=30), sync_now,
+                    )
+                h1_bars = management_bars_cache[instrument]
+                for trade in ledger.closed_trade_comparison_candidates(instrument):
+                    plan = {
+                        **trade["plan"],
+                        "direction": trade["direction"],
+                        "entry": trade["entry_price"],
+                    }
+                    comparison = simulate_exit_comparison(
+                        plan, h1_bars, trade["opened_at"], now=sync_now,
+                    )
+                    if ledger.save_trade_management_comparison(
+                        trade["signal_id"], sync_now_iso, comparison,
+                    ):
+                        result["comparison_snapshots_saved"] += 1
+                    else:
+                        result["comparison_data_unavailable"] += 1
+            except Exception as exc:
+                result["management_errors"].append({
+                    "instrument": instrument,
+                    "phase": "continue_closed_trade_comparison",
+                    "error": str(exc)[:300],
+                })
+
     # Resolve and price options independently from the underlying.
     for idea in ledger.pending_option_ideas():
         try:

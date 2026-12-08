@@ -98,6 +98,32 @@ class TradeManagementLedgerTests(unittest.TestCase):
         self.assertEqual(report["completed_adaptive_avg_r"], 2.0)
         self.assertEqual(report["completed_adaptive_minus_baseline_avg_r"], 0.5)
 
+    def test_closed_virtual_trade_remains_in_shadow_replay_until_both_methods_exit(self):
+        self.ledger.db.execute(
+            """UPDATE virtual_trades SET status='closed',exit_at='2026-12-08T12:00:00Z',
+               exit_price=104,exit_reason='take_profit' WHERE signal_id='sig-1'"""
+        )
+        self.ledger.db.execute(
+            """INSERT INTO agent_trade_plans(signal_id,plan_json,created_at)
+               VALUES('sig-1','{"available":true,"stop":97,"targets":[104.5,106]}',
+                      '2026-12-08T11:00:00Z')"""
+        )
+        self.ledger.db.execute(
+            """INSERT INTO trade_management_comparisons
+               (signal_id,evaluated_at,last_bar_at,baseline_status,baseline_r,
+                adaptive_status,adaptive_r,difference_r,comparison_json)
+               VALUES('sig-1','2026-12-08T12:00:00Z','2026-12-08T11:00:00+00:00',
+                      'closed',1.5,'open',1.3,-0.2,'{}')"""
+        )
+        self.ledger.db.commit()
+        self.assertEqual(
+            self.ledger.closed_trade_comparison_instruments(), ["SBER@MISX"]
+        )
+        candidates = self.ledger.closed_trade_comparison_candidates("SBER@MISX")
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0]["signal_id"], "sig-1")
+        self.assertEqual(candidates[0]["plan"]["stop"], 97)
+
 
 if __name__ == "__main__":
     unittest.main()
