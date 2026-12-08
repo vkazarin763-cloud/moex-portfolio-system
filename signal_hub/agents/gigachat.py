@@ -1,0 +1,102 @@
+from __future__ import annotations
+
+import json
+import os
+import uuid
+from typing import Any
+
+import requests
+
+from .core import AgentOpinion
+
+
+class GigaChatReviewer:
+    """Sequential GigaChat reviewer with one cached OAuth token per workflow run."""
+
+    TOKEN_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"
+    CHAT_URL = "https://gigachat.devices.sberbank.ru/api/v1/chat/completions"
+
+    def __init__(self, credentials: str | None = None, scope: str | None = None,
+                 model: str | None = None, timeout: int = 20) -> None:
+        self.credentials = (credentials if credentials is not None
+                            else os.getenv("GIGACHAT_CREDENTIALS", "")).strip()
+        self.scope = scope or os.getenv("GIGACHAT_SCOPE") or "GIGACHAT_API_PERS"
+        self.model = model or os.getenv("GIGACHAT_MODEL") or "GigaChat"
+        self.timeout = timeout
+        self._access_token: str | None = None
+        if not self.credentials:
+            raise RuntimeError("GIGACHAT_CREDENTIALS is not configured")
+
+    def _token(self) -> str:
+        if self._access_token:
+            return self._access_token
+        response = requests.post(
+            self.TOKEN_URL,
+            headers={
+                "Authorization": f"Basic {self.credentials}",
+                "RqUID": str(uuid.uuid4()),
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+            data={"scope": self.scope},
+            timeout=self.timeout,
+        )
+        if not response.ok:
+            raise RuntimeError(f"GigaChat OAuth HTTP {response.status_code}: {response.text[:240]}")
+        token = response.json().get("access_token")
+        if not token:
+            raise RuntimeError("GigaChat OAuth response has no access_token")
+        self._access_token = str(token)
+        return self._access_token
+
+    def review(self, candidate: dict[str, Any]) -> AgentOpinion:
+        prompt_data = {
+            "source": candidate.get("source"),
+            "source_url": candidate.get("source_url"),
+            "published_at": candidate.get("published_at"),
+            "instrument": candidate.get("instrument"),
+            "direction": candidate.get("direction"),
+            "horizon": candidate.get("horizon"),
+            "raw_text": str(candidate.get("raw_text") or "")[:3500],
+            "technical_confirmation": candidate.get("technical_confirmation") or {},
+            "independent_sources": candidate.get("independent_sources", 1),
+            "filter_score": (candidate.get("filter_result") or {}).get("score"),
+        }
+        system = (
+            "Ты независимый аналитик сигналов Московской биржи. Проверь только предоставленные факты. "
+            "Не придумывай котировки, уровни, события и источники. Если данных мало или есть противоречие, "
+            "выбери uncertain или reject. Не меняй инструмент и направление. LONG и SHORT равноправны. "
+            "Ответь только JSON: {verdict: approve|reject|uncertain, confidence: integer 0..100, "
+            "reasons: string[], blockers: string[]}. Approve означает, что исходная публикация "
+            "действительно содержит осмысленную торговую идею именно по указанному инструменту и направлению."
+        )
+        response = requests.post(
+            self.CHAT_URL,
+            headers={"Authorization": f"Bearer {self._token()}",
+                     "Content-Type": "application/json"},
+            json={
+                "model": self.model,
+                "temperature": 0,
+                "max_tokens": 220,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": json.dumps(prompt_data, ensure_ascii=False)},
+                ],
+            },
+            timeout=self.timeout,
+        )
+        if not response.ok:
+            raise RuntimeError(f"GigaChat API HTTP {response.status_code}: {response.text[:300]}")
+        content = str(response.json()["choices"][0]["message"]["content"]).strip()
+        if content.startswith("```"):
+            content = content.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+        data = json.loads(content)
+        verdict = str(data.get("verdict") or "uncertain").lower()
+        if verdict not in {"approve", "reject", "uncertain"}:
+            verdict = "uncertain"
+        try:
+            confidence = max(0, min(100, int(data.get("confidence", 0))))
+        except (TypeError, ValueError):
+            confidence = 0
+        reasons = tuple(str(x)[:300] for x in data.get("reasons", [])[:5])
+        blockers = tuple(str(x)[:300] for x in data.get("blockers", [])[:5])
+        return AgentOpinion("ai_reviewer_gigachat", verdict, confidence, reasons, blockers)
