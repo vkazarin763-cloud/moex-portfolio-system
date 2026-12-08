@@ -8,6 +8,7 @@ from .parser import parse_signal
 from .sources import PUBLIC_SOURCES, collect_all
 from .bcs_research import BCS_RECOMMENDATIONS_URL, collect_bcs_research
 from .tpulse_research import TPULSE_FEED_URL, collect_tpulse_research
+from .tpulse_profiles import collect_public_author_profiles
 from .research_archive import ResearchArchive
 from .finam_sync import sync_finam_prices
 from .finam_marketdata import FinamMarketData
@@ -34,6 +35,12 @@ def main() -> None:
     tpulse_research.add_argument("--url", default=TPULSE_FEED_URL)
     tpulse_research.add_argument("--limit", type=int, default=50)
     tpulse_research.add_argument("--archive", default="data/tpulse_research.sqlite3")
+    tpulse_profiles = sub.add_parser("collect-tpulse-profiles")
+    tpulse_profiles.add_argument("--url", default=TPULSE_FEED_URL)
+    tpulse_profiles.add_argument("--max-profiles", type=int, default=5)
+    tpulse_profiles.add_argument("--max-scrolls", type=int, default=5)
+    tpulse_profiles.add_argument("--max-posts-per-profile", type=int, default=25)
+    tpulse_profiles.add_argument("--archive", default="data/tpulse_research.sqlite3")
     open_paper = sub.add_parser("open-paper")
     open_paper.add_argument("--signal-id", required=True)
     open_paper.add_argument("--observed-at", required=True)
@@ -58,8 +65,21 @@ def main() -> None:
     if args.command == "collect-tpulse-research":
         archive = ResearchArchive(args.archive)
         try:
-            result = collect_tpulse_research(
-                archive, url=args.url, limit=args.limit
+            result = collect_tpulse_research(archive, url=args.url, limit=args.limit)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        finally:
+            archive.close()
+        return
+
+    if args.command == "collect-tpulse-profiles":
+        archive = ResearchArchive(args.archive)
+        try:
+            result = collect_public_author_profiles(
+                archive,
+                feed_url=args.url,
+                max_profiles=args.max_profiles,
+                max_scrolls=args.max_scrolls,
+                max_posts_per_profile=args.max_posts_per_profile,
             )
             print(json.dumps(result, ensure_ascii=False, indent=2))
         finally:
@@ -69,9 +89,7 @@ def main() -> None:
     if args.command == "collect-bcs-research":
         archive = ResearchArchive(args.archive)
         try:
-            result = collect_bcs_research(
-                archive, url=args.url, limit=args.limit
-            )
+            result = collect_bcs_research(archive, url=args.url, limit=args.limit)
             print(json.dumps(result, ensure_ascii=False, indent=2))
         finally:
             archive.close()
