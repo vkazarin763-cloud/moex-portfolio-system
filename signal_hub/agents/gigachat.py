@@ -15,14 +15,15 @@ class GigaChatReviewer:
     """Sequential GigaChat reviewer with one cached OAuth token per workflow run."""
 
     TOKEN_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"
-    CHAT_URL = "https://gigachat.devices.sberbank.ru/api/v1/chat/completions"
+    CHAT_URL = "https://api.giga.chat/v1/chat/completions"
 
     def __init__(self, credentials: str | None = None, scope: str | None = None,
                  model: str | None = None, timeout: int = 20) -> None:
         self.credentials = (credentials if credentials is not None
                             else os.getenv("GIGACHAT_CREDENTIALS", "")).strip()
         self.scope = scope or os.getenv("GIGACHAT_SCOPE") or "GIGACHAT_API_PERS"
-        self.model = model or os.getenv("GIGACHAT_MODEL") or "GigaChat-2-Lite"
+        # Current API model identifier for the low-cost GigaChat 2 Lite model.
+        self.model = model or os.getenv("GIGACHAT_MODEL") or "GigaChat-2"
         self.timeout = timeout
         self._access_token: str | None = None
         if not self.credentials:
