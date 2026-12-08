@@ -1,0 +1,76 @@
+from __future__ import annotations
+
+import json
+import os
+import urllib.error
+import urllib.request
+from typing import Any
+
+from .core import AgentOpinion
+
+
+class GroqReviewer:
+    """Single compact Groq review call per shortlisted signal; never sends orders."""
+
+    def __init__(self, api_key: str | None = None, model: str | None = None,
+                 timeout: int = 25) -> None:
+        self.api_key = (api_key if api_key is not None else os.getenv("GROQ_API_KEY", "")).strip()
+        self.model = model or os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+        self.timeout = timeout
+        if not self.api_key:
+            raise RuntimeError("GROQ_API_KEY is not configured")
+
+    def review(self, candidate: dict[str, Any]) -> AgentOpinion:
+        prompt_data = {
+            "source": candidate.get("source"),
+            "source_url": candidate.get("source_url"),
+            "published_at": candidate.get("published_at"),
+            "instrument": candidate.get("instrument"),
+            "direction": candidate.get("direction"),
+            "horizon": candidate.get("horizon"),
+            "raw_text": str(candidate.get("raw_text") or "")[:3500],
+            "technical_confirmation": candidate.get("technical_confirmation") or {},
+            "independent_sources": candidate.get("independent_sources", 1),
+            "filter_score": (candidate.get("filter_result") or {}).get("score"),
+        }
+        system = (
+            "Ты независимый аналитик сигналов Московской биржи. Проверь только предоставленные факты. "
+            "Не придумывай котировки, уровни, события и источники. Если данных мало или есть противоречие, "
+            "выбери uncertain или reject. Не меняй инструмент и направление. LONG и SHORT равноправны. "
+            "Ответь только JSON: {verdict: approve|reject|uncertain, confidence: integer 0..100, "
+            "reasons: string[], blockers: string[]}. Approve означает, что исходная публикация "
+            "действительно содержит осмысленную торговую идею именно по указанному инструменту и направлению."
+        )
+        payload = {
+            "model": self.model,
+            "temperature": 0,
+            "max_tokens": 220,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": json.dumps(prompt_data, ensure_ascii=False)},
+            ],
+        }
+        request = urllib.request.Request(
+            "https://api.groq.com/openai/v1/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Authorization": f"Bearer {self.api_key}",
+                     "Content-Type": "application/json"}, method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                result = json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            raise RuntimeError(f"Groq API HTTP {exc.code}") from exc
+        content = result["choices"][0]["message"]["content"]
+        data = json.loads(content)
+        verdict = str(data.get("verdict") or "uncertain").lower()
+        if verdict not in {"approve", "reject", "uncertain"}:
+            verdict = "uncertain"
+        try:
+            confidence = max(0, min(100, int(data.get("confidence", 0))))
+        except (TypeError, ValueError):
+            confidence = 0
+        reasons = tuple(str(x)[:300] for x in data.get("reasons", [])[:5])
+        blockers = tuple(str(x)[:300] for x in data.get("blockers", [])[:5])
+        return AgentOpinion("ai_reviewer_groq", verdict, confidence, reasons, blockers)
