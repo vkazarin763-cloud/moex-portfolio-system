@@ -475,9 +475,9 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
-      GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
-      GIGACHAT_SCOPE: ${{ vars.GIGACHAT_SCOPE }}
-      GIGACHAT_MODEL: ${{ vars.GIGACHAT_MODEL }}
+          GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
+          GIGACHAT_SCOPE: ${{ vars.GIGACHAT_SCOPE }}
+          GIGACHAT_MODEL: ${{ vars.GIGACHAT_MODEL }}
           AGENT_GATEWAY_URL: ${{ secrets.AGENT_GATEWAY_URL }}
           AGENT_GATEWAY_SECRET: ${{ secrets.AGENT_GATEWAY_SECRET }}
           AGENT_DELIVERY_ENABLED: ${{ vars.AGENT_DELIVERY_ENABLED }}
