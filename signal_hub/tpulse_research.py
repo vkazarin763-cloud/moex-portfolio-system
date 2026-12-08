@@ -47,7 +47,7 @@ NEGATED_OPEN_INTENT_RE = re.compile(
     re.IGNORECASE,
 )
 UNCONFIRMED_SETUP_RE = re.compile(
-    r"\b(?:не\s+подтвержден\w*|пока\s+не\s+подтвержден\w*|"
+    r"\b(?:не\s+подтвержд[её]н\w*|пока\s+не\s+подтвержд[её]н\w*|"
     r"жду\s+подтвержден\w*|без\s+подтвержден\w*|"
     r"not\s+confirmed|awaiting\s+confirmation)\b",
     re.IGNORECASE,
