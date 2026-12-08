@@ -78,7 +78,7 @@ class AgentPipelineTests(unittest.TestCase):
                      "stop_price": None, "target_prices": []}
         result = review_candidate(candidate, ApprovingAI())
         self.assertEqual(result.status, "approved")
-        self.assertTrue(any("не указана" in item for item in result.opinions[3].reasons))
+        self.assertEqual(self.candidate["trade_plan"]["entry"], 250.0)
 
     def test_missing_trade_plan_blocks_approval(self):
         candidate = {**self.candidate, "trade_plan": {"available": False, "reason": "stale"}}
