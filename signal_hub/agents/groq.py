@@ -15,7 +15,7 @@ class GroqReviewer:
     def __init__(self, api_key: str | None = None, model: str | None = None,
                  timeout: int = 25) -> None:
         self.api_key = (api_key if api_key is not None else os.getenv("GROQ_API_KEY", "")).strip()
-        self.model = model or os.getenv("GROQ_MODEL") or "llama-3.3-70b-versatile"
+        self.model = model or os.getenv("GROQ_MODEL") or "qwen/qwen3.8-27b"
         self.timeout = timeout
         if not self.api_key:
             raise RuntimeError("GROQ_API_KEY is not configured")
@@ -61,7 +61,18 @@ class GroqReviewer:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 result = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            raise RuntimeError(f"Groq API HTTP {exc.code}") from exc
+            try:
+                error_body = json.loads(exc.read().decode("utf-8"))
+                error_message = error_body.get("error", {}).get("message") or exc.reason
+            except (json.JSONDecodeError, UnicodeDecodeError, AttributeError):
+                error_message = exc.reason
+            raise RuntimeError(
+                f"Groq API HTTP {exc.code}: {str(error_message)[:180]}"
+            ) from exc
+        except (urllib.error.URLError, TimeoutError) as exc:
+            raise RuntimeError(
+                f"Groq API connection error: {type(exc).__name__}"
+            ) from exc
         content = result["choices"][0]["message"]["content"]
         data = json.loads(content)
         verdict = str(data.get("verdict") or "uncertain").lower()
