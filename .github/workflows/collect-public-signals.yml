@@ -132,6 +132,18 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+      - name: Export hourly adaptive trade management audit
+        run: |
+          python - <<'PY'
+          import json
+          from signal_hub.ledger import Ledger
+          ledger = Ledger()
+          result = ledger.trade_management_report()
+          ledger.close()
+          with open("trade-management-summary.json", "w", encoding="utf-8") as f:
+              json.dump(result, f, ensure_ascii=False, indent=2)
+          print(json.dumps(result, ensure_ascii=False))
+          PY
       - name: Export open virtual trades by instrument
         run: |
           python - <<'PY'
