@@ -103,11 +103,26 @@ def _corroboration_agent(candidate: dict[str, Any]) -> AgentOpinion:
 
 def _risk_critic(candidate: dict[str, Any]) -> AgentOpinion:
     direction = str(candidate.get("direction") or "").upper()
-    entry = candidate.get("entry_price")
-    stop = candidate.get("stop_price")
-    targets = candidate.get("target_prices") or []
+    plan = candidate.get("trade_plan") or {}
     blockers: list[str] = []
     reasons: list[str] = []
+    if plan.get("available") is not True:
+        blockers.append("Нет рассчитанного плана входа/стопа/тейков по свежим данным")
+        entry = stop = None
+        targets = []
+    else:
+        entry = plan.get("entry")
+        stop = plan.get("stop")
+        targets = plan.get("targets") or []
+        try:
+            main_rr = float((plan.get("reward_risk") or [])[1])
+            if not math.isfinite(main_rr) or main_rr < 2.0:
+                blockers.append("Основная цель должна обеспечивать риск/прибыль не ниже 1:2")
+        except (TypeError, ValueError, IndexError, OverflowError):
+            blockers.append("В плане отсутствует корректное отношение риск/прибыль")
+        if not plan.get("quote_at") or not plan.get("last_closed_h1_at"):
+            blockers.append("В плане отсутствуют временные метки котировки или H1-свечи")
+        reasons.append("Вход, стоп и цели рассчитаны по Finam и закрытым H1-свечам")
     try:
         entry_value = float(entry) if entry is not None else None
         stop_value = float(stop) if stop is not None else None
