@@ -29,6 +29,7 @@ class HourlyTradeManagementTests(unittest.TestCase):
 
     def test_stop_breach_is_detected_only_on_closed_hourly_candle(self):
         bars = [dict(bar) for bar in self.bars]
+        bars[-2]["low"] = 96.0
         bars[-2]["close"] = 96.5
         result = evaluate_hourly_management(self.plan, bars, now=self.now)
         self.assertEqual(result["action"], "EXIT_REVIEW")
