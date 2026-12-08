@@ -48,8 +48,10 @@ class FallbackProviderTests(unittest.TestCase):
             FakeReviewer(error=RuntimeError("groq")),
             FakeReviewer(error=RuntimeError("gigachat")),
         )
-        with self.assertRaisesRegex(RuntimeError, "Both AI providers failed"):
+        with self.assertRaisesRegex(RuntimeError, "Both AI providers failed") as raised:
             reviewer.review({})
+        self.assertIn("primary=groq", str(raised.exception))
+        self.assertIn("fallback=gigachat", str(raised.exception))
 
 
 if __name__ == "__main__":
