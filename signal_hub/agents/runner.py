@@ -12,6 +12,8 @@ from typing import Any
 
 from .core import review_candidate
 from .groq import GroqReviewer
+from .gigachat import GigaChatReviewer
+from .providers import FallbackAIReviewer
 from ..ledger import count_independent_sources
 
 
@@ -60,7 +62,11 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
         "deferred_for_token_budget": max(0, shortlisted_total - len(candidates)),
         "reviewed": 0,
         "approved": 0, "rejected": 0, "delivered": 0,
-        "provider_configured": bool(os.getenv("GROQ_API_KEY")),
+        "provider_configured": bool(os.getenv("GROQ_API_KEY") or os.getenv("GIGACHAT_CREDENTIALS")),
+        "ai_providers": {
+            "groq": bool(os.getenv("GROQ_API_KEY")),
+            "gigachat": bool(os.getenv("GIGACHAT_CREDENTIALS")),
+        },
         "gateway_configured": (
             os.getenv("AGENT_DELIVERY_ENABLED", "").strip().lower() == "true"
             and bool(os.getenv("AGENT_GATEWAY_URL"))
@@ -74,7 +80,9 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
         print(json.dumps({k: v for k, v in result.items() if k != "items"}, ensure_ascii=False))
         return result
 
-    reviewer = GroqReviewer()
+    primary = GroqReviewer() if os.getenv("GROQ_API_KEY") else None
+    fallback = GigaChatReviewer() if os.getenv("GIGACHAT_CREDENTIALS") else None
+    reviewer = FallbackAIReviewer(primary=primary, fallback=fallback)
     db = sqlite3.connect(database_path)
     db.row_factory = sqlite3.Row
     try:
