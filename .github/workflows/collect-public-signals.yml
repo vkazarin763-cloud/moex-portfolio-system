@@ -315,6 +315,7 @@ jobs:
           from signal_hub.signal_filter import evaluate_signal
           from signal_hub.finam_marketdata import FinamMarketData
           from signal_hub.technical_confirmation import analyze_technical_confirmation
+          from signal_hub.trade_planner import build_trade_plan
 
           # RTSX/RUSX are Finam's actual MICs for MOEX futures. Only allow
           # exact active contracts found in the Finam catalog; never trust a
@@ -366,6 +367,7 @@ jobs:
           # Fetch at most one H1 + one D1 history request per fresh instrument.
           # Finam documents 30 days of H1 and 365 days of D1 history.
           bars_cache = {}
+          quote_cache = {}
           technical_errors = []
           for row in rows:
               instrument = str(row["instrument"] or "").upper()
@@ -440,11 +442,31 @@ jobs:
                   independent_sources=independent,
                   verified_futures=verified_futures,
               )
+              trade_plan = {"available": False, "reason": "candidate not eligible for immediate review"}
+              if result.get("decision") == "immediate":
+                  if not cached_bars or finam is None:
+                      trade_plan = {"available": False, "reason": "Finam H1 history or client unavailable"}
+                  else:
+                      instrument = str(row["instrument"] or "").upper()
+                      if instrument not in quote_cache:
+                          try:
+                              quote_cache[instrument] = finam.latest_quote(instrument)
+                          except Exception as exc:
+                              quote_cache[instrument] = None
+                              technical_errors.append({
+                                  "instrument": instrument,
+                                  "quote_error": str(exc)[:240],
+                              })
+                      quote = quote_cache.get(instrument)
+                      trade_plan = build_trade_plan(
+                          cached_bars["h1"], quote, row["direction"], now=now,
+                      ) if quote else {"available": False, "reason": "Finam quote unavailable"}
               results.append({
                   "signal_id": row["signal_id"], "source": row["source"],
                   "instrument": row["instrument"], "direction": row["direction"],
                   "published_at": row["published_at"],
                   "technical_confirmation": technical,
+                  "trade_plan": trade_plan,
                   **result
               })
 
