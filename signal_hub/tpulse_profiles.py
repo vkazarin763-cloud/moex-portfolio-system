@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 from urllib.parse import quote, urlparse
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 import re
 
 from .horizons import classify_horizon
@@ -19,6 +21,90 @@ import requests
 
 PROFILE_BASE = "https://www.tbank-online.com/invest/social/profile/"
 POST_LINK_RE = re.compile(r"^/invest/social/profile/([^/]+)/([^/]+)/?$")
+
+RU_MONTHS = {
+    "января": 1, "февраля": 2, "марта": 3, "апреля": 4,
+    "мая": 5, "июня": 6, "июля": 7, "августа": 8,
+    "сентября": 9, "октября": 10, "ноября": 11, "декабря": 12,
+}
+MOSCOW = ZoneInfo("Europe/Moscow")
+TICKER_MARKER_RE = re.compile(
+    r"(?<![A-ZА-ЯЁ0-9])(?:\\$|#|тикер\\s*[:=]?\\s*|(?:MOEX|MISX)[:/])"
+    r"([A-Z]{1,10}[0-9]{0,2})(?![A-ZА-ЯЁ0-9])",
+    re.IGNORECASE,
+)
+PROFILE_LONG_ACTION_RE = re.compile(
+    r"\\b(?:покупаю|покупаем|купил|купила|купили|"
+    r"открываю\\s+(?:позицию\\s+)?(?:лонг|long)|"
+    r"вхожу\\s+в\\s+(?:лонг|long)|"
+    r"entering\\s+long|buying)\\b",
+    re.IGNORECASE,
+)
+PROFILE_SHORT_ACTION_RE = re.compile(
+    r"\\b(?:шорчу|открываю\\s+(?:позицию\\s+)?(?:шорт|short)|"
+    r"вхожу\\s+в\\s+(?:шорт|short)|"
+    r"entering\\s+short|shorting)\\b",
+    re.IGNORECASE,
+)
+
+
+def _normalize_profile_date(label: str | None, now: datetime | None = None) -> str | None:
+    """Normalize only public date labels that contain an explicit time."""
+    if not label:
+        return None
+    reference = (now or datetime.now(timezone.utc)).astimezone(MOSCOW)
+    value = " ".join(label.lower().replace("ё", "е").split())
+    time_match = re.search(r"(?<!\\d)([01]?\\d|2[0-3]):([0-5]\\d)(?!\\d)", value)
+    if not time_match:
+        return None
+    hour, minute = map(int, time_match.groups())
+    day_offset = {"сегодня": 0, "вчера": -1, "позавчера": -2}
+    day = next((offset for word, offset in day_offset.items() if word in value), None)
+    if day is not None:
+        local_dt = (reference.replace(hour=0, minute=0, second=0, microsecond=0)
+                    + __import__("datetime").timedelta(days=day))
+        local_dt = local_dt.replace(hour=hour, minute=minute)
+        return local_dt.astimezone(timezone.utc).isoformat()
+    match = re.search(r"(?<!\\d)([0-3]?\\d)\\s+([а-я]+)", value)
+    if not match or match.group(2) not in RU_MONTHS:
+        return None
+    date_day, month = int(match.group(1)), RU_MONTHS[match.group(2)]
+    year = reference.year
+    try:
+        local_dt = datetime(year, month, date_day, hour, minute, tzinfo=MOSCOW)
+    except ValueError:
+        return None
+    # A December/January label may refer to the previous calendar year.
+    if local_dt > reference.replace(second=59, microsecond=999999) + __import__("datetime").timedelta(days=1):
+        try:
+            local_dt = local_dt.replace(year=year - 1)
+        except ValueError:
+            return None
+    return local_dt.astimezone(timezone.utc).isoformat()
+
+
+def _has_profile_trade_evidence(raw_text: str, instrument: str | None, direction: str | None) -> bool:
+    """Require a marked ticker and an explicit, direction-matched trading action."""
+    if not instrument or direction not in {"LONG", "SHORT"}:
+        return False
+    symbol = instrument.split("@", 1)[0].upper()
+    marked_symbols = {match.group(1).upper() for match in TICKER_MARKER_RE.finditer(raw_text)}
+    if symbol not in marked_symbols:
+        return False
+    action = PROFILE_LONG_ACTION_RE if direction == "LONG" else PROFILE_SHORT_ACTION_RE
+    if not action.search(raw_text):
+        return False
+    # Explicit negation and conditional setups are not executed entries.
+    if re.search(
+        r"\\b(?:не\\s+(?:покупаю|покупаем|шорчу|открываю|вхожу)|"
+        r"если\\b|можно\\s+рассмотреть|планирую|буду\\s+покупать|"
+        r"жду\\s+подтвержден)\\b",
+        raw_text,
+        re.IGNORECASE,
+    ):
+        return False
+    return True
+
 
 
 def discover_public_authors(
@@ -163,9 +249,8 @@ def collect_public_author_profiles(
                             ).inner_text() if card.locator(
                                 '[data-qa-type="molecule-pulse-post-publish-date"]'
                             ).count() else None
-                            # The UI label is retained verbatim; relative Russian
-                            # dates are not converted into fabricated timestamps.
-                            published_at = None
+                            # Normalize only date labels with an explicit date/day and time.
+                            published_at = _normalize_profile_date(published_label)
                             if not published_at:
                                 missing_dates += 1
                             parsed = parse_signal(
@@ -179,8 +264,8 @@ def collect_public_author_profiles(
                             candidate = bool(
                                 parsed.instrument and parsed.direction
                                 and not ambiguous
-                                and _has_explicit_trade_intent(
-                                    raw_text, parsed.direction
+                                and _has_profile_trade_evidence(
+                                    raw_text, parsed.instrument, parsed.direction
                                 )
                             )
                             if candidate:
@@ -248,6 +333,6 @@ def collect_public_author_profiles(
         "note": (
             "Research-only collection from publicly rendered author profiles. "
             "No login, closed channels, hidden APIs, or private content. "
-            "Relative publication labels are preserved without inventing timestamps."
+            "Only explicit date/time labels are normalized; ambiguous labels remain undated."
         ),
     }
