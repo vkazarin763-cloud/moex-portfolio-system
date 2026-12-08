@@ -15,7 +15,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
       # Make the system CA store (including Russian Trusted CA) available to Python requests.
@@ -53,6 +53,8 @@ jobs:
         run: python -m signal_hub.cli collect-public | tee collection-summary.json
       - name: Sync virtual trades with Finam quotes
         if: env.FINAM_API_SECRET != ''
+        timeout-minutes: 3
+        continue-on-error: true
         run: python -m signal_hub.cli sync-finam
       - name: Diagnose rejected instruments and Finam FORTS catalog
         if: env.FINAM_API_SECRET != ''
