@@ -90,10 +90,17 @@ def _connect() -> sqlite3.Connection:
     return db
 
 
+def _telegram_credentials() -> tuple[str, str]:
+    """Use only the dedicated trading-notification bot; never fall back to another bot."""
+    return (
+        os.getenv("TRADING_TELEGRAM_BOT_TOKEN", "").strip(),
+        os.getenv("TRADING_TELEGRAM_CHAT_ID", "").strip(),
+    )
+
+
 def _validate_telegram() -> None:
-    """Verify bot token and target chat without sending a visible test message."""
-    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    """Verify the dedicated trading bot and target chat without sending a visible test message."""
+    token, chat_id = _telegram_credentials()
     if not token or not chat_id:
         raise RuntimeError("TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID must be configured")
     for method, params in (("getMe", {}), ("getChat", {"chat_id": chat_id})):
@@ -124,8 +131,7 @@ def _finam_copy_codes(message: str) -> list[str]:
 
 
 def _send(message: str, finam_codes: list[str] | None = None) -> None:
-    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    token, chat_id = _telegram_credentials()
     if not token or not chat_id:
         raise RuntimeError("TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID must be configured")
     payload_data: dict[str, Any] = {
