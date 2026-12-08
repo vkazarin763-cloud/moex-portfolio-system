@@ -61,14 +61,33 @@ class GroqReviewer:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 result = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
+            raw_body = exc.read().decode("utf-8", errors="replace").strip()
             try:
-                error_body = json.loads(exc.read().decode("utf-8"))
-                error_message = error_body.get("error", {}).get("message") or exc.reason
-            except (json.JSONDecodeError, UnicodeDecodeError, AttributeError):
-                error_message = exc.reason
-            raise RuntimeError(
-                f"Groq API HTTP {exc.code}: {str(error_message)[:180]}"
-            ) from exc
+                error_body = json.loads(raw_body)
+                error_message = (
+                    error_body.get("error", {}).get("message")
+                    or error_body.get("message")
+                    or raw_body
+                    or exc.reason
+                )
+            except (json.JSONDecodeError, AttributeError):
+                error_message = raw_body or str(exc.reason)
+            # Keep diagnostics useful while never logging request headers or credentials.
+            headers = exc.headers or {}
+            request_id = headers.get("x-groq-request-id") or headers.get("x-request-id")
+            cf_ray = headers.get("cf-ray")
+            server = headers.get("server")
+            content_type = headers.get("content-type")
+            details = [f"Groq API HTTP {exc.code}: {str(error_message)[:420]}"]
+            if request_id:
+                details.append(f"request_id={str(request_id)[:100]}")
+            if cf_ray:
+                details.append(f"cf_ray={str(cf_ray)[:100]}")
+            if server:
+                details.append(f"server={str(server)[:80]}")
+            if content_type:
+                details.append(f"content_type={str(content_type)[:100]}")
+            raise RuntimeError("; ".join(details)) from exc
         except (urllib.error.URLError, TimeoutError) as exc:
             raise RuntimeError(
                 f"Groq API connection error: {type(exc).__name__}"
