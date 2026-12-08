@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+import math
 from datetime import datetime, timezone
 from typing import Any, Protocol
 
@@ -111,8 +112,8 @@ def _risk_critic(candidate: dict[str, Any]) -> AgentOpinion:
         stop_value = float(stop) if stop is not None else None
         target_values = [float(x) for x in targets]
         values = [x for x in ([entry_value, stop_value] + target_values) if x is not None]
-        if any(x <= 0 for x in values):
-            blockers.append("Ценовые уровни должны быть положительными")
+        if any(not math.isfinite(x) or x <= 0 for x in values):
+            blockers.append("Ценовые уровни должны быть конечными положительными числами")
         if entry_value is not None and stop_value is not None:
             if direction == "LONG" and stop_value >= entry_value:
                 blockers.append("Для LONG стоп должен быть ниже входа")
