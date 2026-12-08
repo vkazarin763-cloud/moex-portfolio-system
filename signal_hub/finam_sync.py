@@ -5,6 +5,7 @@ from .ledger import Ledger
 from .ledger import _dt
 from .options import resolve_option_contract
 from .trade_management import evaluate_hourly_management
+from .trade_comparison import simulate_exit_comparison
 from .market_hours import MoexTradingCalendar, market_for_instrument
 from datetime import date, datetime, timedelta, timezone
 
@@ -40,6 +41,7 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
               "closed_by_reverse_signal": 0, "closed_by_time_exit": 0,
               "management_candidates": 0, "management_snapshots_saved": 0,
               "management_data_unavailable": 0, "management_errors": [],
+              "comparison_snapshots_saved": 0, "comparison_data_unavailable": 0,
               **dedup,
               "option_chains_checked": 0, "option_contracts_resolved": 0,
               "option_quotes": 0, "opened_option_trades": 0,
@@ -202,6 +204,22 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
                             trade["signal_id"], sync_now_iso, decision,
                         ):
                             result["management_snapshots_saved"] += 1
+
+                        comparison_plan = {
+                            **plan,
+                            "direction": trade["direction"],
+                            "entry": trade["entry_price"],
+                        }
+                        comparison = simulate_exit_comparison(
+                            comparison_plan, h1_bars, trade["opened_at"],
+                            now=sync_now,
+                        )
+                        if ledger.save_trade_management_comparison(
+                            trade["signal_id"], sync_now_iso, comparison,
+                        ):
+                            result["comparison_snapshots_saved"] += 1
+                        else:
+                            result["comparison_data_unavailable"] += 1
                 except Exception as exc:
                     result["management_errors"].append({
                         "instrument": instrument, "error": str(exc)[:300],
