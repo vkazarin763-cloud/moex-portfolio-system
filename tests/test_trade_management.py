@@ -20,11 +20,12 @@ class HourlyTradeManagementTests(unittest.TestCase):
             "targets": [104.5, 106.0],
         }
 
-    def test_holds_when_no_new_confirmed_structure(self):
+    def test_tightens_stop_to_confirmed_recent_structure(self):
         result = evaluate_hourly_management(self.plan, self.bars, now=self.now)
         self.assertTrue(result["available"], result)
-        self.assertEqual(result["action"], "HOLD")
+        self.assertEqual(result["action"], "TIGHTEN_STOP")
         self.assertEqual(result["initial_stop"], 97.0)
+        self.assertGreater(result["proposed_stop"], result["current_stop"])
 
     def test_stop_breach_is_detected_only_on_closed_hourly_candle(self):
         bars = [dict(bar) for bar in self.bars]
