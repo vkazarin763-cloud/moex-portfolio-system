@@ -97,6 +97,13 @@ CREATE TABLE IF NOT EXISTS trade_management_comparisons (
  difference_r REAL NOT NULL, comparison_json TEXT NOT NULL,
  FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
 );
+CREATE TABLE IF NOT EXISTS trade_management_comparisons (
+ signal_id TEXT PRIMARY KEY, evaluated_at TEXT NOT NULL, last_bar_at TEXT NOT NULL,
+ baseline_status TEXT NOT NULL, baseline_r REAL NOT NULL,
+ adaptive_status TEXT NOT NULL, adaptive_r REAL NOT NULL,
+ difference_r REAL NOT NULL, comparison_json TEXT NOT NULL,
+ FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
+);
 """
 
 
