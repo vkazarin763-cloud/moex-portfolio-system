@@ -117,6 +117,8 @@ class TPulseResearchCollectorTests(unittest.TestCase):
             ("review", "Обзор рынка: SHORT $NVTK. Вход 1010, стоп 1030, цель 980."),
             ("watch", "Если NVTK пробьет 1010, можно рассмотреть SHORT."),
             ("closed", "Закрыл SHORT $NVTK с прибылью."),
+            ("negated-buy", "Не покупаю SBER. Вход 250, стоп 245."),
+            ("unconfirmed-position", "Открываю позицию по SBER, LONG пока не подтверждён."),
             ("short-open", "Открываю SHORT $NVTK. Вход 1010, стоп 1030."),
             ("long-open", "Покупаю SBER. Вход 250, стоп 245."),
         ]
@@ -139,7 +141,7 @@ class TPulseResearchCollectorTests(unittest.TestCase):
             ):
                 result = collect_tpulse_research(archive)
 
-            self.assertEqual(result["posts_saved"], 5)
+            self.assertEqual(result["posts_saved"], 7)
             self.assertEqual(result["trade_candidates"], 2)
             self.assertEqual(result["by_direction"]["SHORT"], 1)
             self.assertEqual(result["by_direction"]["LONG"], 1)
