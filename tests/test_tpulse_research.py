@@ -67,7 +67,7 @@ class TPulseResearchCollectorTests(unittest.TestCase):
                 },
                 "content": {
                     "discriminator": "simple",
-                    "body": "Открываю SHORT $NVTK. Вход 1010, стоп 1030, цель 980.",
+                    "body": "Интрадей. Открываю SHORT $NVTK. Вход 1010, стоп 1030, цель 980.",
                 },
             },
             {
