@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import math
+import re
 from datetime import datetime, timezone
 from typing import Any, Protocol
 
@@ -51,12 +52,12 @@ def _source_agent(candidate: dict[str, Any]) -> AgentOpinion:
     reasons: list[str] = []
     instrument = str(candidate.get("instrument") or "").strip().upper()
     direction = str(candidate.get("direction") or "").strip().upper()
-    if not instrument or "@" not in instrument:
-        blockers.append("Нет однозначного биржевого инструмента с MIC")
+    if not re.fullmatch(r"[A-Z0-9][A-Z0-9.-]{0,30}@(MISX|RTSX|RUSX|FORTS)", instrument):
+        blockers.append("Нет однозначного биржевого инструмента с поддерживаемым MIC")
     if direction not in {"LONG", "SHORT"}:
         blockers.append("Направление не определено как LONG или SHORT")
-    if not str(candidate.get("source_url") or "").startswith(("https://", "http://")):
-        blockers.append("Нет проверяемой ссылки на первоисточник")
+    if not str(candidate.get("source_url") or "").startswith("https://"):
+        blockers.append("Нет защищённой HTTPS-ссылки на первоисточник")
     if not str(candidate.get("raw_text") or "").strip():
         blockers.append("Нет исходного текста публикации")
     published = _timestamp(candidate.get("published_at"))
