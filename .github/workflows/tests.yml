@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - rebuild/external-signals
+      - feature/moex-multi-agent-pipeline-clean
   pull_request:
     branches:
       - main
