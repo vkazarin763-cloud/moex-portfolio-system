@@ -90,6 +90,13 @@ CREATE TABLE IF NOT EXISTS trade_management_history (
  UNIQUE(signal_id,bar_at),
  FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
 );
+CREATE TABLE IF NOT EXISTS trade_management_comparisons (
+ signal_id TEXT PRIMARY KEY, evaluated_at TEXT NOT NULL, last_bar_at TEXT NOT NULL,
+ baseline_status TEXT NOT NULL, baseline_r REAL NOT NULL,
+ adaptive_status TEXT NOT NULL, adaptive_r REAL NOT NULL,
+ difference_r REAL NOT NULL, comparison_json TEXT NOT NULL,
+ FOREIGN KEY(signal_id) REFERENCES signals(signal_id)
+);
 """
 
 
@@ -950,18 +957,76 @@ class Ledger:
         self.db.commit()
         return True
 
+    def save_trade_management_comparison(
+        self, signal_id: str, evaluated_at: str, comparison: dict[str, Any],
+    ) -> bool:
+        if not comparison.get("available"):
+            return False
+        baseline = comparison.get("baseline") or {}
+        adaptive = comparison.get("adaptive") or {}
+        last_bar_at = str(comparison.get("last_closed_h1_at") or "")
+        if not last_bar_at:
+            return False
+        self.db.execute(
+            """INSERT INTO trade_management_comparisons
+               (signal_id,evaluated_at,last_bar_at,baseline_status,baseline_r,
+                adaptive_status,adaptive_r,difference_r,comparison_json)
+               VALUES(?,?,?,?,?,?,?,?,?)
+               ON CONFLICT(signal_id) DO UPDATE SET
+                 evaluated_at=excluded.evaluated_at,
+                 last_bar_at=excluded.last_bar_at,
+                 baseline_status=excluded.baseline_status,
+                 baseline_r=excluded.baseline_r,
+                 adaptive_status=excluded.adaptive_status,
+                 adaptive_r=excluded.adaptive_r,
+                 difference_r=excluded.difference_r,
+                 comparison_json=excluded.comparison_json
+               WHERE excluded.last_bar_at >= trade_management_comparisons.last_bar_at""",
+            (signal_id, evaluated_at, last_bar_at,
+             str(baseline.get("status") or "unknown"),
+             float(baseline.get("realized_or_mark_r") or 0),
+             str(adaptive.get("status") or "unknown"),
+             float(adaptive.get("realized_or_mark_r") or 0),
+             float(comparison.get("difference_r") or 0),
+             json.dumps(comparison, ensure_ascii=False)),
+        )
+        self.db.commit()
+        return True
+
     def trade_management_report(self) -> dict[str, Any]:
         totals = self.db.execute(
-            """SELECT COUNT(*),COUNT(DISTINCT signal_id) FROM trade_management_history"""
+            """SELECT COUNT(*),
+                      SUM(baseline_status='closed' AND adaptive_status='closed'),
+                      AVG(CASE WHEN baseline_status='closed' AND adaptive_status='closed'
+                               THEN baseline_r END),
+                      AVG(CASE WHEN baseline_status='closed' AND adaptive_status='closed'
+                               THEN adaptive_r END),
+                      AVG(CASE WHEN baseline_status='closed' AND adaptive_status='closed'
+                               THEN difference_r END),
+                      SUM(difference_r > 0),
+                      SUM(baseline_status='open' OR adaptive_status='open')
+               FROM trade_management_comparisons"""
         ).fetchone()
         actions = self.db.execute(
             """SELECT action,COUNT(*) AS decisions
                FROM trade_management_history GROUP BY action ORDER BY decisions DESC"""
         ).fetchall()
         return {
-            "management_snapshots": totals[0] or 0,
-            "trades_with_management": totals[1] or 0,
+            "management_snapshots": self.db.execute(
+                "SELECT COUNT(*) FROM trade_management_history"
+            ).fetchone()[0] or 0,
+            "trades_with_management": self.db.execute(
+                "SELECT COUNT(DISTINCT signal_id) FROM trade_management_history"
+            ).fetchone()[0] or 0,
             "actions": [{"action": row[0], "count": row[1]} for row in actions],
+            "comparison_trades": totals[0] or 0,
+            "both_methods_completed": totals[1] or 0,
+            "completed_baseline_avg_r": round(totals[2], 4) if totals[2] is not None else None,
+            "completed_adaptive_avg_r": round(totals[3], 4) if totals[3] is not None else None,
+            "completed_adaptive_minus_baseline_avg_r": round(totals[4], 4) if totals[4] is not None else None,
+            "adaptive_ahead_current_snapshot": totals[5] or 0,
+            "still_open_in_one_or_both_methods": totals[6] or 0,
+            "comparison_policy": "only_closed_both_methods_are_used_for_completed_average",
             "mode": "shadow_only_no_virtual_trade_exit_changes",
         }
 

@@ -121,9 +121,8 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
                 approved_plan = candidate.get("trade_plan") or {}
                 if approved_plan.get("available"):
                     db.execute(
-                        """INSERT INTO agent_trade_plans(signal_id,plan_json,created_at)
-                           VALUES(?,?,?) ON CONFLICT(signal_id) DO UPDATE SET
-                           plan_json=excluded.plan_json,created_at=excluded.created_at""",
+                        """INSERT OR IGNORE INTO agent_trade_plans(signal_id,plan_json,created_at)
+                           VALUES(?,?,?)""",
                         (row["signal_id"], json.dumps(approved_plan, ensure_ascii=False),
                          datetime.now(timezone.utc).isoformat()),
                     )

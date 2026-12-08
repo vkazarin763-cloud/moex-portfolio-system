@@ -80,6 +80,24 @@ class TradeManagementLedgerTests(unittest.TestCase):
         state = self.ledger.get_trade_management_state("sig-1")
         self.assertEqual(state["current_stop"], 101)
 
+    def test_comparison_report_uses_completed_pairs_only(self):
+        comparison = {
+            "available": True,
+            "last_closed_h1_at": "2026-12-08T12:00:00+00:00",
+            "baseline": {"status": "closed", "realized_or_mark_r": 1.5},
+            "adaptive": {"status": "closed", "realized_or_mark_r": 2.0},
+            "difference_r": 0.5,
+        }
+        self.assertTrue(self.ledger.save_trade_management_comparison(
+            "sig-1", "2026-12-08T12:05:00Z", comparison,
+        ))
+        report = self.ledger.trade_management_report()
+        self.assertEqual(report["comparison_trades"], 1)
+        self.assertEqual(report["both_methods_completed"], 1)
+        self.assertEqual(report["completed_baseline_avg_r"], 1.5)
+        self.assertEqual(report["completed_adaptive_avg_r"], 2.0)
+        self.assertEqual(report["completed_adaptive_minus_baseline_avg_r"], 0.5)
+
 
 if __name__ == "__main__":
     unittest.main()
