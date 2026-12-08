@@ -57,8 +57,7 @@ class TradePlannerTests(unittest.TestCase):
         self.assertFalse(plan["available"])
 
     def test_invalid_ohlc_is_not_used_to_make_a_plan(self):
-        bars = [dict(bar) for bar in self.bars]
-        bars[-1]["high"] = 90.0
+        bars = [dict(bar, high=90.0) for bar in self.bars]
         plan = build_trade_plan(bars, self.quote, "LONG", now=self.now)
         self.assertFalse(plan["available"])
 
