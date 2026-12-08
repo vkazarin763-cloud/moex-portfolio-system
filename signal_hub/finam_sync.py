@@ -220,21 +220,6 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
                         else:
                             result["comparison_data_unavailable"] += 1
 
-                        comparison_plan = {
-                            **plan,
-                            "direction": trade["direction"],
-                            "entry": trade["entry_price"],
-                        }
-                        comparison = simulate_exit_comparison(
-                            comparison_plan, h1_bars, trade["opened_at"],
-                            now=sync_now,
-                        )
-                        if ledger.save_trade_management_comparison(
-                            trade["signal_id"], sync_now_iso, comparison,
-                        ):
-                            result["comparison_snapshots_saved"] += 1
-                        else:
-                            result["comparison_data_unavailable"] += 1
                 except Exception as exc:
                     result["management_errors"].append({
                         "instrument": instrument, "error": str(exc)[:300],
