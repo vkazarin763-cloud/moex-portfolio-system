@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+import time as time_module
 from datetime import date, datetime, time, timezone
 from zoneinfo import ZoneInfo
 
@@ -58,12 +60,28 @@ class MoexTradingCalendar:
         if key in self._cache:
             return self._cache[key]
         url = f"{MOEX_ISS}/{market}.json"
-        response = self.session.get(
-            url,
-            params={"iss.only": "engine,timetable,dailytable"},
-            timeout=self.timeout,
+        response = None
+        verify = (
+            os.getenv("MOEX_CA_BUNDLE")
+            or os.getenv("REQUESTS_CA_BUNDLE")
+            or True
         )
-        response.raise_for_status()
+        for attempt in range(3):
+            try:
+                response = self.session.get(
+                    url,
+                    params={"iss.only": "engine,timetable,dailytable"},
+                    timeout=self.timeout,
+                    verify=verify,
+                )
+                response.raise_for_status()
+                break
+            except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+                if attempt == 2:
+                    raise
+                time_module.sleep(0.25 * (attempt + 1))
+        if response is None:
+            raise RuntimeError("MOEX trading calendar request did not return a response")
         headers = getattr(response, "headers", {}) or {}
         body = (getattr(response, "text", "") or "").strip()
         try:
