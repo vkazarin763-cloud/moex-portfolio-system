@@ -1,4 +1,6 @@
+import os
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 
 from signal_hub.market_context import fetch_market_context
@@ -23,8 +25,8 @@ class FakeSession:
         self.calls = []
         self.closed = False
 
-    def get(self, url, params, timeout):
-        self.calls.append((url, params))
+    def get(self, url, params, timeout, verify=True):
+        self.calls.append((url, params, verify))
         if self.fail:
             raise RuntimeError("MOEX unavailable")
         if "/history/" in url:
@@ -60,6 +62,17 @@ class FakeSession:
 class MarketContextTests(unittest.TestCase):
     def setUp(self):
         self.now = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
+
+    def test_moex_requests_use_pinned_ca_bundle_when_configured(self):
+        session = FakeSession()
+        with patch.dict(os.environ, {"MOEX_CA_BUNDLE": "/tmp/pinned-moex-root.pem"}):
+            fetch_market_context(
+                [{"signal_id": "stock-ca", "instrument": "SBER@MISX", "direction": "LONG"}],
+                now=self.now,
+                session=session,
+            )
+        self.assertTrue(session.calls)
+        self.assertTrue(all(call[2] == "/tmp/pinned-moex-root.pem" for call in session.calls))
 
     def test_stock_uses_broad_and_official_sector_index_context(self):
         session = FakeSession()
