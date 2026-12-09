@@ -17,6 +17,7 @@ from .groq import GroqReviewer
 from .gigachat import GigaChatReviewer
 from .providers import FallbackAIReviewer
 from ..ledger import count_independent_sources
+from ..signal_filter import secondary_review_threshold
 
 
 def _json_list(value: Any) -> list[Any]:
@@ -71,8 +72,9 @@ def _review_tier(item: dict[str, Any]) -> str | None:
     except (TypeError, ValueError):
         return None
     plan = item.get("trade_plan") or {}
-    if (decision == "digest" and score >= 55 and 0 <= age_hours <= 12
-            and plan.get("available") is True):
+    if (decision == "digest"
+            and score >= secondary_review_threshold(item.get("instrument"))
+            and 0 <= age_hours <= 12 and plan.get("available") is True):
         return "secondary"
     return None
 

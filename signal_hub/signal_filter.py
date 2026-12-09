@@ -14,8 +14,18 @@ def _parse_datetime(value: str) -> datetime:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
+def secondary_review_threshold(instrument: Any) -> int:
+    """Equities may enter secondary review at 50; futures retain 55."""
+    return 50 if str(instrument or "").strip().upper().endswith("@MISX") else 55
+
+
 def is_secondary_review_candidate(result: dict[str, Any]) -> bool:
-    """Return whether this signal's own filter result qualifies for secondary AI review."""
+    """Return whether a fresh digest signal qualifies for secondary AI review.
+
+    The lower equity threshold only opens the review queue. The agent pipeline
+    still requires a valid Finam/H1 plan, AI approval, and technical or
+    independent-source confirmation before any delivery.
+    """
     try:
         age_hours = float(result.get("signal_age_hours"))
         score = int(result.get("score") or 0)
@@ -23,7 +33,7 @@ def is_secondary_review_candidate(result: dict[str, Any]) -> bool:
         return False
     return (
         result.get("decision") == "digest"
-        and score >= 55
+        and score >= secondary_review_threshold(result.get("instrument"))
         and 0 <= age_hours <= 12
     )
 

@@ -38,15 +38,26 @@ class GroqReviewer:
             "instrument": candidate.get("instrument"),
             "direction": candidate.get("direction"),
             "horizon": candidate.get("horizon"),
+            "entry_text": candidate.get("entry_text"),
+            "source_entry_price": candidate.get("entry_price"),
+            "source_stop_price": candidate.get("stop_price"),
+            "source_target_prices": candidate.get("target_prices") or [],
             "raw_text": str(candidate.get("raw_text") or "")[:3500],
+            "trade_plan": candidate.get("trade_plan") or {"available": False},
             "technical_confirmation": candidate.get("technical_confirmation") or {},
             "independent_sources": candidate.get("independent_sources", 1),
             "filter_score": (candidate.get("filter_result") or {}).get("score"),
         }
         system = (
             "Ты независимый аналитик сигналов Московской биржи. Проверь только предоставленные факты. "
-            "Не придумывай котировки, уровни, события и источники. Если данных мало или есть противоречие, "
-            "выбери uncertain или reject. Не меняй инструмент и направление. LONG и SHORT равноправны. "
+            "Не придумывай котировки, цены, уровни входа, стопа или тейков, события и источники. "
+            "Ценовые уровни разрешено упоминать только если они дословно подтверждены raw_text/source_* "
+            "или присутствуют в trade_plan. Если trade_plan.available=false, это означает, что система "
+            "не смогла построить безопасный план: не предлагай и не угадывай уровни. "
+            "Не рассчитывай и не меняй торговый план; уровни рассчитываются отдельным детерминированным "
+            "модулем по Finam и закрытым H1-свечам. Оцени только достоверность исходной идеи и согласованность "
+            "фактов. Если данных мало или есть противоречие, выбери uncertain или reject. "
+            "Не меняй инструмент и направление. LONG и SHORT равноправны. "
             "Ответь только JSON: {verdict: approve|reject|uncertain, confidence: integer 0..100, "
             "reasons: string[], blockers: string[]}. Approve означает, что исходная публикация "
             "действительно содержит осмысленную торговую идею именно по указанному инструменту и направлению."
