@@ -10,6 +10,7 @@ class FakeResponse:
 
     def json(self):
         return {
+            "usage": {"prompt_tokens": 140, "completion_tokens": 25, "total_tokens": 165},
             "choices": [{
                 "message": {
                     "content": (
@@ -38,6 +39,9 @@ class GigaChatReviewerTests(unittest.TestCase):
 
         self.assertEqual(result.verdict, "approve")
         self.assertEqual(result.confidence, 82)
+        self.assertEqual(reviewer.usage_events, [{
+            "prompt_tokens": 140, "completion_tokens": 25, "total_tokens": 165
+        }])
         self.assertEqual(post.call_args.args[0], "https://api.giga.chat/v1/chat/completions")
         payload = post.call_args.kwargs["json"]
         self.assertEqual(payload["model"], "GigaChat-2")
