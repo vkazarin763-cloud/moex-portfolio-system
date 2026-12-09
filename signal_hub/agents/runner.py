@@ -60,6 +60,23 @@ def _gateway_send(url: str, secret: str, payload: dict[str, Any]) -> dict[str, A
         raise RuntimeError(f"Gateway connection failed: {reason}") from exc
 
 
+def _review_tier(item: dict[str, Any]) -> str | None:
+    """Select primary candidates and a tightly gated secondary AI-review queue."""
+    score = int(item.get("score") or 0)
+    decision = str(item.get("decision") or "")
+    if decision == "immediate" and score >= 70:
+        return "primary"
+    try:
+        age_hours = float(item.get("signal_age_hours"))
+    except (TypeError, ValueError):
+        return None
+    plan = item.get("trade_plan") or {}
+    if (decision == "digest" and score >= 55 and 0 <= age_hours <= 12
+            and plan.get("available") is True):
+        return "secondary"
+    return None
+
+
 def _deduplicate_candidates(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
     """Keep the highest-ranked candidate per instrument and direction.
 
@@ -183,8 +200,11 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
     run_id = uuid.uuid4().hex
     preview = json.loads(preview_path.read_text(encoding="utf-8"))
     items = preview.get("items") or []
-    candidates = [item for item in items
-                  if item.get("decision") == "immediate" and int(item.get("score") or 0) >= 70]
+    candidates = []
+    for item in items:
+        tier = _review_tier(item)
+        if tier:
+            candidates.append({**item, "review_tier": tier})
     candidates.sort(key=lambda item: (int(item.get("score") or 0),
                                      str(item.get("published_at") or "")), reverse=True)
     shortlisted_total = len(candidates)
@@ -277,7 +297,8 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
             item_result: dict[str, Any] = {
                 "signal_id": row["signal_id"], "status": decision.status,
                 "instrument": row["instrument"], "direction": row["direction"],
-                "score": decision.score, "consensus": decision.consensus,
+                "score": decision.score, "review_tier": item.get("review_tier", "primary"),
+                "consensus": decision.consensus,
                 "reasons": list(decision.reasons),
                 "opinions": [op.__dict__ for op in decision.opinions],
                 "trade_plan": candidate["trade_plan"],
