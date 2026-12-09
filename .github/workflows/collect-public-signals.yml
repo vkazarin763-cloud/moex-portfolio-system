@@ -329,6 +329,7 @@ jobs:
           from signal_hub.finam_marketdata import FinamMarketData
           from signal_hub.technical_confirmation import analyze_technical_confirmation
           from signal_hub.trade_planner import build_trade_plan
+          from signal_hub.market_context import fetch_market_context
 
           # RTSX/RUSX are Finam's actual MICs for MOEX futures. Only allow
           # exact active contracts found in the Finam catalog; never trust a
@@ -484,6 +485,49 @@ jobs:
                   **result
               })
 
+          # Context is fetched only for candidates that can actually reach the
+          # AI reviewer, not for thousands of historical ledger rows.
+          market_context_candidates = []
+          for item in results:
+              primary_candidate = (
+                  item.get("decision") == "immediate"
+                  and int(item.get("score") or 0) >= 70
+              )
+              secondary_candidate = is_secondary_review_candidate(item)
+              if primary_candidate or secondary_candidate:
+                  market_context_candidates.append({
+                      "signal_id": item["signal_id"],
+                      "instrument": item["instrument"],
+                      "direction": item["direction"],
+                  })
+
+          if market_context_candidates:
+              market_context_report = fetch_market_context(
+                  market_context_candidates, now=now,
+              )
+          else:
+              market_context_report = {
+                  "source": "MOEX ISS", "by_signal_id": {},
+                  "sector_membership_resolved": 0,
+                  "diagnostics": {
+                      "source": "MOEX ISS", "membership_indexes_checked": 0,
+                      "history_indexes_checked": 0, "errors": [],
+                      "skipped": "no_ai_review_candidates",
+                  },
+              }
+
+          for item in results:
+              context = market_context_report["by_signal_id"].get(item["signal_id"])
+              if context is not None:
+                  item["market_context"] = context
+
+          print(json.dumps({
+              "market_context_source": market_context_report["source"],
+              "market_context_instruments": len(market_context_report["by_signal_id"]),
+              "market_context_sector_membership_resolved": market_context_report["sector_membership_resolved"],
+              "market_context_diagnostics": market_context_report["diagnostics"],
+          }, ensure_ascii=False))
+
           counts = Counter(item["decision"] for item in results)
           preview = {
               "mode": "shadow_preview_only_no_telegram_messages_sent",
@@ -494,6 +538,15 @@ jobs:
                                           "requires_trade_plan": True},
               },
               "technical_confirmation": "Finam Trade API H1 and D1 historical bars; closed candles only; no points on missing/invalid data",
+              "market_context_summary": {
+                  "source": market_context_report["source"],
+                  "instruments_with_context": sum(
+                      1 for value in market_context_report["by_signal_id"].values()
+                      if value.get("reliable")
+                  ),
+                  "sector_membership_resolved": market_context_report["sector_membership_resolved"],
+                  "diagnostics": market_context_report["diagnostics"],
+              },
               "technical_instruments_checked": sum(1 for value in bars_cache.values() if value),
               "technical_instruments_with_errors": len(technical_errors),
               "technical_errors": technical_errors[:100],
