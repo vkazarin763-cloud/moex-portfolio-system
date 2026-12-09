@@ -78,6 +78,31 @@ class AgentPipelineTests(unittest.TestCase):
         self.assertTrue(any("неподтверждённые цены" in x for x in ai_opinion.reasons))
         self.assertTrue(ai_opinion.blockers)
 
+    def test_unrelated_source_numbers_do_not_whitelist_ai_price_claims(self):
+        candidate = {**self.candidate, "raw_text": "SBER LONG, дата 12.12.2026, контракт 2027"}
+        candidate["trade_plan"] = {"available": False}
+        class HallucinatingAI:
+            def review(self, candidate):
+                return AgentOpinion("test_ai", "approve", 95,
+                                    ("Entry 12.290, stop 12.310, target 12.230",))
+        result = review_candidate(candidate, HallucinatingAI())
+        self.assertEqual(result.status, "rejected")
+        self.assertEqual(result.opinions[-1].verdict, "uncertain")
+        self.assertTrue(result.opinions[-1].blockers)
+
+    def test_source_price_is_allowed_only_when_labelled(self):
+        candidate = {**self.candidate,
+                     "raw_text": "SBER LONG, вход 250, стоп 245, цель 260"}
+        candidate["trade_plan"] = {"available": False}
+        class SourceAwareAI:
+            def review(self, candidate):
+                return AgentOpinion("test_ai", "approve", 90,
+                                    ("Вход 250, стоп 245, цель 260",))
+        result = review_candidate(candidate, SourceAwareAI())
+        # No deterministic plan still blocks risk approval; the price-claim
+        # guard itself should not downgrade source-backed price statements.
+        self.assertEqual(result.opinions[-1].verdict, "approve")
+
     def test_ai_price_claim_matching_verified_plan_is_allowed(self):
         class PlanAwareAI:
             def review(self, candidate):

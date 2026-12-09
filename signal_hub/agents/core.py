@@ -41,9 +41,9 @@ class AIReviewer(Protocol):
 
 
 _PRICE_CLAIM_RE = re.compile(
-    r"(?:цена\s+входа|entry(?:\s+price)?|стоп(?:[\s-]*лосс)?|"
+    r"(?:цена\s+входа|вход|entry(?:\s+price)?|стоп(?:[\s-]*лосс)?|"
     r"stop(?:[\s-]*loss)?|тейк(?:[\s-]*профит)?|take[\s-]*profit|"
-    r"цель\s*(?:tp\d*)?|tp\d*)\s*[:=]?\s*[\(\[]?\s*"
+    r"цель\s*(?:tp\d*)?|target(?:\s+price)?|tp\d*)\s*[:=]?\s*[\(\[]?\s*"
     r"(-?\d+(?:[.,]\d+)?)",
     re.IGNORECASE,
 )
@@ -62,13 +62,15 @@ def _guard_ai_price_claims(candidate: dict[str, Any], opinion: AgentOpinion) -> 
     plan = candidate.get("trade_plan") or {}
     allowed: set[Decimal] = set()
 
-    # Raw source text is the only source allowed to substantiate provider levels.
+    # Only numbers explicitly labelled as entry/stop/target in the source
+    # substantiate provider levels. Unrelated numbers (dates, ticker codes,
+    # percentages, contract expiries) must never whitelist an AI price claim.
     source_text = " ".join((
         str(candidate.get("raw_text") or ""),
         str(candidate.get("entry_text") or ""),
     ))
-    for token in re.findall(r"(?<![A-Za-zА-Яа-я])\d+(?:[.,]\d+)?", source_text):
-        value = _decimal_key(token)
+    for match in _PRICE_CLAIM_RE.finditer(source_text):
+        value = _decimal_key(match.group(1))
         if value is not None:
             allowed.add(value)
 
