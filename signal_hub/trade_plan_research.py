@@ -9,7 +9,15 @@ def _clean(bars: list[dict[str, Any]]) -> list[dict[str, float]]:
     result = []
     for bar in bars or []:
         try:
-            item = {key: float(bar[key]) for key in ("open", "high", "low", "close")}
+            # Finam candles may encode numeric fields as {"value": ...}.
+            # Normalize that representation just like technical_confirmation
+            # does, while continuing to accept plain numeric OHLC values.
+            item = {}
+            for key in ("open", "high", "low", "close"):
+                raw_value = bar[key]
+                if isinstance(raw_value, dict):
+                    raw_value = raw_value.get("value")
+                item[key] = float(raw_value)
         except (KeyError, TypeError, ValueError, OverflowError):
             continue
         if not all(math.isfinite(v) and v > 0 for v in item.values()):

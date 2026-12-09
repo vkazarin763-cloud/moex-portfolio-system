@@ -30,6 +30,25 @@ class TradePlanResearchTests(unittest.TestCase):
             if metrics["trades"]:
                 self.assertIsNotNone(metrics["average_r"])
 
+    def test_finam_nested_ohlc_values_are_supported(self):
+        finam_bars = [
+            {key: {"value": value} for key, value in bar.items()}
+            for bar in self.bars
+        ]
+        result = research_trade_plan_methods(finam_bars, "LONG")
+        self.assertTrue(result["available"], result)
+        self.assertEqual(result["valid_h1_bars"], len(self.bars))
+        self.assertEqual(result["historical_samples"], 46)
+
+    def test_invalid_nested_ohlc_value_is_rejected(self):
+        finam_bars = [
+            {key: {"value": value} for key, value in bar.items()}
+            for bar in self.bars
+        ]
+        finam_bars[0]["open"] = {"unexpected": 100}
+        result = research_trade_plan_methods(finam_bars, "LONG")
+        self.assertEqual(result["valid_h1_bars"], len(self.bars) - 1)
+
     def test_short_side_is_supported(self):
         result = research_trade_plan_methods(self.bars, "SHORT")
         self.assertEqual(result["direction"], "SHORT")
