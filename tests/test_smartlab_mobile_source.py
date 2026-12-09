@@ -1,0 +1,72 @@
+import unittest
+from datetime import datetime
+from unittest.mock import patch
+from zoneinfo import ZoneInfo
+
+from signal_hub.sources import collect_page, _smartlab_mobile_published_at
+
+
+SMARTLAB_MOBILE_HTML = """
+<html><body>
+<div class="news-feed__list js-news-feed-list feed">
+  <div class="main__post-card" tid="1385542">
+    <section class="post-card">
+      <div class="post-card__header">
+        <a href="https://smart-lab.ru/profile/TraderOne/" class="post-card__photo-wrap">
+          <img alt="TraderOne"/>
+        </a>
+        <span class="post-card__name">
+          <a href="https://smart-lab.ru/profile/TraderOne/" class="post-card__name-link">TraderOne</a>
+        </span>
+        <span class="post-card__date">Сегодня в 18:14</span>
+      </div>
+      <div class="post-card__body">
+        <h3 class="post-card__title">SBER LONG</h3>
+        <div class="post-card__text">Вход в лонг по SBER, стоп 275, цель 290.</div>
+        <a href="https://smart-lab.ru/mobile/topic/1385542/" class="post-card__link"></a>
+      </div>
+    </section>
+  </div>
+</div>
+</body></html>
+"""
+
+
+class SmartLabMobileSourceTests(unittest.TestCase):
+    def test_mobile_card_preserves_ticker_direction_author_url_and_timestamp(self):
+        class Response:
+            text = SMARTLAB_MOBILE_HTML
+
+            def raise_for_status(self):
+                pass
+
+        with patch("signal_hub.sources.requests.get", return_value=Response()):
+            items = collect_page(
+                "smart-lab",
+                "https://smart-lab.ru/mobile/allsignals/?lenta=1",
+            )
+
+        self.assertEqual(len(items), 1)
+        item = items[0]
+        self.assertEqual(item["instrument"], "SBER@MISX")
+        self.assertEqual(item["direction"], "LONG")
+        self.assertEqual(item["author"], "TraderOne")
+        self.assertEqual(item["source_url"], "https://smart-lab.ru/mobile/topic/1385542/")
+        self.assertIsNotNone(item["published_at"])
+
+    def test_today_and_yesterday_are_parsed_in_moscow_timezone(self):
+        moscow = ZoneInfo("Europe/Moscow")
+        now = datetime(2026, 12, 9, 20, 0, tzinfo=moscow)
+
+        today = _smartlab_mobile_published_at("Сегодня в 18:14", now)
+        yesterday = _smartlab_mobile_published_at("Вчера в 18:14", now)
+
+        self.assertEqual(today, "2026-12-09T15:14:00+00:00")
+        self.assertEqual(yesterday, "2026-12-08T15:14:00+00:00")
+
+    def test_unknown_relative_timestamp_is_not_guessed(self):
+        self.assertIsNone(_smartlab_mobile_published_at("давно"))
+
+
+if __name__ == "__main__":
+    unittest.main()
