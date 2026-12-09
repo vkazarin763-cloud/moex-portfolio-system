@@ -171,7 +171,7 @@ def parse_signal(source: str, source_url: str, raw_text: str,
     if re.search(
         r"\bLONG\b|\bBUY\b|\bПОКУП(?:КА|АТЬ|АЮ|АЕМ|АЕТ|АЮТ|АЙТЕ|АЛ|АЛИ)\b|"
         r"\bЛОНГ\b|\bКУПИТЬ\b|\bВХОД\s+В\s+ЛОНГ\b|"
-        r"\bОТКРЫ(?:ТЬ|ВАЕМ|ВАЮ)\s+ЛОНГ\b",
+        r"\bОТКРЫ(?:ТЬ|ВАЕМ|ВАЮ)\s+ЛОНГ\b|\bНА\s+РОСТ\b|\bНА\s+ПОВЫШЕНИЕ\b",
         upper,
     ):
         direction = "LONG"
@@ -180,7 +180,8 @@ def parse_signal(source: str, source_url: str, raw_text: str,
         r"\bПРОДАЖА\b|\bПРОДАВАТЬ\b|\bПРОДАЮ\b|"
         r"\bПРОДАЕМ\b|\bПРОДАЁМ\b|\bПРОДАЕТ\b|"
         r"\bПРОДАЮТ\b|\bПРОДАЙТЕ\b|\bПРОДАТЬ\b|"
-        r"\bВХОД\s+В\s+ШОРТ\b|\bОТКРЫ(?:ТЬ|ВАЕМ|ВАЮ)\s+ШОРТ\b",
+        r"\bВХОД\s+В\s+ШОРТ\b|\bОТКРЫ(?:ТЬ|ВАЕМ|ВАЮ)\s+ШОРТ\b|"
+        r"\bНА\s+СНИЖЕНИЕ\b|\bНА\s+ПОНИЖЕНИЕ\b",
         upper,
     ):
         if direction is None:
