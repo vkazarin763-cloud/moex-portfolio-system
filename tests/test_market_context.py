@@ -16,8 +16,9 @@ class FakeResponse:
 
 
 class FakeSession:
-    def __init__(self, *, sector_falling=False, fail=False):
+    def __init__(self, *, sector_falling=False, no_members=False, fail=False):
         self.sector_falling = sector_falling
+        self.no_members = no_members
         self.fail = fail
         self.calls = []
         self.closed = False
@@ -43,7 +44,7 @@ class FakeSession:
             })
         if "/analytics/" in url:
             index_id = url.rsplit("/", 1)[-1].split(".", 1)[0]
-            members = ["SBER"] if index_id == "MOEXOG" else []
+            members = ["SBER"] if index_id == "MOEXOG" and not self.no_members else []
             return FakeResponse({
                 "analytics": {
                     "columns": ["SECID"],
@@ -85,6 +86,18 @@ class MarketContextTests(unittest.TestCase):
         context = result["by_signal_id"]["stock-2"]
         self.assertTrue(context["reliable"])
         self.assertIsNone(context["aligned"])
+
+    def test_stock_without_verified_sector_is_not_vetoed_by_broad_index_alone(self):
+        session = FakeSession(no_members=True)
+        result = fetch_market_context(
+            [{"signal_id": "stock-unknown", "instrument": "SBER@MISX", "direction": "SHORT"}],
+            now=self.now,
+            session=session,
+        )
+        context = result["by_signal_id"]["stock-unknown"]
+        self.assertTrue(context["reliable"])
+        self.assertIsNone(context["aligned"])
+        self.assertIsNone(context["sector"])
 
     def test_futures_use_broad_market_context_without_guessed_sector(self):
         session = FakeSession()
