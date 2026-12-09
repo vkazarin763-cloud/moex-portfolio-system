@@ -118,16 +118,27 @@ def _smartlab_mobile_published_at(value: str | None, now: datetime | None = None
         day = current.astimezone(moscow).date() - timedelta(days=1)
     else:
         months = {
-            "января": 1, "февраля": 2, "марта": 3, "апреля": 4,
-            "мая": 5, "июня": 6, "июля": 7, "августа": 8,
-            "сентября": 9, "октября": 10, "ноября": 11, "декабря": 12,
+            "января": 1, "янв": 1, "февраля": 2, "фев": 2,
+            "марта": 3, "мар": 3, "апреля": 4, "апр": 4,
+            "мая": 5, "май": 5, "июня": 6, "июн": 6,
+            "июля": 7, "июл": 7, "августа": 8, "авг": 8,
+            "сентября": 9, "сен": 9, "сент": 9,
+            "октября": 10, "окт": 10, "ноября": 11, "ноя": 11,
+            "декабря": 12, "дек": 12,
         }
-        match = re.search(r"(\d{1,2})\s+([а-я]+)(?:\s+(\d{4}))?", text)
-        if not match or match.group(2) not in months:
-            return None
-        year = int(match.group(3) or current.astimezone(moscow).year)
+        match = re.search(r"(\\d{1,2})\\s+([а-я]+)(?:\\s+(\\d{4}))?", text)
+        if match and match.group(2) in months:
+            year = int(match.group(3) or current.astimezone(moscow).year)
+            month = months[match.group(2)]
+            day_number = int(match.group(1))
+        else:
+            numeric = re.search(r"(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{4}))?", text)
+            if not numeric:
+                return None
+            day_number, month = int(numeric.group(1)), int(numeric.group(2))
+            year = int(numeric.group(3) or current.astimezone(moscow).year)
         try:
-            day = datetime(year, months[match.group(2)], int(match.group(1))).date()
+            day = datetime(year, month, day_number).date()
         except ValueError:
             return None
 
@@ -263,11 +274,27 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
             title = title_node.get_text(" ", strip=True) if title_node else ""
             body_text = text_node.get_text(" ", strip=True) if text_node else ""
             raw = " ".join(part for part in (title, body_text) if part)
-            date_node = node.select_one(".post-card__date")
+            date_node = node.select_one(
+                ".post-card__date, .post-card__info time, time[datetime], time"
+            )
             if date_node:
-                published_at = _smartlab_mobile_published_at(
-                    date_node.get_text(" ", strip=True)
-                ) or published_at
+                date_value = (
+                    date_node.get("datetime")
+                    or date_node.get("data-timestamp")
+                    or date_node.get_text(" ", strip=True)
+                )
+                published_at = (
+                    _published_at(node)
+                    or _smartlab_mobile_published_at(date_value)
+                    or published_at
+                )
+            if not published_at:
+                for attribute in ("data-published-at", "data-date", "data-timestamp"):
+                    date_value = node.get(attribute)
+                    if date_value:
+                        published_at = _smartlab_mobile_published_at(str(date_value))
+                        if published_at:
+                            break
             post_link = node.select_one(
                 "a.post-card__link[href], a.post-card__title-link[href]"
             )
