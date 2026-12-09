@@ -690,6 +690,7 @@ class FinamSyncTests(unittest.TestCase):
                 return [{
                     "timestamp": "2026-12-04T10:08:00+00:00",
                     "close": {"value": "260.0"},
+                    "volume": {"value": "12"},
                     "is_data_snapshot": False,
                 }]
 
@@ -735,6 +736,7 @@ class FinamSyncTests(unittest.TestCase):
                 return [{
                     "timestamp": "2026-12-04T10:08:00+00:00",
                     "close": {"value": "260.0"},
+                    "volume": {"value": "12"},
                     "is_data_snapshot": True,
                 }]
 
