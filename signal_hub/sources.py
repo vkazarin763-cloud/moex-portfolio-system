@@ -65,6 +65,13 @@ PUBLIC_SOURCES = {
     ],
 }
 
+# Research-only sources are deliberately excluded from PUBLIC_SOURCES and FAST_SOURCES.
+# MOEXanalyst's public Telegram preview contains retrospective examples and its free
+# website tier is delayed; do not treat these posts as fresh actionable signals.
+RESEARCH_ONLY_SOURCES = {
+    "moexanalyst": ["https://t.me/s/moexanalyst"],
+}
+
 SIGNAL_HINT = re.compile(
     r"\b(long|short|buy|sell|\bлонг\b|\bшорт\b|покуп|продаж|сигнал|цель|тейк|стоп)\b",
     re.I,
