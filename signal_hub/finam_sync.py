@@ -10,6 +10,40 @@ from .market_hours import MoexTradingCalendar, market_for_instrument
 from datetime import date, datetime, timedelta, timezone
 
 
+def _fresh_closed_m1_quote(bars: list[dict], now: datetime,
+                            max_age_seconds: int) -> dict | None:
+    """Return the newest completed M1 close only when its close time is fresh."""
+    candidates = []
+    for bar in bars or []:
+        try:
+            if bar.get("is_data_snapshot") is True:
+                continue
+            started_at = _dt(bar["timestamp"])
+            if started_at.tzinfo is None:
+                started_at = started_at.replace(tzinfo=timezone.utc)
+            closed_at = started_at.astimezone(timezone.utc) + timedelta(minutes=1)
+            age_seconds = (now.astimezone(timezone.utc) - closed_at).total_seconds()
+            if not 0 <= age_seconds <= max_age_seconds:
+                continue
+            raw_close = bar["close"]
+            if isinstance(raw_close, dict):
+                raw_close = raw_close.get("value")
+            price = float(raw_close)
+            if price <= 0 or not __import__("math").isfinite(price):
+                continue
+            candidates.append((closed_at, price))
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+    if not candidates:
+        return None
+    closed_at, price = max(candidates, key=lambda item: item[0])
+    return {
+        "price": price,
+        "observed_at": closed_at.isoformat(),
+        "source": "Finam Trade API · completed M1 candle",
+    }
+
+
 def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
                       calendar: MoexTradingCalendar | None = None,
                       now: datetime | None = None,
@@ -41,6 +75,8 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
               "closed_by_reverse_signal": 0, "closed_by_time_exit": 0,
               "management_candidates": 0, "management_snapshots_saved": 0,
               "management_data_unavailable": 0, "management_errors": [],
+              "m1_fallback_attempts": 0, "m1_fallback_unavailable": 0,
+              "updated_open_trades_from_m1_bars": 0, "m1_fallback_errors": [],
               "comparison_snapshots_saved": 0, "comparison_data_unavailable": 0,
               **dedup,
               "option_chains_checked": 0, "option_contracts_resolved": 0,
@@ -140,23 +176,53 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
         except Exception as exc:
             result["errors"].append({"signal_id": item["signal_id"], "error": str(exc)[:300]})
     management_bars_cache: dict[str, list[dict]] = {}
+    m1_bars_cache: dict[str, list[dict]] = {}
     for instrument in ledger.open_trade_instruments():
-        quote = quotes.get(instrument)
-        if not quote:
-            continue
         market = market_for_instrument(instrument)
         if not session_is_open(sync_now_iso, market):
             result["skipped_outside_session_updates"] += 1
             continue
-        if not quote_is_fresh(quote):
+        quote = quotes.get(instrument)
+        used_m1_fallback = False
+        if not quote or not quote_is_fresh(quote):
+            result["m1_fallback_attempts"] += 1
+            try:
+                if hasattr(client, "historical_bars"):
+                    if instrument not in m1_bars_cache:
+                        m1_bars_cache[instrument] = client.historical_bars(
+                            instrument, "TIME_FRAME_M1",
+                            sync_now - timedelta(minutes=10), sync_now,
+                        )
+                    fallback_quote = _fresh_closed_m1_quote(
+                        m1_bars_cache[instrument], sync_now, max_quote_age_seconds,
+                    )
+                    if fallback_quote:
+                        quote = fallback_quote
+                        used_m1_fallback = True
+                    else:
+                        result["m1_fallback_unavailable"] += 1
+                else:
+                    result["m1_fallback_unavailable"] += 1
+            except Exception as exc:
+                result["m1_fallback_unavailable"] += 1
+                result["m1_fallback_errors"].append({
+                    "instrument": instrument, "error": str(exc)[:300],
+                })
+        if not quote or not quote_is_fresh(quote):
             result["skipped_stale_quote_updates"] += 1
             continue
         if not session_is_open(quote["observed_at"], market):
             result["skipped_outside_session_updates"] += 1
             continue
         try:
-            result["updated_open_trades"] += ledger.mark_to_market(
+            updated = ledger.mark_to_market(
                 instrument, quote["observed_at"], quote["price"], quote["source"])
+            result["updated_open_trades"] += updated
+            if used_m1_fallback:
+                result["updated_open_trades_from_m1_bars"] += updated
+                # M1 closes improve the displayed mark, but do not trigger exits:
+                # only a fresh live quote may drive SL/TP/reverse/time exit logic.
+                continue
 
             # Shadow-only H1 management: it records recommendations but never
             # changes the existing virtual-trade stop/target or closes a trade.
