@@ -14,6 +14,20 @@ def _parse_datetime(value: str) -> datetime:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
+def is_secondary_review_candidate(result: dict[str, Any]) -> bool:
+    """Return whether this signal's own filter result qualifies for secondary AI review."""
+    try:
+        age_hours = float(result.get("signal_age_hours"))
+        score = int(result.get("score") or 0)
+    except (TypeError, ValueError):
+        return False
+    return (
+        result.get("decision") == "digest"
+        and score >= 55
+        and 0 <= age_hours <= 12
+    )
+
+
 def evaluate_signal(
     signal: dict[str, Any],
     *,
