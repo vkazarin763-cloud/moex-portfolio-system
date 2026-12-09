@@ -49,16 +49,18 @@ class RunnerIntegrationTests(unittest.TestCase):
              "[260.0]", "SBER LONG", "complete", "[]", "provider-test", "fp-test"))
         db.commit()
         db.close()
+        self.plan = {
+            "available": True, "entry": 250.0, "stop": 245.0,
+            "targets": [257.5, 260.0], "reward_risk": [1.5, 2.0],
+            "quote_at": "2026-12-08T15:10:00+00:00",
+            "last_closed_h1_at": "2026-12-08T15:00:00+00:00",
+        }
         self.preview.write_text(json.dumps({"items": [{
             "signal_id": "a" * 64, "decision": "immediate", "score": 85,
+            "instrument": "SBER@MISX", "direction": "LONG",
             "published_at": "2026-12-08T15:00:00+00:00",
             "technical_confirmation": {"h1_confirmed": True, "trend_confirmed": True},
-            "trade_plan": {
-                "available": True, "entry": 250.0, "stop": 245.0,
-                "targets": [257.5, 260.0], "reward_risk": [1.5, 2.0],
-                "quote_at": "2026-12-08T15:10:00+00:00",
-                "last_closed_h1_at": "2026-12-08T15:00:00+00:00",
-            }
+            "trade_plan": self.plan
         }]}, ensure_ascii=False), encoding="utf-8")
 
     def tearDown(self):
@@ -119,6 +121,38 @@ class RunnerIntegrationTests(unittest.TestCase):
         self.assertEqual(captured["payload"]["origin"], "ai_agents")
         self.assertEqual(captured["payload"]["direction"], "LONG")
         self.assertEqual(captured["secret"], "test-secret")
+
+    def test_same_instrument_and_direction_are_reviewed_only_once(self):
+        second_id = "b" * 64
+        db = sqlite3.connect(self.database)
+        db.execute("""INSERT INTO signals VALUES
+            (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (second_id, "another-channel", "https://t.me/other/456", "other",
+             "2026-12-08T15:20:00+00:00", "2026-12-08T15:21:00+00:00",
+             "sber@misx", "LONG", "intraday", "H1", "251", 251.0, 246.0,
+             "[261.0]", "SBER LONG duplicate", "complete", "[]", "provider-2", "fp-2"))
+        db.commit()
+        db.close()
+        preview = json.loads(self.preview.read_text(encoding="utf-8"))
+        preview["items"].append({
+            "signal_id": second_id, "decision": "immediate", "score": 90,
+            "instrument": "sber@misx", "direction": "LONG",
+            "published_at": "2026-12-08T15:20:00+00:00",
+            "technical_confirmation": {"h1_confirmed": True, "trend_confirmed": True},
+            "trade_plan": {**self.plan, "entry": 251.0}
+        })
+        self.preview.write_text(json.dumps(preview), encoding="utf-8")
+
+        with patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}, clear=True):
+            with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
+                result = runner.run(self.preview, self.database, self.output)
+
+        self.assertEqual(result["shortlisted"], 2)
+        self.assertEqual(result["unique_candidates"], 1)
+        self.assertEqual(result["duplicate_candidates_collapsed"], 1)
+        self.assertEqual(result["reviewed"], 1)
+        self.assertEqual(result["approved"], 1)
+        self.assertEqual(result["items"][0]["signal_id"], second_id)
 
 
 if __name__ == "__main__":
