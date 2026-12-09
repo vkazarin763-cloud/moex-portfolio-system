@@ -54,7 +54,7 @@ class GroqOutputBudgetTests(unittest.TestCase):
             def read(self):
                 return json.dumps({
                     "usage": {"prompt_tokens": 100, "completion_tokens": 220, "total_tokens": 320},
-                    "choices": [{"finish_reason": "length", "message": {"content": "{\\"verdict\\":"}}],
+                    "choices": [{"finish_reason": "length", "message": {"content": "{"}}],
                 }).encode("utf-8")
         with patch("signal_hub.agents.groq.urllib.request.urlopen", return_value=TruncatedResponse()):
             reviewer = GroqReviewer(api_key="test-key", model="test-model")
