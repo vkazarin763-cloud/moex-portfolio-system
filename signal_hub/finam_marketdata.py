@@ -162,10 +162,10 @@ class FinamMarketData:
                         end_time: datetime) -> list[dict]:
         """Fetch read-only OHLC bars from the official Finam Trade REST API.
 
-        Finam documents H1 history for up to 30 days and D1 for up to 365 days.
+        Finam documents M1 history for up to 7 days, H1 for up to 30 days and D1 for up to 365 days.
         The caller is responsible for excluding unfinished candles.
         """
-        allowed = {"TIME_FRAME_H1", "TIME_FRAME_D"}
+        allowed = {"TIME_FRAME_M1", "TIME_FRAME_H1", "TIME_FRAME_D"}
         if timeframe not in allowed:
             raise ValueError(f"Unsupported confirmation timeframe: {timeframe}")
         if start_time.tzinfo is None or end_time.tzinfo is None:
