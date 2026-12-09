@@ -145,7 +145,7 @@ class SmartLabMobileSourceTests(unittest.TestCase):
             def raise_for_status(self):
                 pass
 
-        with patch("signal_hub.sources.requests.get", return_value=Response()), \\
+        with patch("signal_hub.sources.requests.get", return_value=Response()), \
              patch("signal_hub.sources._smartlab_mobile_published_at",
                    return_value="2026-12-09T15:14:00+00:00") as parse_date:
             items = collect_page(
