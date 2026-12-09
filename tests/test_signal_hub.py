@@ -680,6 +680,95 @@ class FinamSyncTests(unittest.TestCase):
             ledger.close()
 
 
+    def test_stale_live_quote_uses_fresh_closed_m1_bar_for_mark_only(self):
+        from datetime import datetime
+        from signal_hub.finam_sync import sync_finam_prices
+
+        class FakeFinamWithM1(FakeFinam):
+            def historical_bars(self, symbol, timeframe, start_time, end_time):
+                self.requested_timeframe = timeframe
+                return [{
+                    "timestamp": "2026-12-04T10:08:00+00:00",
+                    "close": {"value": "260.0"},
+                    "is_data_snapshot": False,
+                }]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal(
+                "telegram", "u", "SBER LONG интрадей",
+                published_at="2026-12-04T09:59:00+00:00",
+            )
+            ledger.save_signal(signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(
+                signal.signal_id, "2026-12-04T10:01:00+00:00", 250.0, "test",
+            ))
+            fake = FakeFinamWithM1({
+                "price": 251.0,
+                "observed_at": "2026-12-04T10:00:00+00:00",
+                "source": "Finam Trade API",
+            })
+            result = sync_finam_prices(
+                ledger, fake, AlwaysOpenTradingCalendar(),
+                now=datetime.fromisoformat("2026-12-04T10:10:00+00:00"),
+            )
+            row = ledger.db.execute(
+                "SELECT latest_price,latest_at,status FROM virtual_trades WHERE signal_id=?",
+                (signal.signal_id,),
+            ).fetchone()
+            self.assertEqual(fake.requested_timeframe, "TIME_FRAME_M1")
+            self.assertEqual(result["updated_open_trades"], 1)
+            self.assertEqual(result["updated_open_trades_from_m1_bars"], 1)
+            self.assertEqual(row[0], 260.0)
+            self.assertEqual(row[1], "2026-12-04T10:09:00+00:00")
+            self.assertEqual(row[2], "open")
+            self.assertEqual(result["closed_by_stop_loss"], 0)
+            self.assertEqual(result["closed_by_take_profit"], 0)
+            ledger.close()
+
+    def test_stale_or_snapshot_m1_bar_does_not_update_open_trade(self):
+        from datetime import datetime
+        from signal_hub.finam_sync import sync_finam_prices
+
+        class FakeFinamWithM1(FakeFinam):
+            def historical_bars(self, symbol, timeframe, start_time, end_time):
+                return [{
+                    "timestamp": "2026-12-04T10:08:00+00:00",
+                    "close": {"value": "260.0"},
+                    "is_data_snapshot": True,
+                }]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal(
+                "telegram", "u", "SBER LONG интрадей",
+                published_at="2026-12-04T09:59:00+00:00",
+            )
+            ledger.save_signal(signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(
+                signal.signal_id, "2026-12-04T10:01:00+00:00", 250.0, "test",
+            ))
+            fake = FakeFinamWithM1({
+                "price": 251.0,
+                "observed_at": "2026-12-04T10:00:00+00:00",
+                "source": "Finam Trade API",
+            })
+            result = sync_finam_prices(
+                ledger, fake, AlwaysOpenTradingCalendar(),
+                now=datetime.fromisoformat("2026-12-04T10:10:00+00:00"),
+            )
+            row = ledger.db.execute(
+                "SELECT latest_price,status FROM virtual_trades WHERE signal_id=?",
+                (signal.signal_id,),
+            ).fetchone()
+            self.assertEqual(result["updated_open_trades"], 0)
+            self.assertEqual(result["skipped_stale_quote_updates"], 1)
+            self.assertEqual(row[0], 250.0)
+            self.assertEqual(row[1], "open")
+            ledger.close()
+
+
+
 class FakeResponse:
     def __init__(self, payload):
         self.payload = payload
