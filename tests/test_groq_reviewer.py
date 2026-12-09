@@ -26,3 +26,13 @@ class FakeGroqResponse:
                 }
             }]
         }).encode("utf-8")
+
+
+class GroqRequestHeadersTests(unittest.TestCase):
+    def test_request_uses_descriptive_user_agent(self):
+        with patch("signal_hub.agents.groq.urllib.request.urlopen",
+                   return_value=FakeGroqResponse()) as urlopen:
+            reviewer = GroqReviewer(api_key="test-key", model="test-model")
+            reviewer.review({"instrument": "SBER@MISX", "direction": "LONG"})
+        request = urlopen.call_args.args[0]
+        self.assertIn("moex-portfolio-system/1.0", request.get_header("User-agent"))
