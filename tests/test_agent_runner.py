@@ -11,6 +11,8 @@ from signal_hub.agents import runner
 
 
 class ApprovingReviewer:
+    usage_events = [{"prompt_tokens": 120, "completion_tokens": 30, "total_tokens": 150}]
+
     def review(self, candidate):
         return AgentOpinion("test_ai", "approve", 90, ("Тестовое подтверждение",))
 
@@ -73,6 +75,8 @@ class RunnerIntegrationTests(unittest.TestCase):
         self.assertEqual(result["status"], "reviewed_no_gateway")
         self.assertEqual(result["approved"], 1)
         self.assertEqual(result["delivered"], 0)
+        self.assertEqual(result["token_usage"]["run"]["groq"]["total_tokens"], 150)
+        self.assertEqual(result["token_usage"]["today_moscow"]["groq"]["total_tokens"], 150)
         self.assertTrue(self.output.exists())
 
     def test_missing_ai_key_skips_review_and_never_delivers(self):
@@ -82,6 +86,7 @@ class RunnerIntegrationTests(unittest.TestCase):
         self.assertEqual(result["status"], "skipped_no_ai_provider")
         self.assertEqual(result["reviewed"], 0)
         self.assertEqual(result["delivered"], 0)
+        self.assertEqual(result["token_usage"]["run_total"]["total_tokens"], 0)
         reviewer.assert_not_called()
 
     def test_gateway_credentials_alone_do_not_enable_delivery(self):

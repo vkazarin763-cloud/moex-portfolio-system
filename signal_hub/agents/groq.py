@@ -10,6 +10,14 @@ from .core import AgentOpinion
 from .json_output import parse_json_object
 
 
+def _optional_token_count(value: Any) -> int | None:
+    try:
+        count = int(value)
+    except (TypeError, ValueError):
+        return None
+    return count if count >= 0 else None
+
+
 class GroqReviewer:
     """Single compact Groq review call per shortlisted signal; never sends orders."""
 
@@ -18,6 +26,7 @@ class GroqReviewer:
         self.api_key = (api_key if api_key is not None else os.getenv("GROQ_API_KEY", "")).strip()
         self.model = model or os.getenv("GROQ_MODEL") or "qwen/qwen3.8-27b"
         self.timeout = timeout
+        self.usage_events: list[dict[str, int | None]] = []
         if not self.api_key:
             raise RuntimeError("GROQ_API_KEY is not configured")
 
@@ -93,6 +102,13 @@ class GroqReviewer:
             raise RuntimeError(
                 f"Groq API connection error: {type(exc).__name__}"
             ) from exc
+        usage = result.get("usage") if isinstance(result, dict) else None
+        usage = usage if isinstance(usage, dict) else {}
+        self.usage_events.append({
+            "prompt_tokens": _optional_token_count(usage.get("prompt_tokens")),
+            "completion_tokens": _optional_token_count(usage.get("completion_tokens")),
+            "total_tokens": _optional_token_count(usage.get("total_tokens")),
+        })
         try:
             content = result["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
