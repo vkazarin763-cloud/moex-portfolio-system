@@ -24,6 +24,16 @@ MAX_WORKERS = 8
 REQUEST_TIMEOUT_SECONDS = 12
 
 
+def _instrument_class(instrument: str | None) -> str:
+    """Classify parsed MOEX instruments for diagnostics only; never changes eligibility."""
+    market = str(instrument or "").upper().rsplit("@", 1)[-1]
+    if market == "MISX":
+        return "stocks"
+    if market in {"FORTS", "RTSX", "RUSX"}:
+        return "futures"
+    return "unresolved"
+
+
 def _duplicate_observation_breakdown(
     duplicate_candidates: int,
     repeat_observations: int,
@@ -69,7 +79,8 @@ def main() -> None:
                "candidates_with_targets": 0, "candidates_without_target_marker": 0,
                "candidates_with_unparsed_target_marker": 0, "pages_ok": 0,
                "rejected_missing_instrument": 0, "rejected_invalid_direction": 0,
-               "rejected_unsupported_market": 0}
+               "rejected_unsupported_market": 0,
+               "instrument_class_counts": {"stocks": 0, "futures": 0, "unresolved": 0}}
         for name in FAST_SOURCES
     }
     skipped_options = 0
@@ -115,6 +126,8 @@ def main() -> None:
                     source_stats[source]["candidates_without_target_marker"] += 1
 
                 instrument = str(signal.get("instrument") or "").upper()
+                instrument_class = _instrument_class(instrument)
+                source_stats[source]["instrument_class_counts"][instrument_class] += 1
                 direction = signal.get("direction")
                 review_reasons = []
                 if target_status == "marker_unparsed":
@@ -258,6 +271,13 @@ def main() -> None:
         ),
         "distinct_direction_counts": direction_counts,
         "source_statistics": source_stats,
+        "instrument_class_counts": {
+            market: sum(stats["instrument_class_counts"][market] for stats in source_stats.values())
+            for market in ("stocks", "futures", "unresolved")
+        },
+        "instrument_class_counts_by_source": {
+            source: stats["instrument_class_counts"] for source, stats in source_stats.items()
+        },
         "provider_take_profit_coverage": {
             "signals_with_provider_targets": sum(
                 stats["signals_with_provider_targets"] for stats in source_stats.values()
