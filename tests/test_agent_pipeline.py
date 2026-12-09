@@ -51,6 +51,43 @@ class AgentPipelineTests(unittest.TestCase):
         result = review_candidate(candidate, ApprovingAI())
         self.assertEqual(result.status, "approved")
 
+    def test_equity_secondary_threshold_is_50_without_weakening_other_gates(self):
+        candidate = {**self.candidate, "review_tier": "secondary",
+                     "filter_result": {"score": 50}}
+        result = review_candidate(candidate, ApprovingAI())
+        self.assertEqual(result.status, "approved")
+
+        candidate["technical_confirmation"] = {
+            "h1_confirmed": True, "trend_confirmed": False
+        }
+        result = review_candidate(candidate, ApprovingAI())
+        self.assertEqual(result.status, "rejected")
+
+    def test_ai_unverified_price_claim_is_downgraded(self):
+        class HallucinatingAI:
+            def review(self, candidate):
+                return AgentOpinion(
+                    "test_ai", "approve", 95,
+                    ("Указаны цена входа (12.290), стоп-лосс (12.310) и тейк-профит (12.230)",)
+                )
+        result = review_candidate(self.candidate, HallucinatingAI())
+        self.assertEqual(result.status, "rejected")
+        ai_opinion = result.opinions[-1]
+        self.assertEqual(ai_opinion.verdict, "uncertain")
+        self.assertLessEqual(ai_opinion.confidence, 40)
+        self.assertTrue(any("неподтверждённые цены" in x for x in ai_opinion.reasons))
+        self.assertTrue(ai_opinion.blockers)
+
+    def test_ai_price_claim_matching_verified_plan_is_allowed(self):
+        class PlanAwareAI:
+            def review(self, candidate):
+                return AgentOpinion(
+                    "test_ai", "approve", 90,
+                    ("Цена входа 250.0, стоп 245.0, тейк-профит 260.0",)
+                )
+        result = review_candidate(self.candidate, PlanAwareAI())
+        self.assertEqual(result.status, "approved")
+
     def test_ai_uncertainty_never_publishes(self):
         result = review_candidate(self.candidate, UncertainAI())
         self.assertEqual(result.status, "rejected")
