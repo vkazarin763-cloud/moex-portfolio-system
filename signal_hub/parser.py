@@ -15,6 +15,7 @@ MOEX_STOCK_TICKERS = {
     "SNGS", "SNGSP", "SVCB", "T", "TATN", "TATNP", "TRNFP", "UGLD",
     "VKCO", "VTBR", "X5", "YDEX", "ALROSA", "LUKOIL", "SBRF",
     "ASTR", "BELU", "BANE", "BANEP", "BSPBP", "CARM", "DATA", "DIAS",
+    "MGNT", "MTLRP", "SGZH", "SVAV", "UNAC", "BAZA", "SOFL", "SOFLP",
     "EUTR", "FEES", "GEMC", "GLTR", "HYDR", "IVAT", "KMAZ", "LEAS",
     "LSNG", "LSNGP", "MAGE", "MAGEP", "MGTSP", "MSNG", "MSRS", "MSTT",
     "MVID", "NKHP", "NMTP", "NKNCP", "NKNC", "OGKB", "OKEY",
@@ -38,6 +39,13 @@ TICKER_ALIASES = {"ALROSA": "ALRS", "LUKOIL": "LKOH", "SBRF": "SBER"}
 # ambiguous generic words are intentionally omitted.
 STOCK_NAME_ALIASES = {
     "SBER": ("сбербанк", "сбер"),
+    "MGNT": ("магнит",),
+    "MTLRP": ("мечел-преф", "мечел привилегированные", "мечел преф"),
+    "SGZH": ("сегежа", "сегежа групп"),
+    "SVAV": ("соллерс",),
+    "UNAC": ("оак", "объединенная авиастроительная корпорация", "объединённая авиастроительная корпорация"),
+    "BAZA": ("iбазис", "ибазис"),
+    "SOFL": ("софтлайн",),
     "GAZP": ("газпром",),
     "LKOH": ("лукойл",),
     "ROSN": ("роснефть",),
