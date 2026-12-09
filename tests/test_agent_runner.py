@@ -127,6 +127,23 @@ class RunnerIntegrationTests(unittest.TestCase):
         self.assertEqual(captured["payload"]["direction"], "LONG")
         self.assertEqual(captured["secret"], "test-secret")
 
+    def test_delivery_failure_keeps_actionable_error_in_summary(self):
+        env = {"GROQ_API_KEY": "test-key", "AGENT_GATEWAY_URL": "https://gateway.example",
+               "AGENT_GATEWAY_SECRET": "test-secret", "AGENT_DELIVERY_ENABLED": "true"}
+        with patch.dict(os.environ, env, clear=True):
+            with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
+                with patch.object(runner, "_gateway_send",
+                                  side_effect=RuntimeError("Gateway HTTP 403: invalid secret")):
+                    result = runner.run(self.preview, self.database, self.output)
+        self.assertEqual(result["approved"], 1)
+        self.assertEqual(result["delivered"], 0)
+        self.assertEqual(result["delivery_failures"], 1)
+        self.assertEqual(result["delivery_errors"][0]["instrument"], "SBER@MISX")
+        self.assertIn("HTTP 403", result["delivery_errors"][0]["message"])
+        saved = json.loads(self.output.read_text(encoding="utf-8"))
+        self.assertEqual(saved["items"][0]["delivery_error"]["type"], "RuntimeError")
+        self.assertIn("invalid secret", saved["items"][0]["delivery_error"]["message"])
+
     def test_same_instrument_and_direction_are_reviewed_only_once(self):
         second_id = "b" * 64
         db = sqlite3.connect(self.database)
