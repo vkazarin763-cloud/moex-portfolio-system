@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import time
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -42,15 +43,25 @@ def _table_rows(payload: dict[str, Any], table_name: str) -> list[dict[str, Any]
 
 
 def _get_json(session: requests.Session, path: str, params: dict[str, Any]) -> dict[str, Any]:
-    response = session.get(
-        f"{MOEX_ISS}{path}",
-        params={**params, "iss.meta": "off"},
-        timeout=12,
-        # Keep the custom Russian root CA scoped to MOEX ISS only.
-        # Finam and other HTTPS requests continue using the normal system bundle.
-        verify=os.getenv("MOEX_CA_BUNDLE") or True,
-    )
-    response.raise_for_status()
+    response = None
+    for attempt in range(3):
+        try:
+            response = session.get(
+                f"{MOEX_ISS}{path}",
+                params={**params, "iss.meta": "off"},
+                timeout=12,
+                # The workflow combines the system trust store with the pinned
+                # Russian root. Never disable certificate verification.
+                verify=os.getenv("MOEX_CA_BUNDLE") or os.getenv("REQUESTS_CA_BUNDLE") or True,
+            )
+            response.raise_for_status()
+            break
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+            if attempt == 2:
+                raise
+            time.sleep(0.25 * (attempt + 1))
+    if response is None:
+        raise RuntimeError("MOEX ISS request did not return a response")
     payload = response.json()
     if not isinstance(payload, dict):
         raise ValueError("MOEX ISS returned a non-object response")
