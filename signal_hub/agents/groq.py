@@ -54,7 +54,7 @@ class GroqReviewer:
         payload = {
             "model": self.model,
             "temperature": 0,
-            "max_tokens": 220,
+            "max_tokens": 512,
             "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": system},
@@ -65,7 +65,11 @@ class GroqReviewer:
             "https://api.groq.com/openai/v1/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
             headers={"Authorization": f"Bearer {self.api_key}",
-                     "Content-Type": "application/json"}, method="POST",
+                     "Content-Type": "application/json",
+                     # urllib otherwise sends Python-urllib/<version>, which
+                     # Groq Cloudflare can reject with browser-signature 1010.
+                     "User-Agent": "moex-portfolio-system/1.0 (+https://github.com/vkazarin763-cloud/moex-portfolio-system)"},
+            method="POST",
         )
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
@@ -110,9 +114,14 @@ class GroqReviewer:
             "total_tokens": _optional_token_count(usage.get("total_tokens")),
         })
         try:
-            content = result["choices"][0]["message"]["content"]
+            choice = result["choices"][0]
+            content = choice["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
             raise RuntimeError("Groq API response has no message content") from exc
+        if choice.get("finish_reason") == "length":
+            raise RuntimeError(
+                "Groq response was truncated at max_tokens; increase output budget or shorten the review input"
+            )
         data = parse_json_object(content, "Groq")
         verdict = str(data.get("verdict") or "uncertain").lower()
         if verdict not in {"approve", "reject", "uncertain"}:
