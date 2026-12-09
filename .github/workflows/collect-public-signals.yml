@@ -456,7 +456,13 @@ jobs:
                   verified_futures=verified_futures,
               )
               trade_plan = {"available": False, "reason": "candidate not eligible for immediate review"}
-              if result.get("decision") == "immediate":
+              review_age_ok = 0 <= age_hours <= 12
+              secondary_review_candidate = (
+                  result.get("decision") == "digest"
+                  and int(result.get("score") or 0) >= 55
+                  and review_age_ok
+              )
+              if result.get("decision") == "immediate" or secondary_review_candidate:
                   if not cached_bars or finam is None:
                       trade_plan = {"available": False, "reason": "Finam H1 history or client unavailable"}
                   else:
@@ -487,7 +493,11 @@ jobs:
           preview = {
               "mode": "shadow_preview_only_no_telegram_messages_sent",
               "scope": "MOEX stocks and futures; options excluded",
-              "thresholds": {"immediate": 70, "digest": 45, "archive_below": 45},
+              "thresholds": {
+                  "immediate": 70, "digest": 45, "archive_below": 45,
+                  "secondary_ai_review": {"minimum_score": 55, "max_age_hours": 12,
+                                          "requires_trade_plan": True},
+              },
               "technical_confirmation": "Finam Trade API H1 and D1 historical bars; closed candles only; no points on missing/invalid data",
               "technical_instruments_checked": sum(1 for value in bars_cache.values() if value),
               "technical_instruments_with_errors": len(technical_errors),
