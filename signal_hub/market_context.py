@@ -246,7 +246,12 @@ def fetch_market_context(
             expected = "UP" if direction == "LONG" else "DOWN"
             opposite = "DOWN" if direction == "LONG" else "UP"
             aligned: bool | None
-            if observations and all(value == expected for value in observations):
+            if mic in {"RTSX", "RUSX"}:
+                # IMOEX is informational for futures until the exact underlying
+                # is resolved from verified contract metadata; never reject a
+                # currency/commodity future using an unrelated equity index.
+                aligned = None
+            elif observations and all(value == expected for value in observations):
                 aligned = True
             elif observations and all(value == opposite for value in observations):
                 aligned = False
@@ -285,6 +290,8 @@ def fetch_market_context(
                     if aligned is True else
                     ["Общий рынок и сектор движутся против направления сигнала"]
                     if aligned is False else
+                    ["Для фьючерса общий индекс справочный; базовый актив не сопоставлен"]
+                    if mic in {"RTSX", "RUSX"} else
                     ["Контекст смешанный или недостаточно данных для однозначного вывода"]
                 ),
             }
