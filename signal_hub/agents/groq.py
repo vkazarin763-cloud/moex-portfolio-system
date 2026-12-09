@@ -65,7 +65,7 @@ class GroqReviewer:
         payload = {
             "model": self.model,
             "temperature": 0,
-            "max_tokens": 512,
+            "max_tokens": 320,
             "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": system},

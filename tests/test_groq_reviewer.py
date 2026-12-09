@@ -64,7 +64,7 @@ class GroqOutputBudgetTests(unittest.TestCase):
             reviewer.review({"instrument": "SBER@MISX", "direction": "LONG"})
         request = urlopen.call_args.args[0]
         payload = json.loads(request.data.decode("utf-8"))
-        self.assertEqual(payload["max_tokens"], 512)
+        self.assertEqual(payload["max_tokens"], 320)
 
     def test_length_finish_reason_is_reported_as_truncation(self):
         class TruncatedResponse(FakeGroqResponse):
