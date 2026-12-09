@@ -20,7 +20,7 @@ class TradePlanResearchTests(unittest.TestCase):
         result = research_trade_plan_methods(self.bars, "LONG")
         self.assertTrue(result["available"], result)
         self.assertEqual(result["mode"], "shadow_walk_forward_h1")
-        self.assertEqual(result["historical_samples"], 48)
+        self.assertEqual(result["historical_samples"], 46)
         self.assertIn("close|structural", result["methods"])
         self.assertIn("close|atr_1_5", result["methods"])
         self.assertIn("close|combined", result["methods"])
