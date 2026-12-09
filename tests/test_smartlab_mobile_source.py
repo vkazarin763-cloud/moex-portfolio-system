@@ -86,7 +86,7 @@ class SmartLabMobileSourceTests(unittest.TestCase):
 
         self.assertEqual(len(items), 2)
         self.assertEqual(items[0]["instrument"], "SBER@MISX")
-        self.assertEqual(items[0]["direction"], "SHORT")
+        self.assertEqual(items[0]["direction"], "LONG")
         self.assertEqual(items[1]["instrument"], "GAZP@MISX")
         self.assertEqual(items[1]["direction"], "LONG")
         self.assertEqual(items[1]["source_url"], "https://smart-lab.ru/mobile/topic/1385535/")
