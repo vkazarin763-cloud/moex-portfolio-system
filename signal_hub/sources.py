@@ -14,7 +14,7 @@ from .option_strategy_parser import analyze_option_strategy, extract_option_legs
 
 # Public pages only. Telegram sources are public preview pages; no private groups or user sessions.
 PUBLIC_SOURCES = {
-    "smart-lab": ["https://smart-lab.ru/allsignals/list/"],
+    "smart-lab": ["https://smart-lab.ru/mobile/allsignals/?lenta=1"],
     "tradingview": [
         "https://www.tradingview.com/markets/stocks-russia/ideas/",
         "https://ru.tradingview.com/symbols/RUS-MOEX/ideas/",
@@ -93,10 +93,60 @@ def _published_at(node) -> str | None:
     return None
 
 
+def _smartlab_mobile_published_at(value: str | None, now: datetime | None = None) -> str | None:
+    """Parse Smart-Lab's Russian relative timestamps into an aware UTC timestamp."""
+    if not value:
+        return None
+    from zoneinfo import ZoneInfo
+
+    moscow = ZoneInfo("Europe/Moscow")
+    current = now or datetime.now(moscow)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=moscow)
+    text = value.strip().lower().replace("ё", "е")
+    clock = re.search(r"(\d{1,2}):(\d{2})", text)
+    if not clock:
+        return None
+    hour, minute = int(clock.group(1)), int(clock.group(2))
+    if hour > 23 or minute > 59:
+        return None
+
+    if "сегодня" in text:
+        day = current.astimezone(moscow).date()
+    elif "вчера" in text:
+        from datetime import timedelta
+        day = current.astimezone(moscow).date() - timedelta(days=1)
+    else:
+        months = {
+            "января": 1, "февраля": 2, "марта": 3, "апреля": 4,
+            "мая": 5, "июня": 6, "июля": 7, "августа": 8,
+            "сентября": 9, "октября": 10, "ноября": 11, "декабря": 12,
+        }
+        match = re.search(r"(\d{1,2})\s+([а-я]+)(?:\s+(\d{4}))?", text)
+        if not match or match.group(2) not in months:
+            return None
+        year = int(match.group(3) or current.astimezone(moscow).year)
+        try:
+            day = datetime(year, months[match.group(2)], int(match.group(1))).date()
+        except ValueError:
+            return None
+
+    try:
+        local = datetime(day.year, day.month, day.day, hour, minute, tzinfo=moscow)
+    except ValueError:
+        return None
+    return local.astimezone(timezone.utc).isoformat()
+
+
 def _candidate_nodes(soup: BeautifulSoup, source: str | None = None):
-    # Smart-Lab's all-signals page renders one signal per h3.feed.title row.
-    # Selecting the whole page (the previous fallback) loses row-level authors.
+    # Smart-Lab mobile all-signals feed has one self-contained post card per idea.
+    # Prefer it so authors, timestamps and post links are preserved independently.
     if source == "smart-lab":
+        mobile_cards = soup.select(".main__post-card")
+        if mobile_cards:
+            yield from mobile_cards
+            return
+        # Legacy desktop all-signals page fallback.
         rows = soup.select("h3.feed.title")
         if rows:
             yield from rows
@@ -119,6 +169,7 @@ def _candidate_nodes(soup: BeautifulSoup, source: str | None = None):
 def _extract_provider_author(node, source: str) -> str | None:
     if source == "smart-lab":
         selectors = (
+            ".post-card__name-link",
             ".inside a.user[href*='/profile/']",
             "a.user[href*='/profile/']",
             "a[href*='/profile/']", "a[href*='/user/']",
@@ -205,7 +256,26 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
     if source == "etpinvest":
         return _collect_etpinvest_positions(soup, url)
     for node in _candidate_nodes(soup, source):
-        raw = node.get_text(" ", strip=True)
+        published_at = _published_at(node)
+        if source == "smart-lab" and node.select_one(".post-card__body"):
+            title_node = node.select_one(".post-card__title")
+            text_node = node.select_one(".post-card__text")
+            title = title_node.get_text(" ", strip=True) if title_node else ""
+            body_text = text_node.get_text(" ", strip=True) if text_node else ""
+            raw = " ".join(part for part in (title, body_text) if part)
+            date_node = node.select_one(".post-card__date")
+            if date_node:
+                published_at = _smartlab_mobile_published_at(
+                    date_node.get_text(" ", strip=True)
+                ) or published_at
+            post_link = node.select_one(
+                "a.post-card__link[href], a.post-card__title-link[href]"
+            )
+            item_url = urljoin(url, post_link["href"]) if post_link else url
+        else:
+            raw = node.get_text(" ", strip=True)
+            link = node.find("a", href=True)
+            item_url = urljoin(url, link["href"]) if link else url
         if not raw:
             continue
         if source == "tradingview":
@@ -218,10 +288,8 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
                     if symbol in MOEX_STOCK_TICKERS:
                         raw = f"MOEX:{symbol} {raw}"
                         break
-        link = node.find("a", href=True)
-        item_url = urljoin(url, link["href"]) if link else url
         author = _extract_provider_author(node, source)
-        signal = parse_signal(source, item_url, raw, _published_at(node), author)
+        signal = parse_signal(source, item_url, raw, published_at, author)
         collected.append(signal.to_dict())
     return collected
 
