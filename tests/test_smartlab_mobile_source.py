@@ -116,5 +116,49 @@ class SmartLabMobileSourceTests(unittest.TestCase):
         self.assertIsNone(_smartlab_mobile_published_at("давно"))
 
 
+    def test_live_style_smartlab_card_parses_direction_and_relative_time(self):
+        html = """
+        <div class="news-feed__list js-news-feed-list feed">
+          <div class="main__post-card bluid_241047" tid="1385542">
+            <section class="post-card">
+              <div class="post-card__header">
+                <div class="post-card__info">
+                  <span class="post-card__name"><a class="post-card__name-link"
+                    href="/profile/TradingSilence/">TradingSilence</a></span>
+                  <span class="post-card__date">Сегодня в 18:14</span>
+                </div>
+              </div>
+              <div class="post-card__body">
+                <h3 class="post-card__title">Сбер: часовой Gartley после подъёма</h3>
+                <div class="post-card__text">На часовом графике акции Сбера появился
+                  Gartley на снижение. Первая цель модели — около 279,66 рубля.</div>
+                <a href="/mobile/topic/1385542/" class="post-card__link"></a>
+              </div>
+            </section>
+          </div>
+        </div>
+        """
+
+        class Response:
+            text = html
+
+            def raise_for_status(self):
+                pass
+
+        with patch("signal_hub.sources.requests.get", return_value=Response()), \
+             patch("signal_hub.sources._smartlab_mobile_published_at",
+                   return_value="2026-12-09T15:14:00+00:00") as parse_date:
+            items = collect_page(
+                "smart-lab",
+                "https://smart-lab.ru/mobile/allsignals/?lenta=1",
+            )
+            parse_date.assert_called_once_with("Сегодня в 18:14")
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["instrument"], "SBER@MISX")
+        self.assertEqual(items[0]["direction"], "SHORT")
+        self.assertEqual(items[0]["published_at"], "2026-12-09T15:14:00+00:00")
+        self.assertEqual(items[0]["source_url"], "https://smart-lab.ru/mobile/topic/1385542/")
+
 if __name__ == "__main__":
     unittest.main()
