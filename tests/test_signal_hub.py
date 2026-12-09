@@ -723,7 +723,7 @@ class MoexTradingCalendarTests(unittest.TestCase):
             def __init__(self):
                 self.calls = 0
 
-            def get(self, url, params, timeout):
+            def get(self, url, params, timeout, verify=True):
                 self.calls += 1
                 return FakeResponse({
                     "timetable": {
