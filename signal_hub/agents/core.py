@@ -4,7 +4,10 @@ from dataclasses import asdict, dataclass
 import math
 import re
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from typing import Any, Protocol
+
+from ..signal_filter import secondary_review_threshold
 
 
 @dataclass(frozen=True)
@@ -35,6 +38,65 @@ class AgentDecision:
 
 class AIReviewer(Protocol):
     def review(self, candidate: dict[str, Any]) -> AgentOpinion: ...
+
+
+_PRICE_CLAIM_RE = re.compile(
+    r"(?:цена\\s+входа|entry(?:\\s+price)?|стоп(?:[\\s-]*лосс)?|"
+    r"stop(?:[\\s-]*loss)?|тейк(?:[\\s-]*профит)?|take[\\s-]*profit|"
+    r"цель\\s*(?:tp\\d*)?|tp\\d*)\\s*[:=]?\\s*[\\(\\[]?\\s*"
+    r"(-?\\d+(?:[.,]\\d+)?)",
+    re.IGNORECASE,
+)
+
+
+def _decimal_key(value: Any) -> Decimal | None:
+    try:
+        parsed = Decimal(str(value).replace(",", ".").strip())
+        return parsed if parsed.is_finite() else None
+    except (InvalidOperation, TypeError, ValueError):
+        return None
+
+
+def _guard_ai_price_claims(candidate: dict[str, Any], opinion: AgentOpinion) -> AgentOpinion:
+    """Downgrade AI reviews that attribute unsupported price levels to a signal."""
+    plan = candidate.get("trade_plan") or {}
+    allowed: set[Decimal] = set()
+
+    # Raw source text is the only source allowed to substantiate provider levels.
+    source_text = " ".join((
+        str(candidate.get("raw_text") or ""),
+        str(candidate.get("entry_text") or ""),
+    ))
+    for token in re.findall(r"(?<![A-Za-zА-Яа-я])\\d+(?:[.,]\\d+)?", source_text):
+        value = _decimal_key(token)
+        if value is not None:
+            allowed.add(value)
+
+    # System-generated levels are trusted only when the deterministic plan passed.
+    if isinstance(plan, dict) and plan.get("available") is True:
+        for value in [plan.get("entry"), plan.get("stop"), *(plan.get("targets") or [])]:
+            parsed = _decimal_key(value)
+            if parsed is not None:
+                allowed.add(parsed)
+
+    claims = []
+    for reason in (*opinion.reasons, *opinion.blockers):
+        for match in _PRICE_CLAIM_RE.finditer(str(reason)):
+            claimed = _decimal_key(match.group(1))
+            if claimed is not None and claimed not in allowed:
+                claims.append(match.group(1))
+
+    if not claims:
+        return opinion
+    unique_claims = ", ".join(dict.fromkeys(claims))
+    return AgentOpinion(
+        opinion.agent, "uncertain", min(opinion.confidence, 40),
+        opinion.reasons + (
+            "AI указал неподтверждённые цены "
+            f"({unique_claims}); ценовые утверждения не принимаются.",
+        ),
+        opinion.blockers + ("AI price claim is not grounded in source text or verified trade plan",),
+    )
 
 
 def _timestamp(value: Any) -> datetime | None:
@@ -198,7 +260,7 @@ def review_candidate(candidate: dict[str, Any], ai_reviewer: AIReviewer) -> Agen
     equity = _equity_analyst(candidate)
     market_context = _market_context_analyst(candidate)
     try:
-        ai = ai_reviewer.review(candidate)
+        ai = _guard_ai_price_claims(candidate, ai_reviewer.review(candidate))
     except Exception as exc:
         ai = AgentOpinion("ai_reviewer", "uncertain", 0,
                           (f"AI-проверка недоступна: {type(exc).__name__}: {str(exc)[:240]}",))
@@ -212,7 +274,10 @@ def review_candidate(candidate: dict[str, Any], ai_reviewer: AIReviewer) -> Agen
     except (TypeError, ValueError):
         score = 0
     tier = str(candidate.get("review_tier") or "primary")
-    required_score = 55 if tier == "secondary" else 70
+    required_score = (
+        secondary_review_threshold(candidate.get("instrument"))
+        if tier == "secondary" else 70
+    )
     approved = (source.verdict == "approve" and critic.verdict == "approve"
                 and ai_ok and evidence_path and not blockers and score >= required_score)
     reasons = [f"Подтверждение агентов: {consensus}/{len(opinions)}"]
