@@ -63,7 +63,6 @@ def _index_trend(
             "from": (today_moscow - timedelta(days=180)).isoformat(),
             "till": today_moscow.isoformat(),
             "limit": 100,
-            "sort_order": "TRADEDATE",
         },
     )
     rows = _table_rows(payload, "history")
@@ -255,6 +254,20 @@ def fetch_market_context(
                 aligned = None
 
             reliable = bool(observations)
+            def compact(index_data: dict[str, Any] | None) -> dict[str, Any] | None:
+                if not index_data or not index_data.get("available"):
+                    return None
+                return {
+                    "index": index_data.get("index"),
+                    "direction": index_data.get("direction"),
+                    "last_date": index_data.get("last_date"),
+                    "return_5d_pct": index_data.get("return_5d_pct"),
+                    "return_20d_pct": index_data.get("return_20d_pct"),
+                }
+
+            sector_compact = compact(sector)
+            if sector_compact:
+                sector_compact["name"] = SECTOR_INDEXES[sector_id]
             by_signal_id[signal_id] = {
                 "reliable": reliable,
                 "aligned": aligned,
@@ -264,11 +277,8 @@ def fetch_market_context(
                      if item.get("available") and item.get("last_date")],
                     default=None,
                 ),
-                "market": broad if broad.get("available") else None,
-                "sector": (
-                    {"name": SECTOR_INDEXES[sector_id], **sector}
-                    if sector_id and sector and sector.get("available") else None
-                ),
+                "market": compact(broad),
+                "sector": sector_compact,
                 "instrument_class": "stock" if mic == "MISX" else "futures",
                 "reasons": (
                     ["Общий рынок и сектор согласуются с направлением сигнала"]
