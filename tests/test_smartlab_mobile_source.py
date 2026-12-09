@@ -21,7 +21,7 @@ SMARTLAB_MOBILE_HTML = """
         <span class="post-card__date">Сегодня в 18:14</span>
       </div>
       <div class="post-card__body">
-        <h3 class="post-card__title">SBER LONG</h3>
+        <h3 class="post-card__title">Сбер: часовой Gartley</h3>
         <div class="post-card__text">Вход в лонг по SBER, стоп 275, цель 290.</div>
         <a href="https://smart-lab.ru/mobile/topic/1385542/" class="post-card__link"></a>
       </div>
