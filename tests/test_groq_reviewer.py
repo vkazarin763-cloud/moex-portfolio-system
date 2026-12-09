@@ -18,6 +18,7 @@ class FakeGroqResponse:
         return json.dumps({
             "usage": {"prompt_tokens": 210, "completion_tokens": 40, "total_tokens": 250},
             "choices": [{
+                "finish_reason": "stop",
                 "message": {
                     "content": json.dumps({
                         "verdict": "approve", "confidence": 85,
@@ -36,3 +37,26 @@ class GroqRequestHeadersTests(unittest.TestCase):
             reviewer.review({"instrument": "SBER@MISX", "direction": "LONG"})
         request = urlopen.call_args.args[0]
         self.assertIn("moex-portfolio-system/1.0", request.get_header("User-agent"))
+
+
+class GroqOutputBudgetTests(unittest.TestCase):
+    def test_review_uses_balanced_output_budget(self):
+        with patch("signal_hub.agents.groq.urllib.request.urlopen",
+                   return_value=FakeGroqResponse()) as urlopen:
+            reviewer = GroqReviewer(api_key="test-key", model="test-model")
+            reviewer.review({"instrument": "SBER@MISX", "direction": "LONG"})
+        request = urlopen.call_args.args[0]
+        payload = json.loads(request.data.decode("utf-8"))
+        self.assertEqual(payload["max_tokens"], 512)
+
+    def test_length_finish_reason_is_reported_as_truncation(self):
+        class TruncatedResponse(FakeGroqResponse):
+            def read(self):
+                return json.dumps({
+                    "usage": {"prompt_tokens": 100, "completion_tokens": 220, "total_tokens": 320},
+                    "choices": [{"finish_reason": "length", "message": {"content": "{\\"verdict\\":"}}],
+                }).encode("utf-8")
+        with patch("signal_hub.agents.groq.urllib.request.urlopen", return_value=TruncatedResponse()):
+            reviewer = GroqReviewer(api_key="test-key", model="test-model")
+            with self.assertRaisesRegex(RuntimeError, "truncated at max_tokens"):
+                reviewer.review({"instrument": "SBER@MISX", "direction": "LONG"})
