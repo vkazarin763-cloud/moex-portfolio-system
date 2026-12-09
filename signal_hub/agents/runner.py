@@ -6,7 +6,9 @@ import os
 import sqlite3
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+import uuid
+from datetime import datetime, time, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any
 
@@ -66,7 +68,103 @@ def _deduplicate_candidates(items: list[dict[str, Any]]) -> tuple[list[dict[str,
     return unique, duplicates
 
 
+
+MOSCOW = ZoneInfo("Europe/Moscow")
+
+
+def _token_usage_report(database_path: Path, reviewer: Any | None,
+                        run_id: str) -> dict[str, Any]:
+    """Persist API-reported token usage and summarize the current Moscow day."""
+    now = datetime.now(timezone.utc)
+    providers = {"groq": [], "gigachat": []}
+    if reviewer is not None:
+        for provider_name, attribute in (("groq", "primary"), ("gigachat", "fallback")):
+            provider = getattr(reviewer, attribute, None)
+            events = getattr(provider, "usage_events", []) if provider is not None else []
+            providers[provider_name] = list(events or [])
+
+    db = sqlite3.connect(database_path)
+    try:
+        db.execute("""CREATE TABLE IF NOT EXISTS agent_token_usage (
+            run_id TEXT NOT NULL,
+            recorded_at TEXT NOT NULL,
+            provider TEXT NOT NULL,
+            requests INTEGER NOT NULL,
+            usage_missing_requests INTEGER NOT NULL,
+            prompt_tokens INTEGER,
+            completion_tokens INTEGER,
+            total_tokens INTEGER,
+            PRIMARY KEY(run_id, provider)
+        )""")
+        run_summary: dict[str, Any] = {}
+        for provider_name, events in providers.items():
+            valid = [event for event in events if isinstance(event, dict)]
+            missing = sum(event.get("total_tokens") is None for event in valid)
+            token_fields: dict[str, int | None] = {}
+            for field in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                values = [event.get(field) for event in valid if event.get(field) is not None]
+                token_fields[field] = sum(int(value) for value in values) if values else None
+            db.execute("""
+                INSERT OR REPLACE INTO agent_token_usage
+                    (run_id,recorded_at,provider,requests,usage_missing_requests,
+                     prompt_tokens,completion_tokens,total_tokens)
+                VALUES(?,?,?,?,?,?,?,?)
+            """, (run_id, now.isoformat(), provider_name, len(valid), missing,
+                  token_fields["prompt_tokens"], token_fields["completion_tokens"],
+                  token_fields["total_tokens"]))
+            run_summary[provider_name] = {
+                "requests": len(valid),
+                "usage_missing_requests": missing,
+                **token_fields,
+            }
+
+        moscow_day_start = datetime.combine(
+            now.astimezone(MOSCOW).date(), time.min, tzinfo=MOSCOW
+        ).astimezone(timezone.utc).isoformat()
+        rows = db.execute("""
+            SELECT provider, SUM(requests), SUM(usage_missing_requests),
+                   SUM(prompt_tokens), SUM(completion_tokens), SUM(total_tokens)
+            FROM agent_token_usage
+            WHERE recorded_at >= ?
+            GROUP BY provider
+        """, (moscow_day_start,)).fetchall()
+        today: dict[str, Any] = {
+            name: {
+                "requests": 0, "usage_missing_requests": 0,
+                "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0,
+            } for name in ("groq", "gigachat")
+        }
+        for row in rows:
+            today[row[0]] = {
+                "requests": int(row[1] or 0),
+                "usage_missing_requests": int(row[2] or 0),
+                "prompt_tokens": int(row[3] or 0),
+                "completion_tokens": int(row[4] or 0),
+                "total_tokens": int(row[5] or 0),
+            }
+
+        def totals(values: dict[str, dict[str, Any]]) -> dict[str, int]:
+            return {
+                field: sum(int(values[name][field] or 0) for name in values)
+                for field in ("requests", "usage_missing_requests", "prompt_tokens",
+                              "completion_tokens", "total_tokens")
+            }
+
+        db.commit()
+        return {
+            "run_id": run_id,
+            "run": run_summary,
+            "run_total": totals(run_summary),
+            "today_moscow": today,
+            "today_total": totals(today),
+            "source": "provider_reported_usage",
+        }
+    finally:
+        db.close()
+
+
 def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str, Any]:
+    run_id = uuid.uuid4().hex
     preview = json.loads(preview_path.read_text(encoding="utf-8"))
     items = preview.get("items") or []
     candidates = [item for item in items
@@ -105,6 +203,7 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
     }
     if not result["provider_configured"]:
         result["status"] = "skipped_no_ai_provider"
+        result["token_usage"] = _token_usage_report(database_path, None, run_id)
         output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps({k: v for k, v in result.items() if k != "items"}, ensure_ascii=False))
         return result
@@ -195,6 +294,7 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
     finally:
         db.close()
     result["status"] = "completed" if result["gateway_configured"] else "reviewed_no_gateway"
+    result["token_usage"] = _token_usage_report(database_path, reviewer, run_id)
     output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k != "items"}, ensure_ascii=False))
     return result
