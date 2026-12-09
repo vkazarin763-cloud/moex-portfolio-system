@@ -40,6 +40,23 @@ class GroqRequestHeadersTests(unittest.TestCase):
 
 
 class GroqOutputBudgetTests(unittest.TestCase):
+    def test_review_prompt_includes_verified_trade_plan_and_source_levels(self):
+        candidate = {
+            "instrument": "SBER@MISX", "direction": "LONG",
+            "raw_text": "SBER LONG",
+            "trade_plan": {"available": True, "entry": 250.0, "stop": 245.0,
+                           "targets": [257.5, 260.0]},
+        }
+        with patch("signal_hub.agents.groq.urllib.request.urlopen",
+                   return_value=FakeGroqResponse()) as urlopen:
+            GroqReviewer(api_key="test-key", model="test-model").review(candidate)
+        payload = json.loads(urlopen.call_args.args[0].data.decode("utf-8"))
+        user_content = payload["messages"][1]["content"]
+        self.assertIn('"trade_plan"', user_content)
+        self.assertIn('"stop": 245.0', user_content)
+        system = payload["messages"][0]["content"]
+        self.assertIn("не угадывай уровни", system)
+
     def test_review_uses_balanced_output_budget(self):
         with patch("signal_hub.agents.groq.urllib.request.urlopen",
                    return_value=FakeGroqResponse()) as urlopen:
