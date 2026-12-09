@@ -95,7 +95,7 @@ class MarketContextTests(unittest.TestCase):
         )
         context = result["by_signal_id"]["future-1"]
         self.assertTrue(context["reliable"])
-        self.assertFalse(context["aligned"])
+        self.assertIsNone(context["aligned"])
         self.assertEqual(context["instrument_class"], "futures")
         self.assertIsNone(context["sector"])
         self.assertEqual(result["diagnostics"]["membership_indexes_checked"], 0)
