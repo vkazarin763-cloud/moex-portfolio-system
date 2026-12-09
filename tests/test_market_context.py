@@ -74,7 +74,7 @@ class MarketContextTests(unittest.TestCase):
         self.assertEqual(context["market"]["direction"], "UP")
         self.assertEqual(context["sector"]["index"], "MOEXOG")
         self.assertEqual(result["diagnostics"]["history_indexes_checked"], 2)
-        self.assertEqual(result["diagnostics"]["membership_indexes_checked"], 9)
+        self.assertEqual(result["diagnostics"]["membership_indexes_checked"], 10)
 
     def test_mixed_market_and_sector_context_is_uncertain_not_reject(self):
         session = FakeSession(sector_falling=True)
