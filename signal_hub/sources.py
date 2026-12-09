@@ -126,13 +126,13 @@ def _smartlab_mobile_published_at(value: str | None, now: datetime | None = None
             "октября": 10, "окт": 10, "ноября": 11, "ноя": 11,
             "декабря": 12, "дек": 12,
         }
-        match = re.search(r"(\\d{1,2})\\s+([а-я]+)(?:\\s+(\\d{4}))?", text)
+        match = re.search(r"(\d{1,2})\s+([а-я]+)(?:\s+(\d{4}))?", text)
         if match and match.group(2) in months:
             year = int(match.group(3) or current.astimezone(moscow).year)
             month = months[match.group(2)]
             day_number = int(match.group(1))
         else:
-            numeric = re.search(r"(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{4}))?", text)
+            numeric = re.search(r"(\d{1,2})[./](\d{1,2})(?:[./](\d{4}))?", text)
             if not numeric:
                 return None
             day_number, month = int(numeric.group(1)), int(numeric.group(2))
