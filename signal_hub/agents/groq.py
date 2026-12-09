@@ -54,7 +54,7 @@ class GroqReviewer:
         payload = {
             "model": self.model,
             "temperature": 0,
-            "max_tokens": 220,
+            "max_tokens": 512,
             "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": system},
@@ -114,9 +114,14 @@ class GroqReviewer:
             "total_tokens": _optional_token_count(usage.get("total_tokens")),
         })
         try:
-            content = result["choices"][0]["message"]["content"]
+            choice = result["choices"][0]
+            content = choice["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
             raise RuntimeError("Groq API response has no message content") from exc
+        if choice.get("finish_reason") == "length":
+            raise RuntimeError(
+                "Groq response was truncated at max_tokens; increase output budget or shorten the review input"
+            )
         data = parse_json_object(content, "Groq")
         verdict = str(data.get("verdict") or "uncertain").lower()
         if verdict not in {"approve", "reject", "uncertain"}:
