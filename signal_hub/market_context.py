@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -45,6 +46,9 @@ def _get_json(session: requests.Session, path: str, params: dict[str, Any]) -> d
         f"{MOEX_ISS}{path}",
         params={**params, "iss.meta": "off"},
         timeout=12,
+        # Keep the custom Russian root CA scoped to MOEX ISS only.
+        # Finam and other HTTPS requests continue using the normal system bundle.
+        verify=os.getenv("MOEX_CA_BUNDLE") or True,
     )
     response.raise_for_status()
     payload = response.json()
