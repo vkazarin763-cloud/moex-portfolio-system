@@ -64,6 +64,16 @@ class SmartLabMobileSourceTests(unittest.TestCase):
         self.assertEqual(today, "2026-12-09T15:14:00+00:00")
         self.assertEqual(yesterday, "2026-12-08T15:14:00+00:00")
 
+    def test_abbreviated_russian_month_and_numeric_date_are_parsed(self):
+        moscow = ZoneInfo("Europe/Moscow")
+        now = datetime(2026, 12, 9, 20, 0, tzinfo=moscow)
+
+        abbreviated = _smartlab_mobile_published_at("9 дек в 18:14", now)
+        numeric = _smartlab_mobile_published_at("09.12.2026 в 18:14", now)
+
+        self.assertEqual(abbreviated, "2026-12-09T15:14:00+00:00")
+        self.assertEqual(numeric, "2026-12-09T15:14:00+00:00")
+
     def test_unknown_relative_timestamp_is_not_guessed(self):
         self.assertIsNone(_smartlab_mobile_published_at("давно"))
 
