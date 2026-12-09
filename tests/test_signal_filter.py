@@ -90,6 +90,13 @@ class BalancedTelegramFilterTests(unittest.TestCase):
         self.assertTrue(is_secondary_review_candidate(boundary))
         self.assertFalse(is_secondary_review_candidate(missing_age))
 
+    def test_fresh_stock_at_50_enters_secondary_review_but_future_needs_55(self):
+        stock = {"instrument": "SBER@MISX", "decision": "digest",
+                 "score": 50, "signal_age_hours": 10.7}
+        future = {**stock, "instrument": "SRZ6@RTSX"}
+        self.assertTrue(is_secondary_review_candidate(stock))
+        self.assertFalse(is_secondary_review_candidate(future))
+
     def test_source_history_requires_at_least_twenty_closed_trades(self):
         result = evaluate_signal(
             self.signal, now=self.now, source_closed_trades=19,
