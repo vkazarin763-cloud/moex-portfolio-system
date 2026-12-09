@@ -378,22 +378,6 @@ jobs:
             ORDER BY s.published_at DESC
           """).fetchall()
 
-          # One MOEX ISS batch per run: broad IMOEX plus only relevant stock sectors.
-          market_context_report = fetch_market_context(
-              [{
-                  "signal_id": row["signal_id"],
-                  "instrument": row["instrument"],
-                  "direction": row["direction"],
-              } for row in rows],
-              now=now,
-          )
-          print(json.dumps({
-              "market_context_source": market_context_report["source"],
-              "market_context_instruments": len(market_context_report["by_signal_id"]),
-              "market_context_sector_membership_resolved": market_context_report["sector_membership_resolved"],
-              "market_context_diagnostics": market_context_report["diagnostics"],
-          }, ensure_ascii=False))
-
           # Fetch at most one H1 + one D1 history request per fresh instrument.
           # Finam documents 30 days of H1 and 365 days of D1 history.
           bars_cache = {}
@@ -497,13 +481,52 @@ jobs:
                   "instrument": row["instrument"], "direction": row["direction"],
                   "published_at": row["published_at"],
                   "technical_confirmation": technical,
-                  "market_context": market_context_report["by_signal_id"].get(row["signal_id"]) or {
-                      "reliable": False, "aligned": None,
-                      "source": "MOEX ISS", "reasons": ["рыночный контекст недоступен"],
-                  },
                   "trade_plan": trade_plan,
                   **result
               })
+
+          # Context is fetched only for candidates that can actually reach the
+          # AI reviewer, not for thousands of historical ledger rows.
+          market_context_candidates = []
+          for item in results:
+              primary_candidate = (
+                  item.get("decision") == "immediate"
+                  and int(item.get("score") or 0) >= 70
+              )
+              secondary_candidate = is_secondary_review_candidate(item)
+              if primary_candidate or secondary_candidate:
+                  market_context_candidates.append({
+                      "signal_id": item["signal_id"],
+                      "instrument": item["instrument"],
+                      "direction": item["direction"],
+                  })
+
+          if market_context_candidates:
+              market_context_report = fetch_market_context(
+                  market_context_candidates, now=now,
+              )
+          else:
+              market_context_report = {
+                  "source": "MOEX ISS", "by_signal_id": {},
+                  "sector_membership_resolved": 0,
+                  "diagnostics": {
+                      "source": "MOEX ISS", "membership_indexes_checked": 0,
+                      "history_indexes_checked": 0, "errors": [],
+                      "skipped": "no_ai_review_candidates",
+                  },
+              }
+
+          for item in results:
+              context = market_context_report["by_signal_id"].get(item["signal_id"])
+              if context is not None:
+                  item["market_context"] = context
+
+          print(json.dumps({
+              "market_context_source": market_context_report["source"],
+              "market_context_instruments": len(market_context_report["by_signal_id"]),
+              "market_context_sector_membership_resolved": market_context_report["sector_membership_resolved"],
+              "market_context_diagnostics": market_context_report["diagnostics"],
+          }, ensure_ascii=False))
 
           counts = Counter(item["decision"] for item in results)
           preview = {
