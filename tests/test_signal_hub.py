@@ -766,7 +766,7 @@ class MoexTradingCalendarTests(unittest.TestCase):
         from signal_hub.market_hours import MoexTradingCalendar
 
         class BrokenSession:
-            def get(self, url, params, timeout):
+            def get(self, url, params, timeout, verify=True):
                 raise RuntimeError("calendar unavailable")
 
         calendar = MoexTradingCalendar(session=BrokenSession())
