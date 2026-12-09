@@ -498,8 +498,23 @@ jobs:
               if (item.get("decision") == "immediate" and int(item.get("score") or 0) >= 70)
               or is_secondary_review_candidate(item)
           ]
+          technical_reason_counts = Counter(
+              reason
+              for item in stock_results
+              for reason in ((item.get("technical_confirmation") or {}).get("reasons") or [])
+          )
+          trade_plan_reason_counts = Counter(
+              str((item.get("trade_plan") or {}).get("reason") or "plan available")
+              for item in stock_review_candidates
+          )
           stock_pipeline_diagnostics = {
               "stocks_evaluated": len(stock_results),
+              "score_bands": {
+                  "45_plus": sum(1 for item in stock_results if int(item.get("score") or 0) >= 45),
+                  "50_plus": sum(1 for item in stock_results if int(item.get("score") or 0) >= 50),
+                  "55_plus": sum(1 for item in stock_results if int(item.get("score") or 0) >= 55),
+                  "70_plus": sum(1 for item in stock_results if int(item.get("score") or 0) >= 70),
+              },
               "stocks_with_h1_confirmation": sum(
                   1 for item in stock_results
                   if (item.get("technical_confirmation") or {}).get("h1_confirmed") is True
@@ -508,31 +523,42 @@ jobs:
                   1 for item in stock_results
                   if (item.get("technical_confirmation") or {}).get("trend_confirmed") is True
               ),
-              "stocks_score_50_plus": sum(
-                  1 for item in stock_results if int(item.get("score") or 0) >= 50
-              ),
               "stocks_review_eligible": len(stock_review_candidates),
               "stocks_with_trade_plan": sum(
                   1 for item in stock_review_candidates
                   if (item.get("trade_plan") or {}).get("available") is True
               ),
+              "technical_failure_reasons": [
+                  {"reason": reason, "count": count}
+                  for reason, count in technical_reason_counts.most_common(20)
+              ],
+              "trade_plan_failure_reasons": [
+                  {"reason": reason, "count": count}
+                  for reason, count in trade_plan_reason_counts.most_common(20)
+              ],
               "decision_counts": dict(Counter(item.get("decision") for item in stock_results)),
               "top_stock_candidates": [
                   {
                       "instrument": item.get("instrument"),
                       "score": item.get("score"),
                       "decision": item.get("decision"),
+                      "signal_age_hours": item.get("signal_age_hours"),
                       "reasons": item.get("reasons"),
                       "technical_reasons": (item.get("technical_confirmation") or {}).get("reasons"),
+                      "h1_bars_used": (item.get("technical_confirmation") or {}).get("h1_bars_used"),
+                      "daily_bars_used": (item.get("technical_confirmation") or {}).get("daily_bars_used"),
+                      "h1_data_quality": (item.get("technical_confirmation") or {}).get("h1_data_quality"),
+                      "daily_data_quality": (item.get("technical_confirmation") or {}).get("daily_data_quality"),
                       "trade_plan_available": (item.get("trade_plan") or {}).get("available"),
                       "trade_plan_reason": (item.get("trade_plan") or {}).get("reason"),
                   }
                   for item in sorted(
                       stock_results, key=lambda value: int(value.get("score") or 0),
                       reverse=True
-                  )[:20]
+                  )[:30]
               ],
           }
+
 
           # Context is fetched only for candidates that can actually reach the
           # AI reviewer, not for thousands of historical ledger rows.
