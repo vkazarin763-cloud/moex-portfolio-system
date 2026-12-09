@@ -30,7 +30,14 @@ def _fresh_closed_m1_quote(bars: list[dict], now: datetime,
             if isinstance(raw_close, dict):
                 raw_close = raw_close.get("value")
             price = float(raw_close)
-            if price <= 0 or not math.isfinite(price):
+            raw_volume = bar["volume"]
+            if isinstance(raw_volume, dict):
+                raw_volume = raw_volume.get("value")
+            volume = float(raw_volume)
+            if (
+                price <= 0 or not math.isfinite(price)
+                or volume <= 0 or not math.isfinite(volume)
+            ):
                 continue
             candidates.append((closed_at, price))
         except (KeyError, TypeError, ValueError, OverflowError):
