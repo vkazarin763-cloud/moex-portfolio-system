@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from signal_hub.signal_filter import evaluate_signal
+from signal_hub.signal_filter import evaluate_signal, is_secondary_review_candidate
 
 
 class BalancedTelegramFilterTests(unittest.TestCase):
@@ -78,6 +78,17 @@ class BalancedTelegramFilterTests(unittest.TestCase):
             {**self.signal, "instrument": "XYZ@UNKNOWN"}, now=self.now,
         )
         self.assertEqual(result["decision"], "rejected")
+
+    def test_secondary_review_uses_each_signals_own_age(self):
+        fresh = {"decision": "digest", "score": 55, "signal_age_hours": 3.1}
+        stale = {"decision": "digest", "score": 60, "signal_age_hours": 18.0}
+        boundary = {"decision": "digest", "score": 55, "signal_age_hours": 12.0}
+        missing_age = {"decision": "digest", "score": 60}
+
+        self.assertTrue(is_secondary_review_candidate(fresh))
+        self.assertFalse(is_secondary_review_candidate(stale))
+        self.assertTrue(is_secondary_review_candidate(boundary))
+        self.assertFalse(is_secondary_review_candidate(missing_age))
 
     def test_source_history_requires_at_least_twenty_closed_trades(self):
         result = evaluate_signal(
