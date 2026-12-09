@@ -21,6 +21,7 @@ SECTOR_INDEXES = {
     "MOEXTN": "Транспорт",
     "MOEXIT": "Информационные технологии",
     "MOEXRE": "Недвижимость",
+    "MOEXTL": "Телекоммуникации",
 }
 
 
@@ -84,7 +85,7 @@ def _index_trend(
             continue
 
     observations = sorted(by_date.items())
-    if len(observations) < 50:
+    if len(observations) < 55:
         return {
             "available": False,
             "reason": "недостаточно закрытых дневных данных",
@@ -251,10 +252,16 @@ def fetch_market_context(
                 # is resolved from verified contract metadata; never reject a
                 # currency/commodity future using an unrelated equity index.
                 aligned = None
-            elif observations and all(value == expected for value in observations):
-                aligned = True
-            elif observations and all(value == opposite for value in observations):
-                aligned = False
+            elif mic == "MISX" and sector and sector.get("available"):
+                # A stock gets a directional gate only when its official sector
+                # is known. The broad index is added as a second confirmation
+                # when available; a missing sector never becomes a false veto.
+                if observations and all(value == expected for value in observations):
+                    aligned = True
+                elif observations and all(value == opposite for value in observations):
+                    aligned = False
+                else:
+                    aligned = None
             else:
                 aligned = None
 
