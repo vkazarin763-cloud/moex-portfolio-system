@@ -211,9 +211,9 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
     candidates, duplicate_candidates_collapsed = _deduplicate_candidates(candidates)
     unique_candidates_total = len(candidates)
     try:
-        review_limit = max(1, min(10, int(os.getenv("AGENT_MAX_REVIEWS_PER_RUN", "5"))))
+        review_limit = max(1, min(10, int(os.getenv("AGENT_MAX_REVIEWS_PER_RUN", "10"))))
     except ValueError:
-        review_limit = 5
+        review_limit = 10
     candidates = candidates[:review_limit]
     result: dict[str, Any] = {
         "mode": "read_only_agent_review",
@@ -278,6 +278,8 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
                 "independent_sources": count_independent_sources(db, row["signal_id"]),
                 "filter_result": {"score": item.get("score"),
                                   "decision": item.get("decision")},
+                "review_tier": item.get("review_tier", "primary"),
+                "market_context": item.get("market_context") or {},
             }
             decision = review_candidate(candidate, reviewer)
             result["reviewed"] += 1

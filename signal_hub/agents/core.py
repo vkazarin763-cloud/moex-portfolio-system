@@ -151,18 +151,58 @@ def _risk_critic(candidate: dict[str, Any]) -> AgentOpinion:
                         100 if blockers else 80, tuple(reasons), tuple(blockers))
 
 
+def _equity_analyst(candidate: dict[str, Any]) -> AgentOpinion:
+    """Equity-specific sanity check; missing optional metrics never become invented facts."""
+    instrument = str(candidate.get("instrument") or "").upper()
+    if instrument.endswith("@MISX"):
+        technical = candidate.get("technical_confirmation") or {}
+        reasons = ["Инструмент распознан как акция MOEX"]
+        if technical.get("liquidity_confirmed") is True:
+            reasons.append("Ликвидность подтверждена входными рыночными данными")
+        elif technical.get("liquidity_confirmed") is False:
+            return AgentOpinion("equity_analyst", "uncertain", 35,
+                                tuple(reasons), ("Ликвидность акции не прошла проверку",))
+        else:
+            reasons.append("Отдельная оценка ликвидности пока не передана")
+        return AgentOpinion("equity_analyst", "approve", 75, tuple(reasons))
+    return AgentOpinion("equity_analyst", "uncertain", 50,
+                        ("Специализация на акциях; для фьючерса не применяется",))
+
+
+def _market_context_analyst(candidate: dict[str, Any]) -> AgentOpinion:
+    """Use only an explicitly supplied market-context assessment; never infer index data."""
+    context = candidate.get("market_context") or {}
+    if not isinstance(context, dict) or not context:
+        return AgentOpinion("market_context_analyst", "uncertain", 30,
+                            ("Нет отдельного подтверждённого контекста индекса/сектора",))
+    if context.get("reliable") is not True:
+        return AgentOpinion("market_context_analyst", "uncertain", 30,
+                            ("Контекст рынка не помечен как достоверный",))
+    if context.get("aligned") is False:
+        return AgentOpinion("market_context_analyst", "reject", 90,
+                            ("Рыночный контекст явно против направления сигнала",),
+                            ("Рынок/сектор движется против сигнала",))
+    if context.get("aligned") is True:
+        return AgentOpinion("market_context_analyst", "approve", 85,
+                            ("Подтверждённый контекст рынка согласуется с направлением",))
+    return AgentOpinion("market_context_analyst", "uncertain", 30,
+                        ("В данных контекста нет однозначной оценки согласованности",))
+
+
 def review_candidate(candidate: dict[str, Any], ai_reviewer: AIReviewer) -> AgentDecision:
-    """Review one candidate; publish only when AI, source and an independent evidence path agree."""
+    """Review one candidate; keep source, risk, AI and evidence gates mandatory."""
     source = _source_agent(candidate)
     technical = _technical_agent(candidate)
     corroboration = _corroboration_agent(candidate)
     critic = _risk_critic(candidate)
+    equity = _equity_analyst(candidate)
+    market_context = _market_context_analyst(candidate)
     try:
         ai = ai_reviewer.review(candidate)
     except Exception as exc:
         ai = AgentOpinion("ai_reviewer", "uncertain", 0,
                           (f"AI-проверка недоступна: {type(exc).__name__}: {str(exc)[:240]}",))
-    opinions = (source, technical, corroboration, critic, ai)
+    opinions = (source, technical, corroboration, critic, equity, market_context, ai)
     blockers = [reason for opinion in opinions for reason in opinion.blockers]
     evidence_path = technical.verdict == "approve" or corroboration.verdict == "approve"
     ai_ok = ai.verdict == "approve" and ai.confidence >= 70
@@ -171,19 +211,21 @@ def review_candidate(candidate: dict[str, Any], ai_reviewer: AIReviewer) -> Agen
         score = int((candidate.get("filter_result") or {}).get("score") or 0)
     except (TypeError, ValueError):
         score = 0
+    tier = str(candidate.get("review_tier") or "primary")
+    required_score = 55 if tier == "secondary" else 70
     approved = (source.verdict == "approve" and critic.verdict == "approve"
-                and ai_ok and evidence_path and not blockers and score >= 70)
-    reasons = [f"Подтверждение агентов: {consensus}/5"]
+                and ai_ok and evidence_path and not blockers and score >= required_score)
+    reasons = [f"Подтверждение агентов: {consensus}/{len(opinions)}"]
     if not evidence_path:
         reasons.append("Нет ни полного технического, ни независимого межисточникового подтверждения")
     if not ai_ok:
         reasons.append("AI-аналитик не дал уверенное подтверждение")
-    if score < 70:
-        reasons.append(f"Исходный фильтр ниже порога 70/100: {score}")
+    if score < required_score:
+        reasons.append(f"Исходный фильтр ниже порога {required_score}/100 для уровня {tier}: {score}")
     if blockers:
         reasons.extend(blockers)
     if approved:
-        reasons.append("Сигнал прошёл проверку источника, AI, критика и независимых доказательств")
+        reasons.append("Сигнал прошёл обязательные проверки источника, AI, риска и подтверждения")
     return AgentDecision(
         status="approved" if approved else "rejected",
         instrument=str(candidate.get("instrument") or ""),
