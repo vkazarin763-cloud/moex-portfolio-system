@@ -41,9 +41,9 @@ class AIReviewer(Protocol):
 
 
 _PRICE_CLAIM_RE = re.compile(
-    r"(?:цена\s+входа|entry(?:\s+price)?|стоп(?:[\s-]*лосс)?|"
+    r"(?:цена\s+входа|вход|entry(?:\s+price)?|стоп(?:[\s-]*лосс)?|"
     r"stop(?:[\s-]*loss)?|тейк(?:[\s-]*профит)?|take[\s-]*profit|"
-    r"цель\s*(?:tp\d*)?|tp\d*)\s*[:=]?\s*[\(\[]?\s*"
+    r"цель\s*(?:tp\d*)?|target(?:\s+price)?|tp\d*)\s*[:=]?\s*[\(\[]?\s*"
     r"(-?\d+(?:[.,]\d+)?)",
     re.IGNORECASE,
 )
