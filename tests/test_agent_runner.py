@@ -68,6 +68,18 @@ class RunnerIntegrationTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_secondary_candidate_is_reviewed_only_with_plan_and_within_12_hours(self):
+        preview = json.loads(self.preview.read_text(encoding="utf-8"))
+        item = preview["items"][0]
+        item.update({"decision": "digest", "score": 55, "signal_age_hours": 3.1})
+        self.preview.write_text(json.dumps(preview), encoding="utf-8")
+        self.assertEqual(runner._review_tier(item), "secondary")
+        item["signal_age_hours"] = 12.01
+        self.assertIsNone(runner._review_tier(item))
+        item["signal_age_hours"] = 3.1
+        item["trade_plan"] = {"available": False}
+        self.assertIsNone(runner._review_tier(item))
+
     def test_approved_signal_is_reviewed_but_not_delivered_without_gateway(self):
         with patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}, clear=True):
             with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
