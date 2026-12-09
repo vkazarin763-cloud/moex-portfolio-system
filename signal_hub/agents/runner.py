@@ -36,12 +36,28 @@ def _gateway_send(url: str, secret: str, payload: dict[str, Any]) -> dict[str, A
     )
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
-            body = json.loads(response.read().decode("utf-8"))
+            raw_body = response.read().decode("utf-8", errors="replace")
+            try:
+                body = json.loads(raw_body)
+            except ValueError as exc:
+                excerpt = raw_body[:400].replace(secret, "[redacted]")
+                raise RuntimeError(
+                    f"Gateway returned invalid JSON (HTTP {response.status}): {excerpt}"
+                ) from exc
             if response.status >= 300 or not body.get("ok"):
-                raise RuntimeError(f"Gateway rejected delivery (HTTP {response.status})")
+                detail = str(body.get("error") or body.get("message") or "")[:400]
+                detail = detail.replace(secret, "[redacted]")
+                suffix = f": {detail}" if detail else ""
+                raise RuntimeError(f"Gateway rejected delivery (HTTP {response.status}){suffix}")
             return body
     except urllib.error.HTTPError as exc:
-        raise RuntimeError(f"Gateway HTTP {exc.code}") from exc
+        raw_body = exc.read().decode("utf-8", errors="replace")[:400]
+        raw_body = raw_body.replace(secret, "[redacted]")
+        suffix = f": {raw_body}" if raw_body else ""
+        raise RuntimeError(f"Gateway HTTP {exc.code}{suffix}") from exc
+    except (urllib.error.URLError, TimeoutError) as exc:
+        reason = str(getattr(exc, "reason", exc))[:300].replace(secret, "[redacted]")
+        raise RuntimeError(f"Gateway connection failed: {reason}") from exc
 
 
 def _deduplicate_candidates(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
@@ -189,6 +205,7 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
         "deferred_for_token_budget": max(0, unique_candidates_total - len(candidates)),
         "reviewed": 0,
         "approved": 0, "rejected": 0, "delivered": 0,
+        "delivery_failures": 0, "delivery_errors": [],
         "provider_configured": bool(os.getenv("GROQ_API_KEY") or os.getenv("GIGACHAT_CREDENTIALS")),
         "ai_providers": {
             "groq": bool(os.getenv("GROQ_API_KEY")),
@@ -289,7 +306,20 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
                     )
                     result["delivered"] += 1
                 except Exception as exc:
-                    item_result["delivery_error"] = type(exc).__name__
+                    message = str(exc)[:500]
+                    secret = os.environ.get("AGENT_GATEWAY_SECRET", "")
+                    if secret:
+                        message = message.replace(secret, "[redacted]")
+                    item_result["delivery_error"] = {
+                        "type": type(exc).__name__, "message": message,
+                    }
+                    result["delivery_failures"] += 1
+                    result["delivery_errors"].append({
+                        "signal_id": row["signal_id"],
+                        "instrument": row["instrument"],
+                        "error_type": type(exc).__name__,
+                        "message": message,
+                    })
             result["items"].append(item_result)
     finally:
         db.close()
