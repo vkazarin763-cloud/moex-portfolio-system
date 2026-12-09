@@ -11,6 +11,14 @@ from .core import AgentOpinion
 from .json_output import parse_json_object
 
 
+def _optional_token_count(value: Any) -> int | None:
+    try:
+        count = int(value)
+    except (TypeError, ValueError):
+        return None
+    return count if count >= 0 else None
+
+
 class GigaChatReviewer:
     """Sequential GigaChat reviewer with one cached OAuth token per workflow run."""
 
@@ -26,6 +34,7 @@ class GigaChatReviewer:
         self.model = model or os.getenv("GIGACHAT_MODEL") or "GigaChat-2"
         self.timeout = timeout
         self._access_token: str | None = None
+        self.usage_events: list[dict[str, int | None]] = []
         if not self.credentials:
             raise RuntimeError("GIGACHAT_CREDENTIALS is not configured")
 
@@ -118,6 +127,13 @@ class GigaChatReviewer:
             raise RuntimeError(f"GigaChat API HTTP {response.status_code}: {response.text[:300]}")
         try:
             response_data = response.json()
+            usage = response_data.get("usage") if isinstance(response_data, dict) else None
+            usage = usage if isinstance(usage, dict) else {}
+            self.usage_events.append({
+                "prompt_tokens": _optional_token_count(usage.get("prompt_tokens")),
+                "completion_tokens": _optional_token_count(usage.get("completion_tokens")),
+                "total_tokens": _optional_token_count(usage.get("total_tokens")),
+            })
             content = response_data["choices"][0]["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             body_excerpt = " ".join(response.text.split())[:220]
