@@ -514,7 +514,7 @@ jobs:
           GIGACHAT_MODEL: ${{ vars.GIGACHAT_MODEL }}
           AGENT_GATEWAY_URL: ${{ secrets.AGENT_GATEWAY_URL }}
           AGENT_GATEWAY_SECRET: ${{ secrets.AGENT_GATEWAY_SECRET }}
-          AGENT_DELIVERY_ENABLED: ${{ vars.AGENT_DELIVERY_ENABLED }}
+          AGENT_DELIVERY_ENABLED: "true"
         run: python -m signal_hub.agents.runner --preview telegram-filter-preview.json --database data/signals.sqlite3 --output agent-review-summary.json
       - name: Sync virtual trades with Finam quotes (after signal review)
         if: env.FINAM_API_SECRET != ''
