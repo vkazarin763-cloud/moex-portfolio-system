@@ -141,7 +141,7 @@ class MarketContextTests(unittest.TestCase):
 
         session = FlakySession()
         result = fetch_market_context(
-            [{"signal_id": "stock-retry", "instrument": "SBER@MISX", "direction": "LONG"}],
+            [{"signal_id": "stock-retry", "instrument": "SRZ6@RTSX", "direction": "LONG"}],
             now=self.now,
             session=session,
         )
