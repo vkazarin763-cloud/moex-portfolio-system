@@ -165,6 +165,39 @@ def build_report(db_path: str = DB_PATH, now: datetime | None = None) -> str:
             f"С прошлого буднего отчёта: открыто новых {recent_opened}, закрыто {recent_closed[0] or 0}",
             f"Сумма доходностей закрытых за период: {_pct(recent_closed[1])}",
         ]
+        if "agent_token_usage" in tables:
+            day_start = datetime.combine(
+                current.astimezone(MOSCOW).date(), time.min, tzinfo=MOSCOW
+            ).astimezone(timezone.utc).isoformat()
+            usage_rows = db.execute("""
+                SELECT provider, SUM(requests) AS requests,
+                       SUM(usage_missing_requests) AS usage_missing_requests,
+                       SUM(prompt_tokens) AS prompt_tokens,
+                       SUM(completion_tokens) AS completion_tokens,
+                       SUM(total_tokens) AS total_tokens
+                FROM agent_token_usage
+                WHERE recorded_at >= ?
+                GROUP BY provider
+            """, (day_start,)).fetchall()
+            usage = {
+                row["provider"]: row for row in usage_rows
+            }
+            lines.extend(["", "РАСХОД AI-ТОКЕНОВ С НАЧАЛА СУТОК (МСК)"])
+            for provider, label in (("groq", "Groq"), ("gigachat", "GigaChat")):
+                row = usage.get(provider)
+                requests = int(row["requests"] or 0) if row else 0
+                prompt = int(row["prompt_tokens"] or 0) if row else 0
+                completion = int(row["completion_tokens"] or 0) if row else 0
+                total = int(row["total_tokens"] or 0) if row else 0
+                missing = int(row["usage_missing_requests"] or 0) if row else 0
+                lines.append(
+                    f"{label}: {requests} запросов · вход {prompt} · "
+                    f"выход {completion} · всего {total} токенов"
+                    + (f" · без статистики API: {missing}" if missing else "")
+                )
+            lines.append("Итого токенов: " + str(sum(
+                int(row["total_tokens"] or 0) for row in usage_rows
+            )) + " · источник: статистика API")
         if take_profit_audit:
             lines.extend(["", "АУДИТ ТЕЙКОВ ПО ПОСТАВЩИКАМ"])
             for row in take_profit_audit:
