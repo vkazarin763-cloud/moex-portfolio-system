@@ -507,6 +507,73 @@ jobs:
               str((item.get("trade_plan") or {}).get("reason") or "plan available")
               for item in stock_review_candidates
           )
+          # Fresh-stock flow diagnostics are kept separate from the full
+          # historical ledger so old rows do not inflate failure/repetition counts.
+          recent_stock_results = []
+          for item in stock_results:
+              try:
+                  published = datetime.fromisoformat(
+                      str(item.get("published_at") or "").replace("Z", "+00:00")
+                  )
+                  if published.tzinfo is None:
+                      published = published.replace(tzinfo=timezone.utc)
+                  age_hours = (now - published.astimezone(timezone.utc)).total_seconds() / 3600
+              except (TypeError, ValueError):
+                  continue
+              if 0 <= age_hours <= 72:
+                  recent_stock_results.append({**item, "_age_hours": round(age_hours, 2)})
+
+          recent_instrument_counts = Counter(
+              str(item.get("instrument") or "") for item in recent_stock_results
+          )
+          recent_source_counts = Counter(
+              str(item.get("source") or "unknown") for item in recent_stock_results
+          )
+          recent_direction_counts = Counter(
+              (str(item.get("instrument") or ""), str(item.get("direction") or ""))
+              for item in recent_stock_results
+          )
+          recent_score_reason_counts = Counter(
+              str(reason)
+              for item in recent_stock_results
+              for reason in (item.get("reasons") or [])
+          )
+          recent_stock_signal_flow = {
+              "window_hours": 72,
+              "signals_total": len(recent_stock_results),
+              "unique_instruments_total": len(recent_instrument_counts),
+              "unique_sources_total": len(recent_source_counts),
+              "unique_instruments": sorted(recent_instrument_counts),
+              "signals_by_instrument": [
+                  {"instrument": key, "signals": count}
+                  for key, count in recent_instrument_counts.most_common()
+              ],
+              "signals_by_source": [
+                  {"source": key, "signals": count}
+                  for key, count in recent_source_counts.most_common(30)
+              ],
+              "signals_by_instrument_direction": [
+                  {"instrument": instrument, "direction": direction, "signals": count}
+                  for (instrument, direction), count in recent_direction_counts.most_common()
+              ],
+              "repeated_ideas_by_instrument_direction": [
+                  {"instrument": instrument, "direction": direction, "signals": count}
+                  for (instrument, direction), count in recent_direction_counts.most_common()
+                  if count > 1
+              ],
+              "score_reason_counts": [
+                  {"reason": reason, "count": count}
+                  for reason, count in recent_score_reason_counts.most_common(30)
+              ],
+              "score_bands": {
+                  "below_45": sum(1 for item in recent_stock_results if int(item.get("score") or 0) < 45),
+                  "45_to_49": sum(1 for item in recent_stock_results if 45 <= int(item.get("score") or 0) < 50),
+                  "50_to_54": sum(1 for item in recent_stock_results if 50 <= int(item.get("score") or 0) < 55),
+                  "55_to_69": sum(1 for item in recent_stock_results if 55 <= int(item.get("score") or 0) < 70),
+                  "70_plus": sum(1 for item in recent_stock_results if int(item.get("score") or 0) >= 70),
+              },
+          }
+
           stock_pipeline_diagnostics = {
               "stocks_evaluated": len(stock_results),
               "score_bands": {
@@ -637,6 +704,7 @@ jobs:
               "technical_instruments_checked": sum(1 for value in bars_cache.values() if value),
               "technical_instruments_with_errors": len(technical_errors),
               "stock_pipeline_diagnostics": stock_pipeline_diagnostics,
+              "recent_stock_signal_flow": recent_stock_signal_flow,
               "trade_plan_method_research": {"mode": "shadow_only", "items": [
                   {"signal_id": item["signal_id"], "instrument": item["instrument"],
                    "direction": item["direction"], **item["trade_plan_research"]}
