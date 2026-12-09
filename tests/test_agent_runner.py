@@ -93,6 +93,19 @@ class RunnerIntegrationTests(unittest.TestCase):
         self.assertEqual(result["items"][0]["review_tier"], "secondary")
         self.assertEqual(len(result["items"][0]["opinions"]), 7)
 
+    def test_equity_secondary_candidate_at_50_is_reviewed(self):
+        preview = json.loads(self.preview.read_text(encoding="utf-8"))
+        item = preview["items"][0]
+        item.update({"decision": "digest", "score": 50, "signal_age_hours": 10.7,
+                     "review_tier": "secondary"})
+        self.preview.write_text(json.dumps(preview), encoding="utf-8")
+        self.assertEqual(runner._review_tier(item), "secondary")
+        with patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}, clear=True):
+            with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
+                result = runner.run(self.preview, self.database, self.output)
+        self.assertEqual(result["reviewed"], 1)
+        self.assertEqual(result["approved"], 1)
+
     def test_secondary_candidate_below_55_is_not_approved(self):
         preview = json.loads(self.preview.read_text(encoding="utf-8"))
         preview["items"][0].update({"decision": "digest", "score": 54,
