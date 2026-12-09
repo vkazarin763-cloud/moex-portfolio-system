@@ -25,26 +25,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Install Russian Trusted CA certificates for MOEX ISS
+      - name: Install fingerprint-pinned Russian Trusted Root CA for MOEX ISS
+        env:
+          MOEX_ROOT_CA_SHA256: D26D2D0231B7C39F92CC738512BA54103519E4405D68B5BD703E9788CA8ECF31
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ca-certificates openssl curl
-          sudo install -d -m 0755 /usr/local/share/ca-certificates
-          curl --fail --show-error --location --retry 3 \
-            https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt \
-            -o /tmp/russian_trusted_root_ca.crt
-          curl --fail --show-error --location --retry 3 \
-            https://gu-st.ru/content/lending/russian_trusted_sub_ca_pem.crt \
-            -o /tmp/russian_trusted_sub_ca.crt
-          # Accept PEM certificates only; never disable TLS verification.
-          openssl x509 -in /tmp/russian_trusted_root_ca.crt -noout -subject
-          openssl x509 -in /tmp/russian_trusted_sub_ca.crt -noout -subject
-          sudo install -m 0644 /tmp/russian_trusted_root_ca.crt \
-            /usr/local/share/ca-certificates/russian_trusted_root_ca.crt
-          sudo install -m 0644 /tmp/russian_trusted_sub_ca.crt \
-            /usr/local/share/ca-certificates/russian_trusted_sub_ca.crt
-          sudo update-ca-certificates
+          root_ca="$RUNNER_TEMP/russian_trusted_root_ca_pem.crt"
+          # The download itself is authenticated by the pinned SHA-256 below.
+          curl --fail --location --silent --show-error --insecure \
+            "https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt" \
+            -o "$root_ca"
+          fingerprint="$(openssl x509 -in "$root_ca" -noout -fingerprint -sha256 | cut -d= -f2 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          test "$fingerprint" = "$MOEX_ROOT_CA_SHA256"
+          openssl x509 -in "$root_ca" -noout -subject -nameopt RFC2253 | grep -F "CN=Russian Trusted Root CA"
+          openssl x509 -in "$root_ca" -noout -checkend 0
+          openssl x509 -in "$root_ca" -noout -text | grep -F "CA:TRUE" >/dev/null
+          echo "MOEX_CA_BUNDLE=$root_ca" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
