@@ -80,6 +80,29 @@ class RunnerIntegrationTests(unittest.TestCase):
         item["trade_plan"] = {"available": False}
         self.assertIsNone(runner._review_tier(item))
 
+    def test_secondary_candidate_can_be_approved_at_55_only_with_all_existing_gates(self):
+        preview = json.loads(self.preview.read_text(encoding="utf-8"))
+        item = preview["items"][0]
+        item.update({"decision": "digest", "score": 55, "signal_age_hours": 3.1,
+                     "review_tier": "secondary"})
+        self.preview.write_text(json.dumps(preview), encoding="utf-8")
+        with patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}, clear=True):
+            with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
+                result = runner.run(self.preview, self.database, self.output)
+        self.assertEqual(result["approved"], 1)
+        self.assertEqual(result["items"][0]["review_tier"], "secondary")
+        self.assertEqual(len(result["items"][0]["opinions"]), 7)
+
+    def test_secondary_candidate_below_55_is_not_approved(self):
+        preview = json.loads(self.preview.read_text(encoding="utf-8"))
+        preview["items"][0].update({"decision": "digest", "score": 54,
+                                    "review_tier": "secondary"})
+        self.preview.write_text(json.dumps(preview), encoding="utf-8")
+        with patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}, clear=True):
+            with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
+                result = runner.run(self.preview, self.database, self.output)
+        self.assertEqual(result["approved"], 0)
+
     def test_approved_signal_is_reviewed_but_not_delivered_without_gateway(self):
         with patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}, clear=True):
             with patch.object(runner, "GroqReviewer", return_value=ApprovingReviewer()):
