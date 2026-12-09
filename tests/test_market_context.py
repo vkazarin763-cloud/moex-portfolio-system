@@ -1,0 +1,117 @@
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from signal_hub.market_context import fetch_market_context
+
+
+class FakeResponse:
+    def __init__(self, payload):
+        self.payload = payload
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self.payload
+
+
+class FakeSession:
+    def __init__(self, *, sector_falling=False, fail=False):
+        self.sector_falling = sector_falling
+        self.fail = fail
+        self.calls = []
+        self.closed = False
+
+    def get(self, url, params, timeout):
+        self.calls.append((url, params))
+        if self.fail:
+            raise RuntimeError("MOEX unavailable")
+        if "/history/" in url:
+            index_id = url.rsplit("/", 1)[-1].split(".", 1)[0]
+            falling = index_id == "MOEXOG" and self.sector_falling
+            today = datetime(2026, 12, 9, tzinfo=timezone.utc).date()
+            rows = []
+            for index in range(65):
+                stamp = today - timedelta(days=65 - index)
+                close = (200.0 - index) if falling else (100.0 + index)
+                rows.append({"TRADEDATE": stamp.isoformat(), "CLOSE": close})
+            return FakeResponse({
+                "history": {
+                    "columns": ["TRADEDATE", "CLOSE"],
+                    "data": [[row["TRADEDATE"], row["CLOSE"]] for row in rows],
+                }
+            })
+        if "/analytics/" in url:
+            index_id = url.rsplit("/", 1)[-1].split(".", 1)[0]
+            members = ["SBER"] if index_id == "MOEXOG" else []
+            return FakeResponse({
+                "analytics": {
+                    "columns": ["SECID"],
+                    "data": [[symbol] for symbol in members],
+                }
+            })
+        raise AssertionError(f"Unexpected MOEX URL: {url}")
+
+    def close(self):
+        self.closed = True
+
+
+class MarketContextTests(unittest.TestCase):
+    def setUp(self):
+        self.now = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
+
+    def test_stock_uses_broad_and_official_sector_index_context(self):
+        session = FakeSession()
+        result = fetch_market_context(
+            [{"signal_id": "stock-1", "instrument": "SBER@MISX", "direction": "LONG"}],
+            now=self.now,
+            session=session,
+        )
+        context = result["by_signal_id"]["stock-1"]
+        self.assertTrue(context["reliable"])
+        self.assertTrue(context["aligned"])
+        self.assertEqual(context["market"]["direction"], "UP")
+        self.assertEqual(context["sector"]["index"], "MOEXOG")
+        self.assertEqual(result["diagnostics"]["history_indexes_checked"], 2)
+        self.assertEqual(result["diagnostics"]["membership_indexes_checked"], 9)
+
+    def test_mixed_market_and_sector_context_is_uncertain_not_reject(self):
+        session = FakeSession(sector_falling=True)
+        result = fetch_market_context(
+            [{"signal_id": "stock-2", "instrument": "SBER@MISX", "direction": "LONG"}],
+            now=self.now,
+            session=session,
+        )
+        context = result["by_signal_id"]["stock-2"]
+        self.assertTrue(context["reliable"])
+        self.assertIsNone(context["aligned"])
+
+    def test_futures_use_broad_market_context_without_guessed_sector(self):
+        session = FakeSession()
+        result = fetch_market_context(
+            [{"signal_id": "future-1", "instrument": "SRZ6@RTSX", "direction": "SHORT"}],
+            now=self.now,
+            session=session,
+        )
+        context = result["by_signal_id"]["future-1"]
+        self.assertTrue(context["reliable"])
+        self.assertFalse(context["aligned"])
+        self.assertEqual(context["instrument_class"], "futures")
+        self.assertIsNone(context["sector"])
+        self.assertEqual(result["diagnostics"]["membership_indexes_checked"], 0)
+
+    def test_missing_moex_data_fails_closed(self):
+        session = FakeSession(fail=True)
+        result = fetch_market_context(
+            [{"signal_id": "stock-3", "instrument": "SBER@MISX", "direction": "LONG"}],
+            now=self.now,
+            session=session,
+        )
+        context = result["by_signal_id"]["stock-3"]
+        self.assertFalse(context["reliable"])
+        self.assertIsNone(context["aligned"])
+        self.assertTrue(result["diagnostics"]["errors"])
+
+
+if __name__ == "__main__":
+    unittest.main()
