@@ -21,7 +21,7 @@ SMARTLAB_MOBILE_HTML = """
         <span class="post-card__date">Сегодня в 18:14</span>
       </div>
       <div class="post-card__body">
-        <h3 class="post-card__title">SBER LONG</h3>
+        <h3 class="post-card__title">Сбер: часовой Gartley</h3>
         <div class="post-card__text">Вход в лонг по SBER, стоп 275, цель 290.</div>
         <a href="https://smart-lab.ru/mobile/topic/1385542/" class="post-card__link"></a>
       </div>
@@ -53,6 +53,44 @@ class SmartLabMobileSourceTests(unittest.TestCase):
         self.assertEqual(item["author"], "TraderOne")
         self.assertEqual(item["source_url"], "https://smart-lab.ru/mobile/topic/1385542/")
         self.assertIsNotNone(item["published_at"])
+
+    def test_mobile_feed_collects_multiple_cards_and_parses_directional_pattern(self):
+        second_card = """
+        <div class="main__post-card" tid="1385535">
+          <section class="post-card">
+            <div class="post-card__header">
+              <a class="post-card__name-link" href="/profile/Broker923/">Broker923</a>
+              <span class="post-card__date">Сегодня в 18:06</span>
+            </div>
+            <div class="post-card__body">
+              <h3 class="post-card__title">Газпром</h3>
+              <div class="post-card__text">#GAZP: сформировался сценарий на рост. Цель 98.</div>
+              <a class="post-card__link" href="/mobile/topic/1385535/"></a>
+            </div>
+          </section>
+        </div>
+        """
+        html = SMARTLAB_MOBILE_HTML.replace("</body>", second_card + "</body>")
+
+        class Response:
+            text = html
+
+            def raise_for_status(self):
+                pass
+
+        with patch("signal_hub.sources.requests.get", return_value=Response()):
+            items = collect_page(
+                "smart-lab",
+                "https://smart-lab.ru/mobile/allsignals/?lenta=1",
+            )
+
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]["instrument"], "SBER@MISX")
+        self.assertEqual(items[0]["direction"], "LONG")
+        self.assertEqual(items[1]["instrument"], "GAZP@MISX")
+        self.assertEqual(items[1]["direction"], "LONG")
+        self.assertEqual(items[1]["source_url"], "https://smart-lab.ru/mobile/topic/1385535/")
+        self.assertTrue(all(item["published_at"] for item in items))
 
     def test_today_and_yesterday_are_parsed_in_moscow_timezone(self):
         moscow = ZoneInfo("Europe/Moscow")

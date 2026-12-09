@@ -154,6 +154,10 @@ def _candidate_nodes(soup: BeautifulSoup, source: str | None = None):
     # Prefer it so authors, timestamps and post links are preserved independently.
     if source == "smart-lab":
         mobile_cards = soup.select(".main__post-card")
+        if not mobile_cards:
+            # Some Smart-Lab responses omit the outer class but retain the
+            # stable feed container and topic id on each card.
+            mobile_cards = soup.select(".news-feed__list [tid]")
         if mobile_cards:
             yield from mobile_cards
             return
@@ -260,7 +264,20 @@ def _collect_etpinvest_positions(soup: BeautifulSoup, url: str) -> list[dict]:
     return collected
 
 def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
-    response = requests.get(url, timeout=timeout, headers={"User-Agent": "Mozilla/5.0 (compatible; MOEXSignalResearch/1.0)"})
+    user_agent = (
+        "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+        if source == "smart-lab"
+        else "Mozilla/5.0 (compatible; MOEXSignalResearch/1.0)"
+    )
+    response = requests.get(
+        url, timeout=timeout,
+        headers={
+            "User-Agent": user_agent,
+            "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        },
+    )
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
     collected = []
@@ -485,7 +502,19 @@ def collect_all(ledger, source_names: list[str] | None = None) -> dict:
                 report["signals_saved"] += len(signals)
                 report.setdefault("option_ideas_detected", 0)
                 report["option_ideas_detected"] += option_ideas
-                report["pages"].append({"source": name, "url": url, "candidates": len(signals), "status": "ok"})
+                page_report = {
+                    "source": name, "url": url,
+                    "candidates": len(signals), "status": "ok",
+                }
+                if name == "smart-lab":
+                    page_report["parse_diagnostics"] = {
+                        "with_instrument": sum(bool(item.get("instrument")) for item in signals),
+                        "with_direction": sum(item.get("direction") in {"LONG", "SHORT"} for item in signals),
+                        "with_publication_time": sum(bool(item.get("published_at")) for item in signals),
+                        "unresolved_instrument": sum(not item.get("instrument") for item in signals),
+                        "unresolved_direction": sum(item.get("direction") not in {"LONG", "SHORT"} for item in signals),
+                    }
+                report["pages"].append(page_report)
             except Exception as exc:
                 report["pages"].append({"source": name, "url": url, "status": "error", "error": str(exc)[:300]})
     return report

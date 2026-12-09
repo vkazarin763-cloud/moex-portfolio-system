@@ -126,6 +126,28 @@ class MarketContextTests(unittest.TestCase):
         self.assertIsNone(context["sector"])
         self.assertEqual(result["diagnostics"]["membership_indexes_checked"], 0)
 
+    def test_transient_moex_connection_error_is_retried(self):
+        class FlakySession(FakeSession):
+            def __init__(self):
+                super().__init__()
+                self.attempts = 0
+
+            def get(self, url, params, timeout, verify=True):
+                self.attempts += 1
+                if self.attempts == 1:
+                    import requests
+                    raise requests.exceptions.ConnectionError("temporary TLS connection reset")
+                return super().get(url, params, timeout, verify=verify)
+
+        session = FlakySession()
+        result = fetch_market_context(
+            [{"signal_id": "stock-retry", "instrument": "SRZ6@RTSX", "direction": "LONG"}],
+            now=self.now,
+            session=session,
+        )
+        self.assertEqual(session.attempts, 2)
+        self.assertTrue(result["by_signal_id"]["stock-retry"]["reliable"])
+
     def test_missing_moex_data_fails_closed(self):
         session = FakeSession(fail=True)
         result = fetch_market_context(

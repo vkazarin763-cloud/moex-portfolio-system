@@ -40,7 +40,12 @@ jobs:
           openssl x509 -in "$root_ca" -noout -subject -nameopt RFC2253 | grep -F "CN=Russian Trusted Root CA"
           openssl x509 -in "$root_ca" -noout -checkend 0
           openssl x509 -in "$root_ca" -noout -text | grep -F "CA:TRUE" >/dev/null
-          echo "MOEX_CA_BUNDLE=$root_ca" >> "$GITHUB_ENV"
+          # Preserve the runner's public CA roots and append the pinned Russian root.
+          # Passing only root_ca to requests replaces the system trust store and can
+          # break otherwise-valid TLS chains served by MOEX ISS.
+          combined_ca="$RUNNER_TEMP/moex_combined_ca_bundle.pem"
+          cat "$REQUESTS_CA_BUNDLE" "$root_ca" > "$combined_ca"
+          echo "MOEX_CA_BUNDLE=$combined_ca" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
