@@ -8,6 +8,7 @@ from .trade_management import evaluate_hourly_management
 from .trade_comparison import simulate_exit_comparison
 from .market_hours import MoexTradingCalendar, market_for_instrument
 from datetime import date, datetime, timedelta, timezone
+import math
 
 
 def _fresh_closed_m1_quote(bars: list[dict], now: datetime,
@@ -29,7 +30,7 @@ def _fresh_closed_m1_quote(bars: list[dict], now: datetime,
             if isinstance(raw_close, dict):
                 raw_close = raw_close.get("value")
             price = float(raw_close)
-            if price <= 0 or not __import__("math").isfinite(price):
+            if price <= 0 or not math.isfinite(price):
                 continue
             candidates.append((closed_at, price))
         except (KeyError, TypeError, ValueError, OverflowError):
