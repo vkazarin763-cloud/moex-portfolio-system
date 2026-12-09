@@ -67,7 +67,7 @@ def _guard_ai_price_claims(candidate: dict[str, Any], opinion: AgentOpinion) -> 
         str(candidate.get("raw_text") or ""),
         str(candidate.get("entry_text") or ""),
     ))
-    for token in re.findall(r"(?<![A-Za-zА-Яа-я])\\d+(?:[.,]\\d+)?", source_text):
+    for token in re.findall(r"(?<![A-Za-zА-Яа-я])\d+(?:[.,]\d+)?", source_text):
         value = _decimal_key(token)
         if value is not None:
             allowed.add(value)
