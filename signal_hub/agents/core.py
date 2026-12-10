@@ -284,14 +284,19 @@ def review_candidate(candidate: dict[str, Any], ai_reviewer: AIReviewer) -> Agen
     corroboration = _corroboration_agent(candidate)
     critic = _risk_critic(candidate)
     equity = _equity_analyst(candidate)
-    liquidity = _liquidity_analyst(candidate)
     market_context = _market_context_analyst(candidate)
     try:
         ai = _guard_ai_price_claims(candidate, ai_reviewer.review(candidate))
     except Exception as exc:
         ai = AgentOpinion("ai_reviewer", "uncertain", 0,
                           (f"AI-проверка недоступна: {type(exc).__name__}: {str(exc)[:240]}",))
-    opinions = (source, technical, corroboration, critic, equity, liquidity, market_context, ai)
+    # Liquidity is a scanner-only gate. Do not alter the established external-signal
+    # collector's review count, thresholds or approval behavior.
+    if candidate.get("idea_origin") == "independent_agent_analysis":
+        liquidity = _liquidity_analyst(candidate)
+        opinions = (source, technical, corroboration, critic, equity, liquidity, market_context, ai)
+    else:
+        opinions = (source, technical, corroboration, critic, equity, market_context, ai)
     blockers = [reason for opinion in opinions for reason in opinion.blockers]
     evidence_path = technical.verdict == "approve" or corroboration.verdict == "approve"
     ai_ok = ai.verdict == "approve" and ai.confidence >= 70
