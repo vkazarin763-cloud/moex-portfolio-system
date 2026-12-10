@@ -391,7 +391,7 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
     for item_result in result["items"]:
         opinions = item_result.get("opinions") or []
         ai_opinions = [opinion for opinion in opinions
-                       if opinion.get("agent") in {"groq_reviewer", "ai_reviewer"}]
+                       if str(opinion.get("agent") or "").startswith("ai_reviewer")]
         decision_diagnostics.append({
             "signal_id": item_result.get("signal_id"),
             "instrument": item_result.get("instrument"),
