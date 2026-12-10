@@ -3,7 +3,7 @@ from datetime import datetime
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from signal_hub.sources import collect_page, _smartlab_mobile_published_at, _smartlab_direction
+from signal_hub.sources import collect_page, _smartlab_mobile_published_at, _smartlab_direction, _tradingview_detail_text
 
 
 SMARTLAB_MOBILE_HTML = """
@@ -267,6 +267,28 @@ class SmartLabMobileSourceTests(unittest.TestCase):
         self.assertEqual(items[0]["direction"], "SHORT")
         self.assertEqual(items[0]["published_at"], expected_published_at)
         self.assertEqual(items[0]["source_url"], "https://smart-lab.ru/mobile/topic/1385542/")
+
+
+    def test_tradingview_detail_text_extracts_public_idea_body(self):
+        html = """<html><body><nav>Markets Ideas News</nav><main><div class="articleContent"><p>По SBER рассматриваю шорт после закрепления ниже 280 рублей.</p><p>Стоп выше 284, первая цель 272, вторая цель 268.</p></div></main></body></html>"""
+        text = _tradingview_detail_text(html)
+        self.assertIn("рассматриваю шорт", text)
+        self.assertIn("вторая цель 268", text)
+        self.assertNotIn("Markets Ideas", text)
+
+    def test_short_tradingview_card_fetches_full_idea_page(self):
+        feed = """<article><a href="/u/TraderOne/">TraderOne</a><a href="/chart/SBER/abc123-short-setup/">SBER short setup</a><p>Сценарий по Сберу</p></article>"""
+        detail = """<html><body><main><div class="articleContent"><p>По SBER рассматриваю шорт после закрепления ниже 280 рублей.</p><p>Стоп выше 284, первая цель 272, вторая цель 268. Сценарий отменяется при возврате выше уровня.</p></div></main></body></html>"""
+        class Response:
+            def __init__(self, text): self.text = text
+            def raise_for_status(self): pass
+        def fake_get(url, **kwargs):
+            return Response(feed if "/markets/" in url else detail)
+        with patch("signal_hub.sources.requests.get", side_effect=fake_get) as mocked:
+            items = collect_page("tradingview", "https://www.tradingview.com/markets/stocks-russia/ideas/")
+        self.assertEqual(mocked.call_count, 2)
+        self.assertEqual(len(items), 1)
+        self.assertIn("рассматриваю шорт", items[0]["raw_text"].lower())
 
 if __name__ == "__main__":
     unittest.main()
