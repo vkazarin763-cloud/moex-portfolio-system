@@ -70,7 +70,9 @@ def _prime_worker_asset_directory(worker: FinamMarketData, catalogue: FinamMarke
     worker._assets_metadata = list(catalogue._assets_metadata or [])
     # Reuse the already-authenticated read-only bearer token; avoid one auth
     # request per symbol and keep worker sessions isolated.
-    worker.token = catalogue.token
+    token = getattr(catalogue, "token", None)
+    if token:
+        worker.token = token
 
 
 def _candidate_universe(client: FinamMarketData) -> list[str]:
