@@ -591,6 +591,7 @@ def run(output_path: Path) -> dict[str, Any]:
         if gateway_secret else []
     )
 
+    # Error categories are included in the shadow report for scan diagnostics.
     error_reasons: dict[str, int] = {}
     for item in results:
         if item.get("status") == "error":
