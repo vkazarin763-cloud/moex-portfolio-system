@@ -112,6 +112,42 @@ class SmartLabMobileSourceTests(unittest.TestCase):
         self.assertEqual(abbreviated, "2026-12-09T15:14:00+00:00")
         self.assertEqual(numeric, "2026-12-09T15:14:00+00:00")
 
+    def test_live_card_without_expected_body_wrapper_recovers_visible_timestamp(self):
+        html = """
+        <div class="main__post-card" tid="1386001">
+          <section class="post-card">
+            <div class="post-card__header">
+              <a class="post-card__name-link" href="/profile/TraderTwo/">TraderTwo</a>
+              <span class="post-card__date">Сегодня в 05:30</span>
+            </div>
+            <div class="post-card__content">
+              <h3>Было ли дно в Сбере 8 декабря?</h3>
+              <p>Наблюдаю за уровнем поддержки.</p>
+              <a href="/mobile/topic/1386001/"></a>
+            </div>
+          </section>
+        </div>
+        """
+
+        class Response:
+            text = html
+
+            def raise_for_status(self):
+                pass
+
+        fixed_now = datetime(2026, 12, 10, 8, 0, tzinfo=ZoneInfo("Europe/Moscow"))
+        with patch("signal_hub.sources.requests.get", return_value=Response()), patch(
+            "signal_hub.sources.datetime"
+        ) as mocked_datetime:
+            mocked_datetime.now.return_value = fixed_now
+            items = collect_page(
+                "smart-lab",
+                "https://smart-lab.ru/mobile/allsignals/?lenta=1",
+            )
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["published_at"], "2026-12-10T02:30:00+00:00")
+
     def test_unknown_relative_timestamp_is_not_guessed(self):
         self.assertIsNone(_smartlab_mobile_published_at("давно"))
 
