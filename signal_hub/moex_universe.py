@@ -39,7 +39,7 @@ def load_nonqualified_share_tickers(
             payload = response.content
             break
         except requests.RequestException as exc:
-            errors.append(f"{url}: {type(exc).__name__}: {str(exc)[:160]}")
+            errors.append(f"{url}: {type(exc).__name__}: {str(exc)[:800]}")
     if not payload:
         raise RuntimeError("Unable to download official MOEX share list: " + " | ".join(errors))
     if not payload or not zipfile.is_zipfile(__import__("io").BytesIO(payload)):
