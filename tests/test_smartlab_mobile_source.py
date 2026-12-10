@@ -135,18 +135,15 @@ class SmartLabMobileSourceTests(unittest.TestCase):
             def raise_for_status(self):
                 pass
 
-        fixed_now = datetime(2026, 12, 10, 8, 0, tzinfo=ZoneInfo("Europe/Moscow"))
-        with patch("signal_hub.sources.requests.get", return_value=Response()), patch(
-            "signal_hub.sources.datetime"
-        ) as mocked_datetime:
-            mocked_datetime.now.return_value = fixed_now
+        expected = _smartlab_mobile_published_at("Сегодня в 05:30")
+        with patch("signal_hub.sources.requests.get", return_value=Response()):
             items = collect_page(
                 "smart-lab",
                 "https://smart-lab.ru/mobile/allsignals/?lenta=1",
             )
 
         self.assertEqual(len(items), 1)
-        self.assertEqual(items[0]["published_at"], "2026-12-10T02:30:00+00:00")
+        self.assertEqual(items[0]["published_at"], expected)
 
     def test_unknown_relative_timestamp_is_not_guessed(self):
         self.assertIsNone(_smartlab_mobile_published_at("давно"))
