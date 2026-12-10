@@ -1,6 +1,6 @@
 import unittest
 
-from signal_hub.market_scanner import _candidate_universe
+from signal_hub.market_scanner import _candidate_universe, _prime_worker_asset_directory
 
 
 class FakeFinam:
@@ -23,6 +23,17 @@ class FakeFinam:
 
 
 class MarketScannerTests(unittest.TestCase):
+    def test_worker_reuses_catalogue_without_sharing_session(self):
+        catalogue = FakeFinam()
+        catalogue._assets_by_ticker = {"SBER@MISX": "SBER@MISX"}
+        worker = FakeFinam()
+        _prime_worker_asset_directory(worker, catalogue)
+        self.assertEqual(worker._assets_by_ticker, catalogue._assets_by_ticker)
+        self.assertIsNot(worker._assets_by_ticker, catalogue._assets_by_ticker)
+        self.assertEqual(worker._assets_metadata, catalogue._assets_metadata)
+        self.assertIsNot(worker._assets_metadata, catalogue._assets_metadata)
+        self.assertFalse(worker.loaded)
+
     def test_universe_uses_only_finams_verified_stocks_and_futures(self):
         client = FakeFinam()
         symbols = _candidate_universe(client)

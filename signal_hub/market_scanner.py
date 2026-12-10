@@ -31,6 +31,14 @@ def _now_utc() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _prime_worker_asset_directory(worker: FinamMarketData, catalogue: FinamMarketData) -> None:
+    """Reuse the run's verified symbol map without sharing HTTP sessions."""
+    if catalogue._assets_by_ticker is None:
+        raise RuntimeError("Finam asset catalogue must be loaded before starting workers")
+    worker._assets_by_ticker = dict(catalogue._assets_by_ticker)
+    worker._assets_metadata = list(catalogue._assets_metadata or [])
+
+
 def _candidate_universe(client: FinamMarketData) -> list[str]:
     client._load_assets()
     symbols: list[str] = []
@@ -132,9 +140,13 @@ def run(output_path: Path) -> dict[str, Any]:
     client = FinamMarketData()
     universe = _candidate_universe(client)
     results: list[dict[str, Any]] = []
-    # Each worker gets its own authenticated Finam client/session.
+    # Each worker gets its own authenticated HTTP session, but reuses the
+    # already-loaded verified catalogue. Reloading /v1/assets per worker
+    # caused Finam HTTP 429 responses and prevented most of the universe scan.
     def worker(symbol: str) -> dict[str, Any]:
-        return _scan_one(FinamMarketData(), symbol, now)
+        worker_client = FinamMarketData()
+        _prime_worker_asset_directory(worker_client, client)
+        return _scan_one(worker_client, symbol, now)
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures = {pool.submit(worker, symbol): symbol for symbol in universe}
