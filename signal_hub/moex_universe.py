@@ -8,7 +8,10 @@ import requests
 from dbfread import DBF
 
 
-MOEX_SHARE_LIST_URL = "https://iss.moex.com/file/stock_boardsecid/SL.ZIP"
+MOEX_SHARE_LIST_URLS = (
+    "https://iss.moex.com/file/stock_boardsecid/SL.ZIP",
+    "https://www.moex.com/file/stock_boardsecid/SL.ZIP",
+)
 SHARE_SECURITY_TYPES = {"1", "2"}
 
 
@@ -23,13 +26,22 @@ def load_nonqualified_share_tickers(
     callers can fail closed rather than silently fall back to a hardcoded list.
     """
     http = session or requests.Session()
-    response = http.get(
-        MOEX_SHARE_LIST_URL,
-        headers={"User-Agent": "moex-portfolio-system/1.0"},
-        timeout=timeout,
-    )
-    response.raise_for_status()
-    payload = response.content
+    errors = []
+    payload = b""
+    for url in MOEX_SHARE_LIST_URLS:
+        try:
+            response = http.get(
+                url,
+                headers={"User-Agent": "Mozilla/5.0 (compatible; moex-portfolio-system/1.0)"},
+                timeout=timeout,
+            )
+            response.raise_for_status()
+            payload = response.content
+            break
+        except requests.RequestException as exc:
+            errors.append(f"{url}: {type(exc).__name__}: {str(exc)[:160]}")
+    if not payload:
+        raise RuntimeError("Unable to download official MOEX share list: " + " | ".join(errors))
     if not payload or not zipfile.is_zipfile(__import__("io").BytesIO(payload)):
         raise ValueError("MOEX securities listing is not a valid ZIP archive")
 
