@@ -34,7 +34,14 @@ class AgentPipelineTests(unittest.TestCase):
                 "quote_at": datetime.now(timezone.utc).isoformat(),
                 "last_closed_h1_at": datetime.now(timezone.utc).isoformat(),
             },
-            "technical_confirmation": {"h1_confirmed": True, "trend_confirmed": True},
+            "technical_confirmation": {
+                "h1_confirmed": True, "trend_confirmed": True,
+                "liquidity_confirmed": True,
+                "liquidity_metrics": {
+                    "spread_pct": 0.1, "active_h1_bars": 18,
+                    "h1_bars_checked": 20, "median_positive_h1_volume": 1000,
+                },
+            },
             "independent_sources": 1,
             "filter_result": {"score": 85},
         }
@@ -43,6 +50,17 @@ class AgentPipelineTests(unittest.TestCase):
         result = review_candidate(self.candidate, ApprovingAI())
         self.assertEqual(result.status, "approved")
         self.assertEqual(result.consensus, 5)
+
+    def test_missing_liquidity_evidence_blocks_agent_approval(self):
+        candidate = {**self.candidate, "idea_origin": "independent_agent_analysis",
+                     "technical_confirmation": {
+                         "h1_confirmed": True, "trend_confirmed": True,
+                     }}
+        result = review_candidate(candidate, ApprovingAI())
+        self.assertEqual(result.status, "rejected")
+        liquidity = next(op for op in result.opinions if op.agent == "liquidity_analyst")
+        self.assertEqual(liquidity.verdict, "uncertain")
+        self.assertTrue(liquidity.blockers)
 
     def test_second_independent_source_can_replace_missing_technical_confirmation(self):
         candidate = {**self.candidate,

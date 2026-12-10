@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import urllib.error
 import urllib.request
@@ -73,7 +74,11 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
 
 
 
-def _fetch_finam_imoex_context(client: FinamMarketData, now: datetime) -> dict[str, Any] | None:
+def _fetch_finam_imoex_context(
+    client: FinamMarketData,
+    now: datetime,
+    diagnostics: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
     """Fetch broad-market D1 context from Finam's verified IMOEX instrument.
 
     Only completed daily candles are used. Missing, stale or malformed data is unknown.
@@ -106,18 +111,27 @@ def _fetch_finam_imoex_context(client: FinamMarketData, now: datetime) -> dict[s
                 completed.append((stamp, value))
         completed.sort(key=lambda item: item[0])
         if len(completed) < 6:
+            if diagnostics is not None:
+                diagnostics.update({"status": "unavailable", "reason": "insufficient_closed_d1_bars",
+                                    "closed_bars": len(completed)})
             return None
         last_stamp, last_close = completed[-1]
         age_days = (moscow_today - last_stamp.astimezone(
             __import__("zoneinfo").ZoneInfo("Europe/Moscow")
         ).date()).days
         if age_days > 4:
+            if diagnostics is not None:
+                diagnostics.update({"status": "unavailable", "reason": "stale_last_closed_d1_bar",
+                                    "age_days": age_days, "last_closed_date": last_stamp.date().isoformat()})
             return None
         reference_close = completed[-6][1]
         change_pct = (last_close / reference_close - 1.0) * 100.0
         if not (-20.0 < change_pct < 20.0):
+            if diagnostics is not None:
+                diagnostics.update({"status": "unavailable", "reason": "implausible_five_session_change",
+                                    "change_5_sessions_pct": round(change_pct, 4)})
             return None
-        return {
+        context = {
             "reliable": True,
             "source": "Finam Trade API",
             "instrument": symbol,
@@ -126,8 +140,87 @@ def _fetch_finam_imoex_context(client: FinamMarketData, now: datetime) -> dict[s
             "age_days": age_days,
             "change_5_sessions_pct": round(change_pct, 4),
         }
-    except Exception:
+        if diagnostics is not None:
+            diagnostics.update({"status": "available", "reason": None,
+                                "closed_bars": len(completed)})
+        return context
+    except Exception as exc:
+        if diagnostics is not None:
+            diagnostics.update({
+                "status": "unavailable",
+                "reason": f"{type(exc).__name__}: {str(exc)[:180]}",
+            })
         return None
+
+
+
+def _assess_liquidity(
+    quote: dict[str, Any],
+    h1_bars: list[dict[str, Any]],
+    now: datetime,
+) -> dict[str, Any]:
+    """Assess spread and recent activity using only completed Finam H1 bars."""
+    bid, ask = quote.get("bid"), quote.get("ask")
+    try:
+        bid_value, ask_value = float(bid), float(ask)
+        spread_pct = (
+            (ask_value - bid_value) / ((ask_value + bid_value) / 2) * 100
+            if bid_value > 0 and ask_value >= bid_value else None
+        )
+    except (TypeError, ValueError, ZeroDivisionError):
+        spread_pct = None
+
+    current = now if now.tzinfo else now.replace(tzinfo=timezone.utc)
+    volumes: list[tuple[datetime, float]] = []
+    for bar in h1_bars:
+        try:
+            stamp = datetime.fromisoformat(str(bar["timestamp"]).replace("Z", "+00:00"))
+            if stamp.tzinfo is None:
+                stamp = stamp.replace(tzinfo=timezone.utc)
+            if bar.get("is_data_snapshot") is True or stamp + timedelta(hours=1) > current:
+                continue
+            raw_volume = bar.get("volume")
+            if isinstance(raw_volume, dict):
+                raw_volume = raw_volume.get("value")
+            volume = float(raw_volume)
+            if math.isfinite(volume) and volume >= 0:
+                volumes.append((stamp, volume))
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+
+    recent = sorted(volumes, key=lambda item: item[0])[-20:]
+    positive = sorted(value for _, value in recent if value > 0)
+    active = len(positive)
+    checked = len(recent)
+    median_positive = (
+        positive[len(positive) // 2] if len(positive) % 2
+        else (positive[len(positive) // 2 - 1] + positive[len(positive) // 2]) / 2
+    ) if positive else None
+
+    reason = None
+    confirmed: bool | None = True
+    if checked < 10:
+        confirmed = None
+        reason = "Недостаточно закрытых H1-баров с данными объёма (нужно минимум 10)"
+    elif spread_pct is None:
+        confirmed = None
+        reason = "Нет корректной пары bid/ask для проверки спреда"
+    elif spread_pct > 0.50:
+        confirmed = False
+        reason = f"Спред {spread_pct:.4f}% выше предела 0.50%"
+    elif active < max(8, math.ceil(checked * 0.40)):
+        confirmed = False
+        reason = f"Низкая активность: только {active}/{checked} H1-баров с ненулевым объёмом"
+    return {
+        "confirmed": confirmed,
+        "spread_pct": round(spread_pct, 4) if spread_pct is not None else None,
+        "h1_bars_checked": checked,
+        "active_h1_bars": active,
+        "active_h1_ratio": round(active / checked, 3) if checked else None,
+        "median_positive_h1_volume": median_positive,
+        "open_interest": quote.get("open_interest"),
+        "reason": reason,
+    }
 
 
 def _context_for_direction(context: dict[str, Any] | None, direction: str) -> dict[str, Any]:
@@ -174,7 +267,11 @@ def _apply_shadow_evidence_gates(review: dict[str, Any], candidate: dict[str, An
         reasons.append("Shadow gate: риск-критик не одобрил план")
     if source.get("verdict") != "approve":
         reasons.append("Shadow gate: не пройдена проверка исходных данных Finam")
-    if len(analyst_support) < 2 or risk.get("verdict") != "approve" or source.get("verdict") != "approve":
+    liquidity = by_agent.get("liquidity_analyst", {})
+    if liquidity.get("verdict") != "approve":
+        reasons.append("Shadow gate: аналитик ликвидности не подтвердил спред и активность H1")
+    if (len(analyst_support) < 2 or risk.get("verdict") != "approve"
+            or source.get("verdict") != "approve" or liquidity.get("verdict") != "approve"):
         result["status"] = "rejected"
     result["reasons"] = reasons
     result["analyst_support"] = analyst_support
@@ -196,6 +293,12 @@ def _scan_one(client: FinamMarketData, instrument: str, now: datetime, market_co
 
     h1 = client.historical_bars(instrument, "TIME_FRAME_H1",
                                 now - timedelta(days=12), now)
+    liquidity = _assess_liquidity(quote, h1, now)
+    if liquidity.get("confirmed") is False:
+        return {
+            "instrument": instrument, "status": "rejected",
+            "reason": "liquidity_check_failed", "liquidity_metrics": liquidity,
+        }
     daily = client.historical_bars(instrument, "TIME_FRAME_D",
                                    now - timedelta(days=100), now)
     candidates = []
@@ -236,7 +339,8 @@ def _scan_one(client: FinamMarketData, instrument: str, now: datetime, market_co
             "idea_origin": "independent_agent_analysis",
             "technical_confirmation": {
                 **technical,
-                "liquidity_confirmed": None,
+                "liquidity_confirmed": liquidity.get("confirmed"),
+                "liquidity_metrics": liquidity,
                 "bid_ask_spread_pct": round(spread_pct, 4),
             },
             "trade_plan": plan,
@@ -350,7 +454,8 @@ def run(output_path: Path) -> dict[str, Any]:
     now = _now_utc()
     client = FinamMarketData()
     universe = _candidate_universe(client)
-    market_context = _fetch_finam_imoex_context(client, now)
+    market_context_diagnostics: dict[str, Any] = {}
+    market_context = _fetch_finam_imoex_context(client, now, market_context_diagnostics)
     results: list[dict[str, Any]] = []
     # Each worker gets its own authenticated HTTP session, but reuses the
     # already-loaded verified catalogue. Reloading /v1/assets per worker
@@ -422,6 +527,7 @@ def run(output_path: Path) -> dict[str, Any]:
         "scope": "MOEX stocks and Finam-listed futures; options excluded; broad-market context from Finam IMOEX D1 candles",
         "market_context_available": bool(market_context and market_context.get("reliable") is True),
         "market_context_source": "Finam IMOEX D1" if market_context else None,
+        "market_context_diagnostics": market_context_diagnostics,
         "universe_total": len(universe),
         "instruments_scanned": sum(item.get("status") != "error" for item in results),
         "instrument_errors": sum(item.get("status") == "error" for item in results),

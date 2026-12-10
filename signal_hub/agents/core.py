@@ -224,22 +224,38 @@ def _risk_critic(candidate: dict[str, Any]) -> AgentOpinion:
 
 
 def _equity_analyst(candidate: dict[str, Any]) -> AgentOpinion:
-    """Equity-specific sanity check; missing optional metrics never become invented facts."""
+    """Identify equity-specific scope without substituting for measured liquidity."""
     instrument = str(candidate.get("instrument") or "").upper()
     if instrument.endswith("@MISX"):
-        technical = candidate.get("technical_confirmation") or {}
-        reasons = ["Инструмент распознан как акция MOEX"]
-        if technical.get("liquidity_confirmed") is True:
-            reasons.append("Ликвидность подтверждена входными рыночными данными")
-        elif technical.get("liquidity_confirmed") is False:
-            return AgentOpinion("equity_analyst", "uncertain", 35,
-                                tuple(reasons), ("Ликвидность акции не прошла проверку",))
-        else:
-            reasons.append("Отдельная оценка ликвидности пока не передана")
-        return AgentOpinion("equity_analyst", "approve", 75, tuple(reasons))
+        return AgentOpinion("equity_analyst", "approve", 75,
+                            ("Инструмент распознан как акция MOEX",))
     return AgentOpinion("equity_analyst", "uncertain", 50,
                         ("Специализация на акциях; для фьючерса не применяется",))
 
+
+def _liquidity_analyst(candidate: dict[str, Any]) -> AgentOpinion:
+    """Require explicit Finam spread and recent closed-H1 volume evidence."""
+    technical = candidate.get("technical_confirmation") or {}
+    metrics = technical.get("liquidity_metrics") or {}
+    if technical.get("liquidity_confirmed") is True:
+        spread = metrics.get("spread_pct")
+        active = metrics.get("active_h1_bars")
+        checked = metrics.get("h1_bars_checked")
+        median_volume = metrics.get("median_positive_h1_volume")
+        return AgentOpinion(
+            "liquidity_analyst", "approve", 85,
+            (f"Спред {spread}% и активность H1: {active}/{checked} баров; "
+             f"медианный положительный объём {median_volume}.",),
+        )
+    if technical.get("liquidity_confirmed") is False:
+        reason = str(metrics.get("reason") or "Показатели ликвидности не прошли проверку")
+        return AgentOpinion("liquidity_analyst", "reject", 95,
+                            (reason,), (reason,))
+    return AgentOpinion(
+        "liquidity_analyst", "uncertain", 25,
+        ("Недостаточно проверяемых данных Finam о спреде или объёме H1.",),
+        ("Ликвидность не подтверждена измерениями Finam",),
+    )
 
 def _market_context_analyst(candidate: dict[str, Any]) -> AgentOpinion:
     """Use only an explicitly supplied market-context assessment; never infer index data."""
@@ -274,7 +290,13 @@ def review_candidate(candidate: dict[str, Any], ai_reviewer: AIReviewer) -> Agen
     except Exception as exc:
         ai = AgentOpinion("ai_reviewer", "uncertain", 0,
                           (f"AI-проверка недоступна: {type(exc).__name__}: {str(exc)[:240]}",))
-    opinions = (source, technical, corroboration, critic, equity, market_context, ai)
+    # Liquidity is a scanner-only gate. Do not alter the established external-signal
+    # collector's review count, thresholds or approval behavior.
+    if candidate.get("idea_origin") == "independent_agent_analysis":
+        liquidity = _liquidity_analyst(candidate)
+        opinions = (source, technical, corroboration, critic, equity, liquidity, market_context, ai)
+    else:
+        opinions = (source, technical, corroboration, critic, equity, market_context, ai)
     blockers = [reason for opinion in opinions for reason in opinion.blockers]
     evidence_path = technical.verdict == "approve" or corroboration.verdict == "approve"
     ai_ok = ai.verdict == "approve" and ai.confidence >= 70

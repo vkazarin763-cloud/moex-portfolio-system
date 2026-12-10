@@ -1,8 +1,11 @@
 import unittest
+from datetime import datetime, timedelta, timezone
 
 from signal_hub.market_scanner import (
     _apply_shadow_evidence_gates,
+    _assess_liquidity,
     _candidate_universe,
+    _fetch_finam_imoex_context,
     _cloudflare_signal_payload,
     _context_for_direction,
     _prime_worker_asset_directory,
@@ -53,6 +56,46 @@ class MarketScannerTests(unittest.TestCase):
         self.assertEqual(payload["source_url"],
                          "https://github.com/example/repo/actions/runs/123")
 
+    def test_liquidity_assessment_uses_only_closed_h1_volume_and_spread(self):
+        now = datetime(2026, 12, 10, 18, 0, tzinfo=timezone.utc)
+        bars = []
+        for index in range(20):
+            stamp = now - timedelta(hours=20 - index)
+            bars.append({
+                "timestamp": stamp.isoformat(),
+                "volume": {"value": "1000" if index < 12 else "0"},
+                "is_data_snapshot": False,
+            })
+        result = _assess_liquidity({"bid": 99.9, "ask": 100.1}, bars, now)
+        self.assertTrue(result["confirmed"])
+        self.assertEqual(result["h1_bars_checked"], 20)
+        self.assertEqual(result["active_h1_bars"], 12)
+        self.assertAlmostEqual(result["spread_pct"], 0.2)
+
+    def test_liquidity_assessment_rejects_wide_spread(self):
+        now = datetime(2026, 12, 10, 18, 0, tzinfo=timezone.utc)
+        bars = [
+            {"timestamp": (now - timedelta(hours=20 - i)).isoformat(),
+             "volume": {"value": "100"}, "is_data_snapshot": False}
+            for i in range(20)
+        ]
+        result = _assess_liquidity({"bid": 99.7, "ask": 100.3}, bars, now)
+        self.assertFalse(result["confirmed"])
+        self.assertIn("Спред", result["reason"])
+
+    def test_imoex_fetch_records_failure_reason(self):
+        class MissingIndex:
+            def resolve_symbol(self, symbol):
+                raise LookupError("IMOEX not found")
+        diagnostics = {}
+        result = _fetch_finam_imoex_context(
+            MissingIndex(), datetime(2026, 12, 10, 18, 0, tzinfo=timezone.utc),
+            diagnostics,
+        )
+        self.assertIsNone(result)
+        self.assertEqual(diagnostics["status"], "unavailable")
+        self.assertIn("LookupError", diagnostics["reason"])
+
     def test_worker_reuses_catalogue_without_sharing_session(self):
         catalogue = FakeFinam()
         catalogue._assets_by_ticker = {"SBER@MISX": "SBER@MISX"}
@@ -73,6 +116,7 @@ class MarketScannerTests(unittest.TestCase):
             {"agent": "market_context_analyst", "verdict": "uncertain", "confidence": 30},
             {"agent": "ai_reviewer", "verdict": "approve", "confidence": 85},
             {"agent": "risk_critic", "verdict": "approve", "confidence": 80},
+            {"agent": "liquidity_analyst", "verdict": "approve", "confidence": 85},
         ]}
         result = _apply_shadow_evidence_gates(review, candidate)
         self.assertEqual(result["status"], "approved")
@@ -89,6 +133,21 @@ class MarketScannerTests(unittest.TestCase):
             {"agent": "risk_critic", "verdict": "approve"},
         ]}
         self.assertEqual(_apply_shadow_evidence_gates(review, candidate)["status"], "rejected")
+
+    def test_shadow_gate_requires_liquidity_approval_before_delivery(self):
+        candidate = {"market_context": {}}
+        opinions = [
+            {"agent": "source_verifier", "verdict": "approve"},
+            {"agent": "technical_analyst", "verdict": "approve", "confidence": 90},
+            {"agent": "ai_reviewer", "verdict": "approve", "confidence": 85},
+            {"agent": "risk_critic", "verdict": "approve"},
+            {"agent": "liquidity_analyst", "verdict": "uncertain", "confidence": 25},
+        ]
+        result = _apply_shadow_evidence_gates(
+            {"status": "approved", "reasons": [], "opinions": opinions}, candidate
+        )
+        self.assertEqual(result["status"], "rejected")
+        self.assertTrue(any("ликвидности" in reason.lower() for reason in result["reasons"]))
 
     def test_shadow_gate_requires_risk_and_source_approval(self):
         candidate = {"market_context": {}}
