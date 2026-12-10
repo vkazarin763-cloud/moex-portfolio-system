@@ -179,9 +179,13 @@ def _risk_critic(candidate: dict[str, Any]) -> AgentOpinion:
         stop = plan.get("stop")
         targets = plan.get("targets") or []
         try:
-            main_rr = float((plan.get("reward_risk") or [])[1])
-            if not math.isfinite(main_rr) or main_rr < 2.0:
-                blockers.append("Основная цель должна обеспечивать риск/прибыль не ниже 1:2")
+            reward_risk = [float(value) for value in (plan.get("reward_risk") or [])]
+            if len(targets) < 3 or len(reward_risk) < 3:
+                blockers.append("Для плана обязательны три индивидуальные цели TP1–TP3")
+            elif (not all(math.isfinite(value) and value > 0 for value in reward_risk[:3])
+                  or reward_risk[1] < 2.0 or reward_risk[2] < 3.0
+                  or not reward_risk[0] < reward_risk[1] < reward_risk[2]):
+                blockers.append("Цели должны последовательно повышать доходность: TP2 не ниже 2R, TP3 не ниже 3R")
         except (TypeError, ValueError, IndexError, OverflowError):
             blockers.append("В плане отсутствует корректное отношение риск/прибыль")
         if not plan.get("quote_at") or not plan.get("last_closed_h1_at"):
@@ -203,6 +207,10 @@ def _risk_critic(candidate: dict[str, Any]) -> AgentOpinion:
                 blockers.append("Для LONG цели должны быть выше входа")
             if direction == "SHORT" and any(x >= entry_value for x in target_values):
                 blockers.append("Для SHORT цели должны быть ниже входа")
+            if len(target_values) >= 3:
+                distances = [abs(x - entry_value) for x in target_values[:3]]
+                if not distances[0] < distances[1] < distances[2]:
+                    blockers.append("TP1, TP2 и TP3 должны располагаться последовательно дальше от входа")
         elif entry is None:
             reasons.append("Цена входа не указана источником; не подставляется")
         if stop is None:
