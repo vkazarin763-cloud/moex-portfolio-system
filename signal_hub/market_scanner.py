@@ -9,6 +9,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from threading import local
 from typing import Any
 
 from .agents.core import review_candidate
@@ -67,6 +68,9 @@ def _prime_worker_asset_directory(worker: FinamMarketData, catalogue: FinamMarke
         raise RuntimeError("Finam asset catalogue must be loaded before starting workers")
     worker._assets_by_ticker = dict(catalogue._assets_by_ticker)
     worker._assets_metadata = list(catalogue._assets_metadata or [])
+    # Reuse the already-authenticated read-only bearer token; avoid one auth
+    # request per symbol and keep worker sessions isolated.
+    worker.token = catalogue.token
 
 
 def _candidate_universe(client: FinamMarketData) -> list[str]:
@@ -99,7 +103,7 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
         diagnostics["share_status"] = "available"
     except Exception as exc:
         # Fail closed for shares: do not fall back to a stale/hardcoded universe.
-        diagnostics["share_error"] = f"{type(exc).__name__}: {str(exc)[:180]}"
+        diagnostics["share_error"] = f"{type(exc).__name__}: {str(exc)[:800]}"
 
     client._universe_diagnostics = diagnostics
 
@@ -527,15 +531,22 @@ def run(output_path: Path) -> dict[str, Any]:
     market_context_diagnostics: dict[str, Any] = {}
     market_context = _fetch_finam_imoex_context(client, now, market_context_diagnostics)
     results: list[dict[str, Any]] = []
-    # Each worker gets its own authenticated HTTP session, but reuses the
-    # already-loaded verified catalogue. Reloading /v1/assets per worker
-    # caused Finam HTTP 429 responses and prevented most of the universe scan.
+    # Keep one HTTP session per worker thread and reuse the run's verified
+    # catalogue + bearer token. A new client per symbol caused hundreds of
+    # redundant /v1/sessions requests.
+    worker_state = local()
+
     def worker(symbol: str) -> dict[str, Any]:
-        worker_client = FinamMarketData()
-        _prime_worker_asset_directory(worker_client, client)
+        worker_client = getattr(worker_state, "client", None)
+        if worker_client is None:
+            worker_client = FinamMarketData()
+            _prime_worker_asset_directory(worker_client, client)
+            worker_state.client = worker_client
         return _scan_one(worker_client, symbol, now, market_context)
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    # Finam is rate-limited; two persistent workers bound request concurrency
+    # without reducing the eligible instrument universe.
+    with ThreadPoolExecutor(max_workers=2) as pool:
         futures = {pool.submit(worker, symbol): symbol for symbol in universe}
         for future in as_completed(futures):
             symbol = futures[future]
