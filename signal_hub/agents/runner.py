@@ -79,15 +79,17 @@ def _review_tier(item: dict[str, Any]) -> str | None:
     return None
 
 
-def _deduplicate_candidates(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
-    """Keep the highest-ranked candidate per instrument and direction.
+def _deduplicate_candidates_with_audit(
+    items: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], int, list[dict[str, Any]]]:
+    """Keep the highest-ranked candidate per instrument/direction and explain every collapse.
 
     Candidates must already be sorted best-first. Signals without an instrument
     are kept separately by signal_id rather than being collapsed together.
     """
     unique: list[dict[str, Any]] = []
-    seen: set[tuple[str, str]] = set()
-    duplicates = 0
+    winners: dict[tuple[str, str], dict[str, Any]] = {}
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for item in items:
         instrument = str(item.get("instrument") or "").strip().upper()
         direction = str(item.get("direction") or "").strip().upper()
@@ -95,11 +97,41 @@ def _deduplicate_candidates(items: list[dict[str, Any]]) -> tuple[list[dict[str,
             key = (instrument, direction)
         else:
             key = ("signal_id", str(item.get("signal_id") or ""))
-        if key in seen:
-            duplicates += 1
+        if key not in winners:
+            winners[key] = item
+            unique.append(item)
+            groups[key] = []
+        else:
+            groups[key].append(item)
+
+    def describe(item: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "signal_id": item.get("signal_id"),
+            "instrument": item.get("instrument"),
+            "direction": item.get("direction"),
+            "score": item.get("score"),
+            "published_at": item.get("published_at"),
+            "review_tier": item.get("review_tier"),
+        }
+
+    audit = []
+    for key, collapsed in groups.items():
+        if not collapsed:
             continue
-        seen.add(key)
-        unique.append(item)
+        winner = winners[key]
+        audit.append({
+            "deduplication_key": {"instrument": key[0], "direction": key[1]},
+            "rule": "same_normalized_instrument_and_direction_keep_highest_ranked",
+            "kept": describe(winner),
+            "collapsed": [describe(item) for item in collapsed],
+            "collapsed_count": len(collapsed),
+        })
+    return unique, sum(len(group) for group in groups.values()), audit
+
+
+def _deduplicate_candidates(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
+    """Backward-compatible wrapper for callers that only need aggregate counts."""
+    unique, duplicates, _ = _deduplicate_candidates_with_audit(items)
     return unique, duplicates
 
 
@@ -210,7 +242,9 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
     candidates.sort(key=lambda item: (int(item.get("score") or 0),
                                      str(item.get("published_at") or "")), reverse=True)
     shortlisted_total = len(candidates)
-    candidates, duplicate_candidates_collapsed = _deduplicate_candidates(candidates)
+    candidates, duplicate_candidates_collapsed, deduplication_groups = (
+        _deduplicate_candidates_with_audit(candidates)
+    )
     unique_candidates_total = len(candidates)
     try:
         review_limit = max(1, min(10, int(os.getenv("AGENT_MAX_REVIEWS_PER_RUN", "10"))))
@@ -223,6 +257,7 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
         "shortlisted": shortlisted_total,
         "unique_candidates": unique_candidates_total,
         "duplicate_candidates_collapsed": duplicate_candidates_collapsed,
+        "deduplication_groups": deduplication_groups,
         "review_limit": review_limit,
         "deferred_for_token_budget": max(0, unique_candidates_total - len(candidates)),
         "reviewed": 0,
@@ -351,7 +386,27 @@ def run(preview_path: Path, database_path: Path, output_path: Path) -> dict[str,
     result["status"] = "completed" if result["gateway_configured"] else "reviewed_no_gateway"
     result["token_usage"] = _token_usage_report(database_path, reviewer, run_id)
     output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({k: v for k, v in result.items() if k != "items"}, ensure_ascii=False))
+    decision_diagnostics = []
+    rejection_reason_counts: dict[str, int] = {}
+    for item_result in result["items"]:
+        opinions = item_result.get("opinions") or []
+        ai_opinions = [opinion for opinion in opinions
+                       if opinion.get("agent") in {"groq_reviewer", "ai_reviewer"}]
+        decision_diagnostics.append({
+            "signal_id": item_result.get("signal_id"),
+            "instrument": item_result.get("instrument"),
+            "direction": item_result.get("direction"),
+            "status": item_result.get("status"),
+            "reasons": item_result.get("reasons") or [item_result.get("reason")],
+            "ai_opinions": ai_opinions,
+        })
+        for reason in item_result.get("reasons") or [item_result.get("reason")]:
+            if reason:
+                rejection_reason_counts[str(reason)] = rejection_reason_counts.get(str(reason), 0) + 1
+    console_summary = {k: v for k, v in result.items() if k != "items"}
+    console_summary["candidate_decisions"] = decision_diagnostics
+    console_summary["rejection_reason_counts"] = rejection_reason_counts
+    print(json.dumps(console_summary, ensure_ascii=False))
     return result
 
 

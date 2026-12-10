@@ -220,6 +220,12 @@ class RunnerIntegrationTests(unittest.TestCase):
         self.assertEqual(result["shortlisted"], 2)
         self.assertEqual(result["unique_candidates"], 1)
         self.assertEqual(result["duplicate_candidates_collapsed"], 1)
+        self.assertEqual(len(result["deduplication_groups"]), 1)
+        duplicate_group = result["deduplication_groups"][0]
+        self.assertEqual(duplicate_group["kept"]["signal_id"], second_id)
+        self.assertEqual(duplicate_group["collapsed"][0]["signal_id"], "a" * 64)
+        self.assertEqual(duplicate_group["rule"],
+                         "same_normalized_instrument_and_direction_keep_highest_ranked")
         self.assertEqual(result["reviewed"], 1)
         self.assertEqual(result["approved"], 1)
         self.assertEqual(result["items"][0]["signal_id"], second_id)
