@@ -31,7 +31,7 @@ class FakeFinam:
     def resolve_symbol(self, symbol):
         if symbol in {"SBER", "SIZ6@RTSX", "BRZ6@RTSX", "BTCUSDF@RTSX", "ETHUSDPERPA@RUSX"}:
             return symbol if "@" in symbol else f"{symbol}@MISX"
-        if symbol.endswith("@RTSX"):
+        if symbol.endswith("@RTSX") or symbol.endswith("@RUSX"):
             return symbol
         raise LookupError(symbol)
 
@@ -188,16 +188,8 @@ class MarketScannerTests(unittest.TestCase):
         self.assertIn("BTCUSDF@RTSX", symbols)
         self.assertEqual(client._universe_diagnostics["qualification_filter"], "disabled")
 
-    def test_known_qualified_only_futures_are_excluded_including_dated_series(self):
-        from signal_hub.market_scanner import _is_known_qualified_only_future
 
-        for ticker in ("BTCUSDF", "BTCZ6", "ETHA", "ETHAZ6", "ETHUSDPERPA", "COINF", "COINZ6",
-                       "CRCLF", "CRCLZ6", "SHOPF", "SHOPZ6", "IBIT"):
-            self.assertTrue(_is_known_qualified_only_future(ticker), ticker)
-        for ticker in ("SIZ6", "BRZ6", "SBERF", "GAZPF"):
-            self.assertFalse(_is_known_qualified_only_future(ticker), ticker)
-
-    def test_universe_includes_all_non_blocked_futures_without_old_cap(self):
+    def test_universe_includes_all_futures_without_old_cap(self):
         client = FakeFinam()
         for index in range(20):
             client._assets_metadata.append({
