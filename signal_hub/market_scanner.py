@@ -229,7 +229,8 @@ def _scan_one(client: FinamMarketData, instrument: str, now: datetime, market_co
             "raw_text": raw_text,
             "completeness": 1.0,
             "parse_notes": [],
-            "independent_sources": 0,\n            "idea_origin": "independent_agent_analysis",
+            "independent_sources": 0,
+            "idea_origin": "independent_agent_analysis",
             "technical_confirmation": {
                 **technical,
                 "liquidity_confirmed": None,
