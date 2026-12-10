@@ -19,6 +19,7 @@ class FakeFinam:
             {"ticker": "SiZ6", "mic": "RTSX", "type": "future", "future_details": {"x": 1}},
             {"ticker": "BRZ6", "mic": "RTSX", "type": "future", "future_details": {"x": 1}},
             {"ticker": "ETHUSDPERPA", "mic": "RUSX", "type": "future", "future_details": {"x": 1}},
+            {"ticker": "BTCUSDF", "mic": "RTSX", "type": "future", "future_details": {"x": 1}},
             {"ticker": "SBER", "mic": "MISX", "type": "stock"},
             {"ticker": "BAD", "mic": "RTSX", "type": "bond"},
         ]
@@ -28,7 +29,7 @@ class FakeFinam:
         self.loaded = True
 
     def resolve_symbol(self, symbol):
-        if symbol in {"SBER", "SIZ6@RTSX", "BRZ6@RTSX"}:
+        if symbol in {"SBER", "SIZ6@RTSX", "BRZ6@RTSX", "BTCUSDF@RTSX", "ETHUSDPERPA@RUSX"}:
             return symbol if "@" in symbol else f"{symbol}@MISX"
         if symbol.endswith("@RTSX"):
             return symbol
@@ -173,7 +174,7 @@ class MarketScannerTests(unittest.TestCase):
         flat = _context_for_direction({"reliable": True, "change_5_sessions_pct": 0.05}, "LONG")
         self.assertFalse(flat["aligned"])
 
-    def test_universe_uses_only_finams_verified_stocks_and_futures(self):
+    def test_universe_includes_all_finams_shares_and_futures_regardless_of_qualification(self):
         client = FakeFinam()
         with patch("signal_hub.market_scanner.load_nonqualified_share_tickers", return_value={"SBER"}):
             symbols = _candidate_universe(client)
@@ -183,8 +184,9 @@ class MarketScannerTests(unittest.TestCase):
         self.assertIn("SIZ6@RTSX", symbols)
         self.assertNotIn("BAD@RTSX", symbols)
         self.assertEqual(client._universe_diagnostics["futures_excluded_count"], 0)
-        self.assertNotIn("ETHUSDPERPA@RUSX", symbols)
-        self.assertEqual(client._universe_diagnostics["futures_excluded_non_moex_mic"], {"RUSX": 1})
+        self.assertIn("ETHUSDPERPA@RUSX", symbols)
+        self.assertIn("BTCUSDF@RTSX", symbols)
+        self.assertEqual(client._universe_diagnostics["qualification_filter"], "disabled")
 
     def test_known_qualified_only_futures_are_excluded_including_dated_series(self):
         from signal_hub.market_scanner import _is_known_qualified_only_future
