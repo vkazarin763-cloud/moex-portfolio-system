@@ -327,6 +327,7 @@ jobs:
           from collections import Counter
           from datetime import datetime, timedelta, timezone
           from concurrent.futures import ThreadPoolExecutor, as_completed
+          from time import perf_counter
           from signal_hub.signal_filter import evaluate_signal, is_secondary_review_candidate
           from signal_hub.finam_marketdata import FinamMarketData
           from signal_hub.technical_confirmation import analyze_technical_confirmation
@@ -422,6 +423,7 @@ jobs:
               )
               return {"h1": h1_bars, "daily": daily_bars}
 
+          technical_history_started = perf_counter()
           if finam is not None and eligible_instruments:
               with ThreadPoolExecutor(max_workers=min(4, len(eligible_instruments))) as pool:
                   futures = {
@@ -437,6 +439,9 @@ jobs:
                           technical_errors.append({
                               "instrument": instrument, "error": str(exc)[:300],
                           })
+          technical_history_fetch_seconds = round(
+              perf_counter() - technical_history_started, 3
+          )
 
           results = []
           for row in rows:
@@ -725,6 +730,7 @@ jobs:
               },
               "technical_instruments_checked": sum(1 for value in bars_cache.values() if value),
               "technical_instruments_with_errors": len(technical_errors),
+              "technical_history_fetch_seconds": technical_history_fetch_seconds,
               "stock_pipeline_diagnostics": stock_pipeline_diagnostics,
               "recent_stock_signal_flow": recent_stock_signal_flow,
               "trade_plan_method_research": {"mode": "shadow_only", "items": [
