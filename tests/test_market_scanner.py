@@ -39,27 +39,44 @@ class MarketScannerTests(unittest.TestCase):
         self.assertIsNot(worker._assets_metadata, catalogue._assets_metadata)
         self.assertFalse(worker.loaded)
 
-    def test_shadow_gate_rejects_without_independent_sources_even_if_market_context_aligns(self):
+    def test_shadow_gate_accepts_two_independent_agent_analyses_without_external_sources(self):
         candidate = {"independent_sources": 0,
                      "market_context": {"reliable": True, "aligned": True}}
-        review = {"status": "approved", "reasons": []}
-        result = _apply_shadow_evidence_gates(review, candidate)
-        self.assertEqual(result["status"], "rejected")
-        self.assertTrue(any("двух независимых" in reason for reason in result["reasons"]))
-
-    def test_shadow_gate_requires_both_independent_sources_and_market_context(self):
-        candidate = {"independent_sources": 2,
-                     "market_context": {"reliable": True, "aligned": True}}
-        review = {"status": "approved", "reasons": []}
+        review = {"status": "approved", "reasons": [], "opinions": [
+            {"agent": "source_verifier", "verdict": "approve", "confidence": 95},
+            {"agent": "technical_analyst", "verdict": "approve", "confidence": 90},
+            {"agent": "market_context_analyst", "verdict": "uncertain", "confidence": 30},
+            {"agent": "ai_reviewer", "verdict": "approve", "confidence": 85},
+            {"agent": "risk_critic", "verdict": "approve", "confidence": 80},
+        ]}
         result = _apply_shadow_evidence_gates(review, candidate)
         self.assertEqual(result["status"], "approved")
+        self.assertEqual(result["analyst_support_count"], 2)
+        self.assertEqual(result["independent_sources"], 0)
 
-    def test_unavailable_or_opposing_market_context_fails_closed(self):
-        review = {"status": "approved", "reasons": []}
-        candidate = {"independent_sources": 2, "market_context": {"reliable": True, "aligned": False}}
+    def test_shadow_gate_rejects_if_fewer_than_two_analysts_support(self):
+        candidate = {"market_context": {}}
+        review = {"status": "approved", "reasons": [], "opinions": [
+            {"agent": "source_verifier", "verdict": "approve"},
+            {"agent": "technical_analyst", "verdict": "approve", "confidence": 90},
+            {"agent": "market_context_analyst", "verdict": "uncertain", "confidence": 30},
+            {"agent": "ai_reviewer", "verdict": "uncertain", "confidence": 40},
+            {"agent": "risk_critic", "verdict": "approve"},
+        ]}
         self.assertEqual(_apply_shadow_evidence_gates(review, candidate)["status"], "rejected")
-        candidate["market_context"] = {}
-        self.assertEqual(_apply_shadow_evidence_gates(review, candidate)["status"], "rejected")
+
+    def test_shadow_gate_requires_risk_and_source_approval(self):
+        candidate = {"market_context": {}}
+        opinions = [
+            {"agent": "source_verifier", "verdict": "approve"},
+            {"agent": "technical_analyst", "verdict": "approve", "confidence": 90},
+            {"agent": "market_context_analyst", "verdict": "uncertain", "confidence": 30},
+            {"agent": "ai_reviewer", "verdict": "approve", "confidence": 85},
+            {"agent": "risk_critic", "verdict": "reject"},
+        ]
+        self.assertEqual(_apply_shadow_evidence_gates(
+            {"status": "approved", "reasons": [], "opinions": opinions}, candidate
+        )["status"], "rejected")
 
     def test_imoex_context_alignment_is_directional_and_flat_is_neutral(self):
         context = {"reliable": True, "change_5_sessions_pct": 1.2}
