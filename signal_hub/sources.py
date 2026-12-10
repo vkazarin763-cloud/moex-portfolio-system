@@ -340,6 +340,21 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
             raw = node.get_text(" ", strip=True)
             link = node.find("a", href=True)
             item_url = urljoin(url, link["href"]) if link else url
+        # Some live Smart-Lab cards no longer expose the expected
+        # .post-card__body wrapper. In that layout the whole card text still
+        # contains its visible relative publication label (e.g. "Сегодня в 05:30").
+        # Recover only an explicit date+time phrase; never infer a timestamp
+        # from a signal's arbitrary clock value.
+        if source == "smart-lab" and not published_at:
+            date_phrase = re.search(
+                r"(?:сегодня|вчера)\s+(?:в\s*)?\d{1,2}:\d{2}"
+                r"|\d{1,2}\s+(?:января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря|янв|фев|мар|апр|май|июн|июл|авг|сен|сент|окт|ноя|дек)"
+                r"(?:\s+\d{4})?\s+(?:в\s*)?\d{1,2}:\d{2}"
+                r"|\d{1,2}[./]\d{1,2}(?:[./]\d{4})?\s+(?:в\s*)?\d{1,2}:\d{2}",
+                raw, re.I,
+            )
+            if date_phrase:
+                published_at = _smartlab_mobile_published_at(date_phrase.group(0))
         if not raw:
             continue
         if source == "tradingview":
