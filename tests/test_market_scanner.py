@@ -1,6 +1,11 @@
 import unittest
 
-from signal_hub.market_scanner import (_apply_shadow_evidence_gates, _candidate_universe,\n                                        _context_for_direction, _prime_worker_asset_directory)
+from signal_hub.market_scanner import (
+    _apply_shadow_evidence_gates,
+    _candidate_universe,
+    _context_for_direction,
+    _prime_worker_asset_directory,
+)
 
 
 class FakeFinam:
