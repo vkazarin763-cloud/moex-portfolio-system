@@ -439,9 +439,17 @@ def _deliver_approved_signals(
                     "status": "failed", "reason": str(result.get("error") or "gateway_rejected")[:160],
                 })
         except urllib.error.HTTPError as exc:
+            # Capture only the gateway's sanitized JSON error code/message;
+            # never log request headers or secrets.
+            try:
+                error_body = json.loads(exc.read().decode("utf-8"))
+                detail = str(error_body.get("code") or error_body.get("error") or "gateway_error")
+            except Exception:
+                detail = "gateway_error"
             outcomes.append({
                 "instrument": key[0], "direction": key[1],
-                "status": "failed", "reason": f"gateway_http_{exc.code}",
+                "status": "failed",
+                "reason": f"gateway_http_{exc.code}:{detail}"[:160],
             })
         except Exception as exc:
             outcomes.append({
