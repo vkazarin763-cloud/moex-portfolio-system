@@ -29,6 +29,8 @@ class FakeFinam:
     def resolve_symbol(self, symbol):
         if symbol in {"SBER", "SIZ6@RTSX", "BRZ6@RTSX"}:
             return symbol if "@" in symbol else f"{symbol}@MISX"
+        if symbol.endswith("@RTSX"):
+            return symbol
         raise LookupError(symbol)
 
 
