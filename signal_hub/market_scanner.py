@@ -591,7 +591,7 @@ def run(output_path: Path) -> dict[str, Any]:
         if gateway_secret else []
     )
 
-    summary = {
+    error_reasons: dict[str, int] = {}\n    for item in results:\n        if item.get("status") == "error":\n            reason = str(item.get("reason") or "unknown").split(":", 1)[0][:100]\n            error_reasons[reason] = error_reasons.get(reason, 0) + 1\n\n    summary = {
         "mode": "independent_market_scan_shadow_only",
         "created_at": now.isoformat(),
         "scope": "MOEX stocks and Finam-listed futures; options excluded; broad-market context from Finam IMOEX D1 candles",
@@ -601,7 +601,7 @@ def run(output_path: Path) -> dict[str, Any]:
         "universe_total": len(universe),
         "universe_diagnostics": getattr(client, "_universe_diagnostics", {}),
         "instruments_scanned": sum(item.get("status") != "error" for item in results),
-        "instrument_errors": sum(item.get("status") == "error" for item in results),
+        "instrument_errors": sum(item.get("status") == "error" for item in results),\n        "instrument_error_reasons": dict(sorted(error_reasons.items(), key=lambda pair: pair[1], reverse=True)),
         "technical_candidates": len([
             candidate for item in results if item.get("status") == "candidates"
             for candidate in item.get("candidates", [])
