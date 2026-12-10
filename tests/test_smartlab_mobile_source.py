@@ -145,6 +145,72 @@ class SmartLabMobileSourceTests(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["published_at"], expected)
 
+    def test_short_feed_card_fetches_full_public_topic_before_parsing(self):
+        feed = """
+        <div class="main__post-card" tid="1387001">
+          <div class="post-card__header">
+            <a class="post-card__name-link" href="/profile/TraderThree/">TraderThree</a>
+            <span class="post-card__date">Сегодня в 09:15</span>
+          </div>
+          <div class="post-card__body">
+            <h3 class="post-card__title">Сбер</h3>
+            <div class="post-card__text">Идея по SBER</div>
+            <a class="post-card__link" href="/mobile/topic/1387001/"></a>
+          </div>
+        </div>
+        """
+        detail = """
+        <html><body><div class="topic">
+          <div class="content">
+            <p>По акциям SBER сформировался медвежий сценарий на часовом графике.</p>
+            <p>Рассматриваю вход после закрепления ниже 280 рублей, стоп выше локального максимума 284.</p>
+            <p>Первая цель движения находится в районе 272 рублей, риск необходимо оценивать по фактической цене входа.</p>
+          </div>
+        </div></body></html>
+        """
+
+        class Response:
+            def __init__(self, text):
+                self.text = text
+
+            def raise_for_status(self):
+                pass
+
+        def fake_get(url, **kwargs):
+            return Response(feed if "allsignals" in url else detail)
+
+        with patch("signal_hub.sources.requests.get", side_effect=fake_get) as mocked:
+            items = collect_page(
+                "smart-lab",
+                "https://smart-lab.ru/mobile/allsignals/?lenta=1",
+            )
+
+        self.assertEqual(mocked.call_count, 2)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["instrument"], "SBER@MISX")
+        self.assertEqual(items[0]["direction"], "SHORT")
+        self.assertIn("Full text fetched", " ".join(items[0]["parse_notes"]))
+
+    def test_smartlab_detail_text_extracts_public_topic_body_not_navigation(self):
+        from signal_hub.sources import _smartlab_detail_text
+
+        html = """
+        <html><body>
+          <nav>Главная Новости Рынок</nav>
+          <div class="topic">
+            <h1 class="title">Сбер: сценарий</h1>
+            <div class="content">
+              <p>На часовом графике сформировалась модель на снижение.</p>
+              <p>Вход после пробоя 280, стоп выше 284, цель 272.</p>
+            </div>
+          </div>
+        </body></html>
+        """
+        text = _smartlab_detail_text(html)
+        self.assertIn("модель на снижение", text)
+        self.assertIn("цель 272", text)
+        self.assertNotIn("Главная Новости", text)
+
     def test_unknown_relative_timestamp_is_not_guessed(self):
         self.assertIsNone(_smartlab_mobile_published_at("давно"))
 
