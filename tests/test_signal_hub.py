@@ -33,6 +33,19 @@ class SignalParserTests(unittest.TestCase):
         self.assertIsNone(parse_signal("x", "u", "тикер: ABCD LONG").instrument)
         self.assertEqual(parse_signal("x", "u", "SBER@MISX LONG").instrument, "SBER@MISX")
 
+    def test_moex_index_is_not_assigned_when_text_names_component_stocks(self):
+        item = parse_signal(
+            "telegram", "u",
+            "$MOEX LONG: идеи по LKOH и TATN, цели по отдельным акциям",
+        )
+        self.assertIsNone(item.instrument)
+        self.assertTrue(any("MOEX index ticker appears alongside component stock tickers"
+                            in note for note in item.parse_notes))
+
+    def test_standalone_moex_index_ticker_remains_supported(self):
+        self.assertEqual(parse_signal("telegram", "u", "$MOEX LONG").instrument,
+                         "MOEX@MISX")
+
     def test_tradingview_uppercase_words_do_not_become_tickers(self):
         for raw in ("$AI LONG", "#MOSCOW LONG", "$STOCK LONG",
                     "#THINK LONG", "$SILVER LONG", "$GAS LONG"):

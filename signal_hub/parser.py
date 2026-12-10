@@ -245,6 +245,24 @@ def parse_signal(source: str, source_url: str, raw_text: str,
             ticker_match = match
             break
     if ticker_match and instrument is None:
+        selected_ticker = ticker_match.group(1).upper()
+        if selected_ticker == "MOEX":
+            # MOEX is both an index ticker and the exchange name. If the same
+            # post explicitly names component shares, do not mislabel those
+            # stock ideas as an IMOEX/MOEX index signal.
+            component_tickers = {
+                match.group(1).upper()
+                for match in TICKER_RE.finditer(upper)
+                if match.group(1).upper() in MOEX_STOCK_TICKERS
+                and match.group(1).upper() != "MOEX"
+            }
+            if component_tickers:
+                ticker_match = None
+                notes.append(
+                    "MOEX index ticker appears alongside component stock tickers "
+                    f"({', '.join(sorted(component_tickers))}); instrument requires review"
+                )
+    if ticker_match and instrument is None:
         ticker = ticker_match.group(1).upper()
         mic = None if ticker_is_exchange_qualified else ticker_match.group(2)
         if mic in (None, "MISX"):

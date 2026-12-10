@@ -192,7 +192,7 @@ class RunnerIntegrationTests(unittest.TestCase):
         self.assertEqual(saved["items"][0]["delivery_error"]["type"], "RuntimeError")
         self.assertIn("invalid secret", saved["items"][0]["delivery_error"]["message"])
 
-    def test_same_instrument_and_direction_are_reviewed_only_once(self):
+    def test_distinct_publications_same_instrument_and_direction_are_both_reviewed(self):
         second_id = "b" * 64
         db = sqlite3.connect(self.database)
         db.execute("""INSERT INTO signals VALUES
@@ -218,17 +218,13 @@ class RunnerIntegrationTests(unittest.TestCase):
                 result = runner.run(self.preview, self.database, self.output)
 
         self.assertEqual(result["shortlisted"], 2)
-        self.assertEqual(result["unique_candidates"], 1)
-        self.assertEqual(result["duplicate_candidates_collapsed"], 1)
-        self.assertEqual(len(result["deduplication_groups"]), 1)
-        duplicate_group = result["deduplication_groups"][0]
-        self.assertEqual(duplicate_group["kept"]["signal_id"], second_id)
-        self.assertEqual(duplicate_group["collapsed"][0]["signal_id"], "a" * 64)
-        self.assertEqual(duplicate_group["rule"],
-                         "same_normalized_instrument_and_direction_keep_highest_ranked")
-        self.assertEqual(result["reviewed"], 1)
-        self.assertEqual(result["approved"], 1)
-        self.assertEqual(result["items"][0]["signal_id"], second_id)
+        self.assertEqual(result["unique_candidates"], 2)
+        self.assertEqual(result["duplicate_candidates_collapsed"], 0)
+        self.assertEqual(result["deduplication_groups"], [])
+        self.assertEqual(result["reviewed"], 2)
+        self.assertEqual(result["approved"], 2)
+        self.assertEqual({item["signal_id"] for item in result["items"]},
+                         {second_id, "a" * 64})
 
 
 if __name__ == "__main__":

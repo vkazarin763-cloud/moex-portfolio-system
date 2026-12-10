@@ -82,21 +82,19 @@ def _review_tier(item: dict[str, Any]) -> str | None:
 def _deduplicate_candidates_with_audit(
     items: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], int, list[dict[str, Any]]]:
-    """Keep the highest-ranked candidate per instrument/direction and explain every collapse.
+    """Collapse only repeated copies of the same canonical signal ID.
 
-    Candidates must already be sorted best-first. Signals without an instrument
-    are kept separately by signal_id rather than being collapsed together.
+    Different publications about the same instrument and direction remain
+    independent candidates. The collector already canonicalizes repeated
+    content across providers into one signal_id using its content fingerprint.
     """
     unique: list[dict[str, Any]] = []
-    winners: dict[tuple[str, str], dict[str, Any]] = {}
-    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
-    for item in items:
-        instrument = str(item.get("instrument") or "").strip().upper()
-        direction = str(item.get("direction") or "").strip().upper()
-        if instrument and direction in {"LONG", "SHORT"}:
-            key = (instrument, direction)
-        else:
-            key = ("signal_id", str(item.get("signal_id") or ""))
+    winners: dict[str, dict[str, Any]] = {}
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for index, item in enumerate(items):
+        signal_id = str(item.get("signal_id") or "").strip()
+        # Missing IDs are not safe deduplication evidence: retain each item.
+        key = signal_id or f"missing_signal_id:{index}"
         if key not in winners:
             winners[key] = item
             unique.append(item)
@@ -109,6 +107,8 @@ def _deduplicate_candidates_with_audit(
             "signal_id": item.get("signal_id"),
             "instrument": item.get("instrument"),
             "direction": item.get("direction"),
+            "source": item.get("source"),
+            "source_url": item.get("source_url"),
             "score": item.get("score"),
             "published_at": item.get("published_at"),
             "review_tier": item.get("review_tier"),
@@ -118,11 +118,10 @@ def _deduplicate_candidates_with_audit(
     for key, collapsed in groups.items():
         if not collapsed:
             continue
-        winner = winners[key]
         audit.append({
-            "deduplication_key": {"instrument": key[0], "direction": key[1]},
-            "rule": "same_normalized_instrument_and_direction_keep_highest_ranked",
-            "kept": describe(winner),
+            "deduplication_key": {"signal_id": key},
+            "rule": "same_canonical_signal_id_only",
+            "kept": describe(winners[key]),
             "collapsed": [describe(item) for item in collapsed],
             "collapsed_count": len(collapsed),
         })
