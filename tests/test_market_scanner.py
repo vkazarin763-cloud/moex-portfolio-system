@@ -195,8 +195,7 @@ class MarketScannerTests(unittest.TestCase):
                 "ticker": f"TEST{index}Z6", "mic": "RTSX", "type": "future",
                 "future_details": {"x": 1},
             })
-        with patch("signal_hub.market_scanner.load_nonqualified_share_tickers", return_value={"SBER"}):
-            symbols = _candidate_universe(client)
+        symbols = _candidate_universe(client)
         self.assertGreaterEqual(
             sum(symbol.endswith("@RTSX") for symbol in symbols), 22
         )
@@ -207,8 +206,7 @@ class MarketScannerTests(unittest.TestCase):
         client._assets_metadata.append({
             "ticker": "SBER", "mic": "MISX", "type": "stock"
         })
-        with patch("signal_hub.market_scanner.load_nonqualified_share_tickers", return_value={"SBER"}):
-            symbols = _candidate_universe(client)
+        symbols = _candidate_universe(client)
         self.assertEqual(len(symbols), len(set(symbols)))
 
 
