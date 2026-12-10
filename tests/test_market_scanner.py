@@ -18,6 +18,7 @@ class FakeFinam:
         self._assets_metadata = [
             {"ticker": "SiZ6", "mic": "RTSX", "type": "future", "future_details": {"x": 1}},
             {"ticker": "BRZ6", "mic": "RTSX", "type": "future", "future_details": {"x": 1}},
+            {"ticker": "ETHUSDPERPA", "mic": "RUSX", "type": "future", "future_details": {"x": 1}},
             {"ticker": "SBER", "mic": "MISX", "type": "stock"},
             {"ticker": "BAD", "mic": "RTSX", "type": "bond"},
         ]
@@ -182,11 +183,13 @@ class MarketScannerTests(unittest.TestCase):
         self.assertIn("SIZ6@RTSX", symbols)
         self.assertNotIn("BAD@RTSX", symbols)
         self.assertEqual(client._universe_diagnostics["futures_excluded_count"], 0)
+        self.assertNotIn("ETHUSDPERPA@RUSX", symbols)
+        self.assertEqual(client._universe_diagnostics["futures_excluded_non_moex_mic"], {"RUSX": 1})
 
     def test_known_qualified_only_futures_are_excluded_including_dated_series(self):
         from signal_hub.market_scanner import _is_known_qualified_only_future
 
-        for ticker in ("BTCUSDF", "BTCZ6", "ETHA", "ETHAZ6", "COINF", "COINZ6",
+        for ticker in ("BTCUSDF", "BTCZ6", "ETHA", "ETHAZ6", "ETHUSDPERPA", "COINF", "COINZ6",
                        "CRCLF", "CRCLZ6", "SHOPF", "SHOPZ6", "IBIT"):
             self.assertTrue(_is_known_qualified_only_future(ticker), ticker)
         for ticker in ("SIZ6", "BRZ6", "SBERF", "GAZPF"):
