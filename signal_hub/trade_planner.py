@@ -3,9 +3,12 @@ from __future__ import annotations
 import math
 import statistics
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from typing import Any
 
 from .technical_confirmation import _clean_closed_bars
+
+MOSCOW = ZoneInfo("Europe/Moscow")
 
 
 def _pivot_levels(bars: list[dict[str, Any]], side: str, entry: float) -> list[float]:
@@ -91,7 +94,21 @@ def build_trade_plan(
             "h1_bars_used": len(bars), "data_quality": quality,
         }
     last_bar_age = current - bars[-1]["timestamp"]
-    if last_bar_age < timedelta(0) or last_bar_age > max_bar_age:
+    local_now = current.astimezone(MOSCOW)
+    local_bar = bars[-1]["timestamp"].astimezone(MOSCOW)
+    # At the opening of a new MOEX session, the latest valid closed H1 bar
+    # can legitimately belong to the previous trading day. Allow it only
+    # during the early opening window and for a bounded overnight gap.
+    # It remains prior-session context, never current-session confirmation.
+    previous_session_grace = (
+        last_bar_age >= timedelta(0)
+        and last_bar_age <= timedelta(hours=18)
+        and local_bar.date() < local_now.date()
+        and local_now.hour < 10
+    )
+    if last_bar_age < timedelta(0) or (
+        last_bar_age > max_bar_age and not previous_session_grace
+    ):
         return {
             "available": False, "reason": "latest closed H1 candle is stale",
             "h1_bars_used": len(bars), "last_bar_at": bars[-1]["timestamp"].isoformat(),
@@ -197,6 +214,8 @@ def build_trade_plan(
         "atr_h1_14": round(atr, 8),
         "h1_bars_used": len(bars),
         "last_closed_h1_at": bars[-1]["timestamp"].isoformat(),
+        "h1_context": "previous_session_only" if previous_session_grace else "recent_closed_candle",
+        "h1_current_session_confirmed": not previous_session_grace,
         "data_quality": quality,
         "status": "proposed_levels_not_orders",
     }
