@@ -75,10 +75,15 @@ class GigaChatReviewer:
             "trade_plan": candidate.get("trade_plan") or {"available": False},
             "technical_confirmation": candidate.get("technical_confirmation") or {},
             "independent_sources": candidate.get("independent_sources", 1),
+            "idea_origin": candidate.get("idea_origin"),
             "filter_score": (candidate.get("filter_result") or {}).get("score"),
         }
         system = (
             "Ты независимый аналитик сигналов Московской биржи. Проверь только предоставленные факты. "
+            + ("Это независимый технический сетап, сформированный системой по котировкам Finam и закрытым свечам, "
+               "а не внешняя публикация. Оцени обоснованность направления и согласованность технических данных; "
+               "не требуй внешнего автора или публикацию. "
+               if candidate.get("idea_origin") == "independent_agent_analysis" else "")
             "Не придумывай котировки, цены, уровни входа, стопа или тейков, события и источники. "
             "Ценовые уровни разрешено упоминать только если они дословно подтверждены raw_text/source_* "
             "или присутствуют в trade_plan. Если trade_plan.available=false, это означает, что система "
