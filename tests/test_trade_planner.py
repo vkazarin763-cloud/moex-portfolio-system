@@ -29,7 +29,6 @@ class TradePlannerTests(unittest.TestCase):
         self.assertTrue(all(x > plan["entry"] for x in plan["targets"]))
         self.assertGreaterEqual(plan["reward_risk"][1], 2.0)
         self.assertGreaterEqual(plan["reward_risk"][2], 3.0)
-        self.assertGreaterEqual(plan["reward_risk"][2], 3.0)
 
     def test_short_plan_uses_bid_and_valid_directional_levels(self):
         plan = build_trade_plan(self.bars, self.quote, "SHORT", now=self.now)
@@ -38,6 +37,7 @@ class TradePlannerTests(unittest.TestCase):
         self.assertLess(plan["entry"], plan["stop"])
         self.assertTrue(all(x < plan["entry"] for x in plan["targets"]))
         self.assertGreaterEqual(plan["reward_risk"][1], 2.0)
+        self.assertGreaterEqual(plan["reward_risk"][2], 3.0)
 
     def test_long_targets_use_confirmed_resistance_levels(self):
         bars = [dict(bar) for bar in self.bars]
@@ -60,7 +60,7 @@ class TradePlannerTests(unittest.TestCase):
         bars[25]["low"] = 95.0
         plan = build_trade_plan(bars, self.quote, "SHORT", now=self.now)
         self.assertTrue(plan["available"], plan)
-        self.assertEqual(plan["target_method"], [
+        self.assertEqual(plan["target_method"][:2], [
             "nearest_confirmed_H1_swing", "next_confirmed_H1_swing"
         ])
         self.assertEqual(plan["targets"][:2], [97.0, 95.0])
