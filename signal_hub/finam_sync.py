@@ -46,7 +46,9 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
               "comparison_snapshots_saved": 0, "comparison_data_unavailable": 0,
               **dedup,
               "option_chains_checked": 0, "option_contracts_resolved": 0,
-              "option_quotes": 0, "opened_option_trades": 0,\n              "historical_requests": 0, "management_deferred": 0,\n              "comparison_deferred": 0,
+              "option_quotes": 0, "opened_option_trades": 0,
+              "historical_requests": 0, "management_deferred": 0,
+              "comparison_deferred": 0,
               "updated_option_trades": 0, "option_errors": [], "errors": []}
     calendar_failed_markets: set[str] = set()
 
