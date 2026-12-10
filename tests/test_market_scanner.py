@@ -17,7 +17,7 @@ class FakeFinam:
         self.loaded = True
 
     def resolve_symbol(self, symbol):
-        if symbol in {"SBER", "SiZ6@RTSX", "BRZ6@RTSX"}:
+        if symbol in {"SBER", "SIZ6@RTSX", "BRZ6@RTSX"}:
             return symbol if "@" in symbol else f"{symbol}@MISX"
         raise LookupError(symbol)
 
@@ -29,7 +29,7 @@ class MarketScannerTests(unittest.TestCase):
         self.assertTrue(client.loaded)
         self.assertIn("SBER@MISX", symbols)
         self.assertIn("BRZ6@RTSX", symbols)
-        self.assertIn("SiZ6@RTSX", symbols)
+        self.assertIn("SIZ6@RTSX", symbols)
         self.assertNotIn("BAD@RTSX", symbols)
 
     def test_universe_deduplicates_symbols(self):
