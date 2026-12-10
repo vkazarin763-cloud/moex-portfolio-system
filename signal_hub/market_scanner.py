@@ -50,9 +50,9 @@ def _is_known_qualified_only_future(ticker: str) -> bool:
         if not value.startswith(root):
             continue
         suffix = value[len(root):]
-        if re.fullmatch(r"[FGHJKMNQUVXZ]\\d{1,4}", suffix):
+        if re.fullmatch(r"[FGHJKMNQUVXZ]\d{1,4}", suffix):
             return True
-        if re.fullmatch(r"[-_]\\d{1,2}\\.\\d{2,4}", suffix):
+        if re.fullmatch(r"[-_]\d{1,2}\\.\d{2,4}", suffix):
             return True
     return False
 
