@@ -608,7 +608,7 @@ def run(output_path: Path) -> dict[str, Any]:
         "universe_total": len(universe),
         "universe_diagnostics": getattr(client, "_universe_diagnostics", {}),
         "instruments_scanned": sum(item.get("status") != "error" for item in results),
-        "instrument_errors": sum(item.get("status") == "error" for item in results),,
+        "instrument_errors": sum(item.get("status") == "error" for item in results),
         "instrument_error_reasons": dict(sorted(error_reasons.items(), key=lambda pair: pair[1], reverse=True)),
         "technical_candidates": len([
             candidate for item in results if item.get("status") == "candidates"
