@@ -9,6 +9,7 @@ from .trade_comparison import simulate_exit_comparison
 from .market_hours import MoexTradingCalendar, market_for_instrument
 from datetime import date, datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from time import perf_counter
 
 
 def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
@@ -97,6 +98,7 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
     instruments = valid_open_instruments
     instruments.update(item["instrument"] for item in pending)
     quotes = {}
+    timing_started = perf_counter()
     # Fetch each distinct instrument once, with bounded concurrency. This avoids
     # serial 20-second waits while keeping request volume fixed at one per symbol.
     def fetch_quote(instrument: str):
@@ -118,6 +120,10 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
                 elif quote is not None:
                     quotes[instrument] = quote
                     result["quotes"] += 1
+    result["timings_seconds"] = {
+        "quote_fetch": round(perf_counter() - timing_started, 3),
+        "historical_fetch": 0.0,
+    }
 
     historical_requests_used = 0
 
@@ -176,6 +182,54 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
         except Exception as exc:
             result["errors"].append({"signal_id": item["signal_id"], "error": str(exc)[:300]})
     management_bars_cache: dict[str, list[dict]] = {}
+    # Pre-fetch the same bounded set of H1 histories concurrently. This is
+    # read-only and keeps the existing per-sync request cap unchanged.
+    if isinstance(client, FinamMarketData) and client.token:
+        historical_candidates = []
+        for instrument in ledger.open_trade_instruments():
+            if ledger.open_trade_management_candidates(instrument):
+                historical_candidates.append(instrument)
+        for instrument in ledger.closed_trade_comparison_instruments():
+            if ledger.closed_trade_comparison_candidates(instrument):
+                historical_candidates.append(instrument)
+        selected = list(dict.fromkeys(historical_candidates))[
+            :max(0, int(max_historical_requests_per_sync))
+        ]
+        historical_started = perf_counter()
+
+        def fetch_management_history(instrument: str):
+            worker_client = FinamMarketData(secret=client.secret)
+            worker_client.token = client.token
+            worker_client._assets_by_ticker = client._assets_by_ticker
+            worker_client._assets_metadata = client._assets_metadata
+            return worker_client.historical_bars(
+                instrument, "TIME_FRAME_H1",
+                sync_now - timedelta(days=30), sync_now,
+            )
+
+        if selected:
+            historical_requests_used += len(selected)
+            result["historical_requests"] += len(selected)
+            with ThreadPoolExecutor(max_workers=min(3, len(selected))) as pool:
+                futures = {
+                    pool.submit(fetch_management_history, instrument): instrument
+                    for instrument in selected
+                }
+                for future in as_completed(futures):
+                    instrument = futures[future]
+                    try:
+                        management_bars_cache[instrument] = future.result()
+                    except Exception as exc:
+                        management_bars_cache[instrument] = None
+                        result["management_errors"].append({
+                            "instrument": instrument,
+                            "phase": "prefetch_historical_bars",
+                            "error": str(exc)[:300],
+                        })
+        result["timings_seconds"]["historical_fetch"] = round(
+            perf_counter() - historical_started, 3
+        )
+
     for instrument in ledger.open_trade_instruments():
         quote = quotes.get(instrument)
         if not quote:
