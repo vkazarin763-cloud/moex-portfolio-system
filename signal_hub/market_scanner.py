@@ -16,17 +16,12 @@ from .agents.gigachat import GigaChatReviewer
 from .agents.groq import GroqReviewer
 from .agents.providers import FallbackAIReviewer
 from .finam_marketdata import FinamMarketData
+from .moex_universe import load_nonqualified_share_tickers
 from .technical_confirmation import analyze_technical_confirmation
 from .trade_planner import build_trade_plan
 
-# A deliberately bounded starter universe of liquid MOEX shares. Every symbol
-# is still resolved against Finam's active catalogue before it is queried.
-STOCK_WATCHLIST = (
-    "SBER", "LKOH", "GAZP", "ROSN", "TATN", "NVTK", "GMKN", "YDEX",
-    "OZON", "X5", "MOEX", "MTSS", "ALRS", "CHMF", "NLMK", "MAGN",
-    "PLZL", "SNGS", "SNGSP", "VTBR", "AFLT", "IRAO", "HYDR", "PHOR",
-    "TRNFP", "RUAL", "FLOT", "CBOM", "PIKK", "SMLT",
-)
+# Shares are sourced dynamically from MOEX's official daily QInvestor listing.
+# Futures remain separately bounded until a public qualification flag is available.
 MAX_FUTURES = 12
 MAX_AI_REVIEWS = 8
 
@@ -46,14 +41,39 @@ def _prime_worker_asset_directory(worker: FinamMarketData, catalogue: FinamMarke
 def _candidate_universe(client: FinamMarketData) -> list[str]:
     client._load_assets()
     symbols: list[str] = []
-    for ticker in STOCK_WATCHLIST:
-        try:
-            symbols.append(client.resolve_symbol(ticker))
-        except LookupError:
-            continue
+    diagnostics: dict[str, Any] = {
+        "share_source": "MOEX official SL.ZIP QInvestor",
+        "share_status": "unavailable",
+        "moex_eligible_shares": 0,
+        "finam_matched_shares": 0,
+        "share_error": None,
+    }
+    try:
+        eligible_shares = load_nonqualified_share_tickers()
+        diagnostics["moex_eligible_shares"] = len(eligible_shares)
+        finam_shares = set()
+        for asset in client._assets_metadata or []:
+            mic = str(asset.get("mic") or "").upper()
+            kind = str(asset.get("type") or "").lower()
+            ticker = str(asset.get("ticker") or "").strip().upper()
+            if (mic == "MISX" and ticker in eligible_shares
+                    and ("share" in kind or "stock" in kind)):
+                finam_shares.add(ticker)
+        for ticker in sorted(finam_shares):
+            try:
+                symbols.append(client.resolve_symbol(ticker))
+            except LookupError:
+                continue
+        diagnostics["finam_matched_shares"] = len(symbols)
+        diagnostics["share_status"] = "available"
+    except Exception as exc:
+        # Fail closed for shares: do not fall back to a stale/hardcoded universe.
+        diagnostics["share_error"] = f"{type(exc).__name__}: {str(exc)[:180]}"
 
-    # Use only active contracts explicitly classified by Finam as futures.
-    # Limit the first shadow experiment; do not infer or manufacture tickers.
+    client._universe_diagnostics = diagnostics
+
+    # Futures remain limited to the existing starter cap. Do not infer access
+    # eligibility from Finam catalogue membership alone.
     futures = []
     for asset in client._assets_metadata or []:
         mic = str(asset.get("mic") or "").upper()
@@ -537,6 +557,7 @@ def run(output_path: Path) -> dict[str, Any]:
         "market_context_source": "Finam IMOEX D1" if market_context else None,
         "market_context_diagnostics": market_context_diagnostics,
         "universe_total": len(universe),
+        "universe_diagnostics": getattr(client, "_universe_diagnostics", {}),
         "instruments_scanned": sum(item.get("status") != "error" for item in results),
         "instrument_errors": sum(item.get("status") == "error" for item in results),
         "technical_candidates": len([
