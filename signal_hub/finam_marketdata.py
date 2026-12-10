@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from urllib.parse import quote
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 
 class FinamMarketData:
@@ -19,6 +21,20 @@ class FinamMarketData:
         if not self.secret:
             raise RuntimeError("FINAM_API_SECRET is not configured")
         self.session = session or requests.Session()
+        if session is None:
+            retry = Retry(
+                total=4,
+                connect=3,
+                read=2,
+                status=4,
+                backoff_factor=0.6,
+                status_forcelist=(429, 500, 502, 503, 504),
+                allowed_methods=frozenset({"GET"}),
+                respect_retry_after_header=True,
+                raise_on_status=False,
+            )
+            adapter = HTTPAdapter(max_retries=retry, pool_connections=8, pool_maxsize=8)
+            self.session.mount("https://", adapter)
         self.token: str | None = None
         self._assets_by_ticker: dict[str, str] | None = None
         self._assets_metadata: list[dict] | None = None

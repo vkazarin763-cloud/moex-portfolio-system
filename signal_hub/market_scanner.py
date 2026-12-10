@@ -591,6 +591,13 @@ def run(output_path: Path) -> dict[str, Any]:
         if gateway_secret else []
     )
 
+    # Error categories are included in the shadow report for scan diagnostics.
+    error_reasons: dict[str, int] = {}
+    for item in results:
+        if item.get("status") == "error":
+            reason = str(item.get("reason") or "unknown").split(":", 1)[0][:100]
+            error_reasons[reason] = error_reasons.get(reason, 0) + 1
+
     summary = {
         "mode": "independent_market_scan_shadow_only",
         "created_at": now.isoformat(),
@@ -602,6 +609,7 @@ def run(output_path: Path) -> dict[str, Any]:
         "universe_diagnostics": getattr(client, "_universe_diagnostics", {}),
         "instruments_scanned": sum(item.get("status") != "error" for item in results),
         "instrument_errors": sum(item.get("status") == "error" for item in results),
+        "instrument_error_reasons": dict(sorted(error_reasons.items(), key=lambda pair: pair[1], reverse=True)),
         "technical_candidates": len([
             candidate for item in results if item.get("status") == "candidates"
             for candidate in item.get("candidates", [])
