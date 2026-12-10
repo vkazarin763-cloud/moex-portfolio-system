@@ -402,6 +402,7 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
         # Feed cards frequently contain only a headline or a short preview.
         # Fetch a bounded number of linked public topic pages to recover the actual
         # analysis. Keep the card timestamp/author and never replace a longer preview.
+        smartlab_detail_used = False
         if (
             source == "smart-lab"
             and len(raw) < 100
@@ -419,6 +420,7 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
                 if len(detail_text) >= max(100, len(raw) + 40):
                     raw = detail_text
                     smartlab_detail_enriched += 1
+                    smartlab_detail_used = True
             except requests.RequestException:
                 # A missing/blocked article must not fail the whole feed collection.
                 pass
@@ -436,6 +438,8 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
                         break
         author = _extract_provider_author(node, source)
         signal = parse_signal(source, item_url, raw, published_at, author)
+        if source == "smart-lab" and smartlab_detail_used:
+            signal.parse_notes.append("Full text fetched from the linked public Smart-Lab topic page")
         if source == "smart-lab" and signal.direction is None:
             # Smart-Lab uses natural-language labels that vary by author. Apply
             # a conservative fallback only when the card contains one direction.
