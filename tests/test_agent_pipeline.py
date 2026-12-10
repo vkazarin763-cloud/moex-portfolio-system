@@ -148,6 +148,20 @@ class AgentPipelineTests(unittest.TestCase):
         self.assertEqual(result.status, "rejected")
         self.assertTrue(any("плана входа" in item.lower() for item in result.reasons))
 
+    def test_two_targets_are_not_enough_for_agent_approval(self):
+        plan = {**self.candidate["trade_plan"],
+                "targets": [257.5, 260.0], "reward_risk": [1.5, 2.0]}
+        result = review_candidate({**self.candidate, "trade_plan": plan}, ApprovingAI())
+        self.assertEqual(result.status, "rejected")
+        self.assertTrue(any("три индивидуальные цели" in item for item in result.reasons))
+
+    def test_targets_must_be_ordered_and_reach_third_target_three_r(self):
+        plan = {**self.candidate["trade_plan"],
+                "targets": [260.0, 257.5, 265.0], "reward_risk": [2.0, 1.5, 3.0]}
+        result = review_candidate({**self.candidate, "trade_plan": plan}, ApprovingAI())
+        self.assertEqual(result.status, "rejected")
+        self.assertTrue(any("последовательно" in item for item in result.reasons))
+
     def test_missing_ai_provider_fails_closed(self):
         class BrokenAI:
             def review(self, candidate):
