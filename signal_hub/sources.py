@@ -154,14 +154,18 @@ def _smartlab_direction(raw_text: str) -> str | None:
     """Resolve only an unambiguous, explicit direction in a Smart-Lab card."""
     text = re.sub(r"\s+", " ", (raw_text or "").replace("ё", "е").lower())
     long_markers = (
-        r"\b(?:лонг[а-я]*|long|buy|покупк[а-я]*|покупа[а-я]*)\b",
+        r"\b(?:лонг[а-я]*|лонгов[а-я]*|long|buy|покупк[а-я]*|покупа[а-я]*|"
+        r"купил[а-я]*|закупа[а-я]*|докупа[а-я]*)\b",
         r"\b(?:на рост|на повышение|вверх|пробой(?:\s+уровня)?\s+вверх)\b",
-        r"\b(?:входить|войти|открыть|открываем)\s+в?\s*лонг\b",
+        r"\b(?:лонговый|бычий)\s+(?:сценарий|сетап|тренд)\b",
+        r"\b(?:входить|войти|открыть|открываем|набираю)\s+в?\s*лонг\b",
     )
     short_markers = (
-        r"\b(?:шорт[а-я]*|short|sell|продаж[а-я]*|продав[а-я]*)\b",
+        r"\b(?:шорт[а-я]*|шортов[а-я]*|short|sell|продаж[а-я]*|продав[а-я]*|"
+        r"шортить|зашорт[а-я]*)\b",
         r"\b(?:на снижение|на понижение|вниз|пробой(?:\s+уровня)?\s+вниз)\b",
-        r"\b(?:входить|войти|открыть|открываем)\s+в?\s*шорт\b",
+        r"\b(?:шортовый|медвежий)\s+(?:сценарий|сетап|тренд)\b",
+        r"\b(?:входить|войти|открыть|открываем|набираю)\s+в?\s*шорт\b",
     )
     has_long = any(re.search(pattern, text, re.I) for pattern in long_markers)
     has_short = any(re.search(pattern, text, re.I) for pattern in short_markers)
@@ -305,11 +309,25 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
         return _collect_etpinvest_positions(soup, url)
     for node in _candidate_nodes(soup, source):
         published_at = _published_at(node)
-        if source == "smart-lab" and node.select_one(".post-card__body"):
-            title_node = node.select_one(".post-card__title")
-            text_node = node.select_one(".post-card__text")
+        smartlab_body = (
+            node.select_one(
+                ".post-card__body, .post-card__content, .post-card__description, "
+                ".post-card__message, [class*='post-card__text']"
+            ) if source == "smart-lab" else None
+        )
+        if source == "smart-lab" and smartlab_body:
+            title_node = node.select_one(".post-card__title, .post-card__heading, h1, h2, h3")
+            text_node = smartlab_body.select_one(
+                ".post-card__text, .post-card__description, .post-card__message, "
+                "[class*='post-card__text'], [class*='post-card__content']"
+            )
             title = title_node.get_text(" ", strip=True) if title_node else ""
-            body_text = text_node.get_text(" ", strip=True) if text_node else ""
+            body_text = (
+                text_node.get_text(" ", strip=True)
+                if text_node else smartlab_body.get_text(" ", strip=True)
+            )
+            # Keep the full visible body when Smart-Lab changes its inner text class;
+            # title-only previews remain unclassified rather than receiving a guessed side.
             raw = " ".join(part for part in (title, body_text) if part)
             date_node = node.select_one(
                 ".post-card__date, .post-card__info time, time[datetime], time"
@@ -562,6 +580,18 @@ def collect_all(ledger, source_names: list[str] | None = None) -> dict:
                             for item in signals
                             if item.get("direction") not in {"LONG", "SHORT"}
                         ][:3],
+                        "long_unparsed_direction_examples": [
+                            str(item.get("raw_text", ""))[:300]
+                            for item in sorted(
+                                (item for item in signals
+                                 if item.get("direction") not in {"LONG", "SHORT"}),
+                                key=lambda item: len(str(item.get("raw_text", ""))),
+                                reverse=True,
+                            )
+                        ][:3],
+                        "cards_with_extended_text": sum(
+                            len(str(item.get("raw_text", ""))) >= 100 for item in signals
+                        ),
                         "missing_publication_time_examples": [
                             str(item.get("raw_text", ""))[:180]
                             for item in signals if not item.get("published_at")

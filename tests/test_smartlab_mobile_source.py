@@ -153,6 +153,11 @@ class SmartLabMobileSourceTests(unittest.TestCase):
         self.assertEqual(_smartlab_direction("ТВ в шорт с текущих"), "SHORT")
         self.assertEqual(_smartlab_direction("Gartley на снижение"), "SHORT")
         self.assertIsNone(_smartlab_direction("Лонг и шорт одновременно"))
+        self.assertEqual(_smartlab_direction("Лонговый сценарий по SBER"), "LONG")
+        self.assertEqual(_smartlab_direction("Медвежий тренд по GAZP"), "SHORT")
+        self.assertEqual(_smartlab_direction("Докупаю акции после пробоя вверх"), "LONG")
+        self.assertEqual(_smartlab_direction("Шортовый сетап от сопротивления"), "SHORT")
+
 
 
     def test_live_style_smartlab_card_parses_direction_and_relative_time(self):
