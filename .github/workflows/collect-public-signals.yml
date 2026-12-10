@@ -743,7 +743,7 @@ jobs:
         run: python -m signal_hub.agents.runner --preview telegram-filter-preview.json --database data/signals.sqlite3 --output agent-review-summary.json
       - name: Sync virtual trades with Finam quotes (after signal review)
         if: env.FINAM_API_SECRET != ''
-        timeout-minutes: 3
+        timeout-minutes: 5
         continue-on-error: true
         run: python -m signal_hub.cli sync-finam
       - name: Persist virtual trade updates
