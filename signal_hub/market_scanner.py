@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import urllib.error
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -248,6 +251,101 @@ def _scan_one(client: FinamMarketData, instrument: str, now: datetime, market_co
     return {"instrument": instrument, "status": "candidates", "candidates": candidates}
 
 
+
+def _cloudflare_signal_payload(candidate: dict[str, Any], run_url: str) -> dict[str, Any]:
+    """Build the Cloudflare gateway payload from a fully approved Finam plan."""
+    plan = candidate.get("trade_plan") or {}
+    if plan.get("available") is not True:
+        raise ValueError("Approved candidate has no available Finam trade plan")
+    entry = float(plan["entry"])
+    stop = float(plan["stop"])
+    targets = [float(value) for value in (plan.get("targets") or [])[:3]]
+    if entry <= 0 or stop <= 0 or len(targets) != 3 or any(value <= 0 for value in targets):
+        raise ValueError("Approved candidate has incomplete or invalid price levels")
+    published_at = str(candidate.get("published_at") or "")
+    instrument = str(candidate.get("instrument") or "")
+    direction = str(candidate.get("direction") or "")
+    if not published_at or not instrument or direction not in {"LONG", "SHORT"}:
+        raise ValueError("Approved candidate is missing identity or timestamp")
+    identity = f"{instrument}|{direction}|{published_at[:13]}"
+    signal_id = hashlib.sha256(identity.encode("utf-8")).hexdigest()
+    return {
+        "origin": "ai_agents",
+        "signal_id": signal_id,
+        "source": "Finam independent AI scanner",
+        "source_url": run_url,
+        "published_at": published_at,
+        "collected_at": published_at,
+        "instrument": instrument,
+        "direction": direction,
+        "horizon": candidate.get("horizon") or "intraday",
+        "timeframe": "H1/D1",
+        "entry_text": f"Finam: {entry:g}",
+        "entry_price": entry,
+        "stop_price": stop,
+        "target_prices": targets,
+        "completeness": "Finam quote + closed H1/D1 + agent review",
+        "decision": "approved",
+    }
+
+
+def _deliver_approved_signals(
+    candidates: list[dict[str, Any]],
+    reviews: list[dict[str, Any]],
+    secret: str,
+    gateway_url: str,
+    run_url: str,
+) -> list[dict[str, Any]]:
+    """Send only approved candidates to the existing Cloudflare Telegram gateway."""
+    candidate_by_key = {
+        (item.get("instrument"), item.get("direction")): item for item in candidates
+    }
+    outcomes = []
+    for review in reviews:
+        if review.get("status") != "approved":
+            continue
+        key = (review.get("instrument"), review.get("direction"))
+        candidate = candidate_by_key.get(key)
+        if candidate is None:
+            outcomes.append({"instrument": key[0], "direction": key[1],
+                             "status": "skipped", "reason": "candidate_not_found"})
+            continue
+        try:
+            payload = _cloudflare_signal_payload(candidate, run_url)
+            request = urllib.request.Request(
+                gateway_url.rstrip("/") + "/ingest/agent-signal",
+                data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                headers={
+                    "Content-Type": "application/json",
+                    "X-Signal-Ingest-Secret": secret,
+                    "User-Agent": "moex-portfolio-system/1.0",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(request, timeout=20) as response:
+                result = json.loads(response.read().decode("utf-8"))
+            if result.get("ok") and (result.get("delivered") or result.get("duplicate")):
+                outcomes.append({
+                    "instrument": key[0], "direction": key[1],
+                    "status": "duplicate" if result.get("duplicate") else "sent",
+                })
+            else:
+                outcomes.append({
+                    "instrument": key[0], "direction": key[1],
+                    "status": "failed", "reason": str(result.get("error") or "gateway_rejected")[:160],
+                })
+        except urllib.error.HTTPError as exc:
+            outcomes.append({
+                "instrument": key[0], "direction": key[1],
+                "status": "failed", "reason": f"gateway_http_{exc.code}",
+            })
+        except Exception as exc:
+            outcomes.append({
+                "instrument": key[0], "direction": key[1],
+                "status": "failed", "reason": type(exc).__name__,
+            })
+    return outcomes
+
 def run(output_path: Path) -> dict[str, Any]:
     now = _now_utc()
     client = FinamMarketData()
@@ -303,6 +401,21 @@ def run(output_path: Path) -> dict[str, Any]:
             }
             reviewed.append(_apply_shadow_evidence_gates(review, candidate))
 
+    gateway_secret = os.getenv("CLOUDFLARE_SIGNAL_INGEST_SECRET", "").strip()
+    gateway_url = os.getenv(
+        "CLOUDFLARE_SIGNAL_GATEWAY_URL",
+        "https://moex-finam-manual-execution.vkazarin763.workers.dev",
+    ).strip()
+    run_url = (
+        f"{os.getenv('GITHUB_SERVER_URL', 'https://github.com')}/"
+        f"{os.getenv('GITHUB_REPOSITORY', 'vkazarin763-cloud/moex-portfolio-system')}/"
+        f"actions/runs/{os.getenv('GITHUB_RUN_ID', 'local')}"
+    )
+    telegram_delivery = (
+        _deliver_approved_signals(candidates, reviewed, gateway_secret, gateway_url, run_url)
+        if gateway_secret else []
+    )
+
     summary = {
         "mode": "independent_market_scan_shadow_only",
         "created_at": now.isoformat(),
@@ -319,7 +432,12 @@ def run(output_path: Path) -> dict[str, Any]:
         "ai_reviewed": len(reviewed),
         "ai_approved": sum(item["status"] == "approved" for item in reviewed),
         "ai_rejected": sum(item["status"] != "approved" for item in reviewed),
-        "delivery_enabled": False,
+        "delivery_enabled": bool(gateway_secret),
+        "telegram_gateway": "Cloudflare Worker" if gateway_secret else "not_configured",
+        "telegram_delivery": telegram_delivery,
+        "telegram_sent": sum(item["status"] == "sent" for item in telegram_delivery),
+        "telegram_duplicates": sum(item["status"] == "duplicate" for item in telegram_delivery),
+        "telegram_failed": sum(item["status"] == "failed" for item in telegram_delivery),
         "real_orders_enabled": False,
         "token_usage": {
             "groq": getattr(primary, "usage_events", []) if primary else [],
