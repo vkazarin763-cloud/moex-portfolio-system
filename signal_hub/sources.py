@@ -197,6 +197,25 @@ def _smartlab_detail_text(html: str) -> str:
     return ""
 
 
+
+
+def _tradingview_detail_text(html: str) -> str:
+    """Extract readable analysis from a public TradingView idea page."""
+    page = BeautifulSoup(html, "html.parser")
+    for junk in page.select("script, style, nav, footer, form, [class*='comments'], [class*='sidebar']"):
+        junk.decompose()
+    selectors = (
+        "[class*='articleContent']", "[class*='content-']",
+        "[class*='tv-chart-view__text']", "[class*='description']",
+        "article", "main",
+    )
+    for selector in selectors:
+        for node in page.select(selector):
+            value = re.sub(r"\s+", " ", node.get_text(" ", strip=True)).strip()
+            if len(value) >= 100:
+                return value[:12000]
+    return ""
+
 def _candidate_nodes(soup: BeautifulSoup, source: str | None = None):
     # Smart-Lab mobile all-signals feed has one self-contained post card per idea.
     # Prefer it so authors, timestamps and post links are preserved independently.
@@ -331,6 +350,7 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
     collected = []
     smartlab_detail_fetches = 0
     smartlab_detail_enriched = 0
+    tradingview_detail_fetches = 0
     if source == "etpinvest":
         return _collect_etpinvest_positions(soup, url)
     for node in _candidate_nodes(soup, source):
@@ -382,7 +402,10 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
             item_url = urljoin(url, post_link["href"]) if post_link else url
         else:
             raw = node.get_text(" ", strip=True)
-            link = node.find("a", href=True)
+            if source == "tradingview":
+                link = node.select_one('a[href*="/chart/"], a[href*="/ideas/"]')
+            else:
+                link = node.find("a", href=True)
             item_url = urljoin(url, link["href"]) if link else url
         # Some live Smart-Lab cards no longer expose the expected
         # .post-card__body wrapper. In that layout the whole card text still
@@ -423,6 +446,24 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
                     smartlab_detail_used = True
             except requests.RequestException:
                 # A missing/blocked article must not fail the whole feed collection.
+                pass
+        if (
+            source == "tradingview"
+            and len(raw) < 180
+            and item_url != url
+            and tradingview_detail_fetches < 8
+        ):
+            tradingview_detail_fetches += 1
+            try:
+                detail_response = requests.get(
+                    item_url, timeout=min(timeout, 8),
+                    headers={"User-Agent": user_agent, "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"},
+                )
+                detail_response.raise_for_status()
+                detail_text = _tradingview_detail_text(detail_response.text)
+                if len(detail_text) >= max(100, len(raw) + 40):
+                    raw = detail_text
+            except requests.RequestException:
                 pass
         if not raw:
             continue
