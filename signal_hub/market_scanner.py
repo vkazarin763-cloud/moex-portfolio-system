@@ -593,10 +593,17 @@ def run(output_path: Path) -> dict[str, Any]:
 
     # Error categories are included in the shadow report for scan diagnostics.
     error_reasons: dict[str, int] = {}
+    error_samples: list[dict[str, str]] = []
     for item in results:
         if item.get("status") == "error":
-            reason = str(item.get("reason") or "unknown").split(":", 1)[0][:100]
+            full_reason = str(item.get("reason") or "unknown")
+            reason = full_reason.split(":", 1)[0][:100]
             error_reasons[reason] = error_reasons.get(reason, 0) + 1
+            if len(error_samples) < 25:
+                error_samples.append({
+                    "instrument": str(item.get("instrument") or "")[:80],
+                    "reason": full_reason[:500],
+                })
 
     summary = {
         "mode": "independent_market_scan_shadow_only",
@@ -610,6 +617,7 @@ def run(output_path: Path) -> dict[str, Any]:
         "instruments_scanned": sum(item.get("status") != "error" for item in results),
         "instrument_errors": sum(item.get("status") == "error" for item in results),
         "instrument_error_reasons": dict(sorted(error_reasons.items(), key=lambda pair: pair[1], reverse=True)),
+        "instrument_error_samples": error_samples,
         "technical_candidates": len([
             candidate for item in results if item.get("status") == "candidates"
             for candidate in item.get("candidates", [])
