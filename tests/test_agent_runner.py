@@ -53,7 +53,7 @@ class RunnerIntegrationTests(unittest.TestCase):
         db.close()
         self.plan = {
             "available": True, "entry": 250.0, "stop": 245.0,
-            "targets": [257.5, 260.0], "reward_risk": [1.5, 2.0],
+            "targets": [257.5, 260.0, 265.0], "reward_risk": [1.5, 2.0, 3.0],
             "quote_at": "2026-12-08T15:10:00+00:00",
             "last_closed_h1_at": "2026-12-08T15:00:00+00:00",
         }
