@@ -30,7 +30,7 @@ class AgentPipelineTests(unittest.TestCase):
             "target_prices": [260.0],
             "trade_plan": {
                 "available": True, "entry": 250.0, "stop": 245.0,
-                "targets": [257.5, 260.0], "reward_risk": [1.5, 2.0],
+                "targets": [257.5, 260.0, 265.0], "reward_risk": [1.5, 2.0, 3.0],
                 "quote_at": datetime.now(timezone.utc).isoformat(),
                 "last_closed_h1_at": datetime.now(timezone.utc).isoformat(),
             },
@@ -131,7 +131,7 @@ class AgentPipelineTests(unittest.TestCase):
     def test_short_levels_are_checked_in_the_opposite_direction(self):
         candidate = {**self.candidate, "direction": "SHORT",
                      "trade_plan": {**self.candidate["trade_plan"], "entry": 250.0,
-                                    "stop": 255.0, "targets": [242.5, 240.0]}}
+                                    "stop": 255.0, "targets": [242.5, 240.0, 235.0]}}
         result = review_candidate(candidate, ApprovingAI())
         self.assertEqual(result.status, "approved")
 
