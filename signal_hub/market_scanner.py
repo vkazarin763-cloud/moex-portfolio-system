@@ -17,45 +17,12 @@ from .agents.gigachat import GigaChatReviewer
 from .agents.groq import GroqReviewer
 from .agents.providers import FallbackAIReviewer
 from .finam_marketdata import FinamMarketData
-from .moex_universe import load_nonqualified_share_tickers
 from .technical_confirmation import analyze_technical_confirmation
 from .trade_planner import build_trade_plan
 
-# Shares are sourced dynamically from MOEX's official daily QInvestor listing.
-# Futures use the active Finam catalogue, excluding MOEX contracts publicly marked
-# for qualified investors. The denylist covers known perpetual and dated families.
-QUALIFIED_ONLY_FUTURES = {
-    "BTC", "BTCUSD", "BTCUSDF",
-    "ETH", "ETHUSD", "ETHUSDF", "ETHA",
-    "SOL", "SOLUSD", "SOLUSDF",
-    "XRP", "XRPUSD", "XRPUSDF",
-    "TRX", "TRXUSD", "TRXUSDF",
-    "COIN", "COINF", "CRCL", "CRCLF", "SHOP", "SHOPF",
-    "IBIT",
-}
+# Qualification status does not restrict the shadow scanner universe.
+# Only shares and futures are included; options remain out of scope.
 MAX_AI_REVIEWS = 8
-
-
-def _is_known_qualified_only_future(ticker: str) -> bool:
-    """Match a known QI-only underlying, perpetual symbol, or dated series."""
-    import re
-
-    value = str(ticker or "").strip().upper()
-    if not value:
-        return False
-    if value in QUALIFIED_ONLY_FUTURES:
-        return True
-    # MOEX dated series commonly append a futures month letter and year
-    # (e.g. BTCZ6); some vendor symbols include a separator and MM.YY.
-    for root in sorted(QUALIFIED_ONLY_FUTURES, key=len, reverse=True):
-        if not value.startswith(root):
-            continue
-        suffix = value[len(root):]
-        if re.fullmatch(r"[FGHJKMNQUVXZ]\d{1,4}", suffix):
-            return True
-        if re.fullmatch(r"[-_]\d{1,2}\\.\d{2,4}", suffix):
-            return True
-    return False
 
 
 def _now_utc() -> datetime:
@@ -76,68 +43,45 @@ def _prime_worker_asset_directory(worker: FinamMarketData, catalogue: FinamMarke
 
 
 def _candidate_universe(client: FinamMarketData) -> list[str]:
+    """Include all active Finam shares and futures, regardless of investor qualification."""
     client._load_assets()
     symbols: list[str] = []
     diagnostics: dict[str, Any] = {
-        "share_source": "MOEX official SL.ZIP QInvestor",
-        "share_status": "unavailable",
-        "moex_eligible_shares": 0,
+        "share_source": "active Finam MISX shares catalogue",
+        "share_status": "available",
         "finam_matched_shares": 0,
-        "share_error": None,
     }
-    try:
-        eligible_shares = load_nonqualified_share_tickers()
-        diagnostics["moex_eligible_shares"] = len(eligible_shares)
-        finam_shares = set()
-        for asset in client._assets_metadata or []:
-            mic = str(asset.get("mic") or "").upper()
-            kind = str(asset.get("type") or "").lower()
-            ticker = str(asset.get("ticker") or "").strip().upper()
-            if (mic == "MISX" and ticker in eligible_shares
-                    and ("share" in kind or "stock" in kind)):
-                finam_shares.add(ticker)
-        for ticker in sorted(finam_shares):
-            try:
-                symbols.append(client.resolve_symbol(ticker))
-            except LookupError:
-                continue
-        diagnostics["finam_matched_shares"] = len(symbols)
-        diagnostics["share_status"] = "available"
-    except Exception as exc:
-        # Fail closed for shares: do not fall back to a stale/hardcoded universe.
-        diagnostics["share_error"] = f"{type(exc).__name__}: {str(exc)[:800]}"
-
-    client._universe_diagnostics = diagnostics
-
-    # Include the full active Finam futures universe except known MOEX
-    # qualified-investor-only contract families. Unknowns remain included as
-    # requested; spread, H1/D1, freshness and agent gates still apply.
-    futures = []
-    futures_seen = set()
-    futures_excluded = []
+    shares = set()
+    futures = set()
     for asset in client._assets_metadata or []:
         mic = str(asset.get("mic") or "").upper()
         kind = str(asset.get("type") or "").lower()
-        if mic not in {"RTSX", "RUSX"} or not (
-            "future" in kind or asset.get("future_details")
-        ):
-            continue
         ticker = str(asset.get("ticker") or "").strip().upper()
         if not ticker:
             continue
-        if _is_known_qualified_only_future(ticker):
-            futures_excluded.append(ticker)
+        if mic == "MISX" and ("share" in kind or "stock" in kind):
+            shares.add(ticker)
+        if "future" in kind or asset.get("future_details"):
+            futures.add(f"{ticker}@{mic}" if mic else ticker)
+    for ticker in sorted(shares):
+        try:
+            symbols.append(client.resolve_symbol(ticker))
+        except LookupError:
             continue
-        futures_seen.add(f"{ticker}@{mic}")
-    for symbol in sorted(futures_seen):
+    diagnostics["finam_matched_shares"] = len(symbols)
+    for symbol in sorted(futures):
         try:
             symbols.append(client.resolve_symbol(symbol))
         except LookupError:
             continue
-    diagnostics["futures_source"] = "active Finam futures catalogue"
-    diagnostics["futures_eligible_candidates"] = len(futures_seen)
-    diagnostics["futures_excluded_qualified_only"] = sorted(set(futures_excluded))
-    diagnostics["futures_excluded_count"] = len(set(futures_excluded))
+    diagnostics["futures_source"] = "all active Finam futures markets"
+    diagnostics["futures_eligible_candidates"] = len(futures)
+    diagnostics["qualification_filter"] = "disabled"
+    diagnostics["futures_excluded_qualified_only"] = []
+    diagnostics["futures_excluded_count"] = 0
+    diagnostics["futures_excluded_non_moex_mic"] = {}
+    diagnostics["futures_excluded_non_moex_mic_count"] = 0
+    client._universe_diagnostics = diagnostics
     return list(dict.fromkeys(symbols))
 
 
