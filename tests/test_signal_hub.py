@@ -710,6 +710,7 @@ class FinamSyncTests(unittest.TestCase):
             result = sync_finam_prices(
                 ledger, fake, AlwaysOpenTradingCalendar(),
                 now=datetime.fromisoformat("2026-12-04T10:10:30+00:00"),
+                max_historical_requests_per_sync=0,
             )
             self.assertEqual(result["updated_open_trades"], 1)
             self.assertEqual(result["historical_requests"], 0)
