@@ -22,8 +22,8 @@ from .technical_confirmation import analyze_technical_confirmation
 from .trade_planner import build_trade_plan
 
 # Shares are sourced dynamically from MOEX's official daily QInvestor listing.
-# Futures use the active Finam catalogue, excluding MOEX contracts publicly marked
-# for qualified investors. The denylist covers known perpetual and dated families.
+# Futures are limited to Finam's RTSX (MOEX derivatives) market. Other derivative
+# MICs are excluded because Finam's public catalogue does not expose QI eligibility.
 QUALIFIED_ONLY_FUTURES = {
     "BTC", "BTCUSD", "BTCUSDF",
     "ETH", "ETHUSD", "ETHUSDF", "ETHA",
@@ -53,7 +53,9 @@ def _is_known_qualified_only_future(ticker: str) -> bool:
         suffix = value[len(root):]
         if re.fullmatch(r"[FGHJKMNQUVXZ]\d{1,4}", suffix):
             return True
-        if re.fullmatch(r"[-_]\d{1,2}\\.\d{2,4}", suffix):
+        if re.fullmatch(r"PERP[A-Z]*", suffix):
+            return True
+        if re.fullmatch(r"[-_]\d{1,2}\.\d{2,4}", suffix):
             return True
     return False
 
@@ -109,18 +111,21 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
 
     client._universe_diagnostics = diagnostics
 
-    # Include the full active Finam futures universe except known MOEX
-    # qualified-investor-only contract families. Unknowns remain included as
-    # requested; spread, H1/D1, freshness and agent gates still apply.
-    futures = []
+    # Include only MOEX's RTSX futures. Finam's catalogue also contains
+    # derivatives from other MICs (for example RUSX crypto perpetuals), but
+    # does not expose a reliable non-QI flag for them. Fail closed rather than
+    # treating an unverified derivative as available to non-qualified investors.
     futures_seen = set()
     futures_excluded = []
+    futures_excluded_other_mic: dict[str, int] = {}
     for asset in client._assets_metadata or []:
         mic = str(asset.get("mic") or "").upper()
         kind = str(asset.get("type") or "").lower()
-        if mic not in {"RTSX", "RUSX"} or not (
-            "future" in kind or asset.get("future_details")
-        ):
+        if not ("future" in kind or asset.get("future_details")):
+            continue
+        if mic != "RTSX":
+            if mic:
+                futures_excluded_other_mic[mic] = futures_excluded_other_mic.get(mic, 0) + 1
             continue
         ticker = str(asset.get("ticker") or "").strip().upper()
         if not ticker:
@@ -134,10 +139,12 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
             symbols.append(client.resolve_symbol(symbol))
         except LookupError:
             continue
-    diagnostics["futures_source"] = "active Finam futures catalogue"
+    diagnostics["futures_source"] = "active Finam RTSX (MOEX) futures catalogue"
     diagnostics["futures_eligible_candidates"] = len(futures_seen)
     diagnostics["futures_excluded_qualified_only"] = sorted(set(futures_excluded))
     diagnostics["futures_excluded_count"] = len(set(futures_excluded))
+    diagnostics["futures_excluded_non_moex_mic"] = futures_excluded_other_mic
+    diagnostics["futures_excluded_non_moex_mic_count"] = sum(futures_excluded_other_mic.values())
     return list(dict.fromkeys(symbols))
 
 
