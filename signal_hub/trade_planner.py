@@ -139,37 +139,49 @@ def build_trade_plan(
     sign = 1.0 if side == "LONG" else -1.0
     structural_rr = [abs(level - entry) / risk for level in levels]
 
-    # The first structural objective must offer at least 1.2R; otherwise use
-    # the 1.5R fallback. The main objective must remain at least 2R.
-    target1 = entry + sign * 1.5 * risk
-    target1_method = "risk_multiple_1.5R"
+    # Build three ordered objectives. Confirmed H1 swing levels take priority;
+    # volatility/trend-aware R projections are used only when structure is absent.
+    target1_rr = 1.5
+    target1 = entry + sign * target1_rr * risk
+    target1_method = "adaptive_projection_1.5R"
     for level, rr in zip(levels, structural_rr):
         if rr >= 1.2:
             target1 = level
+            target1_rr = rr
             target1_method = "nearest_confirmed_H1_swing"
             break
 
-    target2 = entry + sign * projected_main_r * risk
-    target2_method = f"adaptive_projection_{projected_main_r:.1f}R"
+    target2_rr = max(projected_main_r, target1_rr + 0.5)
+    target2 = entry + sign * target2_rr * risk
+    target2_method = f"adaptive_projection_{target2_rr:.2f}R"
     for level, rr in zip(levels, structural_rr):
-        if rr >= max(min_main_rr, projected_main_r) and abs(level - entry) > abs(target1 - entry):
+        if rr >= max(min_main_rr, projected_main_r) and rr > target1_rr:
             target2 = level
+            target2_rr = rr
             target2_method = "next_confirmed_H1_swing"
             break
 
-    # Do not let a structural first target sit beyond the main target.
-    if abs(target2 - entry) <= abs(target1 - entry):
-        target1 = entry + sign * 1.5 * risk
-        target1_method = "risk_multiple_1.5R"
-    rr_first = abs(target1 - entry) / risk
-    rr_main = abs(target2 - entry) / risk
-    if rr_main < min_main_rr or rr_first <= 0 or rr_first >= rr_main:
-        return {"available": False, "reason": "adaptive target structure failed risk/reward validation"}
+    extension_rr = max(3.0, target2_rr + 0.75)
+    target3 = entry + sign * extension_rr * risk
+    target3_method = f"adaptive_extension_{extension_rr:.2f}R"
+    for level, rr in zip(levels, structural_rr):
+        if rr >= 3.0 and rr > target2_rr:
+            target3 = level
+            extension_rr = rr
+            target3_method = "next_confirmed_H1_swing_extension"
+            break
+
+    targets = [target1, target2, target3]
+    reward_risk = [abs(value - entry) / risk for value in targets]
+    if (reward_risk[0] <= 0 or reward_risk[1] < min_main_rr
+            or reward_risk[0] >= reward_risk[1]
+            or reward_risk[1] >= reward_risk[2]):
+        return {"available": False, "reason": "adaptive three-target structure failed risk/reward validation"}
 
     return {
         "available": True,
         "method": "Finam quote + H1 swing stop + adaptive H1 structure/trend/volatility targets",
-        "target_method": [target1_method, target2_method],
+        "target_method": [target1_method, target2_method, target3_method],
         "trend": "aligned" if trend_aligned else "not_aligned",
         "volatility_ratio": round(volatility_ratio, 4),
         "source": quote.get("source") or "Finam Trade API",
@@ -179,9 +191,9 @@ def build_trade_plan(
         "entry_basis": executable_side if quote.get(executable_side) is not None else "last",
         "entry": round(entry, 8),
         "stop": round(stop, 8),
-        "targets": [round(target1, 8), round(target2, 8)],
+        "targets": [round(value, 8) for value in targets],
         "risk_per_unit": round(risk, 8),
-        "reward_risk": [round(rr_first, 4), round(rr_main, 4)],
+        "reward_risk": [round(value, 4) for value in reward_risk],
         "atr_h1_14": round(atr, 8),
         "h1_bars_used": len(bars),
         "last_closed_h1_at": bars[-1]["timestamp"].isoformat(),
