@@ -150,12 +150,16 @@ def _apply_shadow_evidence_gates(review: dict[str, Any], candidate: dict[str, An
         str(item.get("agent")): item
         for item in opinions if isinstance(item, dict)
     }
-    analyst_names = ("technical_analyst", "market_context_analyst", "ai_reviewer")
+    analyst_names = ("technical_analyst", "market_context_analyst")
     analyst_support = [
         name for name in analyst_names
         if by_agent.get(name, {}).get("verdict") == "approve"
         and int(by_agent.get(name, {}).get("confidence") or 0) >= 70
     ]
+    ai_opinions = [item for name, item in by_agent.items() if name.startswith("ai_reviewer")]
+    if any(item.get("verdict") == "approve" and int(item.get("confidence") or 0) >= 70
+           for item in ai_opinions):
+        analyst_support.append("ai_reviewer")
     risk = by_agent.get("risk_critic", {})
     source = by_agent.get("source_verifier", {})
     if len(analyst_support) < 2:
