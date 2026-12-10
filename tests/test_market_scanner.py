@@ -134,6 +134,21 @@ class MarketScannerTests(unittest.TestCase):
         ]}
         self.assertEqual(_apply_shadow_evidence_gates(review, candidate)["status"], "rejected")
 
+    def test_shadow_gate_requires_liquidity_approval_before_delivery(self):
+        candidate = {"market_context": {}}
+        opinions = [
+            {"agent": "source_verifier", "verdict": "approve"},
+            {"agent": "technical_analyst", "verdict": "approve", "confidence": 90},
+            {"agent": "ai_reviewer", "verdict": "approve", "confidence": 85},
+            {"agent": "risk_critic", "verdict": "approve"},
+            {"agent": "liquidity_analyst", "verdict": "uncertain", "confidence": 25},
+        ]
+        result = _apply_shadow_evidence_gates(
+            {"status": "approved", "reasons": [], "opinions": opinions}, candidate
+        )
+        self.assertEqual(result["status"], "rejected")
+        self.assertTrue(any("ликвидности" in reason.lower() for reason in result["reasons"]))
+
     def test_shadow_gate_requires_risk_and_source_approval(self):
         candidate = {"market_context": {}}
         opinions = [
