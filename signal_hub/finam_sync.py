@@ -8,12 +8,14 @@ from .trade_management import evaluate_hourly_management
 from .trade_comparison import simulate_exit_comparison
 from .market_hours import MoexTradingCalendar, market_for_instrument
 from datetime import date, datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 
 def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
                       calendar: MoexTradingCalendar | None = None,
                       now: datetime | None = None,
-                      max_quote_age_seconds: int = 300) -> dict:
+                      max_quote_age_seconds: int = 300,
+                      max_historical_requests_per_sync: int = 3) -> dict:
     """Open/update paper entries only from fresh quotes during the current MOEX session.
 
     Historical last-trade quotes are never used to create backdated virtual entries.
@@ -44,7 +46,7 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
               "comparison_snapshots_saved": 0, "comparison_data_unavailable": 0,
               **dedup,
               "option_chains_checked": 0, "option_contracts_resolved": 0,
-              "option_quotes": 0, "opened_option_trades": 0,
+              "option_quotes": 0, "opened_option_trades": 0,\n              "historical_requests": 0, "management_deferred": 0,\n              "comparison_deferred": 0,
               "updated_option_trades": 0, "option_errors": [], "errors": []}
     calendar_failed_markets: set[str] = set()
 
@@ -93,12 +95,44 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
     instruments = valid_open_instruments
     instruments.update(item["instrument"] for item in pending)
     quotes = {}
-    for instrument in sorted(instruments):
+    # Fetch each distinct instrument once, with bounded concurrency. This avoids
+    # serial 20-second waits while keeping request volume fixed at one per symbol.
+    def fetch_quote(instrument: str):
         try:
-            quotes[instrument] = client.latest_quote(instrument)
-            result["quotes"] += 1
+            return instrument, client.latest_quote(instrument), None
         except Exception as exc:
-            result["errors"].append({"instrument": instrument, "error": str(exc)[:300]})
+            return instrument, None, exc
+
+    if instruments:
+        with ThreadPoolExecutor(max_workers=min(4, len(instruments))) as pool:
+            futures = [pool.submit(fetch_quote, instrument)
+                       for instrument in sorted(instruments)]
+            for future in as_completed(futures):
+                instrument, quote, error = future.result()
+                if error is not None:
+                    result["errors"].append({
+                        "instrument": instrument, "error": str(error)[:300]
+                    })
+                elif quote is not None:
+                    quotes[instrument] = quote
+                    result["quotes"] += 1
+
+    historical_requests_used = 0
+
+    def get_management_bars(instrument: str):
+        nonlocal historical_requests_used
+        if instrument in management_bars_cache:
+            return management_bars_cache[instrument]
+        if historical_requests_used >= max(0, int(max_historical_requests_per_sync)):
+            return None
+        historical_requests_used += 1
+        result["historical_requests"] += 1
+        bars = client.historical_bars(
+            instrument, "TIME_FRAME_H1",
+            sync_now - timedelta(days=30), sync_now,
+        )
+        management_bars_cache[instrument] = bars
+        return bars
     for item in pending:
         quote = quotes.get(item["instrument"])
         if not quote:
@@ -162,13 +196,13 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
             # changes the existing virtual-trade stop/target or closes a trade.
             if hasattr(client, "historical_bars"):
                 try:
-                    if instrument not in management_bars_cache:
-                        management_bars_cache[instrument] = client.historical_bars(
-                            instrument, "TIME_FRAME_H1",
-                            sync_now - timedelta(days=30), sync_now,
-                        )
-                    h1_bars = management_bars_cache[instrument]
-                    for trade in ledger.open_trade_management_candidates(instrument):
+                    management_candidates = ledger.open_trade_management_candidates(instrument)
+                    # Mark-to-market and level exits do not depend on H1 history.
+                    # Only fetch bars when at least one open trade needs shadow management.
+                    h1_bars = get_management_bars(instrument) if management_candidates else None
+                    if management_candidates and h1_bars is None:
+                        result["management_deferred"] += len(management_candidates)
+                    for trade in management_candidates if h1_bars is not None else []:
                         result["management_candidates"] += 1
                         plan = ledger.get_agent_trade_plan(trade["signal_id"])
                         if not plan:
@@ -248,13 +282,14 @@ def sync_finam_prices(ledger: Ledger, client: FinamMarketData | None = None,
             if not session_is_open(sync_now_iso, market):
                 continue
             try:
-                if instrument not in management_bars_cache:
-                    management_bars_cache[instrument] = client.historical_bars(
-                        instrument, "TIME_FRAME_H1",
-                        sync_now - timedelta(days=30), sync_now,
-                    )
-                h1_bars = management_bars_cache[instrument]
-                for trade in ledger.closed_trade_comparison_candidates(instrument):
+                comparison_candidates = ledger.closed_trade_comparison_candidates(instrument)
+                h1_bars = get_management_bars(instrument) if comparison_candidates else None
+                if comparison_candidates and h1_bars is None:
+                    result["comparison_deferred"] += len(comparison_candidates)
+                    continue
+                if h1_bars is None:
+                    continue
+                for trade in comparison_candidates:
                     plan = {
                         **trade["plan"],
                         "direction": trade["direction"],
