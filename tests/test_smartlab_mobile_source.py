@@ -3,7 +3,7 @@ from datetime import datetime
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from signal_hub.sources import collect_page, _smartlab_mobile_published_at
+from signal_hub.sources import collect_page, _smartlab_mobile_published_at, _smartlab_direction
 
 
 SMARTLAB_MOBILE_HTML = """
@@ -115,6 +115,12 @@ class SmartLabMobileSourceTests(unittest.TestCase):
     def test_unknown_relative_timestamp_is_not_guessed(self):
         self.assertIsNone(_smartlab_mobile_published_at("давно"))
 
+    def test_smartlab_direction_fallback_accepts_live_phrases_but_rejects_conflicts(self):
+        self.assertEqual(_smartlab_direction("Тренд long, ожидаю откат"), "LONG")
+        self.assertEqual(_smartlab_direction("ТВ в шорт с текущих"), "SHORT")
+        self.assertEqual(_smartlab_direction("Gartley на снижение"), "SHORT")
+        self.assertIsNone(_smartlab_direction("Лонг и шорт одновременно"))
+
 
     def test_live_style_smartlab_card_parses_direction_and_relative_time(self):
         html = """
@@ -145,19 +151,17 @@ class SmartLabMobileSourceTests(unittest.TestCase):
             def raise_for_status(self):
                 pass
 
-        with patch("signal_hub.sources.requests.get", return_value=Response()), \
-             patch("signal_hub.sources._smartlab_mobile_published_at",
-                   return_value="2026-12-09T15:14:00+00:00") as parse_date:
+        expected_published_at = _smartlab_mobile_published_at("Сегодня в 18:14")
+        with patch("signal_hub.sources.requests.get", return_value=Response()):
             items = collect_page(
                 "smart-lab",
                 "https://smart-lab.ru/mobile/allsignals/?lenta=1",
             )
-            parse_date.assert_called_once_with("Сегодня в 18:14")
 
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["instrument"], "SBER@MISX")
         self.assertEqual(items[0]["direction"], "SHORT")
-        self.assertEqual(items[0]["published_at"], "2026-12-09T15:14:00+00:00")
+        self.assertEqual(items[0]["published_at"], expected_published_at)
         self.assertEqual(items[0]["source_url"], "https://smart-lab.ru/mobile/topic/1385542/")
 
 if __name__ == "__main__":
