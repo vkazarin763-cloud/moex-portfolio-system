@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 
 from signal_hub.market_scanner import (
@@ -171,7 +172,8 @@ class MarketScannerTests(unittest.TestCase):
 
     def test_universe_uses_only_finams_verified_stocks_and_futures(self):
         client = FakeFinam()
-        symbols = _candidate_universe(client)
+        with patch("signal_hub.market_scanner.load_nonqualified_share_tickers", return_value={"SBER"}):
+            symbols = _candidate_universe(client)
         self.assertTrue(client.loaded)
         self.assertIn("SBER@MISX", symbols)
         self.assertIn("BRZ6@RTSX", symbols)
@@ -183,7 +185,8 @@ class MarketScannerTests(unittest.TestCase):
         client._assets_metadata.append({
             "ticker": "SBER", "mic": "MISX", "type": "stock"
         })
-        symbols = _candidate_universe(client)
+        with patch("signal_hub.market_scanner.load_nonqualified_share_tickers", return_value={"SBER"}):
+            symbols = _candidate_universe(client)
         self.assertEqual(len(symbols), len(set(symbols)))
 
 
