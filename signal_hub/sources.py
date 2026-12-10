@@ -152,16 +152,16 @@ def _smartlab_mobile_published_at(value: str | None, now: datetime | None = None
 
 def _smartlab_direction(raw_text: str) -> str | None:
     """Resolve only an unambiguous, explicit direction in a Smart-Lab card."""
-    text = re.sub(r"\\s+", " ", (raw_text or "").replace("ё", "е").lower())
+    text = re.sub(r"\s+", " ", (raw_text or "").replace("ё", "е").lower())
     long_markers = (
-        r"\\b(?:лонг[а-я]*|long|buy|покупк[а-я]*|покупа[а-я]*)\\b",
-        r"\\b(?:на рост|на повышение|вверх|пробой(?:\\s+уровня)?\\s+вверх)\\b",
-        r"\\b(?:входить|войти|открыть|открываем)\\s+в?\\s*лонг\\b",
+        r"\b(?:лонг[а-я]*|long|buy|покупк[а-я]*|покупа[а-я]*)\b",
+        r"\b(?:на рост|на повышение|вверх|пробой(?:\s+уровня)?\s+вверх)\b",
+        r"\b(?:входить|войти|открыть|открываем)\s+в?\s*лонг\b",
     )
     short_markers = (
-        r"\\b(?:шорт[а-я]*|short|sell|продаж[а-я]*|продав[а-я]*)\\b",
-        r"\\b(?:на снижение|на понижение|вниз|пробой(?:\\s+уровня)?\\s+вниз)\\b",
-        r"\\b(?:входить|войти|открыть|открываем)\\s+в?\\s*шорт\\b",
+        r"\b(?:шорт[а-я]*|short|sell|продаж[а-я]*|продав[а-я]*)\b",
+        r"\b(?:на снижение|на понижение|вниз|пробой(?:\s+уровня)?\s+вниз)\b",
+        r"\b(?:входить|войти|открыть|открываем)\s+в?\s*шорт\b",
     )
     has_long = any(re.search(pattern, text, re.I) for pattern in long_markers)
     has_short = any(re.search(pattern, text, re.I) for pattern in short_markers)
