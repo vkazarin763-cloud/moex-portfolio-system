@@ -123,7 +123,7 @@ def _fetch_finam_imoex_context(client: FinamMarketData, now: datetime) -> dict[s
             "age_days": age_days,
             "change_5_sessions_pct": round(change_pct, 4),
         }
-    except (LookupError, OSError, ValueError, TypeError, KeyError, IndexError):
+    except Exception:
         return None
 
 
