@@ -75,6 +75,29 @@ class TradePlannerTests(unittest.TestCase):
         self.assertFalse(plan["available"])
         self.assertIn("stale", plan["reason"])
 
+    def test_previous_session_h1_bar_allowed_during_early_open_as_context_only(self):
+        now = datetime(2026, 12, 9, 4, 0, tzinfo=timezone.utc)  # 07:00 Moscow
+        bars = [
+            {**bar, "timestamp": (now - timedelta(hours=8 + 30 - i)).isoformat()}
+            for i, bar in enumerate(self.bars)
+        ]
+        quote = {**self.quote, "observed_at": (now - timedelta(minutes=2)).isoformat()}
+        plan = build_trade_plan(bars, quote, "LONG", now=now)
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["h1_context"], "previous_session_only")
+        self.assertFalse(plan["h1_current_session_confirmed"])
+
+    def test_previous_session_h1_bar_does_not_get_grace_later_in_day(self):
+        now = datetime(2026, 12, 9, 8, 0, tzinfo=timezone.utc)  # 11:00 Moscow
+        bars = [
+            {**bar, "timestamp": (now - timedelta(hours=8 + 30 - i)).isoformat()}
+            for i, bar in enumerate(self.bars)
+        ]
+        quote = {**self.quote, "observed_at": (now - timedelta(minutes=2)).isoformat()}
+        plan = build_trade_plan(bars, quote, "LONG", now=now)
+        self.assertFalse(plan["available"])
+        self.assertIn("stale", plan["reason"])
+
     def test_stale_h1_bars_fail_closed(self):
         bars = [
             {**bar, "timestamp": (self.now - timedelta(hours=8 + 30 - i)).isoformat()}
