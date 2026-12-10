@@ -149,6 +149,26 @@ def _smartlab_mobile_published_at(value: str | None, now: datetime | None = None
     return local.astimezone(timezone.utc).isoformat()
 
 
+
+def _smartlab_direction(raw_text: str) -> str | None:
+    """Resolve only an unambiguous, explicit direction in a Smart-Lab card."""
+    text = re.sub(r"\\s+", " ", (raw_text or "").replace("ё", "е").lower())
+    long_markers = (
+        r"\\b(?:лонг[а-я]*|long|buy|покупк[а-я]*|покупа[а-я]*)\\b",
+        r"\\b(?:на рост|на повышение|вверх|пробой(?:\\s+уровня)?\\s+вверх)\\b",
+        r"\\b(?:входить|войти|открыть|открываем)\\s+в?\\s*лонг\\b",
+    )
+    short_markers = (
+        r"\\b(?:шорт[а-я]*|short|sell|продаж[а-я]*|продав[а-я]*)\\b",
+        r"\\b(?:на снижение|на понижение|вниз|пробой(?:\\s+уровня)?\\s+вниз)\\b",
+        r"\\b(?:входить|войти|открыть|открываем)\\s+в?\\s*шорт\\b",
+    )
+    has_long = any(re.search(pattern, text, re.I) for pattern in long_markers)
+    has_short = any(re.search(pattern, text, re.I) for pattern in short_markers)
+    if has_long == has_short:
+        return None
+    return "LONG" if has_long else "SHORT"
+
 def _candidate_nodes(soup: BeautifulSoup, source: str | None = None):
     # Smart-Lab mobile all-signals feed has one self-contained post card per idea.
     # Prefer it so authors, timestamps and post links are preserved independently.
@@ -334,6 +354,13 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
                         break
         author = _extract_provider_author(node, source)
         signal = parse_signal(source, item_url, raw, published_at, author)
+        if source == "smart-lab" and signal.direction is None:
+            # Smart-Lab uses natural-language labels that vary by author. Apply
+            # a conservative fallback only when the card contains one direction.
+            smartlab_direction = _smartlab_direction(raw)
+            if smartlab_direction:
+                signal.direction = smartlab_direction
+                signal.parse_notes.append("Direction resolved from an unambiguous Smart-Lab card phrase")
         collected.append(signal.to_dict())
     return collected
 
@@ -513,6 +540,17 @@ def collect_all(ledger, source_names: list[str] | None = None) -> dict:
                         "with_publication_time": sum(bool(item.get("published_at")) for item in signals),
                         "unresolved_instrument": sum(not item.get("instrument") for item in signals),
                         "unresolved_direction": sum(item.get("direction") not in {"LONG", "SHORT"} for item in signals),
+                        # Keep only short samples so the run log explains parser misses
+                        # without copying an unbounded feed into the workflow output.
+                        "unparsed_direction_examples": [
+                            str(item.get("raw_text", ""))[:220]
+                            for item in signals
+                            if item.get("direction") not in {"LONG", "SHORT"}
+                        ][:3],
+                        "missing_publication_time_examples": [
+                            str(item.get("raw_text", ""))[:180]
+                            for item in signals if not item.get("published_at")
+                        ][:3],
                     }
                 report["pages"].append(page_report)
             except Exception as exc:
