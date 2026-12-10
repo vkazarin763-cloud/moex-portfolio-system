@@ -6,6 +6,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
 from .agents.core import review_candidate
 from .agents.gigachat import GigaChatReviewer
@@ -69,7 +71,103 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
     return list(dict.fromkeys(symbols))
 
 
-def _scan_one(client: FinamMarketData, instrument: str, now: datetime) -> dict[str, Any]:
+
+def _fetch_imoex_context(now: datetime) -> dict[str, Any] | None:
+    """Fetch a broad-market trend from MOEX ISS index candles (public, delayed feed).
+
+    This is market context, not a second independent trading-idea source.
+    Only completed daily candles are considered; stale or malformed data fails closed.
+    """
+    current = now if now.tzinfo else now.replace(tzinfo=timezone.utc)
+    moscow_today = current.astimezone(__import__("zoneinfo").ZoneInfo("Europe/Moscow")).date()
+    params = urlencode({"interval": 24, "from": (moscow_today - timedelta(days=30)).isoformat(),
+                        "limit": 20, "iss.meta": "off"})
+    url = ("https://iss.moex.com/iss/engines/stock/markets/index/"
+           f"securities/IMOEX/candles.json?{params}")
+    request = Request(url, headers={"User-Agent": "moex-portfolio-system/1.0",
+                                    "Accept": "application/json"})
+    try:
+        with urlopen(request, timeout=10) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        block = payload.get("candles") or {}
+        columns = block.get("columns") or []
+        rows = block.get("data") or []
+        close_idx = columns.index("close")
+        begin_idx = columns.index("begin")
+        completed = []
+        for row in rows:
+            stamp = datetime.fromisoformat(str(row[begin_idx]).replace("Z", "+00:00"))
+            candle_date = stamp.date()
+            if candle_date >= moscow_today:
+                continue
+            close = float(row[close_idx])
+            if close > 0:
+                completed.append((candle_date, close))
+        completed.sort(key=lambda item: item[0])
+        if len(completed) < 6:
+            return None
+        last_date, last_close = completed[-1]
+        age_days = (moscow_today - last_date).days
+        if age_days > 4:
+            return None
+        reference_close = completed[-6][1]
+        change_pct = (last_close / reference_close - 1.0) * 100.0
+        if not (-20.0 < change_pct < 20.0):
+            return None
+        return {
+            "reliable": True,
+            "source": "MOEX ISS",
+            "instrument": "IMOEX",
+            "timeframe": "D1",
+            "last_closed_date": last_date.isoformat(),
+            "age_days": age_days,
+            "change_5_sessions_pct": round(change_pct, 4),
+        }
+    except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, IndexError):
+        return None
+
+
+def _context_for_direction(context: dict[str, Any] | None, direction: str) -> dict[str, Any]:
+    if not isinstance(context, dict) or context.get("reliable") is not True:
+        return {}
+    change = context.get("change_5_sessions_pct")
+    try:
+        change_value = float(change)
+    except (TypeError, ValueError):
+        return {}
+    # Flat index movement is neutral, not confirmation.
+    aligned = change_value > 0.15 if direction == "LONG" else change_value < -0.15
+    opposing = change_value < -0.15 if direction == "LONG" else change_value > 0.15
+    return {**context, "aligned": aligned, "opposing": opposing}
+
+
+def _apply_shadow_evidence_gates(review: dict[str, Any], candidate: dict[str, Any]) -> dict[str, Any]:
+    """Require external idea corroboration and reliable broad-market context for scanner approval."""
+    result = dict(review)
+    reasons = list(result.get("reasons") or [])
+    source_count = candidate.get("independent_sources", 0)
+    try:
+        source_count = int(source_count)
+    except (TypeError, ValueError):
+        source_count = 0
+    context = candidate.get("market_context") or {}
+    if source_count < 2:
+        reasons.append(
+            f"Shadow gate: нет двух независимых внешних источников торговой идеи "
+            f"(подтверждено: {source_count})"
+        )
+    if not isinstance(context, dict) or context.get("reliable") is not True:
+        reasons.append("Shadow gate: нет свежего подтверждённого контекста IMOEX из MOEX ISS")
+    elif context.get("aligned") is not True:
+        reasons.append("Shadow gate: динамика IMOEX не подтверждает направление идеи")
+    if source_count < 2 or not isinstance(context, dict) or context.get("reliable") is not True or context.get("aligned") is not True:
+        result["status"] = "rejected"
+    result["reasons"] = reasons
+    result["independent_sources"] = source_count
+    result["market_context"] = context
+    return result
+
+def _scan_one(client: FinamMarketData, instrument: str, now: datetime, market_context: dict[str, Any] | None = None) -> dict[str, Any]:
     quote = client.latest_quote(instrument)
     bid, ask = quote.get("bid"), quote.get("ask")
     if bid is None or ask is None or float(bid) <= 0 or float(ask) < float(bid):
@@ -126,7 +224,7 @@ def _scan_one(client: FinamMarketData, instrument: str, now: datetime) -> dict[s
             "trade_plan": plan,
             "filter_result": {"score": score, "decision": "immediate"},
             "review_tier": "primary",
-            "market_context": {},
+            "market_context": _context_for_direction(market_context, direction),
         }
         candidates.append(candidate)
     if not candidates:
@@ -139,6 +237,7 @@ def run(output_path: Path) -> dict[str, Any]:
     now = _now_utc()
     client = FinamMarketData()
     universe = _candidate_universe(client)
+    market_context = _fetch_imoex_context(now)
     results: list[dict[str, Any]] = []
     # Each worker gets its own authenticated HTTP session, but reuses the
     # already-loaded verified catalogue. Reloading /v1/assets per worker
@@ -146,7 +245,7 @@ def run(output_path: Path) -> dict[str, Any]:
     def worker(symbol: str) -> dict[str, Any]:
         worker_client = FinamMarketData()
         _prime_worker_asset_directory(worker_client, client)
-        return _scan_one(worker_client, symbol, now)
+        return _scan_one(worker_client, symbol, now, market_context)
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures = {pool.submit(worker, symbol): symbol for symbol in universe}
@@ -176,7 +275,7 @@ def run(output_path: Path) -> dict[str, Any]:
     if reviewer:
         for candidate in candidates:
             decision = review_candidate(candidate, reviewer)
-            reviewed.append({
+            review = {
                 "instrument": candidate["instrument"],
                 "direction": candidate["direction"],
                 "status": decision.status,
@@ -186,12 +285,15 @@ def run(output_path: Path) -> dict[str, Any]:
                 "opinions": [op.__dict__ for op in decision.opinions],
                 "trade_plan": candidate["trade_plan"],
                 "source": candidate["source"],
-            })
+            }
+            reviewed.append(_apply_shadow_evidence_gates(review, candidate))
 
     summary = {
         "mode": "independent_market_scan_shadow_only",
         "created_at": now.isoformat(),
-        "scope": "MOEX stocks and Finam-listed futures; options excluded",
+        "scope": "MOEX stocks and Finam-listed futures; options excluded; broad-market context from public MOEX ISS IMOEX daily candles",
+        "market_context_available": bool(market_context and market_context.get("reliable") is True),
+        "market_context_source": "MOEX ISS IMOEX D1" if market_context else None,
         "universe_total": len(universe),
         "instruments_scanned": sum(item.get("status") != "error" for item in results),
         "instrument_errors": sum(item.get("status") == "error" for item in results),
