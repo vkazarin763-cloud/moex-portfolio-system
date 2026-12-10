@@ -3,6 +3,7 @@ import unittest
 from signal_hub.market_scanner import (
     _apply_shadow_evidence_gates,
     _candidate_universe,
+    _cloudflare_signal_payload,
     _context_for_direction,
     _prime_worker_asset_directory,
 )
@@ -28,6 +29,30 @@ class FakeFinam:
 
 
 class MarketScannerTests(unittest.TestCase):
+    def test_cloudflare_payload_contains_finam_plan_and_deterministic_id(self):
+        candidate = {
+            "instrument": "SBER@MISX",
+            "direction": "LONG",
+            "published_at": "2026-12-10T17:00:00+00:00",
+            "horizon": "intraday",
+            "trade_plan": {
+                "available": True,
+                "entry": 250.5,
+                "stop": 245.0,
+                "targets": [261.5, 266.0, 272.0],
+            },
+        }
+        payload = _cloudflare_signal_payload(
+            candidate, "https://github.com/example/repo/actions/runs/123"
+        )
+        self.assertEqual(payload["origin"], "ai_agents")
+        self.assertEqual(payload["entry_price"], 250.5)
+        self.assertEqual(payload["stop_price"], 245.0)
+        self.assertEqual(payload["target_prices"], [261.5, 266.0, 272.0])
+        self.assertEqual(len(payload["signal_id"]), 64)
+        self.assertEqual(payload["source_url"],
+                         "https://github.com/example/repo/actions/runs/123")
+
     def test_worker_reuses_catalogue_without_sharing_session(self):
         catalogue = FakeFinam()
         catalogue._assets_by_ticker = {"SBER@MISX": "SBER@MISX"}
