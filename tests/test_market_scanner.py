@@ -176,8 +176,7 @@ class MarketScannerTests(unittest.TestCase):
 
     def test_universe_includes_all_finams_shares_and_futures_regardless_of_qualification(self):
         client = FakeFinam()
-        with patch("signal_hub.market_scanner.load_nonqualified_share_tickers", return_value={"SBER"}):
-            symbols = _candidate_universe(client)
+        symbols = _candidate_universe(client)
         self.assertTrue(client.loaded)
         self.assertIn("SBER@MISX", symbols)
         self.assertIn("BRZ6@RTSX", symbols)
