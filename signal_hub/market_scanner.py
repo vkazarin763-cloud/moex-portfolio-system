@@ -21,9 +21,40 @@ from .technical_confirmation import analyze_technical_confirmation
 from .trade_planner import build_trade_plan
 
 # Shares are sourced dynamically from MOEX's official daily QInvestor listing.
-# Futures remain separately bounded until a public qualification flag is available.
-MAX_FUTURES = 12
+# Futures use the active Finam catalogue, excluding MOEX contracts publicly marked
+# for qualified investors. The denylist covers known perpetual and dated families.
+QUALIFIED_ONLY_FUTURES = {
+    "BTC", "BTCUSD", "BTCUSDF",
+    "ETH", "ETHUSD", "ETHUSDF", "ETHA",
+    "SOL", "SOLUSD", "SOLUSDF",
+    "XRP", "XRPUSD", "XRPUSDF",
+    "TRX", "TRXUSD", "TRXUSDF",
+    "COIN", "COINF", "CRCL", "CRCLF", "SHOP", "SHOPF",
+    "IBIT",
+}
 MAX_AI_REVIEWS = 8
+
+
+def _is_known_qualified_only_future(ticker: str) -> bool:
+    """Match a known QI-only underlying, perpetual symbol, or dated series."""
+    import re
+
+    value = str(ticker or "").strip().upper()
+    if not value:
+        return False
+    if value in QUALIFIED_ONLY_FUTURES:
+        return True
+    # MOEX dated series commonly append a futures month letter and year
+    # (e.g. BTCZ6); some vendor symbols include a separator and MM.YY.
+    for root in sorted(QUALIFIED_ONLY_FUTURES, key=len, reverse=True):
+        if not value.startswith(root):
+            continue
+        suffix = value[len(root):]
+        if re.fullmatch(r"[FGHJKMNQUVXZ]\\d{1,4}", suffix):
+            return True
+        if re.fullmatch(r"[-_]\\d{1,2}\\.\\d{2,4}", suffix):
+            return True
+    return False
 
 
 def _now_utc() -> datetime:
@@ -72,9 +103,12 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
 
     client._universe_diagnostics = diagnostics
 
-    # Futures remain limited to the existing starter cap. Do not infer access
-    # eligibility from Finam catalogue membership alone.
+    # Include the full active Finam futures universe except known MOEX
+    # qualified-investor-only contract families. Unknowns remain included as
+    # requested; spread, H1/D1, freshness and agent gates still apply.
     futures = []
+    futures_seen = set()
+    futures_excluded = []
     for asset in client._assets_metadata or []:
         mic = str(asset.get("mic") or "").upper()
         kind = str(asset.get("type") or "").lower()
@@ -83,13 +117,21 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
         ):
             continue
         ticker = str(asset.get("ticker") or "").strip().upper()
-        if ticker:
-            futures.append(f"{ticker}@{mic}")
-    for symbol in sorted(set(futures))[:MAX_FUTURES]:
+        if not ticker:
+            continue
+        if _is_known_qualified_only_future(ticker):
+            futures_excluded.append(ticker)
+            continue
+        futures_seen.add(f"{ticker}@{mic}")
+    for symbol in sorted(futures_seen):
         try:
             symbols.append(client.resolve_symbol(symbol))
         except LookupError:
             continue
+    diagnostics["futures_source"] = "active Finam futures catalogue"
+    diagnostics["futures_eligible_candidates"] = len(futures_seen)
+    diagnostics["futures_excluded_qualified_only"] = sorted(set(futures_excluded))
+    diagnostics["futures_excluded_count"] = len(set(futures_excluded))
     return list(dict.fromkeys(symbols))
 
 
