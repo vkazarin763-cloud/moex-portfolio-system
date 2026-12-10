@@ -49,7 +49,7 @@ class AgentPipelineTests(unittest.TestCase):
     def test_approval_requires_ai_and_technical_or_independent_confirmation(self):
         result = review_candidate(self.candidate, ApprovingAI())
         self.assertEqual(result.status, "approved")
-        self.assertEqual(result.consensus, 5)
+        self.assertEqual(result.consensus, 6)
 
     def test_missing_liquidity_evidence_blocks_agent_approval(self):
         candidate = {**self.candidate, "technical_confirmation": {
