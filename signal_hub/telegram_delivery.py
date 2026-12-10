@@ -37,7 +37,8 @@ def _format_signal(review: dict[str, Any], run_url: str) -> str:
 def deliver(report_path: Path) -> dict[str, Any]:
     report = json.loads(report_path.read_text(encoding="utf-8"))
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_ids = [item.strip() for item in os.getenv("TELEGRAM_CHAT_IDS", "").split(",") if item.strip()]
+    chat_value = os.getenv("TELEGRAM_CHAT_IDS", "").strip() or os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    chat_ids = [item.strip() for item in chat_value.split(",") if item.strip()]
     run_url = (
         f"{os.getenv('GITHUB_SERVER_URL', 'https://github.com')}/"
         f"{os.getenv('GITHUB_REPOSITORY', 'vkazarin763-cloud/moex-portfolio-system')}/"
