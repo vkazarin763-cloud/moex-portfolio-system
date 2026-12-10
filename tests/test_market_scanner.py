@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 
 from signal_hub.market_scanner import (
@@ -28,6 +29,8 @@ class FakeFinam:
     def resolve_symbol(self, symbol):
         if symbol in {"SBER", "SIZ6@RTSX", "BRZ6@RTSX"}:
             return symbol if "@" in symbol else f"{symbol}@MISX"
+        if symbol.endswith("@RTSX"):
+            return symbol
         raise LookupError(symbol)
 
 
@@ -171,19 +174,45 @@ class MarketScannerTests(unittest.TestCase):
 
     def test_universe_uses_only_finams_verified_stocks_and_futures(self):
         client = FakeFinam()
-        symbols = _candidate_universe(client)
+        with patch("signal_hub.market_scanner.load_nonqualified_share_tickers", return_value={"SBER"}):
+            symbols = _candidate_universe(client)
         self.assertTrue(client.loaded)
         self.assertIn("SBER@MISX", symbols)
         self.assertIn("BRZ6@RTSX", symbols)
         self.assertIn("SIZ6@RTSX", symbols)
         self.assertNotIn("BAD@RTSX", symbols)
+        self.assertEqual(client._universe_diagnostics["futures_excluded_count"], 0)
+
+    def test_known_qualified_only_futures_are_excluded_including_dated_series(self):
+        from signal_hub.market_scanner import _is_known_qualified_only_future
+
+        for ticker in ("BTCUSDF", "BTCZ6", "ETHA", "ETHAZ6", "COINF", "COINZ6",
+                       "CRCLF", "CRCLZ6", "SHOPF", "SHOPZ6", "IBIT"):
+            self.assertTrue(_is_known_qualified_only_future(ticker), ticker)
+        for ticker in ("SIZ6", "BRZ6", "SBERF", "GAZPF"):
+            self.assertFalse(_is_known_qualified_only_future(ticker), ticker)
+
+    def test_universe_includes_all_non_blocked_futures_without_old_cap(self):
+        client = FakeFinam()
+        for index in range(20):
+            client._assets_metadata.append({
+                "ticker": f"TEST{index}Z6", "mic": "RTSX", "type": "future",
+                "future_details": {"x": 1},
+            })
+        with patch("signal_hub.market_scanner.load_nonqualified_share_tickers", return_value={"SBER"}):
+            symbols = _candidate_universe(client)
+        self.assertGreaterEqual(
+            sum(symbol.endswith("@RTSX") for symbol in symbols), 22
+        )
+        self.assertEqual(client._universe_diagnostics["futures_excluded_count"], 0)
 
     def test_universe_deduplicates_symbols(self):
         client = FakeFinam()
         client._assets_metadata.append({
             "ticker": "SBER", "mic": "MISX", "type": "stock"
         })
-        symbols = _candidate_universe(client)
+        with patch("signal_hub.market_scanner.load_nonqualified_share_tickers", return_value={"SBER"}):
+            symbols = _candidate_universe(client)
         self.assertEqual(len(symbols), len(set(symbols)))
 
 
