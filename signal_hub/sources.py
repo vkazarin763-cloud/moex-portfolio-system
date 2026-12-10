@@ -173,6 +173,30 @@ def _smartlab_direction(raw_text: str) -> str | None:
         return None
     return "LONG" if has_long else "SHORT"
 
+
+
+def _smartlab_detail_text(html: str) -> str:
+    """Extract the article body from a public Smart-Lab topic page."""
+    article = BeautifulSoup(html, "html.parser")
+    topic = article.select_one(".topic")
+    candidates = []
+    if topic:
+        body = topic.select_one(":scope > div.content") or topic.select_one("div.content")
+        if body:
+            candidates.append(body)
+    for selector in (".topic__text", ".post-content", "article", "main", "#content"):
+        node = article.select_one(selector)
+        if node and node not in candidates:
+            candidates.append(node)
+    for node in candidates:
+        for junk in node.select("script, style, nav, form, .comments, .comment, .share, .toolbar"):
+            junk.decompose()
+        value = node.get_text(" ", strip=True)
+        if len(value) >= 100:
+            return re.sub(r"\s+", " ", value).strip()
+    return ""
+
+
 def _candidate_nodes(soup: BeautifulSoup, source: str | None = None):
     # Smart-Lab mobile all-signals feed has one self-contained post card per idea.
     # Prefer it so authors, timestamps and post links are preserved independently.
@@ -305,6 +329,8 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
     collected = []
+    smartlab_detail_fetches = 0
+    smartlab_detail_enriched = 0
     if source == "etpinvest":
         return _collect_etpinvest_positions(soup, url)
     for node in _candidate_nodes(soup, source):
@@ -373,6 +399,29 @@ def collect_page(source: str, url: str, timeout: int = 20) -> list[dict]:
             )
             if date_phrase:
                 published_at = _smartlab_mobile_published_at(date_phrase.group(0))
+        # Feed cards frequently contain only a headline or a short preview.
+        # Fetch a bounded number of linked public topic pages to recover the actual
+        # analysis. Keep the card timestamp/author and never replace a longer preview.
+        if (
+            source == "smart-lab"
+            and len(raw) < 100
+            and item_url != url
+            and smartlab_detail_fetches < 8
+        ):
+            smartlab_detail_fetches += 1
+            try:
+                detail_response = requests.get(
+                    item_url, timeout=min(timeout, 8),
+                    headers={"User-Agent": user_agent, "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"},
+                )
+                detail_response.raise_for_status()
+                detail_text = _smartlab_detail_text(detail_response.text)
+                if len(detail_text) >= max(100, len(raw) + 40):
+                    raw = detail_text
+                    smartlab_detail_enriched += 1
+            except requests.RequestException:
+                # A missing/blocked article must not fail the whole feed collection.
+                pass
         if not raw:
             continue
         if source == "tradingview":

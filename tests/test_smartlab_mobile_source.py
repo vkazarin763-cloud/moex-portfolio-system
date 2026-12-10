@@ -145,6 +145,26 @@ class SmartLabMobileSourceTests(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["published_at"], expected)
 
+    def test_smartlab_detail_text_extracts_public_topic_body_not_navigation(self):
+        from signal_hub.sources import _smartlab_detail_text
+
+        html = """
+        <html><body>
+          <nav>Главная Новости Рынок</nav>
+          <div class="topic">
+            <h1 class="title">Сбер: сценарий</h1>
+            <div class="content">
+              <p>На часовом графике сформировалась модель на снижение.</p>
+              <p>Вход после пробоя 280, стоп выше 284, цель 272.</p>
+            </div>
+          </div>
+        </body></html>
+        """
+        text = _smartlab_detail_text(html)
+        self.assertIn("модель на снижение", text)
+        self.assertIn("цель 272", text)
+        self.assertNotIn("Главная Новости", text)
+
     def test_unknown_relative_timestamp_is_not_guessed(self):
         self.assertIsNone(_smartlab_mobile_published_at("давно"))
 
