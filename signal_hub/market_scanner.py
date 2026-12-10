@@ -591,7 +591,13 @@ def run(output_path: Path) -> dict[str, Any]:
         if gateway_secret else []
     )
 
-    error_reasons: dict[str, int] = {}\n    for item in results:\n        if item.get("status") == "error":\n            reason = str(item.get("reason") or "unknown").split(":", 1)[0][:100]\n            error_reasons[reason] = error_reasons.get(reason, 0) + 1\n\n    summary = {
+    error_reasons: dict[str, int] = {}
+    for item in results:
+        if item.get("status") == "error":
+            reason = str(item.get("reason") or "unknown").split(":", 1)[0][:100]
+            error_reasons[reason] = error_reasons.get(reason, 0) + 1
+
+    summary = {
         "mode": "independent_market_scan_shadow_only",
         "created_at": now.isoformat(),
         "scope": "MOEX stocks and Finam-listed futures; options excluded; broad-market context from Finam IMOEX D1 candles",
