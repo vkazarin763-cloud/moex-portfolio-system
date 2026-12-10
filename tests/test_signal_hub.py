@@ -679,6 +679,43 @@ class FinamSyncTests(unittest.TestCase):
             self.assertEqual(ledger.report()["virtual_trades_total"], 0)
             ledger.close()
 
+    def test_open_trade_mark_to_market_does_not_fetch_h1_without_management_candidate(self):
+        from datetime import datetime
+        from signal_hub.finam_sync import sync_finam_prices
+
+        class QuoteOnlyFinam:
+            def __init__(self):
+                self.history_calls = 0
+
+            def latest_quote(self, symbol):
+                return {
+                    "instrument": symbol, "price": 251.0,
+                    "observed_at": "2026-12-04T10:10:00+00:00",
+                    "source": "Finam Trade API",
+                }
+
+            def historical_bars(self, *args, **kwargs):
+                self.history_calls += 1
+                return []
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp) / "test.sqlite")
+            signal = parse_signal("telegram", "u", "SBER LONG среднесрок",
+                                  published_at="2026-12-04T10:00:00+00:00")
+            ledger.save_signal(signal.to_dict())
+            self.assertTrue(ledger.open_virtual_trade(
+                signal.signal_id, "2026-12-04T10:05:00+00:00", 250.0, "test"
+            ))
+            fake = QuoteOnlyFinam()
+            result = sync_finam_prices(
+                ledger, fake, AlwaysOpenTradingCalendar(),
+                now=datetime.fromisoformat("2026-12-04T10:10:30+00:00"),
+            )
+            self.assertEqual(result["updated_open_trades"], 1)
+            self.assertEqual(result["historical_requests"], 0)
+            self.assertEqual(fake.history_calls, 0)
+            ledger.close()
+
 
 class FakeResponse:
     def __init__(self, payload):
