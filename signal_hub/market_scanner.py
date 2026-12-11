@@ -89,6 +89,16 @@ def _now_utc() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _positive_finite_quote_number(value: Any) -> float | None:
+    if value in (None, ""):
+        return None
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return parsed if math.isfinite(parsed) and parsed > 0 else None
+
+
 def _prime_worker_asset_directory(worker: FinamMarketData, catalogue: FinamMarketData) -> None:
     """Reuse the run's verified symbol map without sharing HTTP sessions."""
     if catalogue._assets_by_ticker is None:
@@ -846,6 +856,7 @@ def run(output_path: Path) -> dict[str, Any]:
     share_quotes: dict[str, dict[str, Any]] = {}
     share_quote_spreads: dict[str, float] = {}
     quote_errors: list[dict[str, Any]] = []
+    quote_data_rejections: dict[str, int] = {"missing_or_invalid_bid": 0, "missing_or_invalid_ask": 0, "invalid_bid_ask_order": 0, "spread_over_limit": 0, "missing_or_invalid_open_interest": 0}
 
     def quote_worker(symbol: str) -> tuple[str, dict[str, Any]]:
         return symbol, get_worker_client().latest_quote(symbol)
@@ -863,16 +874,27 @@ def run(output_path: Path) -> dict[str, Any]:
             symbol = quote_jobs[future]
             try:
                 _, quote = future.result()
-                bid, ask = quote.get("bid"), quote.get("ask")
-                bid_value, ask_value = float(bid), float(ask)
-                spread = ((ask_value - bid_value) / ((ask_value + bid_value) / 2) * 100
-                          if bid_value > 0 and ask_value >= bid_value else float("inf"))
+                bid_value = _positive_finite_quote_number(quote.get("bid"))
+                ask_value = _positive_finite_quote_number(quote.get("ask"))
+                if bid_value is None:
+                    quote_data_rejections["missing_or_invalid_bid"] += 1
+                    continue
+                if ask_value is None:
+                    quote_data_rejections["missing_or_invalid_ask"] += 1
+                    continue
+                if ask_value < bid_value:
+                    quote_data_rejections["invalid_bid_ask_order"] += 1
+                    continue
+                spread = (ask_value - bid_value) / ((ask_value + bid_value) / 2) * 100
                 if spread > 0.50:
+                    quote_data_rejections["spread_over_limit"] += 1
                     continue
                 if symbol in futures_symbols:
-                    oi = float(quote.get("open_interest"))
-                    if oi > 0:
-                        future_quotes[symbol] = quote
+                    oi = _positive_finite_quote_number(quote.get("open_interest"))
+                    if oi is None:
+                        quote_data_rejections["missing_or_invalid_open_interest"] += 1
+                        continue
+                    future_quotes[symbol] = quote
                 else:
                     share_quotes[symbol] = quote
                     share_quote_spreads[symbol] = spread
@@ -1090,6 +1112,7 @@ def run(output_path: Path) -> dict[str, Any]:
         "universe_diagnostics": universe_diagnostics,
         "instruments_scanned": sum(item.get("status") != "error" for item in results),
         "instrument_errors": sum(item.get("status") == "error" for item in results),
+        "quote_data_rejections": quote_data_rejections,
         "instrument_error_reasons": dict(sorted(error_reasons.items(), key=lambda pair: pair[1], reverse=True)),
         "instrument_error_samples": error_samples,
         "technical_candidates": len([
