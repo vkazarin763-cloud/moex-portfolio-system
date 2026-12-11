@@ -24,6 +24,7 @@ from .trade_planner import build_trade_plan
 # Only shares and futures are included; options remain out of scope.
 MAX_AI_REVIEWS = 8
 MAX_FUTURES_TO_SCAN = 20
+MAX_SHARES_TO_SCAN = 40
 
 
 def _now_utc() -> datetime:
@@ -298,7 +299,7 @@ def _apply_shadow_evidence_gates(review: dict[str, Any], candidate: dict[str, An
     return result
 
 
-def _scan_one(client: FinamMarketData, instrument: str, now: datetime, market_context: dict[str, Any] | None = None, quote: dict[str, Any] | None = None) -> dict[str, Any]:
+def _scan_one(client: FinamMarketData, instrument: str, now: datetime, market_context: dict[str, Any] | None = None, quote: dict[str, Any] | None = None, h1_bars: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     quote = quote if quote is not None else client.latest_quote(instrument)
     bid, ask = quote.get("bid"), quote.get("ask")
     if bid is None or ask is None or float(bid) <= 0 or float(ask) < float(bid):
@@ -308,7 +309,7 @@ def _scan_one(client: FinamMarketData, instrument: str, now: datetime, market_co
         return {"instrument": instrument, "status": "rejected", "reason": "bid_ask_spread_over_0_50_pct",
                 "spread_pct": round(spread_pct, 4)}
 
-    h1 = client.historical_bars(instrument, "TIME_FRAME_H1",
+    h1 = h1_bars if h1_bars is not None else client.historical_bars(instrument, "TIME_FRAME_H1",
                                 now - timedelta(days=12), now)
     liquidity = _assess_liquidity(quote, h1, now)
     if liquidity.get("confirmed") is False:
@@ -498,27 +499,33 @@ def run(output_path: Path) -> dict[str, Any]:
             worker_state.client = worker_client
         return worker_client
 
-    # Stage 1: one lightweight quote per futures contract. Only contracts with
-    # a valid tight market and positive open interest compete for the shortlist.
+    # Stage 1: fetch fresh quotes for shares and futures. Futures are ranked
+    # by open interest; shares are ranked later using completed H1 traded activity.
     future_quotes: dict[str, dict[str, Any]] = {}
+    share_quotes: dict[str, dict[str, Any]] = {}
     quote_errors: list[dict[str, Any]] = []
 
     def quote_worker(symbol: str) -> tuple[str, dict[str, Any]]:
         return symbol, get_worker_client().latest_quote(symbol)
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        quote_jobs = {pool.submit(quote_worker, symbol): symbol for symbol in futures_symbols}
+        quote_jobs = {pool.submit(quote_worker, symbol): symbol for symbol in stock_symbols + list(futures_symbols)}
         for future in as_completed(quote_jobs):
             symbol = quote_jobs[future]
             try:
                 _, quote = future.result()
                 bid, ask = quote.get("bid"), quote.get("ask")
-                oi = quote.get("open_interest")
-                bid_value, ask_value, oi_value = float(bid), float(ask), float(oi)
+                bid_value, ask_value = float(bid), float(ask)
                 spread = ((ask_value - bid_value) / ((ask_value + bid_value) / 2) * 100
                           if bid_value > 0 and ask_value >= bid_value else float("inf"))
-                if spread <= 0.50 and oi_value > 0:
-                    future_quotes[symbol] = quote
+                if spread > 0.50:
+                    continue
+                if symbol in futures_symbols:
+                    oi = float(quote.get("open_interest"))
+                    if oi > 0:
+                        future_quotes[symbol] = quote
+                else:
+                    share_quotes[symbol] = quote
             except Exception as exc:
                 quote_errors.append({
                     "instrument": symbol, "status": "error",
@@ -532,14 +539,58 @@ def run(output_path: Path) -> dict[str, Any]:
     )
     selected_futures = ranked_futures[:MAX_FUTURES_TO_SCAN]
     skipped_futures = len(futures_symbols) - len(selected_futures)
-    scan_symbols = stock_symbols + selected_futures
+
+    # Shares: use closed H1 activity as the ranking metric. Fetch H1 once,
+    # preserve the same hard liquidity gate, then fetch D1 only for top names.
+    share_h1: dict[str, list[dict[str, Any]]] = {}
+    share_liquidity: dict[str, dict[str, Any]] = {}
+
+    def share_history_worker(symbol: str) -> tuple[str, list[dict[str, Any]]]:
+        bars = get_worker_client().historical_bars(
+            symbol, "TIME_FRAME_H1", now - timedelta(days=12), now
+        )
+        return symbol, bars
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        history_jobs = {pool.submit(share_history_worker, symbol): symbol for symbol in share_quotes}
+        for future in as_completed(history_jobs):
+            symbol = history_jobs[future]
+            try:
+                _, bars = future.result()
+                metrics = _assess_liquidity(share_quotes[symbol], bars, now)
+                if metrics.get("confirmed") is True:
+                    share_h1[symbol] = bars
+                    share_liquidity[symbol] = metrics
+                else:
+                    results.append({"instrument": symbol, "status": "rejected",
+                                    "reason": "liquidity_check_failed",
+                                    "liquidity_metrics": metrics})
+            except Exception as exc:
+                results.append({"instrument": symbol, "status": "error",
+                                "reason": f"{type(exc).__name__}: {str(exc)[:200]}"})
+
+    ranked_shares = sorted(
+        share_h1,
+        key=lambda symbol: (
+            float(share_liquidity[symbol].get("median_positive_h1_volume") or 0),
+            float(share_liquidity[symbol].get("active_h1_ratio") or 0),
+            symbol,
+        ),
+        reverse=True,
+    )
+    selected_shares = ranked_shares[:MAX_SHARES_TO_SCAN]
+    skipped_shares = len(stock_symbols) - len(selected_shares)
+
+    scan_symbols = selected_shares + selected_futures
 
     def worker(symbol: str) -> dict[str, Any]:
-        quote = future_quotes.get(symbol)
-        return _scan_one(get_worker_client(), symbol, now, market_context, quote=quote)
+        quote = future_quotes.get(symbol) or share_quotes.get(symbol)
+        h1_bars = share_h1.get(symbol)
+        return _scan_one(get_worker_client(), symbol, now, market_context,
+                         quote=quote, h1_bars=h1_bars)
 
-    # Only shares and the most liquid futures proceed to the expensive H1/D1
-    # history stage. Existing spread, activity, technical and AI gates remain.
+    # D1 history and technical analysis are limited to the most liquid shares
+    # and futures; all original quality gates remain mandatory.
     with ThreadPoolExecutor(max_workers=2) as pool:
         jobs = {pool.submit(worker, symbol): symbol for symbol in scan_symbols}
         for future in as_completed(jobs):
@@ -620,6 +671,11 @@ def run(output_path: Path) -> dict[str, Any]:
         "market_context_diagnostics": market_context_diagnostics,
         "universe_total": len(universe),
         "instruments_selected_for_scan": len(scan_symbols),
+        "shares_with_valid_quote_and_spread": len(share_quotes),
+        "shares_passed_h1_liquidity": len(share_h1),
+        "shares_selected_by_h1_activity": len(selected_shares),
+        "shares_skipped_before_d1": skipped_shares,
+        "shares_selection_limit": MAX_SHARES_TO_SCAN,
         "futures_quote_prefiltered": len(future_quotes),
         "futures_selected_by_open_interest": len(selected_futures),
         "futures_skipped_before_history": skipped_futures,
