@@ -256,6 +256,7 @@ class MarketScannerTests(unittest.TestCase):
     def test_future_classification_rejects_non_future_expired_and_malformed_assets(self):
         from datetime import date
         client = FakeFinam()
+        client._assets_metadata = []
         yesterday = (date.today() - timedelta(days=1)).isoformat()
         client._assets_metadata.extend([
             {"ticker": "BONDLIKE", "mic": "RTSX", "type": "bond",
@@ -279,6 +280,7 @@ class MarketScannerTests(unittest.TestCase):
     def test_future_classification_keeps_future_expiry_and_perpetual_without_date(self):
         from datetime import date
         client = FakeFinam()
+        client._assets_metadata = []
         future_day = (date.today() + timedelta(days=30)).isoformat()
         client._assets_metadata.extend([
             {"ticker": "NEWZ7", "mic": "RTSX", "type": "TYPE_FUTURE",
