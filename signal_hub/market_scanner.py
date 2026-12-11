@@ -25,6 +25,7 @@ from .trade_planner import build_trade_plan
 MAX_AI_REVIEWS = 8
 MAX_FUTURES_TO_SCAN = 20
 MAX_SHARES_TO_SCAN = 40
+MAX_SHARES_FOR_H1_PREFILTER = 80
 
 
 def _now_utc() -> datetime:
@@ -503,6 +504,7 @@ def run(output_path: Path) -> dict[str, Any]:
     # by open interest; shares are ranked later using completed H1 traded activity.
     future_quotes: dict[str, dict[str, Any]] = {}
     share_quotes: dict[str, dict[str, Any]] = {}
+    share_quote_spreads: dict[str, float] = {}
     quote_errors: list[dict[str, Any]] = []
 
     def quote_worker(symbol: str) -> tuple[str, dict[str, Any]]:
@@ -526,6 +528,7 @@ def run(output_path: Path) -> dict[str, Any]:
                         future_quotes[symbol] = quote
                 else:
                     share_quotes[symbol] = quote
+                    share_quote_spreads[symbol] = spread
             except Exception as exc:
                 quote_errors.append({
                     "instrument": symbol, "status": "error",
@@ -540,6 +543,15 @@ def run(output_path: Path) -> dict[str, Any]:
     selected_futures = ranked_futures[:MAX_FUTURES_TO_SCAN]
     skipped_futures = len(futures_symbols) - len(selected_futures)
 
+    # Cheap quote-only shortlist first: retain the tightest-spread shares for H1.
+    # H1 activity then ranks that bounded set; the original liquidity gate remains hard.
+    ranked_quote_shares = sorted(
+        share_quotes,
+        key=lambda symbol: (share_quote_spreads[symbol], symbol),
+    )
+    h1_prefilter_shares = ranked_quote_shares[:MAX_SHARES_FOR_H1_PREFILTER]
+    shares_skipped_before_h1 = len(share_quotes) - len(h1_prefilter_shares)
+
     # Shares: use median closed-H1 volume times latest price as a turnover proxy. Fetch H1 once,
     # preserve the same hard liquidity gate, then fetch D1 only for top names.
     share_h1: dict[str, list[dict[str, Any]]] = {}
@@ -552,7 +564,7 @@ def run(output_path: Path) -> dict[str, Any]:
         return symbol, bars
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        history_jobs = {pool.submit(share_history_worker, symbol): symbol for symbol in share_quotes}
+        history_jobs = {pool.submit(share_history_worker, symbol): symbol for symbol in h1_prefilter_shares}
         for future in as_completed(history_jobs):
             symbol = history_jobs[future]
             try:
@@ -673,6 +685,9 @@ def run(output_path: Path) -> dict[str, Any]:
         "universe_total": len(universe),
         "instruments_selected_for_scan": len(scan_symbols),
         "shares_with_valid_quote_and_spread": len(share_quotes),
+        "shares_selected_for_h1_prefilter": len(h1_prefilter_shares),
+        "shares_skipped_before_h1": shares_skipped_before_h1,
+        "shares_h1_prefilter_limit": MAX_SHARES_FOR_H1_PREFILTER,
         "shares_passed_h1_liquidity": len(share_h1),
         "shares_selected_by_h1_activity": len(selected_shares),
         "shares_skipped_before_d1": skipped_shares,
