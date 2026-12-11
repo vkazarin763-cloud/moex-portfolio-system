@@ -25,7 +25,12 @@ def _format_signal(review: dict[str, Any], run_url: str) -> str:
         f"TP1: {targets[0] if len(targets) > 0 else '—'}",
         f"TP2: {targets[1] if len(targets) > 1 else '—'}",
         f"TP3: {targets[2] if len(targets) > 2 else '—'}",
-        f"Оценка: {review.get('score', '—')}/100",
+        f"Качество сигнала: {review.get('quality_score', '—')}/100",
+        f"Консенсус агентов: {review.get('consensus', '—')}",
+        f"Уверенность AI: {review.get('ai_confidence', '—')}/100",
+        "Состав оценки: " + ", ".join(
+            f"{key} {value:g}" for key, value in (review.get("quality_score_components") or {}).items()
+        ),
         "",
         f"Проверка и отчёт: {run_url}",
         "",
