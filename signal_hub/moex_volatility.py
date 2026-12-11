@@ -37,7 +37,7 @@ def _install_moex_root_ca(session: requests.Session) -> str:
             "MOEX root CA fingerprint mismatch; refusing to trust downloaded certificate"
         )
     with open(certifi.where(), "rb") as source:
-        bundle = source.read().rstrip() + b"\\n" + pem
+        bundle = source.read().rstrip() + b"\n" + pem
     handle = tempfile.NamedTemporaryFile(prefix="moex-ca-", suffix=".pem", delete=False)
     try:
         handle.write(bundle)
