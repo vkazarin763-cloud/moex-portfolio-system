@@ -187,6 +187,12 @@ class MarketScannerTests(unittest.TestCase):
         self.assertIn("ETHUSDPERPA@RUSX", symbols)
         self.assertIn("BTCUSDF@RTSX", symbols)
         self.assertEqual(client._universe_diagnostics["qualification_filter"], "disabled")
+        schema = client._universe_diagnostics["catalogue_schema"]
+        self.assertEqual(schema["type_values"]["future"], 4)
+        self.assertEqual(schema["type_values"]["stock"], 1)
+        self.assertTrue(schema["samples"])
+        self.assertIn("ticker", schema["samples"][0])
+        self.assertIn("mic", schema["samples"][0])
         self.assertEqual(set(client._universe_diagnostics["futures_symbols"]), {
             "SIZ6@RTSX", "BRZ6@RTSX", "ETHUSDPERPA@RUSX", "BTCUSDF@RTSX"
         })
