@@ -23,6 +23,7 @@ from .trade_planner import build_trade_plan
 # Qualification status does not restrict the shadow scanner universe.
 # Only shares and futures are included; options remain out of scope.
 MAX_AI_REVIEWS = 8
+MAX_FUTURES_TO_SCAN = 20
 
 
 def _now_utc() -> datetime:
@@ -69,13 +70,17 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
         except LookupError:
             continue
     diagnostics["finam_matched_shares"] = len(symbols)
+    resolved_futures = []
     for symbol in sorted(futures):
         try:
-            symbols.append(client.resolve_symbol(symbol))
+            resolved = client.resolve_symbol(symbol)
+            symbols.append(resolved)
+            resolved_futures.append(resolved)
         except LookupError:
             continue
-    diagnostics["futures_source"] = "all active Finam futures markets"
+    diagnostics["futures_source"] = "all active Finam futures markets; ranked by quote open interest"
     diagnostics["futures_eligible_candidates"] = len(futures)
+    diagnostics["futures_symbols"] = resolved_futures
     diagnostics["qualification_filter"] = "disabled"
     diagnostics["futures_excluded_qualified_only"] = []
     diagnostics["futures_excluded_count"] = 0
@@ -293,8 +298,8 @@ def _apply_shadow_evidence_gates(review: dict[str, Any], candidate: dict[str, An
     return result
 
 
-def _scan_one(client: FinamMarketData, instrument: str, now: datetime, market_context: dict[str, Any] | None = None) -> dict[str, Any]:
-    quote = client.latest_quote(instrument)
+def _scan_one(client: FinamMarketData, instrument: str, now: datetime, market_context: dict[str, Any] | None = None, quote: dict[str, Any] | None = None) -> dict[str, Any]:
+    quote = quote if quote is not None else client.latest_quote(instrument)
     bid, ask = quote.get("bid"), quote.get("ask")
     if bid is None or ask is None or float(bid) <= 0 or float(ask) < float(bid):
         return {"instrument": instrument, "status": "rejected", "reason": "missing_or_invalid_bid_ask"}
@@ -474,6 +479,9 @@ def run(output_path: Path) -> dict[str, Any]:
     now = _now_utc()
     client = FinamMarketData()
     universe = _candidate_universe(client)
+    universe_diagnostics = getattr(client, "_universe_diagnostics", {})
+    futures_symbols = set(universe_diagnostics.get("futures_symbols") or [])
+    stock_symbols = [symbol for symbol in universe if symbol not in futures_symbols]
     market_context_diagnostics: dict[str, Any] = {}
     market_context = _fetch_finam_imoex_context(client, now, market_context_diagnostics)
     results: list[dict[str, Any]] = []
@@ -482,25 +490,66 @@ def run(output_path: Path) -> dict[str, Any]:
     # redundant /v1/sessions requests.
     worker_state = local()
 
-    def worker(symbol: str) -> dict[str, Any]:
+    def get_worker_client() -> FinamMarketData:
         worker_client = getattr(worker_state, "client", None)
         if worker_client is None:
             worker_client = FinamMarketData()
             _prime_worker_asset_directory(worker_client, client)
             worker_state.client = worker_client
-        return _scan_one(worker_client, symbol, now, market_context)
+        return worker_client
 
-    # Finam is rate-limited; two persistent workers bound request concurrency
-    # without reducing the eligible instrument universe.
+    # Stage 1: one lightweight quote per futures contract. Only contracts with
+    # a valid tight market and positive open interest compete for the shortlist.
+    future_quotes: dict[str, dict[str, Any]] = {}
+    quote_errors: list[dict[str, Any]] = []
+
+    def quote_worker(symbol: str) -> tuple[str, dict[str, Any]]:
+        return symbol, get_worker_client().latest_quote(symbol)
+
     with ThreadPoolExecutor(max_workers=2) as pool:
-        futures = {pool.submit(worker, symbol): symbol for symbol in universe}
-        for future in as_completed(futures):
-            symbol = futures[future]
+        quote_jobs = {pool.submit(quote_worker, symbol): symbol for symbol in futures_symbols}
+        for future in as_completed(quote_jobs):
+            symbol = quote_jobs[future]
+            try:
+                _, quote = future.result()
+                bid, ask = quote.get("bid"), quote.get("ask")
+                oi = quote.get("open_interest")
+                bid_value, ask_value, oi_value = float(bid), float(ask), float(oi)
+                spread = ((ask_value - bid_value) / ((ask_value + bid_value) / 2) * 100
+                          if bid_value > 0 and ask_value >= bid_value else float("inf"))
+                if spread <= 0.50 and oi_value > 0:
+                    future_quotes[symbol] = quote
+            except Exception as exc:
+                quote_errors.append({
+                    "instrument": symbol, "status": "error",
+                    "reason": f"{type(exc).__name__}: {str(exc)[:200]}",
+                })
+
+    ranked_futures = sorted(
+        future_quotes,
+        key=lambda symbol: (float(future_quotes[symbol]["open_interest"]), symbol),
+        reverse=True,
+    )
+    selected_futures = ranked_futures[:MAX_FUTURES_TO_SCAN]
+    skipped_futures = len(futures_symbols) - len(selected_futures)
+    scan_symbols = stock_symbols + selected_futures
+
+    def worker(symbol: str) -> dict[str, Any]:
+        quote = future_quotes.get(symbol)
+        return _scan_one(get_worker_client(), symbol, now, market_context, quote=quote)
+
+    # Only shares and the most liquid futures proceed to the expensive H1/D1
+    # history stage. Existing spread, activity, technical and AI gates remain.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        jobs = {pool.submit(worker, symbol): symbol for symbol in scan_symbols}
+        for future in as_completed(jobs):
+            symbol = jobs[future]
             try:
                 results.append(future.result())
             except Exception as exc:
                 results.append({"instrument": symbol, "status": "error",
                                 "reason": f"{type(exc).__name__}: {str(exc)[:200]}"})
+    results.extend(quote_errors)
 
     candidates = [
         candidate
@@ -570,7 +619,12 @@ def run(output_path: Path) -> dict[str, Any]:
         "market_context_source": "Finam IMOEX D1" if market_context else None,
         "market_context_diagnostics": market_context_diagnostics,
         "universe_total": len(universe),
-        "universe_diagnostics": getattr(client, "_universe_diagnostics", {}),
+        "instruments_selected_for_scan": len(scan_symbols),
+        "futures_quote_prefiltered": len(future_quotes),
+        "futures_selected_by_open_interest": len(selected_futures),
+        "futures_skipped_before_history": skipped_futures,
+        "futures_selection_limit": MAX_FUTURES_TO_SCAN,
+        "universe_diagnostics": universe_diagnostics,
         "instruments_scanned": sum(item.get("status") != "error" for item in results),
         "instrument_errors": sum(item.get("status") == "error" for item in results),
         "instrument_error_reasons": dict(sorted(error_reasons.items(), key=lambda pair: pair[1], reverse=True)),
