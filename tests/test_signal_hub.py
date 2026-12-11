@@ -751,14 +751,14 @@ class FakeFinamSession:
 
     def get(self, url, headers, timeout):
         self.get_calls.append(url)
-        if url.endswith("/v1/assets"):
+        if "/v1/assets/all?" in url:
             return FakeResponse({"assets": [
                 {"symbol": "SBER@MISX", "ticker": "SBER", "mic": "MISX", "is_archived": False},
                 {"symbol": "LKOH@MISX", "ticker": "LKOH", "mic": "MISX", "is_archived": False},
                 {"symbol": "ALRS@MISX", "ticker": "ALRS", "mic": "MISX", "is_archived": False},
                 {"symbol": "ALL@XASX", "ticker": "ALL", "mic": "XASX", "is_archived": False},
                 {"symbol": "OLD@MISX", "ticker": "OLD", "mic": "MISX", "is_archived": True},
-            ]})
+            ], "next_cursor": ""})
         if url.endswith("/SBER@MISX/quotes/latest"):
             return FakeResponse({"quote": {
                 "last": {"value": "250.5"}, "timestamp": "2026-12-04T10:05:00Z"
@@ -833,7 +833,7 @@ class FinamInstrumentResolutionTests(unittest.TestCase):
         quote = client.latest_quote("SBER@MISX")
         self.assertEqual(quote["instrument"], "SBER@MISX")
         self.assertEqual(quote["price"], 250.5)
-        self.assertEqual(sum(url.endswith("/v1/assets") for url in session.get_calls), 1)
+        self.assertEqual(sum("/v1/assets/all?" in url for url in session.get_calls), 1)
 
     def test_unknown_or_archived_ticker_is_rejected_before_quote_request(self):
         from signal_hub.finam_marketdata import FinamMarketData
@@ -844,7 +844,7 @@ class FinamInstrumentResolutionTests(unittest.TestCase):
         with self.assertRaises(LookupError):
             client.latest_quote("OLD@MISX")
         self.assertEqual(len(session.get_calls), 1)
-        self.assertTrue(session.get_calls[0].endswith("/v1/assets"))
+        self.assertTrue("/v1/assets/all?" in session.get_calls[0])
 
 
 class FailingAssetsFinamSession(FakeFinamSession):
@@ -880,7 +880,7 @@ class FinamDerivativeSymbolNormalizationTests(unittest.TestCase):
                          "name": "BR-1.27", "type": "FUTURES", "is_archived": False},
                         {"symbol": "SVZ6", "ticker": "SVZ6", "mic": "RTSX",
                          "name": "SILV-12.26", "type": "FUTURES", "is_archived": False},
-                    ]})
+                    ], "next_cursor": ""})
                 raise AssertionError(f"Unexpected Finam URL: {url}")
 
         client = FinamMarketData(secret="test-secret", session=DerivativesSession())
@@ -966,7 +966,7 @@ class FinamOptionsChainTests(unittest.TestCase):
                     return FakeResponse({"assets": [
                         {"symbol": "SBER@MISX", "ticker": "SBER", "mic": "MISX",
                          "is_archived": False}
-                    ]})
+                    ], "next_cursor": ""})
                 if url.endswith("/SBER@MISX/options"):
                     self.params = params
                     return FakeResponse({"symbol": "SBER@MISX", "options": [
