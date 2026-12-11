@@ -52,6 +52,7 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
     symbols: list[str] = []
     diagnostics: dict[str, Any] = {
         "share_source": "active Finam MISX shares catalogue",
+        "catalogue_load": getattr(client, "_assets_load_diagnostics", {"only_active": "unknown"}),
         "share_status": "available",
         "finam_matched_shares": 0,
     }
