@@ -148,18 +148,20 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
         if mic == "MISX" and normalized_kind in {"equities", "share", "shares", "stock"}:
             shares.add(ticker)
         if normalized_kind in {"future", "futures"}:
-            futures.add(f"{ticker}@{mic}" if mic else ticker)
+            candidate_symbol = f"{ticker}@{mic}" if mic else ticker
             if isinstance(asset.get("future_details"), dict) and asset.get("future_details"):
                 accepted, note = _is_active_future_asset(asset)
                 if accepted:
+                    futures.add(candidate_symbol)
                     classification["accepted"] += 1
                     if note == "no_expiration_date":
                         classification["accepted_without_expiration_date"] += 1
                 elif note == "expired_or_invalid_expiration":
-                    classification[note.replace("expired_or_invalid_expiration", "excluded_expired_or_invalid_expiration")] += 1
+                    classification["excluded_expired_or_invalid_expiration"] += 1
                 else:
                     classification["excluded_missing_future_details"] += 1
             else:
+                futures.add(candidate_symbol)
                 classification["metadata_pending"] += 1
         else:
             classification["excluded_non_future_type"] += 1
