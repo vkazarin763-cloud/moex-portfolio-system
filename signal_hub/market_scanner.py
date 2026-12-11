@@ -662,7 +662,8 @@ def run(output_path: Path) -> dict[str, Any]:
     )
     stage_started = perf_counter()
     selected_futures, future_metadata_diagnostics = _validate_future_candidates(
-        client, ranked_futures, future_quotes
+        client, ranked_futures, future_quotes,
+        detail_fetcher=lambda symbol: get_worker_client().asset_details(symbol),
     )
     finish_stage("future_metadata_validation", stage_started,
                  f"checked={future_metadata_diagnostics['details_checked']}; accepted={len(selected_futures)}")
