@@ -850,10 +850,6 @@ class FinamInstrumentResolutionTests(unittest.TestCase):
 class FailingAssetsFinamSession(FakeFinamSession):
     def get(self, url, headers, timeout):
         self.get_calls.append(url)
-        if url.endswith("/v1/assets"):
-            response = requests.Response()
-            response.status_code = 500
-            raise requests.HTTPError("500 Server Error", response=response)
         if "/v1/assets/all?" in url:
             return FakeResponse({"assets": [
                 {"symbol": "SBER@MISX", "ticker": "SBER", "mic": "MISX", "is_archived": False}
@@ -872,7 +868,7 @@ class FinamDerivativeSymbolNormalizationTests(unittest.TestCase):
         class DerivativesSession(FakeFinamSession):
             def get(self, url, headers, timeout):
                 self.get_calls.append(url)
-                if url.endswith("/v1/assets"):
+                if "/v1/assets/all?" in url:
                     return FakeResponse({"assets": [
                         {"symbol": "SVZ6", "ticker": "SVZ6", "mic": "RTSX",
                          "type": "FUTURES", "is_archived": False},
@@ -891,7 +887,7 @@ class FinamDerivativeSymbolNormalizationTests(unittest.TestCase):
 
 
 class FinamAssetsFallbackTests(unittest.TestCase):
-    def test_uses_paginated_all_assets_when_assets_endpoint_returns_500(self):
+    def test_uses_active_only_paginated_all_assets_endpoint(self):
         from signal_hub.finam_marketdata import FinamMarketData
         session = FailingAssetsFinamSession()
         client = FinamMarketData(secret="test-secret", session=session)
