@@ -46,8 +46,47 @@ def _prime_worker_asset_directory(worker: FinamMarketData, catalogue: FinamMarke
         worker.token = token
 
 
+def _future_expiration(asset: dict[str, Any]) -> tuple[bool, bool]:
+    """Return (expired, has_expiration); malformed dates are treated as expired."""
+    details = asset.get("future_details")
+    raw = details.get("expiration_date") if isinstance(details, dict) else None
+    if raw in (None, ""):
+        raw = asset.get("expiration_date")
+    if raw in (None, ""):
+        return False, False
+    try:
+        if isinstance(raw, dict):
+            year, month, day = int(raw["year"]), int(raw["month"]), int(raw["day"])
+            expiry = datetime(year, month, day, tzinfo=timezone.utc).date()
+        else:
+            text = str(raw).strip()
+            try:
+                expiry = datetime.fromisoformat(text.replace("Z", "+00:00")).date()
+            except ValueError:
+                expiry = datetime.strptime(text[:10], "%Y-%m-%d").date()
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return True, True
+    return expiry < _now_utc().date(), True
+
+
+def _is_active_future_asset(asset: dict[str, Any]) -> tuple[bool, str | None]:
+    """Accept only explicitly typed Finam futures; reject expired dated contracts."""
+    kind = str(asset.get("type") or "").strip().lower()
+    if kind.startswith("type_"):
+        kind = kind[5:]
+    if kind != "future":
+        return False, "non_future_type"
+    details = asset.get("future_details")
+    if not isinstance(details, dict) or not details:
+        return False, "missing_future_details"
+    expired, has_expiration = _future_expiration(asset)
+    if expired:
+        return False, "expired_or_invalid_expiration"
+    return True, None if has_expiration else "no_expiration_date"
+
+
 def _candidate_universe(client: FinamMarketData) -> list[str]:
-    """Include all active Finam shares and futures, regardless of investor qualification."""
+    """Include active Finam MISX shares and explicitly typed, non-expired futures."""
     client._load_assets()
     symbols: list[str] = []
     diagnostics: dict[str, Any] = {
@@ -55,19 +94,38 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
         "catalogue_load": getattr(client, "_assets_load_diagnostics", {"only_active": "unknown"}),
         "share_status": "available",
         "finam_matched_shares": 0,
+        "future_classification": {
+            "accepted": 0,
+            "excluded_non_future_type": 0,
+            "excluded_missing_future_details": 0,
+            "excluded_expired_or_invalid_expiration": 0,
+            "accepted_without_expiration_date": 0,
+        },
     }
     shares = set()
     futures = set()
+    classification = diagnostics["future_classification"]
     for asset in client._assets_metadata or []:
         mic = str(asset.get("mic") or "").upper()
-        kind = str(asset.get("type") or "").lower()
+        kind = str(asset.get("type") or "").strip().lower()
         ticker = str(asset.get("ticker") or "").strip().upper()
         if not ticker:
             continue
         if mic == "MISX" and ("share" in kind or "stock" in kind):
             shares.add(ticker)
-        if "future" in kind or asset.get("future_details"):
+        accepted, note = _is_active_future_asset(asset)
+        if accepted:
             futures.add(f"{ticker}@{mic}" if mic else ticker)
+            classification["accepted"] += 1
+            if note == "no_expiration_date":
+                classification["accepted_without_expiration_date"] += 1
+        elif note:
+            key = {
+                "non_future_type": "excluded_non_future_type",
+                "missing_future_details": "excluded_missing_future_details",
+                "expired_or_invalid_expiration": "excluded_expired_or_invalid_expiration",
+            }[note]
+            classification[key] += 1
     for ticker in sorted(shares):
         try:
             symbols.append(client.resolve_symbol(ticker))
