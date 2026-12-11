@@ -95,8 +95,8 @@ def _market_leaders(
         })
     leaders.sort(
         key=lambda item: (
-            item["range_pct"],
-            abs(item["change_pct"]),
+            round(item["range_pct"], 5),
+            round(abs(item["change_pct"]), 5),
             item["turnover"],
             item["num_trades"],
         ),
@@ -167,20 +167,21 @@ def map_moex_leaders_to_finam(
             continue
         mic = str(asset.get("mic") or "").upper()
         kind = str(asset.get("type") or "").strip().lower()
-        ticker = str(asset.get("ticker") or "").strip().upper()
+        raw_ticker = str(asset.get("ticker") or "").strip()
+        ticker = raw_ticker.upper()
         if not ticker:
             continue
         if market_kind == "shares":
             if mic != "MISX" or kind not in {"equities", "share", "shares", "stock"}:
                 continue
-            by_identity[ticker] = f"{ticker}@{mic}"
+            by_identity[ticker] = f"{raw_ticker}@{mic}"
         else:
             if kind not in {"future", "futures", "type_future", "type_futures"}:
                 continue
             for alias in (asset.get("name"), asset.get("symbol"), ticker):
                 normalized = str(alias or "").strip().upper()
                 if normalized:
-                    by_identity[normalized] = f"{ticker}@{mic}" if mic else ticker
+                    by_identity[normalized] = f"{raw_ticker}@{mic}" if mic else raw_ticker
     result = []
     seen = set()
     for leader in leaders:
