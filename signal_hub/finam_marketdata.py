@@ -36,6 +36,7 @@ class FinamMarketData:
             adapter = HTTPAdapter(max_retries=retry, pool_connections=8, pool_maxsize=8)
             self.session.mount("https://", adapter)
         self.token: str | None = None
+        self.account_id: str | None = os.getenv("FINAM_ACCOUNT_ID")
         self._assets_by_ticker: dict[str, str] | None = None
         self._assets_metadata: list[dict] | None = None
 
@@ -145,14 +146,36 @@ class FinamMarketData:
             )
         return symbol
 
+    def _ensure_account_id(self) -> str:
+        """Resolve the first account explicitly exposed by the read-only session token."""
+        if self.account_id:
+            return self.account_id
+        response = self.session.post(
+            f"{self.BASE_URL}/v1/sessions/details",
+            json={"token": self._headers()["Authorization"].removeprefix("Bearer ")},
+            timeout=20,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        account_ids = payload.get("account_ids", []) if isinstance(payload, dict) else []
+        if not isinstance(account_ids, list) or not account_ids or not account_ids[0]:
+            raise RuntimeError("Finam session token has no accessible account_ids for GetAsset metadata")
+        self.account_id = str(account_ids[0])
+        return self.account_id
+
     def asset_details(self, symbol: str) -> dict:
         """Fetch authoritative metadata for one verified instrument symbol."""
         resolved = self.resolve_symbol(symbol)
+        # Finam GetAsset requires account_id as a query parameter even though
+        # other market-data endpoints do not. Resolve it from session/details;
+        # this endpoint is read-only and no order/account mutation is performed.
+        account_id = self._ensure_account_id()
         # Encode the full symbol as one path segment. Some API gateways reject
         # a literal '@' in a templated path even though the decoded value is valid.
         response = self.session.get(
             f"{self.BASE_URL}/v1/assets/{quote(resolved, safe='')}",
             headers=self._headers(),
+            params={"account_id": account_id},
             timeout=20,
         )
         try:
