@@ -253,6 +253,47 @@ class MarketScannerTests(unittest.TestCase):
         self.assertEqual(client._assets_load_diagnostics["pages"], 2)
         self.assertEqual(client._assets_load_diagnostics["assets_returned"], 4)
 
+    def test_future_classification_rejects_non_future_expired_and_malformed_assets(self):
+        from datetime import date
+        client = FakeFinam()
+        yesterday = (date.today() - timedelta(days=1)).isoformat()
+        client._assets_metadata.extend([
+            {"ticker": "BONDLIKE", "mic": "RTSX", "type": "bond",
+             "future_details": {"expiration_date": "2027-01-01"}},
+            {"ticker": "OLDZ6", "mic": "RTSX", "type": "TYPE_FUTURE",
+             "future_details": {"expiration_date": yesterday}},
+            {"ticker": "BROKEN", "mic": "RTSX", "type": "future",
+             "future_details": {"expiration_date": "not-a-date"}},
+            {"ticker": "NODATA", "mic": "RTSX", "type": "future"},
+        ])
+        symbols = _candidate_universe(client)
+        self.assertNotIn("BONDLIKE@RTSX", symbols)
+        self.assertNotIn("OLDZ6@RTSX", symbols)
+        self.assertNotIn("BROKEN@RTSX", symbols)
+        self.assertNotIn("NODATA@RTSX", symbols)
+        counts = client._universe_diagnostics["future_classification"]
+        self.assertEqual(counts["excluded_non_future_type"], 1)
+        self.assertEqual(counts["excluded_expired_or_invalid_expiration"], 2)
+        self.assertEqual(counts["excluded_missing_future_details"], 1)
+
+    def test_future_classification_keeps_future_expiry_and_perpetual_without_date(self):
+        from datetime import date
+        client = FakeFinam()
+        future_day = (date.today() + timedelta(days=30)).isoformat()
+        client._assets_metadata.extend([
+            {"ticker": "NEWZ7", "mic": "RTSX", "type": "TYPE_FUTURE",
+             "future_details": {"expiration_date": future_day}},
+            {"ticker": "PERP", "mic": "RUSX", "type": "future",
+             "future_details": {"contract_size": {"value": "1"}}},
+        ])
+        symbols = _candidate_universe(client)
+        self.assertIn("NEWZ7@RTSX", symbols)
+        self.assertIn("PERP@RUSX", symbols)
+        self.assertEqual(
+            client._universe_diagnostics["future_classification"]["accepted_without_expiration_date"],
+            1,
+        )
+
     def test_universe_deduplicates_symbols(self):
         client = FakeFinam()
         client._assets_metadata.append({
