@@ -96,9 +96,9 @@ def _market_leaders(
     leaders.sort(
         key=lambda item: (
             round(item["range_pct"], 5),
-            round(abs(item["change_pct"]), 5),
             item["turnover"],
             item["num_trades"],
+            round(abs(item["change_pct"]), 5),
         ),
         reverse=True,
     )
