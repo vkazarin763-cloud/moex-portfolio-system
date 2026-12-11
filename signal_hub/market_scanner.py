@@ -18,6 +18,11 @@ from .agents.gigachat import GigaChatReviewer
 from .agents.groq import GroqReviewer
 from .agents.providers import FallbackAIReviewer
 from .finam_marketdata import FinamMarketData
+from .moex_volatility import (
+    fetch_moex_volatility_leaders,
+    map_moex_leaders_to_finam,
+    prioritize_rotating_sample,
+)
 from .technical_confirmation import analyze_technical_confirmation
 from .trade_planner import build_trade_plan
 
@@ -724,12 +729,58 @@ def run(output_path: Path) -> dict[str, Any]:
     # querying the entire 68k universe cannot fit the API rate limit or job budget.
     # Rotation keeps every active market in scope over successive runs; all
     # existing quote, expiry, H1/D1 and agent gates remain mandatory.
-    sampled_futures = _rotating_market_sample(
-        futures_symbols, MAX_FUTURE_QUOTES_PER_RUN, now, "futures"
+    moex_started = perf_counter()
+    moex_discovery = fetch_moex_volatility_leaders(
+        share_limit=MAX_SHARE_QUOTES_PER_RUN,
+        futures_limit=MAX_FUTURE_QUOTES_PER_RUN,
     )
-    sampled_shares = _rotating_market_sample(
-        stock_symbols, MAX_SHARE_QUOTES_PER_RUN, now, "shares"
+    moex_share_priorities = map_moex_leaders_to_finam(
+        moex_discovery.get("shares", {}).get("leaders", []),
+        client._assets_metadata or [],
+        "shares",
     )
+    moex_future_priorities = map_moex_leaders_to_finam(
+        moex_discovery.get("futures", {}).get("leaders", []),
+        client._assets_metadata or [],
+        "futures",
+    )
+    finish_stage(
+        "moex_iss_volatility_discovery",
+        moex_started,
+        f"status={moex_discovery.get('status')}; matched_shares={len(moex_share_priorities)}; matched_futures={len(moex_future_priorities)}",
+    )
+    sampled_futures = prioritize_rotating_sample(
+        _rotating_market_sample(
+            futures_symbols, MAX_FUTURE_QUOTES_PER_RUN, now, "futures"
+        ),
+        [symbol for symbol in moex_future_priorities if symbol in futures_symbols],
+        MAX_FUTURE_QUOTES_PER_RUN,
+    )
+    sampled_shares = prioritize_rotating_sample(
+        _rotating_market_sample(
+            stock_symbols, MAX_SHARE_QUOTES_PER_RUN, now, "shares"
+        ),
+        [symbol for symbol in moex_share_priorities if symbol in stock_symbols],
+        MAX_SHARE_QUOTES_PER_RUN,
+    )
+    universe_diagnostics["moex_iss_volatility_discovery"] = {
+        "status": moex_discovery.get("status"),
+        "shares_status": moex_discovery.get("shares", {}).get("status", "available"),
+        "futures_status": moex_discovery.get("futures", {}).get("status", "available"),
+        "share_leaders_returned": moex_discovery.get("shares", {}).get("returned", 0),
+        "futures_leaders_returned": moex_discovery.get("futures", {}).get("returned", 0),
+        "share_symbols_matched_to_finam": len(moex_share_priorities),
+        "future_symbols_matched_to_finam": len(moex_future_priorities),
+        "share_symbols_prioritized_this_run": sum(
+            symbol in sampled_shares for symbol in moex_share_priorities
+        ),
+        "future_symbols_prioritized_this_run": sum(
+            symbol in sampled_futures for symbol in moex_future_priorities
+        ),
+        "share_top_leaders": moex_discovery.get("shares", {}).get("leaders", [])[:10],
+        "future_top_leaders": moex_discovery.get("futures", {}).get("leaders", [])[:10],
+        "fallback": "existing rotating Finam sample retained; MOEX failure does not alter eligibility or reject candidates",
+    }
     universe_diagnostics["quote_rotation"] = {
         "slot_seconds": QUOTE_ROTATION_SLOT_SECONDS,
         "slot": int(now.timestamp() // QUOTE_ROTATION_SLOT_SECONDS),
