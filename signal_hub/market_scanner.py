@@ -190,6 +190,62 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
 
 
 
+def _validate_future_candidates(
+    client: FinamMarketData,
+    candidates: list[str],
+    quotes: dict[str, dict[str, Any]],
+    limit: int = MAX_FUTURES_TO_SCAN,
+    detail_fetcher=None,
+) -> tuple[list[str], dict[str, Any]]:
+    """Validate a bounded high-OI shortlist against authoritative GetAsset metadata."""
+    shortlist = sorted(
+        candidates,
+        key=lambda symbol: (float(quotes[symbol].get("open_interest") or 0), symbol),
+        reverse=True,
+    )[: max(limit * 2, limit)]
+    checked = 0
+    accepted: list[str] = []
+    excluded_expired = 0
+    excluded_invalid = 0
+    errors = 0
+
+    def fetch(symbol: str) -> tuple[str, dict[str, Any]]:
+        fetch_details = detail_fetcher or client.asset_details
+        return symbol, fetch_details(symbol)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        jobs = {pool.submit(fetch, symbol): symbol for symbol in shortlist}
+        for future in as_completed(jobs):
+            checked += 1
+            try:
+                symbol, details = future.result()
+                valid, note = _is_active_future_asset(details)
+                if valid:
+                    accepted.append(symbol)
+                elif note == "expired_or_invalid_expiration":
+                    expired, has_expiration = _future_expiration(details)
+                    if expired and has_expiration:
+                        excluded_expired += 1
+                    else:
+                        excluded_invalid += 1
+                else:
+                    excluded_invalid += 1
+            except Exception:
+                errors += 1
+    accepted.sort(
+        key=lambda symbol: (float(quotes[symbol].get("open_interest") or 0), symbol),
+        reverse=True,
+    )
+    return accepted[:limit], {
+        "shortlist_size": len(shortlist),
+        "details_checked": checked,
+        "accepted": min(len(accepted), limit),
+        "excluded_expired_or_invalid": excluded_expired + excluded_invalid,
+        "metadata_errors": errors,
+        "validation_source": "Finam GET /v1/assets/{symbol}",
+    }
+
+
 def _fetch_finam_imoex_context(
     client: FinamMarketData,
     now: datetime,
