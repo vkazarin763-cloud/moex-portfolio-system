@@ -25,6 +25,7 @@ from .moex_volatility import (
 )
 from .technical_confirmation import analyze_technical_confirmation
 from .trade_planner import build_trade_plan
+from .signal_quality import calculate_signal_quality_score
 
 # Qualification status does not restrict the shadow scanner universe.
 # Only shares and futures are included; options remain out of scope.
@@ -967,7 +968,17 @@ def run(output_path: Path) -> dict[str, Any]:
                 "trade_plan": candidate["trade_plan"],
                 "source": candidate["source"],
             }
-            reviewed.append(_apply_shadow_evidence_gates(review, candidate))
+            gated_review = _apply_shadow_evidence_gates(review, candidate)
+            quality = calculate_signal_quality_score(candidate, gated_review)
+            gated_review["quality_score"] = quality["score"]
+            gated_review["quality_score_version"] = quality["version"]
+            gated_review["quality_score_components"] = quality["components"]
+            gated_review["quality_score_meaning"] = quality["meaning"]
+            gated_review["ai_confidence"] = next(
+                (int(op.get("confidence") or 0) for op in review["opinions"]
+                 if op.get("agent") == "ai_reviewer"), None
+            )
+            reviewed.append(gated_review)
     finish_stage("ai_review", stage_started, f"reviewed={len(reviewed)}")
 
     gateway_secret = os.getenv("CLOUDFLARE_SIGNAL_INGEST_SECRET", "").strip()
