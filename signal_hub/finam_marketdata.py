@@ -148,12 +148,25 @@ class FinamMarketData:
     def asset_details(self, symbol: str) -> dict:
         """Fetch authoritative metadata for one verified instrument symbol."""
         resolved = self.resolve_symbol(symbol)
+        # Encode the full symbol as one path segment. Some API gateways reject
+        # a literal '@' in a templated path even though the decoded value is valid.
         response = self.session.get(
-            f"{self.BASE_URL}/v1/assets/{quote(resolved, safe='@')}",
+            f"{self.BASE_URL}/v1/assets/{quote(resolved, safe='')}",
             headers=self._headers(),
             timeout=20,
         )
-        response.raise_for_status()
+        try:
+            response.raise_for_status()
+        except requests.HTTPError as exc:
+            # Preserve the API's 400 response body: Finam documents that this
+            # endpoint returns 400 for an invalid symbol/account, and the body
+            # is needed to distinguish routing from instrument validation.
+            body = str(getattr(response, "text", "") or "")[:500]
+            if body:
+                raise requests.HTTPError(
+                    f"{exc}; Finam response: {body}", response=response
+                ) from exc
+            raise
         payload = response.json()
         if not isinstance(payload, dict) or not payload:
             raise ValueError(f"Finam asset details for {resolved} are empty")
