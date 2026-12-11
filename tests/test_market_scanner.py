@@ -186,6 +186,9 @@ class MarketScannerTests(unittest.TestCase):
         self.assertIn("ETHUSDPERPA@RUSX", symbols)
         self.assertIn("BTCUSDF@RTSX", symbols)
         self.assertEqual(client._universe_diagnostics["qualification_filter"], "disabled")
+        self.assertEqual(set(client._universe_diagnostics["futures_symbols"]), {
+            "SIZ6@RTSX", "BRZ6@RTSX", "ETHUSDPERPA@RUSX", "BTCUSDF@RTSX"
+        })
 
 
     def test_universe_includes_all_futures_without_old_cap(self):
