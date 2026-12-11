@@ -55,10 +55,10 @@ class TelegramDeliveryRetryTests(unittest.TestCase):
             path = Path(directory) / "report.json"
             path.write_text(json.dumps(report), encoding="utf-8")
             with patch.dict("os.environ", {"TELEGRAM_BOT_TOKEN": "test-token",
-                                           "TELEGRAM_CHAT_ID": "test-chat"}, clear=False), \\
-                 patch("signal_hub.telegram_delivery._send_telegram_message",
-                       return_value=(True, 1, None)):
-                deliver(path)
+                                           "TELEGRAM_CHAT_ID": "test-chat"}, clear=False):
+                with patch("signal_hub.telegram_delivery._send_telegram_message",
+                           return_value=(True, 1, None)):
+                    deliver(path)
             saved = json.loads(path.read_text(encoding="utf-8"))
         self.assertTrue(saved["delivery_enabled"])
         self.assertEqual(saved["delivery_method"], "direct_telegram_bot_api")
