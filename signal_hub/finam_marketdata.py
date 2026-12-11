@@ -145,6 +145,20 @@ class FinamMarketData:
             )
         return symbol
 
+    def asset_details(self, symbol: str) -> dict:
+        """Fetch authoritative metadata for one verified instrument symbol."""
+        resolved = self.resolve_symbol(symbol)
+        response = self.session.get(
+            f"{self.BASE_URL}/v1/assets/{quote(resolved, safe='@')}",
+            headers=self._headers(),
+            timeout=20,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if not isinstance(payload, dict) or not payload:
+            raise ValueError(f"Finam asset details for {resolved} are empty")
+        return payload
+
     def options_chain(self, underlying_symbol: str, root: str | None = None,
                      expiration_date: dict | None = None) -> list[dict]:
         """Return the active option chain for a verified underlying symbol.

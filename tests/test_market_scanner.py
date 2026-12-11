@@ -11,6 +11,7 @@ from signal_hub.market_scanner import (
     _cloudflare_signal_payload,
     _context_for_direction,
     _prime_worker_asset_directory,
+    _validate_future_candidates,
 )
 
 
@@ -277,11 +278,11 @@ class MarketScannerTests(unittest.TestCase):
         self.assertNotIn("BONDLIKE@RTSX", symbols)
         self.assertNotIn("OLDZ6@RTSX", symbols)
         self.assertNotIn("BROKEN@RTSX", symbols)
-        self.assertNotIn("NODATA@RTSX", symbols)
+        self.assertIn("NODATA@RTSX", symbols)  # Details are checked through GetAsset after quote ranking.
         counts = client._universe_diagnostics["future_classification"]
         self.assertEqual(counts["excluded_non_future_type"], 1)
         self.assertEqual(counts["excluded_expired_or_invalid_expiration"], 2)
-        self.assertEqual(counts["excluded_missing_future_details"], 1)
+        self.assertEqual(counts["metadata_pending"], 1)
 
     def test_future_classification_keeps_future_expiry_and_perpetual_without_date(self):
         from datetime import date

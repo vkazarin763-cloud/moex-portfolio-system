@@ -74,7 +74,7 @@ def _is_active_future_asset(asset: dict[str, Any]) -> tuple[bool, str | None]:
     kind = str(asset.get("type") or "").strip().lower()
     if kind.startswith("type_"):
         kind = kind[5:]
-    if kind != "future":
+    if kind not in {"future", "futures"}:
         return False, "non_future_type"
     details = asset.get("future_details")
     if not isinstance(details, dict) or not details:
@@ -100,6 +100,7 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
             "excluded_missing_future_details": 0,
             "excluded_expired_or_invalid_expiration": 0,
             "accepted_without_expiration_date": 0,
+            "metadata_pending": 0,
         },
     }
     shares = set()
@@ -143,21 +144,27 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
         ticker = str(asset.get("ticker") or "").strip().upper()
         if not ticker:
             continue
-        if mic == "MISX" and ("share" in kind or "stock" in kind):
+        normalized_kind = kind[5:] if kind.startswith("type_") else kind
+        if mic == "MISX" and normalized_kind in {"equities", "share", "shares", "stock"}:
             shares.add(ticker)
-        accepted, note = _is_active_future_asset(asset)
-        if accepted:
-            futures.add(f"{ticker}@{mic}" if mic else ticker)
-            classification["accepted"] += 1
-            if note == "no_expiration_date":
-                classification["accepted_without_expiration_date"] += 1
-        elif note:
-            key = {
-                "non_future_type": "excluded_non_future_type",
-                "missing_future_details": "excluded_missing_future_details",
-                "expired_or_invalid_expiration": "excluded_expired_or_invalid_expiration",
-            }[note]
-            classification[key] += 1
+        if normalized_kind in {"future", "futures"}:
+            candidate_symbol = f"{ticker}@{mic}" if mic else ticker
+            if isinstance(asset.get("future_details"), dict) and asset.get("future_details"):
+                accepted, note = _is_active_future_asset(asset)
+                if accepted:
+                    futures.add(candidate_symbol)
+                    classification["accepted"] += 1
+                    if note == "no_expiration_date":
+                        classification["accepted_without_expiration_date"] += 1
+                elif note == "expired_or_invalid_expiration":
+                    classification["excluded_expired_or_invalid_expiration"] += 1
+                else:
+                    classification["excluded_missing_future_details"] += 1
+            else:
+                futures.add(candidate_symbol)
+                classification["metadata_pending"] += 1
+        else:
+            classification["excluded_non_future_type"] += 1
     for ticker in sorted(shares):
         try:
             symbols.append(client.resolve_symbol(ticker))
@@ -183,6 +190,62 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
     client._universe_diagnostics = diagnostics
     return list(dict.fromkeys(symbols))
 
+
+
+def _validate_future_candidates(
+    client: FinamMarketData,
+    candidates: list[str],
+    quotes: dict[str, dict[str, Any]],
+    limit: int = MAX_FUTURES_TO_SCAN,
+    detail_fetcher=None,
+) -> tuple[list[str], dict[str, Any]]:
+    """Validate a bounded high-OI shortlist against authoritative GetAsset metadata."""
+    shortlist = sorted(
+        candidates,
+        key=lambda symbol: (float(quotes[symbol].get("open_interest") or 0), symbol),
+        reverse=True,
+    )[: max(limit * 2, limit)]
+    checked = 0
+    accepted: list[str] = []
+    excluded_expired = 0
+    excluded_invalid = 0
+    errors = 0
+
+    def fetch(symbol: str) -> tuple[str, dict[str, Any]]:
+        fetch_details = detail_fetcher or client.asset_details
+        return symbol, fetch_details(symbol)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        jobs = {pool.submit(fetch, symbol): symbol for symbol in shortlist}
+        for future in as_completed(jobs):
+            checked += 1
+            try:
+                symbol, details = future.result()
+                valid, note = _is_active_future_asset(details)
+                if valid:
+                    accepted.append(symbol)
+                elif note == "expired_or_invalid_expiration":
+                    expired, has_expiration = _future_expiration(details)
+                    if expired and has_expiration:
+                        excluded_expired += 1
+                    else:
+                        excluded_invalid += 1
+                else:
+                    excluded_invalid += 1
+            except Exception:
+                errors += 1
+    accepted.sort(
+        key=lambda symbol: (float(quotes[symbol].get("open_interest") or 0), symbol),
+        reverse=True,
+    )
+    return accepted[:limit], {
+        "shortlist_size": len(shortlist),
+        "details_checked": checked,
+        "accepted": min(len(accepted), limit),
+        "excluded_expired_or_invalid": excluded_expired + excluded_invalid,
+        "metadata_errors": errors,
+        "validation_source": "Finam GET /v1/assets/{symbol}",
+    }
 
 
 def _fetch_finam_imoex_context(
@@ -655,7 +718,14 @@ def run(output_path: Path) -> dict[str, Any]:
         key=lambda symbol: (float(future_quotes[symbol]["open_interest"]), symbol),
         reverse=True,
     )
-    selected_futures = ranked_futures[:MAX_FUTURES_TO_SCAN]
+    stage_started = perf_counter()
+    selected_futures, future_metadata_diagnostics = _validate_future_candidates(
+        client, ranked_futures, future_quotes,
+        detail_fetcher=lambda symbol: get_worker_client().asset_details(symbol),
+    )
+    finish_stage("future_metadata_validation", stage_started,
+                 f"checked={future_metadata_diagnostics['details_checked']}; accepted={len(selected_futures)}")
+    universe_diagnostics["future_metadata_validation"] = future_metadata_diagnostics
     skipped_futures = len(futures_symbols) - len(selected_futures)
 
     # Cheap quote-only shortlist first: retain the tightest-spread shares for H1.
