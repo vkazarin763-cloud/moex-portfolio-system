@@ -11,6 +11,7 @@ from signal_hub.market_scanner import (
     _cloudflare_signal_payload,
     _context_for_direction,
     _prime_worker_asset_directory,
+    _rotating_market_sample,
     _validate_future_candidates,
 )
 
@@ -302,6 +303,26 @@ class MarketScannerTests(unittest.TestCase):
             client._universe_diagnostics["future_classification"]["accepted_without_expiration_date"],
             1,
         )
+
+    def test_rotating_quote_sample_is_bounded_stratified_and_changes_by_slot(self):
+        now = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
+        symbols = (
+            [f"SHARE{i}@MISX" for i in range(25)]
+            + [f"FUT{i}@RTSX" for i in range(25)]
+            + [f"FUT{i}@RUSX" for i in range(25)]
+        )
+        first = _rotating_market_sample(symbols, 12, now, "futures")
+        repeated = _rotating_market_sample(symbols, 12, now, "futures")
+        next_slot = _rotating_market_sample(
+            symbols, 12, now + timedelta(seconds=900), "futures"
+        )
+        self.assertEqual(len(first), 12)
+        self.assertEqual(first, repeated)
+        self.assertEqual({item.rsplit("@", 1)[1] for item in first},
+                         {"MISX", "RTSX", "RUSX"})
+        self.assertNotEqual(first, next_slot)
+        self.assertTrue(set(first).issubset(set(symbols)))
+
 
     def test_universe_deduplicates_symbols(self):
         client = FakeFinam()

@@ -27,6 +27,56 @@ MAX_AI_REVIEWS = 8
 MAX_FUTURES_TO_SCAN = 20
 MAX_SHARES_TO_SCAN = 40
 MAX_SHARES_FOR_H1_PREFILTER = 80
+# Finam exposes one REST quote request per instrument (200 requests/minute).
+# Rotate bounded samples across every MIC instead of exhausting the API/time limit.
+MAX_FUTURE_QUOTES_PER_RUN = 800
+MAX_SHARE_QUOTES_PER_RUN = 300
+QUOTE_ROTATION_SLOT_SECONDS = 900
+
+
+def _rotating_market_sample(
+    symbols: list[str] | set[str],
+    limit: int,
+    now: datetime,
+    salt: str,
+) -> list[str]:
+    """Select a deterministic, rotating, MIC-stratified sample from the full universe."""
+    values = sorted(set(symbols))
+    if limit <= 0 or not values:
+        return []
+    if len(values) <= limit:
+        return values
+    slot = int(now.timestamp() // QUOTE_ROTATION_SLOT_SECONDS)
+    groups: dict[str, list[str]] = {}
+    for symbol in values:
+        _, separator, mic = symbol.rpartition("@")
+        market = mic.upper() if separator and mic else "UNKNOWN"
+        groups.setdefault(market, []).append(symbol)
+    ranked = {
+        market: sorted(
+            items,
+            key=lambda item: hashlib.sha256(
+                f"{salt}|{slot}|{item}".encode("utf-8")
+            ).hexdigest(),
+        )
+        for market, items in groups.items()
+    }
+    selected: list[str] = []
+    offsets = {market: 0 for market in ranked}
+    markets = sorted(ranked)
+    while len(selected) < limit:
+        progressed = False
+        for market in markets:
+            index = offsets[market]
+            if index < len(ranked[market]):
+                selected.append(ranked[market][index])
+                offsets[market] = index + 1
+                progressed = True
+                if len(selected) >= limit:
+                    break
+        if not progressed:
+            break
+    return selected
 
 
 def _now_utc() -> datetime:
@@ -669,8 +719,28 @@ def run(output_path: Path) -> dict[str, Any]:
             worker_state.client = worker_client
         return worker_client
 
-    # Stage 1: fetch fresh quotes for shares and futures. Futures are ranked
-    # by open interest; shares are ranked later using completed H1 traded activity.
+    # Stage 1: quote a rotating, MIC-stratified sample. Finam's catalogue has
+    # no liquidity/expiry fields and REST exposes one quote per symbol, so
+    # querying the entire 68k universe cannot fit the API rate limit or job budget.
+    # Rotation keeps every active market in scope over successive runs; all
+    # existing quote, expiry, H1/D1 and agent gates remain mandatory.
+    sampled_futures = _rotating_market_sample(
+        futures_symbols, MAX_FUTURE_QUOTES_PER_RUN, now, "futures"
+    )
+    sampled_shares = _rotating_market_sample(
+        stock_symbols, MAX_SHARE_QUOTES_PER_RUN, now, "shares"
+    )
+    universe_diagnostics["quote_rotation"] = {
+        "slot_seconds": QUOTE_ROTATION_SLOT_SECONDS,
+        "slot": int(now.timestamp() // QUOTE_ROTATION_SLOT_SECONDS),
+        "future_universe": len(futures_symbols),
+        "future_quotes_this_run": len(sampled_futures),
+        "future_quote_limit": MAX_FUTURE_QUOTES_PER_RUN,
+        "share_universe": len(stock_symbols),
+        "share_quotes_this_run": len(sampled_shares),
+        "share_quote_limit": MAX_SHARE_QUOTES_PER_RUN,
+        "selection": "deterministic MIC-stratified rotation; all markets retained across runs",
+    }
     future_quotes: dict[str, dict[str, Any]] = {}
     share_quotes: dict[str, dict[str, Any]] = {}
     share_quote_spreads: dict[str, float] = {}
@@ -681,10 +751,10 @@ def run(output_path: Path) -> dict[str, Any]:
 
     stage_started = perf_counter()
     quote_completed = 0
-    quote_total = len(stock_symbols) + len(futures_symbols)
-    print(f"[scan-progress] fetching quotes: {quote_total} instruments, workers=2", flush=True)
+    quote_total = len(sampled_shares) + len(sampled_futures)
+    print(f"[scan-progress] fetching quotes: {quote_total} sampled instruments (shares={len(sampled_shares)}, futures={len(sampled_futures)}), workers=2", flush=True)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        quote_jobs = {pool.submit(quote_worker, symbol): symbol for symbol in stock_symbols + list(futures_symbols)}
+        quote_jobs = {pool.submit(quote_worker, symbol): symbol for symbol in sampled_shares + sampled_futures}
         for future in as_completed(quote_jobs):
             quote_completed += 1
             if quote_completed % 25 == 0 or quote_completed == quote_total:
@@ -889,6 +959,8 @@ def run(output_path: Path) -> dict[str, Any]:
         "market_context_diagnostics": market_context_diagnostics,
         "universe_total": len(universe),
         "instruments_selected_for_scan": len(scan_symbols),
+        "shares_in_full_universe": len(stock_symbols),
+        "shares_quoted_this_run": len(sampled_shares),
         "shares_with_valid_quote_and_spread": len(share_quotes),
         "shares_selected_for_h1_prefilter": len(h1_prefilter_shares),
         "shares_skipped_before_h1": shares_skipped_before_h1,
@@ -897,6 +969,8 @@ def run(output_path: Path) -> dict[str, Any]:
         "shares_selected_by_h1_activity": len(selected_shares),
         "shares_skipped_before_d1": skipped_shares,
         "shares_selection_limit": MAX_SHARES_TO_SCAN,
+        "futures_in_full_universe": len(futures_symbols),
+        "futures_quoted_this_run": len(sampled_futures),
         "futures_quote_prefiltered": len(future_quotes),
         "futures_selected_by_open_interest": len(selected_futures),
         "futures_skipped_before_history": skipped_futures,
