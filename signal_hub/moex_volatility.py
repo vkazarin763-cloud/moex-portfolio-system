@@ -1,12 +1,52 @@
 from __future__ import annotations
 
+import base64
+import hashlib
+import os
+import ssl
+import tempfile
+from pathlib import Path
 from typing import Any
 
+import certifi
 import requests
 
 
 BASE_URL = "https://iss.moex.com/iss"
 REQUEST_TIMEOUT = 15
+MOEX_ROOT_CA_URL = "https://gu-st.ru/content/Other/doc/russian_trusted_root_ca.cer"
+# SHA-256 fingerprint published for the official Russian Trusted Root CA.
+# Never turn off TLS verification; trust only this pinned root certificate.
+MOEX_ROOT_CA_SHA256 = "d26d2d0231b7c39f92cc738512ba54103519e4405d68b5bd703e9788ca8ecf31"
+
+
+def _install_moex_root_ca(session: requests.Session) -> str:
+    """Download and pin the official NCA root CA, then extend certifi's bundle."""
+    response = requests.get(MOEX_ROOT_CA_URL, timeout=10)
+    response.raise_for_status()
+    raw = response.content
+    if not raw:
+        raise ValueError("MOEX root CA download returned an empty file")
+    if b"-----BEGIN CERTIFICATE-----" in raw:
+        pem = raw
+        der = ssl.PEM_cert_to_DER_cert(raw.decode("ascii"))
+    else:
+        der = raw
+        pem = ssl.DER_cert_to_PEM_cert(raw)
+    fingerprint = hashlib.sha256(der).hexdigest()
+    if fingerprint != MOEX_ROOT_CA_SHA256:
+        raise ValueError(
+            "MOEX root CA fingerprint mismatch; refusing to trust downloaded certificate"
+        )
+    with open(certifi.where(), "rb") as source:
+        bundle = source.read().rstrip() + b"\\n" + pem
+    handle = tempfile.NamedTemporaryFile(prefix="moex-ca-", suffix=".pem", delete=False)
+    try:
+        handle.write(bundle)
+        handle.flush()
+        return handle.name
+    finally:
+        handle.close()
 
 
 def _table(payload: dict[str, Any], name: str) -> list[dict[str, Any]]:
@@ -115,6 +155,23 @@ def fetch_moex_volatility_leaders(
 ) -> dict[str, Any]:
     """Fetch public MOEX ISS market snapshots and rank active shares/futures by intraday range."""
     http = session or requests.Session()
+    owned_ca_bundle = None
+    if session is None:
+        try:
+            owned_ca_bundle = _install_moex_root_ca(http)
+            http.verify = owned_ca_bundle
+        except Exception as exc:
+            diagnostics = {
+                "source": "public MOEX ISS",
+                "status": "unavailable",
+                "shares": {"market": "shares/TQBR", "status": "unavailable",
+                           "reason": f"TLS trust setup failed: {type(exc).__name__}: {str(exc)[:300]}",
+                           "leaders": []},
+                "futures": {"market": "futures/forts", "status": "unavailable",
+                            "reason": f"TLS trust setup failed: {type(exc).__name__}: {str(exc)[:300]}",
+                            "leaders": []},
+            }
+            return diagnostics
     diagnostics: dict[str, Any] = {
         "source": "public MOEX ISS",
         "status": "available",
@@ -155,6 +212,11 @@ def fetch_moex_volatility_leaders(
         }
     if diagnostics["shares"].get("status") == "unavailable" and diagnostics["futures"].get("status") == "unavailable":
         diagnostics["status"] = "unavailable"
+    if owned_ca_bundle:
+        try:
+            os.unlink(owned_ca_bundle)
+        except OSError:
+            pass
     return diagnostics
 
 
