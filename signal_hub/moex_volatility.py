@@ -42,7 +42,10 @@ def _market_leaders(
     response = session.get(
         f"{BASE_URL}{path}",
         params={"iss.meta": "off", "iss.only": "securities,marketdata"},
-        headers={"User-Agent": "moex-portfolio-system/1.0"},
+        headers={
+            "User-Agent": "moex-portfolio-system/1.0 (+https://github.com/vkazarin763-cloud/moex-portfolio-system)",
+            "Accept": "application/json",
+        },
         timeout=REQUEST_TIMEOUT,
     )
     response.raise_for_status()
