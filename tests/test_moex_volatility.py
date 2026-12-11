@@ -78,6 +78,16 @@ class MoexVolatilityTests(unittest.TestCase):
         self.assertEqual(shares, ["SBER@MISX"])
         self.assertEqual(futures, ["SiH7@RTSX"])
 
+    def test_moex_discovery_preserves_endpoint_failure_reasons(self):
+        from signal_hub.moex_volatility import fetch_moex_volatility_leaders
+        class BrokenSession:
+            def get(self, url, **kwargs):
+                raise RuntimeError("MOEX endpoint unavailable")
+        result = fetch_moex_volatility_leaders(session=BrokenSession())
+        self.assertEqual(result["status"], "unavailable")
+        self.assertIn("MOEX endpoint unavailable", result["shares"]["reason"])
+        self.assertIn("MOEX endpoint unavailable", result["futures"]["reason"])
+
     def test_priority_does_not_remove_rotating_universe(self):
         result = prioritize_rotating_sample(
             ["A@RTSX", "B@RTSX", "C@RTSX"],

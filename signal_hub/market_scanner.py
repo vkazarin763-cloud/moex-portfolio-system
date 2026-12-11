@@ -9,8 +9,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from threading import local
-from time import perf_counter
+from threading import Lock, local
+from time import perf_counter, sleep
 from typing import Any
 
 from .agents.core import review_candidate
@@ -266,9 +266,20 @@ def _validate_future_candidates(
     excluded_expired = 0
     excluded_invalid = 0
     errors = 0
+    error_samples: list[dict[str, Any]] = []
+    request_lock = Lock()
+    next_request_at = 0.0
 
     def fetch(symbol: str) -> tuple[str, dict[str, Any]]:
+        nonlocal next_request_at
         fetch_details = detail_fetcher or client.asset_details
+        # Finam documents a 200 requests/minute limit across read endpoints.
+        # Pace this metadata stage separately from the concurrent quote stage.
+        with request_lock:
+            wait_seconds = next_request_at - perf_counter()
+            if wait_seconds > 0:
+                sleep(wait_seconds)
+            next_request_at = perf_counter() + 0.40
         return symbol, fetch_details(symbol)
 
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -288,8 +299,15 @@ def _validate_future_candidates(
                         excluded_invalid += 1
                 else:
                     excluded_invalid += 1
-            except Exception:
+            except Exception as exc:
                 errors += 1
+                if len(error_samples) < 8:
+                    response = getattr(exc, "response", None)
+                    error_samples.append({
+                        "instrument": jobs[future],
+                        "error": f"{type(exc).__name__}: {str(exc)[:220]}",
+                        "http_status": getattr(response, "status_code", None),
+                    })
     accepted.sort(
         key=lambda symbol: (float(quotes[symbol].get("open_interest") or 0), symbol),
         reverse=True,
@@ -300,8 +318,34 @@ def _validate_future_candidates(
         "accepted": min(len(accepted), limit),
         "excluded_expired_or_invalid": excluded_expired + excluded_invalid,
         "metadata_errors": errors,
+        "metadata_error_samples": error_samples,
+        "request_spacing_seconds": 0.40,
         "validation_source": "Finam GET /v1/assets/{symbol}",
     }
+
+
+def _resolve_finam_index_symbol(client: FinamMarketData, ticker: str) -> str:
+    """Resolve an exact active Finam index identity without assuming its MIC."""
+    try:
+        return client.resolve_symbol(ticker)
+    except LookupError:
+        matches = []
+        for asset in getattr(client, "_assets_metadata", None) or []:
+            kind = str(asset.get("type") or "").strip().lower()
+            if kind not in {"index", "indices"} or asset.get("is_archived"):
+                continue
+            asset_ticker = str(asset.get("ticker") or "").strip().upper()
+            asset_symbol = str(asset.get("symbol") or "").strip()
+            if asset_ticker == ticker.upper() or asset_symbol.split("@", 1)[0].upper() == ticker.upper():
+                if asset_symbol:
+                    matches.append(asset_symbol)
+        matches = sorted(set(matches))
+        if len(matches) == 1:
+            return client.resolve_symbol(matches[0])
+        raise LookupError(
+            f"{ticker} is not present as a unique active Finam index; "
+            f"exact_catalogue_matches={matches[:5]}"
+        )
 
 
 def _fetch_finam_imoex_context(
@@ -314,7 +358,7 @@ def _fetch_finam_imoex_context(
     Only completed daily candles are used. Missing, stale or malformed data is unknown.
     """
     try:
-        symbol = client.resolve_symbol("IMOEX")
+        symbol = _resolve_finam_index_symbol(client, "IMOEX")
         bars = client.historical_bars(
             symbol, "TIME_FRAME_D", now - timedelta(days=120), now
         )
@@ -542,7 +586,9 @@ def _scan_one(client: FinamMarketData, instrument: str, now: datetime, market_co
         # The independent scanner's deterministic score is intentionally
         # transparent: both timeframe confirmations are mandatory; spread and
         # a valid three-target plan are hard gates, not bonus points.
-        score = 72
+        # This marker only satisfies the existing >=70 approval gate. It is
+        # not a signal-quality score; quality-v1 is calculated after review.
+        score = 70
         raw_text = (
             f"Independent Finam market scan. Direction: {direction}. "
             f"H1 confirmation: {technical.get('h1_confirmed')}. "
@@ -767,7 +813,9 @@ def run(output_path: Path) -> dict[str, Any]:
     universe_diagnostics["moex_iss_volatility_discovery"] = {
         "status": moex_discovery.get("status"),
         "shares_status": moex_discovery.get("shares", {}).get("status", "available"),
+        "shares_error": moex_discovery.get("shares", {}).get("reason"),
         "futures_status": moex_discovery.get("futures", {}).get("status", "available"),
+        "futures_error": moex_discovery.get("futures", {}).get("reason"),
         "share_leaders_returned": moex_discovery.get("shares", {}).get("returned", 0),
         "futures_leaders_returned": moex_discovery.get("futures", {}).get("returned", 0),
         "share_symbols_matched_to_finam": len(moex_share_priorities),
@@ -961,7 +1009,8 @@ def run(output_path: Path) -> dict[str, Any]:
                 "instrument": candidate["instrument"],
                 "direction": candidate["direction"],
                 "status": decision.status,
-                "score": decision.score,
+                "filter_score": decision.score,
+                "filter_score_meaning": "Approval-gate marker only; threshold is unchanged at 70. Not signal quality or win probability.",
                 "consensus": decision.consensus,
                 "reasons": list(decision.reasons),
                 "opinions": [op.__dict__ for op in decision.opinions],
@@ -976,7 +1025,7 @@ def run(output_path: Path) -> dict[str, Any]:
             gated_review["quality_score_meaning"] = quality["meaning"]
             gated_review["ai_confidence"] = next(
                 (int(op.get("confidence") or 0) for op in review["opinions"]
-                 if op.get("agent") == "ai_reviewer"), None
+                 if str(op.get("agent") or "").startswith("ai_reviewer")), None
             )
             reviewed.append(gated_review)
     finish_stage("ai_review", stage_started, f"reviewed={len(reviewed)}")

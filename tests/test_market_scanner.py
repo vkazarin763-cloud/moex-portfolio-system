@@ -91,6 +91,42 @@ class MarketScannerTests(unittest.TestCase):
         self.assertFalse(result["confirmed"])
         self.assertIn("Спред", result["reason"])
 
+    def test_imoex_index_can_resolve_by_exact_catalogue_identity_on_non_default_mic(self):
+        class IndexClient:
+            _assets_metadata = [
+                {"ticker": "IMOEX", "symbol": "IMOEX@RTSX", "mic": "RTSX",
+                 "type": "INDICES", "is_archived": False}
+            ]
+            def resolve_symbol(self, symbol):
+                if symbol == "IMOEX@RTSX":
+                    return symbol
+                raise LookupError(symbol)
+        from signal_hub.market_scanner import _resolve_finam_index_symbol
+        self.assertEqual(_resolve_finam_index_symbol(IndexClient(), "IMOEX"), "IMOEX@RTSX")
+
+    def test_future_metadata_errors_are_reported_with_instrument(self):
+        from signal_hub.market_scanner import _validate_future_candidates
+        quotes = {"FUT1@RTSX": {"open_interest": 100}}
+        accepted, diagnostics = _validate_future_candidates(
+            FakeFinam(), ["FUT1@RTSX"], quotes,
+            detail_fetcher=lambda symbol: (_ for _ in ()).throw(RuntimeError("429 Too Many Requests")),
+        )
+        self.assertEqual(accepted, [])
+        self.assertEqual(diagnostics["metadata_errors"], 1)
+        self.assertEqual(diagnostics["metadata_error_samples"][0]["instrument"], "FUT1@RTSX")
+        self.assertIn("429", diagnostics["metadata_error_samples"][0]["error"])
+
+    def test_ai_confidence_uses_provider_specific_agent_name(self):
+        opinions = [
+            {"agent": "ai_reviewer_groq", "confidence": 85},
+            {"agent": "technical_analyst", "confidence": 90},
+        ]
+        confidence = next(
+            (int(op.get("confidence") or 0) for op in opinions
+             if str(op.get("agent") or "").startswith("ai_reviewer")), None
+        )
+        self.assertEqual(confidence, 85)
+
     def test_imoex_fetch_records_failure_reason(self):
         class MissingIndex:
             def resolve_symbol(self, symbol):
