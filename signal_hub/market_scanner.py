@@ -95,6 +95,7 @@ def _prime_worker_asset_directory(worker: FinamMarketData, catalogue: FinamMarke
         raise RuntimeError("Finam asset catalogue must be loaded before starting workers")
     worker._assets_by_ticker = dict(catalogue._assets_by_ticker)
     worker._assets_metadata = list(catalogue._assets_metadata or [])
+    worker.account_id = getattr(catalogue, "account_id", None)
     # Reuse the already-authenticated read-only bearer token; avoid one auth
     # request per symbol and keep worker sessions isolated.
     token = getattr(catalogue, "token", None)
