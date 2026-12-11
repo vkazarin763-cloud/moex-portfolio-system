@@ -11,6 +11,7 @@ from signal_hub.market_scanner import (
     _cloudflare_signal_payload,
     _context_for_direction,
     _positive_finite_quote_number,
+    _pace_request_start,
     _prime_worker_asset_directory,
     _rotating_market_sample,
     _validate_future_candidates,
@@ -41,6 +42,17 @@ class FakeFinam:
 
 
 class MarketScannerTests(unittest.TestCase):
+    def test_quote_request_pacer_enforces_global_spacing_between_workers(self):
+        lock = __import__("threading").Lock()
+        next_request_at = [0.0]
+        with patch("signal_hub.market_scanner.perf_counter", side_effect=[10.0, 10.0, 10.1, 10.34]):
+            with patch("signal_hub.market_scanner.sleep") as mocked_sleep:
+                _pace_request_start(lock, next_request_at, 0.34)
+                _pace_request_start(lock, next_request_at, 0.34)
+        mocked_sleep.assert_called_once()
+        self.assertAlmostEqual(mocked_sleep.call_args.args[0], 0.24)
+        self.assertAlmostEqual(next_request_at[0], 0.68 + 10.0)
+
     def test_quote_number_rejects_missing_malformed_nonfinite_and_nonpositive_values(self):
         for value in (None, "", "bad", float("nan"), float("inf"), 0, -1):
             self.assertIsNone(_positive_finite_quote_number(value))
