@@ -125,8 +125,11 @@ def deliver(report_path: Path) -> dict[str, Any]:
     report["telegram_sent"] = sum(item["status"] in {"sent", "partial"} for item in outcomes)
     report["telegram_failed"] = sum(item["status"] == "failed" for item in outcomes)
     report["telegram_duplicates"] = 0
+    report["agent_gateway_delivery_enabled"] = bool(report.get("delivery_enabled"))
     report["delivery_method"] = "direct_telegram_bot_api"
+    report["telegram_gateway"] = "Telegram Bot API" if token and chat_ids else "not_configured"
     report["delivery_enabled"] = bool(token and chat_ids)
+    report["delivery_report_updated"] = True
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({
         "delivery_method": report["delivery_method"],
