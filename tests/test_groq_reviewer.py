@@ -57,6 +57,22 @@ class GroqOutputBudgetTests(unittest.TestCase):
         system = payload["messages"][0]["content"]
         self.assertIn("не угадывай уровни", system)
 
+    def test_prompt_distinguishes_d1_confirmation_from_h1_target_trend(self):
+        candidate = {
+            "instrument": "X5Z6@RTSX", "direction": "SHORT",
+            "raw_text": "Independent Finam market scan",
+            "technical_confirmation": {"trend_confirmed": True},
+            "trade_plan": {"available": True, "trend": "not_aligned"},
+        }
+        with patch("signal_hub.agents.groq.urllib.request.urlopen",
+                   return_value=FakeGroqResponse()) as urlopen:
+            GroqReviewer(api_key="test-key", model="test-model").review(candidate)
+        payload = json.loads(urlopen.call_args.args[0].data.decode("utf-8"))
+        system = payload["messages"][0]["content"]
+        self.assertIn("D1", system)
+        self.assertIn("H1", system)
+        self.assertIn("без логического противоречия", system)
+
     def test_review_uses_balanced_output_budget(self):
         with patch("signal_hub.agents.groq.urllib.request.urlopen",
                    return_value=FakeGroqResponse()) as urlopen:
