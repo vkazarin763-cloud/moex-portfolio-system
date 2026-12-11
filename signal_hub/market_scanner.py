@@ -74,7 +74,7 @@ def _is_active_future_asset(asset: dict[str, Any]) -> tuple[bool, str | None]:
     kind = str(asset.get("type") or "").strip().lower()
     if kind.startswith("type_"):
         kind = kind[5:]
-    if kind != "future":
+    if kind not in {"future", "futures"}:
         return False, "non_future_type"
     details = asset.get("future_details")
     if not isinstance(details, dict) or not details:
@@ -100,6 +100,7 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
             "excluded_missing_future_details": 0,
             "excluded_expired_or_invalid_expiration": 0,
             "accepted_without_expiration_date": 0,
+            "metadata_pending": 0,
         },
     }
     shares = set()
@@ -143,21 +144,25 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
         ticker = str(asset.get("ticker") or "").strip().upper()
         if not ticker:
             continue
-        if mic == "MISX" and ("share" in kind or "stock" in kind):
+        normalized_kind = kind[5:] if kind.startswith("type_") else kind
+        if mic == "MISX" and normalized_kind in {"equities", "share", "shares", "stock"}:
             shares.add(ticker)
-        accepted, note = _is_active_future_asset(asset)
-        if accepted:
+        if normalized_kind in {"future", "futures"}:
             futures.add(f"{ticker}@{mic}" if mic else ticker)
-            classification["accepted"] += 1
-            if note == "no_expiration_date":
-                classification["accepted_without_expiration_date"] += 1
-        elif note:
-            key = {
-                "non_future_type": "excluded_non_future_type",
-                "missing_future_details": "excluded_missing_future_details",
-                "expired_or_invalid_expiration": "excluded_expired_or_invalid_expiration",
-            }[note]
-            classification[key] += 1
+            if isinstance(asset.get("future_details"), dict) and asset.get("future_details"):
+                accepted, note = _is_active_future_asset(asset)
+                if accepted:
+                    classification["accepted"] += 1
+                    if note == "no_expiration_date":
+                        classification["accepted_without_expiration_date"] += 1
+                elif note == "expired_or_invalid_expiration":
+                    classification[note.replace("expired_or_invalid_expiration", "excluded_expired_or_invalid_expiration")] += 1
+                else:
+                    classification["excluded_missing_future_details"] += 1
+            else:
+                classification["metadata_pending"] += 1
+        else:
+            classification["excluded_non_future_type"] += 1
     for ticker in sorted(shares):
         try:
             symbols.append(client.resolve_symbol(ticker))
@@ -655,7 +660,13 @@ def run(output_path: Path) -> dict[str, Any]:
         key=lambda symbol: (float(future_quotes[symbol]["open_interest"]), symbol),
         reverse=True,
     )
-    selected_futures = ranked_futures[:MAX_FUTURES_TO_SCAN]
+    stage_started = perf_counter()
+    selected_futures, future_metadata_diagnostics = _validate_future_candidates(
+        client, ranked_futures, future_quotes
+    )
+    finish_stage("future_metadata_validation", stage_started,
+                 f"checked={future_metadata_diagnostics['details_checked']}; accepted={len(selected_futures)}")
+    universe_diagnostics["future_metadata_validation"] = future_metadata_diagnostics
     skipped_futures = len(futures_symbols) - len(selected_futures)
 
     # Cheap quote-only shortlist first: retain the tightest-spread shares for H1.
