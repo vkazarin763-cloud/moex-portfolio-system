@@ -105,6 +105,38 @@ def _candidate_universe(client: FinamMarketData) -> list[str]:
     shares = set()
     futures = set()
     classification = diagnostics["future_classification"]
+    # Preserve a bounded, non-sensitive view of the actual catalogue schema.
+    # Finam's public docs describe these fields as strings but do not enumerate
+    # the runtime type values; never broaden eligibility based on guesses.
+    type_counts: dict[str, int] = {}
+    mic_counts: dict[str, int] = {}
+    asset_key_counts: dict[str, int] = {}
+    schema_samples: list[dict[str, Any]] = []
+    for asset in client._assets_metadata or []:
+        raw_type = str(asset.get("type") or "<missing>").strip()
+        raw_mic = str(asset.get("mic") or "<missing>").strip().upper()
+        type_counts[raw_type] = type_counts.get(raw_type, 0) + 1
+        mic_counts[raw_mic] = mic_counts.get(raw_mic, 0) + 1
+        for key in asset:
+            asset_key_counts[key] = asset_key_counts.get(key, 0) + 1
+        if len(schema_samples) < 12:
+            schema_samples.append({
+                "ticker": str(asset.get("ticker") or "")[:40],
+                "symbol": str(asset.get("symbol") or "")[:60],
+                "mic": raw_mic[:20],
+                "type": raw_type[:80],
+                "keys": sorted(str(key) for key in asset.keys())[:40],
+                "is_archived": asset.get("is_archived"),
+                "is_active": asset.get("is_active"),
+                "has_future_details": isinstance(asset.get("future_details"), dict),
+                "has_option_details": isinstance(asset.get("option_details"), dict),
+            })
+    diagnostics["catalogue_schema"] = {
+        "type_values": dict(sorted(type_counts.items(), key=lambda item: item[1], reverse=True)[:30]),
+        "mic_values": dict(sorted(mic_counts.items(), key=lambda item: item[1], reverse=True)[:30]),
+        "field_presence_counts": dict(sorted(asset_key_counts.items(), key=lambda item: item[1], reverse=True)[:40]),
+        "samples": schema_samples,
+    }
     for asset in client._assets_metadata or []:
         mic = str(asset.get("mic") or "").upper()
         kind = str(asset.get("type") or "").strip().lower()
