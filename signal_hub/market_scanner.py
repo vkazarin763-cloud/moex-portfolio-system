@@ -540,7 +540,7 @@ def run(output_path: Path) -> dict[str, Any]:
     selected_futures = ranked_futures[:MAX_FUTURES_TO_SCAN]
     skipped_futures = len(futures_symbols) - len(selected_futures)
 
-    # Shares: use closed H1 activity as the ranking metric. Fetch H1 once,
+    # Shares: use median closed-H1 volume times latest price as a turnover proxy. Fetch H1 once,
     # preserve the same hard liquidity gate, then fetch D1 only for top names.
     share_h1: dict[str, list[dict[str, Any]]] = {}
     share_liquidity: dict[str, dict[str, Any]] = {}
@@ -572,7 +572,8 @@ def run(output_path: Path) -> dict[str, Any]:
     ranked_shares = sorted(
         share_h1,
         key=lambda symbol: (
-            float(share_liquidity[symbol].get("median_positive_h1_volume") or 0),
+            float(share_liquidity[symbol].get("median_positive_h1_volume") or 0)
+            * float(share_quotes[symbol].get("price") or 0),
             float(share_liquidity[symbol].get("active_h1_ratio") or 0),
             symbol,
         ),
