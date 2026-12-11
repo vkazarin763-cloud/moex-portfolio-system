@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -39,6 +40,36 @@ def _format_signal(review: dict[str, Any], run_url: str) -> str:
     return "\n".join(lines)[:3900]
 
 
+def _send_telegram_message(request: urllib.request.Request, *, attempts: int = 3) -> tuple[bool, int, str | None]:
+    """Retry only transient transport, rate-limit, and server failures."""
+    last_error: str | None = None
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                result = json.loads(response.read().decode("utf-8"))
+            if result.get("ok"):
+                return True, attempt, None
+            return False, attempt, "telegram_api_rejected"
+        except urllib.error.HTTPError as exc:
+            last_error = f"telegram_http_{exc.code}"
+            retryable = exc.code == 429 or 500 <= exc.code <= 599
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            try:
+                delay = min(max(float(retry_after), 0.0), 8.0) if retry_after else min(2 ** (attempt - 1), 4)
+            except (TypeError, ValueError):
+                delay = min(2 ** (attempt - 1), 4)
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_error = type(exc).__name__
+            retryable = True
+            delay = min(2 ** (attempt - 1), 4)
+        except Exception as exc:
+            return False, attempt, type(exc).__name__
+        if not retryable or attempt >= attempts:
+            return False, attempt, last_error
+        time.sleep(delay)
+    return False, attempts, last_error
+
+
 def deliver(report_path: Path) -> dict[str, Any]:
     report = json.loads(report_path.read_text(encoding="utf-8"))
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -63,6 +94,7 @@ def deliver(report_path: Path) -> dict[str, Any]:
             text = _format_signal(review, run_url)
             delivered_to: list[str] = []
             errors: list[str] = []
+            attempts_total = 0
             for chat_id in chat_ids:
                 request = urllib.request.Request(
                     f"https://api.telegram.org/bot{token}/sendMessage",
@@ -74,22 +106,18 @@ def deliver(report_path: Path) -> dict[str, Any]:
                     headers={"Content-Type": "application/json"},
                     method="POST",
                 )
-                try:
-                    with urllib.request.urlopen(request, timeout=20) as response:
-                        result = json.loads(response.read().decode("utf-8"))
-                    if result.get("ok"):
-                        delivered_to.append(chat_id)
-                    else:
-                        errors.append("telegram_api_rejected")
-                except urllib.error.HTTPError as exc:
-                    errors.append(f"telegram_http_{exc.code}")
-                except Exception as exc:
-                    errors.append(type(exc).__name__)
+                sent, attempts_used, error = _send_telegram_message(request)
+                attempts_total += attempts_used
+                if sent:
+                    delivered_to.append(chat_id)
+                else:
+                    errors.append(error or "telegram_delivery_failed")
             outcomes.append({
                 "instrument": review.get("instrument"),
                 "direction": review.get("direction"),
                 "status": "sent" if delivered_to and not errors else ("partial" if delivered_to else "failed"),
                 "delivered_to_count": len(delivered_to),
+                "attempts_total": attempts_total,
                 "errors": errors,
             })
 
