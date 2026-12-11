@@ -41,6 +41,32 @@ class TelegramDeliveryRetryTests(unittest.TestCase):
         self.assertEqual(attempts, 2)
         self.assertIsNone(error)
 
+    def test_delivery_rewrites_final_report_with_direct_telegram_status(self):
+        import tempfile
+        from pathlib import Path
+        from signal_hub.telegram_delivery import deliver
+        report = {
+            "delivery_enabled": False,
+            "telegram_gateway": "not_configured",
+            "agent_reviews": [{"instrument": "SBER@MISX", "direction": "LONG",
+                               "status": "approved", "trade_plan": {}}],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "report.json"
+            path.write_text(json.dumps(report), encoding="utf-8")
+            with patch.dict("os.environ", {"TELEGRAM_BOT_TOKEN": "test-token",
+                                           "TELEGRAM_CHAT_ID": "test-chat"}, clear=False):
+                with patch("signal_hub.telegram_delivery._send_telegram_message",
+                           return_value=(True, 1, None)):
+                    deliver(path)
+            saved = json.loads(path.read_text(encoding="utf-8"))
+        self.assertTrue(saved["delivery_enabled"])
+        self.assertEqual(saved["delivery_method"], "direct_telegram_bot_api")
+        self.assertEqual(saved["telegram_gateway"], "Telegram Bot API")
+        self.assertTrue(saved["delivery_report_updated"])
+        self.assertEqual(saved["telegram_sent"], 1)
+        self.assertEqual(saved["agent_gateway_delivery_enabled"], False)
+
     def test_does_not_retry_permanent_client_error(self):
         request = urllib.request.Request("https://api.telegram.org/test")
         client_error = urllib.error.HTTPError(

@@ -11,6 +11,7 @@ from signal_hub.market_scanner import (
     _cloudflare_signal_payload,
     _context_for_direction,
     _positive_finite_quote_number,
+    _http_status_from_exception,
     _pace_request_start,
     _prime_worker_asset_directory,
     _rotating_market_sample,
@@ -57,6 +58,12 @@ class MarketScannerTests(unittest.TestCase):
         for value in (None, "", "bad", float("nan"), float("inf"), 0, -1):
             self.assertIsNone(_positive_finite_quote_number(value))
         self.assertEqual(_positive_finite_quote_number("12.5"), 12.5)
+
+    def test_http_error_status_is_preserved_as_429_not_generic_error(self):
+        import urllib.error
+        from signal_hub.market_scanner import _http_status_from_exception
+        error = urllib.error.HTTPError("https://api.finam.ru/quote", 429, "Too Many Requests", {}, None)
+        self.assertEqual(_http_status_from_exception(error), 429)
 
     def test_cloudflare_payload_contains_finam_plan_and_deterministic_id(self):
         candidate = {
