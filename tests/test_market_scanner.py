@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 
+from signal_hub.finam_marketdata import FinamMarketData
 from signal_hub.market_scanner import (
     _apply_shadow_evidence_gates,
     _assess_liquidity,
@@ -203,6 +204,54 @@ class MarketScannerTests(unittest.TestCase):
             sum(symbol.endswith("@RTSX") for symbol in symbols), 22
         )
         self.assertEqual(client._universe_diagnostics["futures_excluded_count"], 0)
+
+    def test_finam_catalogue_uses_only_active_paginated_endpoint(self):
+        class Response:
+            def __init__(self, payload):
+                self.payload = payload
+            def raise_for_status(self):
+                return None
+            def json(self):
+                return self.payload
+
+        class Session:
+            def __init__(self):
+                self.urls = []
+            def get(self, url, headers, timeout):
+                self.urls.append(url)
+                if len(self.urls) == 1:
+                    return Response({
+                        "assets": [
+                            {"ticker": "SBER", "symbol": "SBER@MISX", "mic": "MISX", "type": "stock"},
+                            {"ticker": "OLD", "symbol": "OLD@RTSX", "mic": "RTSX", "type": "future", "is_archived": True},
+                            {"ticker": "INACTIVE", "symbol": "INACTIVE@RTSX", "mic": "RTSX", "type": "future", "is_active": False},
+                        ],
+                        "next_cursor": "page-2",
+                    })
+                return Response({
+                    "assets": [
+                        {"ticker": "SiZ6", "symbol": "SiZ6@RTSX", "mic": "RTSX", "type": "future"}
+                    ],
+                    "next_cursor": None,
+                })
+
+        client = FinamMarketData.__new__(FinamMarketData)
+        client.secret = "test"
+        client.session = Session()
+        client.token = "read-only-test-token"
+        client._assets_by_ticker = None
+        client._assets_metadata = None
+        client._load_assets()
+
+        self.assertEqual(len(client.session.urls), 2)
+        self.assertTrue(all("/v1/assets/all?" in url and "only_active=true" in url
+                            for url in client.session.urls))
+        self.assertEqual(
+            {item["ticker"] for item in client._assets_metadata},
+            {"SBER", "SiZ6"},
+        )
+        self.assertEqual(client._assets_load_diagnostics["pages"], 2)
+        self.assertEqual(client._assets_load_diagnostics["assets_returned"], 4)
 
     def test_universe_deduplicates_symbols(self):
         client = FakeFinam()

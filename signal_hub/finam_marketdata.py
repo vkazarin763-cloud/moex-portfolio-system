@@ -62,35 +62,37 @@ class FinamMarketData:
         Never guess a market ticker: only quote symbols returned by Finam itself.
         """
         headers = self._headers()
-        # /v1/assets may intermittently return HTTP 500. The documented
-        # paginated AllAssets endpoint is a supported fallback.
-        try:
-            response = self.session.get(
-                f"{self.BASE_URL}/v1/assets",
-                headers=headers,
-                timeout=30,
-            )
+        # Use the paginated AllAssets endpoint with only_active=true.
+        # /v1/assets can return a much larger catalogue including expired or
+        # otherwise inactive contracts; querying every one causes thousands
+        # of unnecessary quote requests and can exceed the Actions time limit.
+        assets: list[dict] = []
+        cursor = "0"
+        seen_cursors: set[str] = set()
+        page_count = 0
+        while cursor:
+            if cursor in seen_cursors:
+                raise RuntimeError("Finam all-assets pagination returned a repeated cursor")
+            seen_cursors.add(cursor)
+            url = f"{self.BASE_URL}/v1/assets/all?cursor={quote(cursor)}&only_active=true"
+            response = self.session.get(url, headers=headers, timeout=30)
             response.raise_for_status()
-            payload = response.json()
-            assets = payload.get("assets", [])
-            if not isinstance(assets, list):
-                raise ValueError("Finam assets response has no assets list")
-        except requests.HTTPError:
-            assets = []
-            cursor = "0"
-            while cursor:
-                url = f"{self.BASE_URL}/v1/assets/all?cursor={quote(cursor)}&only_active=true"
-                fallback = self.session.get(url, headers=headers, timeout=30)
-                fallback.raise_for_status()
-                page = fallback.json()
-                page_assets = page.get("assets", [])
-                if not isinstance(page_assets, list):
-                    raise ValueError("Finam all-assets response has no assets list")
-                assets.extend(page_assets)
-                next_cursor = page.get("next_cursor")
-                cursor = str(next_cursor) if next_cursor not in (None, "", "0") else ""
+            page = response.json()
+            page_assets = page.get("assets", [])
+            if not isinstance(page_assets, list):
+                raise ValueError("Finam all-assets response has no assets list")
+            assets.extend(item for item in page_assets if isinstance(item, dict))
+            page_count += 1
+            next_cursor = page.get("next_cursor")
+            cursor = str(next_cursor) if next_cursor not in (None, "", "0") else ""
+        self._assets_load_diagnostics = {
+            "endpoint": "/v1/assets/all",
+            "only_active": True,
+            "pages": page_count,
+            "assets_returned": len(assets),
+        }
         index: dict[str, str] = {}
-        self._assets_metadata = [a for a in assets if isinstance(a, dict) and not a.get("is_archived")]
+        self._assets_metadata = [a for a in assets if not a.get("is_archived") and a.get("is_active") is not False]
         for asset in assets:
             if not isinstance(asset, dict) or asset.get("is_archived"):
                 continue
