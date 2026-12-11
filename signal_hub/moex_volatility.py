@@ -30,7 +30,7 @@ def _install_moex_root_ca(session: requests.Session) -> str:
         der = ssl.PEM_cert_to_DER_cert(raw.decode("ascii"))
     else:
         der = raw
-        pem = ssl.DER_cert_to_PEM_cert(raw)
+        pem = ssl.DER_cert_to_PEM_cert(raw).encode("ascii")
     fingerprint = hashlib.sha256(der).hexdigest()
     if fingerprint != MOEX_ROOT_CA_SHA256:
         raise ValueError(
