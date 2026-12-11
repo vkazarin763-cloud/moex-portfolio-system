@@ -102,6 +102,20 @@ def _pace_request_start(
         next_request_at[0] = perf_counter() + interval_seconds
 
 
+def _http_status_from_exception(exc: Exception) -> int | None:
+    """Extract HTTP status consistently from urllib and requests-style exceptions."""
+    response = getattr(exc, "response", None)
+    status = (
+        getattr(exc, "code", None)
+        or getattr(response, "status_code", None)
+        or getattr(exc, "status_code", None)
+    )
+    try:
+        return int(status) if status is not None else None
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
 def _positive_finite_quote_number(value: Any) -> float | None:
     if value in (None, ""):
         return None
@@ -330,7 +344,9 @@ def _validate_future_candidates(
                     error_samples.append({
                         "instrument": jobs[future],
                         "error": f"{type(exc).__name__}: {str(exc)[:220]}",
-                        "http_status": getattr(response, "status_code", None),
+                        "http_status": (
+                            _http_status_from_exception(exc)
+                        ),
                     })
     accepted.sort(
         key=lambda symbol: (float(quotes[symbol].get("open_interest") or 0), symbol),
@@ -923,8 +939,11 @@ def run(output_path: Path) -> dict[str, Any]:
                     share_quotes[symbol] = quote
                     share_quote_spreads[symbol] = spread
             except Exception as exc:
+                http_status = _http_status_from_exception(exc)
                 quote_errors.append({
                     "instrument": symbol, "status": "error",
+                    "error_type": type(exc).__name__,
+                    "http_status": int(http_status) if http_status is not None else None,
                     "reason": f"{type(exc).__name__}: {str(exc)[:200]}",
                 })
 
@@ -1092,6 +1111,15 @@ def run(output_path: Path) -> dict[str, Any]:
         if gateway_secret else []
     )
 
+    # Preserve HTTP status codes separately: HTTP 429 is the Finam rate-limit
+    # signal, while 404 and other HTTP failures must not be conflated with it.
+    quote_http_status_counts: dict[str, int] = {}
+    for item in quote_errors:
+        status = item.get("http_status")
+        if status is not None:
+            key = str(status)
+            quote_http_status_counts[key] = quote_http_status_counts.get(key, 0) + 1
+
     # Error categories are included in the shadow report for scan diagnostics.
     error_reasons: dict[str, int] = {}
     error_samples: list[dict[str, str]] = []
@@ -1137,6 +1165,8 @@ def run(output_path: Path) -> dict[str, Any]:
         "instruments_scanned": sum(item.get("status") != "error" for item in results),
         "instrument_errors": sum(item.get("status") == "error" for item in results),
         "quote_data_rejections": quote_data_rejections,
+        "quote_http_status_counts": dict(sorted(quote_http_status_counts.items())),
+        "quote_http_429_count": quote_http_status_counts.get("429", 0),
         "instrument_error_reasons": dict(sorted(error_reasons.items(), key=lambda pair: pair[1], reverse=True)),
         "instrument_error_samples": error_samples,
         "technical_candidates": len([
