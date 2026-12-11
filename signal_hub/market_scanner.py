@@ -330,7 +330,7 @@ def _resolve_finam_index_symbol(client: FinamMarketData, ticker: str) -> str:
         return client.resolve_symbol(ticker)
     except LookupError:
         matches = []
-        for asset in client._assets_metadata or []:
+        for asset in getattr(client, "_assets_metadata", None) or []:
             kind = str(asset.get("type") or "").strip().lower()
             if kind not in {"index", "indices"} or asset.get("is_archived"):
                 continue
