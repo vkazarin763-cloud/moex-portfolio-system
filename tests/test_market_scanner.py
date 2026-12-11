@@ -10,6 +10,7 @@ from signal_hub.market_scanner import (
     _fetch_finam_imoex_context,
     _cloudflare_signal_payload,
     _context_for_direction,
+    _positive_finite_quote_number,
     _prime_worker_asset_directory,
     _rotating_market_sample,
     _validate_future_candidates,
@@ -40,6 +41,11 @@ class FakeFinam:
 
 
 class MarketScannerTests(unittest.TestCase):
+    def test_quote_number_rejects_missing_malformed_nonfinite_and_nonpositive_values(self):
+        for value in (None, "", "bad", float("nan"), float("inf"), 0, -1):
+            self.assertIsNone(_positive_finite_quote_number(value))
+        self.assertEqual(_positive_finite_quote_number("12.5"), 12.5)
+
     def test_cloudflare_payload_contains_finam_plan_and_deterministic_id(self):
         candidate = {
             "instrument": "SBER@MISX",
