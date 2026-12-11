@@ -89,6 +89,19 @@ def _now_utc() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _pace_request_start(
+    lock: Lock,
+    next_request_at: list[float],
+    interval_seconds: float,
+) -> None:
+    """Serialize request starts across workers to stay below shared API limits."""
+    with lock:
+        wait_seconds = next_request_at[0] - perf_counter()
+        if wait_seconds > 0:
+            sleep(wait_seconds)
+        next_request_at[0] = perf_counter() + interval_seconds
+
+
 def _positive_finite_quote_number(value: Any) -> float | None:
     if value in (None, ""):
         return None
@@ -867,11 +880,9 @@ def run(output_path: Path) -> dict[str, Any]:
     quote_request_spacing_seconds = 0.34
 
     def quote_worker(symbol: str) -> tuple[str, dict[str, Any]]:
-        with quote_pacer_lock:
-            wait_seconds = quote_next_request_at[0] - perf_counter()
-            if wait_seconds > 0:
-                sleep(wait_seconds)
-            quote_next_request_at[0] = perf_counter() + quote_request_spacing_seconds
+        _pace_request_start(
+            quote_pacer_lock, quote_next_request_at, quote_request_spacing_seconds
+        )
         return symbol, get_worker_client().latest_quote(symbol)
 
     stage_started = perf_counter()
