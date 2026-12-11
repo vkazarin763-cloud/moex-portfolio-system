@@ -15,6 +15,7 @@ def _ok_response():
 
 
 class TelegramDeliveryRetryTests(unittest.TestCase):
+    """Regression coverage for bounded retry behavior."""
     def test_retries_temporary_network_error_then_succeeds(self):
         request = urllib.request.Request("https://api.telegram.org/test")
         with patch("signal_hub.telegram_delivery.urllib.request.urlopen",
