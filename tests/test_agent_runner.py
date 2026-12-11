@@ -4,6 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 from signal_hub.agents.core import AgentOpinion
@@ -24,6 +25,11 @@ class RunnerIntegrationTests(unittest.TestCase):
         self.database = self.root / "signals.sqlite3"
         self.preview = self.root / "preview.json"
         self.output = self.root / "summary.json"
+        now = datetime.now(timezone.utc)
+        self.published_at = (now - timedelta(minutes=10)).isoformat()
+        self.collected_at = (now - timedelta(minutes=5)).isoformat()
+        self.quote_at = (now - timedelta(minutes=4)).isoformat()
+        self.last_closed_h1_at = (now - timedelta(hours=1)).isoformat()
         db = sqlite3.connect(self.database)
         db.executescript("""
             CREATE TABLE signals (
@@ -46,7 +52,7 @@ class RunnerIntegrationTests(unittest.TestCase):
         db.execute("""INSERT INTO signals VALUES
             (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             ("a" * 64, "test-channel", "https://t.me/example/123", "author",
-             "2026-12-08T15:00:00+00:00", "2026-12-08T15:05:00+00:00",
+             self.published_at, self.collected_at,
              "SBER@MISX", "LONG", "intraday", "H1", "250", 250.0, 245.0,
              "[260.0]", "SBER LONG", "complete", "[]", "provider-test", "fp-test"))
         db.commit()
@@ -54,13 +60,13 @@ class RunnerIntegrationTests(unittest.TestCase):
         self.plan = {
             "available": True, "entry": 250.0, "stop": 245.0,
             "targets": [257.5, 260.0, 265.0], "reward_risk": [1.5, 2.0, 3.0],
-            "quote_at": "2026-12-08T15:10:00+00:00",
-            "last_closed_h1_at": "2026-12-08T15:00:00+00:00",
+            "quote_at": self.quote_at,
+            "last_closed_h1_at": self.last_closed_h1_at,
         }
         self.preview.write_text(json.dumps({"items": [{
             "signal_id": "a" * 64, "decision": "immediate", "score": 85,
             "instrument": "SBER@MISX", "direction": "LONG",
-            "published_at": "2026-12-08T15:00:00+00:00",
+            "published_at": self.published_at,
             "technical_confirmation": {"h1_confirmed": True, "trend_confirmed": True},
             "trade_plan": self.plan
         }]}, ensure_ascii=False), encoding="utf-8")
@@ -198,7 +204,8 @@ class RunnerIntegrationTests(unittest.TestCase):
         db.execute("""INSERT INTO signals VALUES
             (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (second_id, "another-channel", "https://t.me/other/456", "other",
-             "2026-12-08T15:20:00+00:00", "2026-12-08T15:21:00+00:00",
+             (datetime.now(timezone.utc) - timedelta(minutes=9)).isoformat(),
+             (datetime.now(timezone.utc) - timedelta(minutes=4)).isoformat(),
              "sber@misx", "LONG", "intraday", "H1", "251", 251.0, 246.0,
              "[261.0]", "SBER LONG duplicate", "complete", "[]", "provider-2", "fp-2"))
         db.commit()
@@ -207,7 +214,7 @@ class RunnerIntegrationTests(unittest.TestCase):
         preview["items"].append({
             "signal_id": second_id, "decision": "immediate", "score": 90,
             "instrument": "sber@misx", "direction": "LONG",
-            "published_at": "2026-12-08T15:20:00+00:00",
+            "published_at": (datetime.now(timezone.utc) - timedelta(minutes=9)).isoformat(),
             "technical_confirmation": {"h1_confirmed": True, "trend_confirmed": True},
             "trade_plan": {**self.plan, "entry": 251.0}
         })
