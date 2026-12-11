@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from threading import local
+from time import perf_counter
 from typing import Any
 
 from .agents.core import review_candidate
@@ -478,14 +479,28 @@ def _deliver_approved_signals(
     return outcomes
 
 def run(output_path: Path) -> dict[str, Any]:
+    run_started = perf_counter()
+    stage_timings: dict[str, float] = {}
+
+    def finish_stage(name: str, started: float, detail: str = "") -> None:
+        elapsed = round(perf_counter() - started, 2)
+        stage_timings[name] = elapsed
+        suffix = f" | {detail}" if detail else ""
+        print(f"[scan-progress] {name}: {elapsed:.2f}s{suffix}", flush=True)
+
     now = _now_utc()
+    print("[scan-progress] loading Finam instrument catalogue", flush=True)
+    stage_started = perf_counter()
     client = FinamMarketData()
     universe = _candidate_universe(client)
+    finish_stage("universe_catalogue", stage_started, f"instruments={len(universe)}")
     universe_diagnostics = getattr(client, "_universe_diagnostics", {})
     futures_symbols = set(universe_diagnostics.get("futures_symbols") or [])
     stock_symbols = [symbol for symbol in universe if symbol not in futures_symbols]
     market_context_diagnostics: dict[str, Any] = {}
+    stage_started = perf_counter()
     market_context = _fetch_finam_imoex_context(client, now, market_context_diagnostics)
+    finish_stage("imoex_context", stage_started, f"available={bool(market_context and market_context.get('reliable'))}")
     results: list[dict[str, Any]] = []
     # Keep one HTTP session per worker thread and reuse the run's verified
     # catalogue + bearer token. A new client per symbol caused hundreds of
@@ -510,9 +525,16 @@ def run(output_path: Path) -> dict[str, Any]:
     def quote_worker(symbol: str) -> tuple[str, dict[str, Any]]:
         return symbol, get_worker_client().latest_quote(symbol)
 
+    stage_started = perf_counter()
+    quote_completed = 0
+    quote_total = len(stock_symbols) + len(futures_symbols)
+    print(f"[scan-progress] fetching quotes: {quote_total} instruments, workers=2", flush=True)
     with ThreadPoolExecutor(max_workers=2) as pool:
         quote_jobs = {pool.submit(quote_worker, symbol): symbol for symbol in stock_symbols + list(futures_symbols)}
         for future in as_completed(quote_jobs):
+            quote_completed += 1
+            if quote_completed % 25 == 0 or quote_completed == quote_total:
+                print(f"[scan-progress] quotes completed: {quote_completed}/{quote_total}", flush=True)
             symbol = quote_jobs[future]
             try:
                 _, quote = future.result()
@@ -534,6 +556,8 @@ def run(output_path: Path) -> dict[str, Any]:
                     "instrument": symbol, "status": "error",
                     "reason": f"{type(exc).__name__}: {str(exc)[:200]}",
                 })
+
+    finish_stage("quote_prefilter", stage_started, f"completed={quote_completed}/{quote_total}; shares={len(share_quotes)}; futures={len(future_quotes)}; errors={len(quote_errors)}")
 
     ranked_futures = sorted(
         future_quotes,
@@ -563,9 +587,15 @@ def run(output_path: Path) -> dict[str, Any]:
         )
         return symbol, bars
 
+    stage_started = perf_counter()
+    h1_completed = 0
+    print(f"[scan-progress] fetching H1 history: {len(h1_prefilter_shares)} shares, workers=2", flush=True)
     with ThreadPoolExecutor(max_workers=2) as pool:
         history_jobs = {pool.submit(share_history_worker, symbol): symbol for symbol in h1_prefilter_shares}
         for future in as_completed(history_jobs):
+            h1_completed += 1
+            if h1_completed % 10 == 0 or h1_completed == len(history_jobs):
+                print(f"[scan-progress] H1 completed: {h1_completed}/{len(history_jobs)}", flush=True)
             symbol = history_jobs[future]
             try:
                 _, bars = future.result()
@@ -580,6 +610,8 @@ def run(output_path: Path) -> dict[str, Any]:
             except Exception as exc:
                 results.append({"instrument": symbol, "status": "error",
                                 "reason": f"{type(exc).__name__}: {str(exc)[:200]}"})
+
+    finish_stage("share_h1_prefilter", stage_started, f"completed={h1_completed}/{len(h1_prefilter_shares)}; passed={len(share_h1)}")
 
     ranked_shares = sorted(
         share_h1,
@@ -604,9 +636,15 @@ def run(output_path: Path) -> dict[str, Any]:
 
     # D1 history and technical analysis are limited to the most liquid shares
     # and futures; all original quality gates remain mandatory.
+    stage_started = perf_counter()
+    detailed_completed = 0
+    print(f"[scan-progress] detailed H1/D1 analysis: {len(scan_symbols)} instruments, workers=2", flush=True)
     with ThreadPoolExecutor(max_workers=2) as pool:
         jobs = {pool.submit(worker, symbol): symbol for symbol in scan_symbols}
         for future in as_completed(jobs):
+            detailed_completed += 1
+            if detailed_completed % 10 == 0 or detailed_completed == len(jobs):
+                print(f"[scan-progress] detailed analysis completed: {detailed_completed}/{len(jobs)}", flush=True)
             symbol = jobs[future]
             try:
                 results.append(future.result())
@@ -614,6 +652,7 @@ def run(output_path: Path) -> dict[str, Any]:
                 results.append({"instrument": symbol, "status": "error",
                                 "reason": f"{type(exc).__name__}: {str(exc)[:200]}"})
     results.extend(quote_errors)
+    finish_stage("detailed_h1_d1_analysis", stage_started, f"completed={detailed_completed}/{len(scan_symbols)}")
 
     candidates = [
         candidate
@@ -630,7 +669,9 @@ def run(output_path: Path) -> dict[str, Any]:
     fallback = GigaChatReviewer() if os.getenv("GIGACHAT_CREDENTIALS") else None
     reviewer = FallbackAIReviewer(primary=primary, fallback=fallback) if (primary or fallback) else None
     reviewed = []
+    stage_started = perf_counter()
     if reviewer:
+        print(f"[scan-progress] AI review: {len(candidates)} candidates", flush=True)
         for candidate in candidates:
             decision = review_candidate(candidate, reviewer)
             review = {
@@ -645,6 +686,7 @@ def run(output_path: Path) -> dict[str, Any]:
                 "source": candidate["source"],
             }
             reviewed.append(_apply_shadow_evidence_gates(review, candidate))
+    finish_stage("ai_review", stage_started, f"reviewed={len(reviewed)}")
 
     gateway_secret = os.getenv("CLOUDFLARE_SIGNAL_INGEST_SECRET", "").strip()
     gateway_url = os.getenv(
@@ -678,6 +720,8 @@ def run(output_path: Path) -> dict[str, Any]:
     summary = {
         "mode": "independent_market_scan_shadow_only",
         "created_at": now.isoformat(),
+        "total_runtime_seconds": round(perf_counter() - run_started, 2),
+        "stage_timings_seconds": stage_timings,
         "scope": "MOEX stocks and Finam-listed futures; options excluded; broad-market context from Finam IMOEX D1 candles",
         "market_context_available": bool(market_context and market_context.get("reliable") is True),
         "market_context_source": "Finam IMOEX D1" if market_context else None,
@@ -723,6 +767,7 @@ def run(output_path: Path) -> dict[str, Any]:
         "agent_reviews": reviewed,
     }
     output_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[scan-progress] total_runtime: {summary['total_runtime_seconds']:.2f}s", flush=True)
     print(json.dumps({key: value for key, value in summary.items()
                       if key not in {"results", "agent_reviews", "token_usage"}},
                      ensure_ascii=False))
