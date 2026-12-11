@@ -62,7 +62,6 @@ class FinamAssetDetailsTests(unittest.TestCase):
     def test_asset_details_resolves_account_id_from_session_details(self):
         client = self.make_client(FakeResponse(payload={"asset": {"symbol": "ZF@XCBT"}}))
         client.account_id = None
-        client.session.response = FakeResponse(payload={"account_ids": ["account-456"]})
         # Session details is fetched first; the following GET uses its account id.
         client.session.post = lambda url, **kwargs: FakeResponse(payload={"account_ids": ["account-456"]})
         result = client.asset_details("ZF@XCBT")
