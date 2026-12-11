@@ -858,7 +858,20 @@ def run(output_path: Path) -> dict[str, Any]:
     quote_errors: list[dict[str, Any]] = []
     quote_data_rejections: dict[str, int] = {"missing_or_invalid_bid": 0, "missing_or_invalid_ask": 0, "invalid_bid_ask_order": 0, "spread_over_limit": 0, "missing_or_invalid_open_interest": 0}
 
+    # Finam documents a shared 200-requests/minute REST limit. Two workers
+    # without a shared pacer can burst above that limit even when average
+    # throughput looks acceptable. Pace quote request starts globally at
+    # 0.34s (~176/min), leaving headroom for catalogue/history/metadata calls.
+    quote_pacer_lock = Lock()
+    quote_next_request_at = [0.0]
+    quote_request_spacing_seconds = 0.34
+
     def quote_worker(symbol: str) -> tuple[str, dict[str, Any]]:
+        with quote_pacer_lock:
+            wait_seconds = quote_next_request_at[0] - perf_counter()
+            if wait_seconds > 0:
+                sleep(wait_seconds)
+            quote_next_request_at[0] = perf_counter() + quote_request_spacing_seconds
         return symbol, get_worker_client().latest_quote(symbol)
 
     stage_started = perf_counter()
@@ -904,7 +917,7 @@ def run(output_path: Path) -> dict[str, Any]:
                     "reason": f"{type(exc).__name__}: {str(exc)[:200]}",
                 })
 
-    finish_stage("quote_prefilter", stage_started, f"completed={quote_completed}/{quote_total}; shares={len(share_quotes)}; futures={len(future_quotes)}; errors={len(quote_errors)}")
+    finish_stage("quote_prefilter", stage_started, f"completed={quote_completed}/{quote_total}; shares={len(share_quotes)}; futures={len(future_quotes)}; errors={len(quote_errors)}; global_request_spacing={quote_request_spacing_seconds:.2f}s")
 
     ranked_futures = sorted(
         future_quotes,
