@@ -958,7 +958,7 @@ class FinamOptionsChainTests(unittest.TestCase):
         class OptionsSession(FakeFinamSession):
             def get(self, url, headers, timeout, params=None):
                 self.get_calls.append(url)
-                if url.endswith("/v1/assets"):
+                if "/v1/assets/all?" in url:
                     return FakeResponse({"assets": [
                         {"symbol": "SBER@MISX", "ticker": "SBER", "mic": "MISX",
                          "is_archived": False}
