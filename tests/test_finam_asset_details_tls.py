@@ -30,6 +30,11 @@ class FakeSession:
         self.response = response
         self.calls = []
         self.verify = True
+        self.post_calls = []
+
+    def post(self, url, **kwargs):
+        self.post_calls.append((url, kwargs))
+        return self.response
 
     def get(self, url, **kwargs):
         self.calls.append((url, kwargs))
@@ -41,6 +46,7 @@ class FinamAssetDetailsTests(unittest.TestCase):
         client = FinamMarketData.__new__(FinamMarketData)
         client.secret = "not-a-real-secret"
         client.token = "test-token"
+        client.account_id = "account-123"
         client.session = FakeSession(response)
         client._assets_by_ticker = {"ZF@XCBT": "ZF@XCBT"}
         client._assets_metadata = []
@@ -50,6 +56,17 @@ class FinamAssetDetailsTests(unittest.TestCase):
         client = self.make_client(FakeResponse())
         result = client.asset_details("ZF@XCBT")
         self.assertIn("ZF%40XCBT", client.session.calls[0][0])
+        self.assertEqual(client.session.calls[0][1]["params"], {"account_id": "account-123"})
+        self.assertEqual(result["asset"]["symbol"], "ZF@XCBT")
+
+    def test_asset_details_resolves_account_id_from_session_details(self):
+        client = self.make_client(FakeResponse(payload={"asset": {"symbol": "ZF@XCBT"}}))
+        client.account_id = None
+        # Session details is fetched first; the following GET uses its account id.
+        client.session.post = lambda url, **kwargs: FakeResponse(payload={"account_ids": ["account-456"]})
+        result = client.asset_details("ZF@XCBT")
+        self.assertEqual(client.account_id, "account-456")
+        self.assertEqual(client.session.calls[0][1]["params"], {"account_id": "account-456"})
         self.assertEqual(result["asset"]["symbol"], "ZF@XCBT")
 
     def test_asset_details_preserves_finam_400_response_body(self):
