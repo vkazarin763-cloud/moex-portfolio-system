@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-import base64
 import hashlib
 import os
 import ssl
 import tempfile
-from pathlib import Path
 from typing import Any
 
 import certifi
