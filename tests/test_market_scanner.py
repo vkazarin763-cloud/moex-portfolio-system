@@ -59,6 +59,24 @@ class MarketScannerTests(unittest.TestCase):
             self.assertIsNone(_positive_finite_quote_number(value))
         self.assertEqual(_positive_finite_quote_number("12.5"), 12.5)
 
+    def test_quote_http_diagnostics_groups_404_by_mic_and_keeps_instrument_samples(self):
+        from signal_hub.market_scanner import _quote_http_diagnostics
+        result = _quote_http_diagnostics([
+            {"instrument": "BRNX27@IFEU", "http_status": 404,
+             "error_type": "HTTPError", "reason": "Not Found"},
+            {"instrument": "MMEZ27@IFUS", "http_status": 404,
+             "error_type": "HTTPError", "reason": "Not Found"},
+            {"instrument": "SBER@MISX", "http_status": 429,
+             "error_type": "HTTPError", "reason": "Too Many Requests"},
+            {"instrument": "BAD", "http_status": None,
+             "error_type": "ValueError", "reason": "missing quote"},
+        ])
+        self.assertEqual(result["quote_http_status_counts_by_mic"]["IFEU"]["404"], 1)
+        self.assertEqual(result["quote_http_status_counts_by_mic"]["IFUS"]["404"], 1)
+        self.assertEqual(result["quote_http_status_counts_by_mic"]["MISX"]["429"], 1)
+        self.assertEqual(len(result["quote_http_error_samples"]), 3)
+        self.assertEqual(result["quote_http_error_samples"][0]["instrument"], "BRNX27@IFEU")
+
     def test_http_error_status_is_preserved_as_429_not_generic_error(self):
         import urllib.error
         from signal_hub.market_scanner import _http_status_from_exception

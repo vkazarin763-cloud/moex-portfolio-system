@@ -116,6 +116,37 @@ def _http_status_from_exception(exc: Exception) -> int | None:
         return None
 
 
+def _quote_http_diagnostics(errors: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize quote HTTP failures by status and Finam MIC without dropping symbols."""
+    by_mic: dict[str, dict[str, int]] = {}
+    samples: list[dict[str, Any]] = []
+    for item in errors:
+        status = item.get("http_status")
+        if status is None:
+            continue
+        instrument = str(item.get("instrument") or "")
+        _, separator, mic = instrument.rpartition("@")
+        mic = mic.upper() if separator and mic else "UNKNOWN"
+        status_key = str(status)
+        counts = by_mic.setdefault(mic, {})
+        counts[status_key] = counts.get(status_key, 0) + 1
+        if len(samples) < 40:
+            samples.append({
+                "instrument": instrument[:80],
+                "mic": mic,
+                "http_status": int(status),
+                "error_type": str(item.get("error_type") or "HTTPError")[:80],
+                "reason": str(item.get("reason") or "")[:300],
+            })
+    return {
+        "quote_http_status_counts_by_mic": {
+            mic: dict(sorted(counts.items()))
+            for mic, counts in sorted(by_mic.items())
+        },
+        "quote_http_error_samples": samples,
+    }
+
+
 def _positive_finite_quote_number(value: Any) -> float | None:
     if value in (None, ""):
         return None
@@ -1119,6 +1150,7 @@ def run(output_path: Path) -> dict[str, Any]:
         if status is not None:
             key = str(status)
             quote_http_status_counts[key] = quote_http_status_counts.get(key, 0) + 1
+    quote_http_diagnostics = _quote_http_diagnostics(quote_errors)
 
     # Error categories are included in the shadow report for scan diagnostics.
     error_reasons: dict[str, int] = {}
@@ -1167,6 +1199,7 @@ def run(output_path: Path) -> dict[str, Any]:
         "quote_data_rejections": quote_data_rejections,
         "quote_http_status_counts": dict(sorted(quote_http_status_counts.items())),
         "quote_http_429_count": quote_http_status_counts.get("429", 0),
+        **quote_http_diagnostics,
         "instrument_error_reasons": dict(sorted(error_reasons.items(), key=lambda pair: pair[1], reverse=True)),
         "instrument_error_samples": error_samples,
         "technical_candidates": len([
