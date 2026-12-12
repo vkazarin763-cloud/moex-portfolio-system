@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: independent-market-scan-shadow
@@ -23,6 +23,7 @@ jobs:
       GIGACHAT_MODEL: ${{ vars.GIGACHAT_MODEL }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,6 +38,9 @@ jobs:
       - name: Send approved signals directly to Telegram
         if: success()
         run: python -m signal_hub.telegram_delivery
+      - name: Update isolated independent virtual-trade ledger
+        if: success()
+        run: python -m signal_hub.independent_virtual_ledger
       - name: Upload shadow scan report
         if: always()
         uses: actions/upload-artifact@v4
