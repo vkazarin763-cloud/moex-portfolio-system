@@ -5,7 +5,7 @@ import urllib.request
 import unittest
 from unittest.mock import MagicMock, patch
 
-from signal_hub.telegram_delivery import _send_telegram_message
+from signal_hub.telegram_delivery import _copy_ticker, _format_signal, _send_telegram_message
 
 
 def _ok_response():
@@ -82,6 +82,55 @@ class TelegramDeliveryRetryTests(unittest.TestCase):
         send.assert_called_once()
         sleep.assert_not_called()
 
+
+    def test_agent_signal_ends_at_ai_confidence_and_omits_diagnostics(self):
+        message = _format_signal({
+            "instrument": "RUAL@MISX",
+            "direction": "SHORT",
+            "quality_score": 99,
+            "consensus": 7,
+            "ai_confidence": 85,
+            "quality_score_components": {"technical_h1": 12.5},
+            "trade_plan": {
+                "entry": 20.285, "stop": 20.50235714,
+                "targets": [19.97, 19.74160714, 19.57858929],
+            },
+        }, "https://example.test/run")
+        self.assertIn("Уверенность AI: 85/100", message)
+        self.assertNotIn("Состав оценки", message)
+        self.assertNotIn("Проверка и отчёт", message)
+        self.assertNotIn("Реальные заявки", message)
+        self.assertTrue(message.endswith("Уверенность AI: 85/100"))
+
+    def test_copy_ticker_extracts_finam_symbol_without_mic(self):
+        self.assertEqual(_copy_ticker("RUAL@MISX"), "RUAL")
+        self.assertIsNone(_copy_ticker("RUAL"))
+        self.assertIsNone(_copy_ticker("@MISX"))
+
+    def test_delivery_adds_native_copy_text_button_for_instrument(self):
+        import tempfile
+        from pathlib import Path
+        from signal_hub.telegram_delivery import deliver
+        report = {
+            "agent_reviews": [{
+                "instrument": "RUAL@MISX", "direction": "SHORT",
+                "status": "approved",
+                "trade_plan": {"entry": 20.285, "stop": 20.5, "targets": [19.9, 19.7, 19.5]},
+            }],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "report.json"
+            path.write_text(json.dumps(report), encoding="utf-8")
+            with patch.dict("os.environ", {"TELEGRAM_BOT_TOKEN": "test-token",
+                                           "TELEGRAM_CHAT_ID": "test-chat"}, clear=False):
+                with patch("signal_hub.telegram_delivery._send_telegram_message",
+                           return_value=(True, 1, None)) as send:
+                    deliver(path)
+            request = send.call_args.args[0]
+            payload = json.loads(request.data.decode("utf-8"))
+        button = payload["reply_markup"]["inline_keyboard"][0][0]
+        self.assertEqual(button["text"], "📋 RUAL")
+        self.assertEqual(button["copy_text"]["text"], "RUAL")
 
 if __name__ == "__main__":
     unittest.main()
