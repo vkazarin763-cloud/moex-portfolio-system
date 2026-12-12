@@ -35,6 +35,64 @@
       "last_quote_error": "Stale Finam quote; position unchanged"
     }
   ],
-  "updated_at": "2026-12-12T20:57:34.570011+00:00",
-  "last_run_id": "49024666745"
+  "updated_at": "2026-12-12T21:09:35.246236+00:00",
+  "last_run_id": "49025864884",
+  "performance": {
+    "version": "1.0",
+    "scope": "independent Finam scanner virtual trades only; commissions included in net results",
+    "closed_trade_metrics_only": "win rate, profit factor and average net R use closed trades only",
+    "overall": {
+      "trades": 1,
+      "open": 1,
+      "closed": 0,
+      "wins": 0,
+      "losses": 0,
+      "realized_gross_pnl": 0.0,
+      "realized_net_pnl": 0.0,
+      "exit_reasons": {
+        "STOP": 0,
+        "TP3": 0
+      },
+      "target_reached": {
+        "TP1": 0,
+        "TP2": 0,
+        "TP3": 0
+      },
+      "open_marked_net_pnl": 0.0,
+      "open_fresh_marks": 0,
+      "open_stale_or_missing_marks": 1,
+      "win_rate_percent": null,
+      "average_net_pnl_per_closed_trade": null,
+      "profit_factor": null,
+      "average_net_R": null
+    },
+    "by_instrument_type": {
+      "stock": {
+        "trades": 1,
+        "open": 1,
+        "closed": 0,
+        "wins": 0,
+        "losses": 0,
+        "realized_gross_pnl": 0.0,
+        "realized_net_pnl": 0.0,
+        "exit_reasons": {
+          "STOP": 0,
+          "TP3": 0
+        },
+        "target_reached": {
+          "TP1": 0,
+          "TP2": 0,
+          "TP3": 0
+        },
+        "open_marked_net_pnl": 0.0,
+        "open_fresh_marks": 0,
+        "open_stale_or_missing_marks": 1,
+        "win_rate_percent": null,
+        "average_net_pnl_per_closed_trade": null,
+        "profit_factor": null,
+        "average_net_R": null
+      }
+    },
+    "updated_at": "2026-12-12T21:09:35.246236+00:00"
+  }
 }
