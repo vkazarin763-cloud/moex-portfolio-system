@@ -9,6 +9,14 @@ from pathlib import Path
 from typing import Any
 
 
+def _copy_ticker(instrument: str) -> str | None:
+    """Return the bare Finam ticker for Telegram's native copy-text button."""
+    ticker, separator, mic = str(instrument or "").strip().partition("@")
+    if not separator or not ticker or not mic or len(ticker) > 256:
+        return None
+    return ticker.upper()
+
+
 def _format_signal(review: dict[str, Any], run_url: str) -> str:
     plan = review.get("trade_plan") or {}
     targets = plan.get("targets") or []
@@ -29,13 +37,6 @@ def _format_signal(review: dict[str, Any], run_url: str) -> str:
         f"Качество сетапа (quality-v1): {review.get('quality_score', '—')}/100",
         f"Консенсус агентов: {review.get('consensus', '—')}",
         f"Уверенность AI: {review.get('ai_confidence', '—')}/100",
-        "Состав оценки: " + ", ".join(
-            f"{key} {value:g}" for key, value in (review.get("quality_score_components") or {}).items()
-        ),
-        "",
-        f"Проверка и отчёт: {run_url}",
-        "",
-        "Только аналитический сигнал. Реальные заявки не отправляются.",
     ]
     return "\n".join(lines)[:3900]
 
@@ -102,7 +103,15 @@ def deliver(report_path: Path) -> dict[str, Any]:
                         "chat_id": chat_id,
                         "text": text,
                         "disable_web_page_preview": True,
-                    }).encode("utf-8"),
+                        **({
+                            "reply_markup": {
+                                "inline_keyboard": [[{
+                                    "text": f"📋 {_copy_ticker(str(review.get('instrument') or ''))}",
+                                    "copy_text": {"text": _copy_ticker(str(review.get("instrument") or ""))},
+                                }]]
+                            }
+                        } if _copy_ticker(str(review.get("instrument") or "")) else {}),
+                    }, ensure_ascii=False).encode("utf-8"),
                     headers={"Content-Type": "application/json"},
                     method="POST",
                 )
