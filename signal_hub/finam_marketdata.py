@@ -102,7 +102,7 @@ class FinamMarketData:
                 "assets_returned": len(page_assets),
                 "content_length_bytes": (
                     int(response.headers.get("Content-Length"))
-                    if str(response.headers.get("Content-Length", "")).isdigit() else None
+                    if str(getattr(response, "headers", {}).get("Content-Length", "")).isdigit() else None
                 ),
                 "has_next_cursor": bool(page.get("next_cursor")),
             })
