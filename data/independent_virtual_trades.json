@@ -1,6 +1,38 @@
 {
   "schema_version": 1,
-  "trades": [],
-  "updated_at": "2026-12-12T02:55:42.305003+00:00",
-  "last_run_id": "48921076727"
+  "trades": [
+    {
+      "trade_id": "54975c778e730dfb6d74bed3ec1628a28f4184850bce741ae2b001024ed6d785",
+      "source": "independent_finam_ai_scanner",
+      "instrument": "SMLT@MISX",
+      "instrument_type": "stock",
+      "direction": "SHORT",
+      "status": "open",
+      "opened_at": "2026-12-12T12:35:27.087235+00:00",
+      "signal_created_at": "2026-12-12T12:27:27.042885+00:00",
+      "entry": 221.3,
+      "stop": 222.53142857,
+      "targets": [
+        219.4,
+        218.3,
+        216.5
+      ],
+      "targets_reached": [],
+      "contract_multiplier": 1.0,
+      "quantity": 1,
+      "opening_commission": 0.61964,
+      "closing_commission": null,
+      "last_price": 221.3,
+      "last_quote_at": null,
+      "gross_unrealized_pnl": 0.0,
+      "gross_pnl": null,
+      "net_pnl": null,
+      "exit_price": null,
+      "exit_at": null,
+      "exit_reason": null,
+      "real_orders_enabled": false
+    }
+  ],
+  "updated_at": "2026-12-12T12:35:27.087235+00:00",
+  "last_run_id": "48974124011"
 }
