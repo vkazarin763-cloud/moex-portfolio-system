@@ -22,7 +22,7 @@ jobs:
       GIGACHAT_SCOPE: ${{ vars.GIGACHAT_SCOPE }}
       GIGACHAT_MODEL: ${{ vars.GIGACHAT_MODEL }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}\n      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,7 +37,7 @@ jobs:
       - name: Send approved signals directly to Telegram
         if: success()
         run: python -m signal_hub.telegram_delivery
-      - name: Upload shadow scan report
+      - name: Update isolated independent virtual-trade ledger\n        if: success()\n        run: python -m signal_hub.independent_virtual_ledger\n      - name: Upload shadow scan report
         if: always()
         uses: actions/upload-artifact@v4
         with:
