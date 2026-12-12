@@ -40,7 +40,7 @@ def _timestamp(value) -> datetime | None:
         return None
 
 
-async def collect(symbols: list[str], timeout_seconds: float) -> dict:
+async def _collect_batch(symbols: list[str], timeout_seconds: float) -> dict:
     started = perf_counter()
     snapshots: dict[str, dict] = {}
     stream_error = None
@@ -90,25 +90,64 @@ async def collect(symbols: list[str], timeout_seconds: float) -> dict:
             cancel = getattr(stream, "cancel", None)
             if callable(cancel):
                 cancel()
-    elapsed = perf_counter() - started
-    ages = [item["age_seconds"] for item in snapshots.values()]
     return {
-        "method": "Finam official gRPC SubscribeQuote",
         "requested": len(symbols),
         "snapshot_received": len(snapshots),
         "missing_snapshot_count": len(set(symbols) - set(snapshots)),
-        "coverage_pct": round(100 * len(snapshots) / len(symbols), 2) if symbols else 0,
-        "elapsed_seconds": round(elapsed, 2),
+        "elapsed_seconds": round(perf_counter() - started, 2),
+        "stream_error": stream_error,
+        "snapshots": snapshots,
+    }
+
+
+async def collect(symbols: list[str], timeout_seconds: float) -> dict:
+    # Finam rejects the full 1,100-symbol sample in a single subscription.
+    # Use conservative 500-symbol batches; never discard instruments.
+    batch_size = 500
+    all_snapshots: dict[str, dict] = {}
+    batch_reports = []
+    started = perf_counter()
+    for offset in range(0, len(symbols), batch_size):
+        batch = symbols[offset:offset + batch_size]
+        try:
+            report = await _collect_batch(batch, timeout_seconds)
+        except Exception as exc:
+            report = {
+                "requested": len(batch),
+                "snapshot_received": 0,
+                "missing_snapshot_count": len(batch),
+                "elapsed_seconds": 0,
+                "stream_error": f"{type(exc).__name__}: {exc}",
+                "snapshots": {},
+            }
+        all_snapshots.update(report.pop("snapshots"))
+        batch_reports.append({
+            "batch_number": len(batch_reports) + 1,
+            "first_symbol_index": offset,
+            **report,
+        })
+
+    ages = [item["age_seconds"] for item in all_snapshots.values()]
+    missing = sorted(set(symbols) - set(all_snapshots))
+    return {
+        "method": "Finam official gRPC SubscribeQuote (batched)",
+        "requested": len(symbols),
+        "snapshot_received": len(all_snapshots),
+        "missing_snapshot_count": len(missing),
+        "coverage_pct": round(100 * len(all_snapshots) / len(symbols), 2) if symbols else 0,
+        "elapsed_seconds": round(perf_counter() - started, 2),
+        "batch_size": batch_size,
+        "batch_count": len(batch_reports),
+        "batches": batch_reports,
         "quote_age_seconds": {
             "max": round(max(ages), 2) if ages else None,
             "median": round(sorted(ages)[len(ages) // 2], 2) if ages else None,
             "over_60s": sum(age > 60 for age in ages),
         },
-        "stream_error": stream_error,
-        "sample_missing_symbols": sorted(set(symbols) - set(snapshots))[:50],
-        "sample_quotes": dict(list(sorted(snapshots.items()))[:20]),
+        "stream_error": next((item["stream_error"] for item in batch_reports if item["stream_error"]), None),
+        "sample_missing_symbols": missing[:50],
+        "sample_quotes": dict(list(sorted(all_snapshots.items()))[:20]),
     }
-
 
 async def main() -> None:
     started = perf_counter()
