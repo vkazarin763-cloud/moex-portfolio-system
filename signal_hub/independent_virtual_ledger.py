@@ -124,6 +124,105 @@ def _gross_pnl(entry: float, exit_price: float, side: str, kind: str, multiplier
     return (exit_price - entry) * direction * (1.0 if kind == "stock" else multiplier)
 
 
+
+def _performance_summary(trades: list[dict[str, Any]], now: datetime) -> dict[str, Any]:
+    """Build transparent realized and marked performance stats without changing trade decisions."""
+    groups: dict[str, dict[str, Any]] = {}
+
+    def bucket() -> dict[str, Any]:
+        return {
+            "trades": 0, "open": 0, "closed": 0, "wins": 0, "losses": 0,
+            "realized_gross_pnl": 0.0, "realized_net_pnl": 0.0,
+            "winning_net_pnl": 0.0, "losing_net_pnl_abs": 0.0,
+            "net_r_values": [], "exit_reasons": {"STOP": 0, "TP3": 0},
+            "target_reached": {"TP1": 0, "TP2": 0, "TP3": 0},
+            "open_marked_net_pnl": 0.0, "open_fresh_marks": 0,
+            "open_stale_or_missing_marks": 0,
+        }
+
+    overall = bucket()
+    for trade in trades:
+        kind = str(trade.get("instrument_type") or "unknown")
+        group = groups.setdefault(kind, bucket())
+        for stats in (overall, group):
+            stats["trades"] += 1
+            for target in ("TP1", "TP2", "TP3"):
+                if target in (trade.get("targets_reached") or []):
+                    stats["target_reached"][target] += 1
+
+        if trade.get("status") == "closed":
+            net = float(trade.get("net_pnl") or 0.0)
+            gross = float(trade.get("gross_pnl") or 0.0)
+            risk = abs(float(trade.get("entry") or 0.0) - float(trade.get("stop") or 0.0))
+            risk *= float(trade.get("contract_multiplier") or 1.0) * float(trade.get("quantity") or 1)
+            for stats in (overall, group):
+                stats["closed"] += 1
+                stats["realized_gross_pnl"] += gross
+                stats["realized_net_pnl"] += net
+                reason = str(trade.get("exit_reason") or "OTHER")
+                stats["exit_reasons"].setdefault(reason, 0)
+                stats["exit_reasons"][reason] += 1
+                if net > 0:
+                    stats["wins"] += 1
+                    stats["winning_net_pnl"] += net
+                elif net < 0:
+                    stats["losses"] += 1
+                    stats["losing_net_pnl_abs"] += abs(net)
+                if risk > 0:
+                    stats["net_r_values"].append(net / risk)
+        elif trade.get("status") == "open":
+            for stats in (overall, group):
+                stats["open"] += 1
+            observed_at = trade.get("last_quote_at")
+            fresh = bool(observed_at and _quote_is_fresh(observed_at, now))
+            if fresh and trade.get("last_price") is not None:
+                price = float(trade["last_price"])
+                gross_open = _gross_pnl(
+                    float(trade["entry"]), price, trade["direction"], kind,
+                    float(trade.get("contract_multiplier") or 1.0),
+                ) * float(trade.get("quantity") or 1)
+                close_fee = _commission(
+                    price, kind, float(trade.get("contract_multiplier") or 1.0),
+                    False, trade["direction"],
+                ) * float(trade.get("quantity") or 1)
+                marked_net = gross_open - float(trade.get("opening_commission") or 0.0) - close_fee
+                for stats in (overall, group):
+                    stats["open_marked_net_pnl"] += marked_net
+                    stats["open_fresh_marks"] += 1
+            else:
+                for stats in (overall, group):
+                    stats["open_stale_or_missing_marks"] += 1
+
+    def finalize(stats: dict[str, Any]) -> dict[str, Any]:
+        closed = stats["closed"]
+        wins = stats["wins"]
+        losses = stats["losses"]
+        net_values = stats.pop("net_r_values")
+        win_amount = stats.pop("winning_net_pnl")
+        loss_amount = stats.pop("losing_net_pnl_abs")
+        stats["win_rate_percent"] = round(wins / closed * 100, 2) if closed else None
+        stats["average_net_pnl_per_closed_trade"] = (
+            round(stats["realized_net_pnl"] / closed, 8) if closed else None
+        )
+        stats["profit_factor"] = (
+            round(win_amount / loss_amount, 4) if loss_amount else (
+                None if not win_amount else "unbounded_no_losses"
+            )
+        )
+        stats["average_net_R"] = round(sum(net_values) / len(net_values), 4) if net_values else None
+        for key in ("realized_gross_pnl", "realized_net_pnl", "open_marked_net_pnl"):
+            stats[key] = round(stats[key], 8)
+        return stats
+
+    return {
+        "version": "1.0",
+        "scope": "independent Finam scanner virtual trades only; commissions included in net results",
+        "closed_trade_metrics_only": "win rate, profit factor and average net R use closed trades only",
+        "overall": finalize(overall),
+        "by_instrument_type": {kind: finalize(stats) for kind, stats in sorted(groups.items())},
+        "updated_at": now.isoformat(),
+    }
+
 def run() -> dict[str, Any]:
     token = os.getenv("GITHUB_TOKEN", "").strip()
     repo = os.getenv("GITHUB_REPOSITORY", "").strip()
@@ -259,10 +358,13 @@ def run() -> dict[str, Any]:
     state["updated_at"] = now.isoformat()
     state["last_run_id"] = os.getenv("GITHUB_RUN_ID")
     state["trades"] = trades
+    performance = _performance_summary(trades, now)
+    state["performance"] = performance
     _save_state(session, repo, token, state, state_sha)
 
     report["independent_virtual_ledger"] = {
         "storage": STATE_PATH, "opened_this_run": opened, "closed_this_run": closed,
+        "performance": performance,
         "open_positions": sum(t.get("status") == "open" for t in trades),
         "closed_positions": sum(t.get("status") == "closed" for t in trades),
         "quotes_refreshed": refreshed, "stale_quotes_skipped": stale_quotes,
