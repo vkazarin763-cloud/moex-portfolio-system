@@ -139,8 +139,15 @@ def run() -> dict[str, Any]:
         try:
             quote = client.latest_quote(trade["instrument"])
             price = float(quote["price"])
-            reason = _close_reason(price, trade["direction"], float(trade["stop"]),
-                                   [float(x) for x in trade["targets"]])
+            targets = [float(x) for x in trade["targets"]]
+            reached = list(trade.get("targets_reached") or [])
+            for index, target in enumerate(targets, start=1):
+                touched = price >= target if trade["direction"] == "LONG" else price <= target
+                label = f"TP{index}"
+                if touched and label not in reached:
+                    reached.append(label)
+            trade["targets_reached"] = reached
+            reason = _close_reason(price, trade["direction"], float(trade["stop"]), targets)
             trade["last_price"] = price
             trade["last_quote_at"] = quote["observed_at"]
             trade["updated_at"] = now.isoformat()
@@ -167,7 +174,9 @@ def run() -> dict[str, Any]:
             trade["last_quote_error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
 
     # Open only newly approved independent-scanner ideas; never stack same symbol+side.
-    existing = {(t.get("instrument"), t.get("direction")) for t in trades}
+    existing = {(t.get("instrument"), t.get("direction")) for t in trades
+                if t.get("status") == "open"}
+    existing_signal_ids = {t.get("trade_id") for t in trades}
     opened = 0
     skipped = {"duplicate_or_already_open": 0, "invalid_plan": 0,
                "future_multiplier_unavailable": 0}
@@ -203,6 +212,9 @@ def run() -> dict[str, Any]:
             fee = _commission(entry, kind, multiplier, True, side)
             identity = f"{instrument}|{side}|{str(report.get('created_at') or '')[:13]}"
             trade_id = __import__("hashlib").sha256(identity.encode("utf-8")).hexdigest()
+            if trade_id in existing_signal_ids:
+                skipped["duplicate_or_already_open"] += 1
+                continue
             trades.append({
                 "trade_id": trade_id, "source": "independent_finam_ai_scanner",
                 "instrument": instrument, "instrument_type": kind, "direction": side,
