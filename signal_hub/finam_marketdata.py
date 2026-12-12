@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 from datetime import datetime, timezone
+from time import perf_counter
 from urllib.parse import quote
 
 import requests
@@ -71,19 +72,40 @@ class FinamMarketData:
         cursor = "0"
         seen_cursors: set[str] = set()
         page_count = 0
+        page_timings: list[dict] = []
+        catalogue_started = perf_counter()
         while cursor:
             if cursor in seen_cursors:
                 raise RuntimeError("Finam all-assets pagination returned a repeated cursor")
             seen_cursors.add(cursor)
             url = f"{self.BASE_URL}/v1/assets/all?cursor={quote(cursor)}&only_active=true"
+            page_started = perf_counter()
             response = self.session.get(url, headers=headers, timeout=30)
+            request_seconds = round(perf_counter() - page_started, 4)
             response.raise_for_status()
+            parse_started = perf_counter()
             page = response.json()
+            parse_seconds = round(perf_counter() - parse_started, 4)
             page_assets = page.get("assets", [])
             if not isinstance(page_assets, list):
                 raise ValueError("Finam all-assets response has no assets list")
             assets.extend(item for item in page_assets if isinstance(item, dict))
             page_count += 1
+            page_timings.append({
+                "page": page_count,
+                "request_seconds": request_seconds,
+                "response_elapsed_seconds": (
+                    round(response.elapsed.total_seconds(), 4)
+                    if getattr(response, "elapsed", None) is not None else None
+                ),
+                "json_parse_seconds": parse_seconds,
+                "assets_returned": len(page_assets),
+                "content_length_bytes": (
+                    int(response.headers.get("Content-Length"))
+                    if str(getattr(response, "headers", {}).get("Content-Length", "")).isdigit() else None
+                ),
+                "has_next_cursor": bool(page.get("next_cursor")),
+            })
             next_cursor = page.get("next_cursor")
             cursor = str(next_cursor) if next_cursor not in (None, "", "0") else ""
         self._assets_load_diagnostics = {
@@ -91,6 +113,8 @@ class FinamMarketData:
             "only_active": True,
             "pages": page_count,
             "assets_returned": len(assets),
+            "total_elapsed_seconds": round(perf_counter() - catalogue_started, 4),
+            "pages_detail": page_timings,
         }
         index: dict[str, str] = {}
         self._assets_metadata = [a for a in assets if not a.get("is_archived") and a.get("is_active") is not False]
