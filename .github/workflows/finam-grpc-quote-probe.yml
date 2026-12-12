@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 5
     env:
       FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
-      GRPC_PROBE_TIMEOUT_SECONDS: "45"
+      GRPC_PROBE_TIMEOUT_SECONDS: "12"
     steps:
       - uses: actions/checkout@v4
         with:

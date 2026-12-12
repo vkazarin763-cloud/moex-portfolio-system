@@ -102,7 +102,7 @@ async def _collect_batch(symbols: list[str], timeout_seconds: float) -> dict:
 
 async def collect(symbols: list[str], timeout_seconds: float) -> dict:
     # Diagnostic mode: every subscription contains exactly one symbol.
-    # The caller limits this experiment to one share and one future.
+    # The caller limits this experiment to a small representative sample.
     batch_size = 1
     all_snapshots: dict[str, dict] = {}
     batch_reports = []
@@ -124,6 +124,7 @@ async def collect(symbols: list[str], timeout_seconds: float) -> dict:
         batch_reports.append({
             "batch_number": len(batch_reports) + 1,
             "first_symbol_index": offset,
+            "symbols": batch,
             **report,
         })
 
@@ -146,7 +147,7 @@ async def collect(symbols: list[str], timeout_seconds: float) -> dict:
         },
         "stream_error": next((item["stream_error"] for item in batch_reports if item["stream_error"]), None),
         "sample_missing_symbols": missing[:50],
-        "sample_quotes": dict(list(sorted(all_snapshots.items()))[:20]),
+        "sample_quotes": dict(sorted(all_snapshots.items())),
     }
 
 async def main() -> None:
@@ -162,17 +163,23 @@ async def main() -> None:
     )
     selected_shares = [symbol for symbol in selected if symbol.endswith("@MISX")]
     selected_futures = [symbol for symbol in selected if not symbol.endswith("@MISX")]
-    # Test one representative instrument from each asset class, separately.
-    diagnostic_symbols = selected_shares[:1] + selected_futures[:1]
+    # Five shares plus up to five futures from distinct MICs. Each subscription
+    # still contains exactly one symbol, avoiding the server's batch-size limit.
+    future_by_mic = {}
+    for symbol in selected_futures:
+        mic = symbol.rsplit("@", 1)[-1] if "@" in symbol else "UNKNOWN"
+        future_by_mic.setdefault(mic, symbol)
+    diagnostic_symbols = selected_shares[:5] + list(future_by_mic.values())[:5]
     result = await collect(diagnostic_symbols, float(os.getenv("GRPC_PROBE_TIMEOUT_SECONDS", "15")))
     result.update({
         "created_at": datetime.now(timezone.utc).isoformat(),
         "universe_total": len(universe),
         "shares_in_full_sample": len(selected_shares),
         "futures_in_full_sample": len(selected_futures),
-        "diagnostic_mode": "one_share_and_one_future_each_in_single_symbol_subscription",
+        "diagnostic_mode": "five_shares_and_up_to_five_futures_across_distinct_mics_single_symbol_subscriptions",
         "shares_requested": len([s for s in diagnostic_symbols if s.endswith("@MISX")]),
         "futures_requested": len([s for s in diagnostic_symbols if not s.endswith("@MISX")]),
+        "diagnostic_symbols": diagnostic_symbols,
         "catalogue_and_selection_seconds": round(perf_counter() - started - result["elapsed_seconds"], 2),
         "total_probe_seconds": round(perf_counter() - started, 2),
         "production_scanner_changed": False,
