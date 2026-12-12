@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from threading import Lock, local
 from time import perf_counter, sleep
+from statistics import median
 from typing import Any
 
 from .agents.core import review_candidate
@@ -925,12 +926,33 @@ def run(output_path: Path) -> dict[str, Any]:
     quote_pacer_lock = Lock()
     quote_next_request_at = [0.0]
     quote_request_spacing_seconds = 0.34
+    quote_latency_lock = Lock()
+    quote_request_latencies: list[dict[str, Any]] = []
 
     def quote_worker(symbol: str) -> tuple[str, dict[str, Any]]:
         _pace_request_start(
             quote_pacer_lock, quote_next_request_at, quote_request_spacing_seconds
         )
-        return symbol, get_worker_client().latest_quote(symbol)
+        request_started = perf_counter()
+        try:
+            quote = get_worker_client().latest_quote(symbol)
+            elapsed = round(perf_counter() - request_started, 4)
+            with quote_latency_lock:
+                quote_request_latencies.append({
+                    "instrument": symbol, "status": "success",
+                    "elapsed_seconds": elapsed,
+                })
+            return symbol, quote
+        except Exception as exc:
+            elapsed = round(perf_counter() - request_started, 4)
+            with quote_latency_lock:
+                quote_request_latencies.append({
+                    "instrument": symbol, "status": "error",
+                    "http_status": _http_status_from_exception(exc),
+                    "error_type": type(exc).__name__,
+                    "elapsed_seconds": elapsed,
+                })
+            raise
 
     stage_started = perf_counter()
     quote_completed = 0
@@ -979,6 +1001,23 @@ def run(output_path: Path) -> dict[str, Any]:
                 })
 
     finish_stage("quote_prefilter", stage_started, f"completed={quote_completed}/{quote_total}; shares={len(share_quotes)}; futures={len(future_quotes)}; errors={len(quote_errors)}; global_request_spacing={quote_request_spacing_seconds:.2f}s")
+
+    latency_values = sorted(item["elapsed_seconds"] for item in quote_request_latencies)
+    latency_count = len(latency_values)
+    quote_latency_diagnostics = {
+        "requests_measured": latency_count,
+        "successes": sum(item["status"] == "success" for item in quote_request_latencies),
+        "errors": sum(item["status"] == "error" for item in quote_request_latencies),
+        "min_seconds": latency_values[0] if latency_values else None,
+        "median_seconds": round(median(latency_values), 4) if latency_values else None,
+        "p95_seconds": (
+            latency_values[min(latency_count - 1, max(0, int((latency_count * 0.95) - 1)))]
+            if latency_values else None
+        ),
+        "max_seconds": latency_values[-1] if latency_values else None,
+        "samples": quote_request_latencies[:30],
+        "note": "Elapsed time includes Finam HTTP retries but excludes the global pacing wait.",
+    }
 
     ranked_futures = sorted(
         future_quotes,
@@ -1197,6 +1236,8 @@ def run(output_path: Path) -> dict[str, Any]:
         "instruments_scanned": sum(item.get("status") != "error" for item in results),
         "instrument_errors": sum(item.get("status") == "error" for item in results),
         "quote_data_rejections": quote_data_rejections,
+        "quote_request_latency": quote_latency_diagnostics,
+        "finam_catalogue_load": getattr(client, "_assets_load_diagnostics", {}),
         "quote_http_status_counts": dict(sorted(quote_http_status_counts.items())),
         "quote_http_429_count": quote_http_status_counts.get("429", 0),
         **quote_http_diagnostics,
