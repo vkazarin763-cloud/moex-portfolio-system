@@ -1,0 +1,40 @@
+name: Finam gRPC quote probe (isolated)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finam-grpc-quote-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+      GRPC_PROBE_TIMEOUT_SECONDS: "45"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install existing scanner dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Install official Finam gRPC SDK
+        run: python -m pip install finam-sdk==2.24.0
+      - name: Run isolated quote probe
+        run: python -m signal_hub.finam_grpc_quote_probe
+      - name: Upload gRPC quote probe report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finam-grpc-quote-probe-${{ github.run_id }}
+          path: finam-grpc-quote-probe.json
+          if-no-files-found: warn
+          retention-days: 14
