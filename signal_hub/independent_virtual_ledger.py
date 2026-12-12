@@ -14,6 +14,20 @@ from .finam_marketdata import FinamMarketData
 
 STATE_PATH = "data/independent_virtual_trades.json"
 API_VERSION = "2022-11-28"
+MAX_LEDGER_QUOTE_AGE_SECONDS = 15 * 60
+
+
+def _quote_is_fresh(observed_at: str, now: datetime,
+                    max_age_seconds: int = MAX_LEDGER_QUOTE_AGE_SECONDS) -> bool:
+    """Reject stale or implausibly future-dated quotes for virtual position updates."""
+    try:
+        parsed = datetime.fromisoformat(str(observed_at).replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        age = (now - parsed.astimezone(timezone.utc)).total_seconds()
+        return -120 <= age <= max_age_seconds
+    except (TypeError, ValueError, OverflowError):
+        return False
 
 
 def _now() -> datetime:
@@ -135,9 +149,14 @@ def run() -> dict[str, Any]:
     # Refresh and close existing positions first. Missing quotes leave trades unchanged.
     closed = 0
     refreshed = 0
+    stale_quotes = 0
     for trade in open_trades:
         try:
             quote = client.latest_quote(trade["instrument"])
+            if not _quote_is_fresh(quote.get("observed_at"), now):
+                stale_quotes += 1
+                trade["last_quote_error"] = "Stale Finam quote; position unchanged"
+                continue
             price = float(quote["price"])
             targets = [float(x) for x in trade["targets"]]
             reached = list(trade.get("targets_reached") or [])
@@ -246,7 +265,9 @@ def run() -> dict[str, Any]:
         "storage": STATE_PATH, "opened_this_run": opened, "closed_this_run": closed,
         "open_positions": sum(t.get("status") == "open" for t in trades),
         "closed_positions": sum(t.get("status") == "closed" for t in trades),
-        "quotes_refreshed": refreshed, "skipped": skipped,
+        "quotes_refreshed": refreshed, "stale_quotes_skipped": stale_quotes,
+        "quote_freshness_limit_seconds": MAX_LEDGER_QUOTE_AGE_SECONDS,
+        "skipped": skipped,
         "commissions": {
             "stocks_sell": "0.28%", "futures_sell": "0.08%",
             "buy": "0%", "options": "excluded",
