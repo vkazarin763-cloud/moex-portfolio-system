@@ -101,10 +101,9 @@ async def _collect_batch(symbols: list[str], timeout_seconds: float) -> dict:
 
 
 async def collect(symbols: list[str], timeout_seconds: float) -> dict:
-    # Finam rejects the full 1,100-symbol sample in a single subscription.
-    # Finam rejected 500-symbol subscriptions; use smaller 50-symbol batches.
-    # Keep the full rotating sample intact and report per-batch failures.
-    batch_size = 50
+    # Diagnostic mode: every subscription contains exactly one symbol.
+    # The caller limits this experiment to one share and one future.
+    batch_size = 1
     all_snapshots: dict[str, dict] = {}
     batch_reports = []
     started = perf_counter()
@@ -161,12 +160,19 @@ async def main() -> None:
         _rotating_market_sample(shares, MAX_SHARE_QUOTES_PER_RUN, now, "shares")
         + _rotating_market_sample(futures, MAX_FUTURE_QUOTES_PER_RUN, now, "futures")
     )
-    result = await collect(selected, float(os.getenv("GRPC_PROBE_TIMEOUT_SECONDS", "45")))
+    selected_shares = [symbol for symbol in selected if symbol.endswith("@MISX")]
+    selected_futures = [symbol for symbol in selected if not symbol.endswith("@MISX")]
+    # Test one representative instrument from each asset class, separately.
+    diagnostic_symbols = selected_shares[:1] + selected_futures[:1]
+    result = await collect(diagnostic_symbols, float(os.getenv("GRPC_PROBE_TIMEOUT_SECONDS", "15")))
     result.update({
         "created_at": datetime.now(timezone.utc).isoformat(),
         "universe_total": len(universe),
-        "shares_requested": len([s for s in selected if s.endswith("@MISX")]),
-        "futures_requested": len([s for s in selected if not s.endswith("@MISX")]),
+        "shares_in_full_sample": len(selected_shares),
+        "futures_in_full_sample": len(selected_futures),
+        "diagnostic_mode": "one_share_and_one_future_each_in_single_symbol_subscription",
+        "shares_requested": len([s for s in diagnostic_symbols if s.endswith("@MISX")]),
+        "futures_requested": len([s for s in diagnostic_symbols if not s.endswith("@MISX")]),
         "catalogue_and_selection_seconds": round(perf_counter() - started - result["elapsed_seconds"], 2),
         "total_probe_seconds": round(perf_counter() - started, 2),
         "production_scanner_changed": False,
