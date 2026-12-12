@@ -72,7 +72,7 @@ class FinamMarketData:
         cursor = "0"
         seen_cursors: set[str] = set()
         page_count = 0
-        page_timings: list[dict[str, Any]] = []
+        page_timings: list[dict] = []
         catalogue_started = perf_counter()
         while cursor:
             if cursor in seen_cursors:
