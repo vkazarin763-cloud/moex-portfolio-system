@@ -337,6 +337,8 @@ def _validate_future_candidates(
     excluded_invalid = 0
     errors = 0
     error_samples: list[dict[str, Any]] = []
+    metadata_latencies: list[dict[str, Any]] = []
+    metadata_started = perf_counter()
     request_lock = Lock()
     next_request_at = 0.0
 
@@ -350,7 +352,24 @@ def _validate_future_candidates(
             if wait_seconds > 0:
                 sleep(wait_seconds)
             next_request_at = perf_counter() + 0.40
-        return symbol, fetch_details(symbol)
+        started = perf_counter()
+        try:
+            details = fetch_details(symbol)
+            metadata_latencies.append({
+                "instrument": symbol[:80],
+                "status": "success",
+                "elapsed_seconds": round(perf_counter() - started, 4),
+            })
+            return symbol, details
+        except Exception as exc:
+            metadata_latencies.append({
+                "instrument": symbol[:80],
+                "status": "error",
+                "elapsed_seconds": round(perf_counter() - started, 4),
+                "error_type": type(exc).__name__[:80],
+                "http_status": _http_status_from_exception(exc),
+            })
+            raise
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         jobs = {pool.submit(fetch, symbol): symbol for symbol in shortlist}
@@ -384,6 +403,19 @@ def _validate_future_candidates(
         key=lambda symbol: (float(quotes[symbol].get("open_interest") or 0), symbol),
         reverse=True,
     )
+    elapsed_values = sorted(item["elapsed_seconds"] for item in metadata_latencies)
+    p95_index = max(0, math.ceil(len(elapsed_values) * 0.95) - 1)
+    latency_summary = {
+        "count": len(elapsed_values),
+        "successes": sum(item["status"] == "success" for item in metadata_latencies),
+        "errors": sum(item["status"] == "error" for item in metadata_latencies),
+        "min_seconds": elapsed_values[0] if elapsed_values else None,
+        "median_seconds": round(median(elapsed_values), 4) if elapsed_values else None,
+        "p95_seconds": elapsed_values[p95_index] if elapsed_values else None,
+        "max_seconds": elapsed_values[-1] if elapsed_values else None,
+        "total_stage_elapsed_seconds": round(perf_counter() - metadata_started, 4),
+        "samples": metadata_latencies[:40],
+    }
     return accepted[:limit], {
         "shortlist_size": len(shortlist),
         "details_checked": checked,
@@ -391,6 +423,7 @@ def _validate_future_candidates(
         "excluded_expired_or_invalid": excluded_expired + excluded_invalid,
         "metadata_errors": errors,
         "metadata_error_samples": error_samples,
+        "metadata_request_latency": latency_summary,
         "request_spacing_seconds": 0.40,
         "validation_source": "Finam GET /v1/assets/{symbol}",
     }
