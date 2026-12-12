@@ -27,6 +27,7 @@ from .moex_volatility import (
 from .technical_confirmation import analyze_technical_confirmation
 from .trade_planner import build_trade_plan
 from .signal_quality import calculate_signal_quality_score
+from .early_move_radar import analyze_early_move
 
 # Qualification status does not restrict the shadow scanner universe.
 # Only shares and futures are included; options remain out of scope.
@@ -672,11 +673,13 @@ def _scan_one(client: FinamMarketData, instrument: str, now: datetime, market_co
 
     h1 = h1_bars if h1_bars is not None else client.historical_bars(instrument, "TIME_FRAME_H1",
                                 now - timedelta(days=12), now)
+    early_move = analyze_early_move(h1, quote, now=now)
     liquidity = _assess_liquidity(quote, h1, now)
     if liquidity.get("confirmed") is False:
         return {
             "instrument": instrument, "status": "rejected",
             "reason": "liquidity_check_failed", "liquidity_metrics": liquidity,
+            "early_move": early_move,
         }
     daily = client.historical_bars(instrument, "TIME_FRAME_D",
                                    now - timedelta(days=100), now)
@@ -732,8 +735,9 @@ def _scan_one(client: FinamMarketData, instrument: str, now: datetime, market_co
         candidates.append(candidate)
     if not candidates:
         return {"instrument": instrument, "status": "no_confirmed_setup",
-                "spread_pct": round(spread_pct, 4)}
-    return {"instrument": instrument, "status": "candidates", "candidates": candidates}
+                "spread_pct": round(spread_pct, 4), "early_move": early_move}
+    return {"instrument": instrument, "status": "candidates", "candidates": candidates,
+            "early_move": early_move}
 
 
 
@@ -1154,6 +1158,41 @@ def run(output_path: Path) -> dict[str, Any]:
     results.extend(quote_errors)
     finish_stage("detailed_h1_d1_analysis", stage_started, f"completed={detailed_completed}/{len(scan_symbols)}")
 
+    early_move_stage_order = {"TRIGGER": 3, "READY": 2, "EARLY": 1}
+    early_move_signals = [
+        {
+            "instrument": item.get("instrument"),
+            **item["early_move"],
+        }
+        for item in results
+        if isinstance(item.get("early_move"), dict)
+        and item["early_move"].get("status") == "detected"
+    ]
+    early_move_signals.sort(
+        key=lambda item: (
+            early_move_stage_order.get(str(item.get("stage")), 0),
+            int(item.get("score") or 0),
+            str(item.get("instrument") or ""),
+        ),
+        reverse=True,
+    )
+    early_move_summary = {
+        "enabled": True,
+        "mode": "report_only_no_extra_market_data_requests",
+        "instruments_evaluated": sum(
+            isinstance(item.get("early_move"), dict)
+            and item["early_move"].get("status") in {"detected", "no_setup"}
+            for item in results
+        ),
+        "detected": len(early_move_signals),
+        "stage_counts": {
+            stage: sum(item.get("stage") == stage for item in early_move_signals)
+            for stage in ("EARLY", "READY", "TRIGGER")
+        },
+        "signals": early_move_signals[:30],
+        "note": "Radar uses only H1 bars and Finam quotes already fetched by the independent scanner; it does not create approved trade signals.",
+    }
+
     candidates = [
         candidate
         for item in results if item.get("status") == "candidates"
@@ -1247,6 +1286,7 @@ def run(output_path: Path) -> dict[str, Any]:
         "market_context_available": bool(market_context and market_context.get("reliable") is True),
         "market_context_source": "Finam IMOEX D1" if market_context else None,
         "market_context_diagnostics": market_context_diagnostics,
+        "early_move_radar": early_move_summary,
         "universe_total": len(universe),
         "instruments_selected_for_scan": len(scan_symbols),
         "shares_in_full_universe": len(stock_symbols),
