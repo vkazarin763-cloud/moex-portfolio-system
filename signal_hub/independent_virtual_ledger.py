@@ -179,7 +179,7 @@ def run() -> dict[str, Any]:
     existing_signal_ids = {t.get("trade_id") for t in trades}
     opened = 0
     skipped = {"duplicate_or_already_open": 0, "invalid_plan": 0,
-               "future_multiplier_unavailable": 0}
+               "future_multiplier_unavailable": 0, "future_metadata_error": 0}
     reviews = report.get("agent_reviews") or []
     for review in reviews:
         if review.get("status") != "approved":
@@ -204,7 +204,11 @@ def run() -> dict[str, Any]:
             kind = _instrument_kind(instrument)
             multiplier = 1.0
             if kind == "future":
-                details = client.asset_details(instrument)
+                try:
+                    details = client.asset_details(instrument)
+                except Exception:
+                    skipped["future_metadata_error"] += 1
+                    continue
                 multiplier = _contract_multiplier(details)
                 if multiplier is None:
                     skipped["future_multiplier_unavailable"] += 1
