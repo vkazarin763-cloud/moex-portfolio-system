@@ -102,8 +102,9 @@ async def _collect_batch(symbols: list[str], timeout_seconds: float) -> dict:
 
 async def collect(symbols: list[str], timeout_seconds: float) -> dict:
     # Finam rejects the full 1,100-symbol sample in a single subscription.
-    # Use conservative 500-symbol batches; never discard instruments.
-    batch_size = 500
+    # Finam rejected 500-symbol subscriptions; use smaller 50-symbol batches.
+    # Keep the full rotating sample intact and report per-batch failures.
+    batch_size = 50
     all_snapshots: dict[str, dict] = {}
     batch_reports = []
     started = perf_counter()
