@@ -22,7 +22,7 @@ def _now() -> datetime:
 
 def _instrument_kind(symbol: str) -> str:
     mic = symbol.rpartition("@")[2].upper()
-    return "future" if mic in {"RTSX", "RUSX", "IFEU", "IFUS", "XCBF", "XCBT", "XCEC", "XCME", "XNYM"} else "stock"
+    return "stock" if mic == "MISX" else "future"
 
 
 def _contract_multiplier(details: dict[str, Any]) -> float | None:
@@ -32,7 +32,7 @@ def _contract_multiplier(details: dict[str, Any]) -> float | None:
         value = details.get(key)
         if isinstance(value, dict):
             containers.append(value)
-    keys = ("contract_size", "contract_multiplier", "lot_size", "units_per_contract")
+    keys = ("contract_size", "contract_multiplier")
     for item in containers:
         for key in keys:
             value = item.get(key)
@@ -208,7 +208,7 @@ def run() -> dict[str, Any]:
                 "instrument": instrument, "instrument_type": kind, "direction": side,
                 "status": "open", "opened_at": now.isoformat(),
                 "signal_created_at": report.get("created_at"),
-                "entry": entry, "stop": stop, "targets": targets,
+                "entry": entry, "stop": stop, "targets": targets, "targets_reached": [],
                 "contract_multiplier": multiplier, "quantity": 1,
                 "opening_commission": round(fee, 8), "closing_commission": None,
                 "last_price": entry, "last_quote_at": None,
