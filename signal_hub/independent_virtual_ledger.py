@@ -1,0 +1,247 @@
+from __future__ import annotations
+
+import base64
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote
+
+import requests
+
+from .finam_marketdata import FinamMarketData
+
+STATE_PATH = "data/independent_virtual_trades.json"
+API_VERSION = "2022-11-28"
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _instrument_kind(symbol: str) -> str:
+    mic = symbol.rpartition("@")[2].upper()
+    return "future" if mic in {"RTSX", "RUSX", "IFEU", "IFUS", "XCBF", "XCBT", "XCEC", "XCME", "XNYM"} else "stock"
+
+
+def _contract_multiplier(details: dict[str, Any]) -> float | None:
+    """Accept only an explicit, positive contract multiplier from Finam metadata."""
+    containers = [details]
+    for key in ("future_details", "derivative_details", "contract_details"):
+        value = details.get(key)
+        if isinstance(value, dict):
+            containers.append(value)
+    keys = ("contract_size", "contract_multiplier", "lot_size", "units_per_contract")
+    for item in containers:
+        for key in keys:
+            value = item.get(key)
+            if isinstance(value, dict):
+                value = value.get("value")
+            try:
+                parsed = float(value)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if parsed > 0:
+                return parsed
+    return None
+
+
+def _load_state(session: requests.Session, repo: str, token: str) -> tuple[dict[str, Any], str | None]:
+    url = f"https://api.github.com/repos/{repo}/contents/{quote(STATE_PATH)}"
+    response = session.get(url, params={"ref": "main"}, timeout=20)
+    if response.status_code == 404:
+        return {"schema_version": 1, "trades": [], "updated_at": None}, None
+    response.raise_for_status()
+    payload = response.json()
+    raw = base64.b64decode(payload["content"]).decode("utf-8")
+    state = json.loads(raw)
+    if state.get("schema_version") != 1 or not isinstance(state.get("trades"), list):
+        raise RuntimeError("Independent virtual ledger state has an unsupported schema")
+    return state, payload["sha"]
+
+
+def _save_state(session: requests.Session, repo: str, token: str,
+                state: dict[str, Any], sha: str | None) -> None:
+    url = f"https://api.github.com/repos/{repo}/contents/{quote(STATE_PATH)}"
+    body = {
+        "message": "Update independent scanner virtual trade ledger",
+        "content": base64.b64encode(
+            (json.dumps(state, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        ).decode("ascii"),
+        "branch": "main",
+    }
+    if sha:
+        body["sha"] = sha
+    response = session.put(url, json=body, timeout=30)
+    response.raise_for_status()
+
+
+def _fee_rate(kind: str) -> float:
+    return 0.0028 if kind == "stock" else 0.0008
+
+
+def _turnover(price: float, kind: str, multiplier: float) -> float:
+    return price * (1.0 if kind == "stock" else multiplier)
+
+
+def _commission(price: float, kind: str, multiplier: float, opening: bool, side: str) -> float:
+    # User's Finam tariff: stocks buy 0%, sell 0.28%; futures buy 0%, sell 0.08%.
+    is_sell = (side == "LONG" and not opening) or (side == "SHORT" and opening)
+    return _turnover(price, kind, multiplier) * (_fee_rate(kind) if is_sell else 0.0)
+
+
+def _close_reason(price: float, side: str, stop: float, targets: list[float]) -> str | None:
+    if side == "LONG":
+        if price <= stop:
+            return "STOP"
+        if price >= targets[2]:
+            return "TP3"
+    else:
+        if price >= stop:
+            return "STOP"
+        if price <= targets[2]:
+            return "TP3"
+    return None
+
+
+def _gross_pnl(entry: float, exit_price: float, side: str, kind: str, multiplier: float) -> float:
+    direction = 1.0 if side == "LONG" else -1.0
+    return (exit_price - entry) * direction * (1.0 if kind == "stock" else multiplier)
+
+
+def run() -> dict[str, Any]:
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    repo = os.getenv("GITHUB_REPOSITORY", "").strip()
+    if not token or not repo:
+        raise RuntimeError("GITHUB_TOKEN and GITHUB_REPOSITORY are required for persistent ledger storage")
+
+    report_path = Path(os.getenv("MARKET_SCAN_OUTPUT", "market-scan-shadow.json"))
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    client = FinamMarketData()
+    client.authenticate()
+
+    session = requests.Session()
+    session.headers.update({
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": API_VERSION,
+    })
+    state, state_sha = _load_state(session, repo, token)
+    now = _now()
+    trades = state["trades"]
+    open_trades = [trade for trade in trades if trade.get("status") == "open"]
+
+    # Refresh and close existing positions first. Missing quotes leave trades unchanged.
+    closed = 0
+    refreshed = 0
+    for trade in open_trades:
+        try:
+            quote = client.latest_quote(trade["instrument"])
+            price = float(quote["price"])
+            reason = _close_reason(price, trade["direction"], float(trade["stop"]),
+                                   [float(x) for x in trade["targets"]])
+            trade["last_price"] = price
+            trade["last_quote_at"] = quote["observed_at"]
+            trade["updated_at"] = now.isoformat()
+            trade["gross_unrealized_pnl"] = round(
+                _gross_pnl(float(trade["entry"]), price, trade["direction"],
+                           trade["instrument_type"], float(trade["contract_multiplier"])), 8
+            )
+            refreshed += 1
+            if reason:
+                opening_fee = float(trade["opening_commission"])
+                closing_fee = _commission(price, trade["instrument_type"],
+                                           float(trade["contract_multiplier"]), False,
+                                           trade["direction"])
+                gross = _gross_pnl(float(trade["entry"]), price, trade["direction"],
+                                   trade["instrument_type"], float(trade["contract_multiplier"]))
+                trade.update({
+                    "status": "closed", "exit_price": price, "exit_at": now.isoformat(),
+                    "exit_reason": reason, "closing_commission": round(closing_fee, 8),
+                    "gross_pnl": round(gross, 8),
+                    "net_pnl": round(gross - opening_fee - closing_fee, 8),
+                })
+                closed += 1
+        except Exception as exc:
+            trade["last_quote_error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
+
+    # Open only newly approved independent-scanner ideas; never stack same symbol+side.
+    existing = {(t.get("instrument"), t.get("direction")) for t in trades}
+    opened = 0
+    skipped = {"duplicate_or_already_open": 0, "invalid_plan": 0,
+               "future_multiplier_unavailable": 0}
+    reviews = report.get("agent_reviews") or []
+    for review in reviews:
+        if review.get("status") != "approved":
+            continue
+        instrument = str(review.get("instrument") or "")
+        side = str(review.get("direction") or "").upper()
+        key = (instrument, side)
+        if not instrument or side not in {"LONG", "SHORT"}:
+            skipped["invalid_plan"] += 1
+            continue
+        if key in existing:
+            skipped["duplicate_or_already_open"] += 1
+            continue
+        plan = review.get("trade_plan") or {}
+        try:
+            if plan.get("available") is not True:
+                raise ValueError("trade plan unavailable")
+            entry, stop = float(plan["entry"]), float(plan["stop"])
+            targets = [float(x) for x in plan["targets"][:3]]
+            if entry <= 0 or stop <= 0 or len(targets) != 3 or any(x <= 0 for x in targets):
+                raise ValueError("invalid levels")
+            kind = _instrument_kind(instrument)
+            multiplier = 1.0
+            if kind == "future":
+                details = client.asset_details(instrument)
+                multiplier = _contract_multiplier(details)
+                if multiplier is None:
+                    skipped["future_multiplier_unavailable"] += 1
+                    continue
+            fee = _commission(entry, kind, multiplier, True, side)
+            identity = f"{instrument}|{side}|{str(report.get('created_at') or '')[:13]}"
+            trade_id = __import__("hashlib").sha256(identity.encode("utf-8")).hexdigest()
+            trades.append({
+                "trade_id": trade_id, "source": "independent_finam_ai_scanner",
+                "instrument": instrument, "instrument_type": kind, "direction": side,
+                "status": "open", "opened_at": now.isoformat(),
+                "signal_created_at": report.get("created_at"),
+                "entry": entry, "stop": stop, "targets": targets,
+                "contract_multiplier": multiplier, "quantity": 1,
+                "opening_commission": round(fee, 8), "closing_commission": None,
+                "last_price": entry, "last_quote_at": None,
+                "gross_unrealized_pnl": 0.0, "gross_pnl": None, "net_pnl": None,
+                "exit_price": None, "exit_at": None, "exit_reason": None,
+                "real_orders_enabled": False,
+            })
+            existing.add(key)
+            opened += 1
+        except (KeyError, TypeError, ValueError, OverflowError):
+            skipped["invalid_plan"] += 1
+
+    state["updated_at"] = now.isoformat()
+    state["last_run_id"] = os.getenv("GITHUB_RUN_ID")
+    state["trades"] = trades
+    _save_state(session, repo, token, state, state_sha)
+
+    report["independent_virtual_ledger"] = {
+        "storage": STATE_PATH, "opened_this_run": opened, "closed_this_run": closed,
+        "open_positions": sum(t.get("status") == "open" for t in trades),
+        "closed_positions": sum(t.get("status") == "closed" for t in trades),
+        "quotes_refreshed": refreshed, "skipped": skipped,
+        "commissions": {
+            "stocks_sell": "0.28%", "futures_sell": "0.08%",
+            "buy": "0%", "options": "excluded",
+        },
+        "tracking_frequency": "each independent scanner workflow run only",
+        "real_orders_enabled": False,
+    }
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report["independent_virtual_ledger"], ensure_ascii=False))
+    return report["independent_virtual_ledger"]
+
+
+if __name__ == "__main__":
+    run()
