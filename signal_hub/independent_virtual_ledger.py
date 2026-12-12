@@ -229,8 +229,9 @@ def run() -> dict[str, Any]:
     if not token or not repo:
         raise RuntimeError("GITHUB_TOKEN and GITHUB_REPOSITORY are required for persistent ledger storage")
 
+    monitor_only = os.getenv("INDEPENDENT_LEDGER_MONITOR_ONLY", "").strip().lower() in {"1", "true", "yes"}
     report_path = Path(os.getenv("MARKET_SCAN_OUTPUT", "market-scan-shadow.json"))
-    report = json.loads(report_path.read_text(encoding="utf-8"))
+    report = {} if monitor_only else json.loads(report_path.read_text(encoding="utf-8"))
     client = FinamMarketData()
     client.authenticate()
 
@@ -291,14 +292,14 @@ def run() -> dict[str, Any]:
         except Exception as exc:
             trade["last_quote_error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
 
-    # Open only newly approved independent-scanner ideas; never stack same symbol+side.
+    # The standalone monitor must never open positions; it only refreshes existing ledger trades.
     existing = {(t.get("instrument"), t.get("direction")) for t in trades
                 if t.get("status") == "open"}
     existing_signal_ids = {t.get("trade_id") for t in trades}
     opened = 0
     skipped = {"duplicate_or_already_open": 0, "invalid_plan": 0,
                "future_multiplier_unavailable": 0, "future_metadata_error": 0}
-    reviews = report.get("agent_reviews") or []
+    reviews = [] if monitor_only else (report.get("agent_reviews") or [])
     for review in reviews:
         if review.get("status") != "approved":
             continue
@@ -362,7 +363,7 @@ def run() -> dict[str, Any]:
     state["performance"] = performance
     _save_state(session, repo, token, state, state_sha)
 
-    report["independent_virtual_ledger"] = {
+    ledger_report = {
         "storage": STATE_PATH, "opened_this_run": opened, "closed_this_run": closed,
         "performance": performance,
         "open_positions": sum(t.get("status") == "open" for t in trades),
@@ -374,12 +375,15 @@ def run() -> dict[str, Any]:
             "stocks_sell": "0.28%", "futures_sell": "0.08%",
             "buy": "0%", "options": "excluded",
         },
-        "tracking_frequency": "each independent scanner workflow run only",
+        "tracking_frequency": "standalone monitor invocation" if monitor_only else "each independent scanner workflow run",
+        "monitor_only": monitor_only,
         "real_orders_enabled": False,
     }
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps(report["independent_virtual_ledger"], ensure_ascii=False))
-    return report["independent_virtual_ledger"]
+    if not monitor_only:
+        report["independent_virtual_ledger"] = ledger_report
+        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(ledger_report, ensure_ascii=False))
+    return ledger_report
 
 
 if __name__ == "__main__":
