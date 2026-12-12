@@ -31,9 +31,10 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-12T18:40:54.019790+00:00"
+      "updated_at": "2026-12-12T18:40:54.019790+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     }
   ],
-  "updated_at": "2026-12-12T18:40:54.019790+00:00",
-  "last_run_id": "49010714752"
+  "updated_at": "2026-12-12T19:06:47.308023+00:00",
+  "last_run_id": "49013354019"
 }
