@@ -71,7 +71,8 @@ def _daily_trigger(bars: list[dict[str, Any]]) -> dict[str, Any] | None:
 
 
 def scan_history(client, instruments: list[dict[str, Any]], *,
-                 now: datetime | None = None, budget_seconds: int = 900) -> dict[str, Any]:
+                 now: datetime | None = None, budget_seconds: int = 900,
+                 request_spacing_seconds: float = 0.12) -> dict[str, Any]:
     """Read-only broad-market H1/D1 discovery; no plans, persistence or orders."""
     current = now or datetime.now(timezone.utc)
     if current.tzinfo is None:
@@ -81,6 +82,16 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
     candidates, errors = [], []
     stale = history_ok = scanned = 0
     h1_start, d1_start = current - timedelta(days=30), current - timedelta(days=120)
+    last_request_at = 0.0
+
+    def fetch(symbol: str, timeframe: str, start: datetime) -> list[dict[str, Any]]:
+        nonlocal last_request_at
+        wait = request_spacing_seconds - (time.monotonic() - last_request_at)
+        if last_request_at and wait > 0:
+            time.sleep(wait)
+        result = client.historical_bars(symbol, timeframe, start, current)
+        last_request_at = time.monotonic()
+        return result
 
     for instrument in instruments:
         if time.monotonic() >= deadline:
@@ -135,6 +146,7 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
         "errors_count": len(errors), "errors_sample": errors[:25],
         "candidates_count": len(candidates), "candidates": candidates,
         "elapsed_seconds": elapsed, "budget_seconds": budget_seconds,
+        "request_spacing_seconds": request_spacing_seconds,
         "history_windows": {"H1_days": 30, "D1_days": 120},
         "capabilities_used": {
             "finam_active_instrument_directory": True, "finam_h1_d1_history": True,
