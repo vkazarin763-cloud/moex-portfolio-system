@@ -128,7 +128,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "37a3b6fb049c70244bbb607a91a21a6327b4afaf7dd495ded2b9ad804c0b563b",
@@ -160,7 +160,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "75709120f33d47e7198dddb22a9c5a9343b46354fbcc36d252c077d88a2f09c9",
@@ -192,7 +192,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "b71c5dd4f3ad75b852977a4aed9bee0b0041834f7b329ab0ddc530f8190c2090",
@@ -289,7 +289,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "9d529449c482ba8bf15a5a2b401391e33b1e16afa0c233c2860dff6bf4f76621",
@@ -385,7 +385,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "67bd28ab4cf8a85659eef6f2c372375165059b15ad5ede2b74ce7f0eeef14274",
@@ -417,7 +417,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "d2c3e8110bdcc1107aa907577f73fa006393c7ddd734b8da696e65d09332b1b0",
@@ -482,7 +482,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "b729b2d40a2dd4b3d97739d507cad64665049fd1eb27f7e62fba3e1f5279d440",
@@ -514,7 +514,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "1069a1ed6b2675d7a7a14b2fbe2029cecca2ebd77e892cef0b19d407da885a2e",
@@ -546,7 +546,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "65d35693923336992125e2d43d12ccb17eae3d5570318dcbfd345da191010237",
@@ -642,7 +642,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "2b2c791c86d3baa167925c2690efcfa33633a7e7b4db276380c4f30ecb616093",
@@ -674,7 +674,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "c7a022b113e762b42436aff2ada7961a3ce697d76591b7def3c49e48281c31ad",
@@ -706,7 +706,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "ef45d69f2ea2dd09ba78c95d461fdefd51212ad8cd63c4e972a5969efea77b0a",
@@ -738,7 +738,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "12697a38437f6bd435ee55f5777502a68c7b26a978226e9cd8137977963adb41",
@@ -770,7 +770,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     },
     {
       "trade_id": "4298affb8148eda5b77d4c20fa334fd6de3f86b1a395c46d09e7eb6d37e684c2",
@@ -802,11 +802,11 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T16:00:34.406546+00:00"
+      "updated_at": "2026-12-13T16:10:22.293921+00:00"
     }
   ],
-  "updated_at": "2026-12-13T16:00:34.406546+00:00",
-  "last_run_id": "49130207883",
+  "updated_at": "2026-12-13T16:10:22.293921+00:00",
+  "last_run_id": "49131296030",
   "performance": {
     "version": "1.0",
     "scope": "independent Finam scanner virtual trades only; commissions included in net results",
@@ -888,6 +888,6 @@
         "average_net_R": -2.6447
       }
     },
-    "updated_at": "2026-12-13T16:00:34.406546+00:00"
+    "updated_at": "2026-12-13T16:10:22.293921+00:00"
   }
 }
