@@ -3133,7 +3133,8 @@
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-13T15:00:00+00:00",
       "last_closed_h1": 33.39,
-      "last_processed_h1_at": "2026-12-13T15:00:00+00:00"
+      "last_processed_h1_at": "2026-12-13T15:00:00+00:00",
+      "last_data_error": "HTTPError: 429 Client Error: Too Many Requests for url: https://api.finam.ru/v1/instruments/AFLT@MISX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-13T19%3A01%3A12.442483Z&interval"
     },
     {
       "experiment_id": "6ee3d925b5169c18da21cc69640f380748e5e9075863d98db78286a9a16e7ca0",
@@ -5128,8 +5129,8 @@
       "last_closed_h1": 435.5
     }
   ],
-  "updated_at": "2026-12-13T18:59:29.861936+00:00",
-  "last_run_id": "49149352573",
+  "updated_at": "2026-12-13T19:01:12.442483+00:00",
+  "last_run_id": "49149851108",
   "summary": {
     "baseline_tp3": {
       "trades": 59,
