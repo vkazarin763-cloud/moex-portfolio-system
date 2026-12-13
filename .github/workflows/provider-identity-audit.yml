@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Restore compressed signal archive
+        run: python -m signal_hub.archive_storage restore
       - name: Audit provider identities (read-only)
         run: python scripts/audit_provider_identity.py
       - name: Upload provider identity report
