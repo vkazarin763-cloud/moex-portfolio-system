@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from signal_hub.supabase_import import (
     _canonical_import_value,
     _convert_value,
+    _column_type_map,
     build_dry_run,
 )
 
@@ -87,6 +88,28 @@ class SupabaseImportPreflightTests(unittest.TestCase):
         source = datetime.fromisoformat("2026-12-13T10:30:00+03:00")
         destination = datetime(2026, 12, 13, 7, 30, tzinfo=timezone.utc)
         self.assertEqual(_canonical_import_value(source), _canonical_import_value(destination))
+
+    def test_destination_column_order_is_not_significant(self):
+        expected = ["canonical_signal_id", "source", "source_url", "first_seen_at"]
+        actual = [
+            ("canonical_signal_id", "text"),
+            ("first_seen_at", "timestamp with time zone"),
+            ("source", "text"),
+            ("source_url", "text"),
+        ]
+        self.assertEqual(
+            _column_type_map("signal_observations", expected, actual),
+            {
+                "canonical_signal_id": "text",
+                "source": "text",
+                "source_url": "text",
+                "first_seen_at": "timestamp with time zone",
+            },
+        )
+
+    def test_destination_column_validation_rejects_missing_and_extra_columns(self):
+        with self.assertRaisesRegex(ValueError, "destination columns differ"):
+            _column_type_map("signals", ["id", "source"], [("id", "text"), ("other", "text")])
 
 
 if __name__ == "__main__":

@@ -174,6 +174,16 @@ def _convert_value(value: Any, data_type: str, table: str, column: str) -> Any:
     raise ValueError(f"{label}: unsupported destination type {data_type!r}; refusing import")
 
 
+def _column_type_map(table: str, expected_columns: list[str], actual_rows: list[tuple[Any, ...]]) -> dict[str, str]:
+    actual_columns = [row[0] for row in actual_rows]
+    missing = sorted(set(expected_columns) - set(actual_columns))
+    extra = sorted(set(actual_columns) - set(expected_columns))
+    if missing or extra or len(actual_columns) != len(expected_columns):
+        raise ValueError(f"{table}: destination columns differ; missing={missing}, extra={extra}")
+    # PostgreSQL column ordinal order is not semantically significant.
+    return {row[0]: row[1] for row in actual_rows}
+
+
 def _verify_destination(cursor: Any, metadata: dict[str, Any]) -> dict[str, dict[str, str]]:
     column_types: dict[str, dict[str, str]] = {}
     for table, expected in metadata.items():
@@ -183,10 +193,8 @@ def _verify_destination(cursor: Any, metadata: dict[str, Any]) -> dict[str, dict
             (SCHEMA, table),
         )
         actual = cursor.fetchall()
-        actual_columns = [row[0] for row in actual]
-        if actual_columns != expected["columns"]:
-            raise ValueError(f"{table}: destination columns differ; expected {expected['columns']}, got {actual_columns}")
-        column_types[table] = {row[0]: row[1] for row in actual}
+        # Inserts and read-back hashes address columns by explicit names.
+        column_types[table] = _column_type_map(table, expected["columns"], actual)
         cursor.execute(
             "SELECT kcu.column_name FROM information_schema.table_constraints tc "
             "JOIN information_schema.key_column_usage kcu "
