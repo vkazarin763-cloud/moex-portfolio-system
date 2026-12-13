@@ -7,6 +7,8 @@ import json
 import os
 import sqlite3
 from collections import defaultdict, deque
+from datetime import date, datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +19,20 @@ BATCH_SIZE = 500
 def _canonical(value: Any) -> Any:
     if isinstance(value, bytes):
         return {"__sqlite_type__": "blob", "base64": base64.b64encode(value).decode("ascii")}
+    return value
+
+
+def _canonical_import_value(value: Any) -> Any:
+    if isinstance(value, bytes):
+        return {"__type__": "bytea", "base64": base64.b64encode(value).decode("ascii")}
+    if isinstance(value, datetime):
+        if value.tzinfo is None:
+            raise ValueError("Naive datetime cannot be hash-verified as timestamptz")
+        return {"__type__": "timestamptz", "value": value.astimezone(timezone.utc).isoformat()}
+    if isinstance(value, date):
+        return {"__type__": "date", "value": value.isoformat()}
+    if isinstance(value, Decimal):
+        return {"__type__": "numeric", "value": str(value)}
     return value
 
 
@@ -58,7 +74,6 @@ def _source_metadata(connection: sqlite3.Connection) -> tuple[dict[str, Any], li
             "foreign_keys": foreign_keys,
         }
 
-    # Parent tables must be inserted before their children.
     indegree = {table: len(parents) for table, parents in dependencies.items()}
     children: dict[str, set[str]] = defaultdict(set)
     for child, parents in dependencies.items():
@@ -117,16 +132,61 @@ def build_dry_run(database: str | Path = "data/signals.sqlite3") -> dict[str, An
         connection.close()
 
 
-def _verify_destination(cursor: Any, metadata: dict[str, Any]) -> None:
+def _convert_value(value: Any, data_type: str, table: str, column: str) -> Any:
+    if value is None:
+        return None
+    label = f"{table}.{column}"
+    if data_type == "timestamp with time zone":
+        try:
+            parsed = value if isinstance(value, datetime) else datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{label}: invalid timestamptz value {value!r}") from exc
+        if parsed.tzinfo is None:
+            raise ValueError(f"{label}: timestamp has no timezone; refusing ambiguous conversion")
+        return parsed.astimezone(timezone.utc)
+    if data_type == "date":
+        try:
+            return value if isinstance(value, date) and not isinstance(value, datetime) else date.fromisoformat(str(value))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{label}: invalid date value {value!r}") from exc
+    if data_type == "boolean":
+        if value in (0, 1, False, True):
+            return bool(value)
+        raise ValueError(f"{label}: expected SQLite boolean 0/1, got {value!r}")
+    if data_type in ("smallint", "integer", "bigint"):
+        if isinstance(value, bool):
+            return int(value)
+        if isinstance(value, int):
+            return value
+        raise ValueError(f"{label}: expected integer, got {type(value).__name__}")
+    if data_type in ("real", "double precision"):
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return float(value)
+        raise ValueError(f"{label}: expected numeric value, got {type(value).__name__}")
+    if data_type in ("text", "character varying", "character"):
+        if isinstance(value, str):
+            return value
+        raise ValueError(f"{label}: expected text, got {type(value).__name__}")
+    if data_type == "bytea":
+        if isinstance(value, bytes):
+            return value
+        raise ValueError(f"{label}: expected BLOB/bytes, got {type(value).__name__}")
+    raise ValueError(f"{label}: unsupported destination type {data_type!r}; refusing import")
+
+
+def _verify_destination(cursor: Any, metadata: dict[str, Any]) -> dict[str, dict[str, str]]:
+    column_types: dict[str, dict[str, str]] = {}
     for table, expected in metadata.items():
         cursor.execute(
-            "SELECT column_name FROM information_schema.columns "
+            "SELECT column_name, data_type, is_nullable FROM information_schema.columns "
             "WHERE table_schema=%s AND table_name=%s ORDER BY ordinal_position",
             (SCHEMA, table),
         )
-        actual_columns = [row[0] for row in cursor.fetchall()]
+        actual = cursor.fetchall()
+        actual_columns = [row[0] for row in actual]
         if actual_columns != expected["columns"]:
             raise ValueError(f"{table}: destination columns differ; expected {expected['columns']}, got {actual_columns}")
+        column_types[table] = {row[0]: row[1] for row in actual}
         cursor.execute(
             "SELECT kcu.column_name FROM information_schema.table_constraints tc "
             "JOIN information_schema.key_column_usage kcu "
@@ -142,6 +202,39 @@ def _verify_destination(cursor: Any, metadata: dict[str, Any]) -> None:
         count = cursor.fetchone()[0]
         if count:
             raise ValueError(f"{table}: destination is not empty ({count} rows); refusing import")
+    return column_types
+
+
+def _source_import_hash(
+    source_conn: sqlite3.Connection,
+    table: str,
+    metadata: dict[str, Any],
+    column_types: dict[str, str],
+) -> str:
+    columns = metadata["columns"]
+    order = ", ".join(_quote(name) for name in metadata["primary_key"])
+    digest = hashlib.sha256()
+    for row in source_conn.execute(f"SELECT * FROM {_quote(table)} ORDER BY {order}"):
+        payload = {
+            column: _canonical_import_value(_convert_value(row[column], column_types[column], table, column))
+            for column in columns
+        }
+        digest.update(_dump(payload))
+    return digest.hexdigest()
+
+
+def _destination_import_hash(cursor: Any, table: str, metadata: dict[str, Any]) -> str:
+    columns = metadata["columns"]
+    order = ", ".join(_quote(name) for name in metadata["primary_key"])
+    cursor.execute(
+        f"SELECT {', '.join(_quote(name) for name in columns)} "
+        f"FROM {SCHEMA}.{_quote(table)} ORDER BY {order}"
+    )
+    digest = hashlib.sha256()
+    for row in cursor.fetchall():
+        payload = {column: _canonical_import_value(row[index]) for index, column in enumerate(columns)}
+        digest.update(_dump(payload))
+    return digest.hexdigest()
 
 
 def apply_import(database: str | Path = "data/signals.sqlite3") -> dict[str, Any]:
@@ -161,11 +254,16 @@ def apply_import(database: str | Path = "data/signals.sqlite3") -> dict[str, Any
         metadata, order = _source_metadata(source_conn)
         result = build_dry_run(source)
         imported: dict[str, int] = {}
+        verified_hashes: dict[str, str] = {}
         with psycopg.connect(dsn, connect_timeout=15) as target:
             with target.cursor() as cursor:
                 cursor.execute("SET LOCAL search_path TO moex, public")
                 cursor.execute("SELECT pg_advisory_xact_lock(hashtext('moex_sqlite_initial_import_v1'))")
-                _verify_destination(cursor, metadata)
+                column_types = _verify_destination(cursor, metadata)
+                source_hashes = {
+                    table: _source_import_hash(source_conn, table, metadata[table], column_types[table])
+                    for table in metadata
+                }
                 for table in order:
                     columns = metadata[table]["columns"]
                     insert = sql.SQL("INSERT INTO {}.{} ({}) VALUES ({})").format(
@@ -176,7 +274,10 @@ def apply_import(database: str | Path = "data/signals.sqlite3") -> dict[str, Any
                     select = f"SELECT * FROM {_quote(table)} ORDER BY " + ", ".join(_quote(k) for k in metadata[table]["primary_key"])
                     batch = []
                     for row in source_conn.execute(select):
-                        batch.append(tuple(row[column] for column in columns))
+                        batch.append(tuple(
+                            _convert_value(row[column], column_types[table][column], table, column)
+                            for column in columns
+                        ))
                         if len(batch) >= BATCH_SIZE:
                             cursor.executemany(insert, batch)
                             batch.clear()
@@ -187,9 +288,12 @@ def apply_import(database: str | Path = "data/signals.sqlite3") -> dict[str, Any
                     expected_count = result["tables"][table]["rows"]
                     if actual_count != expected_count:
                         raise ValueError(f"{table}: imported row count {actual_count} != source {expected_count}")
+                    actual_hash = _destination_import_hash(cursor, table, metadata[table])
+                    if actual_hash != source_hashes[table]:
+                        raise ValueError(f"{table}: destination SHA-256 differs after import; rolling back transaction")
                     imported[table] = actual_count
+                    verified_hashes[table] = actual_hash
 
-                # Explicitly imported identity values do not advance their sequences.
                 cursor.execute(
                     "SELECT table_name, column_name FROM information_schema.columns "
                     "WHERE table_schema=%s AND is_identity='YES'",
@@ -197,14 +301,17 @@ def apply_import(database: str | Path = "data/signals.sqlite3") -> dict[str, Any
                 )
                 for table, column in cursor.fetchall():
                     cursor.execute(
-                        sql.SQL("SELECT pg_get_serial_sequence(%s, %s)").format(),
+                        "SELECT pg_get_serial_sequence(%s, %s)",
                         (f"{SCHEMA}.{table}", column),
                     )
                     sequence = cursor.fetchone()[0]
                     if sequence:
                         cursor.execute(
-                            sql.SQL("SELECT setval(%s::regclass, GREATEST(COALESCE((SELECT MAX({}) FROM {}.{}), 1), 1), "
-                                    "EXISTS (SELECT 1 FROM {}.{}))").format(
+                            sql.SQL(
+                                "SELECT setval(%s::regclass, "
+                                "GREATEST(COALESCE((SELECT MAX({}) FROM {}.{}), 1), 1), "
+                                "EXISTS (SELECT 1 FROM {}.{}))"
+                            ).format(
                                 sql.Identifier(column), sql.Identifier(SCHEMA), sql.Identifier(table),
                                 sql.Identifier(SCHEMA), sql.Identifier(table),
                             ),
@@ -215,6 +322,7 @@ def apply_import(database: str | Path = "data/signals.sqlite3") -> dict[str, Any
             "table_count": len(imported),
             "total_rows": sum(imported.values()),
             "imported_rows": imported,
+            "verified_sha256": verified_hashes,
             "transaction": "committed",
         }
     finally:

@@ -1,8 +1,13 @@
 import json
 import sqlite3
 import unittest
+from datetime import datetime, timezone
 
-from signal_hub.supabase_import import build_dry_run
+from signal_hub.supabase_import import (
+    _canonical_import_value,
+    _convert_value,
+    build_dry_run,
+)
 
 
 class SupabaseImportPreflightTests(unittest.TestCase):
@@ -58,6 +63,30 @@ class SupabaseImportPreflightTests(unittest.TestCase):
             con.close()
             with self.assertRaisesRegex(ValueError, "cycle"):
                 build_dry_run(db)
+
+    def test_sqlite_integer_flags_are_converted_to_postgres_boolean(self):
+        self.assertIs(_convert_value(0, "boolean", "flags", "enabled"), False)
+        self.assertIs(_convert_value(1, "boolean", "flags", "enabled"), True)
+        with self.assertRaisesRegex(ValueError, "expected SQLite boolean"):
+            _convert_value(2, "boolean", "flags", "enabled")
+
+    def test_timestamptz_conversion_requires_explicit_timezone(self):
+        converted = _convert_value(
+            "2026-12-13T10:30:00+03:00", "timestamp with time zone", "events", "created_at"
+        )
+        self.assertEqual(converted, datetime(2026, 12, 13, 7, 30, tzinfo=timezone.utc))
+        with self.assertRaisesRegex(ValueError, "no timezone"):
+            _convert_value("2026-12-13T10:30:00", "timestamp with time zone", "events", "created_at")
+
+    def test_date_and_numeric_conversion(self):
+        from datetime import date
+        self.assertEqual(_convert_value("2026-12-13", "date", "ideas", "expires"), date(2026, 12, 13))
+        self.assertEqual(_convert_value(12, "double precision", "prices", "value"), 12.0)
+
+    def test_readback_hash_normalizes_timezone_equivalently(self):
+        source = datetime.fromisoformat("2026-12-13T10:30:00+03:00")
+        destination = datetime(2026, 12, 13, 7, 30, tzinfo=timezone.utc)
+        self.assertEqual(_canonical_import_value(source), _canonical_import_value(destination))
 
 
 if __name__ == "__main__":
