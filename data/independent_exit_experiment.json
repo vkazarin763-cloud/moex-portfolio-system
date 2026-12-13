@@ -3728,7 +3728,8 @@
       },
       "h1_status": "awaiting_first_post_entry_closed_h1",
       "last_closed_h1_at": "2026-12-13T13:00:00+00:00",
-      "last_closed_h1": 435.6
+      "last_closed_h1": 435.6,
+      "last_data_error": "HTTPError: 429 Client Error: Too Many Requests for url: https://api.finam.ru/v1/instruments/CCG7@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-13T14%3A39%3A17.653122Z&interval"
     },
     {
       "experiment_id": "9720d837d5d4e2ef14bd57760c2119e425797b835a032605502af446fa16c754",
@@ -4073,23 +4074,109 @@
       "h1_status": "awaiting_first_post_entry_closed_h1",
       "last_closed_h1_at": "2026-12-13T13:00:00+00:00",
       "last_closed_h1": 20.27
+    },
+    {
+      "experiment_id": "d12ec9099ea5b40e5226348f30f4b0becace16fce81df407055a3518cc148a04",
+      "instrument": "ALRS@MISX",
+      "instrument_type": "stock",
+      "direction": "SHORT",
+      "opened_at": "2026-12-13T14:39:17.653122+00:00",
+      "entry": 20.27,
+      "stop": 20.41285714,
+      "targets": [
+        19.96,
+        19.88857143,
+        19.78142857
+      ],
+      "original_stop": 20.41285714,
+      "original_targets": [
+        19.96,
+        19.88857143,
+        19.78142857
+      ],
+      "atr_h1_14": 0.06428571,
+      "contract_multiplier": 1.0,
+      "opening_commission": 0.056756,
+      "source_signal_created_at": "2026-12-13T14:31:53.642285+00:00",
+      "real_orders_enabled": false,
+      "baseline_tp3": {
+        "status": "open",
+        "model": "baseline_tp3",
+        "stop": 20.41285714,
+        "targets": [
+          19.96,
+          19.88857143,
+          19.78142857
+        ],
+        "remaining": 1.0,
+        "gross_realized": 0.0,
+        "closing_commission": 0.0,
+        "opening_commission": 0.056756,
+        "net_realized": null,
+        "exit_reason": null,
+        "exit_at": null,
+        "risk_cash": 0.14285714000000027,
+        "risk_distance": 0.14285714000000027,
+        "targets_filled": [],
+        "trail_stop": null,
+        "trail_active": false,
+        "extreme_since_trail": null,
+        "last_mark": 20.27,
+        "max_favorable_R": 0.0,
+        "max_adverse_R": 0.0,
+        "partial_realized_net": 0.0
+      },
+      "atr_min_stop_runner": {
+        "status": "open",
+        "model": "atr_min_stop_runner",
+        "stop": 20.41285714,
+        "targets": [
+          20.055714289999997,
+          19.91285715,
+          19.69857144
+        ],
+        "remaining": 1.0,
+        "gross_realized": 0.0,
+        "closing_commission": 0.0,
+        "opening_commission": 0.056756,
+        "net_realized": null,
+        "exit_reason": null,
+        "exit_at": null,
+        "risk_cash": 0.14285714000000027,
+        "risk_distance": 0.14285714000000027,
+        "targets_filled": [],
+        "trail_stop": null,
+        "trail_active": false,
+        "extreme_since_trail": null,
+        "last_mark": 20.27,
+        "max_favorable_R": 0.0,
+        "max_adverse_R": 0.0,
+        "partial_realized_net": 0.0
+      },
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T13:00:00+00:00",
+      "last_closed_h1": 20.27
     }
   ],
-  "updated_at": "2026-12-13T14:31:24.101241+00:00",
-  "last_run_id": "49121293740",
+  "updated_at": "2026-12-13T14:39:17.653122+00:00",
+  "last_run_id": "49121865961",
   "summary": {
     "baseline_tp3": {
-      "trades": 47,
-      "open": 45,
+      "trades": 48,
+      "open": 46,
       "closed": 2,
       "wins": 0,
       "losses": 2,
       "win_rate_percent": 0.0,
       "realized_net_pnl": -22.70398571,
       "partial_realized_net_pnl_open": 0.0,
-      "open_remaining_quantity": 45.0,
-      "average_max_favorable_R": 0.225,
-      "average_max_adverse_R": 0.2579,
+      "open_remaining_quantity": 46.0,
+      "average_max_favorable_R": 0.2203,
+      "average_max_adverse_R": 0.2526,
       "average_net_R": -2.8578,
       "exit_reasons": {
         "STOP": 2,
@@ -4102,17 +4189,17 @@
       }
     },
     "atr_min_stop_runner": {
-      "trades": 47,
-      "open": 45,
+      "trades": 48,
+      "open": 46,
       "closed": 2,
       "wins": 0,
       "losses": 2,
       "win_rate_percent": 0.0,
       "realized_net_pnl": -24.76112857,
       "partial_realized_net_pnl_open": 0.0,
-      "open_remaining_quantity": 45.0,
-      "average_max_favorable_R": 0.2193,
-      "average_max_adverse_R": 0.2392,
+      "open_remaining_quantity": 46.0,
+      "average_max_favorable_R": 0.2147,
+      "average_max_adverse_R": 0.2343,
       "average_net_R": -2.4201,
       "exit_reasons": {
         "STOP": 2,
