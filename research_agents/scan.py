@@ -39,7 +39,7 @@ def run() -> dict:
         run_id = int(os.environ["GITHUB_RUN_ID"])
         report["persistence"] = {
             "provider": "supabase_postgres",
-            "status": "pending",
+            "status": "saved",
             "run_id": run_id,
             "rotation_start_offset": start_offset,
             "next_offset": (start_offset + history["instruments_scanned"]) % max(1, len(instruments)),
@@ -73,6 +73,7 @@ def run() -> dict:
         "candidates": history["candidates_count"],
         "errors": history["errors_count"],
         "agent_review": agent_review,
+        "adaptive_shadow_experiment": report.get("adaptive_shadow_experiment"),
         "supabase_persisted": True,
         "real_orders_enabled": False,
     }, ensure_ascii=False))
