@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from signal_hub.finam_marketdata import FinamMarketData
 from .discovery import scan_history
 from .graph import build_graph
+from .storage import connect_database, load_scan_offset, persist_scan_result, rotate_universe
 
 
 OUTPUT = Path("langgraph_market_discovery.json")
@@ -13,19 +15,34 @@ OUTPUT = Path("langgraph_market_discovery.json")
 
 def run() -> dict:
     client = FinamMarketData()
-    result = build_graph(client_factory=lambda: client).invoke({})
-    history = scan_history(client, result.get("instruments", []), budget_seconds=900)
-    report = {
-        "scanner": "langgraph_independent_market_scanner",
-        "mode": history["mode"],
-        "universe": {
-            "status": result.get("status", "ERROR"),
-            "counts": result.get("counts", {}),
-        },
-        "history_discovery": history,
-        "real_orders_enabled": False,
-    }
-    OUTPUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    universe = build_graph(client_factory=lambda: client).invoke({})
+    instruments = universe.get("instruments", [])
+    with connect_database() as connection:
+        start_offset = load_scan_offset(connection, instruments)
+        scan_instruments = rotate_universe(instruments, start_offset)
+        history = scan_history(client, scan_instruments, budget_seconds=900)
+        report = {
+            "scanner": "langgraph_independent_market_scanner",
+            "mode": history["mode"],
+            "universe": {
+                "status": universe.get("status", "ERROR"),
+                "counts": universe.get("counts", {}),
+            },
+            "history_discovery": history,
+            "real_orders_enabled": False,
+        }
+        run_id = int(os.environ["GITHUB_RUN_ID"])
+        persist_scan_result(
+            connection, run_id, report, start_offset, len(instruments), instruments
+        )
+        report["persistence"] = {
+            "provider": "supabase_postgres",
+            "status": "saved",
+            "run_id": run_id,
+            "rotation_start_offset": start_offset,
+            "next_offset": (start_offset + history["instruments_scanned"]) % max(1, len(instruments)),
+        }
+        OUTPUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "scanner": report["scanner"],
         "mode": report["mode"],
@@ -35,6 +52,7 @@ def run() -> dict:
         "fresh_history": history["history_valid_and_fresh"],
         "candidates": history["candidates_count"],
         "errors": history["errors_count"],
+        "supabase_persisted": True,
         "real_orders_enabled": False,
     }, ensure_ascii=False))
     return report
