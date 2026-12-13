@@ -283,7 +283,7 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
         "fresh_history": 0, "no_d1_trigger": 0, "d1_trigger_found": 0,
         "h1_or_d1_confirmation_failed": 0, "low_activity_failed": 0,
         "quote_or_plan_unavailable": 0, "liquidity_failed": 0,
-        "liquidity_passed": 0,
+        "liquidity_passed": 0, "scan_errors": 0,
     }
     h1_start, d1_start = current - timedelta(days=30), current - timedelta(days=120)
     last_request_at = 0.0
@@ -355,6 +355,7 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
                 continue
             if d1_age < timedelta(0) or d1_age > timedelta(days=5):
                 stale += 1
+                stage_counts["stale_history"] += 1
                 continue
             history_ok += 1
             stage_counts["fresh_history"] += 1
@@ -467,6 +468,7 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
                 "data_quality": {"h1": h1_quality, "d1": d1_quality},
             })
         except Exception as exc:
+            stage_counts["scan_errors"] += 1
             errors.append({"symbol": symbol, "error": f"{type(exc).__name__}: {str(exc)[:240]}"})
 
     elapsed = round(time.monotonic() - started, 2)
