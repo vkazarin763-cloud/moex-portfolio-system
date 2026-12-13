@@ -7,6 +7,7 @@ from signal_hub.supabase_import import (
     _canonical_import_value,
     _convert_value,
     _column_type_map,
+    _destination_order_by,
     build_dry_run,
 )
 
@@ -110,6 +111,19 @@ class SupabaseImportPreflightTests(unittest.TestCase):
     def test_destination_column_validation_rejects_missing_and_extra_columns(self):
         with self.assertRaisesRegex(ValueError, "destination columns differ"):
             _column_type_map("signals", ["id", "source"], [("id", "text"), ("other", "text")])
+
+
+    def test_destination_text_primary_key_uses_binary_compatible_collation(self):
+        self.assertEqual(
+            _destination_order_by(["signal_id"], {"signal_id": "text"}),
+            '"signal_id" COLLATE "C"',
+        )
+
+    def test_destination_numeric_primary_key_keeps_native_ordering(self):
+        self.assertEqual(
+            _destination_order_by(["id"], {"id": "bigint"}),
+            '"id"',
+        )
 
 
 if __name__ == "__main__":

@@ -231,9 +231,23 @@ def _source_import_hash(
     return digest.hexdigest()
 
 
-def _destination_import_hash(cursor: Any, table: str, metadata: dict[str, Any]) -> str:
+def _destination_order_by(primary_key: list[str], column_types: dict[str, str]) -> str:
+    # SQLite's default text-key ordering is bytewise (BINARY). PostgreSQL's
+    # database collation may differ, so use C collation for text keys only.
+    parts = []
+    for name in primary_key:
+        quoted = _quote(name)
+        if column_types[name] in ("text", "character varying", "character"):
+            quoted += ' COLLATE "C"'
+        parts.append(quoted)
+    return ", ".join(parts)
+
+
+def _destination_import_hash(
+    cursor: Any, table: str, metadata: dict[str, Any], column_types: dict[str, str]
+) -> str:
     columns = metadata["columns"]
-    order = ", ".join(_quote(name) for name in metadata["primary_key"])
+    order = _destination_order_by(metadata["primary_key"], column_types)
     cursor.execute(
         f"SELECT {', '.join(_quote(name) for name in columns)} "
         f"FROM {SCHEMA}.{_quote(table)} ORDER BY {order}"
@@ -296,7 +310,7 @@ def apply_import(database: str | Path = "data/signals.sqlite3") -> dict[str, Any
                     expected_count = result["tables"][table]["rows"]
                     if actual_count != expected_count:
                         raise ValueError(f"{table}: imported row count {actual_count} != source {expected_count}")
-                    actual_hash = _destination_import_hash(cursor, table, metadata[table])
+                    actual_hash = _destination_import_hash(cursor, table, metadata[table], column_types[table])
                     if actual_hash != source_hashes[table]:
                         raise ValueError(f"{table}: destination SHA-256 differs after import; rolling back transaction")
                     imported[table] = actual_count
