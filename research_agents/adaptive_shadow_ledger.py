@@ -279,13 +279,13 @@ def run_adaptive_shadow_experiment(report: dict[str, Any], client) -> dict[str, 
                 max(opened - timedelta(days=30), now - timedelta(days=30)), now,
             )
             bars, quality = _clean_closed_bars(raw, timeframe="H1", now=now)
-            bars = [bar for bar in bars if bar["timestamp"] >= opened]
             if not bars or now - (bars[-1]["timestamp"] + timedelta(hours=1)) > timedelta(hours=3):
                 stale += 1
                 trade["last_h1_status"] = "stale_or_missing"
                 continue
+            post_entry_bars = [bar for bar in bars if bar["timestamp"] >= opened]
             last = _time(trade.get("last_processed_h1_at"))
-            new_bars = [bar for bar in bars if last is None or bar["timestamp"] > last]
+            new_bars = [bar for bar in post_entry_bars if last is None or bar["timestamp"] > last]
             trade["h1_data_quality"] = quality
             for bar in new_bars:
                 history = [item for item in bars if item["timestamp"] <= bar["timestamp"]]
