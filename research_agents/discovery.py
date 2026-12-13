@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import math
+import os
 import time
+from statistics import median
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -230,9 +232,48 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
                     plan = _trade_plan_from_quote(raw_h1, fetch_quote(symbol), trigger["direction"], now=datetime.now(timezone.utc))
                 except Exception as quote_exc:
                     errors.append({"symbol": symbol, "error": f"quote {type(quote_exc).__name__}: {str(quote_exc)[:180]}"})
+            _attach_volumes(h1, raw_h1)
+            recent_volumes = [bar.get("volume") for bar in h1[-20:]]
+            positive_volumes = [value for value in recent_volumes if value is not None and value > 0]
+            active_h1_bars = len(positive_volumes)
+            median_h1_volume = median(positive_volumes) if positive_volumes else None
+            try:
+                max_spread_pct = float(os.getenv("RESEARCH_MAX_SPREAD_PCT", "0.5"))
+            except ValueError:
+                max_spread_pct = 0.5
+            try:
+                min_active_h1_bars = max(1, min(20, int(os.getenv("RESEARCH_MIN_ACTIVE_H1_BARS", "15"))))
+            except ValueError:
+                min_active_h1_bars = 15
+            spread_pct = plan.get("spread_pct") if plan.get("available") else None
+            liquidity_ok = (
+                plan.get("available") is True
+                and spread_pct is not None and spread_pct <= max_spread_pct
+                and active_h1_bars >= min_active_h1_bars
+                and median_h1_volume is not None and median_h1_volume > 0
+            )
+            technical = {
+                "h1_confirmed": True,
+                "trend_confirmed": True,
+                "liquidity_confirmed": liquidity_ok,
+                "liquidity_metrics": {
+                    "spread_pct": spread_pct,
+                    "max_spread_pct": max_spread_pct,
+                    "active_h1_bars": active_h1_bars,
+                    "h1_bars_checked": min(20, len(h1)),
+                    "minimum_active_h1_bars": min_active_h1_bars,
+                    "median_positive_h1_volume": round(median_h1_volume, 8) if median_h1_volume is not None else None,
+                    "reason": None if liquidity_ok else "Спред или активность H1 не прошли консервативную проверку",
+                },
+                "reasons": [
+                    "H1 и D1 подтверждают направление",
+                    "Ликвидность подтверждается только при свежей двусторонней котировке, спреде не выше порога и активности H1",
+                ],
+            }
             candidates.append({
                 **instrument, **trigger,
                 "trade_plan": plan,
+                "technical_confirmation": technical,
                 "status": "technical_candidate_not_trade_approved",
                 "h1_confirmed": True, "d1_trend_confirmed": True,
                 "h1_bars": len(h1), "d1_bars": len(d1),
@@ -257,6 +298,11 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
         "errors_count": len(errors), "errors_sample": errors[:25],
         "low_activity_candidates_rejected": low_activity,
         "minimum_volume_ratio_20d": min_volume_ratio,
+        "liquidity_gate": {
+            "max_spread_pct": float(os.getenv("RESEARCH_MAX_SPREAD_PCT", "0.5")),
+            "minimum_active_h1_bars": int(os.getenv("RESEARCH_MIN_ACTIVE_H1_BARS", "15")),
+            "window_h1_bars": 20,
+        },
         "candidates_count": len(candidates), "candidates": candidates,
         "elapsed_seconds": elapsed, "budget_seconds": budget_seconds,
         "request_spacing_seconds": request_spacing_seconds,
