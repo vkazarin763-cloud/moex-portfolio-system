@@ -1,0 +1,113 @@
+name: M3.10 per-trade exit comparison
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feature/per-trade-risk-management"
+    paths:
+      - "scripts/m3_10_trade_exit_comparison.py"
+      - "tests/test_m3_10_trade_exit_comparison.py"
+      - ".github/workflows/m3-10-trade-exit-comparison.yml"
+  pull_request:
+    paths:
+      - "scripts/trade_risk.py"
+      - "scripts/m3_10_trade_exit_comparison.py"
+      - "tests/test_trade_risk.py"
+      - "tests/test_m3_10_trade_exit_comparison.py"
+      - ".github/workflows/m3-10-trade-exit-comparison.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run risk and M3.10 tests
+        run: python -m unittest tests.test_trade_risk tests.test_m3_10_trade_exit_comparison -v
+
+  research:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify and trust official MOEX issuing root for this job
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=/tmp/russian_trusted_root_ca_pem.crt
+          chain=/tmp/moex-presented-chain.txt
+          bundle=/tmp/moex-ca-bundle.crt
+
+          # MOEX's own access guide directs users to Gosuslugi for these CA certificates.
+          # Download only over HTTPS from the official certificate host.
+          curl --fail --location --proto '=https' --tlsv1.2 \
+            https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt \
+            --output "$root"
+
+          echo "=== Official root certificate identity ==="
+          openssl x509 -in "$root" -noout -subject -issuer -fingerprint -sha256
+          openssl verify -CAfile "$root" "$root"
+
+          echo "=== Compare downloaded official root with the root presented by MOEX ==="
+          openssl s_client -connect iss.moex.com:443 -servername iss.moex.com -showcerts </dev/null >"$chain" 2>/dev/null || true
+          python - "$chain" "$root" <<'PY'
+          import hashlib, re, subprocess, sys, tempfile
+          from pathlib import Path
+          chain_path, root_path = map(Path, sys.argv[1:])
+          root_fp = hashlib.sha256(root_path.read_bytes()).hexdigest()
+          # Compare DER fingerprints, not certificate text or names alone.
+          def fingerprint(path):
+              der = subprocess.check_output(["openssl", "x509", "-in", str(path), "-outform", "DER"])
+              return hashlib.sha256(der).hexdigest()
+          expected = fingerprint(root_path)
+          text = chain_path.read_text(errors="replace")
+          certs = re.findall(r"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----", text, re.S)
+          matches = []
+          with tempfile.TemporaryDirectory() as tmp:
+              for i, pem in enumerate(certs):
+                  p = Path(tmp) / f"cert-{i}.pem"
+                  p.write_text(pem + "\n")
+                  try:
+                      if fingerprint(p) == expected:
+                          matches.append(i)
+                  except subprocess.CalledProcessError:
+                      pass
+          if not matches:
+              raise SystemExit("FAIL: official downloaded root fingerprint does not match any certificate presented by MOEX")
+          print(f"PASS: official root fingerprint matches MOEX chain certificate index {matches[0]}")
+          PY
+
+          # Add only this verified root to a job-local CA bundle; never disable TLS checks.
+          cat /etc/ssl/certs/ca-certificates.crt "$root" > "$bundle"
+          echo "SSL_CERT_FILE=$bundle" >> "$GITHUB_ENV"
+          SSL_CERT_FILE="$bundle" python - <<'PY'
+          import os, ssl
+          from urllib.request import urlopen
+          print("Python trust bundle:", os.environ["SSL_CERT_FILE"])
+          print("Default verify paths:", ssl.get_default_verify_paths())
+          with urlopen("https://iss.moex.com/iss/engines/stock/markets/shares/securities/SBER.json", timeout=20) as response:
+              print("PASS: Python urllib verified MOEX ISS HTTPS; HTTP", response.status)
+          PY
+      - name: Run M1 universe and data quality scan
+        run: python scripts/m1_dynamic_universe.py
+      - name: Run M3.10 trade exit comparison
+        run: python scripts/m3_10_trade_exit_comparison.py
+      - name: Upload M3.10 reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: m3-10-trade-exit-comparison
+          path: |
+            reports/m1_universe.json
+            reports/m3_10_trade_exit_comparison.json
+            reports/m3_10_trade_exit_summary.csv
+            reports/m3_10_trade_journal.csv
