@@ -1,0 +1,103 @@
+from __future__ import annotations
+
+from collections import Counter
+from datetime import datetime, timezone
+from typing import Any, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from signal_hub.finam_marketdata import FinamMarketData
+
+
+class ScanState(TypedDict, total=False):
+    instruments: list[dict[str, Any]]
+    counts: dict[str, int]
+    status: str
+    created_at: str
+
+
+def _qualified_symbol(asset: dict[str, Any]) -> str | None:
+    symbol = asset.get("symbol")
+    ticker = asset.get("ticker")
+    mic = str(asset.get("mic") or "").upper()
+    if ticker and mic and (not symbol or "@" not in str(symbol)):
+        symbol = f"{ticker}@{mic}"
+    if not symbol:
+        return None
+    value = str(symbol).strip().upper()
+    return value if "@" in value else None
+
+
+def _classify_asset(asset: dict[str, Any]) -> str | None:
+    mic = str(asset.get("mic") or "").upper()
+    asset_type = str(asset.get("type") or "").lower()
+    if mic == "MISX":
+        return "stock"
+    if mic in {"RTSX", "RUSX"} and (
+        "future" in asset_type
+        or isinstance(asset.get("future_details"), dict)
+        or isinstance(asset.get("derivative_details"), dict)
+    ):
+        return "future"
+    return None
+
+
+def build_graph(client_factory=FinamMarketData):
+    """Build a read-only graph. The client factory is injectable for offline tests."""
+
+    def discover_universe(state: ScanState) -> ScanState:
+        client = client_factory()
+        client.authenticate()
+        # Reuse the repository's existing Finam active-instrument catalogue.
+        # This is intentionally a universe probe: no quotes, candles, AI calls,
+        # persistent state, Telegram delivery, or trading endpoints are touched.
+        client._load_assets()
+        instruments: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for asset in client._assets_metadata or []:
+            if not isinstance(asset, dict):
+                continue
+            kind = _classify_asset(asset)
+            symbol = _qualified_symbol(asset)
+            if not kind or not symbol or symbol in seen:
+                continue
+            try:
+                # Confirm that the existing adapter resolves the exact Finam symbol.
+                resolved = client.resolve_symbol(symbol)
+            except (LookupError, ValueError):
+                continue
+            seen.add(resolved)
+            instruments.append({
+                "symbol": resolved,
+                "instrument_type": kind,
+                "name": str(asset.get("name") or asset.get("ticker") or resolved),
+                "mic": str(asset.get("mic") or "").upper(),
+                "finam_type": str(asset.get("type") or ""),
+            })
+        instruments.sort(key=lambda item: (item["instrument_type"], item["symbol"]))
+        return {
+            **state,
+            "instruments": instruments,
+            "status": "UNIVERSE_DISCOVERED",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+    def summarize(state: ScanState) -> ScanState:
+        counts = Counter(item["instrument_type"] for item in state.get("instruments", []))
+        return {
+            **state,
+            "counts": {
+                "stocks": counts.get("stock", 0),
+                "futures": counts.get("future", 0),
+                "total": len(state.get("instruments", [])),
+            },
+            "status": "PASS" if state.get("instruments") else "EMPTY_UNIVERSE",
+        }
+
+    builder = StateGraph(ScanState)
+    builder.add_node("discover_universe", discover_universe)
+    builder.add_node("summarize", summarize)
+    builder.add_edge(START, "discover_universe")
+    builder.add_edge("discover_universe", "summarize")
+    builder.add_edge("summarize", END)
+    return builder.compile()
