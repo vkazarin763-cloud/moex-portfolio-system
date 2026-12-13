@@ -16,6 +16,8 @@ class FakeFinam:
              "future_details": {"contract_size": 1000}},
             {"symbol": "SBER-C-30000@RTSX", "ticker": "SBER-C-30000", "mic": "RTSX",
              "type": "option"},
+            {"symbol": "ETF@MISX", "ticker": "ETF", "mic": "MISX", "type": "etf"},
+            {"symbol": "UNKNOWN@MISX", "ticker": "UNKNOWN", "mic": "MISX", "type": "other"},
             {"symbol": "OLD@MISX", "ticker": "OLD", "mic": "MISX", "type": "stock",
              "is_archived": True},
         ]
