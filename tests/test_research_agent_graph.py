@@ -1,6 +1,8 @@
-import pytest
+import importlib.util
+import unittest
 
-pytest.importorskip("langgraph")
+if importlib.util.find_spec("langgraph") is None:
+    raise unittest.SkipTest("LangGraph is installed only in the isolated scanner environment")
 
 from research_agents.graph import build_graph
 
@@ -25,8 +27,9 @@ class FakeFinam:
         return None
 
     def resolve_symbol(self, symbol):
-        if symbol in {"SBER@MISX", "LKOH@MISX", "SiZ6@RTSX"}:
-            return symbol
+        normalized = symbol.upper()
+        if normalized in {"SBER@MISX", "LKOH@MISX", "SIZ6@RTSX"}:
+            return normalized
         raise LookupError(symbol)
 
 
@@ -35,7 +38,7 @@ def test_graph_discovers_only_supported_active_stocks_and_futures():
     assert result["status"] == "PASS"
     assert result["counts"] == {"stocks": 2, "futures": 1, "total": 3}
     assert {item["symbol"] for item in result["instruments"]} == {
-        "SBER@MISX", "LKOH@MISX", "SiZ6@RTSX"
+        "SBER@MISX", "LKOH@MISX", "SIZ6@RTSX"
     }
 
 
