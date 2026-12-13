@@ -10,6 +10,7 @@ from typing import Any
 import requests
 
 from signal_hub.technical_confirmation import _clean_closed_bars, analyze_technical_confirmation
+from research_agents.filter_outcomes import make_observation_key
 
 
 def _volume(bar: dict[str, Any]) -> float | None:
@@ -253,6 +254,23 @@ def _trade_plan_from_quote(raw_h1, quote, direction, *, now, raw_d1=None, trigge
         "execution": "virtual_shadow_only",
     }
 
+def _filter_observation(instrument, trigger, h1, current, *, rejected_at, rejection_reason,
+                        trade_plan=None, liquidity_metrics=None):
+    item = {
+        **instrument, **trigger,
+        "observation_at": current.isoformat(),
+        "observed_h1_at": h1[-1]["timestamp"].isoformat(),
+        "reference_price": round(float(h1[-1]["close"]), 8),
+        "reference_source": "last_closed_h1_close",
+        "rejected_at": rejected_at,
+        "rejection_reason": rejection_reason,
+        "trade_plan": trade_plan or {},
+        "liquidity_metrics": liquidity_metrics or {},
+    }
+    item["observation_key"] = make_observation_key(item)
+    return item
+
+
 def technical_reason(plan, active_h1_bars, median_h1_volume, spread_pct,
                      max_spread_pct, min_active_h1_bars):
     if plan.get("available") is not True:
@@ -367,28 +385,22 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             confirmation = analyze_technical_confirmation(raw_h1, raw_d1, trigger["direction"], now=current)
             if not (confirmation.get("h1_confirmed") and confirmation.get("trend_confirmed")):
                 stage_counts["h1_or_d1_confirmation_failed"] += 1
-                filter_observations.append({
-                    **instrument, **trigger,
-                    "observation_at": current.isoformat(),
-                    "rejected_at": "h1_d1_confirmation",
-                    "rejection_reason": "h1_or_d1_trend_confirmation_failed",
-                    "last_h1_at": h1[-1]["timestamp"].isoformat(),
-                    "last_d1_at": d1[-1]["timestamp"].isoformat(),
-                })
+                filter_observations.append(_filter_observation(
+                    instrument, trigger, h1, current,
+                    rejected_at="h1_d1_confirmation",
+                    rejection_reason="h1_or_d1_trend_confirmation_failed",
+                ))
                 continue
             activity_ratio = trigger.get("volume_ratio_20d")
             if activity_ratio is None or activity_ratio < min_volume_ratio:
                 low_activity += 1
                 stage_counts["low_activity_failed"] += 1
-                filter_observations.append({
-                    **instrument, **trigger,
-                    "observation_at": current.isoformat(),
-                    "rejected_at": "relative_volume",
-                    "rejection_reason": "volume_ratio_20d_missing_or_below_threshold",
-                    "minimum_volume_ratio_20d": min_volume_ratio,
-                    "last_h1_at": h1[-1]["timestamp"].isoformat(),
-                    "last_d1_at": d1[-1]["timestamp"].isoformat(),
-                })
+                filter_observations.append(_filter_observation(
+                    instrument, trigger, h1, current,
+                    rejected_at="relative_volume",
+                    rejection_reason="volume_ratio_20d_missing_or_below_threshold",
+                    liquidity_metrics={"minimum_volume_ratio_20d": min_volume_ratio},
+                ))
                 continue
             plan = {"available": False, "reason": "quote_budget_not_available"}
             if time.monotonic() < deadline - 3:
@@ -422,22 +434,19 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
                 stage_counts["liquidity_passed"] += 1
             else:
                 stage_counts["liquidity_failed"] += 1
-            filter_observations.append({
-                **instrument, **trigger,
-                "observation_at": current.isoformat(),
-                "rejected_at": None if liquidity_ok else "quote_liquidity_or_trade_plan",
-                "rejection_reason": None if liquidity_ok else plan.get("reason") or technical_reason(plan, active_h1_bars, median_h1_volume, spread_pct, max_spread_pct, min_active_h1_bars),
-                "trade_plan": plan,
-                "liquidity_metrics": {
+            filter_observations.append(_filter_observation(
+                instrument, trigger, h1, current,
+                rejected_at=None if liquidity_ok else "quote_liquidity_or_trade_plan",
+                rejection_reason=None if liquidity_ok else plan.get("reason") or technical_reason(plan, active_h1_bars, median_h1_volume, spread_pct, max_spread_pct, min_active_h1_bars),
+                trade_plan=plan,
+                liquidity_metrics={
                     "spread_pct": spread_pct,
                     "active_h1_bars": active_h1_bars,
                     "median_positive_h1_volume": median_h1_volume,
                     "max_spread_pct": max_spread_pct,
                     "minimum_active_h1_bars": min_active_h1_bars,
                 },
-                "last_h1_at": h1[-1]["timestamp"].isoformat(),
-                "last_d1_at": d1[-1]["timestamp"].isoformat(),
-            })
+            ))
             technical = {
                 "h1_confirmed": True,
                 "trend_confirmed": True,

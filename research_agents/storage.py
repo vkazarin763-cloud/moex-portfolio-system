@@ -145,3 +145,101 @@ def persist_scan_result(connection, run_id: int, report: dict[str, Any],
                         next_scan_offset(start_offset, history["instruments_scanned"], universe_size),
                     ),
                 )
+
+
+def load_pending_filter_observations(connection, *, limit: int = 200) -> list[dict[str, Any]]:
+    """Load unfinished rejected/passed ideas for forward H1 outcome measurement."""
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT observation_key, symbol, instrument_type, direction, trigger,
+                   rejected_at, rejection_reason, observed_at, observed_h1_at,
+                   reference_price, reference_source, market_snapshot, ai_status
+            FROM moex.research_agent_filter_observations
+            WHERE cardinality(completed_horizons) < 4
+              AND observed_at >= now() - interval '14 days'
+              AND (last_checked_at IS NULL OR last_checked_at < now() - interval '30 minutes')
+            ORDER BY last_checked_at ASC NULLS FIRST, observed_h1_at ASC
+            LIMIT %s
+            """,
+            (max(1, min(1000, int(limit))),),
+        )
+        rows = cursor.fetchall()
+    names = (
+        "observation_key", "symbol", "instrument_type", "direction", "trigger",
+        "rejected_at", "rejection_reason", "observed_at", "observed_h1_at",
+        "reference_price", "reference_source", "market_snapshot", "ai_status",
+    )
+    result = []
+    for row in rows:
+        item = dict(zip(names, row))
+        for key in ("observed_at", "observed_h1_at"):
+            if item.get(key):
+                item[key] = item[key].isoformat()
+        result.append(item)
+    return result
+
+
+def persist_filter_tracking(connection, run_id: int,
+                            observations: list[dict[str, Any]],
+                            outcome_updates: list[dict[str, Any]]) -> None:
+    """Persist new observations and incremental horizon results transactionally."""
+    from psycopg.types.json import Jsonb
+
+    with connection.transaction():
+        with connection.cursor() as cursor:
+            for item in observations:
+                observed_at = _parse_timestamp(item.get("observation_at"))
+                observed_h1_at = _parse_timestamp(item.get("observed_h1_at"))
+                if not observed_at or not observed_h1_at:
+                    continue
+                try:
+                    reference_price = float(item["reference_price"])
+                except (KeyError, TypeError, ValueError, OverflowError):
+                    continue
+                if reference_price <= 0:
+                    continue
+                cursor.execute(
+                    """
+                    INSERT INTO moex.research_agent_filter_observations (
+                        observation_key, first_run_id, symbol, instrument_type,
+                        direction, trigger, rejected_at, rejection_reason,
+                        observed_at, observed_h1_at, reference_price,
+                        reference_source, market_snapshot, ai_status
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (observation_key) DO UPDATE SET
+                        ai_status = COALESCE(EXCLUDED.ai_status,
+                            moex.research_agent_filter_observations.ai_status),
+                        updated_at = now()
+                    """,
+                    (
+                        item["observation_key"], run_id, item["symbol"],
+                        item.get("instrument_type", "unknown"), item["direction"],
+                        item["trigger"], item.get("rejected_at"),
+                        item.get("rejection_reason"), observed_at, observed_h1_at,
+                        reference_price, item.get("reference_source", "last_closed_h1_close"),
+                        Jsonb(item), item.get("ai_status"),
+                    ),
+                )
+            for update in outcome_updates:
+                cursor.execute(
+                    """
+                    UPDATE moex.research_agent_filter_observations
+                    SET outcomes = outcomes || %s,
+                        completed_horizons = (
+                            SELECT ARRAY(
+                                SELECT DISTINCT horizon
+                                FROM unnest(completed_horizons || %s::integer[]) AS u(horizon)
+                                ORDER BY horizon
+                            )
+                        ),
+                        last_checked_at = now(),
+                        updated_at = now()
+                    WHERE observation_key = %s
+                    """,
+                    (
+                        Jsonb(update.get("outcomes") or {}),
+                        update.get("completed_horizons") or [],
+                        update["observation_key"],
+                    ),
+                )

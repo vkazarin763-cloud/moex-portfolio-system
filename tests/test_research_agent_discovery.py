@@ -2,6 +2,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 
 from research_agents.discovery import _daily_trigger, _trade_plan_from_quote, technical_reason
+from research_agents.filter_outcomes import calculate_forward_outcomes, make_observation_key
 
 
 class DiscoveryTriggerTests(unittest.TestCase):
@@ -122,6 +123,55 @@ class ShadowTradePlanTests(unittest.TestCase):
                          "median_h1_volume_missing_or_zero")
         self.assertEqual(technical_reason({"available": False, "reason": "stale_quote"},
                                           20, 1.0, None, 0.5, 15), "stale_quote")
+
+
+
+class FilterForwardOutcomeTests(unittest.TestCase):
+    def setUp(self):
+        self.observed = datetime(2026, 12, 14, 10, tzinfo=timezone.utc)
+        self.observation = {
+            "symbol": "TEST@MISX",
+            "direction": "LONG",
+            "trigger": "D1_20_BAR_BREAKOUT",
+            "observed_h1_at": self.observed.isoformat(),
+            "reference_price": 100.0,
+        }
+
+    def _bars(self, count):
+        return [
+            {
+                "timestamp": self.observed + timedelta(hours=i + 1),
+                "open": 100.0, "high": 102.0, "low": 99.0, "close": 101.0,
+            }
+            for i in range(count)
+        ]
+
+    def test_long_outcomes_are_measured_only_after_observation(self):
+        outcomes, completed = calculate_forward_outcomes(self.observation, self._bars(4))
+        self.assertEqual(completed, [1, 4])
+        self.assertAlmostEqual(outcomes["1"]["close_return_pct"], 1.0)
+        self.assertAlmostEqual(outcomes["1"]["max_favorable_pct"], 2.0)
+        self.assertAlmostEqual(outcomes["1"]["max_adverse_pct"], 1.0)
+        self.assertEqual(outcomes["4"]["h1_bars"], 4)
+
+    def test_short_outcomes_reverse_directional_returns(self):
+        observation = {**self.observation, "direction": "SHORT"}
+        outcomes, completed = calculate_forward_outcomes(observation, self._bars(1))
+        self.assertEqual(completed, [1])
+        self.assertLess(outcomes["1"]["close_return_pct"], 0)
+        self.assertAlmostEqual(outcomes["1"]["max_favorable_pct"], 1.0)
+        self.assertAlmostEqual(outcomes["1"]["max_adverse_pct"], 2.0)
+
+    def test_no_future_closed_bars_produces_no_outcome(self):
+        outcomes, completed = calculate_forward_outcomes(self.observation, [])
+        self.assertEqual(outcomes, {})
+        self.assertEqual(completed, [])
+
+    def test_observation_key_is_stable_and_distinguishes_h1_candle(self):
+        first = make_observation_key(self.observation)
+        self.assertEqual(first, make_observation_key(dict(self.observation)))
+        changed = {**self.observation, "observed_h1_at": (self.observed + timedelta(hours=1)).isoformat()}
+        self.assertNotEqual(first, make_observation_key(changed))
 
 
 if __name__ == "__main__":
