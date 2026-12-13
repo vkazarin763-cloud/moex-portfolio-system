@@ -35,8 +35,8 @@
       "last_quote_error": "Stale Finam quote; position unchanged"
     }
   ],
-  "updated_at": "2026-12-13T04:49:04.395947+00:00",
-  "last_run_id": "49068200971",
+  "updated_at": "2026-12-13T04:57:54.047014+00:00",
+  "last_run_id": "49068611966",
   "performance": {
     "version": "1.0",
     "scope": "independent Finam scanner virtual trades only; commissions included in net results",
@@ -93,6 +93,6 @@
         "average_net_R": null
       }
     },
-    "updated_at": "2026-12-13T04:49:04.395947+00:00"
+    "updated_at": "2026-12-13T04:57:54.047014+00:00"
   }
 }
