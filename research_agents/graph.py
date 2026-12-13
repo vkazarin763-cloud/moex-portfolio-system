@@ -31,14 +31,14 @@ def _qualified_symbol(asset: dict[str, Any]) -> str | None:
 
 def _classify_asset(asset: dict[str, Any]) -> str | None:
     mic = str(asset.get("mic") or "").upper()
-    asset_type = str(asset.get("type") or "").lower()
+    asset_type = str(asset.get("type") or "").strip().lower()
     if mic == "MISX":
-        # Keep ordinary equities only. ETF/fund/bond and other MISX assets
-        # are excluded using Finam's own type metadata, not ticker guesses.
+        # Finam currently labels ordinary shares as "equities" (plural).
+        # Keep funds/ETFs, bonds and other non-equity assets excluded.
         excluded = ("etf", "fund", "bond", "currency", "index", "depositary")
         if any(token in asset_type for token in excluded):
             return None
-        if any(token in asset_type for token in ("stock", "share", "equity")):
+        if any(token in asset_type for token in ("stock", "share", "equity", "equities")):
             return "stock"
         return None
     if mic in {"RTSX", "RUSX"} and (
