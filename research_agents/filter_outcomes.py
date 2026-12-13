@@ -136,6 +136,16 @@ def update_pending_outcomes(client, pending: list[dict[str, Any]], *, now=None,
                 "symbol": symbol,
                 "error": f"{type(exc).__name__}: {str(exc)[:180]}",
             })
+            # Mark failed fetches as checked so one unavailable symbol cannot
+            # monopolize the front of the pending queue on every scan.
+            for item in observations:
+                updates.append({
+                    "observation_key": item["observation_key"],
+                    "outcomes": {},
+                    "completed_horizons": [],
+                    "checked": True,
+                    "fetch_error": f"{type(exc).__name__}: {str(exc)[:120]}",
+                })
     return {
         "status": "updated" if updates else ("errors" if errors else "no_pending_observations"),
         "pending_observations": len(pending),
