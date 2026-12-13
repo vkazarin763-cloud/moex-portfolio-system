@@ -269,6 +269,7 @@ def run() -> dict[str, Any]:
             reason = _close_reason(price, trade["direction"], float(trade["stop"]), targets)
             trade["last_price"] = price
             trade["last_quote_at"] = quote["observed_at"]
+            trade.pop("last_quote_error", None)
             trade["updated_at"] = now.isoformat()
             trade["gross_unrealized_pnl"] = round(
                 _gross_pnl(float(trade["entry"]), price, trade["direction"],
