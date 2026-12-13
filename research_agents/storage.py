@@ -193,6 +193,12 @@ def persist_filter_tracking(connection, run_id: int,
                 observed_h1_at = _parse_timestamp(item.get("observed_h1_at"))
                 if not observed_at or not observed_h1_at:
                     continue
+                try:
+                    reference_price = float(item["reference_price"])
+                except (KeyError, TypeError, ValueError, OverflowError):
+                    continue
+                if reference_price <= 0:
+                    continue
                 cursor.execute(
                     """
                     INSERT INTO moex.research_agent_filter_observations (
@@ -211,7 +217,7 @@ def persist_filter_tracking(connection, run_id: int,
                         item.get("instrument_type", "unknown"), item["direction"],
                         item["trigger"], item.get("rejected_at"),
                         item.get("rejection_reason"), observed_at, observed_h1_at,
-                        float(item["reference_price"]), item.get("reference_source", "last_closed_h1_close"),
+                        reference_price, item.get("reference_source", "last_closed_h1_close"),
                         Jsonb(item), item.get("ai_status"),
                     ),
                 )
