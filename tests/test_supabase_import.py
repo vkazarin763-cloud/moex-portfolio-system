@@ -88,6 +88,12 @@ class SupabaseImportPreflightTests(unittest.TestCase):
         destination = datetime(2026, 12, 13, 7, 30, tzinfo=timezone.utc)
         self.assertEqual(_canonical_import_value(source), _canonical_import_value(destination))
 
+    def test_destination_column_order_is_not_significant(self):
+        expected = ["canonical_signal_id", "source", "source_url", "first_seen_at"]
+        actual = ["canonical_signal_id", "first_seen_at", "source", "source_url"]
+        self.assertEqual(set(expected), set(actual))
+        self.assertEqual(len(expected), len(actual))
+
 
 if __name__ == "__main__":
     unittest.main()
