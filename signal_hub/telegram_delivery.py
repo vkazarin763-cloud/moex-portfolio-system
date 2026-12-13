@@ -95,7 +95,8 @@ def _delivery_identity(review: dict[str, Any]) -> str:
 def _within_delivery_cooldown(entry: dict[str, Any], chat_id: str, now: datetime) -> bool:
     sent_at = (entry.get("chat_sent_at") or {}).get(chat_id)
     if not sent_at:
-        return False
+        # Legacy entries have no timestamp; conservatively keep them deduplicated.
+        return chat_id in entry.get("chat_ids", [])
     try:
         sent_time = datetime.fromisoformat(str(sent_at).replace("Z", "+00:00"))
         if sent_time.tzinfo is None:
