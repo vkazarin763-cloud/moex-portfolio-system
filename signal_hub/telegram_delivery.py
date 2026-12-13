@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import base64
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
@@ -79,18 +79,31 @@ DELIVERY_STATE_PATH = "data/independent_telegram_delivery_state.json"
 GITHUB_API = "https://api.github.com"
 
 
+DELIVERY_COOLDOWN = timedelta(hours=6)
+
+
 def _delivery_identity(review: dict[str, Any]) -> str:
-    """Identify an AI signal by instrument, side and its actual trade plan."""
-    plan = review.get("trade_plan") or {}
+    """Deduplicate repeated AI ideas by instrument and direction, not price noise."""
     identity = {
         "instrument": str(review.get("instrument") or "").strip().upper(),
         "direction": str(review.get("direction") or "").strip().upper(),
-        "entry": plan.get("entry"),
-        "stop": plan.get("stop"),
-        "targets": plan.get("targets") or [],
     }
     raw = json.dumps(identity, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _within_delivery_cooldown(entry: dict[str, Any], chat_id: str, now: datetime) -> bool:
+    sent_at = (entry.get("chat_sent_at") or {}).get(chat_id)
+    if not sent_at:
+        # Legacy entries have no timestamp; conservatively keep them deduplicated.
+        return chat_id in entry.get("chat_ids", [])
+    try:
+        sent_time = datetime.fromisoformat(str(sent_at).replace("Z", "+00:00"))
+        if sent_time.tzinfo is None:
+            sent_time = sent_time.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return False
+    return now - sent_time < DELIVERY_COOLDOWN
 
 
 def _github_state_request(url: str, token: str, *, data: dict[str, Any] | None = None):
@@ -170,7 +183,12 @@ def deliver(report_path: Path) -> dict[str, Any]:
         sent_state = state["sent"]
         for review in approved:
             identity = _delivery_identity(review)
-            already_sent = set(sent_state.get(identity, {}).get("chat_ids", []))
+            entry = sent_state.setdefault(identity, {"chat_ids": [], "chat_sent_at": {}, "updated_at": None})
+            now = datetime.now(timezone.utc)
+            already_sent = {
+                chat_id for chat_id in chat_ids
+                if _within_delivery_cooldown(entry, chat_id, now)
+            }
             text = _format_signal(review, run_url)
             delivered_to: list[str] = []
             errors: list[str] = []
@@ -200,10 +218,11 @@ def deliver(report_path: Path) -> dict[str, Any]:
                 attempts_total += attempts_used
                 if sent:
                     delivered_to.append(chat_id)
-                    entry = sent_state.setdefault(identity, {"chat_ids": [], "updated_at": None})
                     if chat_id not in entry["chat_ids"]:
                         entry["chat_ids"].append(chat_id)
-                    entry["updated_at"] = datetime.now(timezone.utc).isoformat()
+                    sent_time = datetime.now(timezone.utc).isoformat()
+                    entry.setdefault("chat_sent_at", {})[chat_id] = sent_time
+                    entry["updated_at"] = sent_time
                     # Persist after each successful chat delivery to avoid resending on a retry.
                     state_sha = _save_delivery_state(github_token, repository, state, state_sha)
                 else:

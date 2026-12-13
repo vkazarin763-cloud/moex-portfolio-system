@@ -144,6 +144,18 @@ class TelegramDeliveryRetryTests(unittest.TestCase):
         self.assertEqual(button["text"], "📋 RUAL")
         self.assertEqual(button["copy_text"]["text"], "RUAL")
 
+    def test_delivery_identity_ignores_small_trade_plan_price_changes(self):
+        from signal_hub.telegram_delivery import _delivery_identity
+        first = {
+            "instrument": "SBER@MISX", "direction": "SHORT",
+            "trade_plan": {"entry": 300, "stop": 305, "targets": [295, 290, 285]},
+        }
+        refreshed = {
+            "instrument": "SBER@MISX", "direction": "SHORT",
+            "trade_plan": {"entry": 301, "stop": 306, "targets": [296, 291, 286]},
+        }
+        self.assertEqual(_delivery_identity(first), _delivery_identity(refreshed))
+
     def test_identical_trade_plan_is_not_sent_twice_to_same_chat(self):
         import tempfile
         from pathlib import Path
