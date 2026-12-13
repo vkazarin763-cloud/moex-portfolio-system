@@ -150,7 +150,7 @@ def _seed(state: dict[str, Any], report: dict[str, Any], client) -> int:
                 multiplier = float(verified)
             trade = {
                 "trade_id": trade_id, "instrument": symbol, "instrument_type": kind,
-                "direction": direction, "opened_at": history.get("created_at"),
+                "direction": direction, "opened_at": plan.get("quote_at") or history.get("created_at"),
                 "entry": entry, "stop": stop, "targets": targets,
                 "market_regime": plan["market_regime"],
                 "plan_method": plan.get("method"),
@@ -248,6 +248,7 @@ def run_adaptive_shadow_experiment(report: dict[str, Any], client) -> dict[str, 
         "X-GitHub-Api-Version": API_VERSION,
     })
     state, sha = _load_state(session, repo)
+    before_state = json.dumps(state, sort_keys=True, ensure_ascii=False)
     seeded = _seed(state, report, client)
     now = datetime.now(timezone.utc)
     refreshed = stale = errors = 0
@@ -288,12 +289,14 @@ def run_adaptive_shadow_experiment(report: dict[str, Any], client) -> dict[str, 
         except Exception as exc:
             trade["last_data_error"] = f"{type(exc).__name__}: {str(exc)[:180]}"
             errors += 1
-    state["updated_at"] = now.isoformat()
-    state["last_run_id"] = os.getenv("GITHUB_RUN_ID")
     state["summary"] = _summary(state["trades"])
-    _save_state(session, repo, state, sha)
+    changed = json.dumps(state, sort_keys=True, ensure_ascii=False) != before_state
+    if changed:
+        state["updated_at"] = now.isoformat()
+        state["last_run_id"] = os.getenv("GITHUB_RUN_ID")
+        _save_state(session, repo, state, sha)
     return {
-        "status": "saved", "storage": STATE_PATH, "seeded_this_run": seeded,
+        "status": "saved" if changed else "unchanged", "storage": STATE_PATH, "seeded_this_run": seeded,
         "open_trades_refreshed": refreshed, "stale_h1_skipped": stale,
         "data_errors": errors, "summary": state["summary"],
         "real_orders_enabled": False, "telegram_enabled": False,
