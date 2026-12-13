@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 import psycopg
@@ -54,6 +54,13 @@ def load_scan_offset(connection, instruments: list[dict[str, Any]]) -> int:
     if not row or row[0] != fingerprint:
         return 0
     return int(row[1]) % max(1, len(instruments))
+
+
+def _parse_timestamp(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed
 
 
 def persist_scan_result(connection, run_id: int, report: dict[str, Any],
@@ -116,7 +123,8 @@ def persist_scan_result(connection, run_id: int, report: dict[str, Any],
                         candidate["direction"], candidate["trigger"],
                         candidate.get("daily_momentum_pct"), candidate.get("volume_ratio_20d"),
                         candidate.get("breakout_reference"), candidate.get("daily_close"),
-                        candidate.get("last_h1_at"), candidate.get("last_d1_at"),
+                        _parse_timestamp(candidate.get("last_h1_at")),
+                        _parse_timestamp(candidate.get("last_d1_at")),
                         Jsonb(candidate),
                     ),
                 )
