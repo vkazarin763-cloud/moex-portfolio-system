@@ -23,7 +23,7 @@
       "opening_commission": 0.61964,
       "closing_commission": null,
       "last_price": 220.2,
-      "last_quote_at": "2026-12-13T07:09:26.036619+00:00",
+      "last_quote_at": "2026-12-13T07:10:16.691831+00:00",
       "gross_unrealized_pnl": 1.1,
       "gross_pnl": null,
       "net_pnl": null,
@@ -31,12 +31,12 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T07:08:59.038157+00:00",
+      "updated_at": "2026-12-13T07:09:51.701779+00:00",
       "last_quote_error": "Stale Finam quote; position unchanged"
     }
   ],
-  "updated_at": "2026-12-13T07:08:59.038157+00:00",
-  "last_run_id": "49079579637",
+  "updated_at": "2026-12-13T07:09:51.701779+00:00",
+  "last_run_id": "49079980155",
   "performance": {
     "version": "1.0",
     "scope": "independent Finam scanner virtual trades only; commissions included in net results",
@@ -93,6 +93,6 @@
         "average_net_R": null
       }
     },
-    "updated_at": "2026-12-13T07:08:59.038157+00:00"
+    "updated_at": "2026-12-13T07:09:51.701779+00:00"
   }
 }
