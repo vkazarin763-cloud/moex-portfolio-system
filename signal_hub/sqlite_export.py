@@ -29,7 +29,7 @@ def export_sqlite_database(database: str | Path, output_dir: str | Path) -> dict
                 "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
             )
         ]
-        manifest: dict[str, Any] = {"format_version": 1, "source": source.name, "tables": {}}
+        manifest: dict[str, Any] = {"format_version": 2, "source": source.name, "sqlite_schema_version": connection.execute("PRAGMA schema_version").fetchone()[0], "tables": {}}
         for table in table_names:
             quoted = '"' + table.replace('"', '""') + '"'
             columns = connection.execute(f"PRAGMA table_info({quoted})").fetchall()
@@ -47,9 +47,37 @@ def export_sqlite_database(database: str | Path, output_dir: str | Path) -> dict
                     line = (json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
                     stream.write(line)
                     digest.update(line)
+            foreign_keys = [
+                {
+                    "id": row["id"], "sequence": row["seq"], "table": row["table"],
+                    "from": row["from"], "to": row["to"], "on_update": row["on_update"],
+                    "on_delete": row["on_delete"], "match": row["match"],
+                }
+                for row in connection.execute(f"PRAGMA foreign_key_list({quoted})").fetchall()
+            ]
+            indexes = []
+            for index_row in connection.execute(f"PRAGMA index_list({quoted})").fetchall():
+                index_name = index_row["name"]
+                quoted_index = '"' + index_name.replace('"', '""') + '"'
+                index_columns = [
+                    {"sequence": item["seqno"], "column": item["name"], "descending": bool(item["desc"]), "collation": item["coll"]}
+                    for item in connection.execute(f"PRAGMA index_xinfo({quoted_index})").fetchall()
+                    if item["key"]
+                ]
+                index_sql_row = connection.execute(
+                    "SELECT sql FROM sqlite_master WHERE type='index' AND name=?", (index_name,)
+                ).fetchone()
+                indexes.append({
+                    "name": index_name, "unique": bool(index_row["unique"]),
+                    "origin": index_row["origin"], "partial": bool(index_row["partial"]),
+                    "columns": index_columns, "create_sql": index_sql_row["sql"] if index_sql_row else None,
+                })
+            indexes.sort(key=lambda item: item["name"])
             manifest["tables"][table] = {
                 "row_count": len(rows),
                 "columns": [{"name": row["name"], "type": row["type"], "notnull": bool(row["notnull"]), "default": row["dflt_value"], "primary_key_order": row["pk"]} for row in columns],
+                "foreign_keys": foreign_keys,
+                "indexes": indexes,
                 "create_sql": schema_row["sql"] if schema_row else None,
                 "file": export_path.name,
                 "sha256": digest.hexdigest(),
