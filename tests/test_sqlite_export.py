@@ -36,3 +36,34 @@ def test_export_does_not_modify_source_database(tmp_path):
     check = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     assert check.execute("SELECT COUNT(*) FROM records").fetchone()[0] == 1
     check.close()
+
+
+def test_manifest_captures_foreign_keys_and_index_definitions(tmp_path):
+    db_path = tmp_path / "schema.sqlite3"
+    connection = sqlite3.connect(db_path)
+    connection.executescript("""
+        PRAGMA foreign_keys = ON;
+        CREATE TABLE parent (id INTEGER PRIMARY KEY);
+        CREATE TABLE child (
+            id INTEGER PRIMARY KEY,
+            parent_id INTEGER NOT NULL REFERENCES parent(id) ON DELETE CASCADE,
+            label TEXT
+        );
+        CREATE UNIQUE INDEX child_label_unique ON child(label) WHERE label IS NOT NULL;
+    """)
+    connection.commit()
+    connection.close()
+
+    manifest = export_sqlite_database(db_path, tmp_path / "export")
+    child = manifest["tables"]["child"]
+    assert child["foreign_keys"] == [{
+        "id": 0, "sequence": 0, "table": "parent", "from": "parent_id",
+        "to": "id", "on_update": "NO ACTION", "on_delete": "CASCADE", "match": "NONE",
+    }]
+    unique_index = next(item for item in child["indexes"] if item["name"] == "child_label_unique")
+    assert unique_index["unique"] is True
+    assert unique_index["partial"] is True
+    assert unique_index["columns"][0]["column"] == "label"
+    assert "WHERE label IS NOT NULL" in unique_index["create_sql"]
+    assert manifest["format_version"] == 2
+    assert isinstance(manifest["sqlite_schema_version"], int)
