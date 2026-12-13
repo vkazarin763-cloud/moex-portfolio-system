@@ -184,8 +184,14 @@ def _verify_destination(cursor: Any, metadata: dict[str, Any]) -> dict[str, dict
         )
         actual = cursor.fetchall()
         actual_columns = [row[0] for row in actual]
-        if actual_columns != expected["columns"]:
-            raise ValueError(f"{table}: destination columns differ; expected {expected['columns']}, got {actual_columns}")
+        missing = sorted(set(expected["columns"]) - set(actual_columns))
+        extra = sorted(set(actual_columns) - set(expected["columns"]))
+        if missing or extra or len(actual_columns) != len(expected["columns"]):
+            raise ValueError(
+                f"{table}: destination columns differ; missing={missing}, extra={extra}"
+            )
+        # PostgreSQL column ordinal order is not semantically significant.
+        # Inserts and read-back hashes address columns by explicit names.
         column_types[table] = {row[0]: row[1] for row in actual}
         cursor.execute(
             "SELECT kcu.column_name FROM information_schema.table_constraints tc "
