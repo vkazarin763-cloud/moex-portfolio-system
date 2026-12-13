@@ -1,0 +1,140 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from datetime import datetime
+from typing import Any
+
+import psycopg
+from psycopg.types.json import Jsonb
+
+
+SCANNER_KEY = "langgraph_independent_market_scanner"
+
+
+def connect_database():
+    url = os.getenv("SUPABASE_DB_URL")
+    if not url:
+        raise RuntimeError("SUPABASE_DB_URL is not configured")
+    return psycopg.connect(url, sslmode="require")
+
+
+def universe_fingerprint(instruments: list[dict[str, Any]]) -> str:
+    canonical = [
+        {"symbol": item["symbol"], "instrument_type": item["instrument_type"]}
+        for item in sorted(instruments, key=lambda value: value["symbol"])
+    ]
+    encoded = json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def rotate_universe(instruments: list[dict[str, Any]], offset: int) -> list[dict[str, Any]]:
+    if not instruments:
+        return []
+    start = offset % len(instruments)
+    return instruments[start:] + instruments[:start]
+
+
+def next_scan_offset(offset: int, scanned: int, universe_size: int) -> int:
+    if universe_size <= 0:
+        return 0
+    return (offset + max(0, scanned)) % universe_size
+
+
+def load_scan_offset(connection, instruments: list[dict[str, Any]]) -> int:
+    fingerprint = universe_fingerprint(instruments)
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT universe_fingerprint, next_offset FROM moex.research_agent_scan_state "
+            "WHERE scanner_key = %s",
+            (SCANNER_KEY,),
+        )
+        row = cursor.fetchone()
+    if not row or row[0] != fingerprint:
+        return 0
+    return int(row[1]) % max(1, len(instruments))
+
+
+def persist_scan_result(connection, run_id: int, report: dict[str, Any],
+                        start_offset: int, universe_size: int) -> None:
+    history = report["history_discovery"]
+    created_at = datetime.fromisoformat(history["created_at"].replace("Z", "+00:00"))
+    with connection.transaction():
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO moex.research_agent_scan_runs (
+                    run_id, created_at, scan_status, universe_total,
+                    instruments_scanned, history_valid_and_fresh,
+                    stale_or_old_history, errors_count, candidates_count,
+                    elapsed_seconds, report
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (run_id) DO UPDATE SET
+                    created_at = EXCLUDED.created_at,
+                    scan_status = EXCLUDED.scan_status,
+                    universe_total = EXCLUDED.universe_total,
+                    instruments_scanned = EXCLUDED.instruments_scanned,
+                    history_valid_and_fresh = EXCLUDED.history_valid_and_fresh,
+                    stale_or_old_history = EXCLUDED.stale_or_old_history,
+                    errors_count = EXCLUDED.errors_count,
+                    candidates_count = EXCLUDED.candidates_count,
+                    elapsed_seconds = EXCLUDED.elapsed_seconds,
+                    report = EXCLUDED.report,
+                    persisted_at = now()
+                """,
+                (
+                    run_id, created_at, history["status"], history["universe_total"],
+                    history["instruments_scanned"], history["history_valid_and_fresh"],
+                    history["stale_or_old_history"], history["errors_count"],
+                    history["candidates_count"], history["elapsed_seconds"], Jsonb(report),
+                ),
+            )
+            for candidate in history.get("candidates", []):
+                cursor.execute(
+                    """
+                    INSERT INTO moex.research_agent_candidates (
+                        run_id, symbol, instrument_type, direction, trigger,
+                        daily_momentum_pct, volume_ratio_20d, breakout_reference,
+                        daily_close, last_h1_at, last_d1_at, candidate
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (run_id, symbol) DO UPDATE SET
+                        instrument_type = EXCLUDED.instrument_type,
+                        direction = EXCLUDED.direction,
+                        trigger = EXCLUDED.trigger,
+                        daily_momentum_pct = EXCLUDED.daily_momentum_pct,
+                        volume_ratio_20d = EXCLUDED.volume_ratio_20d,
+                        breakout_reference = EXCLUDED.breakout_reference,
+                        daily_close = EXCLUDED.daily_close,
+                        last_h1_at = EXCLUDED.last_h1_at,
+                        last_d1_at = EXCLUDED.last_d1_at,
+                        candidate = EXCLUDED.candidate
+                    """,
+                    (
+                        run_id, candidate["symbol"], candidate["instrument_type"],
+                        candidate["direction"], candidate["trigger"],
+                        candidate.get("daily_momentum_pct"), candidate.get("volume_ratio_20d"),
+                        candidate.get("breakout_reference"), candidate.get("daily_close"),
+                        candidate.get("last_h1_at"), candidate.get("last_d1_at"),
+                        Jsonb(candidate),
+                    ),
+                )
+            fingerprint = universe_fingerprint(
+                report.get("universe_instruments", [])
+            ) if report.get("universe_instruments") else None
+            if fingerprint is not None:
+                cursor.execute(
+                    """
+                    INSERT INTO moex.research_agent_scan_state
+                        (scanner_key, universe_fingerprint, next_offset, updated_at)
+                    VALUES (%s, %s, %s, now())
+                    ON CONFLICT (scanner_key) DO UPDATE SET
+                        universe_fingerprint = EXCLUDED.universe_fingerprint,
+                        next_offset = EXCLUDED.next_offset,
+                        updated_at = now()
+                    """,
+                    (
+                        SCANNER_KEY, fingerprint,
+                        next_scan_offset(start_offset, history["instruments_scanned"], universe_size),
+                    ),
+                )
