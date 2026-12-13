@@ -36,35 +36,50 @@ class ShadowTradePlanTests(unittest.TestCase):
     def setUp(self):
         self.now = datetime(2026, 12, 13, 12, tzinfo=timezone.utc)
         self.bars = []
-        for i in range(30):
-            stamp = self.now - timedelta(hours=30 - i)
+        self.daily = []
+        for i in range(80):
+            stamp = self.now - timedelta(hours=80 - i)
+            close = 100.0 + i * 0.03
             self.bars.append({
                 "timestamp": stamp.isoformat(),
-                "open": 100.5, "high": 102.0, "low": 100.0, "close": 101.0,
+                "open": close, "high": close + 1.0, "low": close - 1.0, "close": close,
+            })
+            day_stamp = self.now - timedelta(days=80 - i)
+            day_close = 100.0 + i * 0.12
+            self.daily.append({
+                "timestamp": day_stamp.isoformat(),
+                "open": day_close, "high": day_close + 1.5,
+                "low": day_close - 1.5, "close": day_close,
             })
 
-    def test_long_plan_uses_ask_entry_atr_stop_and_three_targets(self):
+    def test_long_plan_uses_market_structure_and_regime_targets(self):
         quote = {
             "observed_at": (self.now - timedelta(minutes=1)).isoformat(),
-            "bid": 101.0, "ask": 101.2, "price": 101.1,
+            "bid": 102.0, "ask": 102.2, "price": 102.1,
         }
-        plan = _trade_plan_from_quote(self.bars, quote, "LONG", now=self.now)
-        self.assertTrue(plan["available"])
-        self.assertEqual(plan["entry"], 101.2)
+        plan = _trade_plan_from_quote(
+            self.bars, quote, "LONG", now=self.now, raw_d1=self.daily
+        )
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["entry"], 102.2)
         self.assertLess(plan["stop"], plan["entry"])
-        self.assertEqual(plan["reward_risk"], [1.5, 2.5, 3.0])
         self.assertEqual(len(plan["targets"]), 3)
         self.assertTrue(plan["targets"][0] < plan["targets"][1] < plan["targets"][2])
         self.assertEqual(plan["approval"], "not_ai_reviewed")
+        self.assertIn(plan["market_regime"]["name"], {"strong_trend", "trend", "range", "transition"})
+        self.assertEqual(len(plan["target_distance_pct"]), 3)
+        self.assertEqual(plan["method"], "market_regime + H1 swing-structure stop + D1 swing/ATR targets")
 
     def test_short_plan_uses_bid_entry_and_descending_targets(self):
         quote = {
             "observed_at": (self.now - timedelta(minutes=1)).isoformat(),
-            "bid": 100.8, "ask": 101.0, "price": 100.9,
+            "bid": 107.0, "ask": 107.2, "price": 107.1,
         }
-        plan = _trade_plan_from_quote(self.bars, quote, "SHORT", now=self.now)
-        self.assertTrue(plan["available"])
-        self.assertEqual(plan["entry"], 100.8)
+        plan = _trade_plan_from_quote(
+            self.bars, quote, "SHORT", now=self.now, raw_d1=self.daily
+        )
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["entry"], 107.0)
         self.assertGreater(plan["stop"], plan["entry"])
         self.assertTrue(plan["targets"][0] > plan["targets"][1] > plan["targets"][2])
 
@@ -73,15 +88,28 @@ class ShadowTradePlanTests(unittest.TestCase):
             "observed_at": (self.now - timedelta(minutes=16)).isoformat(),
             "bid": 101.0, "ask": 101.2,
         }
-        plan = _trade_plan_from_quote(self.bars, quote, "LONG", now=self.now)
+        plan = _trade_plan_from_quote(
+            self.bars, quote, "LONG", now=self.now, raw_d1=self.daily
+        )
         self.assertFalse(plan["available"])
         self.assertEqual(plan["reason"], "stale_or_future_quote")
 
     def test_missing_two_sided_quote_fails_closed(self):
         quote = {"observed_at": self.now.isoformat(), "price": 101.0}
-        plan = _trade_plan_from_quote(self.bars, quote, "LONG", now=self.now)
+        plan = _trade_plan_from_quote(
+            self.bars, quote, "LONG", now=self.now, raw_d1=self.daily
+        )
         self.assertFalse(plan["available"])
         self.assertEqual(plan["reason"], "quote_missing_bid_ask_or_timestamp")
+
+    def test_missing_daily_history_fails_closed(self):
+        quote = {
+            "observed_at": (self.now - timedelta(minutes=1)).isoformat(),
+            "bid": 102.0, "ask": 102.2,
+        }
+        plan = _trade_plan_from_quote(self.bars, quote, "LONG", now=self.now)
+        self.assertFalse(plan["available"])
+        self.assertEqual(plan["reason"], "insufficient_closed_d1_history_for_regime")
 
 
 if __name__ == "__main__":
