@@ -308,6 +308,9 @@ def apply_import(database: str | Path = "data/signals.sqlite3") -> dict[str, Any
         with psycopg.connect(dsn, connect_timeout=15) as target:
             with target.cursor() as cursor:
                 cursor.execute("SET LOCAL search_path TO moex, public")
+                # Preserve full IEEE-754 precision in PostgreSQL float text output
+                # used by psycopg read-back hashing (avoid rounded decimal output).
+                cursor.execute("SET LOCAL extra_float_digits = 3")
                 cursor.execute("SELECT pg_advisory_xact_lock(hashtext('moex_sqlite_initial_import_v1'))")
                 column_types = _verify_destination(cursor, metadata)
                 source_hashes = {
