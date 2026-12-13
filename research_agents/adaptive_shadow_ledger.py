@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 import os
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import quote
@@ -236,6 +237,24 @@ def _summary(trades: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _fetch_h1(client, symbol: str, start: datetime, end: datetime) -> list[dict[str, Any]]:
+    time.sleep(0.32)
+    for attempt in range(4):
+        try:
+            return client.historical_bars(symbol, "TIME_FRAME_H1", start, end)
+        except requests.HTTPError as exc:
+            response = getattr(exc, "response", None)
+            if getattr(response, "status_code", None) != 429 or attempt >= 3:
+                raise
+            retry_after = getattr(response, "headers", {}).get("Retry-After")
+            try:
+                delay = max(1.0, float(retry_after))
+            except (TypeError, ValueError):
+                delay = float(2 ** (attempt + 1))
+            time.sleep(min(delay, 12.0))
+    raise RuntimeError("Adaptive shadow H1 retry loop exhausted")
+
+
 def run_adaptive_shadow_experiment(report: dict[str, Any], client) -> dict[str, Any]:
     """Track only AI-approved adaptive plans in a separate, read-only virtual ledger."""
     token = os.getenv("GITHUB_TOKEN", "").strip()
@@ -255,8 +274,8 @@ def run_adaptive_shadow_experiment(report: dict[str, Any], client) -> dict[str, 
     for trade in [item for item in state["trades"] if item.get("status") == "open"]:
         try:
             opened = _time(trade.get("opened_at")) or (now - timedelta(days=30))
-            raw = client.historical_bars(
-                trade["instrument"], "TIME_FRAME_H1",
+            raw = _fetch_h1(
+                client, trade["instrument"],
                 max(opened - timedelta(days=30), now - timedelta(days=30)), now,
             )
             bars, quality = _clean_closed_bars(raw, timeframe="H1", now=now)
