@@ -57,7 +57,8 @@ def load_scan_offset(connection, instruments: list[dict[str, Any]]) -> int:
 
 
 def persist_scan_result(connection, run_id: int, report: dict[str, Any],
-                        start_offset: int, universe_size: int) -> None:
+                        start_offset: int, universe_size: int,
+                        instruments: list[dict[str, Any]]) -> None:
     history = report["history_discovery"]
     created_at = datetime.fromisoformat(history["created_at"].replace("Z", "+00:00"))
     with connection.transaction():
@@ -119,10 +120,8 @@ def persist_scan_result(connection, run_id: int, report: dict[str, Any],
                         Jsonb(candidate),
                     ),
                 )
-            fingerprint = universe_fingerprint(
-                report.get("universe_instruments", [])
-            ) if report.get("universe_instruments") else None
-            if fingerprint is not None:
+            fingerprint = universe_fingerprint(instruments)
+            if fingerprint:
                 cursor.execute(
                     """
                     INSERT INTO moex.research_agent_scan_state
