@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("langgraph")
+
 from research_agents.graph import build_graph
 
 
