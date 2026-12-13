@@ -50,7 +50,7 @@ def _usage(reviewer: FallbackAIReviewer | None) -> dict[str, Any]:
     result: dict[str, Any] = {}
     if reviewer is None:
         return result
-    for name, provider in (("groq", reviewer.primary), ("gigachat", reviewer.fallback)):
+    for name, provider in (("groq", getattr(reviewer, "primary", None)), ("gigachat", getattr(reviewer, "fallback", None))):
         events = getattr(provider, "usage_events", []) if provider is not None else []
         result[name] = {
             "requests": len(events),
