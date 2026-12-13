@@ -47,9 +47,9 @@
         "trail_stop": null,
         "trail_active": false,
         "extreme_since_trail": null,
-        "last_mark": 1039.0,
-        "max_favorable_R": 0.0,
-        "max_adverse_R": 0.0,
+        "last_mark": 1035.0,
+        "max_favorable_R": 0.8641975305974764,
+        "max_adverse_R": 0.2160493826493691,
         "partial_realized_net": 0.0
       },
       "atr_min_stop_runner": {
@@ -74,18 +74,19 @@
         "trail_stop": null,
         "trail_active": false,
         "extreme_since_trail": null,
-        "last_mark": 1039.0,
-        "max_favorable_R": 0.0,
-        "max_adverse_R": 0.0,
+        "last_mark": 1035.0,
+        "max_favorable_R": 0.8641975305974764,
+        "max_adverse_R": 0.2160493826493691,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end",
       "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
       "last_closed_h1": 1035.0,
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
-      }
+      },
+      "last_processed_h1_at": "2026-12-13T10:00:00+00:00",
+      "h1_status": "tracking"
     },
     {
       "experiment_id": "77ecd9d1f0c888b2ee78e8f1da11fa918c4140addc67c4b7de01537016b9c445",
@@ -133,9 +134,9 @@
         "trail_stop": null,
         "trail_active": false,
         "extreme_since_trail": null,
-        "last_mark": 435.5,
-        "max_favorable_R": 0.0,
-        "max_adverse_R": 0.0,
+        "last_mark": 435.4,
+        "max_favorable_R": 0.15873015873019597,
+        "max_adverse_R": 0.47619047619049765,
         "partial_realized_net": 0.0
       },
       "atr_min_stop_runner": {
@@ -160,18 +161,19 @@
         "trail_stop": null,
         "trail_active": false,
         "extreme_since_trail": null,
-        "last_mark": 435.5,
-        "max_favorable_R": 0.0,
-        "max_adverse_R": 0.0,
+        "last_mark": 435.4,
+        "max_favorable_R": 0.1538461538461942,
+        "max_adverse_R": 0.46153846153849515,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end",
       "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
       "last_closed_h1": 435.4,
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
-      }
+      },
+      "last_processed_h1_at": "2026-12-13T10:00:00+00:00",
+      "h1_status": "tracking"
     },
     {
       "experiment_id": "24d6c7316b8d1eafcd156885c435ac3ae572c4e5ca5281ee5a601cd15f8cafe9",
@@ -251,7 +253,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 4894.0
     },
     {
       "experiment_id": "72bcf06aa0fee99411091a62968a65712d560176c62287ee5c2be4778c893934",
@@ -331,7 +339,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 322.0
     },
     {
       "experiment_id": "7dba7c774b90ade963bb741eb940d713d3a274ff8f30072f224d2458d6fd4084",
@@ -411,7 +425,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 7.142
     },
     {
       "experiment_id": "f7eb83c706ddf7049aa7cce1e1a739650c000222020c7760f2c3ce0f7da357d3",
@@ -491,7 +511,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 4894.0
     },
     {
       "experiment_id": "a2663496ca72cf298f19263060b56aa205d58c928b277e76c906f9e2f850e48c",
@@ -571,7 +597,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 435.4
     },
     {
       "experiment_id": "7de87a9763b65758c44eff4132aa845dd8ce2ad9a8527174a1405c51f3de8b79",
@@ -651,7 +683,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 7.142
     },
     {
       "experiment_id": "917829bcd6df0cfe55724a00b1e7d670d520a4c9d665eafadcb8dd6a0dba7921",
@@ -731,7 +769,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 435.4
     },
     {
       "experiment_id": "ab742ebe6a7a5fdcad959ebfa68e9aa4f8a56cf8abea141eb353cbff798ceb72",
@@ -811,7 +855,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 7.142
     },
     {
       "experiment_id": "445dfe1c3746a233c63de351d038e13131f87120faa019a85a5abc791e46b3ef",
@@ -891,7 +941,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 7.142
     },
     {
       "experiment_id": "3a9c44d70a34d0fcdf419a5bdfefa391498c91c67d616d2eb89742be52b8861b",
@@ -971,7 +1027,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 435.4
     },
     {
       "experiment_id": "e0d53ead37bf4e863d65b9bdcc61c502ad8da8c09f8a0c35fe1028102992439c",
@@ -1051,7 +1113,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 7.142
     },
     {
       "experiment_id": "bd069caf7c6233eb214c91d330f10c4faf131a9e02b37230ec7d619e54b76cc3",
@@ -1131,7 +1199,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 885.4
     },
     {
       "experiment_id": "d17e72055be74806fc2c124afe3a2025ec194d97b0ed8e123e31c1623cbf3917",
@@ -1211,11 +1285,17 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 7.142
     }
   ],
-  "updated_at": "2026-12-13T11:11:23.795592+00:00",
-  "last_run_id": "49102252035",
+  "updated_at": "2026-12-13T11:16:09.737136+00:00",
+  "last_run_id": "49102724945",
   "summary": {
     "baseline_tp3": {
       "trades": 15,
@@ -1227,8 +1307,8 @@
       "realized_net_pnl": 0,
       "partial_realized_net_pnl_open": 0.0,
       "open_remaining_quantity": 15.0,
-      "average_max_favorable_R": 0.0,
-      "average_max_adverse_R": 0.0,
+      "average_max_favorable_R": 0.0682,
+      "average_max_adverse_R": 0.0461,
       "average_net_R": null,
       "exit_reasons": {
         "STOP": 0,
@@ -1250,8 +1330,8 @@
       "realized_net_pnl": 0,
       "partial_realized_net_pnl_open": 0.0,
       "open_remaining_quantity": 15.0,
-      "average_max_favorable_R": 0.0,
-      "average_max_adverse_R": 0.0,
+      "average_max_favorable_R": 0.0679,
+      "average_max_adverse_R": 0.0452,
       "average_net_R": null,
       "exit_reasons": {
         "STOP": 0,
