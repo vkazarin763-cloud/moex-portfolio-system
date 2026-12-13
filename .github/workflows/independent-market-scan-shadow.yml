@@ -41,6 +41,9 @@ jobs:
       - name: Update isolated independent virtual-trade ledger
         if: success()
         run: python -m signal_hub.independent_virtual_ledger
+      - name: Update isolated ATR runner exit experiment
+        if: success()
+        run: python -m signal_hub.independent_exit_experiment
       - name: Upload shadow scan report
         if: always()
         uses: actions/upload-artifact@v4
