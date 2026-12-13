@@ -55,10 +55,16 @@ class TelegramDeliveryRetryTests(unittest.TestCase):
             path = Path(directory) / "report.json"
             path.write_text(json.dumps(report), encoding="utf-8")
             with patch.dict("os.environ", {"TELEGRAM_BOT_TOKEN": "test-token",
-                                           "TELEGRAM_CHAT_ID": "test-chat"}, clear=False):
-                with patch("signal_hub.telegram_delivery._send_telegram_message",
-                           return_value=(True, 1, None)):
-                    deliver(path)
+                                           "TELEGRAM_CHAT_ID": "test-chat",
+                                           "GITHUB_TOKEN": "test-github-token",
+                                           "GITHUB_REPOSITORY": "owner/repo"}, clear=False), \
+                 patch("signal_hub.telegram_delivery._load_delivery_state",
+                       return_value=({"schema_version": 1, "sent": {}}, None)), \
+                 patch("signal_hub.telegram_delivery._save_delivery_state",
+                       return_value="saved-sha"), \
+                 patch("signal_hub.telegram_delivery._send_telegram_message",
+                       return_value=(True, 1, None)):
+                deliver(path)
             saved = json.loads(path.read_text(encoding="utf-8"))
         self.assertTrue(saved["delivery_enabled"])
         self.assertEqual(saved["delivery_method"], "direct_telegram_bot_api")
@@ -122,15 +128,47 @@ class TelegramDeliveryRetryTests(unittest.TestCase):
             path = Path(directory) / "report.json"
             path.write_text(json.dumps(report), encoding="utf-8")
             with patch.dict("os.environ", {"TELEGRAM_BOT_TOKEN": "test-token",
-                                           "TELEGRAM_CHAT_ID": "test-chat"}, clear=False):
-                with patch("signal_hub.telegram_delivery._send_telegram_message",
-                           return_value=(True, 1, None)) as send:
-                    deliver(path)
+                                           "TELEGRAM_CHAT_ID": "test-chat",
+                                           "GITHUB_TOKEN": "test-github-token",
+                                           "GITHUB_REPOSITORY": "owner/repo"}, clear=False), \
+                 patch("signal_hub.telegram_delivery._load_delivery_state",
+                       return_value=({"schema_version": 1, "sent": {}}, None)), \
+                 patch("signal_hub.telegram_delivery._save_delivery_state",
+                       return_value="saved-sha"), \
+                 patch("signal_hub.telegram_delivery._send_telegram_message",
+                       return_value=(True, 1, None)) as send:
+                deliver(path)
             request = send.call_args.args[0]
             payload = json.loads(request.data.decode("utf-8"))
         button = payload["reply_markup"]["inline_keyboard"][0][0]
         self.assertEqual(button["text"], "📋 RUAL")
         self.assertEqual(button["copy_text"]["text"], "RUAL")
+
+    def test_identical_trade_plan_is_not_sent_twice_to_same_chat(self):
+        import tempfile
+        from pathlib import Path
+        from signal_hub.telegram_delivery import deliver, _delivery_identity
+        review = {
+            "instrument": "SBER@MISX", "direction": "SHORT", "status": "approved",
+            "trade_plan": {"entry": 300, "stop": 305, "targets": [295, 290, 285]},
+        }
+        identity = _delivery_identity(review)
+        state = {"schema_version": 1, "sent": {identity: {"chat_ids": ["test-chat"]}}}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "report.json"
+            path.write_text(json.dumps({"agent_reviews": [review]}), encoding="utf-8")
+            with patch.dict("os.environ", {"TELEGRAM_BOT_TOKEN": "test-token",
+                                           "TELEGRAM_CHAT_ID": "test-chat",
+                                           "GITHUB_TOKEN": "test-github-token",
+                                           "GITHUB_REPOSITORY": "owner/repo"}, clear=False), \
+                 patch("signal_hub.telegram_delivery._load_delivery_state",
+                       return_value=(state, "existing-sha")), \
+                 patch("signal_hub.telegram_delivery._send_telegram_message") as send:
+                deliver(path)
+            saved = json.loads(path.read_text(encoding="utf-8"))
+        send.assert_not_called()
+        self.assertEqual(saved["telegram_duplicates"], 1)
+        self.assertEqual(saved["telegram_sent"], 0)
 
 if __name__ == "__main__":
     unittest.main()
