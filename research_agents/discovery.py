@@ -286,6 +286,14 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
 
     elapsed = round(time.monotonic() - started, 2)
     complete = scanned == len(instruments)
+    try:
+        reported_max_spread_pct = float(os.getenv("RESEARCH_MAX_SPREAD_PCT", "0.5"))
+    except ValueError:
+        reported_max_spread_pct = 0.5
+    try:
+        reported_min_active_h1_bars = max(1, min(20, int(os.getenv("RESEARCH_MIN_ACTIVE_H1_BARS", "15"))))
+    except ValueError:
+        reported_min_active_h1_bars = 15
     candidates.sort(key=lambda item: (
         item.get("volume_ratio_20d") or 0, abs(item.get("daily_momentum_pct") or 0)
     ), reverse=True)
@@ -299,8 +307,8 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
         "low_activity_candidates_rejected": low_activity,
         "minimum_volume_ratio_20d": min_volume_ratio,
         "liquidity_gate": {
-            "max_spread_pct": float(os.getenv("RESEARCH_MAX_SPREAD_PCT", "0.5")),
-            "minimum_active_h1_bars": int(os.getenv("RESEARCH_MIN_ACTIVE_H1_BARS", "15")),
+            "max_spread_pct": reported_max_spread_pct,
+            "minimum_active_h1_bars": reported_min_active_h1_bars,
             "window_h1_bars": 20,
         },
         "candidates_count": len(candidates), "candidates": candidates,
