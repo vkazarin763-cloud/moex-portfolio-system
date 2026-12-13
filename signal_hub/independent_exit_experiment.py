@@ -210,7 +210,7 @@ def _save_state(session: requests.Session, repo: str, token: str,
     response.raise_for_status()
 
 
-def _seed_trades(state: dict[str, Any], report: dict[str, Any], now: datetime) -> int:
+def _seed_trades(state: dict[str, Any], report: dict[str, Any], now: datetime, client: FinamMarketData | None) -> int:
     known = {item.get("experiment_id") for item in state["trades"]}
     added = 0
     for review in report.get("agent_reviews") or []:
@@ -236,23 +236,21 @@ def _seed_trades(state: dict[str, Any], report: dict[str, Any], now: datetime) -
             if experiment_id in known:
                 continue
             kind = "stock" if instrument.endswith("@MISX") else "future"
-            multiplier = float(review.get("contract_multiplier") or 1.0)
-            # Finam contract multiplier is copied only when the scanner report has verified metadata.
+            multiplier = 1.0
             if kind == "future":
-                details = review.get("finam_asset_details") or {}
-                values = [details.get("contract_size"), details.get("contract_multiplier")]
-                found = next((float(v) for v in values if v not in (None, "") and float(v) > 0), None)
-                if found is None:
-                    # Do not invent a futures multiplier. Resolve it from Finam at monitor time.
-                    multiplier = None
-                else:
-                    multiplier = found
-            if kind == "future" and multiplier is None:
-                continue
+                if client is None:
+                    continue
+                from .independent_virtual_ledger import _contract_multiplier
+                details = client.asset_details(instrument)
+                verified_multiplier = _contract_multiplier(details)
+                if verified_multiplier is None:
+                    continue
+                multiplier = verified_multiplier
             trade = {
                 "experiment_id": experiment_id, "instrument": instrument,
                 "instrument_type": kind, "direction": side,
-                "opened_at": now.isoformat(), "entry": entry, "original_stop": stop,
+                "opened_at": now.isoformat(), "entry": entry, "stop": stop,
+                "targets": targets, "original_stop": stop,
                 "original_targets": targets, "atr_h1_14": atr,
                 "contract_multiplier": multiplier or 1.0,
                 "opening_commission": _commission(
@@ -316,7 +314,11 @@ def run() -> dict[str, Any]:
     })
     state, sha = _load_state(session, repo, token)
     now = datetime.now(timezone.utc)
-    seeded = 0 if monitor_only else _seed_trades(state, report, now)
+    needs_seed = not monitor_only and bool(report.get("agent_reviews"))
+    client = FinamMarketData() if needs_seed else None
+    if client:
+        client.authenticate()
+    seeded = 0 if monitor_only else _seed_trades(state, report, now, client)
 
     open_trades = [t for t in state["trades"] if any(
         t.get(model, {}).get("status") == "open"
@@ -325,8 +327,8 @@ def run() -> dict[str, Any]:
     refreshed = 0
     stale = 0
     failures = 0
-    client = FinamMarketData() if open_trades else None
-    if client:
+    if open_trades and client is None:
+        client = FinamMarketData()
         client.authenticate()
     for trade in open_trades:
         try:
