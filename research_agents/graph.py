@@ -65,7 +65,7 @@ def build_graph(client_factory=FinamMarketData):
         mic_counts: Counter[str] = Counter()
         type_counts_by_mic: dict[str, Counter[str]] = {}
         for asset in client._assets_metadata or []:
-            if not isinstance(asset, dict):
+            if not isinstance(asset, dict) or asset.get("is_archived") or asset.get("is_active") is False:
                 continue
             mic_value = str(asset.get("mic") or "<empty>").upper()
             type_value = str(asset.get("type") or "<empty>").strip().lower()
