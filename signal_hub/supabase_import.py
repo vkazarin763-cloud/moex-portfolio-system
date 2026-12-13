@@ -243,6 +243,22 @@ def _destination_order_by(primary_key: list[str], column_types: dict[str, str]) 
     return ", ".join(parts)
 
 
+def _first_row_mismatch(source_conn: sqlite3.Connection, cursor: Any, table: str, metadata: dict[str, Any], column_types: dict[str, str]) -> dict[str, Any] | None:
+    columns = metadata["columns"]
+    pk_columns = metadata["primary_key"]
+    source_order = ", ".join(_quote(name) for name in pk_columns)
+    destination_order = _destination_order_by(pk_columns, column_types)
+    cursor.execute(f"SELECT {', '.join(_quote(name) for name in columns)} FROM {SCHEMA}.{_quote(table)} ORDER BY {destination_order}")
+    source_rows = source_conn.execute(f"SELECT {', '.join(_quote(name) for name in columns)} FROM {_quote(table)} ORDER BY {source_order}")
+    for source_row, destination_row in zip(source_rows, cursor):
+        left = {name: _canonical_import_value(_convert_value(source_row[name], column_types[name], table, name)) for name in columns}
+        right = {name: _canonical_import_value(destination_row[i]) for i, name in enumerate(columns)}
+        differing = [name for name in columns if left[name] != right[name]]
+        if differing:
+            key_hash = hashlib.sha256(_dump({name: left[name] for name in pk_columns})).hexdigest()
+            return {"row_key_sha256": key_hash, "differing_columns": differing, "source_types": {name: type(source_row[name]).__name__ for name in differing}, "destination_types": {name: type(destination_row[columns.index(name)]).__name__ for name in differing}, "source_value_sha256": {name: hashlib.sha256(_dump(left[name])).hexdigest() for name in differing}, "destination_value_sha256": {name: hashlib.sha256(_dump(right[name])).hexdigest() for name in differing}}
+    return None
+
 def _destination_import_hash(
     cursor: Any, table: str, metadata: dict[str, Any], column_types: dict[str, str]
 ) -> str:
@@ -312,7 +328,8 @@ def apply_import(database: str | Path = "data/signals.sqlite3") -> dict[str, Any
                         raise ValueError(f"{table}: imported row count {actual_count} != source {expected_count}")
                     actual_hash = _destination_import_hash(cursor, table, metadata[table], column_types[table])
                     if actual_hash != source_hashes[table]:
-                        raise ValueError(f"{table}: destination SHA-256 differs after import; rolling back transaction")
+                        mismatch = _first_row_mismatch(source_conn, cursor, table, metadata[table], column_types[table])
+                        raise ValueError(f"{table}: destination SHA-256 differs after import; first_row_mismatch={json.dumps(mismatch, sort_keys=True)}; rolling back transaction")
                     imported[table] = actual_count
                     verified_hashes[table] = actual_hash
 
