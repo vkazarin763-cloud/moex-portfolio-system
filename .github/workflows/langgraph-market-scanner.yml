@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 25
     env:
       FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
     steps:
       - uses: actions/checkout@v4
         with:
