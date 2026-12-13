@@ -222,9 +222,9 @@ def persist_filter_tracking(connection, run_id: int,
                     SET outcomes = outcomes || %s,
                         completed_horizons = (
                             SELECT ARRAY(
-                                SELECT DISTINCT value
-                                FROM unnest(completed_horizons || %s::integer[]) AS value
-                                ORDER BY value
+                                SELECT DISTINCT horizon
+                                FROM unnest(completed_horizons || %s::integer[]) AS u(horizon)
+                                ORDER BY horizon
                             )
                         ),
                         last_checked_at = now(),
