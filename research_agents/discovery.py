@@ -93,8 +93,15 @@ def _market_regime(daily: list[dict[str, Any]], direction: str, atr: float) -> d
     closes = [float(bar["close"]) for bar in daily]
     if len(closes) < 55 or atr <= 0:
         return {"name": "unknown", "trend_strength_atr": None}
-    ema20 = sum(closes[-20:]) / 20
-    ema50 = sum(closes[-50:]) / 50
+    def ema(values: list[float], period: int) -> float:
+        alpha = 2.0 / (period + 1.0)
+        value = values[0]
+        for item in values[1:]:
+            value = alpha * item + (1.0 - alpha) * value
+        return value
+
+    ema20 = ema(closes[-60:], 20)
+    ema50 = ema(closes[-100:] if len(closes) >= 100 else closes, 50)
     slope = (closes[-1] - closes[-11]) / 10
     normalized_slope = slope / atr
     aligned = (closes[-1] > ema20 > ema50 and slope > 0) if direction == "LONG" else (
