@@ -49,3 +49,34 @@ ALTER TABLE moex.research_agent_scan_state ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON moex.research_agent_scan_runs FROM anon, authenticated;
 REVOKE ALL ON moex.research_agent_candidates FROM anon, authenticated;
 REVOKE ALL ON moex.research_agent_scan_state FROM anon, authenticated;
+
+
+-- Isolated forward outcome journal for LangGraph filter observations.
+CREATE TABLE IF NOT EXISTS moex.research_agent_filter_observations (
+  observation_key text PRIMARY KEY,
+  first_run_id bigint NOT NULL REFERENCES moex.research_agent_scan_runs(run_id) ON DELETE CASCADE,
+  symbol text NOT NULL,
+  instrument_type text NOT NULL,
+  direction text NOT NULL CHECK (direction IN ('LONG', 'SHORT')),
+  trigger text NOT NULL,
+  rejected_at text,
+  rejection_reason text,
+  observed_at timestamptz NOT NULL,
+  observed_h1_at timestamptz NOT NULL,
+  reference_price double precision NOT NULL CHECK (reference_price > 0),
+  reference_source text NOT NULL DEFAULT 'last_closed_h1_close',
+  market_snapshot jsonb NOT NULL DEFAULT '{}'::jsonb,
+  ai_status text,
+  outcomes jsonb NOT NULL DEFAULT '{}'::jsonb,
+  completed_horizons integer[] NOT NULL DEFAULT ARRAY[]::integer[],
+  last_checked_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS research_agent_filter_observations_pending_idx
+  ON moex.research_agent_filter_observations (observed_h1_at, symbol)
+  WHERE cardinality(completed_horizons) < 4;
+CREATE INDEX IF NOT EXISTS research_agent_filter_observations_symbol_time_idx
+  ON moex.research_agent_filter_observations (symbol, observed_h1_at DESC);
+ALTER TABLE moex.research_agent_filter_observations ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON moex.research_agent_filter_observations FROM anon, authenticated;
