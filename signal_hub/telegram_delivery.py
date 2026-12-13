@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -122,7 +123,7 @@ def _load_delivery_state(token: str, repo: str) -> tuple[dict[str, Any], str | N
     return state, payload["sha"]
 
 
-def _save_delivery_state(token: str, repo: str, state: dict[str, Any], sha: str | None) -> None:
+def _save_delivery_state(token: str, repo: str, state: dict[str, Any], sha: str | None) -> str | None:
     url = f"{GITHUB_API}/repos/{repo}/contents/{urllib.parse.quote(DELIVERY_STATE_PATH)}"
     body = {
         "message": "Update independent AI Telegram delivery dedup state",
@@ -137,7 +138,7 @@ def _save_delivery_state(token: str, repo: str, state: dict[str, Any], sha: str 
         result = _github_state_request(url, token, data=body)
     except urllib.error.HTTPError as exc:
         raise RuntimeError(f"Cannot persist AI Telegram dedup state: HTTP {exc.code}") from exc
-    state["_content_sha"] = result.get("content", {}).get("sha")
+    return result.get("content", {}).get("sha")
 
 
 def deliver(report_path: Path) -> dict[str, Any]:
@@ -202,10 +203,9 @@ def deliver(report_path: Path) -> dict[str, Any]:
                     entry = sent_state.setdefault(identity, {"chat_ids": [], "updated_at": None})
                     if chat_id not in entry["chat_ids"]:
                         entry["chat_ids"].append(chat_id)
-                    entry["updated_at"] = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
+                    entry["updated_at"] = datetime.now(timezone.utc).isoformat()
                     # Persist after each successful chat delivery to avoid resending on a retry.
-                    _save_delivery_state(github_token, repository, state, state_sha)
-                    state_sha = state.get("_content_sha")
+                    state_sha = _save_delivery_state(github_token, repository, state, state_sha)
                 else:
                     errors.append(error or "telegram_delivery_failed")
             if not delivered_to and not errors and len(already_sent) == len(chat_ids):
