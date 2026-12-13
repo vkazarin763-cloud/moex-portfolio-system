@@ -7,6 +7,7 @@ from typing import Any, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from signal_hub.finam_marketdata import FinamMarketData
+from research_agents.universe import classify_asset
 
 
 class ScanState(TypedDict, total=False):
@@ -29,36 +30,12 @@ def _qualified_symbol(asset: dict[str, Any]) -> str | None:
     return value if "@" in value else None
 
 
-def _classify_asset(asset: dict[str, Any]) -> str | None:
-    mic = str(asset.get("mic") or "").upper()
-    asset_type = str(asset.get("type") or "").strip().lower()
-    if mic == "MISX":
-        # Finam currently labels ordinary shares as "equities" (plural).
-        # Keep funds/ETFs, bonds and other non-equity assets excluded.
-        excluded = ("etf", "fund", "bond", "currency", "index", "depositary")
-        if any(token in asset_type for token in excluded):
-            return None
-        if any(token in asset_type for token in ("stock", "share", "equity", "equities")):
-            return "stock"
-        return None
-    if mic in {"RTSX", "RUSX"} and (
-        "future" in asset_type
-        or isinstance(asset.get("future_details"), dict)
-        or isinstance(asset.get("derivative_details"), dict)
-    ):
-        return "future"
-    return None
-
-
 def build_graph(client_factory=FinamMarketData):
     """Build a read-only graph. The client factory is injectable for offline tests."""
 
     def discover_universe(state: ScanState) -> ScanState:
         client = client_factory()
         client.authenticate()
-        # Reuse the repository's existing Finam active-instrument catalogue.
-        # This is intentionally a universe probe: no quotes, candles, AI calls,
-        # persistent state, Telegram delivery, or trading endpoints are touched.
         client._load_assets()
         instruments: list[dict[str, Any]] = []
         seen: set[str] = set()
@@ -71,12 +48,11 @@ def build_graph(client_factory=FinamMarketData):
             type_value = str(asset.get("type") or "<empty>").strip().lower()
             mic_counts[mic_value] += 1
             type_counts_by_mic.setdefault(mic_value, Counter())[type_value] += 1
-            kind = _classify_asset(asset)
+            kind = classify_asset(asset)
             symbol = _qualified_symbol(asset)
             if not kind or not symbol or symbol in seen:
                 continue
             try:
-                # Confirm that the existing adapter resolves the exact Finam symbol.
                 resolved = client.resolve_symbol(symbol)
             except (LookupError, ValueError):
                 continue
