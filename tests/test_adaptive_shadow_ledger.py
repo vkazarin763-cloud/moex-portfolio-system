@@ -44,7 +44,9 @@ class AdaptiveShadowLedgerTests(unittest.TestCase):
 
     def test_tp3_closes_remaining_quantity_and_summary_counts_net(self):
         trade = make_trade()
-        _process_bar(trade, bar(high=131.0, low=99.0), atr=2.0)
+        _process_bar(trade, bar(high=111.0, low=99.0), atr=2.0)
+        _process_bar(trade, bar(high=121.0, low=105.0), atr=2.0)
+        _process_bar(trade, bar(high=131.0, low=118.0), atr=2.0)
         self.assertEqual(trade["status"], "closed")
         self.assertEqual(trade["exit_reason"], "TP3")
         self.assertEqual(trade["remaining"], 0.0)
