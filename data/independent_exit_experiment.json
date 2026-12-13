@@ -86,7 +86,7 @@
         "unfinished_or_snapshot": 1
       },
       "last_processed_h1_at": "2026-12-13T10:00:00+00:00",
-      "h1_status": "tracking"
+      "h1_status": "up_to_date"
     },
     {
       "experiment_id": "77ecd9d1f0c888b2ee78e8f1da11fa918c4140addc67c4b7de01537016b9c445",
@@ -173,7 +173,7 @@
         "unfinished_or_snapshot": 1
       },
       "last_processed_h1_at": "2026-12-13T10:00:00+00:00",
-      "h1_status": "tracking"
+      "h1_status": "up_to_date"
     },
     {
       "experiment_id": "24d6c7316b8d1eafcd156885c435ac3ae572c4e5ca5281ee5a601cd15f8cafe9",
@@ -1294,8 +1294,8 @@
       "last_closed_h1": 7.142
     }
   ],
-  "updated_at": "2026-12-13T11:16:09.737136+00:00",
-  "last_run_id": "49102724945",
+  "updated_at": "2026-12-13T11:21:02.921009+00:00",
+  "last_run_id": "49103196376",
   "summary": {
     "baseline_tp3": {
       "trades": 15,
