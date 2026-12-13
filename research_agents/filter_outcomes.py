@@ -60,9 +60,9 @@ def calculate_forward_outcomes(
             favorable = (max(float(x["high"]) for x in window) / reference - 1.0) * 100.0
             adverse = (1.0 - min(float(x["low"]) for x in window) / reference) * 100.0
         else:
-            close_return = (reference / last_close - 1.0) * 100.0
-            favorable = (1.0 - min(float(x["low"]) for x in window) / reference) * 100.0
-            adverse = (max(float(x["high"]) for x in window) / reference - 1.0) * 100.0
+            close_return = (reference - last_close) / reference * 100.0
+            favorable = (reference - min(float(x["low"]) for x in window)) / reference * 100.0
+            adverse = (max(float(x["high"]) for x in window) - reference) / reference * 100.0
         outcomes[str(horizon)] = {
             "h1_bars": horizon,
             "as_of": window[-1]["timestamp"].isoformat(),
