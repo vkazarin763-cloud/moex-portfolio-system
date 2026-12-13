@@ -2,6 +2,9 @@ name: LangGraph independent market scanner
 
 on:
   workflow_dispatch:
+  schedule:
+    # Every 10 minutes, weekdays 07:00-22:50 Moscow time (UTC+3).
+    - cron: "*/10 4-19 * * 1-5"
 
 permissions:
   contents: read
