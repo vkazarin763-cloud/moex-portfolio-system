@@ -2611,8 +2611,7 @@
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-13T15:00:00+00:00",
       "last_closed_h1": 20.26,
-      "last_processed_h1_at": "2026-12-13T15:00:00+00:00",
-      "last_data_error": "HTTPError: 429 Client Error: Too Many Requests for url: https://api.finam.ru/v1/instruments/ALRS@MISX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-13T18%3A12%3A50.389271Z&interval"
+      "last_processed_h1_at": "2026-12-13T15:00:00+00:00"
     },
     {
       "experiment_id": "43503e596d933cb4e02fe44dd0cbfec6288bb921e5c643a5689fc0eb2caa7437",
@@ -2699,8 +2698,7 @@
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-13T15:00:00+00:00",
       "last_closed_h1": 1037.0,
-      "last_processed_h1_at": "2026-12-13T15:00:00+00:00",
-      "last_data_error": "HTTPError: 429 Client Error: Too Many Requests for url: https://api.finam.ru/v1/instruments/SCZ6@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-13T18%3A12%3A50.389271Z&interval"
+      "last_processed_h1_at": "2026-12-13T15:00:00+00:00"
     },
     {
       "experiment_id": "81da9063d3ca5bd140970e0533f74f411428095477edbfd8152e5ae41e61ec2e",
@@ -5130,8 +5128,8 @@
       "last_closed_h1": 435.5
     }
   ],
-  "updated_at": "2026-12-13T18:12:50.389271+00:00",
-  "last_run_id": "49145100811",
+  "updated_at": "2026-12-13T18:16:13.493580+00:00",
+  "last_run_id": "49145638257",
   "summary": {
     "baseline_tp3": {
       "trades": 59,
