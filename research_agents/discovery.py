@@ -19,6 +19,20 @@ def _volume(bar: dict[str, Any]) -> float | None:
     return value if math.isfinite(value) and value >= 0 else None
 
 
+def _attach_volumes(clean_bars: list[dict[str, Any]], raw_bars: list[dict[str, Any]]) -> None:
+    by_timestamp = {}
+    for raw in raw_bars or []:
+        try:
+            stamp = datetime.fromisoformat(str(raw["timestamp"]).replace("Z", "+00:00"))
+            if stamp.tzinfo is None:
+                stamp = stamp.replace(tzinfo=timezone.utc)
+            by_timestamp[stamp.astimezone(timezone.utc)] = _volume(raw)
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+    for bar in clean_bars:
+        bar["volume"] = by_timestamp.get(bar["timestamp"])
+
+
 def _daily_trigger(bars: list[dict[str, Any]]) -> dict[str, Any] | None:
     if len(bars) < 22:
         return None
@@ -78,6 +92,7 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             raw_d1 = client.historical_bars(symbol, "TIME_FRAME_D", d1_start, current)
             h1, h1_quality = _clean_closed_bars(raw_h1, timeframe="H1", now=current)
             d1, d1_quality = _clean_closed_bars(raw_d1, timeframe="D1", now=current)
+            _attach_volumes(d1, raw_d1)
             if len(h1) < 55 or len(d1) < 55:
                 continue
             h1_age, d1_age = current - h1[-1]["timestamp"], current - d1[-1]["timestamp"]
