@@ -89,6 +89,8 @@ def _initial_variant(trade: dict[str, Any], model: str) -> dict[str, Any]:
         "risk_cash": risk_cash, "risk_distance": abs(entry - stop),
         "targets_filled": [], "trail_stop": None, "trail_active": False,
         "extreme_since_trail": None, "last_mark": entry,
+        "max_favorable_R": 0.0, "max_adverse_R": 0.0,
+        "partial_realized_net": 0.0,
     }
 
 
@@ -106,6 +108,12 @@ def _close_quantity(variant: dict[str, Any], trade: dict[str, Any],
     variant["gross_realized"] += gross
     variant["closing_commission"] += fee
     variant["remaining"] = round(variant["remaining"] - quantity, 10)
+    closed_quantity = 1.0 - variant["remaining"]
+    variant["partial_realized_net"] = (
+        variant["gross_realized"]
+        - float(variant["opening_commission"]) * closed_quantity
+        - variant["closing_commission"]
+    )
     if variant["remaining"] <= 1e-9:
         variant["remaining"] = 0.0
         variant["status"] = "closed"
@@ -131,6 +139,21 @@ def _process_bar(trade: dict[str, Any], variant: dict[str, Any],
     side = trade["direction"]
     stamp = bar["timestamp"].isoformat()
     variant["last_mark"] = bar["close"]
+    entry = float(trade["entry"])
+    risk_distance = float(variant["risk_distance"])
+    if side == "LONG":
+        favorable = max(0.0, bar["high"] - entry)
+        adverse = max(0.0, entry - bar["low"])
+    else:
+        favorable = max(0.0, entry - bar["low"])
+        adverse = max(0.0, bar["high"] - entry)
+    if risk_distance > 0:
+        variant["max_favorable_R"] = max(
+            float(variant.get("max_favorable_R") or 0.0), favorable / risk_distance
+        )
+        variant["max_adverse_R"] = max(
+            float(variant.get("max_adverse_R") or 0.0), adverse / risk_distance
+        )
 
     active_stop = variant.get("trail_stop") if variant.get("trail_active") else None
     stop = float(active_stop if active_stop is not None else variant["stop"])
@@ -142,6 +165,11 @@ def _process_bar(trade: dict[str, Any], variant: dict[str, Any],
         return
 
     if variant["model"] == "baseline_tp3":
+        for index, target in enumerate(variant["targets"][:2], start=1):
+            target_hit = bar["high"] >= target if side == "LONG" else bar["low"] <= target
+            label = f"TP{index}"
+            if target_hit and label not in variant["targets_filled"]:
+                variant["targets_filled"].append(label)
         target = float(variant["targets"][2])
         target_hit = bar["high"] >= target if side == "LONG" else bar["low"] <= target
         if target_hit:
@@ -278,11 +306,24 @@ def _summary(trades: list[dict[str, Any]]) -> dict[str, Any]:
         net = [float(v.get("net_realized") or 0.0) for v in closed]
         wins = sum(x > 0 for x in net)
         losses = sum(x < 0 for x in net)
+        open_variants = [v for v in variants if v.get("status") == "open"]
         result[model] = {
-            "trades": len(variants), "open": sum(v["status"] == "open" for v in variants),
+            "trades": len(variants), "open": len(open_variants),
             "closed": len(closed), "wins": wins, "losses": losses,
             "win_rate_percent": round(wins / len(closed) * 100, 2) if closed else None,
             "realized_net_pnl": round(sum(net), 8),
+            "partial_realized_net_pnl_open": round(sum(
+                float(v.get("partial_realized_net") or 0.0) for v in open_variants
+            ), 8),
+            "open_remaining_quantity": round(sum(
+                float(v.get("remaining") or 0.0) for v in open_variants
+            ), 8),
+            "average_max_favorable_R": round(sum(
+                float(v.get("max_favorable_R") or 0.0) for v in variants
+            ) / len(variants), 4) if variants else None,
+            "average_max_adverse_R": round(sum(
+                float(v.get("max_adverse_R") or 0.0) for v in variants
+            ) / len(variants), 4) if variants else None,
             "average_net_R": round(sum(
                 float(v["net_realized"]) / float(v["risk_cash"])
                 for v in closed if float(v.get("risk_cash") or 0) > 0
