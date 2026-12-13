@@ -6,14 +6,12 @@ import os
 from datetime import datetime, timezone
 from typing import Any
 
-import psycopg
-from psycopg.types.json import Jsonb
-
-
 SCANNER_KEY = "langgraph_independent_market_scanner"
 
 
 def connect_database():
+    import psycopg
+
     url = os.getenv("SUPABASE_DB_URL")
     if not url:
         raise RuntimeError("SUPABASE_DB_URL is not configured")
@@ -66,6 +64,8 @@ def _parse_timestamp(value: str | None) -> datetime | None:
 def persist_scan_result(connection, run_id: int, report: dict[str, Any],
                         start_offset: int, universe_size: int,
                         instruments: list[dict[str, Any]]) -> None:
+    from psycopg.types.json import Jsonb
+
     history = report["history_discovery"]
     created_at = datetime.fromisoformat(history["created_at"].replace("Z", "+00:00"))
     with connection.transaction():
