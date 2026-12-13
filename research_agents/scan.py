@@ -6,6 +6,7 @@ from pathlib import Path
 
 from signal_hub.finam_marketdata import FinamMarketData
 from .discovery import scan_history
+from .agent_review import review_candidates
 from .graph import build_graph
 from .storage import connect_database, load_scan_offset, persist_scan_result, rotate_universe
 
@@ -20,7 +21,8 @@ def run() -> dict:
     with connect_database() as connection:
         start_offset = load_scan_offset(connection, instruments)
         scan_instruments = rotate_universe(instruments, start_offset)
-        history = scan_history(client, scan_instruments, budget_seconds=480)
+        history = scan_history(client, scan_instruments, budget_seconds=390)
+        agent_review = review_candidates(history)
         report = {
             "scanner": "langgraph_independent_market_scanner",
             "mode": history["mode"],
@@ -30,6 +32,7 @@ def run() -> dict:
                 "metadata_diagnostics": universe.get("metadata_diagnostics", {}),
             },
             "history_discovery": history,
+            "agent_review": agent_review,
             "real_orders_enabled": False,
         }
         run_id = int(os.environ["GITHUB_RUN_ID"])
@@ -53,6 +56,7 @@ def run() -> dict:
         "fresh_history": history["history_valid_and_fresh"],
         "candidates": history["candidates_count"],
         "errors": history["errors_count"],
+        "agent_review": agent_review,
         "supabase_persisted": True,
         "real_orders_enabled": False,
     }, ensure_ascii=False))
