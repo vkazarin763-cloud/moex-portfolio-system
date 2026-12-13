@@ -20,7 +20,7 @@ def run() -> dict:
     with connect_database() as connection:
         start_offset = load_scan_offset(connection, instruments)
         scan_instruments = rotate_universe(instruments, start_offset)
-        history = scan_history(client, scan_instruments, budget_seconds=900)
+        history = scan_history(client, scan_instruments, budget_seconds=480)
         report = {
             "scanner": "langgraph_independent_market_scanner",
             "mode": history["mode"],

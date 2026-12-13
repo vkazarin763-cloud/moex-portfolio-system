@@ -72,6 +72,67 @@ def _daily_trigger(bars: list[dict[str, Any]]) -> dict[str, Any] | None:
     }
 
 
+def _trade_plan_from_quote(raw_h1, quote, direction, *, now):
+    """Build a shadow-only ATR plan from a fresh two-sided Finam quote and closed H1 bars."""
+    try:
+        observed = datetime.fromisoformat(str(quote["observed_at"]).replace("Z", "+00:00"))
+        if observed.tzinfo is None:
+            observed = observed.replace(tzinfo=timezone.utc)
+        age = now - observed.astimezone(timezone.utc)
+        if age < timedelta(minutes=-2) or age > timedelta(minutes=15):
+            return {"available": False, "reason": "stale_or_future_quote", "quote_age_seconds": round(age.total_seconds(), 1)}
+        bid, ask = float(quote["bid"]), float(quote["ask"])
+        if not (math.isfinite(bid) and math.isfinite(ask) and 0 < bid <= ask):
+            return {"available": False, "reason": "invalid_two_sided_quote"}
+        entry = ask if direction == "LONG" else bid
+        spread_pct = ((ask - bid) / ((ask + bid) / 2)) * 100
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return {"available": False, "reason": "quote_missing_bid_ask_or_timestamp"}
+
+    bars, quality = _clean_closed_bars(raw_h1, timeframe="H1", now=now)
+    if len(bars) < 20:
+        return {"available": False, "reason": "insufficient_closed_h1_history", "h1_bars_used": len(bars), "data_quality": quality}
+    ranges = []
+    for i, bar in enumerate(bars):
+        intraday = bar["high"] - bar["low"]
+        if i == 0:
+            ranges.append(intraday)
+        else:
+            prev = bars[i - 1]["close"]
+            ranges.append(max(intraday, abs(bar["high"] - prev), abs(bar["low"] - prev)))
+    atr = sum(ranges[-14:]) / 14
+    if not math.isfinite(atr) or atr <= 0:
+        return {"available": False, "reason": "invalid_h1_atr", "data_quality": quality}
+    sign = 1.0 if direction == "LONG" else -1.0
+    risk = atr
+    stop = entry - sign * risk
+    targets = [entry + sign * risk * r for r in (1.5, 2.5, 3.0)]
+    if stop <= 0 or any(target <= 0 for target in targets):
+        return {"available": False, "reason": "calculated_levels_outside_positive_price_range", "data_quality": quality}
+    return {
+        "available": True,
+        "method": "Finam ask/bid entry + closed H1 ATR(14)",
+        "entry": round(entry, 8),
+        "stop": round(stop, 8),
+        "targets": [round(target, 8) for target in targets],
+        "reward_risk": [1.5, 2.5, 3.0],
+        "risk_distance": round(risk, 8),
+        "atr_h1": round(atr, 8),
+        "stop_distance_atr": 1.0,
+        "quote_at": observed.isoformat(),
+        "quote_age_seconds": round(age.total_seconds(), 1),
+        "quote_last": quote.get("price"),
+        "bid": bid,
+        "ask": ask,
+        "spread_pct": round(spread_pct, 5),
+        "last_closed_h1_at": bars[-1]["timestamp"].isoformat(),
+        "h1_bars_used": len(bars),
+        "data_quality": quality,
+        "approval": "not_ai_reviewed",
+        "execution": "virtual_shadow_only",
+    }
+
+
 def scan_history(client, instruments: list[dict[str, Any]], *,
                  now: datetime | None = None, budget_seconds: int = 900,
                  request_spacing_seconds: float = 0.32,
@@ -110,14 +171,36 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
                 time.sleep(min(delay, 12.0))
         raise RuntimeError("Finam retry loop exhausted")
 
+    def fetch_quote(symbol: str) -> dict[str, Any]:
+        nonlocal last_request_at
+        wait = request_spacing_seconds - (time.monotonic() - last_request_at)
+        if last_request_at and wait > 0:
+            time.sleep(wait)
+        for attempt in range(4):
+            try:
+                result = client.latest_quote(symbol)
+                last_request_at = time.monotonic()
+                return result
+            except requests.HTTPError as exc:
+                response = getattr(exc, "response", None)
+                if getattr(response, "status_code", None) != 429 or attempt >= 3:
+                    raise
+                retry_after = getattr(response, "headers", {}).get("Retry-After")
+                try:
+                    delay = max(1.0, float(retry_after))
+                except (TypeError, ValueError):
+                    delay = float(2 ** (attempt + 1))
+                time.sleep(min(delay, 12.0))
+        raise RuntimeError("Finam quote retry loop exhausted")
+
     for instrument in instruments:
         if time.monotonic() >= deadline:
             break
         symbol = instrument["symbol"]
         scanned += 1
         try:
-            raw_h1 = client.historical_bars(symbol, "TIME_FRAME_H1", h1_start, current)
-            raw_d1 = client.historical_bars(symbol, "TIME_FRAME_D", d1_start, current)
+            raw_h1 = fetch(symbol, "TIME_FRAME_H1", h1_start)
+            raw_d1 = fetch(symbol, "TIME_FRAME_D", d1_start)
             h1, h1_quality = _clean_closed_bars(raw_h1, timeframe="H1", now=current)
             d1, d1_quality = _clean_closed_bars(raw_d1, timeframe="D1", now=current)
             _attach_volumes(d1, raw_d1)
@@ -141,8 +224,15 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             if activity_ratio is None or activity_ratio < min_volume_ratio:
                 low_activity += 1
                 continue
+            plan = {"available": False, "reason": "quote_budget_not_available"}
+            if time.monotonic() < deadline - 3:
+                try:
+                    plan = _trade_plan_from_quote(raw_h1, fetch_quote(symbol), trigger["direction"], now=datetime.now(timezone.utc))
+                except Exception as quote_exc:
+                    errors.append({"symbol": symbol, "error": f"quote {type(quote_exc).__name__}: {str(quote_exc)[:180]}"})
             candidates.append({
                 **instrument, **trigger,
+                "trade_plan": plan,
                 "status": "technical_candidate_not_trade_approved",
                 "h1_confirmed": True, "d1_trend_confirmed": True,
                 "h1_bars": len(h1), "d1_bars": len(d1),
@@ -179,7 +269,9 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
         },
         "qualification": (
             "Technical candidates only: D1 breakout or momentum/volume trigger plus "
-            "closed H1 and D1 trend confirmation. No quote freshness, spread, liquidity, "
-            "individual entry/stop/targets, AI approval, or trade approval is performed."
+            "closed H1 and D1 trend confirmation. Individual shadow plans use fresh Finam "
+            "ask/bid and closed H1 ATR(14), with a 1 ATR stop and 1.5R/2.5R/3R targets. "
+            "Plans are not AI-approved, not trade-approved, and never place orders. "
+            "No order-book depth or monetary liquidity is inferred."
         ),
     }
