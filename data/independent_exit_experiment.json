@@ -402,8 +402,8 @@
       "last_data_error": "ValueError: Historical bar interval start must precede end"
     }
   ],
-  "updated_at": "2026-12-13T10:09:02.258602+00:00",
-  "last_run_id": "49095818181",
+  "updated_at": "2026-12-13T10:10:29.733082+00:00",
+  "last_run_id": "49096252962",
   "summary": {
     "baseline_tp3": {
       "trades": 5,
