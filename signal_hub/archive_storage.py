@@ -32,7 +32,7 @@ def restore_archive(
         with gzip.open(archive, "rb") as source, temporary.open("wb") as target:
             shutil.copyfileobj(source, target, length=1024 * 1024)
         with temporary.open("rb") as restored:
-            if restored.read(16) != b"SQLite format 3\\x00":
+            if restored.read(16) != b"SQLite format 3\x00":
                 raise ValueError("Compressed signal archive is not a valid SQLite database")
         os.replace(temporary, database)
     finally:
