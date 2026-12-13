@@ -45,6 +45,26 @@ def _atr(bars: list[dict[str, Any]], period: int = 14) -> float | None:
     return value if value > 0 else None
 
 
+def _history_window(opened_at: datetime, now: datetime) -> tuple[datetime, datetime]:
+    """Fetch pre-entry candles for ATR while keeping the request bounded."""
+    if opened_at.tzinfo is None:
+        opened_at = opened_at.replace(tzinfo=timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    end = now.astimezone(timezone.utc)
+    entry = opened_at.astimezone(timezone.utc)
+    start = max(entry - timedelta(days=30), end - timedelta(days=30))
+    if start >= end:
+        start = end - timedelta(days=30)
+    return start, end
+
+
+def _bars_after_entry(bars: list[dict[str, Any]], opened_at: datetime) -> list[dict[str, Any]]:
+    """Only candles that began at/after entry may affect MFE, MAE or exits."""
+    entry = opened_at.astimezone(timezone.utc) if opened_at.tzinfo else opened_at.replace(tzinfo=timezone.utc)
+    return [bar for bar in bars if bar["timestamp"] >= entry]
+
+
 def _fee_rate(kind: str) -> float:
     return 0.0028 if kind == "stock" else 0.0008
 
@@ -373,20 +393,28 @@ def run() -> dict[str, Any]:
         client.authenticate()
     for trade in open_trades:
         try:
-            end = now
-            start = max(_parse_time(trade["opened_at"]) or (now - timedelta(days=30)),
-                        now - timedelta(days=30))
+            opened_at = _parse_time(trade["opened_at"]) or (now - timedelta(days=30))
+            start, end = _history_window(opened_at, now)
             raw = client.historical_bars(
                 trade["instrument"], "TIME_FRAME_H1", start, end
             )
             bars, quality = _clean_closed_bars(raw, timeframe="H1", now=now)
-            bars = [bar for bar in bars if bar["timestamp"] >= start]
+            bars = [bar for bar in bars if start <= bar["timestamp"] < end]
             if not bars or now - (bars[-1]["timestamp"] + timedelta(hours=1)) > MAX_BAR_AGE:
                 stale += 1
                 continue
+            # Pre-entry bars are retained only to calculate a valid ATR. They
+            # must never contribute to MFE/MAE, targets or exits.
+            post_entry_bars = _bars_after_entry(bars, opened_at)
             last_processed = _parse_time(trade.get("last_processed_h1_at"))
-            new_bars = [bar for bar in bars if last_processed is None or bar["timestamp"] > last_processed]
+            new_bars = [bar for bar in post_entry_bars
+                        if last_processed is None or bar["timestamp"] > last_processed]
+            trade["h1_data_quality"] = quality
+            trade.pop("last_data_error", None)
             if not new_bars:
+                trade["h1_status"] = "awaiting_first_post_entry_closed_h1" if not post_entry_bars else "up_to_date"
+                trade["last_closed_h1_at"] = bars[-1]["timestamp"].isoformat()
+                trade["last_closed_h1"] = bars[-1]["close"]
                 refreshed += 1
                 continue
             for bar in new_bars:
@@ -397,9 +425,9 @@ def run() -> dict[str, Any]:
                 for model in ("baseline_tp3", "atr_min_stop_runner"):
                     _process_bar(trade, trade[model], bar, atr)
                 trade["last_processed_h1_at"] = bar["timestamp"].isoformat()
+            trade["h1_status"] = "tracking"
             trade["last_closed_h1_at"] = bars[-1]["timestamp"].isoformat()
             trade["last_closed_h1"] = bars[-1]["close"]
-            trade["h1_data_quality"] = quality
             refreshed += 1
         except Exception as exc:
             trade["last_data_error"] = f"{type(exc).__name__}: {str(exc)[:180]}"

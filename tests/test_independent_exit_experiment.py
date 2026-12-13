@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 
 from signal_hub.independent_exit_experiment import (
     _atr, _initial_variant, _process_bar, _commission, _summary,
+    _history_window, _bars_after_entry,
 )
 
 
@@ -18,6 +19,20 @@ class ExitExperimentTests(unittest.TestCase):
             "original_targets": [101.5, 102.5, 104.0],
             "atr_h1_14": 0.5,
         }
+
+    def test_h1_history_window_includes_pre_entry_atr_context(self):
+        opened = datetime(2026, 12, 13, 10, 40, tzinfo=timezone.utc)
+        now = datetime(2026, 12, 13, 10, 45, tzinfo=timezone.utc)
+        start, end = _history_window(opened, now)
+        self.assertLess(start, opened)
+        self.assertLess(start, end)
+        self.assertEqual(end, now)
+
+    def test_only_post_entry_h1_bars_are_processed(self):
+        opened = datetime(2026, 12, 13, 10, 40, tzinfo=timezone.utc)
+        before = {"timestamp": datetime(2026, 12, 13, 10, 0, tzinfo=timezone.utc)}
+        after = {"timestamp": datetime(2026, 12, 13, 11, 0, tzinfo=timezone.utc)}
+        self.assertEqual(_bars_after_entry([before, after], opened), [after])
 
     def test_minimum_stop_expands_too_tight_stop_to_one_atr(self):
         trade = self.trade()
