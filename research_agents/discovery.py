@@ -105,12 +105,16 @@ def _trade_plan_from_quote(raw_h1, quote, direction, *, now):
         return {"available": False, "reason": "invalid_h1_atr", "data_quality": quality}
     sign = 1.0 if direction == "LONG" else -1.0
     risk = atr
+    stop = entry - sign * risk
+    targets = [entry + sign * risk * r for r in (1.5, 2.5, 3.0)]
+    if stop <= 0 or any(target <= 0 for target in targets):
+        return {"available": False, "reason": "calculated_levels_outside_positive_price_range", "data_quality": quality}
     return {
         "available": True,
         "method": "Finam ask/bid entry + closed H1 ATR(14)",
         "entry": round(entry, 8),
-        "stop": round(entry - sign * risk, 8),
-        "targets": [round(entry + sign * risk * r, 8) for r in (1.5, 2.5, 3.0)],
+        "stop": round(stop, 8),
+        "targets": [round(target, 8) for target in targets],
         "reward_risk": [1.5, 2.5, 3.0],
         "risk_distance": round(risk, 8),
         "atr_h1": round(atr, 8),
@@ -223,7 +227,7 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             plan = {"available": False, "reason": "quote_budget_not_available"}
             if time.monotonic() < deadline - 3:
                 try:
-                    plan = _trade_plan_from_quote(raw_h1, fetch_quote(symbol), trigger["direction"], now=current)
+                    plan = _trade_plan_from_quote(raw_h1, fetch_quote(symbol), trigger["direction"], now=datetime.now(timezone.utc))
                 except Exception as quote_exc:
                     errors.append({"symbol": symbol, "error": f"quote {type(quote_exc).__name__}: {str(quote_exc)[:180]}"})
             candidates.append({
