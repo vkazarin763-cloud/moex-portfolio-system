@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "trades": [],
+  "updated_at": "2026-12-13T09:19:13.709270+00:00",
+  "last_run_id": "49091600363",
+  "summary": {
+    "baseline_tp3": {
+      "trades": 0,
+      "open": 0,
+      "closed": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_percent": null,
+      "realized_net_pnl": 0,
+      "partial_realized_net_pnl_open": 0,
+      "open_remaining_quantity": 0,
+      "average_max_favorable_R": null,
+      "average_max_adverse_R": null,
+      "average_net_R": null,
+      "exit_reasons": {
+        "STOP": 0,
+        "TP3": 0,
+        "TRAIL_STOP": 0
+      },
+      "target_fills": {
+        "TP1": 0,
+        "TP2": 0
+      }
+    },
+    "atr_min_stop_runner": {
+      "trades": 0,
+      "open": 0,
+      "closed": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_percent": null,
+      "realized_net_pnl": 0,
+      "partial_realized_net_pnl_open": 0,
+      "open_remaining_quantity": 0,
+      "average_max_favorable_R": null,
+      "average_max_adverse_R": null,
+      "average_net_R": null,
+      "exit_reasons": {
+        "STOP": 0,
+        "TP3": 0,
+        "TRAIL_STOP": 0
+      },
+      "target_fills": {
+        "TP1": 0,
+        "TP2": 0
+      }
+    }
+  }
+}
