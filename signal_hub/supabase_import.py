@@ -256,7 +256,19 @@ def _first_row_mismatch(source_conn: sqlite3.Connection, cursor: Any, table: str
         differing = [name for name in columns if left[name] != right[name]]
         if differing:
             key_hash = hashlib.sha256(_dump({name: left[name] for name in pk_columns})).hexdigest()
-            return {"row_key_sha256": key_hash, "differing_columns": differing, "source_types": {name: type(source_row[name]).__name__ for name in differing}, "destination_types": {name: type(destination_row[columns.index(name)]).__name__ for name in differing}, "source_value_sha256": {name: hashlib.sha256(_dump(left[name])).hexdigest() for name in differing}, "destination_value_sha256": {name: hashlib.sha256(_dump(right[name])).hexdigest() for name in differing}}
+            float_details = {}
+            for name in differing:
+                source_value = source_row[name]
+                destination_value = destination_row[columns.index(name)]
+                if isinstance(source_value, float) and isinstance(destination_value, float):
+                    float_details[name] = {
+                        "source_hex": source_value.hex(),
+                        "destination_hex": destination_value.hex(),
+                        "absolute_delta": format(abs(source_value - destination_value), ".17g"),
+                        "source_is_finite": __import__("math").isfinite(source_value),
+                        "destination_is_finite": __import__("math").isfinite(destination_value),
+                    }
+            return {"row_key_sha256": key_hash, "differing_columns": differing, "source_types": {name: type(source_row[name]).__name__ for name in differing}, "destination_types": {name: type(destination_row[columns.index(name)]).__name__ for name in differing}, "source_value_sha256": {name: hashlib.sha256(_dump(left[name])).hexdigest() for name in differing}, "destination_value_sha256": {name: hashlib.sha256(_dump(right[name])).hexdigest() for name in differing}, "float_details": float_details}
     return None
 
 def _destination_import_hash(
