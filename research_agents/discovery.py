@@ -5,6 +5,8 @@ import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+import requests
+
 from signal_hub.technical_confirmation import _clean_closed_bars, analyze_technical_confirmation
 
 
@@ -72,7 +74,8 @@ def _daily_trigger(bars: list[dict[str, Any]]) -> dict[str, Any] | None:
 
 def scan_history(client, instruments: list[dict[str, Any]], *,
                  now: datetime | None = None, budget_seconds: int = 900,
-                 request_spacing_seconds: float = 0.12) -> dict[str, Any]:
+                 request_spacing_seconds: float = 0.32,
+                 min_volume_ratio: float = 0.20) -> dict[str, Any]:
     """Read-only broad-market H1/D1 discovery; no plans, persistence or orders."""
     current = now or datetime.now(timezone.utc)
     if current.tzinfo is None:
@@ -80,7 +83,7 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
     current = current.astimezone(timezone.utc)
     started, deadline = time.monotonic(), time.monotonic() + max(1, budget_seconds)
     candidates, errors = [], []
-    stale = history_ok = scanned = 0
+    stale = history_ok = scanned = low_activity = 0
     h1_start, d1_start = current - timedelta(days=30), current - timedelta(days=120)
     last_request_at = 0.0
 
@@ -89,9 +92,23 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
         wait = request_spacing_seconds - (time.monotonic() - last_request_at)
         if last_request_at and wait > 0:
             time.sleep(wait)
-        result = client.historical_bars(symbol, timeframe, start, current)
-        last_request_at = time.monotonic()
-        return result
+        for attempt in range(4):
+            try:
+                result = client.historical_bars(symbol, timeframe, start, current)
+                last_request_at = time.monotonic()
+                return result
+            except requests.HTTPError as exc:
+                response = getattr(exc, "response", None)
+                status_code = getattr(response, "status_code", None)
+                if status_code != 429 or attempt >= 3:
+                    raise
+                retry_after = getattr(response, "headers", {}).get("Retry-After")
+                try:
+                    delay = max(1.0, float(retry_after))
+                except (TypeError, ValueError):
+                    delay = float(2 ** (attempt + 1))
+                time.sleep(min(delay, 12.0))
+        raise RuntimeError("Finam retry loop exhausted")
 
     for instrument in instruments:
         if time.monotonic() >= deadline:
@@ -120,6 +137,10 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             confirmation = analyze_technical_confirmation(raw_h1, raw_d1, trigger["direction"], now=current)
             if not (confirmation.get("h1_confirmed") and confirmation.get("trend_confirmed")):
                 continue
+            activity_ratio = trigger.get("volume_ratio_20d")
+            if activity_ratio is None or activity_ratio < min_volume_ratio:
+                low_activity += 1
+                continue
             candidates.append({
                 **instrument, **trigger,
                 "status": "technical_candidate_not_trade_approved",
@@ -144,9 +165,12 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
         "universe_total": len(instruments), "instruments_scanned": scanned,
         "history_valid_and_fresh": history_ok, "stale_or_old_history": stale,
         "errors_count": len(errors), "errors_sample": errors[:25],
+        "low_activity_candidates_rejected": low_activity,
+        "minimum_volume_ratio_20d": min_volume_ratio,
         "candidates_count": len(candidates), "candidates": candidates,
         "elapsed_seconds": elapsed, "budget_seconds": budget_seconds,
         "request_spacing_seconds": request_spacing_seconds,
+        "http_429_retry": {"max_attempts": 4, "backoff_seconds": [2, 4, 8], "retry_after_honored": True},
         "history_windows": {"H1_days": 30, "D1_days": 120},
         "capabilities_used": {
             "finam_active_instrument_directory": True, "finam_h1_d1_history": True,
