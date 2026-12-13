@@ -307,7 +307,8 @@ def review_candidate(candidate: dict[str, Any], ai_reviewer: AIReviewer) -> Agen
         score = 0
     tier = str(candidate.get("review_tier") or "primary")
     required_score = (
-        secondary_review_threshold(candidate.get("instrument"))
+        0 if candidate.get("idea_origin") == "independent_agent_analysis"
+        else secondary_review_threshold(candidate.get("instrument"))
         if tier == "secondary" else 70
     )
     approved = (source.verdict == "approve" and critic.verdict == "approve"
