@@ -129,7 +129,7 @@ def _save_delivery_state(token: str, repo: str, state: dict[str, Any], sha: str 
         "message": "Update independent AI Telegram delivery dedup state",
         "branch": "main",
         "content": base64.b64encode(
-            (json.dumps(state, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+            (json.dumps(state, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         ).decode("ascii"),
     }
     if sha:
