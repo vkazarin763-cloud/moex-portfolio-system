@@ -9,6 +9,7 @@ from .discovery import scan_history
 from .agent_review import review_candidates
 from .graph import build_graph
 from .storage import connect_database, load_scan_offset, persist_scan_result, rotate_universe
+from .adaptive_shadow_ledger import run_adaptive_shadow_experiment
 
 
 OUTPUT = Path("langgraph_market_discovery.json")
@@ -36,6 +37,21 @@ def run() -> dict:
             "real_orders_enabled": False,
         }
         run_id = int(os.environ["GITHUB_RUN_ID"])
+        report["persistence"] = {
+            "provider": "supabase_postgres",
+            "status": "pending",
+            "run_id": run_id,
+            "rotation_start_offset": start_offset,
+            "next_offset": (start_offset + history["instruments_scanned"]) % max(1, len(instruments)),
+        }
+        try:
+            report["adaptive_shadow_experiment"] = run_adaptive_shadow_experiment(report, client)
+        except Exception as exc:
+            report["adaptive_shadow_experiment"] = {
+                "status": "error",
+                "error": f"{type(exc).__name__}: {str(exc)[:180]}",
+                "real_orders_enabled": False,
+            }
         persist_scan_result(
             connection, run_id, report, start_offset, len(instruments), instruments
         )
