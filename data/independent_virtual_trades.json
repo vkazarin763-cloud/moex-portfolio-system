@@ -56,7 +56,7 @@
       "opening_commission": 0.056784,
       "closing_commission": null,
       "last_price": 20.35,
-      "last_quote_at": "2026-12-13T08:11:24.763794+00:00",
+      "last_quote_at": "2026-12-13T08:19:07.564392+00:00",
       "gross_unrealized_pnl": -0.07,
       "gross_pnl": null,
       "net_pnl": null,
@@ -64,7 +64,7 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T08:10:54.320440+00:00"
+      "updated_at": "2026-12-13T08:18:52.098540+00:00"
     },
     {
       "trade_id": "55af55926f1a97253b3317f501d9144c9ba6508ce1a9490fd26f48542f75593a",
@@ -87,16 +87,16 @@
       "quantity": 1,
       "opening_commission": 0.0567,
       "closing_commission": null,
-      "last_price": 20.33,
-      "last_quote_at": "2026-12-13T08:11:21.635653+00:00",
-      "gross_unrealized_pnl": -0.08,
+      "last_price": 20.355,
+      "last_quote_at": "2026-12-13T08:18:52.337278+00:00",
+      "gross_unrealized_pnl": -0.105,
       "gross_pnl": null,
       "net_pnl": null,
       "exit_price": null,
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T08:10:54.320440+00:00"
+      "updated_at": "2026-12-13T08:18:52.098540+00:00"
     },
     {
       "trade_id": "b1aaa7c8433658688e7cecda34f808863f54d34fba1b754f78d76d6b06efe5e9",
@@ -119,16 +119,16 @@
       "quantity": 1,
       "opening_commission": 1.60328,
       "closing_commission": null,
-      "last_price": 574.8,
-      "last_quote_at": "2026-12-13T08:11:14.799179+00:00",
-      "gross_unrealized_pnl": -2.2,
+      "last_price": 575.0,
+      "last_quote_at": "2026-12-13T08:19:11.748691+00:00",
+      "gross_unrealized_pnl": -2.4,
       "gross_pnl": null,
       "net_pnl": null,
       "exit_price": null,
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T08:10:54.320440+00:00"
+      "updated_at": "2026-12-13T08:18:52.098540+00:00"
     },
     {
       "trade_id": "37a3b6fb049c70244bbb607a91a21a6327b4afaf7dd495ded2b9ad804c0b563b",
@@ -151,16 +151,16 @@
       "quantity": 1,
       "opening_commission": 13.6864,
       "closing_commission": null,
-      "last_price": 4883.0,
-      "last_quote_at": "2026-12-13T08:11:24.501652+00:00",
-      "gross_unrealized_pnl": 5.0,
+      "last_price": 4889.0,
+      "last_quote_at": "2026-12-13T08:19:16.629335+00:00",
+      "gross_unrealized_pnl": -1.0,
       "gross_pnl": null,
       "net_pnl": null,
       "exit_price": null,
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T08:10:54.320440+00:00"
+      "updated_at": "2026-12-13T08:18:52.098540+00:00"
     },
     {
       "trade_id": "75709120f33d47e7198dddb22a9c5a9343b46354fbcc36d252c077d88a2f09c9",
@@ -183,16 +183,16 @@
       "quantity": 1,
       "opening_commission": 2.47968,
       "closing_commission": null,
-      "last_price": 886.0,
-      "last_quote_at": "2026-12-13T08:11:24.056280+00:00",
-      "gross_unrealized_pnl": -0.4,
+      "last_price": 886.8,
+      "last_quote_at": "2026-12-13T08:19:06.876660+00:00",
+      "gross_unrealized_pnl": -1.2,
       "gross_pnl": null,
       "net_pnl": null,
       "exit_price": null,
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T08:10:54.320440+00:00"
+      "updated_at": "2026-12-13T08:18:52.098540+00:00"
     },
     {
       "trade_id": "b71c5dd4f3ad75b852977a4aed9bee0b0041834f7b329ab0ddc530f8190c2090",
@@ -215,16 +215,16 @@
       "quantity": 1,
       "opening_commission": 1.36052,
       "closing_commission": null,
-      "last_price": 486.6,
-      "last_quote_at": "2026-12-13T08:09:33.383688+00:00",
-      "gross_unrealized_pnl": -0.7,
+      "last_price": 486.45,
+      "last_quote_at": "2026-12-13T08:18:50.977154+00:00",
+      "gross_unrealized_pnl": -0.55,
       "gross_pnl": null,
       "net_pnl": null,
       "exit_price": null,
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-13T08:10:54.320440+00:00"
+      "updated_at": "2026-12-13T08:18:52.098540+00:00"
     },
     {
       "trade_id": "fdac085c92ed409742e3cd62140b8393610bfbf1f0a104f1f4ecc590ae7f1295",
@@ -247,7 +247,40 @@
       "quantity": 1,
       "opening_commission": 83.04,
       "closing_commission": null,
-      "last_price": 1038.0,
+      "last_price": 1040.0,
+      "last_quote_at": "2026-12-13T08:18:08.660000+00:00",
+      "gross_unrealized_pnl": -200.0,
+      "gross_pnl": null,
+      "net_pnl": null,
+      "exit_price": null,
+      "exit_at": null,
+      "exit_reason": null,
+      "real_orders_enabled": false,
+      "last_quote_error": "Stale Finam quote; position unchanged",
+      "updated_at": "2026-12-13T08:18:52.098540+00:00"
+    },
+    {
+      "trade_id": "e888a619b1dc85e0009fb858c8ed8bf002e09071fc33712ddb4414e4fd2f76df",
+      "source": "independent_finam_ai_scanner",
+      "instrument": "CCG7@RTSX",
+      "instrument_type": "future",
+      "direction": "SHORT",
+      "status": "open",
+      "opened_at": "2026-12-13T08:18:52.098540+00:00",
+      "signal_created_at": "2026-12-13T08:11:51.085004+00:00",
+      "entry": 435.4,
+      "stop": 436.18285714,
+      "targets": [
+        433.4,
+        432.7,
+        432.11285714
+      ],
+      "targets_reached": [],
+      "contract_multiplier": 10.0,
+      "quantity": 1,
+      "opening_commission": 3.4832,
+      "closing_commission": null,
+      "last_price": 435.4,
       "last_quote_at": null,
       "gross_unrealized_pnl": 0.0,
       "gross_pnl": null,
@@ -255,19 +288,18 @@
       "exit_price": null,
       "exit_at": null,
       "exit_reason": null,
-      "real_orders_enabled": false,
-      "last_quote_error": "Stale Finam quote; position unchanged"
+      "real_orders_enabled": false
     }
   ],
-  "updated_at": "2026-12-13T08:10:54.320440+00:00",
-  "last_run_id": "49085639262",
+  "updated_at": "2026-12-13T08:18:52.098540+00:00",
+  "last_run_id": "49085639635",
   "performance": {
     "version": "1.0",
     "scope": "independent Finam scanner virtual trades only; commissions included in net results",
     "closed_trade_metrics_only": "win rate, profit factor and average net R use closed trades only",
     "overall": {
-      "trades": 8,
-      "open": 7,
+      "trades": 9,
+      "open": 8,
       "closed": 1,
       "wins": 0,
       "losses": 1,
@@ -282,8 +314,8 @@
         "TP2": 0,
         "TP3": 0
       },
-      "open_marked_net_pnl": -17.693364,
-      "open_fresh_marks": 6,
+      "open_marked_net_pnl": -307.608364,
+      "open_fresh_marks": 7,
       "open_stale_or_missing_marks": 1,
       "win_rate_percent": 0.0,
       "average_net_pnl_per_closed_trade": -2.01964,
@@ -292,8 +324,8 @@
     },
     "by_instrument_type": {
       "future": {
-        "trades": 1,
-        "open": 1,
+        "trades": 2,
+        "open": 2,
         "closed": 0,
         "wins": 0,
         "losses": 0,
@@ -308,8 +340,8 @@
           "TP2": 0,
           "TP3": 0
         },
-        "open_marked_net_pnl": 0.0,
-        "open_fresh_marks": 0,
+        "open_marked_net_pnl": -283.04,
+        "open_fresh_marks": 1,
         "open_stale_or_missing_marks": 1,
         "win_rate_percent": null,
         "average_net_pnl_per_closed_trade": null,
@@ -333,7 +365,7 @@
           "TP2": 0,
           "TP3": 0
         },
-        "open_marked_net_pnl": -17.693364,
+        "open_marked_net_pnl": -24.568364,
         "open_fresh_marks": 6,
         "open_stale_or_missing_marks": 0,
         "win_rate_percent": 0.0,
@@ -342,6 +374,6 @@
         "average_net_R": -1.6401
       }
     },
-    "updated_at": "2026-12-13T08:10:54.320440+00:00"
+    "updated_at": "2026-12-13T08:18:52.098540+00:00"
   }
 }
