@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import os
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -71,6 +74,72 @@ def _send_telegram_message(request: urllib.request.Request, *, attempts: int = 3
     return False, attempts, last_error
 
 
+DELIVERY_STATE_PATH = "data/independent_telegram_delivery_state.json"
+GITHUB_API = "https://api.github.com"
+
+
+def _delivery_identity(review: dict[str, Any]) -> str:
+    """Identify an AI signal by instrument, side and its actual trade plan."""
+    plan = review.get("trade_plan") or {}
+    identity = {
+        "instrument": str(review.get("instrument") or "").strip().upper(),
+        "direction": str(review.get("direction") or "").strip().upper(),
+        "entry": plan.get("entry"),
+        "stop": plan.get("stop"),
+        "targets": plan.get("targets") or [],
+    }
+    raw = json.dumps(identity, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _github_state_request(url: str, token: str, *, data: dict[str, Any] | None = None):
+    payload = None if data is None else json.dumps(data).encode("utf-8")
+    request = urllib.request.Request(
+        url, data=payload,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            **({"Content-Type": "application/json"} if payload is not None else {}),
+        },
+        method="PUT" if payload is not None else "GET",
+    )
+    with urllib.request.urlopen(request, timeout=20) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def _load_delivery_state(token: str, repo: str) -> tuple[dict[str, Any], str | None]:
+    url = f"{GITHUB_API}/repos/{repo}/contents/{urllib.parse.quote(DELIVERY_STATE_PATH)}"
+    try:
+        payload = _github_state_request(url + "?ref=main", token)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return {"schema_version": 1, "sent": {}}, None
+        raise RuntimeError(f"Cannot read persistent AI Telegram dedup state: HTTP {exc.code}") from exc
+    state = json.loads(base64.b64decode(payload["content"]).decode("utf-8"))
+    if state.get("schema_version") != 1 or not isinstance(state.get("sent"), dict):
+        raise RuntimeError("Persistent AI Telegram dedup state has an unsupported schema")
+    return state, payload["sha"]
+
+
+def _save_delivery_state(token: str, repo: str, state: dict[str, Any], sha: str | None) -> None:
+    url = f"{GITHUB_API}/repos/{repo}/contents/{urllib.parse.quote(DELIVERY_STATE_PATH)}"
+    body = {
+        "message": "Update independent AI Telegram delivery dedup state",
+        "branch": "main",
+        "content": base64.b64encode(
+            (json.dumps(state, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+        ).decode("ascii"),
+    }
+    if sha:
+        body["sha"] = sha
+    try:
+        result = _github_state_request(url, token, data=body)
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"Cannot persist AI Telegram dedup state: HTTP {exc.code}") from exc
+    state["_content_sha"] = result.get("content", {}).get("sha")
+
+
 def deliver(report_path: Path) -> dict[str, Any]:
     report = json.loads(report_path.read_text(encoding="utf-8"))
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -82,6 +151,7 @@ def deliver(report_path: Path) -> dict[str, Any]:
         f"actions/runs/{os.getenv('GITHUB_RUN_ID', 'local')}"
     )
     outcomes: list[dict[str, Any]] = []
+    duplicates = 0
 
     approved = [item for item in report.get("agent_reviews", []) if item.get("status") == "approved"]
     if not token or not chat_ids:
@@ -91,12 +161,22 @@ def deliver(report_path: Path) -> dict[str, Any]:
             for item in approved
         ]
     else:
+        github_token = os.getenv("GITHUB_TOKEN", "").strip()
+        repository = os.getenv("GITHUB_REPOSITORY", "").strip()
+        if not github_token or not repository:
+            raise SystemExit("Persistent AI Telegram dedup requires GITHUB_TOKEN and GITHUB_REPOSITORY.")
+        state, state_sha = _load_delivery_state(github_token, repository)
+        sent_state = state["sent"]
         for review in approved:
+            identity = _delivery_identity(review)
+            already_sent = set(sent_state.get(identity, {}).get("chat_ids", []))
             text = _format_signal(review, run_url)
             delivered_to: list[str] = []
             errors: list[str] = []
             attempts_total = 0
             for chat_id in chat_ids:
+                if chat_id in already_sent:
+                    continue
                 request = urllib.request.Request(
                     f"https://api.telegram.org/bot{token}/sendMessage",
                     data=json.dumps({
@@ -119,12 +199,24 @@ def deliver(report_path: Path) -> dict[str, Any]:
                 attempts_total += attempts_used
                 if sent:
                     delivered_to.append(chat_id)
+                    entry = sent_state.setdefault(identity, {"chat_ids": [], "updated_at": None})
+                    if chat_id not in entry["chat_ids"]:
+                        entry["chat_ids"].append(chat_id)
+                    entry["updated_at"] = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
+                    # Persist after each successful chat delivery to avoid resending on a retry.
+                    _save_delivery_state(github_token, repository, state, state_sha)
+                    state_sha = state.get("_content_sha")
                 else:
                     errors.append(error or "telegram_delivery_failed")
+            if not delivered_to and not errors and len(already_sent) == len(chat_ids):
+                duplicates += 1
+                status = "duplicate"
+            else:
+                status = "sent" if delivered_to and not errors else ("partial" if delivered_to else "failed")
             outcomes.append({
                 "instrument": review.get("instrument"),
                 "direction": review.get("direction"),
-                "status": "sent" if delivered_to and not errors else ("partial" if delivered_to else "failed"),
+                "status": status,
                 "delivered_to_count": len(delivered_to),
                 "attempts_total": attempts_total,
                 "errors": errors,
@@ -133,7 +225,7 @@ def deliver(report_path: Path) -> dict[str, Any]:
     report["telegram_delivery"] = outcomes
     report["telegram_sent"] = sum(item["status"] in {"sent", "partial"} for item in outcomes)
     report["telegram_failed"] = sum(item["status"] == "failed" for item in outcomes)
-    report["telegram_duplicates"] = 0
+    report["telegram_duplicates"] = duplicates
     report["agent_gateway_delivery_enabled"] = bool(report.get("delivery_enabled"))
     report["delivery_method"] = "direct_telegram_bot_api"
     report["telegram_gateway"] = "Telegram Bot API" if token and chat_ids else "not_configured"
@@ -149,7 +241,7 @@ def deliver(report_path: Path) -> dict[str, Any]:
     }, ensure_ascii=False))
     if approved and (not token or not chat_ids):
         raise SystemExit("Approved signals exist, but Telegram secrets are not configured.")
-    if any(item["status"] != "sent" for item in outcomes):
+    if any(item["status"] not in {"sent", "duplicate"} for item in outcomes):
         raise SystemExit("One or more Telegram deliveries failed or were partial.")
 
 
