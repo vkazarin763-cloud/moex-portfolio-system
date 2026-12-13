@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from research_agents.discovery import _daily_trigger, _trade_plan_from_quote
+from research_agents.discovery import _daily_trigger, _trade_plan_from_quote, technical_reason
 
 
 class DiscoveryTriggerTests(unittest.TestCase):
@@ -110,6 +110,18 @@ class ShadowTradePlanTests(unittest.TestCase):
         plan = _trade_plan_from_quote(self.bars, quote, "LONG", now=self.now)
         self.assertFalse(plan["available"])
         self.assertEqual(plan["reason"], "insufficient_closed_d1_history_for_regime")
+
+
+    def test_filter_observation_reason_identifies_each_liquidity_failure(self):
+        plan = {"available": True}
+        self.assertEqual(technical_reason(plan, 20, 1.0, 0.6, 0.5, 15),
+                         "spread_missing_or_above_threshold")
+        self.assertEqual(technical_reason(plan, 14, 1.0, 0.2, 0.5, 15),
+                         "insufficient_active_h1_bars")
+        self.assertEqual(technical_reason(plan, 20, None, 0.2, 0.5, 15),
+                         "median_h1_volume_missing_or_zero")
+        self.assertEqual(technical_reason({"available": False, "reason": "stale_quote"},
+                                          20, 1.0, None, 0.5, 15), "stale_quote")
 
 
 if __name__ == "__main__":

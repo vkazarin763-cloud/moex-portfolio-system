@@ -253,6 +253,19 @@ def _trade_plan_from_quote(raw_h1, quote, direction, *, now, raw_d1=None, trigge
         "execution": "virtual_shadow_only",
     }
 
+def technical_reason(plan, active_h1_bars, median_h1_volume, spread_pct,
+                     max_spread_pct, min_active_h1_bars):
+    if plan.get("available") is not True:
+        return plan.get("reason", "trade_plan_unavailable")
+    if spread_pct is None or spread_pct > max_spread_pct:
+        return "spread_missing_or_above_threshold"
+    if active_h1_bars < min_active_h1_bars:
+        return "insufficient_active_h1_bars"
+    if median_h1_volume is None or median_h1_volume <= 0:
+        return "median_h1_volume_missing_or_zero"
+    return "liquidity_gate_failed_unspecified"
+
+
 def scan_history(client, instruments: list[dict[str, Any]], *,
                  now: datetime | None = None, budget_seconds: int = 900,
                  request_spacing_seconds: float = 0.32,
@@ -263,8 +276,15 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
         current = current.replace(tzinfo=timezone.utc)
     current = current.astimezone(timezone.utc)
     started, deadline = time.monotonic(), time.monotonic() + max(1, budget_seconds)
-    candidates, errors = [], []
+    candidates, errors, filter_observations = [], [], []
     stale = history_ok = scanned = low_activity = 0
+    stage_counts = {
+        "scanned": 0, "insufficient_history": 0, "stale_history": 0,
+        "fresh_history": 0, "no_d1_trigger": 0, "d1_trigger_found": 0,
+        "h1_or_d1_confirmation_failed": 0, "low_activity_failed": 0,
+        "quote_or_plan_unavailable": 0, "liquidity_failed": 0,
+        "liquidity_passed": 0, "scan_errors": 0,
+    }
     h1_start, d1_start = current - timedelta(days=30), current - timedelta(days=120)
     last_request_at = 0.0
 
@@ -318,6 +338,7 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             break
         symbol = instrument["symbol"]
         scanned += 1
+        stage_counts["scanned"] += 1
         try:
             raw_h1 = fetch(symbol, "TIME_FRAME_H1", h1_start)
             raw_d1 = fetch(symbol, "TIME_FRAME_D", d1_start)
@@ -325,24 +346,49 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             d1, d1_quality = _clean_closed_bars(raw_d1, timeframe="D1", now=current)
             _attach_volumes(d1, raw_d1)
             if len(h1) < 55 or len(d1) < 55:
+                stage_counts["insufficient_history"] += 1
                 continue
             h1_age, d1_age = current - h1[-1]["timestamp"], current - d1[-1]["timestamp"]
             if h1_age < timedelta(0) or h1_age > timedelta(hours=72):
                 stale += 1
+                stage_counts["stale_history"] += 1
                 continue
             if d1_age < timedelta(0) or d1_age > timedelta(days=5):
                 stale += 1
+                stage_counts["stale_history"] += 1
                 continue
             history_ok += 1
+            stage_counts["fresh_history"] += 1
             trigger = _daily_trigger(d1)
             if not trigger:
+                stage_counts["no_d1_trigger"] += 1
                 continue
+            stage_counts["d1_trigger_found"] += 1
             confirmation = analyze_technical_confirmation(raw_h1, raw_d1, trigger["direction"], now=current)
             if not (confirmation.get("h1_confirmed") and confirmation.get("trend_confirmed")):
+                stage_counts["h1_or_d1_confirmation_failed"] += 1
+                filter_observations.append({
+                    **instrument, **trigger,
+                    "observation_at": current.isoformat(),
+                    "rejected_at": "h1_d1_confirmation",
+                    "rejection_reason": "h1_or_d1_trend_confirmation_failed",
+                    "last_h1_at": h1[-1]["timestamp"].isoformat(),
+                    "last_d1_at": d1[-1]["timestamp"].isoformat(),
+                })
                 continue
             activity_ratio = trigger.get("volume_ratio_20d")
             if activity_ratio is None or activity_ratio < min_volume_ratio:
                 low_activity += 1
+                stage_counts["low_activity_failed"] += 1
+                filter_observations.append({
+                    **instrument, **trigger,
+                    "observation_at": current.isoformat(),
+                    "rejected_at": "relative_volume",
+                    "rejection_reason": "volume_ratio_20d_missing_or_below_threshold",
+                    "minimum_volume_ratio_20d": min_volume_ratio,
+                    "last_h1_at": h1[-1]["timestamp"].isoformat(),
+                    "last_d1_at": d1[-1]["timestamp"].isoformat(),
+                })
                 continue
             plan = {"available": False, "reason": "quote_budget_not_available"}
             if time.monotonic() < deadline - 3:
@@ -364,12 +410,34 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             except ValueError:
                 min_active_h1_bars = 15
             spread_pct = plan.get("spread_pct") if plan.get("available") else None
+            if plan.get("available") is not True:
+                stage_counts["quote_or_plan_unavailable"] += 1
             liquidity_ok = (
                 plan.get("available") is True
                 and spread_pct is not None and spread_pct <= max_spread_pct
                 and active_h1_bars >= min_active_h1_bars
                 and median_h1_volume is not None and median_h1_volume > 0
             )
+            if liquidity_ok:
+                stage_counts["liquidity_passed"] += 1
+            else:
+                stage_counts["liquidity_failed"] += 1
+            filter_observations.append({
+                **instrument, **trigger,
+                "observation_at": current.isoformat(),
+                "rejected_at": None if liquidity_ok else "quote_liquidity_or_trade_plan",
+                "rejection_reason": None if liquidity_ok else plan.get("reason") or technical_reason(plan, active_h1_bars, median_h1_volume, spread_pct, max_spread_pct, min_active_h1_bars),
+                "trade_plan": plan,
+                "liquidity_metrics": {
+                    "spread_pct": spread_pct,
+                    "active_h1_bars": active_h1_bars,
+                    "median_positive_h1_volume": median_h1_volume,
+                    "max_spread_pct": max_spread_pct,
+                    "minimum_active_h1_bars": min_active_h1_bars,
+                },
+                "last_h1_at": h1[-1]["timestamp"].isoformat(),
+                "last_d1_at": d1[-1]["timestamp"].isoformat(),
+            })
             technical = {
                 "h1_confirmed": True,
                 "trend_confirmed": True,
@@ -400,6 +468,7 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
                 "data_quality": {"h1": h1_quality, "d1": d1_quality},
             })
         except Exception as exc:
+            stage_counts["scan_errors"] += 1
             errors.append({"symbol": symbol, "error": f"{type(exc).__name__}: {str(exc)[:240]}"})
 
     elapsed = round(time.monotonic() - started, 2)
@@ -423,6 +492,9 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
         "history_valid_and_fresh": history_ok, "stale_or_old_history": stale,
         "errors_count": len(errors), "errors_sample": errors[:25],
         "low_activity_candidates_rejected": low_activity,
+        "filter_stage_counts": stage_counts,
+        "filter_observations": filter_observations[:100],
+        "filter_observations_truncated": len(filter_observations) > 100,
         "minimum_volume_ratio_20d": min_volume_ratio,
         "liquidity_gate": {
             "max_spread_pct": reported_max_spread_pct,
@@ -440,9 +512,9 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             "real_orders_enabled": False,
         },
         "qualification": (
-            "Technical candidates only: D1 breakout or momentum/volume trigger plus "
-            "closed H1 and D1 trend confirmation. Individual shadow plans use fresh Finam "
-            "ask/bid and closed H1 ATR(14), with a 1 ATR stop and 1.5R/2.5R/3R targets. "
+            "Technical candidates only: D1 breakout or momentum/volume trigger plus closed H1/D1 confirmation. "
+            "Adaptive plans use H1 swing structure for stops and D1 swing levels or regime-scaled ATR projections for targets. "
+            "Filter observations preserve triggered ideas rejected at later gates for forward outcome analysis. "
             "Plans are not AI-approved, not trade-approved, and never place orders. "
             "No order-book depth or monetary liquidity is inferred."
         ),
