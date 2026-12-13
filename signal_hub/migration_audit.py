@@ -31,7 +31,7 @@ def build_audit(database: str | Path = "data/signals.sqlite3") -> dict[str, Any]
                     }
         return {
             "database": source.name,
-            "tables": {name: {"row_count": d["row_count"], "sha256": d["sha256"], "columns": len(d["columns"])} for name,d in manifest["tables"].items()},
+            "tables": {name: {"row_count": d["row_count"], "sha256": d["sha256"], "columns": d["columns"], "foreign_keys": d.get("foreign_keys", []), "indexes": d.get("indexes", []), "create_sql": d.get("create_sql")} for name,d in manifest["tables"].items()},
             "table_count": len(manifest["tables"]),
             "total_rows": sum(d["row_count"] for d in manifest["tables"].values()),
             "token_usage": token_usage,
