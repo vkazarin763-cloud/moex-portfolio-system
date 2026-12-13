@@ -12,9 +12,9 @@ class ExitExperimentTests(unittest.TestCase):
         return {
             "entry": entry, "direction": side, "instrument_type": "stock",
             "contract_multiplier": 1.0, "opening_commission": 0.0,
-            "stop": 99.0 if side == "LONG" else 101.0,
+            "stop": 99.8 if side == "LONG" else 100.2,
             "targets": [101.5, 102.5, 104.0],
-            "original_stop": 99.0 if side == "LONG" else 101.0,
+            "original_stop": 99.8 if side == "LONG" else 100.2,
             "original_targets": [101.5, 102.5, 104.0],
             "atr_h1_14": 0.5,
         }
@@ -22,8 +22,8 @@ class ExitExperimentTests(unittest.TestCase):
     def test_minimum_stop_expands_too_tight_stop_to_one_atr(self):
         trade = self.trade()
         variant = _initial_variant(trade, "atr_min_stop_runner")
-        self.assertAlmostEqual(variant["risk_distance"], 1.0)
-        self.assertAlmostEqual(variant["stop"], 99.0)
+        self.assertAlmostEqual(variant["risk_distance"], 0.5)
+        self.assertAlmostEqual(variant["stop"], 99.5)
 
     def test_runner_takes_partial_profits_and_activates_trailing_stop(self):
         trade = self.trade()
