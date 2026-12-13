@@ -29,7 +29,7 @@ class ExitExperimentTests(unittest.TestCase):
         trade = self.trade()
         variant = _initial_variant(trade, "atr_min_stop_runner")
         bar1 = {
-            "open": 100.0, "high": 101.7, "low": 100.2, "close": 101.5,
+            "open": 100.0, "high": 101.0, "low": 100.2, "close": 100.9,
             "timestamp": datetime(2026, 12, 1, tzinfo=timezone.utc),
         }
         _process_bar(trade, variant, bar1, 0.5)
