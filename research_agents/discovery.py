@@ -74,8 +74,99 @@ def _daily_trigger(bars: list[dict[str, Any]]) -> dict[str, Any] | None:
     }
 
 
-def _trade_plan_from_quote(raw_h1, quote, direction, *, now):
-    """Build a shadow-only ATR plan from a fresh two-sided Finam quote and closed H1 bars."""
+def _atr_value(bars: list[dict[str, Any]], period: int = 14) -> float | None:
+    if len(bars) < period + 1:
+        return None
+    ranges = []
+    for index in range(1, len(bars)):
+        bar, previous = bars[index], bars[index - 1]
+        ranges.append(max(
+            bar["high"] - bar["low"],
+            abs(bar["high"] - previous["close"]),
+            abs(bar["low"] - previous["close"]),
+        ))
+    value = sum(ranges[-period:]) / period
+    return value if math.isfinite(value) and value > 0 else None
+
+
+def _market_regime(daily: list[dict[str, Any]], direction: str, atr: float) -> dict[str, Any]:
+    closes = [float(bar["close"]) for bar in daily]
+    if len(closes) < 55 or atr <= 0:
+        return {"name": "unknown", "trend_strength_atr": None}
+    def ema(values: list[float], period: int) -> float:
+        alpha = 2.0 / (period + 1.0)
+        value = values[0]
+        for item in values[1:]:
+            value = alpha * item + (1.0 - alpha) * value
+        return value
+
+    ema20 = ema(closes[-60:], 20)
+    ema50 = ema(closes[-100:] if len(closes) >= 100 else closes, 50)
+    slope = (closes[-1] - closes[-11]) / 10
+    normalized_slope = slope / atr
+    aligned = (closes[-1] > ema20 > ema50 and slope > 0) if direction == "LONG" else (
+        closes[-1] < ema20 < ema50 and slope < 0
+    )
+    if aligned and abs(normalized_slope) >= 0.12:
+        name = "strong_trend" if abs(normalized_slope) >= 0.35 else "trend"
+    elif abs(normalized_slope) < 0.12 and abs(closes[-1] - ema20) <= atr:
+        name = "range"
+    else:
+        name = "transition"
+    return {
+        "name": name,
+        "trend_strength_atr": round(abs(normalized_slope), 4),
+        "ema20": round(ema20, 8),
+        "ema50": round(ema50, 8),
+        "direction_aligned": aligned,
+    }
+
+
+def _structural_targets(daily: list[dict[str, Any]], entry: float, direction: str,
+                        daily_atr: float, regime: str, risk: float) -> tuple[list[float], str]:
+    # Use confirmed local D1 swing levels first; volatility projections extend
+    # the ladder only when the chart does not contain enough structural levels.
+    window = daily[-80:]
+    levels = []
+    for index in range(2, len(window) - 2):
+        bar = window[index]
+        if direction == "LONG":
+            pivot = bar["high"] >= max(x["high"] for x in window[index-2:index+3])
+            level = float(bar["high"])
+            valid = pivot and level > entry
+        else:
+            pivot = bar["low"] <= min(x["low"] for x in window[index-2:index+3])
+            level = float(bar["low"])
+            valid = pivot and 0 < level < entry
+        if valid and all(abs(level - old) / max(entry, 1e-12) > 0.001 for old in levels):
+            levels.append(level)
+    levels = sorted(levels, reverse=(direction == "SHORT"))
+    # Ignore nearby levels that do not offer at least 1.2 times the initial risk.
+    sign = 1.0 if direction == "LONG" else -1.0
+    targets = [x for x in levels if (x - entry) * sign >= 1.2 * risk][:3]
+    factors = {
+        "strong_trend": (1.5, 3.0, 6.0),
+        "trend": (1.2, 2.4, 4.5),
+        "range": (0.7, 1.2, 2.0),
+        "transition": (1.0, 2.0, 3.5),
+        "unknown": (1.0, 2.0, 3.0),
+    }.get(regime, (1.0, 2.0, 3.0))
+    projections = [entry + sign * max(daily_atr * factor, risk * 1.2) for factor in factors]
+    for projected in projections:
+        if len(targets) >= 3:
+            break
+        if projected <= 0:
+            continue
+        if all((projected - old) * sign > 0 for old in targets) and (
+            not targets or (projected - targets[-1]) * sign > 0
+        ):
+            targets.append(projected)
+    targets = sorted(targets, reverse=(direction == "SHORT"))[:3]
+    return targets, "daily_swing_levels_then_regime_volatility_projection"
+
+
+def _trade_plan_from_quote(raw_h1, quote, direction, *, now, raw_d1=None, trigger=None):
+    """Build a market-regime-aware shadow plan from fresh Finam quotes and closed candles."""
     try:
         observed = datetime.fromisoformat(str(quote["observed_at"]).replace("Z", "+00:00"))
         if observed.tzinfo is None:
@@ -91,49 +182,76 @@ def _trade_plan_from_quote(raw_h1, quote, direction, *, now):
     except (KeyError, TypeError, ValueError, OverflowError):
         return {"available": False, "reason": "quote_missing_bid_ask_or_timestamp"}
 
-    bars, quality = _clean_closed_bars(raw_h1, timeframe="H1", now=now)
-    if len(bars) < 20:
-        return {"available": False, "reason": "insufficient_closed_h1_history", "h1_bars_used": len(bars), "data_quality": quality}
-    ranges = []
-    for i, bar in enumerate(bars):
-        intraday = bar["high"] - bar["low"]
-        if i == 0:
-            ranges.append(intraday)
-        else:
-            prev = bars[i - 1]["close"]
-            ranges.append(max(intraday, abs(bar["high"] - prev), abs(bar["low"] - prev)))
-    atr = sum(ranges[-14:]) / 14
-    if not math.isfinite(atr) or atr <= 0:
+    h1, quality = _clean_closed_bars(raw_h1, timeframe="H1", now=now)
+    if len(h1) < 55:
+        return {"available": False, "reason": "insufficient_closed_h1_history", "h1_bars_used": len(h1), "data_quality": quality}
+    atr_h1 = _atr_value(h1)
+    if atr_h1 is None:
         return {"available": False, "reason": "invalid_h1_atr", "data_quality": quality}
+
+    daily, daily_quality = _clean_closed_bars(raw_d1 or [], timeframe="D1", now=now)
+    if len(daily) < 55:
+        return {"available": False, "reason": "insufficient_closed_d1_history_for_regime", "d1_bars_used": len(daily), "data_quality": {"h1": quality, "d1": daily_quality}}
+    atr_d1 = _atr_value(daily)
+    if atr_d1 is None:
+        return {"available": False, "reason": "invalid_d1_atr", "data_quality": {"h1": quality, "d1": daily_quality}}
+
+    regime = _market_regime(daily, direction, atr_d1)
+    recent = h1[-12:]
     sign = 1.0 if direction == "LONG" else -1.0
-    risk = atr
-    stop = entry - sign * risk
-    targets = [entry + sign * risk * r for r in (1.5, 2.5, 3.0)]
-    if stop <= 0 or any(target <= 0 for target in targets):
-        return {"available": False, "reason": "calculated_levels_outside_positive_price_range", "data_quality": quality}
+    if direction == "LONG":
+        structural_stop = min(float(bar["low"]) for bar in recent) - 0.2 * atr_h1
+        stop = min(structural_stop, entry - 0.8 * atr_h1)
+    else:
+        structural_stop = max(float(bar["high"]) for bar in recent) + 0.2 * atr_h1
+        stop = max(structural_stop, entry + 0.8 * atr_h1)
+    risk = abs(entry - stop)
+    if not math.isfinite(risk) or risk <= 0 or risk > 4.0 * atr_h1:
+        return {"available": False, "reason": "structural_stop_risk_too_wide_or_invalid",
+                "risk_distance": round(risk, 8), "atr_h1": round(atr_h1, 8),
+                "data_quality": {"h1": quality, "d1": daily_quality}}
+
+    targets, target_method = _structural_targets(
+        daily, entry, direction, atr_d1, regime["name"], risk
+    )
+    if len(targets) != 3 or any(not math.isfinite(x) or x <= 0 for x in targets):
+        return {"available": False, "reason": "unable_to_build_three_positive_market_based_targets",
+                "data_quality": {"h1": quality, "d1": daily_quality}}
+    rewards = [abs(target - entry) / risk for target in targets]
+    target_pcts = [abs(target / entry - 1.0) * 100 for target in targets]
+    if any(rewards[i] >= rewards[i+1] for i in range(2)):
+        return {"available": False, "reason": "non_monotonic_adaptive_targets"}
+
     return {
         "available": True,
-        "method": "Finam ask/bid entry + closed H1 ATR(14)",
+        "method": "market_regime + H1 swing-structure stop + D1 swing/ATR targets",
+        "market_regime": regime,
+        "trigger": trigger,
         "entry": round(entry, 8),
         "stop": round(stop, 8),
         "targets": [round(target, 8) for target in targets],
-        "reward_risk": [1.5, 2.5, 3.0],
+        "target_distance_pct": [round(x, 4) for x in target_pcts],
+        "reward_risk": [round(x, 3) for x in rewards],
         "risk_distance": round(risk, 8),
-        "atr_h1": round(atr, 8),
-        "stop_distance_atr": 1.0,
+        "risk_distance_pct": round(risk / entry * 100, 4),
+        "atr_h1_14": round(atr_h1, 8),
+        "atr_d1_14": round(atr_d1, 8),
+        "target_method": target_method,
+        "stop_method": "12_closed_H1_swing_extreme_plus_0.2_ATR_buffer_minimum_0.8_ATR",
         "quote_at": observed.isoformat(),
         "quote_age_seconds": round(age.total_seconds(), 1),
         "quote_last": quote.get("price"),
         "bid": bid,
         "ask": ask,
         "spread_pct": round(spread_pct, 5),
-        "last_closed_h1_at": bars[-1]["timestamp"].isoformat(),
-        "h1_bars_used": len(bars),
-        "data_quality": quality,
+        "last_closed_h1_at": h1[-1]["timestamp"].isoformat(),
+        "last_closed_d1_at": daily[-1]["timestamp"].isoformat(),
+        "h1_bars_used": len(h1),
+        "d1_bars_used": len(daily),
+        "data_quality": {"h1": quality, "d1": daily_quality},
         "approval": "not_ai_reviewed",
         "execution": "virtual_shadow_only",
     }
-
 
 def scan_history(client, instruments: list[dict[str, Any]], *,
                  now: datetime | None = None, budget_seconds: int = 900,
@@ -229,7 +347,7 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             plan = {"available": False, "reason": "quote_budget_not_available"}
             if time.monotonic() < deadline - 3:
                 try:
-                    plan = _trade_plan_from_quote(raw_h1, fetch_quote(symbol), trigger["direction"], now=datetime.now(timezone.utc))
+                    plan = _trade_plan_from_quote(raw_h1, fetch_quote(symbol), trigger["direction"], now=datetime.now(timezone.utc), raw_d1=raw_d1, trigger=trigger)
                 except Exception as quote_exc:
                     errors.append({"symbol": symbol, "error": f"quote {type(quote_exc).__name__}: {str(quote_exc)[:180]}"})
             _attach_volumes(h1, raw_h1)
