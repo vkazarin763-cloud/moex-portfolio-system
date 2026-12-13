@@ -27,6 +27,7 @@ def run() -> dict:
             "universe": {
                 "status": universe.get("status", "ERROR"),
                 "counts": universe.get("counts", {}),
+                "metadata_diagnostics": universe.get("metadata_diagnostics", {}),
             },
             "history_discovery": history,
             "real_orders_enabled": False,

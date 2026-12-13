@@ -39,6 +39,8 @@ def test_graph_discovers_only_supported_active_stocks_and_futures():
     result = build_graph(client_factory=FakeFinam).invoke({})
     assert result["status"] == "PASS"
     assert result["counts"] == {"stocks": 2, "futures": 1, "total": 3}
+    assert result["metadata_diagnostics"]["mic_counts"]["MISX"] == 4
+    assert result["metadata_diagnostics"]["type_counts_by_mic"]["MISX"]["stock"] == 2
     assert {item["symbol"] for item in result["instruments"]} == {
         "SBER@MISX", "LKOH@MISX", "SIZ6@RTSX"
     }

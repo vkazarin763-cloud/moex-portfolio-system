@@ -14,6 +14,7 @@ class ScanState(TypedDict, total=False):
     counts: dict[str, int]
     status: str
     created_at: str
+    metadata_diagnostics: dict[str, Any]
 
 
 def _qualified_symbol(asset: dict[str, Any]) -> str | None:
@@ -61,9 +62,15 @@ def build_graph(client_factory=FinamMarketData):
         client._load_assets()
         instruments: list[dict[str, Any]] = []
         seen: set[str] = set()
+        mic_counts: Counter[str] = Counter()
+        type_counts_by_mic: dict[str, Counter[str]] = {}
         for asset in client._assets_metadata or []:
-            if not isinstance(asset, dict):
+            if not isinstance(asset, dict) or asset.get("is_archived") or asset.get("is_active") is False:
                 continue
+            mic_value = str(asset.get("mic") or "<empty>").upper()
+            type_value = str(asset.get("type") or "<empty>").strip().lower()
+            mic_counts[mic_value] += 1
+            type_counts_by_mic.setdefault(mic_value, Counter())[type_value] += 1
             kind = _classify_asset(asset)
             symbol = _qualified_symbol(asset)
             if not kind or not symbol or symbol in seen:
@@ -87,6 +94,13 @@ def build_graph(client_factory=FinamMarketData):
             "instruments": instruments,
             "status": "UNIVERSE_DISCOVERED",
             "created_at": datetime.now(timezone.utc).isoformat(),
+            "metadata_diagnostics": {
+                "mic_counts": dict(mic_counts),
+                "type_counts_by_mic": {
+                    mic: dict(counts.most_common(30))
+                    for mic, counts in type_counts_by_mic.items()
+                },
+            },
         }
 
     def summarize(state: ScanState) -> ScanState:
