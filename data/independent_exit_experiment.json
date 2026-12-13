@@ -79,7 +79,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "last_data_error": "ValueError: Historical bar interval start must precede end",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 1035.0,
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 0
+      }
     },
     {
       "experiment_id": "77ecd9d1f0c888b2ee78e8f1da11fa918c4140addc67c4b7de01537016b9c445",
@@ -159,7 +165,13 @@
         "max_adverse_R": 0.0,
         "partial_realized_net": 0.0
       },
-      "last_data_error": "ValueError: Historical bar interval start must precede end"
+      "last_data_error": "ValueError: Historical bar interval start must precede end",
+      "last_closed_h1_at": "2026-12-13T10:00:00+00:00",
+      "last_closed_h1": 435.4,
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 0
+      }
     },
     {
       "experiment_id": "24d6c7316b8d1eafcd156885c435ac3ae572c4e5ca5281ee5a601cd15f8cafe9",
@@ -1042,8 +1054,8 @@
       "last_data_error": "ValueError: Historical bar interval start must precede end"
     }
   ],
-  "updated_at": "2026-12-13T10:55:52.771366+00:00",
-  "last_run_id": "49100855350",
+  "updated_at": "2026-12-13T11:01:42.727857+00:00",
+  "last_run_id": "49101353047",
   "summary": {
     "baseline_tp3": {
       "trades": 13,
