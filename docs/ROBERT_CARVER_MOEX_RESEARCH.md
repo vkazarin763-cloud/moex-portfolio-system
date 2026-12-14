@@ -53,9 +53,42 @@ Do not mix Carver methods with the previously discussed Clenow breakout model. C
 
 The current repository's Finam adapter documents a maximum of 365 days for daily bars and 30 days for hourly bars. That is sufficient only for a preliminary implementation check, not a convincing long-horizon validation.
 
-MOEX ISS exposes futures candles and candle-availability borders. Historical ISS access can be permission/subscription-dependent. Before a performance backtest, query the exact eligible contracts and intervals, record actual available date ranges, and confirm whether the required history is accessible without a paid subscription. Do not silently substitute synthetic or incomplete history.
+MOEX ISS exposes futures candles and candle-availability borders. In a live read-only check on 2026-12-14, the public futures securities/marketdata endpoint and daily candle endpoints returned data without an authenticated session. This confirms access for the tested requests only; it does not guarantee every ISS product or real-time feed is free. Before a performance backtest, query the exact eligible contracts and intervals, record actual available date ranges, and confirm coverage again. Do not silently substitute synthetic or incomplete history.
 
 If only one year is available, label results "preliminary", do not claim long-term edge, and continue a separate forward shadow test while accumulating observations.
+
+### Live ISS probe snapshot (2026-12-14)
+
+The public endpoint `/iss/engines/futures/markets/forts/securities.json` returned both contract metadata and current marketdata. The marketdata block supports a compact activity ranking using `LAST`, `NUMTRADES`, `VOLTODAY`, `VALTODAY`, `OPENPOSITION`, and `UPDATETIME`. A snapshot sorted by `VALTODAY` showed the following high-turnover contracts (turnover is the ISS `VALTODAY` field; values below are raw RUB amounts as returned by ISS):
+
+| Contract | Trades | Volume | Turnover | Open interest |
+|---|---:|---:|---:|---:|
+| SiZ6 | 198,561 | 1,169,333 | 96.10 bn | 3,886,828 |
+| GDZ6 | 72,547 | 224,204 | 68.63 bn | 456,812 |
+| CRZ6 | 162,233 | 5,603,399 | 66.27 bn | 20,150,246 |
+| MXZ6 | 76,547 | 227,832 | 50.81 bn | 236,462 |
+| NGZ6 | 103,463 | 1,414,987 | 45.61 bn | 338,878 |
+| IMOEXF | 57,094 | 1,310,359 | 29.25 bn | 2,065,962 |
+| CNYRUBF | 38,029 | 1,929,509 | 23.92 bn | 15,244,838 |
+| USDRUBF | 23,933 | 259,375 | 21.61 bn | 881,776 |
+| BRF7 | 52,928 | 334,467 | 21.26 bn | 653,236 |
+| SVZ6 | 74,527 | 579,976 | 20.54 bn | 515,908 |
+
+This is one session snapshot, not a permanent ranking. Exclude crypto-linked contracts from the research universe and avoid counting multiple expiries of the same underlying as separate independent markets. The live universe selector must re-rank every run and reject zero-volume, zero-turnover, missing-price, or stale quotes.
+
+Daily candle borders (interval 24) and actual daily candles were checked for seven contracts. All seven returned ten daily candles for 2026-12-01 through 2026-12-14 (ten trading sessions):
+
+| Contract | First available daily candle | Last available daily candle |
+|---|---|---|
+| SiZ6 | 2024-12-17 | 2026-12-14 |
+| GDZ6 | 2025-12-15 | 2026-12-14 |
+| CRZ6 | 2025-06-17 | 2026-12-14 |
+| MXZ6 | 2025-09-19 | 2026-12-14 |
+| NGZ6 | 2026-05-20 | 2026-12-14 |
+| IMOEXF | 2023-11-14 | 2026-12-14 |
+| CNYRUBF | 2022-12-05 | 2026-12-14 |
+
+The date borders are coverage bounds, not a guarantee of uninterrupted bars. The sampled candle request confirmed recent OHLCV rows, but a full-history gap/duplicate/zero-volume audit is still required. Coverage ranges from roughly seven months to four years, far short of the 50+ year history used in the book's examples. This is enough to validate the data pipeline and run cautious preliminary tests, not to claim that a Carver strategy has been robustly validated on MOEX.
 
 ## Validation protocol
 
