@@ -57,6 +57,35 @@ MOEX ISS exposes futures candles and candle-availability borders. In a live read
 
 If only one year is available, label results "preliminary", do not claim long-term edge, and continue a separate forward shadow test while accumulating observations.
 
+### Expiry and roll audit (no continuous series yet)
+
+The new `research/carver_moex/roll_audit.py` compares adjacent expiries only when their expiry dates are supplied explicitly and verified against MOEX contract specifications or an official calendar. It does not derive expiry dates from the ticker suffix.
+
+For each adjacent pair it reports:
+- actual overlapping candle sessions and the available-range gap;
+- the first date on which the incoming contract's volume exceeds the outgoing contract's volume for the configured number of consecutive overlapping sessions;
+- an expiry-buffer fallback date (calendar days, clearly marked as a fallback);
+- same-day close-price difference when both contracts have a bar on the proposed roll date.
+
+Example input shape:
+
+```json
+{
+  "contracts": [
+    {"secid": "SiH6", "expiry_date": "2026-03-19"},
+    {"secid": "SiM6", "expiry_date": "2026-06-18"}
+  ],
+  "daily_bars": {
+    "SiH6": [{"begin": "2026-03-10", "close": 90, "volume": 120}],
+    "SiM6": [{"begin": "2026-03-10", "close": 95, "volume": 90}]
+  }
+}
+```
+
+Run with `python -m research.carver_moex.roll_audit --input verified-roll-input.json`. These dates above are illustrative test data, not a MOEX calendar. The tool proposes roll dates for review; it does not splice contracts or back-adjust prices.
+
+**Data access caveat:** the official MOEX ISS developer manual states that historical data in the `/iss/history` namespace (except indices) is subscriber-only, while delayed current market data and general instrument specifications are available without authentication. Before a bulk historical pull, verify which exact candle endpoint is being used and whether it returns the required depth for the account. Do not silently substitute a short current-chart history for expired-contract history.
+
 ### Combined research data pipeline
 
 The isolated runner `research/carver_moex/research_pipeline.py` now connects the live universe selector to the daily history audit. It selects the current liquid contracts, fetches the requested candle range for each, and writes one combined JSON report.
