@@ -33,6 +33,10 @@ def candidate(symbol="SBER@MISX"):
             "stop": 99.2,
             "targets": [104.2, 106.2, 107.2],
             "reward_risk": [1.5, 2.5, 3.0],
+            "cost_analysis": {
+                "tp1_net_positive": True,
+                "net_reward_risk": [1.4, 1.3, 1.5],
+            },
             "quote_at": now,
             "last_closed_h1_at": now,
         },

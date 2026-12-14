@@ -173,6 +173,56 @@ class AgentPipelineTests(unittest.TestCase):
         self.assertEqual(result.status, "rejected")
         self.assertTrue(any("три индивидуальные цели" in item for item in result.reasons))
 
+    def test_independent_scanner_uses_net_cost_gate_not_fixed_two_and_three_r(self):
+        plan = {
+            **self.candidate["trade_plan"],
+            "targets": [252.0, 256.0, 258.0],
+            "reward_risk": [0.4, 1.2, 1.6],
+            "cost_analysis": {
+                "tp1_net_positive": True,
+                "net_reward_risk": [0.15, 1.3, 1.7],
+            },
+        }
+        candidate = {
+            **self.candidate,
+            "idea_origin": "independent_agent_analysis",
+            "trade_plan": plan,
+            "technical_confirmation": {
+                **self.candidate["technical_confirmation"],
+                "liquidity_confirmed": True,
+            },
+        }
+        result = review_candidate(candidate, ApprovingAI())
+        self.assertEqual(result.status, "approved")
+        critic = next(op for op in result.opinions if op.agent == "risk_critic")
+        self.assertFalse(critic.blockers)
+
+    def test_independent_scanner_rejects_nonpositive_net_tp1_or_weak_net_tp2(self):
+        for costs in (
+            {"tp1_net_positive": False, "net_reward_risk": [-0.1, 1.8, 2.0]},
+            {"tp1_net_positive": True, "net_reward_risk": [0.1, 1.24, 2.0]},
+        ):
+            plan = {**self.candidate["trade_plan"], "cost_analysis": costs}
+            candidate = {
+                **self.candidate,
+                "idea_origin": "independent_agent_analysis",
+                "trade_plan": plan,
+                "technical_confirmation": {
+                    **self.candidate["technical_confirmation"],
+                    "liquidity_confirmed": True,
+                },
+            }
+            result = review_candidate(candidate, ApprovingAI())
+            self.assertEqual(result.status, "rejected")
+            critic = next(op for op in result.opinions if op.agent == "risk_critic")
+            self.assertTrue(critic.blockers)
+
+    def test_external_signal_keeps_legacy_two_and_three_r_gate(self):
+        plan = {**self.candidate["trade_plan"], "reward_risk": [1.5, 1.9, 2.9]}
+        result = review_candidate({**self.candidate, "trade_plan": plan}, ApprovingAI())
+        self.assertEqual(result.status, "rejected")
+        self.assertTrue(any("TP2 не ниже 2R" in item for item in result.reasons))
+
     def test_targets_must_be_ordered_and_reach_third_target_three_r(self):
         plan = {**self.candidate["trade_plan"],
                 "targets": [260.0, 257.5, 265.0], "reward_risk": [2.0, 1.5, 3.0]}
@@ -198,3 +248,4 @@ class AgentPipelineTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
