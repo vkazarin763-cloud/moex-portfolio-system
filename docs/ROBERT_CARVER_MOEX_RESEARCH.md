@@ -86,6 +86,14 @@ Run with `python -m research.carver_moex.roll_audit --input verified-roll-input.
 
 **Data access caveat:** the official MOEX ISS developer manual states that historical data in the `/iss/history` namespace (except indices) is subscriber-only, while delayed current market data and general instrument specifications are available without authentication. Before a bulk historical pull, verify which exact candle endpoint is being used and whether it returns the required depth for the account. Do not silently substitute a short current-chart history for expired-contract history.
 
+### First live adjacent-expiry check: SiZ6 → SiH7 (2026-12-14)
+
+A read-only check fetched daily candles directly from the public ISS candle endpoints for both exact SECIDs over 2026-10-01 through 2026-12-14. Both returned the same 52 observed daily sessions, with no missing overlap dates in this requested window. The official SiH7 contract page lists SiZ6 expiry/last trading day as 2026-12-17 and SiH7 as 2027-03-18. SiH7 contract parameters shown by MOEX are lot size 1,000, price tick 1 RUB per lot, tick value 1 RUB, cash settlement.
+
+Observed volume comparison: SiH7 volume did not exceed SiZ6 volume for two consecutive overlapping sessions at any point in the supplied window. Therefore no volume-crossover roll date was confirmed. The five-calendar-day expiry fallback threshold is 2026-12-12 (Saturday); the audit now snaps that threshold back to the latest supplied overlapping trading session, 2026-12-11, rather than proposing a weekend date. On 2026-12-11 the closes were 83,108 (SiZ6) and 84,180 (SiH7), a raw calendar-spread difference of +1,072 points (+1.29% versus SiZ6). This is not a realized roll cost or P/L: it is only the same-day price difference between two separate contracts.
+
+This is a successful proof that public daily candles for these active expiries can be read and compared. It does not prove that expired-contract histories are available indefinitely, nor that the series are complete over their full lifetimes. The live sample does not yet justify a continuous series or a strategy backtest. The roll fallback was also hardened so it chooses an observed overlapping session when the calendar-day threshold falls on a non-trading day.
+
 ### Combined research data pipeline
 
 The isolated runner `research/carver_moex/research_pipeline.py` now connects the live universe selector to the daily history audit. It selects the current liquid contracts, fetches the requested candle range for each, and writes one combined JSON report.
