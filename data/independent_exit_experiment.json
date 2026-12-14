@@ -6106,11 +6106,12 @@
       },
       "h1_status": "awaiting_first_post_entry_closed_h1",
       "last_closed_h1_at": "2026-12-14T04:00:00+00:00",
-      "last_closed_h1": 7.143
+      "last_closed_h1": 7.143,
+      "last_data_error": "HTTPError: 429 Client Error: Too Many Requests for url: https://api.finam.ru/v1/instruments/AFKS@MISX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-14T05%3A58%3A30.510524Z&interval"
     }
   ],
-  "updated_at": "2026-12-14T05:49:42.201813+00:00",
-  "last_run_id": "49221821429",
+  "updated_at": "2026-12-14T05:58:30.510524+00:00",
+  "last_run_id": "49222437961",
   "summary": {
     "baseline_tp3": {
       "trades": 70,
