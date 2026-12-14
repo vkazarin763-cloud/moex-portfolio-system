@@ -16,7 +16,7 @@ import requests
 
 
 BASE_URL = "https://iss.moex.com/iss/engines/futures/markets/forts/securities"
-TICKER_RE = re.compile(r"^[A-Z0-9._-]{2,20}$")
+TICKER_RE = re.compile(r"^[A-Za-z0-9._-]{2,20}$")
 ALLOWED_INTERVALS = {1, 10, 60, 24, 7, 31, 4}
 
 
@@ -36,7 +36,7 @@ def probe_contract(
     session: Any | None = None,
 ) -> dict:
     """Fetch metadata and available candle borders for an exact futures ticker."""
-    ticker = str(ticker or "").strip().upper()
+    ticker = str(ticker or "").strip()
     if not TICKER_RE.fullmatch(ticker):
         raise ValueError("Provide one exact MOEX futures ticker, e.g. SiZ6")
     if interval not in ALLOWED_INTERVALS:
