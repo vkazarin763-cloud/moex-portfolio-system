@@ -179,15 +179,33 @@ def _risk_critic(candidate: dict[str, Any]) -> AgentOpinion:
         stop = plan.get("stop")
         targets = plan.get("targets") or []
         try:
-            reward_risk = [float(value) for value in (plan.get("reward_risk") or [])]
-            if len(targets) < 3 or len(reward_risk) < 3:
+            if len(targets) < 3:
                 blockers.append("Для плана обязательны три индивидуальные цели TP1–TP3")
-            elif (not all(math.isfinite(value) and value > 0 for value in reward_risk[:3])
-                  or reward_risk[1] < 2.0 or reward_risk[2] < 3.0
-                  or not reward_risk[0] < reward_risk[1] < reward_risk[2]):
-                blockers.append("Цели должны последовательно повышать доходность: TP2 не ниже 2R, TP3 не ниже 3R")
+            if candidate.get("idea_origin") == "independent_agent_analysis":
+                costs = plan.get("cost_analysis") or {}
+                net_rr = [float(value) for value in (costs.get("net_reward_risk") or [])]
+                if (costs.get("tp1_net_positive") is not True
+                        or len(net_rr) < 2
+                        or not all(math.isfinite(value) and value > 0 for value in net_rr[:2])
+                        or net_rr[1] < 1.25):
+                    blockers.append(
+                        "После комиссии и спреда TP1 должен быть прибыльным, "
+                        "а чистое отношение TP2 — не ниже 1.25"
+                    )
+                else:
+                    reasons.append(
+                        f"Чистое R/R после комиссии и спреда: "
+                        f"TP1 {net_rr[0]:.2f}, TP2 {net_rr[1]:.2f}"
+                    )
+            else:
+                reward_risk = [float(value) for value in (plan.get("reward_risk") or [])]
+                if (len(reward_risk) < 3
+                        or not all(math.isfinite(value) and value > 0 for value in reward_risk[:3])
+                        or reward_risk[1] < 2.0 or reward_risk[2] < 3.0
+                        or not reward_risk[0] < reward_risk[1] < reward_risk[2]):
+                    blockers.append("Для обычных внешних сигналов сохраняются прежние требования TP2 не ниже 2R и TP3 не ниже 3R")
         except (TypeError, ValueError, IndexError, OverflowError):
-            blockers.append("В плане отсутствует корректное отношение риск/прибыль")
+            blockers.append("В плане отсутствует корректный анализ риск/прибыль")
         if not plan.get("quote_at") or not plan.get("last_closed_h1_at"):
             blockers.append("В плане отсутствуют временные метки котировки или H1-свечи")
         reasons.append("Вход, стоп и цели рассчитаны по Finam и закрытым H1-свечам")
