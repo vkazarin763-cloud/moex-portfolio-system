@@ -57,6 +57,24 @@ MOEX ISS exposes futures candles and candle-availability borders. In a live read
 
 If only one year is available, label results "preliminary", do not claim long-term edge, and continue a separate forward shadow test while accumulating observations.
 
+### Dynamic universe selector implementation
+
+A read-only selector is now implemented at `research/carver_moex/universe_selector.py`. It requests the official FORTS securities and marketdata blocks in one call, then:
+
+- excludes crypto-labelled underlyings;
+- rejects missing/non-positive last price, insufficient trade count, zero volume/turnover, and quotes older than the configured freshness limit;
+- groups expiring series by underlying and retains the most active expiry, avoiding duplicate exposure to the same underlying;
+- ranks by session turnover (`VALTODAY`) and then trade count;
+- defaults to at most 12 underlying families, a minimum of 100 trades, and a 20-minute quote-age limit; all are configurable from the CLI.
+
+Run manually with:
+
+```bash
+python -m research.carver_moex.universe_selector --limit 12 --min-trades 100 --max-quote-age-minutes 20
+```
+
+The selector preserves the exact case of MOEX `SECID` values because some identifiers are mixed-case. It is not connected to production scanners, Telegram, Cron-job.org, or any scheduled workflow. Its output is a research candidate universe only; contract specs and full candle continuity still need separate validation.
+
 ### Live ISS probe snapshot (2026-12-14)
 
 The public endpoint `/iss/engines/futures/markets/forts/securities.json` returned both contract metadata and current marketdata. The marketdata block supports a compact activity ranking using `LAST`, `NUMTRADES`, `VOLTODAY`, `VALTODAY`, `OPENPOSITION`, and `UPDATETIME`. A snapshot sorted by `VALTODAY` showed the following high-turnover contracts (turnover is the ISS `VALTODAY` field; values below are raw RUB amounts as returned by ISS):
