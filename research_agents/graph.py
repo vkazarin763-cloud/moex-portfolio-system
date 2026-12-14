@@ -13,8 +13,14 @@ from research_agents.universe import classify_asset, select_top_futures
 
 
 MOEX_SHARES_SECURITIES_URLS = (
+    # Broad shares table, then the official primary-board table and daily
+    # securities-listing feed. Every source must expose SECID + LISTLEVEL.
     "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json",
     "https://www.moex.com/iss/engines/stock/markets/shares/securities.json",
+    "https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities.json",
+    "https://www.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities.json",
+    "https://iss.moex.com/iss/statistics/engines/stock/securitieslisting.json",
+    "https://www.moex.com/iss/statistics/engines/stock/securitieslisting.json",
 )
 MOEX_FUTURES_MARKETDATA_URLS = (
     "https://iss.moex.com/iss/engines/futures/markets/forts/securities.json",
@@ -67,9 +73,24 @@ def _request_moex_table(urls: tuple[str, ...], block_name: str,
 def _load_moex_listing_levels() -> tuple[dict[str, int], dict[str, Any]]:
     """Load authoritative MOEX listing levels; never treat an outage as permission to scan unknown shares."""
     try:
-        block, source_url = _request_moex_table(
-            MOEX_SHARES_SECURITIES_URLS, "securities", {"iss.meta": "off"}, timeout=15
-        )
+        errors = []
+        block = None
+        source_url = None
+        # Some ISS routes publish the listing table under different endpoint
+        # families. Accept a fallback only when its schema contains LISTLEVEL.
+        for endpoint in MOEX_SHARES_SECURITIES_URLS:
+            try:
+                block, source_url = _request_moex_table(
+                    (endpoint,), "securities", {"iss.meta": "off"}, timeout=15
+                )
+                if "SECID" in block["columns"] and "LISTLEVEL" in block["columns"]:
+                    break
+                raise ValueError("MOEX securities table has no SECID/LISTLEVEL columns")
+            except Exception as endpoint_exc:
+                errors.append(f"{endpoint}: {type(endpoint_exc).__name__}: {str(endpoint_exc)[:160]}")
+                block = None
+        if block is None:
+            raise RuntimeError("all official listing endpoints failed: " + " | ".join(errors))
         columns, rows = block["columns"], block["data"]
         secid_index, level_index = columns.index("SECID"), columns.index("LISTLEVEL")
         levels: dict[str, int] = {}
@@ -85,11 +106,14 @@ def _load_moex_listing_levels() -> tuple[dict[str, int], dict[str, Any]]:
         return levels, {
             "status": "loaded", "source": "MOEX_ISS_LISTLEVEL",
             "source_url": source_url, "securities_with_listing_level": len(levels),
+            "fallback_endpoints_configured": len(MOEX_SHARES_SECURITIES_URLS),
+            "schema_validated": True,
         }
     except Exception as exc:
         return {}, {
             "status": "unavailable", "source": "MOEX_ISS_LISTLEVEL",
-            "error": f"{type(exc).__name__}: {str(exc)[:300]}",
+            "error": f"{type(exc).__name__}: {str(exc)[:500]}",
+            "fallback_endpoints_configured": list(MOEX_SHARES_SECURITIES_URLS),
             "fallback": "fail_closed_no_shares_without_confirmed_level_1_or_2",
         }
 
@@ -128,7 +152,9 @@ def _load_moex_futures_activity() -> tuple[dict[str, dict[str, float]], dict[str
     except Exception as exc:
         return {}, {
             "status": "unavailable", "source": "MOEX_ISS_FORTS_MARKETDATA",
-            "error": f"{type(exc).__name__}: {str(exc)[:300]}",
+            "error": f"{type(exc).__name__}: {str(exc)[:500]}",
+            "endpoints_attempted": list(MOEX_FUTURES_MARKETDATA_URLS),
+            "required_fields": ["SECID", "VALTODAY", "NUMTRADES", "OPENPOSITION"],
             "fallback": "fail_closed_no_futures_without_confirmed_exchange_activity",
         }
 
