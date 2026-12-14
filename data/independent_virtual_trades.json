@@ -553,7 +553,7 @@
       "exit_reason": null,
       "real_orders_enabled": false,
       "updated_at": "2026-12-14T20:05:31.570977+00:00",
-      "last_quote_error": "ConnectionError: HTTPSConnectionPool(host='api.finam.ru', port=443): Read timed out."
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "65d35693923336992125e2d43d12ccb17eae3d5570318dcbfd345da191010237",
@@ -1074,7 +1074,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-14T20:15:25.707699+00:00"
+      "updated_at": "2026-12-14T20:15:25.707699+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "f6af9f4dc7f4d0e395e04366d1c98d92d40fdb8df3d06fedb8723c560ffc9ae5",
@@ -1303,18 +1304,81 @@
       "exit_price": null,
       "exit_at": null,
       "exit_reason": null,
+      "real_orders_enabled": false,
+      "last_quote_error": "Stale Finam quote; position unchanged"
+    },
+    {
+      "trade_id": "2372eeb1e3ec425aa3d8b7e97990caa947ff204df4f0abf39a4b19c01ab19e3b",
+      "source": "independent_finam_ai_scanner",
+      "instrument": "IBZ6@RTSX",
+      "instrument_type": "future",
+      "direction": "SHORT",
+      "status": "open",
+      "opened_at": "2026-12-14T20:32:05.508549+00:00",
+      "signal_created_at": "2026-12-14T20:24:03.506605+00:00",
+      "entry": 26.43,
+      "stop": 26.91928571,
+      "targets": [
+        25.69607143,
+        25.20678571,
+        24.83982143
+      ],
+      "targets_reached": [],
+      "contract_multiplier": 1.0,
+      "quantity": 1,
+      "opening_commission": 0.021144,
+      "closing_commission": null,
+      "last_price": 26.43,
+      "last_quote_at": null,
+      "gross_unrealized_pnl": 0.0,
+      "gross_pnl": null,
+      "net_pnl": null,
+      "exit_price": null,
+      "exit_at": null,
+      "exit_reason": null,
+      "real_orders_enabled": false
+    },
+    {
+      "trade_id": "31935ced2251f1b48e6e8af94c1a874ea4fbe4e3083405b20212b479d95a08fc",
+      "source": "independent_finam_ai_scanner",
+      "instrument": "CHMF@MISX",
+      "instrument_type": "stock",
+      "direction": "SHORT",
+      "status": "open",
+      "opened_at": "2026-12-14T20:32:05.508549+00:00",
+      "signal_created_at": "2026-12-14T20:24:03.506605+00:00",
+      "entry": 584.6,
+      "stop": 595.78857143,
+      "targets": [
+        570.2,
+        562.22285714,
+        551.03428571
+      ],
+      "targets_reached": [],
+      "contract_multiplier": 1.0,
+      "quantity": 1,
+      "opening_commission": 1.63688,
+      "closing_commission": null,
+      "last_price": 584.6,
+      "last_quote_at": null,
+      "gross_unrealized_pnl": 0.0,
+      "gross_pnl": null,
+      "net_pnl": null,
+      "exit_price": null,
+      "exit_at": null,
+      "exit_reason": null,
       "real_orders_enabled": false
     }
   ],
-  "updated_at": "2026-12-14T20:15:25.707699+00:00",
-  "last_run_id": "49379533428",
+  "updated_at": "2026-12-14T20:32:05.508549+00:00",
+  "last_run_id": "49383565543",
   "performance": {
     "version": "1.0",
     "scope": "independent Finam scanner virtual trades only; commissions included in net results",
     "closed_trade_metrics_only": "win rate, profit factor and average net R use closed trades only",
     "overall": {
-      "trades": 40,
-      "open": 11,
+      "trades": 42,
+      "open": 13,
       "closed": 29,
       "wins": 2,
       "losses": 27,
@@ -1329,9 +1393,9 @@
         "TP2": 3,
         "TP3": 2
       },
-      "open_marked_net_pnl": 6.652248,
-      "open_fresh_marks": 10,
-      "open_stale_or_missing_marks": 1,
+      "open_marked_net_pnl": 0.0,
+      "open_fresh_marks": 0,
+      "open_stale_or_missing_marks": 13,
       "win_rate_percent": 6.9,
       "average_net_pnl_per_closed_trade": -186.80730461,
       "profit_factor": 0.004,
@@ -1339,8 +1403,8 @@
     },
     "by_instrument_type": {
       "future": {
-        "trades": 7,
-        "open": 2,
+        "trades": 8,
+        "open": 3,
         "closed": 5,
         "wins": 0,
         "losses": 5,
@@ -1355,17 +1419,17 @@
           "TP2": 0,
           "TP3": 0
         },
-        "open_marked_net_pnl": 5.2176,
-        "open_fresh_marks": 2,
-        "open_stale_or_missing_marks": 0,
+        "open_marked_net_pnl": 0.0,
+        "open_fresh_marks": 0,
+        "open_stale_or_missing_marks": 3,
         "win_rate_percent": 0.0,
         "average_net_pnl_per_closed_trade": -1069.8810112,
         "profit_factor": 0.0,
         "average_net_R": -1.447
       },
       "stock": {
-        "trades": 33,
-        "open": 9,
+        "trades": 34,
+        "open": 10,
         "closed": 24,
         "wins": 2,
         "losses": 22,
@@ -1380,15 +1444,15 @@
           "TP2": 3,
           "TP3": 2
         },
-        "open_marked_net_pnl": 1.434648,
-        "open_fresh_marks": 8,
-        "open_stale_or_missing_marks": 1,
+        "open_marked_net_pnl": 0.0,
+        "open_fresh_marks": 0,
+        "open_stale_or_missing_marks": 10,
         "win_rate_percent": 8.33,
         "average_net_pnl_per_closed_trade": -2.83361574,
         "profit_factor": 0.2402,
         "average_net_R": -2.2053
       }
     },
-    "updated_at": "2026-12-14T20:15:25.707699+00:00"
+    "updated_at": "2026-12-14T20:32:05.508549+00:00"
   }
 }
