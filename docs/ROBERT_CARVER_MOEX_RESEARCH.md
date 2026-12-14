@@ -10,8 +10,8 @@ Evaluate whether systematic futures methods documented by Robert Carver can be a
 
 - Robert Carver's professional background is documented by Queen Mary University of London and the publisher: derivatives trading at Barclays, portfolio management at AHL, and responsibility for a multi-billion-dollar fixed-income portfolio.
 - Carver states on his own biography page that he trades and invests his own money using methods described in his books.
-- Primary book for system design: *Systematic Trading*.
-- Futures-specific follow-up source: *Advanced Futures Trading Strategies*.
+- Primary futures strategy source: *Advanced Futures Trading Strategies* (2023), which describes 30 futures strategies, their rules, historical behaviour, and risk.
+- Supporting system-design source: *Systematic Trading* (2015), for system construction, forecast scaling, position sizing, and portfolio risk.
 - Public implementation reference: https://github.com/pst-group/pysystemtrade
 
 ## Licensing boundary
@@ -28,16 +28,16 @@ The public `pysystemtrade` repository declares GNU GPL-3.0 (not Apache-2.0). Do 
 
 ## Candidate methodology
 
-Treat *Systematic Trading* as a framework, not as one magic entry signal. Research the following separately and record the exact source/rule version for each:
+The futures book covers multiple distinct families, including trend following, carry, breakouts, fast mean reversion, cross-instrument spreads, and calendar strategies. Do not treat all 30 strategies as one system. Select a small number for independent evaluation and record the exact rule version and source for each.
 
-1. Trend signal construction (including EWMAC-style forecasts where supported by the source).
-2. Volatility estimation and forecast scaling.
-3. Position sizing by risk / instrument volatility.
-4. Portfolio-level diversification and exposure constraints.
-5. Turnover, commissions, spread, slippage, and roll costs.
-6. Robustness across parameters and market regimes.
+Use *Systematic Trading* as the supporting framework for:
+1. Trend / carry forecast construction and scaling, where applicable to the selected strategy.
+2. Volatility estimation and risk-based position sizing.
+3. Portfolio-level diversification and exposure constraints.
+4. Turnover, commissions, spread, slippage, and roll costs.
+5. Robustness across parameters and market regimes.
 
-Do not mix the above with the previously discussed Clenow breakout model. Clenow and Carver are separate research tracks and must have separate names, ledgers, and results.
+Do not mix Carver methods with the previously discussed Clenow breakout model. Clenow and Carver are separate research tracks and must have separate names, ledgers, and results.
 
 ## MOEX data and contract controls
 
