@@ -6826,7 +6826,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T17:00:00+00:00",
@@ -6913,7 +6913,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T17:00:00+00:00",
@@ -7000,7 +7000,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T17:00:00+00:00",
@@ -7174,7 +7174,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T17:00:00+00:00",
@@ -7348,7 +7348,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T17:00:00+00:00",
@@ -7435,7 +7435,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T17:00:00+00:00",
@@ -7522,7 +7522,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T17:00:00+00:00",
@@ -7702,23 +7702,367 @@
       "last_closed_h1_at": "2026-12-14T17:00:00+00:00",
       "last_closed_h1": 42.86,
       "last_processed_h1_at": "2026-12-14T17:00:00+00:00"
+    },
+    {
+      "experiment_id": "1ba03764cbdcdc71330f1c29abe35b5a7040fe96ea2ce138af372096c454dfca",
+      "instrument": "SMLT@MISX",
+      "instrument_type": "stock",
+      "direction": "SHORT",
+      "opened_at": "2026-12-14T18:59:24.619720+00:00",
+      "entry": 219.1,
+      "stop": 224.03714286,
+      "targets": [
+        211.69428571,
+        206.75714286,
+        203.05428571
+      ],
+      "original_stop": 224.03714286,
+      "original_targets": [
+        211.69428571,
+        206.75714286,
+        203.05428571
+      ],
+      "atr_h1_14": 2.18571429,
+      "contract_multiplier": 1.0,
+      "opening_commission": 0.61348,
+      "source_signal_created_at": "2026-12-14T18:51:12.569374+00:00",
+      "real_orders_enabled": false,
+      "baseline_tp3": {
+        "status": "open",
+        "model": "baseline_tp3",
+        "stop": 224.03714286,
+        "targets": [
+          211.69428571,
+          206.75714286,
+          203.05428571
+        ],
+        "remaining": 1.0,
+        "gross_realized": 0.0,
+        "closing_commission": 0.0,
+        "opening_commission": 0.61348,
+        "net_realized": null,
+        "exit_reason": null,
+        "exit_at": null,
+        "risk_cash": 4.9371428599999945,
+        "risk_distance": 4.9371428599999945,
+        "targets_filled": [],
+        "trail_stop": null,
+        "trail_active": false,
+        "extreme_since_trail": null,
+        "last_mark": 219.1,
+        "max_favorable_R": 0.0,
+        "max_adverse_R": 0.0,
+        "partial_realized_net": 0.0
+      },
+      "atr_min_stop_runner": {
+        "status": "open",
+        "model": "atr_min_stop_runner",
+        "stop": 224.03714286,
+        "targets": [
+          211.69428571,
+          206.75714285,
+          199.35142856000002
+        ],
+        "remaining": 1.0,
+        "gross_realized": 0.0,
+        "closing_commission": 0.0,
+        "opening_commission": 0.61348,
+        "net_realized": null,
+        "exit_reason": null,
+        "exit_at": null,
+        "risk_cash": 4.9371428599999945,
+        "risk_distance": 4.9371428599999945,
+        "targets_filled": [],
+        "trail_stop": null,
+        "trail_active": false,
+        "extreme_since_trail": null,
+        "last_mark": 219.1,
+        "max_favorable_R": 0.0,
+        "max_adverse_R": 0.0,
+        "partial_realized_net": 0.0
+      },
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 0
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-14T17:00:00+00:00",
+      "last_closed_h1": 218.3
+    },
+    {
+      "experiment_id": "531ea2e02f8f40f6023e7ab98d827bc1a5b0ebf9f2e5e9620a04faa183442c84",
+      "instrument": "HEAD@MISX",
+      "instrument_type": "stock",
+      "direction": "SHORT",
+      "opened_at": "2026-12-14T18:59:24.619720+00:00",
+      "entry": 2456.0,
+      "stop": 2492.98571429,
+      "targets": [
+        2400.52142857,
+        2363.53571429,
+        2335.79642857
+      ],
+      "original_stop": 2492.98571429,
+      "original_targets": [
+        2400.52142857,
+        2363.53571429,
+        2335.79642857
+      ],
+      "atr_h1_14": 14.92857143,
+      "contract_multiplier": 1.0,
+      "opening_commission": 6.8768,
+      "source_signal_created_at": "2026-12-14T18:51:12.569374+00:00",
+      "real_orders_enabled": false,
+      "baseline_tp3": {
+        "status": "open",
+        "model": "baseline_tp3",
+        "stop": 2492.98571429,
+        "targets": [
+          2400.52142857,
+          2363.53571429,
+          2335.79642857
+        ],
+        "remaining": 1.0,
+        "gross_realized": 0.0,
+        "closing_commission": 0.0,
+        "opening_commission": 6.8768,
+        "net_realized": null,
+        "exit_reason": null,
+        "exit_at": null,
+        "risk_cash": 36.98571429000003,
+        "risk_distance": 36.98571429000003,
+        "targets_filled": [],
+        "trail_stop": null,
+        "trail_active": false,
+        "extreme_since_trail": null,
+        "last_mark": 2456.0,
+        "max_favorable_R": 0.0,
+        "max_adverse_R": 0.0,
+        "partial_realized_net": 0.0
+      },
+      "atr_min_stop_runner": {
+        "status": "open",
+        "model": "atr_min_stop_runner",
+        "stop": 2492.98571429,
+        "targets": [
+          2400.521428565,
+          2363.535714275,
+          2308.05714284
+        ],
+        "remaining": 1.0,
+        "gross_realized": 0.0,
+        "closing_commission": 0.0,
+        "opening_commission": 6.8768,
+        "net_realized": null,
+        "exit_reason": null,
+        "exit_at": null,
+        "risk_cash": 36.98571429000003,
+        "risk_distance": 36.98571429000003,
+        "targets_filled": [],
+        "trail_stop": null,
+        "trail_active": false,
+        "extreme_since_trail": null,
+        "last_mark": 2456.0,
+        "max_favorable_R": 0.0,
+        "max_adverse_R": 0.0,
+        "partial_realized_net": 0.0
+      },
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 0
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-14T17:00:00+00:00",
+      "last_closed_h1": 2453.0
+    },
+    {
+      "experiment_id": "02c6b1afb6b27efe4d6190912c6705ad7b296259a9f4d649fe3da9aec80352a7",
+      "instrument": "FLOT@MISX",
+      "instrument_type": "stock",
+      "direction": "SHORT",
+      "opened_at": "2026-12-14T18:59:24.619720+00:00",
+      "entry": 73.85,
+      "stop": 74.76985714,
+      "targets": [
+        72.47021429,
+        71.55035714,
+        70.86046429
+      ],
+      "original_stop": 74.76985714,
+      "original_targets": [
+        72.47021429,
+        71.55035714,
+        70.86046429
+      ],
+      "atr_h1_14": 0.44928571,
+      "contract_multiplier": 1.0,
+      "opening_commission": 0.20678,
+      "source_signal_created_at": "2026-12-14T18:51:12.569374+00:00",
+      "real_orders_enabled": false,
+      "baseline_tp3": {
+        "status": "open",
+        "model": "baseline_tp3",
+        "stop": 74.76985714,
+        "targets": [
+          72.47021429,
+          71.55035714,
+          70.86046429
+        ],
+        "remaining": 1.0,
+        "gross_realized": 0.0,
+        "closing_commission": 0.0,
+        "opening_commission": 0.20678,
+        "net_realized": null,
+        "exit_reason": null,
+        "exit_at": null,
+        "risk_cash": 0.9198571400000048,
+        "risk_distance": 0.9198571400000048,
+        "targets_filled": [],
+        "trail_stop": null,
+        "trail_active": false,
+        "extreme_since_trail": null,
+        "last_mark": 73.85,
+        "max_favorable_R": 0.0,
+        "max_adverse_R": 0.0,
+        "partial_realized_net": 0.0
+      },
+      "atr_min_stop_runner": {
+        "status": "open",
+        "model": "atr_min_stop_runner",
+        "stop": 74.76985714,
+        "targets": [
+          72.47021428999999,
+          71.55035714999998,
+          70.17057143999997
+        ],
+        "remaining": 1.0,
+        "gross_realized": 0.0,
+        "closing_commission": 0.0,
+        "opening_commission": 0.20678,
+        "net_realized": null,
+        "exit_reason": null,
+        "exit_at": null,
+        "risk_cash": 0.9198571400000048,
+        "risk_distance": 0.9198571400000048,
+        "targets_filled": [],
+        "trail_stop": null,
+        "trail_active": false,
+        "extreme_since_trail": null,
+        "last_mark": 73.85,
+        "max_favorable_R": 0.0,
+        "max_adverse_R": 0.0,
+        "partial_realized_net": 0.0
+      },
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 0
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-14T17:00:00+00:00",
+      "last_closed_h1": 73.81
+    },
+    {
+      "experiment_id": "ad7e59bd2b21e3fd24c7f2903fb572fbb004db62f7ef22c06a343bfad28793e9",
+      "instrument": "MTLR@MISX",
+      "instrument_type": "stock",
+      "direction": "SHORT",
+      "opened_at": "2026-12-14T18:59:24.619720+00:00",
+      "entry": 36.78,
+      "stop": 37.47671429,
+      "targets": [
+        35.5,
+        35.15164286,
+        34.62910714
+      ],
+      "original_stop": 37.47671429,
+      "original_targets": [
+        35.5,
+        35.15164286,
+        34.62910714
+      ],
+      "atr_h1_14": 0.33357143,
+      "contract_multiplier": 1.0,
+      "opening_commission": 0.102984,
+      "source_signal_created_at": "2026-12-14T18:51:12.569374+00:00",
+      "real_orders_enabled": false,
+      "baseline_tp3": {
+        "status": "open",
+        "model": "baseline_tp3",
+        "stop": 37.47671429,
+        "targets": [
+          35.5,
+          35.15164286,
+          34.62910714
+        ],
+        "remaining": 1.0,
+        "gross_realized": 0.0,
+        "closing_commission": 0.0,
+        "opening_commission": 0.102984,
+        "net_realized": null,
+        "exit_reason": null,
+        "exit_at": null,
+        "risk_cash": 0.6967142899999956,
+        "risk_distance": 0.6967142899999956,
+        "targets_filled": [],
+        "trail_stop": null,
+        "trail_active": false,
+        "extreme_since_trail": null,
+        "last_mark": 36.78,
+        "max_favorable_R": 0.0,
+        "max_adverse_R": 0.0,
+        "partial_realized_net": 0.0
+      },
+      "atr_min_stop_runner": {
+        "status": "open",
+        "model": "atr_min_stop_runner",
+        "stop": 37.47671429,
+        "targets": [
+          35.734928565000004,
+          35.038214275000016,
+          33.99314284000002
+        ],
+        "remaining": 1.0,
+        "gross_realized": 0.0,
+        "closing_commission": 0.0,
+        "opening_commission": 0.102984,
+        "net_realized": null,
+        "exit_reason": null,
+        "exit_at": null,
+        "risk_cash": 0.6967142899999956,
+        "risk_distance": 0.6967142899999956,
+        "targets_filled": [],
+        "trail_stop": null,
+        "trail_active": false,
+        "extreme_since_trail": null,
+        "last_mark": 36.78,
+        "max_favorable_R": 0.0,
+        "max_adverse_R": 0.0,
+        "partial_realized_net": 0.0
+      },
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-14T17:00:00+00:00",
+      "last_closed_h1": 36.81
     }
   ],
-  "updated_at": "2026-12-14T18:21:39.854304+00:00",
-  "last_run_id": "49358953434",
+  "updated_at": "2026-12-14T18:59:24.619720+00:00",
+  "last_run_id": "49365115255",
   "summary": {
     "baseline_tp3": {
-      "trades": 88,
-      "open": 11,
+      "trades": 92,
+      "open": 15,
       "closed": 77,
       "wins": 5,
       "losses": 72,
       "win_rate_percent": 6.49,
       "realized_net_pnl": -8315.81521373,
       "partial_realized_net_pnl_open": 0.0,
-      "open_remaining_quantity": 11.0,
-      "average_max_favorable_R": 1.096,
-      "average_max_adverse_R": 2.1312,
+      "open_remaining_quantity": 15.0,
+      "average_max_favorable_R": 1.0484,
+      "average_max_adverse_R": 2.0386,
       "average_net_R": -1.2983,
       "exit_reasons": {
         "STOP": 72,
@@ -7731,17 +8075,17 @@
       }
     },
     "atr_min_stop_runner": {
-      "trades": 88,
-      "open": 11,
+      "trades": 92,
+      "open": 15,
       "closed": 77,
       "wins": 5,
       "losses": 72,
       "win_rate_percent": 6.49,
       "realized_net_pnl": -7730.7285472,
       "partial_realized_net_pnl_open": 0.0,
-      "open_remaining_quantity": 11.0,
-      "average_max_favorable_R": 0.9971,
-      "average_max_adverse_R": 1.7234,
+      "open_remaining_quantity": 15.0,
+      "average_max_favorable_R": 0.9538,
+      "average_max_adverse_R": 1.6485,
       "average_net_R": -1.2715,
       "exit_reasons": {
         "STOP": 72,
