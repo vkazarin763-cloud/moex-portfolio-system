@@ -176,6 +176,44 @@ class FilterForwardOutcomeTests(unittest.TestCase):
         self.assertNotEqual(first, make_observation_key(changed))
 
 
+class StagedHistoryDiscoveryTests(unittest.TestCase):
+    def test_no_daily_trigger_skips_h1_and_quote_requests(self):
+        now = datetime(2026, 12, 14, 12, tzinfo=timezone.utc)
+        daily = []
+        for i in range(60):
+            stamp = now - timedelta(days=60 - i)
+            daily.append({
+                "timestamp": stamp.isoformat(),
+                "open": 100.0, "high": 101.0, "low": 99.0,
+                "close": 100.0, "volume": 1000,
+            })
+
+        class DailyOnlyClient:
+            def __init__(self):
+                self.calls = []
+
+            def historical_bars(self, symbol, timeframe, start, end):
+                self.calls.append(timeframe)
+                if timeframe != "TIME_FRAME_D":
+                    raise AssertionError("H1 must not be fetched without a D1 trigger")
+                return daily
+
+            def latest_quote(self, symbol):
+                raise AssertionError("quote must not be fetched without an H1-qualified candidate")
+
+        client = DailyOnlyClient()
+        report = scan_history(
+            client, [{"symbol": "TEST@MISX", "instrument_type": "stock"}],
+            now=now, budget_seconds=5, request_spacing_seconds=0,
+        )
+        self.assertEqual(client.calls, ["TIME_FRAME_D"])
+        self.assertEqual(report["request_counts"]["d1_history"], 1)
+        self.assertEqual(report["request_counts"]["h1_history"], 0)
+        self.assertEqual(report["request_counts"]["quotes"], 0)
+        self.assertEqual(report["filter_stage_counts"]["no_d1_trigger"], 1)
+        self.assertEqual(report["scan_strategy"], "D1_FIRST_THEN_H1_ON_DAILY_TRIGGER")
+
+
 class InstrumentStoplistDiscoveryTests(unittest.TestCase):
     def test_quarantined_symbols_are_skipped_and_rotation_slots_advance(self):
         class NeverCalledClient:
