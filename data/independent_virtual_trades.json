@@ -543,16 +543,16 @@
       "quantity": 1,
       "opening_commission": 5.6308,
       "closing_commission": null,
-      "last_price": 2006.0,
-      "last_quote_at": "2026-12-14T08:31:35.814892+00:00",
-      "gross_unrealized_pnl": 5.0,
+      "last_price": 2007.0,
+      "last_quote_at": "2026-12-14T08:33:05.842577+00:00",
+      "gross_unrealized_pnl": 4.0,
       "gross_pnl": null,
       "net_pnl": null,
       "exit_price": null,
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-14T08:30:45.256350+00:00"
+      "updated_at": "2026-12-14T08:32:23.396364+00:00"
     },
     {
       "trade_id": "65d35693923336992125e2d43d12ccb17eae3d5570318dcbfd345da191010237",
@@ -863,16 +863,16 @@
       "quantity": 1,
       "opening_commission": 0.623,
       "closing_commission": null,
-      "last_price": 220.8,
-      "last_quote_at": "2026-12-14T08:31:37.419272+00:00",
-      "gross_unrealized_pnl": 1.7,
+      "last_price": 220.9,
+      "last_quote_at": "2026-12-14T08:33:06.709621+00:00",
+      "gross_unrealized_pnl": 1.6,
       "gross_pnl": null,
       "net_pnl": null,
       "exit_price": null,
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-14T08:30:45.256350+00:00"
+      "updated_at": "2026-12-14T08:32:23.396364+00:00"
     },
     {
       "trade_id": "24ea4ca8f61ef0c26f3f5d67f903878f8c87bbaa17b719dbd9ecbed2eca02f2b",
@@ -971,8 +971,8 @@
       "updated_at": "2026-12-14T07:55:42.838278+00:00"
     }
   ],
-  "updated_at": "2026-12-14T08:30:45.256350+00:00",
-  "last_run_id": "49243194861",
+  "updated_at": "2026-12-14T08:32:23.396364+00:00",
+  "last_run_id": "49244813082",
   "performance": {
     "version": "1.0",
     "scope": "independent Finam scanner virtual trades only; commissions included in net results",
@@ -994,7 +994,7 @@
         "TP2": 1,
         "TP3": 1
       },
-      "open_marked_net_pnl": 0.4462,
+      "open_marked_net_pnl": -0.6538,
       "open_fresh_marks": 2,
       "open_stale_or_missing_marks": 0,
       "win_rate_percent": 3.57,
@@ -1045,7 +1045,7 @@
           "TP2": 1,
           "TP3": 1
         },
-        "open_marked_net_pnl": 0.4462,
+        "open_marked_net_pnl": -0.6538,
         "open_fresh_marks": 2,
         "open_stale_or_missing_marks": 0,
         "win_rate_percent": 4.35,
@@ -1054,6 +1054,6 @@
         "average_net_R": -2.5725
       }
     },
-    "updated_at": "2026-12-14T08:30:45.256350+00:00"
+    "updated_at": "2026-12-14T08:32:23.396364+00:00"
   }
 }
