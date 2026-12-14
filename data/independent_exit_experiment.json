@@ -6826,7 +6826,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "awaiting_first_post_entry_closed_h1",
       "last_closed_h1_at": "2026-12-14T09:00:00+00:00",
@@ -6912,7 +6912,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "awaiting_first_post_entry_closed_h1",
       "last_closed_h1_at": "2026-12-14T09:00:00+00:00",
@@ -6998,7 +6998,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "awaiting_first_post_entry_closed_h1",
       "last_closed_h1_at": "2026-12-14T09:00:00+00:00",
@@ -7084,15 +7084,15 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "awaiting_first_post_entry_closed_h1",
       "last_closed_h1_at": "2026-12-14T09:00:00+00:00",
       "last_closed_h1": 221.0
     }
   ],
-  "updated_at": "2026-12-14T10:50:42.415660+00:00",
-  "last_run_id": "49268293640",
+  "updated_at": "2026-12-14T10:59:57.999227+00:00",
+  "last_run_id": "49269152722",
   "summary": {
     "baseline_tp3": {
       "trades": 81,
