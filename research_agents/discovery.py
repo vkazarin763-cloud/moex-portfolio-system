@@ -302,7 +302,8 @@ def technical_reason(plan, active_h1_bars, median_h1_volume, spread_pct,
 def scan_history(client, instruments: list[dict[str, Any]], *,
                  now: datetime | None = None, budget_seconds: int = 900,
                  request_spacing_seconds: float = 0.32,
-                 min_volume_ratio: float = 0.20) -> dict[str, Any]:
+                 min_volume_ratio: float = 0.20,
+                 blocked_instruments: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Read-only broad-market H1/D1 discovery; no plans, persistence or orders."""
     current = now or datetime.now(timezone.utc)
     if current.tzinfo is None:
@@ -310,13 +311,15 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
     current = current.astimezone(timezone.utc)
     started, deadline = time.monotonic(), time.monotonic() + max(1, budget_seconds)
     candidates, errors, filter_observations = [], [], []
-    stale = history_ok = scanned = low_activity = 0
+    stoplist_observations, recovered_symbols = [], []
+    blocked_symbols = {item.get("symbol") for item in (blocked_instruments or [])}
+    stale = history_ok = scanned = low_activity = slots_consumed = 0
     stage_counts = {
         "scanned": 0, "insufficient_history": 0, "stale_history": 0,
         "fresh_history": 0, "no_d1_trigger": 0, "d1_trigger_found": 0,
         "h1_or_d1_confirmation_failed": 0, "low_activity_failed": 0,
         "quote_or_plan_unavailable": 0, "liquidity_failed": 0,
-        "liquidity_passed": 0, "scan_errors": 0,
+        "liquidity_passed": 0, "scan_errors": 0, "stoplist_skipped": 0,
     }
     h1_start, d1_start = current - timedelta(days=30), current - timedelta(days=120)
     last_request_at = 0.0
@@ -370,6 +373,10 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
         if time.monotonic() >= deadline:
             break
         symbol = instrument["symbol"]
+        slots_consumed += 1
+        if symbol in blocked_symbols:
+            stage_counts["stoplist_skipped"] += 1
+            continue
         scanned += 1
         stage_counts["scanned"] += 1
         try:
@@ -422,7 +429,14 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
                 try:
                     plan = _trade_plan_from_quote(raw_h1, fetch_quote(symbol), trigger["direction"], now=datetime.now(timezone.utc), raw_d1=raw_d1, trigger=trigger, instrument=symbol)
                 except Exception as quote_exc:
-                    errors.append({"symbol": symbol, "error": f"quote {type(quote_exc).__name__}: {str(quote_exc)[:180]}"})
+                    error_text = f"{type(quote_exc).__name__}: {str(quote_exc)[:180]}"
+                    errors.append({"symbol": symbol, "error": f"quote {error_text}"})
+                    not_found = "symbols are not found" in str(quote_exc).lower() or "symbol not found" in str(quote_exc).lower()
+                    stoplist_observations.append({
+                        **instrument, "reason": "finam_instrument_not_found" if not_found else "quote_api_error",
+                        "permanent_eligible": not_found, "quarantine_minutes": 360 if not_found else 30,
+                        "evidence": {"error": error_text},
+                    })
             _attach_volumes(h1, raw_h1)
             recent_volumes = [bar.get("volume") for bar in h1[-20:]]
             positive_volumes = [value for value in recent_volumes if value is not None and value > 0]
@@ -439,6 +453,16 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             spread_pct = plan.get("spread_pct") if plan.get("available") else None
             if plan.get("available") is not True:
                 stage_counts["quote_or_plan_unavailable"] += 1
+                reason = plan.get("reason")
+                if reason in {
+                    "stale_or_future_quote", "invalid_two_sided_quote",
+                    "quote_missing_bid_ask_or_timestamp",
+                }:
+                    stoplist_observations.append({
+                        **instrument, "reason": reason, "permanent_eligible": True,
+                        "quarantine_minutes": 360,
+                        "evidence": {key: plan.get(key) for key in ("quote_age_seconds", "bid", "ask") if plan.get(key) is not None},
+                    })
             liquidity_ok = (
                 plan.get("available") is True
                 and spread_pct is not None and spread_pct <= max_spread_pct
@@ -447,8 +471,28 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             )
             if liquidity_ok:
                 stage_counts["liquidity_passed"] += 1
+                recovered_symbols.append(symbol)
             else:
                 stage_counts["liquidity_failed"] += 1
+                failure_reason = plan.get("reason") or technical_reason(
+                    plan, active_h1_bars, median_h1_volume, spread_pct,
+                    max_spread_pct, min_active_h1_bars
+                )
+                if failure_reason in {
+                    "spread_missing_or_above_threshold",
+                    "insufficient_active_h1_bars",
+                    "median_h1_volume_missing_or_zero",
+                }:
+                    stoplist_observations.append({
+                        **instrument, "reason": failure_reason,
+                        "permanent_eligible": True, "quarantine_minutes": 360,
+                        "evidence": {
+                            "spread_pct": spread_pct, "active_h1_bars": active_h1_bars,
+                            "median_positive_h1_volume": median_h1_volume,
+                            "max_spread_pct": max_spread_pct,
+                            "minimum_active_h1_bars": min_active_h1_bars,
+                        },
+                    })
             filter_observations.append(_filter_observation(
                 instrument, trigger, h1, current,
                 rejected_at=None if liquidity_ok else "quote_liquidity_or_trade_plan",
@@ -496,7 +540,7 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             errors.append({"symbol": symbol, "error": f"{type(exc).__name__}: {str(exc)[:240]}"})
 
     elapsed = round(time.monotonic() - started, 2)
-    complete = scanned == len(instruments)
+    complete = slots_consumed == len(instruments)
     try:
         reported_max_spread_pct = float(os.getenv("RESEARCH_MAX_SPREAD_PCT", "0.5"))
     except ValueError:
@@ -513,6 +557,13 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
         "status": "COMPLETE" if complete else "PARTIAL_BUDGET_REACHED",
         "created_at": current.isoformat(),
         "universe_total": len(instruments), "instruments_scanned": scanned,
+        "universe_slots_consumed": slots_consumed,
+        "instrument_stoplist": {
+            "active_entries_at_scan_start": len(blocked_symbols),
+            "skipped_this_run": stage_counts["stoplist_skipped"],
+            "observations": stoplist_observations,
+            "recovered_symbols": sorted(set(recovered_symbols)),
+        },
         "history_valid_and_fresh": history_ok, "stale_or_old_history": stale,
         "errors_count": len(errors), "errors_sample": errors[:25],
         "low_activity_candidates_rejected": low_activity,

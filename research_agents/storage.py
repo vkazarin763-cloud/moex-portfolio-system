@@ -142,9 +142,124 @@ def persist_scan_result(connection, run_id: int, report: dict[str, Any],
                     """,
                     (
                         SCANNER_KEY, fingerprint,
-                        next_scan_offset(start_offset, history["instruments_scanned"], universe_size),
+                        next_scan_offset(start_offset, history.get("universe_slots_consumed", history["instruments_scanned"]), universe_size),
                     ),
                 )
+
+
+def load_instrument_stoplist(connection) -> list[dict[str, Any]]:
+    """Return instruments currently quarantined or permanently excluded."""
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT symbol, instrument_type, status, reason, failure_count_7d,
+                   quarantine_until, last_failure_at
+            FROM moex.research_agent_instrument_stoplist
+            WHERE status = 'permanent'
+               OR (status = 'quarantine' AND quarantine_until > now())
+            ORDER BY status DESC, last_failure_at DESC
+            """
+        )
+        rows = cursor.fetchall()
+    return [
+        {
+            "symbol": row[0], "instrument_type": row[1], "status": row[2],
+            "reason": row[3], "failure_count_7d": row[4],
+            "quarantine_until": row[5].isoformat() if row[5] else None,
+            "last_failure_at": row[6].isoformat() if row[6] else None,
+        }
+        for row in rows
+    ]
+
+
+def persist_instrument_stoplist(connection, run_id: int, failures: list[dict[str, Any]],
+                                recovered_symbols: list[str]) -> dict[str, int]:
+    """Quarantine failures; permanently exclude only after repeated eligible evidence."""
+    from psycopg.types.json import Jsonb
+
+    counts = {"quarantined": 0, "permanent": 0, "recovered": 0}
+    with connection.transaction():
+        with connection.cursor() as cursor:
+            for symbol in sorted(set(recovered_symbols)):
+                cursor.execute(
+                    """
+                    DELETE FROM moex.research_agent_instrument_stoplist
+                    WHERE symbol = %s AND status = 'quarantine'
+                    """,
+                    (symbol,),
+                )
+                counts["recovered"] += max(0, cursor.rowcount)
+            for item in failures:
+                symbol = item.get("symbol")
+                if not symbol:
+                    continue
+                cursor.execute(
+                    """
+                    SELECT status, failure_count_7d, first_failure_at,
+                           last_failure_at, last_run_id, evidence
+                    FROM moex.research_agent_instrument_stoplist
+                    WHERE symbol = %s
+                    FOR UPDATE
+                    """,
+                    (symbol,),
+                )
+                old = cursor.fetchone()
+                if old and old[0] == "permanent":
+                    continue
+                now = datetime.now(timezone.utc)
+                same_run = bool(old and old[4] == run_id)
+                eligible = bool(item.get("permanent_eligible"))
+                previous_eligible = bool(old and (old[5] or {}).get("permanent_eligible"))
+                within_window = bool(old and old[3] and (now - old[3]).total_seconds() <= 7 * 86400)
+                if not old or not within_window:
+                    failure_count = 1 if eligible else 0
+                    first_failure = now
+                elif same_run:
+                    failure_count = old[1]
+                    first_failure = old[2]
+                elif eligible:
+                    failure_count = (old[1] if previous_eligible else 0) + 1
+                    first_failure = old[2] if previous_eligible else now
+                else:
+                    failure_count = old[1] if previous_eligible else 0
+                    first_failure = old[2] if previous_eligible else now
+                status = "permanent" if eligible and failure_count >= 3 else "quarantine"
+                minutes = max(5, min(1440, int(item.get("quarantine_minutes", 360))))
+                evidence = {
+                    "permanent_eligible": eligible,
+                    "last_evidence": item.get("evidence") or {},
+                    "last_run_id": run_id,
+                }
+                cursor.execute(
+                    """
+                    INSERT INTO moex.research_agent_instrument_stoplist (
+                        symbol, instrument_type, status, reason, failure_count_7d,
+                        first_failure_at, last_failure_at, quarantine_until,
+                        last_run_id, evidence, updated_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, now(),
+                              CASE WHEN %s = 'permanent' THEN NULL
+                                   ELSE now() + (%s * interval '1 minute') END,
+                              %s, %s, now())
+                    ON CONFLICT (symbol) DO UPDATE SET
+                        instrument_type = EXCLUDED.instrument_type,
+                        status = EXCLUDED.status,
+                        reason = EXCLUDED.reason,
+                        failure_count_7d = EXCLUDED.failure_count_7d,
+                        first_failure_at = EXCLUDED.first_failure_at,
+                        last_failure_at = now(),
+                        quarantine_until = EXCLUDED.quarantine_until,
+                        last_run_id = EXCLUDED.last_run_id,
+                        evidence = EXCLUDED.evidence,
+                        updated_at = now()
+                    """,
+                    (
+                        symbol, item.get("instrument_type", "unknown"), status,
+                        item.get("reason", "quote_or_liquidity_failure"),
+                        failure_count, first_failure, status, minutes, run_id, Jsonb(evidence),
+                    ),
+                )
+                counts[status] += 1
+    return counts
 
 
 def load_pending_filter_observations(connection, *, limit: int = 200) -> list[dict[str, Any]]:
