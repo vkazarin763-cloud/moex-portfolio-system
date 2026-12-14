@@ -39,7 +39,6 @@ def estimate_round_trip_costs(
 
     spread_cost = ask - bid
     # Finam charges only the sell leg: entry for SHORT, exit for LONG.
-    sell_leg_prices = [entry] + ([stop] + targets if side == "LONG" else [])
     commission_for_stop = (stop if side == "LONG" else entry) * fee_rate
     round_trip_cost_to_stop = spread_cost + commission_for_stop
     net_risk = abs(entry - stop) + round_trip_cost_to_stop
