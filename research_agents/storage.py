@@ -258,7 +258,7 @@ def persist_instrument_stoplist(connection, run_id: int, failures: list[dict[str
                         failure_count, first_failure, status, minutes, run_id, Jsonb(evidence),
                     ),
                 )
-                counts[status] += 1
+                counts["quarantined" if status == "quarantine" else status] += 1
     return counts
 
 
