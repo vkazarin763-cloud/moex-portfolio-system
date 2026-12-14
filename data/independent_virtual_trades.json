@@ -1141,8 +1141,8 @@
       "last_quote_error": "Stale Finam quote; position unchanged"
     }
   ],
-  "updated_at": "2026-12-14T18:25:36.569833+00:00",
-  "last_run_id": "49359955265",
+  "updated_at": "2026-12-14T18:42:32.788112+00:00",
+  "last_run_id": "49361056448",
   "performance": {
     "version": "1.0",
     "scope": "independent Finam scanner virtual trades only; commissions included in net results",
@@ -1164,9 +1164,9 @@
         "TP2": 2,
         "TP3": 2
       },
-      "open_marked_net_pnl": 4.812292,
-      "open_fresh_marks": 6,
-      "open_stale_or_missing_marks": 0,
+      "open_marked_net_pnl": 0.0,
+      "open_fresh_marks": 0,
+      "open_stale_or_missing_marks": 6,
       "win_rate_percent": 6.9,
       "average_net_pnl_per_closed_trade": -186.80730461,
       "profit_factor": 0.004,
@@ -1190,9 +1190,9 @@
           "TP2": 0,
           "TP3": 0
         },
-        "open_marked_net_pnl": 1.2176,
-        "open_fresh_marks": 2,
-        "open_stale_or_missing_marks": 0,
+        "open_marked_net_pnl": 0.0,
+        "open_fresh_marks": 0,
+        "open_stale_or_missing_marks": 2,
         "win_rate_percent": 0.0,
         "average_net_pnl_per_closed_trade": -1069.8810112,
         "profit_factor": 0.0,
@@ -1215,15 +1215,15 @@
           "TP2": 2,
           "TP3": 2
         },
-        "open_marked_net_pnl": 3.594692,
-        "open_fresh_marks": 4,
-        "open_stale_or_missing_marks": 0,
+        "open_marked_net_pnl": 0.0,
+        "open_fresh_marks": 0,
+        "open_stale_or_missing_marks": 4,
         "win_rate_percent": 8.33,
         "average_net_pnl_per_closed_trade": -2.83361574,
         "profit_factor": 0.2402,
         "average_net_R": -2.2053
       }
     },
-    "updated_at": "2026-12-14T18:25:36.569833+00:00"
+    "updated_at": "2026-12-14T18:42:32.788112+00:00"
   }
 }
