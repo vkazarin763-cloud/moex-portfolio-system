@@ -57,6 +57,18 @@ MOEX ISS exposes futures candles and candle-availability borders. In a live read
 
 If only one year is available, label results "preliminary", do not claim long-term edge, and continue a separate forward shadow test while accumulating observations.
 
+### Combined research data pipeline
+
+The isolated runner `research/carver_moex/research_pipeline.py` now connects the live universe selector to the daily history audit. It selects the current liquid contracts, fetches the requested candle range for each, and writes one combined JSON report.
+
+Manual invocation during an active MOEX futures session:
+
+```bash
+python -m research.carver_moex.research_pipeline --from-date 2023-01-01 --till-date 2026-12-14 --limit 12 --output carver-moex-research-data.json
+```
+
+Outside an active session, strict quote-freshness filtering may intentionally return an empty universe. This is not a reason to reuse stale quotes or silently substitute a saved list. The report explicitly warns that a current expiry is not a continuous futures history. Historical Carver backtests must wait until expired-contract chaining, roll dates, adjustment methodology, and contract specifications have been validated.
+
 ### Daily history quality audit
 
 A second read-only utility, `research/carver_moex/history_audit.py`, now downloads actual daily OHLCV candles from MOEX ISS with offset pagination and reports:
