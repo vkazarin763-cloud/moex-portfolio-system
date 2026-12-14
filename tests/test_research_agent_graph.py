@@ -4,6 +4,8 @@ import unittest
 if importlib.util.find_spec("langgraph") is None:
     raise unittest.SkipTest("LangGraph is installed only in the isolated scanner environment")
 
+from unittest.mock import patch
+
 from research_agents.graph import build_graph
 
 
@@ -35,15 +37,18 @@ class FakeFinam:
         raise LookupError(symbol)
 
 
-def test_graph_discovers_only_supported_active_stocks_and_futures():
+@patch("research_agents.graph._load_moex_listing_levels", return_value=({"SBER": 1, "LKOH": 2}, {"status": "loaded", "source": "MOEX_ISS_LISTLEVEL"}))
+def test_graph_discovers_only_supported_active_stocks_and_futures(_listing_metadata):
     result = build_graph(client_factory=FakeFinam).invoke({})
     assert result["status"] == "PASS"
-    assert result["counts"] == {"stocks": 2, "futures": 1, "total": 3}
+    assert result["counts"] == {"stocks": 2, "futures": 1, "total": 3, "stocks_listing_level_1": 1, "stocks_listing_level_2": 1, "stocks_listing_level_3": 0, "stocks_listing_level_unknown": 0}
     assert result["metadata_diagnostics"]["mic_counts"]["MISX"] == 4
     assert result["metadata_diagnostics"]["type_counts_by_mic"]["MISX"]["stock"] == 2
-    assert {item["symbol"] for item in result["instruments"]} == {
+    assert [item["symbol"] for item in result["instruments"]] == [
         "SBER@MISX", "LKOH@MISX", "SIZ6@RTSX"
-    }
+    ]
+    assert result["instruments"][0]["listing_level"] == 1
+    assert result["instruments"][1]["listing_level"] == 2
 
 
 def test_graph_reports_empty_universe():
@@ -51,6 +56,7 @@ def test_graph_reports_empty_universe():
         def __init__(self):
             self._assets_metadata = []
 
-    result = build_graph(client_factory=EmptyFinam).invoke({})
+    with patch("research_agents.graph._load_moex_listing_levels", return_value=({}, {"status": "loaded"})):
+        result = build_graph(client_factory=EmptyFinam).invoke({})
     assert result["status"] == "EMPTY_UNIVERSE"
     assert result["counts"]["total"] == 0
