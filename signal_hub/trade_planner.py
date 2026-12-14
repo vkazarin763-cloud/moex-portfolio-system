@@ -81,10 +81,10 @@ def build_trade_plan(
         if not math.isfinite(last) or last <= 0:
             raise ValueError("invalid last price")
         executable_side = "ask" if side == "LONG" else "bid"
-        raw_entry = quote.get(executable_side)
-        entry = float(raw_entry) if raw_entry is not None else last
-        if not math.isfinite(entry) or entry <= 0:
-            raise ValueError("invalid bid/ask")
+        bid, ask = float(quote["bid"]), float(quote["ask"])
+        if not (math.isfinite(bid) and math.isfinite(ask) and 0 < bid <= ask):
+            raise ValueError("invalid two-sided quote")
+        entry = ask if side == "LONG" else bid
     except (KeyError, TypeError, ValueError, OverflowError):
         return {"available": False, "reason": "Finam quote has invalid price or timestamp"}
 
@@ -199,8 +199,7 @@ def build_trade_plan(
         return {"available": False, "reason": "adaptive three-target structure failed risk/reward validation"}
 
     costs = estimate_round_trip_costs(
-        str(quote.get("instrument") or ""), side, entry, stop, targets,
-        float(quote.get("bid") or entry), float(quote.get("ask") or entry),
+        str(quote.get("instrument") or ""), side, entry, stop, targets, bid, ask,
     )
     if costs.get("available") is not True:
         return {"available": False, "reason": costs.get("reason", "trade_cost_estimate_unavailable")}
