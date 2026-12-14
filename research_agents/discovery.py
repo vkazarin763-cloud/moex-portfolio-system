@@ -315,12 +315,16 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
     blocked_symbols = {item.get("symbol") for item in (blocked_instruments or [])}
     stale = history_ok = scanned = low_activity = slots_consumed = 0
     stage_counts = {
-        "scanned": 0, "insufficient_history": 0, "stale_history": 0,
+        "scanned": 0, "d1_history_requested": 0, "d1_history_valid": 0,
+        "h1_history_requested": 0, "h1_history_valid": 0,
+        "insufficient_history": 0, "stale_history": 0,
         "fresh_history": 0, "no_d1_trigger": 0, "d1_trigger_found": 0,
         "h1_or_d1_confirmation_failed": 0, "low_activity_failed": 0,
-        "quote_or_plan_unavailable": 0, "liquidity_failed": 0,
-        "liquidity_passed": 0, "scan_errors": 0, "stoplist_skipped": 0,
+        "quote_requested": 0, "quote_or_plan_unavailable": 0,
+        "liquidity_failed": 0, "liquidity_passed": 0,
+        "scan_errors": 0, "stoplist_skipped": 0,
     }
+    request_timings = {"d1_seconds": 0.0, "h1_seconds": 0.0, "quote_seconds": 0.0}
     h1_start, d1_start = current - timedelta(days=30), current - timedelta(days=120)
     last_request_at = 0.0
 
@@ -380,30 +384,47 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
         scanned += 1
         stage_counts["scanned"] += 1
         try:
-            raw_h1 = fetch(symbol, "TIME_FRAME_H1", h1_start)
+            # Stage 1: request only D1 for the broad universe.
+            stage_counts["d1_history_requested"] += 1
+            request_started = time.monotonic()
             raw_d1 = fetch(symbol, "TIME_FRAME_D", d1_start)
-            h1, h1_quality = _clean_closed_bars(raw_h1, timeframe="H1", now=current)
+            request_timings["d1_seconds"] += time.monotonic() - request_started
             d1, d1_quality = _clean_closed_bars(raw_d1, timeframe="D1", now=current)
             _attach_volumes(d1, raw_d1)
-            if len(h1) < 55 or len(d1) < 55:
+            if len(d1) < 55:
                 stage_counts["insufficient_history"] += 1
                 continue
-            h1_age, d1_age = current - h1[-1]["timestamp"], current - d1[-1]["timestamp"]
-            if h1_age < timedelta(0) or h1_age > timedelta(hours=72):
-                stale += 1
-                stage_counts["stale_history"] += 1
-                continue
+            d1_age = current - d1[-1]["timestamp"]
             if d1_age < timedelta(0) or d1_age > timedelta(days=5):
                 stale += 1
                 stage_counts["stale_history"] += 1
                 continue
-            history_ok += 1
-            stage_counts["fresh_history"] += 1
+            stage_counts["d1_history_valid"] += 1
             trigger = _daily_trigger(d1)
             if not trigger:
                 stage_counts["no_d1_trigger"] += 1
                 continue
             stage_counts["d1_trigger_found"] += 1
+
+            # Stage 2: fetch H1 only after a valid, fresh D1 trigger.
+            if time.monotonic() >= deadline:
+                break
+            stage_counts["h1_history_requested"] += 1
+            request_started = time.monotonic()
+            raw_h1 = fetch(symbol, "TIME_FRAME_H1", h1_start)
+            request_timings["h1_seconds"] += time.monotonic() - request_started
+            h1, h1_quality = _clean_closed_bars(raw_h1, timeframe="H1", now=current)
+            if len(h1) < 55:
+                stage_counts["insufficient_history"] += 1
+                continue
+            h1_age = current - h1[-1]["timestamp"]
+            if h1_age < timedelta(0) or h1_age > timedelta(hours=72):
+                stale += 1
+                stage_counts["stale_history"] += 1
+                continue
+            history_ok += 1
+            stage_counts["fresh_history"] += 1
+            stage_counts["h1_history_valid"] += 1
             confirmation = analyze_technical_confirmation(raw_h1, raw_d1, trigger["direction"], now=current)
             if not (confirmation.get("h1_confirmed") and confirmation.get("trend_confirmed")):
                 stage_counts["h1_or_d1_confirmation_failed"] += 1
@@ -427,7 +448,11 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             plan = {"available": False, "reason": "quote_budget_not_available"}
             if time.monotonic() < deadline - 3:
                 try:
-                    plan = _trade_plan_from_quote(raw_h1, fetch_quote(symbol), trigger["direction"], now=datetime.now(timezone.utc), raw_d1=raw_d1, trigger=trigger, instrument=symbol)
+                    stage_counts["quote_requested"] += 1
+                    quote_started = time.monotonic()
+                    quote = fetch_quote(symbol)
+                    request_timings["quote_seconds"] += time.monotonic() - quote_started
+                    plan = _trade_plan_from_quote(raw_h1, quote, trigger["direction"], now=datetime.now(timezone.utc), raw_d1=raw_d1, trigger=trigger, instrument=symbol)
                 except Exception as quote_exc:
                     error_text = f"{type(quote_exc).__name__}: {str(quote_exc)[:180]}"
                     errors.append({"symbol": symbol, "error": f"quote {error_text}"})
@@ -580,7 +605,14 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
         "elapsed_seconds": elapsed, "budget_seconds": budget_seconds,
         "request_spacing_seconds": request_spacing_seconds,
         "http_429_retry": {"max_attempts": 4, "backoff_seconds": [2, 4, 8], "retry_after_honored": True},
-        "history_windows": {"H1_days": 30, "D1_days": 120},
+        "history_windows": {"D1_days": 120, "H1_days": 30},
+        "scan_strategy": "D1_FIRST_THEN_H1_ON_DAILY_TRIGGER",
+        "request_counts": {
+            "d1_history": stage_counts["d1_history_requested"],
+            "h1_history": stage_counts["h1_history_requested"],
+            "quotes": stage_counts["quote_requested"],
+        },
+        "request_timings_seconds": {key: round(value, 3) for key, value in request_timings.items()},
         "capabilities_used": {
             "finam_active_instrument_directory": True, "finam_h1_d1_history": True,
             "ai_agents": False, "telegram": False, "virtual_trades": False,
