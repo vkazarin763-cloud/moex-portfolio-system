@@ -54,6 +54,7 @@ def estimate_round_trip_costs(
     return {
         "available": True,
         "instrument_type": kind,
+        "currency_cost_requires_contract_multiplier": kind == "future",
         "commission_rate_sell_side": fee_rate,
         "spread_cost_per_unit": round(spread_cost, 10),
         "commission_to_stop_per_unit": round(commission_for_stop, 10),
