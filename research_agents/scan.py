@@ -35,7 +35,7 @@ def run() -> dict:
         active_stoplist = load_instrument_stoplist(connection)
         scan_instruments = rotate_universe(instruments, start_offset)
         history = scan_history(
-            client, scan_instruments, budget_seconds=390,
+            client, scan_instruments, budget_seconds=900,
             blocked_instruments=active_stoplist,
         )
         agent_review = review_candidates(history)
