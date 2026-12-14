@@ -15,6 +15,8 @@ from .storage import (
     rotate_universe,
     load_pending_filter_observations,
     persist_filter_tracking,
+    load_instrument_stoplist,
+    persist_instrument_stoplist,
 )
 from .adaptive_shadow_ledger import run_adaptive_shadow_experiment
 from .filter_outcomes import update_pending_outcomes
@@ -30,8 +32,12 @@ def run() -> dict:
     with connect_database() as connection:
         start_offset = load_scan_offset(connection, instruments)
         pending_filter_observations = load_pending_filter_observations(connection, limit=200)
+        active_stoplist = load_instrument_stoplist(connection)
         scan_instruments = rotate_universe(instruments, start_offset)
-        history = scan_history(client, scan_instruments, budget_seconds=390)
+        history = scan_history(
+            client, scan_instruments, budget_seconds=390,
+            blocked_instruments=active_stoplist,
+        )
         agent_review = review_candidates(history)
         filter_outcome_tracking = update_pending_outcomes(client, pending_filter_observations)
 
@@ -62,8 +68,24 @@ def run() -> dict:
             for item in filter_outcome_tracking.get("updates", [])
             if item.get("outcomes")
         ]
+        stoplist_updates = persist_instrument_stoplist(
+            connection, int(os.environ["GITHUB_RUN_ID"]),
+            history.get("instrument_stoplist", {}).get("observations", []),
+            history.get("instrument_stoplist", {}).get("recovered_symbols", []),
+        )
         report = {
             "scanner": "langgraph_independent_market_scanner",
+            "instrument_stoplist": {
+                "active_entries_at_scan_start": len(active_stoplist),
+                "skipped_this_run": history.get("filter_stage_counts", {}).get("stoplist_skipped", 0),
+                "updates": stoplist_updates,
+                "policy": {
+                    "temporary_quarantine_hours": 6,
+                    "permanent_after_distinct_runs": 3,
+                    "evidence_window_days": 7,
+                    "manual_review_required_for_permanent": True,
+                },
+            },
             "mode": history["mode"],
             "universe": {
                 "status": universe.get("status", "ERROR"),
@@ -81,7 +103,7 @@ def run() -> dict:
             "status": "saved",
             "run_id": run_id,
             "rotation_start_offset": start_offset,
-            "next_offset": (start_offset + history["instruments_scanned"]) % max(1, len(instruments)),
+            "next_offset": (start_offset + history.get("universe_slots_consumed", history["instruments_scanned"])) % max(1, len(instruments)),
         }
         try:
             report["adaptive_shadow_experiment"] = run_adaptive_shadow_experiment(report, client)
