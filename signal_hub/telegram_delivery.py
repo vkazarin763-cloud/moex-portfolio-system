@@ -28,6 +28,8 @@ def _format_signal(review: dict[str, Any], run_url: str) -> str:
     direction = str(review.get("direction") or "не указан")
     entry = plan.get("entry", "не рассчитан")
     stop = plan.get("stop", "не рассчитан")
+    costs = plan.get("cost_analysis") or {}
+    net_rr = costs.get("net_reward_risk") or []
     lines = [
         "СИГНАЛ ИИ-АГЕНТОВ MOEX",
         "",
@@ -42,6 +44,15 @@ def _format_signal(review: dict[str, Any], run_url: str) -> str:
         f"Консенсус агентов: {review.get('consensus', '—')}",
         f"Уверенность AI: {review.get('ai_confidence', '—')}/100",
     ]
+    if costs.get("available") is True:
+        lines.extend([
+            f"Комиссия Finam: {costs.get('commission_rate_sell_side', 0) * 100:.3f}% на сторону продажи",
+            f"Спред: {costs.get('spread_cost_per_unit', '—')} на единицу",
+            f"Оценка расходов до стопа: {costs.get('estimated_round_trip_cost_to_stop_per_unit', '—')} на единицу",
+            "Чистый R/R после расходов: " + ", ".join(
+                f"TP{i + 1} {value}" for i, value in enumerate(net_rr[:3])
+            ),
+        ])
     return "\n".join(lines)[:3900]
 
 
