@@ -96,6 +96,26 @@ This is a successful proof that public daily candles for these active expiries c
 
 A second, retrospective check used a genuinely expired adjacent pair, SiZ5 → SiH6. MOEX's official contract pages list SiZ5 last trading day/expiry as 2025-12-18 and SiH6 as 2026-03-19. Public ISS candle requests returned both contracts' daily bars over 2025-10-01 through 2025-12-18, including the expired SiZ5 contract. In the final nine supplied overlapping sessions (2025-12-08 through 2025-12-18), SiH6 volume exceeded SiZ5 only on 2025-12-18, the outgoing contract's last trading day; it did not satisfy the two-consecutive-session crossover rule before expiry. The five-calendar-day fallback threshold was Saturday 2025-12-13, so the corrected audit selects Friday 2025-12-12, the latest observed overlapping session on or before that threshold. Closes that day: SiZ5 79,185 and SiH6 81,484, a raw difference of +2,299 points (+2.90% versus SiZ5). This spread is not a transaction cost or P/L. The result demonstrates that the tested public candle endpoint can return at least this expired contract's daily history; it does not establish unlimited historical depth for all contracts.
 
+### Multi-expiry historical sample: four consecutive Si rolls
+
+A second batch of read-only requests fetched daily OHLCV for four adjacent pairs around their official MOEX expiry dates. Each SECID and expiry date below was checked against its individual MOEX contract page; both contracts in each pair returned the same observed trading dates in the sampled window.
+
+| Outgoing → incoming | Official outgoing last trade / expiry | Shared daily sessions fetched | Incoming volume > outgoing for 2 consecutive sessions? | Audit decision |
+|---|---:|---:|---|---|
+| SiH5 → SiM5 | 2025-03-20 | 9 | No; only on expiry day | Fallback: 2025-03-14 |
+| SiM5 → SiU5 | 2025-06-19 | 8 | No; only on expiry day | Fallback: 2025-06-13 |
+| SiU5 → SiZ5 | 2025-09-18 | 9 | Yes, beginning 2025-09-17 | Volume crossover: 2025-09-17 |
+| SiZ5 → SiH6 | 2025-12-18 | 9 | No; only on expiry day | Fallback: 2025-12-12 |
+
+On the selected date, the incoming-minus-outgoing close differences were respectively +4,155 points (+4.85%), +3,803 (+4.83%), +3,451 (+4.15%), and +2,299 (+2.90%). These are raw calendar-spread differences between two distinct contracts, not actual execution costs, returns, or P/L. The fallback dates are the latest observed overlapping sessions on or before the expiry-minus-five-calendar-days threshold; they land on trading sessions rather than weekends.
+
+This sample confirms that the public ISS candle endpoint returned the tested historical expired contracts SiH5, SiM5, SiU5, and SiZ5, not only active contracts. It also shows why the volume-crossover rule must have a fallback: three of four pairs did not meet the two-session confirmation before expiry. Four quarterly transitions are still a small sample. Do not treat this as proof of a universal roll rule, full-depth availability, or a validated continuous-futures construction.
+
+Official MOEX contract pages used for expiry verification:
+- [SiH5](https://www.moex.com/en/derivatives/futures-on-currency/sih5), [SiM5](https://www.moex.com/en/derivatives/futures-on-currency/sim5)
+- [SiU5](https://www.moex.com/en/derivatives/futures-on-currency/siu5), [SiZ5](https://www.moex.com/en/derivatives/futures-on-currency/siz5)
+- [SiH6](https://www.moex.com/en/derivatives/futures-on-currency/sih6)
+
 ### Combined research data pipeline
 
 The isolated runner `research/carver_moex/research_pipeline.py` now connects the live universe selector to the daily history audit. It selects the current liquid contracts, fetches the requested candle range for each, and writes one combined JSON report.
