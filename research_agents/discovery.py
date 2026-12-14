@@ -233,8 +233,8 @@ def _trade_plan_from_quote(raw_h1, quote, direction, *, now, raw_d1=None, trigge
     if not costs["tp1_net_positive"]:
         return {"available": False, "reason": "tp1_does_not_cover_commission_and_spread",
                 "cost_analysis": costs}
-    if costs.get("tp2_net_reward_risk") is None or costs["tp2_net_reward_risk"] < 1.5:
-        return {"available": False, "reason": "tp2_net_reward_risk_below_1_5_after_costs",
+    if costs.get("tp2_net_reward_risk") is None or costs["tp2_net_reward_risk"] < 1.25:
+        return {"available": False, "reason": "tp2_net_reward_risk_below_1_25_after_costs",
                 "cost_analysis": costs}
 
     return {
