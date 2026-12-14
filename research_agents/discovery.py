@@ -10,6 +10,7 @@ from typing import Any
 import requests
 
 from signal_hub.technical_confirmation import _clean_closed_bars, analyze_technical_confirmation
+from signal_hub.trade_costs import estimate_round_trip_costs
 from research_agents.filter_outcomes import make_observation_key
 
 
@@ -166,7 +167,7 @@ def _structural_targets(daily: list[dict[str, Any]], entry: float, direction: st
     return targets, "daily_swing_levels_then_regime_volatility_projection"
 
 
-def _trade_plan_from_quote(raw_h1, quote, direction, *, now, raw_d1=None, trigger=None):
+def _trade_plan_from_quote(raw_h1, quote, direction, *, now, raw_d1=None, trigger=None, instrument=None):
     """Build a market-regime-aware shadow plan from fresh Finam quotes and closed candles."""
     try:
         observed = datetime.fromisoformat(str(quote["observed_at"]).replace("Z", "+00:00"))
@@ -223,8 +224,22 @@ def _trade_plan_from_quote(raw_h1, quote, direction, *, now, raw_d1=None, trigge
     if any(rewards[i] >= rewards[i+1] for i in range(2)):
         return {"available": False, "reason": "non_monotonic_adaptive_targets"}
 
+    costs = estimate_round_trip_costs(
+        str(instrument or quote.get("instrument") or ""), direction, entry, stop,
+        targets, bid, ask,
+    )
+    if costs.get("available") is not True:
+        return {"available": False, "reason": costs.get("reason", "trade_cost_estimate_unavailable")}
+    if not costs["tp1_net_positive"]:
+        return {"available": False, "reason": "tp1_does_not_cover_commission_and_spread",
+                "cost_analysis": costs}
+    if costs.get("tp2_net_reward_risk") is None or costs["tp2_net_reward_risk"] < 1.5:
+        return {"available": False, "reason": "tp2_net_reward_risk_below_1_5_after_costs",
+                "cost_analysis": costs}
+
     return {
         "available": True,
+        "cost_analysis": costs,
         "method": "market_regime + H1 swing-structure stop + D1 swing/ATR targets",
         "market_regime": regime,
         "trigger": trigger,
@@ -405,7 +420,7 @@ def scan_history(client, instruments: list[dict[str, Any]], *,
             plan = {"available": False, "reason": "quote_budget_not_available"}
             if time.monotonic() < deadline - 3:
                 try:
-                    plan = _trade_plan_from_quote(raw_h1, fetch_quote(symbol), trigger["direction"], now=datetime.now(timezone.utc), raw_d1=raw_d1, trigger=trigger)
+                    plan = _trade_plan_from_quote(raw_h1, fetch_quote(symbol), trigger["direction"], now=datetime.now(timezone.utc), raw_d1=raw_d1, trigger=trigger, instrument=symbol)
                 except Exception as quote_exc:
                     errors.append({"symbol": symbol, "error": f"quote {type(quote_exc).__name__}: {str(quote_exc)[:180]}"})
             _attach_volumes(h1, raw_h1)
