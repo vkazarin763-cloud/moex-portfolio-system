@@ -67,6 +67,7 @@ class UniverseSelectorTests(unittest.TestCase):
         self.assertEqual(result["rejected_counts"]["no_trades"], 1)
         # MOEX has mixed-case SECIDs; preserve the exact exchange identifier.
         self.assertEqual(result["selected"][0]["secid"], "SIZ6")
+        self.assertIn("EuZ6", [item["secid"] for item in result["selected"]])
         self.assertEqual(len(session.calls), 1)
 
     def test_respects_limit_and_rejects_invalid_limit(self):
