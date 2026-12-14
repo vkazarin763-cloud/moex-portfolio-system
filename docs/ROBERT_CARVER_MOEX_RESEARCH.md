@@ -57,6 +57,23 @@ MOEX ISS exposes futures candles and candle-availability borders. In a live read
 
 If only one year is available, label results "preliminary", do not claim long-term edge, and continue a separate forward shadow test while accumulating observations.
 
+### Daily history quality audit
+
+A second read-only utility, `research/carver_moex/history_audit.py`, now downloads actual daily OHLCV candles from MOEX ISS with offset pagination and reports:
+
+- received rows and first/last candle dates;
+- duplicate dates and whether rows arrived chronologically;
+- missing required OHLCV fields, non-positive closes, zero-volume rows, and invalid OHLC relationships;
+- long calendar gaps for manual review.
+
+Run it for the currently selected contracts (or a small hand-picked sample) with an explicit date range:
+
+```bash
+python -m research.carver_moex.history_audit --tickers SiZ6 GDZ6 IMOEXF --from-date 2024-01-01 --till-date 2026-12-14
+```
+
+The audit deliberately does not label weekends or exchange holidays as missing sessions. A >4-calendar-day gap is only a review flag until an authoritative trading calendar is applied. It also does not build continuous futures, adjust rolls, or calculate strategy returns. The first research pass should use the contracts with the longest verified coverage and publish data-quality results before any strategy backtest.
+
 ### Dynamic universe selector implementation
 
 A read-only selector is now implemented at `research/carver_moex/universe_selector.py`. It requests the official FORTS securities and marketdata blocks in one call, then:
