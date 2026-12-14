@@ -1,0 +1,40 @@
+name: Carver MOEX historical Si roll audit
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "research/carver_moex/**"
+      - ".github/workflows/carver-si-history-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  historical-si-audit:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 220
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install read-only research dependency
+        run: python -m pip install requests
+      - name: Fetch multi-year Si histories and audit adjacent expiries
+        run: python -m research.carver_moex.fetch_si_roll_history
+      - name: Upload raw MOEX data and audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: carver-si-2023-2026-history-audit
+          path: |
+            carver-si-2023-2026-raw.json
+            carver-si-2023-2026-audit.json
+          if-no-files-found: warn
+          retention-days: 14
