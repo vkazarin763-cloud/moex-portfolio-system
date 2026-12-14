@@ -11,13 +11,16 @@ class SignalQualityScoreTests(unittest.TestCase):
                 "trend_confirmed": True,
                 "liquidity_metrics": {"spread_pct": 0.0, "active_h1_ratio": 1.0},
             },
-            "trade_plan": {"quote_age_seconds": 0, "reward_risk": [1.5, 2.0, 3.0]},
+            "trade_plan": {"quote_age_seconds": 0, "reward_risk": [1.5, 2.0, 3.0],
+                           "cost_analysis": {"available": True, "tp1_net_positive": True,
+                                             "net_reward_risk": [1.0, 1.5, 2.0]}},
             "market_context": {"reliable": True, "aligned": True},
         }
         review = {"analyst_support_count": 2}
         result = calculate_signal_quality_score(candidate, review)
         self.assertEqual(result["score"], 100)
         self.assertEqual(result["version"], "quality-v1")
+        self.assertEqual(result["components"]["trade_plan_net_reward_risk_after_costs"], 12.0)
 
     def test_missing_evidence_does_not_receive_points(self):
         result = calculate_signal_quality_score({}, {})
