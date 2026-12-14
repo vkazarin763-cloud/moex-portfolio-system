@@ -6829,12 +6829,12 @@
         "unfinished_or_snapshot": 1
       },
       "h1_status": "awaiting_first_post_entry_closed_h1",
-      "last_closed_h1_at": "2026-12-14T08:00:00+00:00",
-      "last_closed_h1": 220.3
+      "last_closed_h1_at": "2026-12-14T09:00:00+00:00",
+      "last_closed_h1": 219.9
     }
   ],
-  "updated_at": "2026-12-14T09:59:44.871317+00:00",
-  "last_run_id": "49258470876",
+  "updated_at": "2026-12-14T10:00:27.795631+00:00",
+  "last_run_id": "49259341478",
   "summary": {
     "baseline_tp3": {
       "trades": 78,
