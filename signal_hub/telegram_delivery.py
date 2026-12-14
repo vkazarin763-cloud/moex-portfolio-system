@@ -48,7 +48,7 @@ def _format_signal(review: dict[str, Any], run_url: str) -> str:
         lines.extend([
             f"Комиссия Finam: {costs.get('commission_rate_sell_side', 0) * 100:.3f}% на сторону продажи",
             f"Спред: {costs.get('spread_cost_per_unit', '—')} на 1 единицу цены",
-            f"Оценка расходов до стопа: {costs.get('estimated_round_trip_cost_to_stop_per_unit', '—')} на единицу",
+            f"Оценка расходов до стопа: {costs.get('estimated_round_trip_cost_to_stop_per_unit', '—')} на 1 единицу цены",
             "Чистый R/R после расходов: " + ", ".join(
                 f"TP{i + 1} {value}" for i, value in enumerate(net_rr[:3])
             ),
