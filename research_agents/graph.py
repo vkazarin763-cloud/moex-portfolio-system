@@ -137,14 +137,19 @@ def _select_top_futures(instruments: list[dict[str, Any]],
                         activity: dict[str, dict[str, float]],
                         limit: int = DEFAULT_MAX_FUTURES) -> list[dict[str, Any]]:
     """Keep only active contracts ranked by exchange turnover, then trades and open interest."""
-    by_finam_symbol = {item["symbol"].upper(): item for item in instruments}
+    by_finam_ticker = {
+        str(item["symbol"]).upper().split("@", 1)[0]: item
+        for item in instruments
+    }
     ranked = []
     for moex_symbol, metrics in activity.items():
-        item = by_finam_symbol.get(moex_symbol)
+        # MOEX ISS SECID is an unqualified ticker; Finam symbols include @MIC.
+        ticker = str(moex_symbol).upper().split("@", 1)[0]
+        item = by_finam_ticker.get(ticker)
         if item is None:
             continue
         ranked.append((metrics["turnover_rub"], metrics["trades"],
-                       metrics["open_interest"], moex_symbol, item, metrics))
+                       metrics["open_interest"], ticker, item, metrics))
     ranked.sort(key=lambda row: (row[0], row[1], row[2]), reverse=True)
     selected = []
     for turnover, trades, open_interest, symbol, item, metrics in ranked[:max(0, limit)]:
