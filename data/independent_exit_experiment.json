@@ -6828,7 +6828,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T14:00:00+00:00",
       "last_closed_h1": 218.1,
       "last_processed_h1_at": "2026-12-14T14:00:00+00:00"
@@ -6915,7 +6915,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T14:00:00+00:00",
       "last_closed_h1": 28.98,
       "last_processed_h1_at": "2026-12-14T14:00:00+00:00"
@@ -7002,7 +7002,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T14:00:00+00:00",
       "last_closed_h1": 28.98,
       "last_processed_h1_at": "2026-12-14T14:00:00+00:00"
@@ -7089,7 +7089,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T14:00:00+00:00",
       "last_closed_h1": 219.0,
       "last_processed_h1_at": "2026-12-14T14:00:00+00:00"
@@ -7176,7 +7176,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T14:00:00+00:00",
       "last_closed_h1": 28.98,
       "last_processed_h1_at": "2026-12-14T14:00:00+00:00"
@@ -7263,7 +7263,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T14:00:00+00:00",
       "last_closed_h1": 219.0,
       "last_processed_h1_at": "2026-12-14T14:00:00+00:00"
@@ -7350,7 +7350,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T14:00:00+00:00",
       "last_closed_h1": 28.98,
       "last_processed_h1_at": "2026-12-14T14:00:00+00:00"
@@ -7437,14 +7437,14 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-14T14:00:00+00:00",
       "last_closed_h1": 28.98,
       "last_processed_h1_at": "2026-12-14T14:00:00+00:00"
     }
   ],
-  "updated_at": "2026-12-14T15:37:39.311837+00:00",
-  "last_run_id": "49323597672",
+  "updated_at": "2026-12-14T15:44:23.558236+00:00",
+  "last_run_id": "49324714955",
   "summary": {
     "baseline_tp3": {
       "trades": 85,
