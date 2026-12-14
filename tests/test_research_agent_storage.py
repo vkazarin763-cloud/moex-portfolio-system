@@ -1,6 +1,6 @@
 import unittest
 
-from research_agents.storage import next_scan_offset, rotate_universe, universe_fingerprint
+from research_agents.storage import (next_scan_offset, rotate_universe, universe_fingerprint, _stoplist_counter_key)
 
 
 class ResearchStorageHelpersTests(unittest.TestCase):
@@ -21,6 +21,10 @@ class ResearchStorageHelpersTests(unittest.TestCase):
         self.assertEqual(next_scan_offset(2, 2, 3), 1)
         self.assertEqual(next_scan_offset(0, 7, 3), 1)
         self.assertEqual(next_scan_offset(0, 0, 0), 0)
+
+    def test_quarantine_status_maps_to_report_counter(self):
+        self.assertEqual(_stoplist_counter_key("quarantine"), "quarantined")
+        self.assertEqual(_stoplist_counter_key("permanent"), "permanent")
 
     def test_fingerprint_ignores_catalogue_order(self):
         self.assertEqual(

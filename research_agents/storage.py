@@ -172,6 +172,11 @@ def load_instrument_stoplist(connection) -> list[dict[str, Any]]:
     ]
 
 
+def _stoplist_counter_key(status: str) -> str:
+    """Map database status values to stable report counter names."""
+    return "quarantined" if status == "quarantine" else status
+
+
 def persist_instrument_stoplist(connection, run_id: int, failures: list[dict[str, Any]],
                                 recovered_symbols: list[str]) -> dict[str, int]:
     """Quarantine failures; permanently exclude only after repeated eligible evidence."""
@@ -258,7 +263,7 @@ def persist_instrument_stoplist(connection, run_id: int, failures: list[dict[str
                         failure_count, first_failure, status, minutes, run_id, Jsonb(evidence),
                     ),
                 )
-                counts[status] += 1
+                counts[_stoplist_counter_key(status)] += 1
     return counts
 
 
