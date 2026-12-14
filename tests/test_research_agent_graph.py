@@ -38,7 +38,7 @@ class FakeFinam:
 
 
 @patch("research_agents.graph._load_moex_listing_levels", return_value=({"SBER": 1, "LKOH": 2}, {"status": "loaded", "source": "MOEX_ISS_LISTLEVEL"}))
-@patch("research_agents.graph._load_moex_futures_activity", return_value=({"SIZ6@RTSX": {"turnover_rub": 1000, "trades": 100, "open_interest": 50}}, {"status": "loaded"}))
+@patch("research_agents.graph._load_moex_futures_activity", return_value=({"SIZ6": {"turnover_rub": 1000, "trades": 100, "open_interest": 50}}, {"status": "loaded"}))
 def test_graph_discovers_only_supported_active_stocks_and_top_futures(_futures_activity, _listing_metadata):
     result = build_graph(client_factory=FakeFinam).invoke({})
     assert result["status"] == "PASS"
