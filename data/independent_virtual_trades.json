@@ -552,7 +552,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-14T18:21:24.331924+00:00"
+      "updated_at": "2026-12-14T18:21:24.331924+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "65d35693923336992125e2d43d12ccb17eae3d5570318dcbfd345da191010237",
@@ -1004,7 +1005,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-14T18:21:24.331924+00:00"
+      "updated_at": "2026-12-14T18:21:24.331924+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "3e21ac0bdd77864717fc43acd899a7f345e919e1137d0738b13f014cf9de31ea",
@@ -1036,7 +1038,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-14T18:21:24.331924+00:00"
+      "updated_at": "2026-12-14T18:21:24.331924+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "acece2bd108064ed756b6cd601c40ba605b1bceb60fce2b148410e86de85c928",
@@ -1068,7 +1071,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-14T18:21:24.331924+00:00"
+      "updated_at": "2026-12-14T18:21:24.331924+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "f6af9f4dc7f4d0e395e04366d1c98d92d40fdb8df3d06fedb8723c560ffc9ae5",
@@ -1100,7 +1104,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-14T18:21:24.331924+00:00"
+      "updated_at": "2026-12-14T18:21:24.331924+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "ab30975b7fe8262f1cb9fa3d718d750e846e9c5227e992cac4733902b70ff163",
@@ -1132,11 +1137,12 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-14T18:21:24.331924+00:00"
+      "updated_at": "2026-12-14T18:21:24.331924+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     }
   ],
-  "updated_at": "2026-12-14T18:21:24.331924+00:00",
-  "last_run_id": "49358953434",
+  "updated_at": "2026-12-14T18:25:36.569833+00:00",
+  "last_run_id": "49359955265",
   "performance": {
     "version": "1.0",
     "scope": "independent Finam scanner virtual trades only; commissions included in net results",
@@ -1218,6 +1224,6 @@
         "average_net_R": -2.2053
       }
     },
-    "updated_at": "2026-12-14T18:21:24.331924+00:00"
+    "updated_at": "2026-12-14T18:25:36.569833+00:00"
   }
 }
