@@ -33,7 +33,8 @@ class RollAuditTests(unittest.TestCase):
         result = audit_expiry_pair(self.old, self.new, self.old_bars, new,
                                    expiry_buffer_days=5)
         self.assertIsNone(result["volume_crossover_candidate"])
-        self.assertEqual(result["proposed_roll_date"], "2026-03-14")
+        self.assertEqual(result["proposed_roll_date"], "2026-03-12")
+        self.assertIn("observed overlapping trading session", result["roll_rule"])
 
     def test_requires_verified_expiry_dates_and_order(self):
         with self.assertRaises(ValueError):
