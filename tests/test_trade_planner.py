@@ -16,7 +16,7 @@ class TradePlannerTests(unittest.TestCase):
         ]
         self.quote = {
             "instrument": "SBER@MISX", "price": 100.0,
-            "bid": 99.9, "ask": 100.1,
+            "bid": 99.99, "ask": 100.01,
             "observed_at": (self.now - timedelta(minutes=2)).isoformat(),
             "source": "Finam Trade API",
         }

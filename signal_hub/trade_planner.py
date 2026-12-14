@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from typing import Any
 
 from .technical_confirmation import _clean_closed_bars
+from .trade_costs import estimate_round_trip_costs
 
 MOSCOW = ZoneInfo("Europe/Moscow")
 
@@ -80,10 +81,10 @@ def build_trade_plan(
         if not math.isfinite(last) or last <= 0:
             raise ValueError("invalid last price")
         executable_side = "ask" if side == "LONG" else "bid"
-        raw_entry = quote.get(executable_side)
-        entry = float(raw_entry) if raw_entry is not None else last
-        if not math.isfinite(entry) or entry <= 0:
-            raise ValueError("invalid bid/ask")
+        bid, ask = float(quote["bid"]), float(quote["ask"])
+        if not (math.isfinite(bid) and math.isfinite(ask) and 0 < bid <= ask):
+            raise ValueError("invalid two-sided quote")
+        entry = ask if side == "LONG" else bid
     except (KeyError, TypeError, ValueError, OverflowError):
         return {"available": False, "reason": "Finam quote has invalid price or timestamp"}
 
@@ -129,10 +130,12 @@ def build_trade_plan(
 
     swing = bars[-12:]
     if side == "LONG":
-        stop = min(bar["low"] for bar in swing) - 0.2 * atr
+        structural_stop = min(bar["low"] for bar in swing) - 0.2 * atr
+        stop = min(structural_stop, entry - 0.8 * atr)
         risk = entry - stop
     else:
-        stop = max(bar["high"] for bar in swing) + 0.2 * atr
+        structural_stop = max(bar["high"] for bar in swing) + 0.2 * atr
+        stop = max(structural_stop, entry + 0.8 * atr)
         risk = stop - entry
     if not math.isfinite(risk) or risk <= 0:
         return {"available": False, "reason": "structure stop is on the wrong side of entry"}
@@ -195,8 +198,21 @@ def build_trade_plan(
             or reward_risk[1] >= reward_risk[2]):
         return {"available": False, "reason": "adaptive three-target structure failed risk/reward validation"}
 
+    costs = estimate_round_trip_costs(
+        str(quote.get("instrument") or ""), side, entry, stop, targets, bid, ask,
+    )
+    if costs.get("available") is not True:
+        return {"available": False, "reason": costs.get("reason", "trade_cost_estimate_unavailable")}
+    if not costs["tp1_net_positive"]:
+        return {"available": False, "reason": "tp1_does_not_cover_commission_and_spread",
+                "cost_analysis": costs}
+    if costs.get("tp2_net_reward_risk") is None or costs["tp2_net_reward_risk"] < 1.25:
+        return {"available": False, "reason": "tp2_net_reward_risk_below_1_25_after_costs",
+                "cost_analysis": costs}
+
     return {
         "available": True,
+        "cost_analysis": costs,
         "method": "Finam quote + H1 swing stop + adaptive H1 structure/trend/volatility targets",
         "target_method": [target1_method, target2_method, target3_method],
         "trend": "aligned" if trend_aligned else "not_aligned",

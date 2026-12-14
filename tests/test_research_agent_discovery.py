@@ -59,7 +59,8 @@ class ShadowTradePlanTests(unittest.TestCase):
             "bid": 102.0, "ask": 102.2, "price": 102.1,
         }
         plan = _trade_plan_from_quote(
-            self.bars, quote, "LONG", now=self.now, raw_d1=self.daily
+            self.bars, quote, "LONG", now=self.now, raw_d1=self.daily,
+            instrument="SBER@MISX"
         )
         self.assertTrue(plan["available"], plan)
         self.assertEqual(plan["entry"], 102.2)
@@ -77,7 +78,8 @@ class ShadowTradePlanTests(unittest.TestCase):
             "bid": 107.0, "ask": 107.2, "price": 107.1,
         }
         plan = _trade_plan_from_quote(
-            self.bars, quote, "SHORT", now=self.now, raw_d1=self.daily
+            self.bars, quote, "SHORT", now=self.now, raw_d1=self.daily,
+            instrument="SBER@MISX"
         )
         self.assertTrue(plan["available"], plan)
         self.assertEqual(plan["entry"], 107.0)
