@@ -44,15 +44,15 @@ class MOEXDataProbeTests(unittest.TestCase):
         session = Session()
         result = probe_contract("SiZ6", session=session)
 
-        self.assertEqual(result["ticker"], "SIZ6")
+        self.assertEqual(result["ticker"], "SiZ6")
         self.assertEqual(result["source"], "MOEX ISS")
         self.assertEqual(
             result["raw_blocks"]["candleborders"]["data"],
             [["2024-01-01", "2026-12-01"]],
         )
         self.assertEqual(len(session.calls), 2)
-        self.assertTrue(session.calls[0][0].endswith("/SIZ6.json"))
-        self.assertTrue(session.calls[1][0].endswith("/SIZ6/candleborders.json"))
+        self.assertTrue(session.calls[0][0].endswith("/SiZ6.json"))
+        self.assertTrue(session.calls[1][0].endswith("/SiZ6/candleborders.json"))
 
     def test_rejects_non_contract_or_malformed_ticker(self):
         with self.assertRaises(ValueError):
