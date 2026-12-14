@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from research_agents.discovery import _daily_trigger, _trade_plan_from_quote, technical_reason
+from research_agents.discovery import _daily_trigger, _trade_plan_from_quote, technical_reason, scan_history
 from research_agents.filter_outcomes import calculate_forward_outcomes, make_observation_key
 
 
@@ -174,6 +174,24 @@ class FilterForwardOutcomeTests(unittest.TestCase):
         self.assertEqual(first, make_observation_key(dict(self.observation)))
         changed = {**self.observation, "observed_h1_at": (self.observed + timedelta(hours=1)).isoformat()}
         self.assertNotEqual(first, make_observation_key(changed))
+
+
+class InstrumentStoplistDiscoveryTests(unittest.TestCase):
+    def test_quarantined_symbols_are_skipped_and_rotation_slots_advance(self):
+        class NeverCalledClient:
+            def historical_bars(self, *args, **kwargs):
+                raise AssertionError("quarantined instrument must not request history")
+
+        report = scan_history(
+            NeverCalledClient(),
+            [{"symbol": "BLOCKED@MISX", "instrument_type": "stock"},
+             {"symbol": "ALLOWED@MISX", "instrument_type": "stock"}],
+            budget_seconds=5,
+            blocked_instruments=[{"symbol": "BLOCKED@MISX", "status": "quarantine"}],
+        )
+        self.assertEqual(report["filter_stage_counts"]["stoplist_skipped"], 1)
+        self.assertEqual(report["universe_slots_consumed"], 2)
+        self.assertEqual(report["instruments_scanned"], 1)
 
 
 if __name__ == "__main__":
