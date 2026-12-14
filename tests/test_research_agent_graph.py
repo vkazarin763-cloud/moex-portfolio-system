@@ -38,7 +38,8 @@ class FakeFinam:
 
 
 @patch("research_agents.graph._load_moex_listing_levels", return_value=({"SBER": 1, "LKOH": 2}, {"status": "loaded", "source": "MOEX_ISS_LISTLEVEL"}))
-def test_graph_discovers_only_supported_active_stocks_and_futures(_listing_metadata):
+@patch("research_agents.graph._load_moex_futures_activity", return_value=({"SIZ6@RTSX": {"turnover_rub": 1000, "trades": 100, "open_interest": 50}}, {"status": "loaded"}))
+def test_graph_discovers_only_supported_active_stocks_and_top_futures(_futures_activity, _listing_metadata):
     result = build_graph(client_factory=FakeFinam).invoke({})
     assert result["status"] == "PASS"
     assert result["counts"] == {"stocks": 2, "futures": 1, "total": 3, "stocks_listing_level_1": 1, "stocks_listing_level_2": 1, "stocks_listing_level_3": 0, "stocks_listing_level_unknown": 0}
@@ -49,6 +50,16 @@ def test_graph_discovers_only_supported_active_stocks_and_futures(_listing_metad
     ]
     assert result["instruments"][0]["listing_level"] == 1
     assert result["instruments"][1]["listing_level"] == 2
+    assert result["instruments"][2]["moex_activity"]["turnover_rub"] == 1000
+
+
+def test_graph_fails_closed_when_moex_listing_metadata_is_unavailable():
+    with patch("research_agents.graph._load_moex_listing_levels", return_value=({}, {"status": "unavailable"})), \
+         patch("research_agents.graph._load_moex_futures_activity", return_value=({}, {"status": "unavailable"})):
+        result = build_graph(client_factory=FakeFinam).invoke({})
+    assert result["status"] == "EMPTY_UNIVERSE"
+    assert result["counts"]["total"] == 0
+    assert result["metadata_diagnostics"]["shares_excluded_by_listing_level"]["unknown"] == 2
 
 
 def test_graph_reports_empty_universe():
@@ -56,7 +67,8 @@ def test_graph_reports_empty_universe():
         def __init__(self):
             self._assets_metadata = []
 
-    with patch("research_agents.graph._load_moex_listing_levels", return_value=({}, {"status": "loaded"})):
+    with patch("research_agents.graph._load_moex_listing_levels", return_value=({}, {"status": "loaded"})), \
+         patch("research_agents.graph._load_moex_futures_activity", return_value=({}, {"status": "loaded"})):
         result = build_graph(client_factory=EmptyFinam).invoke({})
     assert result["status"] == "EMPTY_UNIVERSE"
     assert result["counts"]["total"] == 0
