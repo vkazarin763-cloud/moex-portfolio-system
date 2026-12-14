@@ -107,10 +107,11 @@ def select_liquid_contracts(
         "no_volume_or_turnover": 0, "stale_or_missing_timestamp": 0,
     }
     for item in rows(marketdata):
-        secid = str(item.get("SECID", "")).upper()
+        secid = str(item.get("SECID", "")).strip()
+        secid_key = secid.upper()
         if not secid:
             continue
-        shortname = names.get(secid, "")
+        shortname = names.get(secid_key, "")
         if _is_crypto(secid, shortname):
             rejected["crypto"] += 1
             continue
@@ -134,7 +135,7 @@ def select_liquid_contracts(
         accepted.append({
             "secid": secid,
             "shortname": shortname,
-            "underlying": _family(secid),
+            "underlying": _family(secid_key),
             "last": last,
             "numtrades": trades,
             "volume": volume,
