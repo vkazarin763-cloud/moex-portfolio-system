@@ -43,3 +43,45 @@ def test_unknown_futures_from_exchange_are_not_added_if_finam_does_not_match():
         "UNKNOWN": {"turnover_rub": 1000, "trades": 10, "open_interest": 10}
     }
     assert select_top_futures(instruments, activity, limit=20) == []
+
+
+def test_listing_metadata_tries_official_fallback_endpoints(monkeypatch):
+    from research_agents import graph
+
+    calls = []
+
+    def fake_request(urls, block_name, params, timeout=15):
+        endpoint = urls[0]
+        calls.append(endpoint)
+        if "boards/TQBR" not in endpoint:
+            raise RuntimeError("simulated ISS endpoint outage")
+        return {
+            "columns": ["SECID", "LISTLEVEL"],
+            "data": [["SBER", 1], ["GAZP", 2], ["TEST3", 3]],
+        }, endpoint
+
+    monkeypatch.setattr(graph, "_request_moex_table", fake_request)
+    levels, diagnostics = graph._load_moex_listing_levels()
+
+    assert levels == {"SBER": 1, "GAZP": 2, "TEST3": 3}
+    assert diagnostics["status"] == "loaded"
+    assert diagnostics["schema_validated"] is True
+    assert "boards/TQBR" in diagnostics["source_url"]
+    assert len(calls) >= 3
+
+
+def test_listing_metadata_rejects_fallback_without_listing_level_schema(monkeypatch):
+    from research_agents import graph
+
+    def fake_request(urls, block_name, params, timeout=15):
+        return {
+            "columns": ["SECID", "SHORTNAME"],
+            "data": [["SBER", "Sberbank"]],
+        }, urls[0]
+
+    monkeypatch.setattr(graph, "_request_moex_table", fake_request)
+    levels, diagnostics = graph._load_moex_listing_levels()
+
+    assert levels == {}
+    assert diagnostics["status"] == "unavailable"
+    assert diagnostics["fallback"] == "fail_closed_no_shares_without_confirmed_level_1_or_2"
