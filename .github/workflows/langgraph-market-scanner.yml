@@ -1,10 +1,8 @@
 name: LangGraph independent market scanner
 
 on:
+  # Scheduled exclusively by cron-job.org through workflow_dispatch.
   workflow_dispatch:
-  schedule:
-    # Every 10 minutes, weekdays 07:00-22:50 Moscow time (UTC+3); scan budget is 6.5 minutes to leave time for bounded AI review and avoid queued overlap.
-    - cron: "*/10 4-19 * * 1-5"
 
 permissions:
   contents: write
