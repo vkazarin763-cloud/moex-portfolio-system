@@ -9,7 +9,7 @@ import requests
 from langgraph.graph import END, START, StateGraph
 
 from signal_hub.finam_marketdata import FinamMarketData
-from research_agents.universe import classify_asset
+from research_agents.universe import classify_asset, select_top_futures
 
 
 MOEX_SHARES_SECURITIES_URLS = (
@@ -133,37 +133,6 @@ def _load_moex_futures_activity() -> tuple[dict[str, dict[str, float]], dict[str
         }
 
 
-def _select_top_futures(instruments: list[dict[str, Any]],
-                        activity: dict[str, dict[str, float]],
-                        limit: int = DEFAULT_MAX_FUTURES) -> list[dict[str, Any]]:
-    """Keep only active contracts ranked by exchange turnover, then trades and open interest."""
-    by_finam_ticker = {
-        str(item["symbol"]).upper().split("@", 1)[0]: item
-        for item in instruments
-    }
-    ranked = []
-    for moex_symbol, metrics in activity.items():
-        # MOEX ISS SECID is an unqualified ticker; Finam symbols include @MIC.
-        ticker = str(moex_symbol).upper().split("@", 1)[0]
-        item = by_finam_ticker.get(ticker)
-        if item is None:
-            continue
-        ranked.append((metrics["turnover_rub"], metrics["trades"],
-                       metrics["open_interest"], ticker, item, metrics))
-    ranked.sort(key=lambda row: (row[0], row[1], row[2]), reverse=True)
-    selected = []
-    for turnover, trades, open_interest, symbol, item, metrics in ranked[:max(0, limit)]:
-        selected.append({
-            **item,
-            "moex_activity": {
-                "turnover_rub": turnover, "trades": trades,
-                "open_interest": open_interest,
-            },
-            "universe_rank_source": "MOEX_ISS_FORTS_MARKETDATA",
-        })
-    return selected
-
-
 def _listing_priority(instrument: dict[str, Any]) -> tuple[int, str]:
     level = instrument.get("listing_level")
     return ((level - 1) if level in (1, 2) else 2, instrument["symbol"])
@@ -224,7 +193,7 @@ def build_graph(client_factory=FinamMarketData):
             max_futures = max(0, min(100, int(os.getenv("RESEARCH_MAX_FUTURES", str(DEFAULT_MAX_FUTURES)))))
         except ValueError:
             max_futures = DEFAULT_MAX_FUTURES
-        selected_futures = _select_top_futures(futures, futures_activity, max_futures)
+        selected_futures = select_top_futures(futures, futures_activity, max_futures)
         instruments = sorted(stocks, key=_listing_priority) + selected_futures
         return {
             **state,
