@@ -61,7 +61,7 @@ class UniverseSelectorTests(unittest.TestCase):
             now=self.now, session=session,
         )
         self.assertEqual([x["secid"] for x in result["selected"]], ["SIZ6", "GDZ6", "EuZ6"])
-        self.assertEqual(result["underlying_count_after_deduplication"], 2)
+        self.assertEqual(result["underlying_count_after_deduplication"], 3)
         self.assertEqual(result["rejected_counts"]["crypto"], 1)
         self.assertEqual(result["rejected_counts"]["stale_or_missing_timestamp"], 1)
         self.assertEqual(result["rejected_counts"]["no_trades"], 1)
