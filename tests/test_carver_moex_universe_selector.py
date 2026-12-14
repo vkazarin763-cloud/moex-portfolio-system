@@ -34,7 +34,7 @@ class UniverseSelectorTests(unittest.TestCase):
                 "data": [
                     ["SIZ6", "Si futures"], ["SIH7", "Si futures next"],
                     ["GDZ6", "Gold futures"], ["BTCZ6", "Bitcoin futures"],
-                    ["STALEZ6", "Stale futures"],
+                    ["STALEZ6", "Stale futures"], ["EuZ6", "Euro futures"],
                 ],
             },
             "marketdata": {
@@ -49,6 +49,7 @@ class UniverseSelectorTests(unittest.TestCase):
                     ["BTCZ6", 50000, 9000, 5000, 99000000, 2000, "2026-12-14 14:55:00"],
                     ["STALEZ6", 100, 5000, 1000, 5000000, 1000, "2026-12-14 13:00:00"],
                     ["EMPTYZ6", 100, 0, 0, 0, 0, "2026-12-14 14:55:00"],
+                    ["EuZ6", 90, 500, 300, 6000000, 1000, "2026-12-14 14:55:00"],
                 ],
             },
         }
@@ -64,6 +65,8 @@ class UniverseSelectorTests(unittest.TestCase):
         self.assertEqual(result["rejected_counts"]["crypto"], 1)
         self.assertEqual(result["rejected_counts"]["stale_or_missing_timestamp"], 1)
         self.assertEqual(result["rejected_counts"]["no_trades"], 1)
+        # MOEX has mixed-case SECIDs; preserve the exact exchange identifier.
+        self.assertEqual(result["selected"][0]["secid"], "SIZ6")
         self.assertEqual(len(session.calls), 1)
 
     def test_respects_limit_and_rejects_invalid_limit(self):
