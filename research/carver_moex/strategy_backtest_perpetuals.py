@@ -187,7 +187,7 @@ def run_perpetual_backtest(
             from datetime import date
             missing_weekdays = [day for day in missing if date.fromisoformat(day).weekday() < 5]
             if missing_weekdays:
-                raise ValueError(f"{secid} weekday funding dates missing: {missing_weekdays[:10]}")
+                raise ValueError(f"{secid} funding coverage incomplete; weekday dates missing: {missing_weekdays[:10]}")
             non_settlement_bar_dates = missing
         signals = _signals([
             {**row, "date": str(row["begin"])[:10],
