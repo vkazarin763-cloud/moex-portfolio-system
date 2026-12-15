@@ -26,12 +26,12 @@ def main() -> None:
     describe("official trading-results page", page)
 
     html = page.text
-    for pattern in (r"function\\s+FResultsSubmit\\b", r"contractresults-exp", r"SwapRate", r"фандинг", r"CSV"):
-        print(f"\\n=== SEARCH {pattern} ===")
+    for pattern in (r"function\s+FResultsSubmit\b", r"contractresults-exp", r"SwapRate", r"фандинг", r"CSV"):
+        print(f"\n=== SEARCH {pattern} ===")
         for match in list(re.finditer(pattern, html, re.I))[:12]:
             start, end = max(0, match.start() - 700), min(len(html), match.end() + 1200)
-            print(html[start:end].replace("\\r", " ").replace("\\n", " ")[:2200])
-    for script_src in re.findall(r'<script[^>]+src=["\\']([^"\\']+)["\\']', html, re.I):
+            print(html[start:end].replace("\r", " ").replace("\n", " ")[:2200])
+    for script_src in re.findall(r"""<script[^>]+src=["']([^"']+)["']""", html, re.I):
         print("SCRIPT SRC:", script_src)
     for match in re.finditer(r'<form\b[^>]*>|<input\b[^>]*>|<select\b[^>]*>|<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>', html, re.I):
         tag = match.group(0)
