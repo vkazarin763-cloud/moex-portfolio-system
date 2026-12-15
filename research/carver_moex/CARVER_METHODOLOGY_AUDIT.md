@@ -73,3 +73,56 @@ The current funding-adjusted sample begins 2023-11-14. This is roughly three yea
 ## Explicit non-claims
 
 This audit is not a reproduction of every chapter or proprietary detail of *Systematic Trading*. It is a transparent implementation plan for the verifiable forecast and risk framework. It makes no claim of profitability and does not authorize live trading.
+
+
+## Portfolio construction and position sizing: verified from author-maintained code
+
+Sources checked:
+- Robert Carver's explanation of forecast and instrument weights, correlations and diversification multipliers: https://qoppac.blogspot.com/2016/01/correlations-weights-multipliers.html
+- Author's resource page mapping the book chapters to spreadsheets and code: https://www.systematicmoney.org/systematic-trading-resources
+- Maintained implementation: https://github.com/pst-group/pysystemtrade
+- Position sizing implementation: https://github.com/pst-group/pysystemtrade/blob/master/systems/positionsizing.py
+- Portfolio implementation: https://github.com/pst-group/pysystemtrade/blob/master/systems/portfolio.py
+- IDM implementation: https://github.com/pst-group/pysystemtrade/blob/master/sysquant/estimators/diversification_multipliers.py
+- Configuration defaults: https://github.com/pst-group/pysystemtrade/blob/master/sysdata/config/defaults.yaml
+
+### Forecast combination correction
+
+The previous equal-weight arithmetic mean of six EWMAC rules is not a verified reproduction of Carver's full combination procedure. The author framework first applies forecast weights, then a forecast diversification multiplier based on forecast correlations, and then caps the combined forecast. The author's resource page identifies the book's chapter 8 forecast-weight and diversification-multiplier spreadsheets. The current MOEX equal-weight combination must remain labelled a provisional comparison only.
+
+### Position sizing formula
+
+The author-maintained implementation makes the calculation explicit:
+
+- Annual cash volatility target = notional trading capital × annual percentage volatility target / 100.
+- Daily cash volatility target = annual cash volatility target / 256 business days.
+- Instrument daily value volatility in account currency = instrument block value × daily percentage price volatility × FX conversion.
+- Average subsystem position (the number of contracts corresponding to a combined forecast of +10) = daily cash volatility target / instrument daily value volatility.
+- Subsystem position = average subsystem position × combined forecast / 10.
+- Portfolio notional position = subsystem position × instrument weight × instrument diversification multiplier (IDM).
+- Actual position can then be adjusted by the capital multiplier. Contract positions are finally rounded/buffered according to execution rules.
+
+The code's block value is underlying denominator price × value of a 1% price move × 0.01. For MOEX futures, this must be mapped carefully to the verified RUB value of a one-point move per contract. The project's current point values (10 RUB/point for IMOEXF, 1,000 RUB/point for CNYRUBF and USDRUBF) are suitable inputs only after verifying the price-volatility units are in the same price-point convention.
+
+### Instrument weights and IDM
+
+The author's maintained defaults currently use a handcraft method for instrument weights, with estimated weights available as a separate option. The estimation machinery supports methods such as bootstrap and shrinkage, but these are estimates, not universal fixed weights that can be copied to any three-instrument universe. The author blog explicitly discusses handcrafting as a distinct method and notes that optimisation depends on the selected markets, correlations, sample, and costs.
+
+For estimated IDM, the implementation uses the instrument correlation matrix and the current instrument weights:
+
+IDM = min(1 / sqrt(wᵀ C w), 2.5)
+
+where w is the vector of instrument weights summing to one and C is the instrument return correlation matrix. Missing/insufficient correlation information falls back to 1.0 in the implementation. The estimated IDM series is smoothed with an EWMA span of 125 business days. The defaults also allow a fixed IDM; the default fixed value is 1.0 when estimates are disabled.
+
+### What can and cannot be calculated for the current MOEX universe
+
+The three perpetuals are not assigned Carver instrument weights yet. We must not silently set them to one-third each and call that book-compliant. The book's handcrafting approach requires explicit judgements about instrument groups and relative diversification; an estimated alternative requires a defensible correlation history and a specified estimation procedure. Three instruments with only a short common history make the latter provisional.
+
+No account-level contract quantities can be calculated until the user supplies or explicitly approves notional capital and annual portfolio volatility target. The author code's example defaults (capital and volatility target) are software defaults, not user instructions and must not be copied into this project.
+
+### Implementation status
+
+- Verified the formula chain against the author-maintained code.
+- No portfolio weights, IDM, target capital, target volatility, or contract positions have been fabricated.
+- No position sizing is enabled in the MOEX backtest.
+- Next implementation should be a pure, unit-tested calculation layer accepting explicit weights, correlations, capital, volatility target, FX and contract-value inputs. It should emit diagnostics and fail closed when any required input is missing. Only after independent input approval should it be connected to the research backtest.
