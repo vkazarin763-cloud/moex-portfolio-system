@@ -94,10 +94,16 @@ class PerpetualBacktestTests(unittest.TestCase):
             })
         payload = {
             "daily_bars": {"IMOEXF": bars},
-            "metadata": {"IMOEXF": {"market_security": [{
-                "SECID": "IMOEXF", "BOARDID": "RFUD",
-                "MINSTEP": 0.5, "STEPPRICE": 1.0, "LOTVOLUME": 10,
-            }]}},
+            "metadata": {"IMOEXF": {
+                "market_security": [{
+                    "SECID": "IMOEXF", "BOARDID": "RFUD",
+                    "MINSTEP": 0.5, "STEPPRICE": 1.0, "LOTVOLUME": 10,
+                }],
+                "description": [
+                    {"name": "FACEUNIT", "value": "RUB"},
+                    {"name": "PERPETUAL_FUTURES", "value": "1"},
+                ],
+            }},
         }
         funding = {
             "instrument": "IMOEXF",
