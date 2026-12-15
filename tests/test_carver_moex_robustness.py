@@ -1,24 +1,27 @@
 import unittest
 from datetime import date, timedelta
+import math
 
 from research.carver_moex.carver_robustness import (
     RULE_NAMES, RULE_WEIGHT_SCENARIOS, build_rule_weight_sensitivity,
-    build_idm_segment_summary,
+    build_idm_segment_summary, build_rule_weight_subsystem_pnl_sensitivity,
 )
 
 
 class CarverRobustnessTests(unittest.TestCase):
     """Guard the diagnostic-only robustness report contract."""
-    def _reports(self):
+
+    def _reports(self, count=260):
         reports = []
         start = date(2023, 1, 2)
         for secid, shift in (("A", 0.0), ("B", 1.0)):
             history = []
-            for i in range(260):
+            for i in range(count):
+                day = start + timedelta(days=7*i)
                 values = {}
                 for j, name in enumerate(RULE_NAMES):
                     values[name] = max(-20.0, min(20.0, (i % 31 - 15) * (0.2 + j * 0.08) + shift))
-                history.append({"date": (start + timedelta(days=7*i)).isoformat(), "rule_forecasts": values})
+                history.append({"date": day.isoformat(), "rule_forecasts": values})
             reports.append({"secid": secid, "history": history})
         return reports
 
@@ -45,6 +48,42 @@ class CarverRobustnessTests(unittest.TestCase):
         result = build_idm_segment_summary(report)
         self.assertEqual(result["segments_by_calendar_year"]["2025"]["x"]["mean"], 1.3)
         self.assertFalse(result["positions_generated"])
+
+    def test_scenario_specific_normalized_subsystem_pnl(self):
+        start = date(2025, 1, 2)
+        days = []
+        day = start
+        while len(days) < 180:
+            if day.weekday() < 5:
+                days.append(day.isoformat())
+            day += timedelta(days=1)
+        bars, metadata, funding, reports, summaries = {}, {}, {}, [], []
+        for instrument_index, secid in enumerate(("A", "B")):
+            daily_bars = []
+            history = []
+            observations = []
+            for i, day in enumerate(days):
+                close = 100.0 + instrument_index * 20 + i * (0.05 if instrument_index == 0 else -0.02) + 2.0 * math.sin(i / 7.0 + instrument_index)
+                daily_bars.append({"begin": day, "close": close})
+                values = {
+                    name: max(-20.0, min(20.0, 5.0 * math.sin(i / (3.0 + j) + instrument_index * 0.3)))
+                    for j, name in enumerate(RULE_NAMES)
+                }
+                history.append({"date": day, "rule_forecasts": values})
+                observations.append({"date": day, "swap_rate": 0.01})
+            bars[secid] = daily_bars
+            metadata[secid] = {"market_security": [{"STEPPRICE": 1.0, "MINSTEP": 0.01, "LOTVOLUME": 1.0}]}
+            funding[secid] = {"instrument": secid, "observations": observations}
+            reports.append({"secid": secid, "history": history})
+            summaries.append({"secid": secid, "out_of_sample_start": days[120]})
+        result = build_rule_weight_subsystem_pnl_sensitivity(
+            {"daily_bars": bars, "metadata": metadata}, funding, summaries, reports
+        )
+        self.assertFalse(result["positions_generated"])
+        self.assertEqual(set(result["scenarios"]), set(RULE_WEIGHT_SCENARIOS))
+        for scenario in result["scenarios"].values():
+            self.assertGreater(scenario["instruments"]["A"]["full"]["observations"], 0)
+            self.assertGreater(scenario["instruments"]["B"]["out_of_sample"]["observations"], 0)
 
 
 if __name__ == "__main__":
