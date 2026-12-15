@@ -184,9 +184,10 @@ def build_portfolio_weight_idm_sensitivity(
     """Aggregate normalized subsystem P/L under explicit candidate weights and causal IDM."""
     if subsystem_report.get("status") != "research_diagnostic_only":
         raise ValueError("diagnostic subsystem report is required")
-    if set(idm_reports) != {"carver_weekly_instrument_correlation_net"}:
+    net_key = "carver_weekly_instrument_correlation_net"
+    if net_key not in idm_reports:
         raise ValueError("net instrument-correlation IDM report is required")
-    idm_history = idm_reports["carver_weekly_instrument_correlation_net"].get("history", [])
+    idm_history = idm_reports[net_key].get("history", [])
     scenarios = subsystem_report.get("scenarios", {})
     if not idm_history or not scenarios:
         raise ValueError("subsystem scenarios and IDM history are required")
