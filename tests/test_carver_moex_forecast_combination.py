@@ -1,0 +1,53 @@
+import unittest
+
+from research.carver_moex.carver_forecast_combination import (
+    combine_forecasts,
+    expanding_fdm,
+    forecast_correlation_matrix,
+    forecast_diversification_multiplier,
+)
+
+
+class CarverForecastCombinationTests(unittest.TestCase):
+    def test_perfectly_correlated_rules_have_fdm_one(self):
+        rows = [{"a": float(i), "b": float(i)} for i in range(30)]
+        corr = forecast_correlation_matrix(rows, ["a", "b"])
+        self.assertAlmostEqual(forecast_diversification_multiplier(corr, [0.5, 0.5]), 1.0)
+
+    def test_uncorrelated_rules_have_diversification(self):
+        rows = [{"a": float(i), "b": float((i * 7) % 13)} for i in range(100)]
+        corr = forecast_correlation_matrix(rows, ["a", "b"])
+        fdm = forecast_diversification_multiplier(corr, [0.5, 0.5])
+        self.assertGreaterEqual(fdm, 1.0)
+        self.assertLessEqual(fdm, 2.5)
+
+    def test_negative_correlations_are_floored_before_fdm(self):
+        rows = [{"a": float(i), "b": float(-i)} for i in range(30)]
+        corr = forecast_correlation_matrix(rows, ["a", "b"], floor_at_zero=True)
+        self.assertEqual(corr[0][1], 0.0)
+        self.assertAlmostEqual(forecast_diversification_multiplier(corr, [0.5, 0.5]), 2.0)
+
+    def test_equal_weight_six_rule_combination_and_cap(self):
+        names = ["a", "b", "c", "d", "e", "f"]
+        forecasts = {name: 18.0 for name in names}
+        weights = {name: 1.0 / 6 for name in names}
+        self.assertEqual(combine_forecasts(forecasts, weights, 1.26), 20.0)
+
+    def test_expanding_fdm_uses_only_prior_observations(self):
+        rows = [{"a": float(i), "b": float((i * 7) % 17)} for i in range(40)]
+        weights = {"a": 0.5, "b": 0.5}
+        result = expanding_fdm(rows, ["a", "b"], weights, min_periods=10, smoothing_span=5)
+        prefix = expanding_fdm(rows[:25], ["a", "b"], weights, min_periods=10, smoothing_span=5)
+        self.assertEqual(result[:25], prefix)
+        self.assertTrue(result[0]["warmup"])
+        self.assertFalse(result[11]["warmup"])
+
+    def test_rejects_bad_weights_and_matrix(self):
+        with self.assertRaises(ValueError):
+            forecast_diversification_multiplier([[1.0, 0.2], [0.1, 1.0]], [0.5, 0.5])
+        with self.assertRaises(ValueError):
+            combine_forecasts({"a": 1.0}, {"a": 0.5}, 1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
