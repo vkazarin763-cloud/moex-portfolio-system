@@ -113,12 +113,12 @@ def expanding_fdm(
     *,
     min_periods: int = 20,
     maximum: float = 2.5,
-    smoothing_span: int = 125,
+    smoothing_span: int = 25,
 ) -> list[dict]:
     """Causal expanding FDM; each date uses only earlier weekly pooled observations.
 
     The first min_periods observations are warm-up. FDM estimates are then
-    exponentially smoothed in weekly observation space. This is a research
+    exponentially smoothed in weekly observation space (25 weeks approximates the author's 125-business-day span). This is a research
     implementation of the author's documented pooled/weekly/expanding approach.
     """
     if set(rule_names) != set(weights) or not rule_names:
