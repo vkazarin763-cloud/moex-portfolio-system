@@ -107,36 +107,37 @@ def run_perpetual_backtest(
     funding_payload: dict | None = None,
 ) -> dict:
     instruments = payload.get("daily_bars", {})
-    funding_by_date: dict[str, float] | None = None
-    funding_audit = None
+    funding_by_instrument: dict[str, dict[str, float]] = {}
+    funding_audits: dict[str, dict] = {}
+    funding_payloads = {}
     if funding_payload is not None:
-        if funding_payload.get("instrument") != "IMOEXF":
-            raise ValueError("Funding payload must contain exact IMOEXF history")
-        observations = funding_payload.get("observations")
-        if not isinstance(observations, list) or not observations:
-            raise ValueError("Funding payload has no observations")
-        funding_by_date = {}
-        last_date = ""
-        for row in observations:
-            day = str(row.get("date") or "")
-            rate = row.get("swap_rate")
-            if not day or day <= last_date:
-                raise ValueError("Funding dates must be unique and ascending")
-            if rate is None:
-                raise ValueError(f"Funding SWAPRATE is missing for {day}")
-            funding_by_date[day] = float(rate)
-            last_date = day
-        funding_audit = {
-            "instrument": "IMOEXF",
-            "rows": len(funding_by_date),
-            "from": min(funding_by_date),
-            "to": max(funding_by_date),
-            "source": funding_payload.get("source", "MOEX ISS"),
-            "funding_field": "SWAPRATE",
-            "face_unit": "RUB",
-            "lot_volume": 10.0,
-            "conversion": "cashflow_rub = -position × SWAPRATE × LOTVOLUME",
-        }
+        funding_payloads = funding_payload.get("instruments") or {funding_payload.get("instrument"): funding_payload}
+        if not funding_payloads or None in funding_payloads:
+            raise ValueError("Funding payload must contain instrument histories")
+        for funding_secid, item in funding_payloads.items():
+            if item.get("instrument") != funding_secid:
+                raise ValueError(f"{funding_secid} funding SECID mismatch")
+            observations = item.get("observations")
+            if not isinstance(observations, list) or not observations:
+                raise ValueError(f"{funding_secid} funding payload has no observations")
+            by_date = {}
+            last_date = ""
+            for row in observations:
+                day = str(row.get("date") or "")
+                rate = row.get("swap_rate")
+                if not day or day <= last_date or rate is None:
+                    raise ValueError(f"{funding_secid} funding dates/rates invalid at {day}")
+                by_date[day] = float(rate)
+                last_date = day
+            funding_by_instrument[funding_secid] = by_date
+            funding_audits[funding_secid] = {
+                "instrument": funding_secid, "rows": len(by_date),
+                "from": min(by_date), "to": max(by_date),
+                "source": item.get("source", "MOEX ISS"),
+                "funding_field": item.get("funding_field_used", "SWAPRATE"),
+                "face_unit": item.get("face_unit"),
+                "lot_volume": float(item.get("lot_volume", 0)),
+            }
     metadata = payload.get("metadata", {})
     results = []
     summaries = []
@@ -155,63 +156,39 @@ def run_perpetual_backtest(
         if spec.get("SECID") != secid or spec.get("BOARDID") != "RFUD":
             raise ValueError(f"{secid}: exact SECID/primary board metadata mismatch")
         values = contract_values(spec)
-        instrument_funding = None
+        instrument_funding = funding_by_instrument.get(secid)
         non_settlement_bar_dates = []
-        if secid == "IMOEXF" and funding_by_date is not None:
+        if instrument_funding is not None:
+            audit = funding_audits[secid]
             description = metadata.get(secid, {}).get("description", [])
-            description_values = {
-                str(row.get("name")): str(row.get("value"))
-                for row in description if row.get("name") is not None
-            }
-            face_unit = description_values.get("FACEUNIT", "").upper()
-            perpetual_flag = description_values.get("PERPETUAL_FUTURES", "")
-            if face_unit not in {"RUB", "RUR", "SUR"} or perpetual_flag != "1":
-                raise ValueError(
-                    "IMOEXF funding field SWAPRATE requires MOEX metadata confirming "
-                    f"RUB face unit and perpetual status; got FACEUNIT={face_unit!r}, "
-                    f"PERPETUAL_FUTURES={perpetual_flag!r}"
-                )
-            if values["lot_volume"] != 10.0:
-                raise ValueError(
-                    f"IMOEXF expected MOEX lot volume 10 for SWAPRATE conversion, "
-                    f"got {values['lot_volume']}"
-                )
-            funding_end = max(funding_by_date)
-            future_bar_dates = [day for day in dates if day > funding_end]
-            if future_bar_dates:
-                requested_till = str(funding_payload.get("requested_till") or "")
+            desc = {str(r.get("name")): str(r.get("value")) for r in description if r.get("name") is not None}
+            expected_face = {"IMOEXF": "RUB", "CNYRUBF": "CNY", "USDRUBF": "USD"}.get(secid)
+            expected_lot = {"IMOEXF": 10.0, "CNYRUBF": 1000.0, "USDRUBF": 1000.0}.get(secid)
+            allowed_face = {expected_face} if expected_face else set()
+            if secid == "IMOEXF": allowed_face.update({"RUR", "SUR"})
+            if expected_face is None or desc.get("FACEUNIT", "").upper() not in allowed_face or desc.get("PERPETUAL_FUTURES") != "1":
+                raise ValueError(f"{secid} FACEUNIT/PERPETUAL_FUTURES metadata mismatch")
+            if values["lot_volume"] != expected_lot or audit["lot_volume"] != expected_lot or audit["face_unit"] != expected_face:
+                raise ValueError(f"{secid} funding lot/face-unit mismatch")
+            funding_end = max(instrument_funding)
+            future_dates = [day for day in dates if day > funding_end]
+            if future_dates:
+                requested_till = str(funding_payloads[secid].get("requested_till") or "")
                 if not requested_till or dates[-1] != requested_till:
-                    raise ValueError(
-                        "IMOEXF funding coverage incomplete: candles extend beyond "
-                        "the last official settlement date without a current-date boundary"
-                    )
+                    raise ValueError(f"{secid} funding coverage ends before candle history")
                 from datetime import date
-                unexpected_future = [
-                    day for day in future_bar_dates[:-1]
-                    if date.fromisoformat(day).weekday() < 5
-                ]
-                if unexpected_future:
-                    raise ValueError(
-                        f"IMOEXF funding coverage incomplete after last settlement: "
-                        f"{unexpected_future[:10]}"
-                    )
+                if any(date.fromisoformat(day).weekday() < 5 for day in future_dates[:-1]):
+                    raise ValueError(f"{secid} weekday funding gap after last settlement")
                 bars = [row for row in bars if str(row["begin"])[:10] <= funding_end]
             dates = [str(row["begin"])[:10] for row in bars]
-            if not dates or dates[0] < min(funding_by_date):
-                raise ValueError("IMOEXF candle history begins before verified funding coverage")
-            missing_funding = [day for day in dates if day not in funding_by_date]
+            if not dates or dates[0] < min(instrument_funding):
+                raise ValueError(f"{secid} candle history begins before funding coverage")
+            missing = [day for day in dates if day not in instrument_funding]
             from datetime import date
-            unexpected_missing = [
-                day for day in missing_funding
-                if date.fromisoformat(day).weekday() < 5
-            ]
-            if unexpected_missing:
-                raise ValueError(
-                    f"IMOEXF funding coverage incomplete on weekday settlement dates: "
-                    f"{len(unexpected_missing)} missing; first={unexpected_missing[:10]}"
-                )
-            non_settlement_bar_dates = missing_funding
-            instrument_funding = funding_by_date
+            missing_weekdays = [day for day in missing if date.fromisoformat(day).weekday() < 5]
+            if missing_weekdays:
+                raise ValueError(f"{secid} weekday funding dates missing: {missing_weekdays[:10]}")
+            non_settlement_bar_dates = missing
         signals = _signals([
             {**row, "date": str(row["begin"])[:10],
              "adjusted_close": float(row["close"]),
@@ -256,25 +233,23 @@ def run_perpetual_backtest(
                 })
     return {
         "schema_version": 1,
-        "status": ("partially_funding_adjusted" if funding_audit and any(x["secid"] == "IMOEXF" for x in summaries) else "preliminary_screening_excluding_funding"),
+        "status": ("fully_funding_adjusted" if summaries and all(x["funding_included"] for x in summaries) else "partially_funding_adjusted" if funding_audits else "preliminary_screening_excluding_funding"),
         "source": "MOEX ISS daily candles and exact RFUD instrument metadata",
         "instruments": summaries,
         "execution_model": "Close signal; one-day lag; one contract; close-to-close P/L; final liquidation cost.",
-        "funding_audit": funding_audit,
+        "funding_audit": funding_audits,
         "cost_model": {
             "tick_cost_scenarios_per_side": list(cost_scenarios),
             "finam_futures_buy_rate": 0.0,
             "finam_futures_sell_rate": FINAM_FUTURES_SELL_RATE,
             "finam_fee_basis": "0.08% of raw price multiplied by MOEX LOTVOLUME; working assumption from user",
-            "funding": ("IMOEXF: daily cashflow = -position × SWAPRATE × contract lot volume; "
-                        "CNYRUBF/USDRUBF funding remains excluded." if funding_audit else
-                        "NOT INCLUDED: run with verified public MOEX ISS funding history to include IMOEXF."),
+            "funding": ("Daily cashflow for each supplied instrument = -position × SWAPRATE × exact MOEX LOTVOLUME." if funding_audits else "NOT INCLUDED: run with verified public MOEX ISS funding histories."),
         },
         "results": results,
         "limitations": [
             "This is an independent strategy proxy, not a reproduction of Robert Carver's proprietary book rules.",
-            "Funding is included only for IMOEXF when the verified ISS history is supplied; funding for CNYRUBF and USDRUBF remains excluded and can materially change their P/L.",
-            "IMOEXF funding history is retrieved from the public MOEX ISS history endpoint; no paid data was accessed.",
+            "Funding is included only for instruments with complete verified ISS history and validated FACEUNIT/LOTVOLUME metadata.",
+            "Funding histories are retrieved from public MOEX ISS history endpoints; no paid data was accessed.",
             "Finam fee rate is a user-supplied working assumption; actual tariff basis and exchange charges are not independently verified.",
             "Tick-cost scenarios are proxies, not observed historical bid/ask or slippage.",
             "No margin, financing beyond funding, taxes, position sizing or portfolio diversification.",
@@ -287,10 +262,13 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", default="carver-moex-perpetual-raw.json")
     parser.add_argument("--output", default="carver-moex-perpetual-strategy-backtest.json")
-    parser.add_argument("--funding", default=None, help="Verified IMOEXF funding JSON from fetch_imoexf_funding")
+    parser.add_argument("--funding", nargs="+", default=None, help="Verified MOEX funding JSON files, one per instrument")
     args = parser.parse_args()
     payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
-    funding_payload = json.loads(Path(args.funding).read_text(encoding="utf-8")) if args.funding else None
+    funding_payload = None
+    if args.funding:
+        items = [json.loads(Path(path).read_text(encoding="utf-8")) for path in args.funding]
+        funding_payload = {"instruments": {item["instrument"]: item for item in items}}
     report = run_perpetual_backtest(payload, funding_payload=funding_payload)
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({"instruments": report["instruments"], "results": report["results"]}, ensure_ascii=False, indent=2))
