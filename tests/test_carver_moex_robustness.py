@@ -1,4 +1,5 @@
 import unittest
+from datetime import date, timedelta
 
 from research.carver_moex.carver_robustness import (
     RULE_NAMES, RULE_WEIGHT_SCENARIOS, build_rule_weight_sensitivity,
@@ -9,13 +10,14 @@ from research.carver_moex.carver_robustness import (
 class CarverRobustnessTests(unittest.TestCase):
     def _reports(self):
         reports = []
+        start = date(2023, 1, 2)
         for secid, shift in (("A", 0.0), ("B", 1.0)):
             history = []
             for i in range(260):
                 values = {}
                 for j, name in enumerate(RULE_NAMES):
                     values[name] = max(-20.0, min(20.0, (i % 31 - 15) * (0.2 + j * 0.08) + shift))
-                history.append({"date": f"{2023 + i // 365:04d}-01-{(i % 28) + 1:02d}", "rule_forecasts": values})
+                history.append({"date": (start + timedelta(days=7*i)).isoformat(), "rule_forecasts": values})
             reports.append({"secid": secid, "history": history})
         return reports
 
@@ -44,5 +46,5 @@ class CarverRobustnessTests(unittest.TestCase):
         self.assertFalse(result["positions_generated"])
 
 
-if __/name__ == "__main__":
+if __name__ == "__main__":
     unittest.main()
