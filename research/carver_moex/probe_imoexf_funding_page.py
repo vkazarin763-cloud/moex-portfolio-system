@@ -83,7 +83,7 @@ def main() -> None:
             js = session.get(url, timeout=(15, 60))
             describe("script " + src, js)
             for term in ("ContractResults", "SwapRate", "funding", "api/", "fetch(", "axios", "view.ContractResults"):
-                hits = list(re.finditer(term, js.text, re.I))
+                hits = list(re.finditer(re.escape(term), js.text, re.I))
                 if hits:
                     print(f"APP JS {src} term {term}: {len(hits)}")
                     for hit in hits[:12]:
@@ -93,7 +93,7 @@ def main() -> None:
                     if any(term in line.lower() for term in ("contractresults", "swaprate", "funding", "api/", "futures")):
                         print("APP JS LINE:", line[:1800])
             for term in ("SwapRate", "contractresults", "FResults", "ajax", "history"):
-                hits = list(re.finditer(term, js.text, re.I))
+                hits = list(re.finditer(re.escape(term), js.text, re.I))
                 if hits:
                     print(f"JS {src} term {term}: {len(hits)}")
                     for hit in hits[:5]:
