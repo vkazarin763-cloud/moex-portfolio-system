@@ -1,52 +1,54 @@
-# Prospective Carver MOEX validation protocol
+# Carver MOEX temporal validation protocol
 
-Status: preregistered research protocol, not a trading authorization.
+Status: frozen research evaluation protocol, not a trading authorization.
 
-## Purpose
+## Purpose and honest scope
 
-The historical sample currently ends on 2026-12-14. The existing cost/funding grid, OOS summaries, and half-year diagnostics have already been inspected. They are therefore not an untouched independent holdout. This protocol defines a genuinely prospective evaluation window using only observations that become available after the frozen cutoff.
+The historical MOEX sample through 2026-12-14 has already been inspected during development. Therefore no historical slice can now be described as a genuinely untouched holdout. The practical primary check is a retrospective, causal walk-forward-style evaluation across multiple chronological market windows. Its purpose is to test whether conclusions survive different periods, not to manufacture a new independent sample.
 
-## Frozen cutoff and evaluation window
+A genuinely prospective holdout remains useful as a later confirmation, but it is supplementary. It is not necessary to wait six months or accumulate 126 new observations before continuing the current research.
 
-- Historical information cutoff: 2026-12-14 (inclusive).
-- Prospective evaluation begins: first subsequent official MOEX settlement/session observation available after the cutoff.
-- Minimum evaluation length: 126 valid daily observations per instrument, with a target duration of at least six calendar months.
-- No interim performance-based parameter, weight, universe, cost, or methodology changes during the evaluation window.
-- If the observation count or funding coverage is insufficient, report the test as incomplete rather than extrapolating.
+## Primary historical evaluation
 
-## Frozen research universe and signal construction
+- Use the existing official MOEX histories for IMOEXF, CNYRUBF and USDRUBF.
+- Evaluate the complete available history in chronological calendar half-year segments, retaining partial first and last segments and labelling their observation counts.
+- Report each segment separately. Do not rely only on aggregate full-sample or OOS statistics.
+- Keep the existing common OOS comparison window (2025-09-19 through 2026-12-14) as a secondary summary, not as an untouched holdout.
+- For every segment, report cumulative normalized diagnostic P/L, daily volatility, Sharpe, maximum drawdown, observation count, funding coverage and missing-data checks. Reset segment drawdown at each segment boundary.
+- Report all instruments, all four predeclared EWMAC rule-weight scenarios, all five candidate instrument-weight scenarios, and the complete 20-case execution-cost/funding stress grid. Do not select only the best combination.
+- Compare consistency across periods: count positive/negative segments, identify common weak periods, and show sensitivity to transaction costs and funding.
+
+## Causal walk-forward safeguards
+
+- EWMAC forecasts use only current and prior observations.
+- Forecast-diversification multipliers use only strictly earlier pooled instrument-week observations.
+- Instrument correlations and IDM use the declared causal expanding estimator and existing smoothing convention.
+- Subsystem positions use lagged forecasts and lagged volatility; funding/P&L is applied only on the applicable official MOEX settlement date.
+- Rule weights, candidate instrument weights, universe, cost assumptions and methodology are fixed before evaluating the reported windows. They are sensitivity scenarios, not parameters selected by maximizing historical profit.
+- Preserve raw inputs, forecast outputs, funding inputs, code revision and artifact checksum.
+- The existing future-data perturbation test must continue to verify that changing observations after a cutoff does not alter metrics before that cutoff.
+
+This is a causal historical simulation, not a claim that every period was unseen by researchers. Any parameter or methodology change based on these results must be documented and followed by a new evaluation; previously inspected periods remain development data.
+
+## Frozen model and stress scenarios
 
 - Instruments: IMOEXF, CNYRUBF, USDRUBF only.
-- Signal family: six EWMAC rules (2/8, 4/16, 8/32, 16/64, 32/128, 64/256), price-change volatility normalization with span 25, Table 49 scalars, forecast cap +/-20.
-- Forecast combination: four predeclared rule-weight scenarios (equal, fast tilt, slow tilt, short/long half) with causal pooled weekly FDM; no scenario is selected by historical profitability.
-- Forecast and volatility inputs remain lagged as implemented in the research diagnostic.
-- Instrument risk weights remain sensitivity scenarios only: 50/25/25, 33.3/33.3/33.3, 40/30/30, 60/20/20, 25/37.5/37.5.
-- IDM continues to use the declared causal expanding correlation estimator and its existing smoothing convention. No scenario-specific re-optimization.
-- Funding uses official MOEX SWAPRATE observations and verified contract lot metadata.
+- Signal family: six EWMAC rules (2/8, 4/16, 8/32, 16/64, 32/128, 64/256), price-change volatility normalization span 25, Table 49 scalars, forecast cap +/-20.
+- Rule-weight scenarios: equal, fast tilt, slow tilt, short/long half. No winner is selected from historical profitability.
+- Candidate instrument weights: 50/25/25, 33.3/33.3/33.3, 40/30/30, 60/20/20, 25/37.5/37.5. These remain diagnostics, not approved portfolio weights.
+- Funding: official MOEX SWAPRATE with verified contract lot metadata.
+- Execution costs: 0.5, 1, 2, 3 and 4 ticks per execution side.
+- Funding multipliers: 1.0 (base), 0.5, 0.0 and -0.5 (mechanical counterfactual only). Negative funding is a stress test, not a forecast.
 
-## Frozen stress grid
+## Reporting limitations
 
-Run every combination, without selecting a winner:
-- Execution cost: 0.5, 1, 2, 3, and 4 ticks per execution side.
-- Funding factor: 1.0 (base), 0.5, 0.0, and -0.5 (mechanical counterfactual only).
-- Report each combination separately. The negative funding factor is a stress test, not a funding forecast.
+Primary P/L remains normalized diagnostic P/L at the existing 1-RUB daily cash-volatility target. It is neither account return nor executable contract P/L. Do not infer profitability from normalized units. Real spreads, exchange fees, taxes, financing, margin and market impact remain limitations unless separately measured.
 
-## Evaluation and reporting
-
-- Primary reporting: normalized diagnostic P/L at the existing 1-RUB daily cash-volatility target, clearly labelled as neither account return nor executable contract P/L.
-- Report all instruments, all rule-weight scenarios, all candidate instrument-weight scenarios, and the complete cost/funding grid.
-- Report cumulative normalized P/L, daily volatility, Sharpe, maximum drawdown, observation count, funding coverage, and missing-data checks.
-- Compare prospective results with the already observed historical diagnostics, but do not pool the prospective holdout into the historical development sample for parameter selection.
-- Preserve daily raw inputs, forecast outputs, funding inputs, code revision, and artifact checksum for reproducibility.
-- Do not infer profitability from normalized units. Real spreads, exchange fees, taxes, financing, margin and market impact remain limitations unless separately measured.
+Historical results already seen are not an independent holdout. A future prospective confirmation may be reported as it accrues, but there is no 126-observation waiting gate for the historical evaluation and no interim prospective score should be used to tune the model.
 
 ## Change control and safety
 
-- Any change to rules, weights, universe, data handling, or cost assumptions during the window invalidates the untouched-holdout claim. Record the change and restart the prospective window from a new cutoff.
-- No real orders, broker connections, production scanners, Telegram workflows, secrets, cron jobs, or live-trading settings may be changed.
-- No capital allocation, executable contract sizing, or live trading is authorized by this protocol.
-- PR #220 remains draft and must not be merged.
-
-## Current status
-
-The protocol is frozen at the 2026-12-14 historical cutoff. The prospective test cannot be scored until sufficient new official MOEX observations accrue. Historical results already inspected before this protocol are development diagnostics, not the independent holdout.
+- Any change to rules, weights, universe, data handling or cost assumptions must be recorded. Do not silently revise the frozen scenarios after seeing their results.
+- No real orders, broker connections, production scanners, Telegram workflows, secrets, cron jobs or live-trading settings may be changed.
+- No capital allocation, executable contract sizing or live trading is authorized.
+- PR #220 remains draft, open and unmerged.
