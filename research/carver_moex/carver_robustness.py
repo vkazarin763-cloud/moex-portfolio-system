@@ -88,7 +88,7 @@ def build_rule_weight_sensitivity(forecast_reports: list[dict]) -> dict:
         "limitations": [
             "Alternative rule weights are diagnostic perturbations, not book-prescribed weights.",
             "No scenario is selected by profitability or optimized on the sample.",
-            "This compares forecast stability only; it does not recalculate subsystem P/L, IDM or contract positions.",
+            "This section compares forecast stability only; scenario-specific normalized subsystem P/L is calculated separately below.",
             "The weekly FDM smoothing span of 125 is the public author software convention, not a literal book constant.",
         ],
         "positions_generated": False,
