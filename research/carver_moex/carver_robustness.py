@@ -196,8 +196,18 @@ def build_rule_weight_subsystem_pnl_sensitivity(
             market_rows = metadata.get(secid, {}).get("market_security", [])
             if len(market_rows) != 1:
                 raise ValueError(f"{secid}: exact market security metadata is required")
+            # Match the backtest's verified funded endpoint. The public ISS
+            # candle feed can expose an in-progress latest session without a
+            # corresponding settlement funding record.
+            funded_end = str(summaries[secid]["period"]["to"])
+            funded_bars = [
+                row for row in bars_by_instrument[secid]
+                if str(row["begin"])[:10] <= funded_end
+            ]
+            if not funded_bars:
+                raise ValueError(f"{secid}: no bars remain after funded-end alignment")
             subsystem = build_instrument_subsystem_returns(
-                secid, bars_by_instrument[secid], market_rows[0], funding,
+                secid, funded_bars, market_rows[0], funding,
                 forecast_report, funding_start=min(funding),
                 cost_ticks_per_side=cost_ticks_per_side,
             )
