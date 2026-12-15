@@ -88,6 +88,11 @@ class CarverRobustnessTests(unittest.TestCase):
         for scenario in result["scenarios"].values():
             self.assertGreater(scenario["instruments"]["A"]["full"]["observations"], 0)
             self.assertGreater(scenario["instruments"]["B"]["out_of_sample"]["observations"], 0)
+            segments = scenario["instruments"]["A"]["six_month_segments"]
+            self.assertIn("2025-H1", segments)
+            self.assertIn("2025-H2", segments)
+            self.assertGreater(segments["2025-H1"]["full"]["observations"], 0)
+            self.assertIsNotNone(segments["2025-H2"]["out_of_sample"])
 
 
 if __name__ == "__main__":
