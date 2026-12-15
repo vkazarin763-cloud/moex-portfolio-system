@@ -6832,7 +6832,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 216.2,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -6925,7 +6925,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 27.38,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -7018,7 +7018,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 27.38,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -7107,9 +7107,9 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 217.0,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -7202,7 +7202,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 27.38,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -7291,9 +7291,9 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 217.0,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -7386,7 +7386,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 27.38,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -7479,7 +7479,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 27.38,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -7570,7 +7570,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 1993.0,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -7661,7 +7661,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 53.3,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -7748,7 +7748,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 42.54,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -7835,7 +7835,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 216.2,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -7922,7 +7922,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 2442.0,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -8009,7 +8009,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 73.39,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -8100,7 +8100,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 35.85,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -8185,9 +8185,9 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 217.0,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -8274,7 +8274,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 135.1,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -8454,7 +8454,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 571.8,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -8539,9 +8539,9 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 217.0,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -8626,9 +8626,9 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 217.0,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -8715,7 +8715,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 12.373,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -8804,9 +8804,9 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 217.0,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -8893,7 +8893,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 27.16,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -8980,7 +8980,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 22.6,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -9067,7 +9067,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 216.2,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -9154,7 +9154,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 10279.6,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -9239,9 +9239,9 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 217.0,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -9328,7 +9328,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 216.2,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -9415,7 +9415,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 73.39,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -9502,7 +9502,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 216.2,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -9589,7 +9589,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 216.2,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -9676,7 +9676,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 872.6,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -9761,9 +9761,9 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 217.0,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -9850,7 +9850,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 216.2,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -9937,7 +9937,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 10982.0,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -10024,7 +10024,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 10982.0,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -10111,7 +10111,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 73.39,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -10198,7 +10198,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 216.2,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -10285,7 +10285,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 73.39,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -10372,7 +10372,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 216.2,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -10459,7 +10459,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 340.85,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -10546,7 +10546,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 27.16,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -10631,9 +10631,9 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 217.0,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -10720,7 +10720,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 216.2,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -10807,7 +10807,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 216.2,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -10894,7 +10894,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T08:00:00+00:00",
       "last_closed_h1": 216.2,
       "last_processed_h1_at": "2026-12-15T08:00:00+00:00"
@@ -11072,8 +11072,8 @@
       "last_closed_h1": 216.2
     }
   ],
-  "updated_at": "2026-12-15T09:01:21.427220+00:00",
-  "last_run_id": "49501382078",
+  "updated_at": "2026-12-15T09:04:25.841435+00:00",
+  "last_run_id": "49503150931",
   "summary": {
     "baseline_tp3": {
       "trades": 126,
