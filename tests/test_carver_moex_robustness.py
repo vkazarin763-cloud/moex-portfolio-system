@@ -5,6 +5,7 @@ import math
 from research.carver_moex.carver_robustness import (
     RULE_NAMES, RULE_WEIGHT_SCENARIOS, build_rule_weight_sensitivity,
     build_idm_segment_summary, build_rule_weight_subsystem_pnl_sensitivity,
+    build_portfolio_weight_idm_sensitivity,
 )
 
 
@@ -111,6 +112,50 @@ class CarverRobustnessTests(unittest.TestCase):
                 for segment, summary in base_rows.items():
                     if summary["to"] <= cutoff:
                         self.assertEqual(summary, changed_rows[segment])
+
+
+
+    def test_portfolio_weight_idm_sensitivity_is_diagnostic_only(self):
+        dates = ["2025-01-02", "2025-01-03", "2025-01-06"]
+        scenario_report = {
+            "status": "research_diagnostic_only",
+            "out_of_sample_common_start": dates[1],
+            "scenarios": {
+                label: {
+                    "instruments": {
+                        secid: {
+                            "daily_history": [
+                                {"date": day, "net_pnl_rub_per_1rub_daily_target": float(i + offset)}
+                                for i, (day, offset) in enumerate(zip(dates, offsets))
+                            ]
+                        }
+                        for secid, offsets in {
+                            "IMOEXF": [1.0, 0.5, -0.5],
+                            "CNYRUBF": [-0.5, 0.2, 0.3],
+                            "USDRUBF": [0.2, -0.1, 0.4],
+                        }.items()
+                    }
+                }
+                for label in RULE_WEIGHT_SCENARIOS
+            },
+        }
+        candidate_labels = ["50/25/25", "33.3/33.3/33.3", "40/30/30", "60/20/20", "25/37.5/37.5"]
+        idm_report = {
+            "carver_weekly_instrument_correlation_net": {
+                "history": [
+                    {"date": day, "smoothed_idm": {label: 1.2 for label in candidate_labels}}
+                    for day in dates
+                ]
+            }
+        }
+        result = build_portfolio_weight_idm_sensitivity(scenario_report, idm_report)
+        self.assertFalse(result["positions_generated"])
+        self.assertFalse(result["candidate_weights_are_approved"])
+        self.assertEqual(set(result["rule_weight_scenarios"]), set(RULE_WEIGHT_SCENARIOS))
+        self.assertEqual(
+            result["rule_weight_scenarios"]["equal"]["50/25/25"]["out_of_sample"]["observations"],
+            2,
+        )
 
 
     def test_scenario_specific_normalized_subsystem_pnl(self):
