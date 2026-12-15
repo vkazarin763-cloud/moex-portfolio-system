@@ -317,6 +317,13 @@ def build_rule_weight_subsystem_pnl_sensitivity(
                 "gross_plus_funding_full": _series_metrics(history, "gross_plus_funding_rub_per_1rub_daily_target"),
                 "cost_ticks_per_side": cost_ticks_per_side,
                 "sample": subsystem["sample"],
+                "daily_history": [
+                    {
+                        "date": row["date"],
+                        "net_pnl_rub_per_1rub_daily_target": row["net_pnl_rub_per_1rub_daily_target"],
+                    }
+                    for row in history
+                ],
                 "six_month_segments": _six_month_segments(
                     history, "net_pnl_rub_per_1rub_daily_target", oos_start=oos_start
                 ),
