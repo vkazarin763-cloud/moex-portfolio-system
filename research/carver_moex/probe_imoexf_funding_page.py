@@ -89,6 +89,20 @@ def main() -> None:
     except requests.RequestException as exc:
         print("CONTRACT RESULTS MODULE FETCH ERROR", repr(exc))
 
+    # Resolve the shared API wrapper imported by the ContractResults chunk.
+    vendor_url = BASE + "/js/newmoex/js/chunk-vendors.js"
+    try:
+        vendor = session.get(vendor_url, timeout=(15, 60))
+        describe("newmoex shared vendor bundle", vendor)
+        for term in ("b413:function", '"b413":function', "iss.moex.com", "/iss/", "history.cursor", "SwapRate"):
+            hits = [m.start() for m in re.finditer(re.escape(term), vendor.text, re.I)]
+            if hits:
+                print(f"VENDOR TERM {term}: {len(hits)}")
+                for pos in hits[:12]:
+                    print(repr(vendor.text[max(0, pos-1800):pos+5000]))
+    except requests.RequestException as exc:
+        print("VENDOR BUNDLE FETCH ERROR", repr(exc))
+
     # Search likely MOEX futures bundles for the data endpoint and table loader.
     likely_scripts = [src for src in script_sources if any(key in src for key in
         ("main-future", "library-future", "main-ru", "common.js", "main.js", "newmoex", "mx.assets", "mx.auth"))]
