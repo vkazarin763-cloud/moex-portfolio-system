@@ -55,10 +55,12 @@ def _metrics(name: str, bars: list[dict], signal: list[int], *,
         finam_costs.append(finam_cost)
         trade_date = str(bars[i]["begin"])[:10]
         if funding_by_date is not None and trade_date not in funding_by_date:
-            raise ValueError(f"Missing IMOEXF funding for held session {trade_date}")
+            from datetime import date
+            if date.fromisoformat(trade_date).weekday() < 5:
+                raise ValueError(f"Missing IMOEXF funding for weekday settlement session {trade_date}")
         funding_cashflow = (
             -current * float(funding_by_date[trade_date]) * lot_volume
-            if funding_by_date is not None else 0.0
+            if funding_by_date is not None and trade_date in funding_by_date else 0.0
         )
         funding_pnl.append(funding_cashflow)
         net.append(pnl - tick_cost - finam_cost + funding_cashflow)
@@ -150,13 +152,25 @@ def run_perpetual_backtest(
             raise ValueError(f"{secid}: exact SECID/primary board metadata mismatch")
         values = contract_values(spec)
         instrument_funding = None
+        non_settlement_bar_dates = []
         if secid == "IMOEXF" and funding_by_date is not None:
+            funding_end = max(funding_by_date)
+            bars = [row for row in bars if str(row["begin"])[:10] <= funding_end]
+            dates = [str(row["begin"])[:10] for row in bars]
+            if not dates or dates[0] < min(funding_by_date):
+                raise ValueError("IMOEXF candle history begins before verified funding coverage")
             missing_funding = [day for day in dates if day not in funding_by_date]
-            if missing_funding:
+            from datetime import date
+            unexpected_missing = [
+                day for day in missing_funding
+                if date.fromisoformat(day).weekday() < 5
+            ]
+            if unexpected_missing:
                 raise ValueError(
-                    f"IMOEXF funding coverage incomplete: {len(missing_funding)} "
-                    f"bar dates missing; first={missing_funding[:10]}"
+                    f"IMOEXF funding coverage incomplete on weekday settlement dates: "
+                    f"{len(unexpected_missing)} missing; first={unexpected_missing[:10]}"
                 )
+            non_settlement_bar_dates = missing_funding
             instrument_funding = funding_by_date
         signals = _signals([
             {**row, "date": str(row["begin"])[:10],
@@ -176,6 +190,7 @@ def run_perpetual_backtest(
             "finam_sell_rate_assumption": FINAM_FUTURES_SELL_RATE,
             "out_of_sample_start": dates[oos_start],
             "funding_included": instrument_funding is not None,
+            "bars_without_funding_settlement": non_settlement_bar_dates,
         })
         for strategy, signal in signals.items():
             for cost in cost_scenarios:
