@@ -15,6 +15,7 @@ VOL_MIN_PERIODS = 10
 VOL_FLOOR_QUANTILE = 0.05
 VOL_FLOOR_DAYS = 500
 VOL_FLOOR_MIN_PERIODS = 100
+VOL_ABS_MIN = 1e-10
 ANNUALIZATION_DAYS = 252
 FINAM_FUTURES_SELL_RATE = 0.0008
 
@@ -76,19 +77,13 @@ def robust_percentage_volatility(
     ]
     raw = [None] + _ewma_std_adjusted(returns_pct, days, min_periods)
     floored: list[float | None] = []
-    history: list[float] = []
     for i, value in enumerate(raw):
-        if value is not None:
-            history.append(value)
-        floor = None
-        if len(history) >= floor_min_periods:
-            floor = _linear_quantile(history[-floor_days:], floor_quantile)
-        if i == 0:
-            floor = 0.0
+        window = [x for x in raw[max(0, i - floor_days + 1):i + 1] if x is not None]
+        floor = _linear_quantile(window, floor_quantile) if len(window) >= floor_min_periods else 0.0
         if value is None:
             floored.append(None)
         else:
-            floored.append(max(value, floor or 0.0))
+            floored.append(max(value, VOL_ABS_MIN, floor))
     return floored
 
 
