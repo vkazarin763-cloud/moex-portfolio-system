@@ -10,6 +10,8 @@ from __future__ import annotations
 import math
 from statistics import mean, stdev
 
+from research.carver_moex.carver_instrument_correlation import build_instrument_correlation_history
+
 VOL_DAYS = 35
 VOL_MIN_PERIODS = 10
 VOL_FLOOR_QUANTILE = 0.05
@@ -290,6 +292,8 @@ def build_subsystem_correlation_audit(
     oos_start = max(str(row["out_of_sample_start"]) for row in instrument_summaries)
     net = extract("net_pnl_rub_per_1rub_daily_target")
     gross = extract("gross_plus_funding_rub_per_1rub_daily_target")
+    instrument_corr_net = build_instrument_correlation_history(net)
+    instrument_corr_gross = build_instrument_correlation_history(gross)
     return {
         "status": "research_diagnostic_only",
         "normalization": "Each instrument subsystem targets 1 RUB daily cash volatility at forecast +10 before instrument weights/IDM; fractional risk units are not executable contracts.",
@@ -306,6 +310,8 @@ def build_subsystem_correlation_audit(
             "full_gross_plus_funding_before_execution_costs": correlation_matrix(gross),
             "out_of_sample_net_after_costs": correlation_matrix(net, start_date=oos_start),
             "out_of_sample_gross_plus_funding_before_execution_costs": correlation_matrix(gross, start_date=oos_start),
+            "carver_weekly_instrument_correlation_net": instrument_corr_net,
+            "carver_weekly_instrument_correlation_gross_plus_funding": instrument_corr_gross,
         },
         "out_of_sample_common_start": oos_start,
         "limitations": [
