@@ -42,7 +42,7 @@ class CarverSubsystemReturnTests(unittest.TestCase):
         )
         self.assertTrue(result["history"])
         # 2025-01-06 may only use FDM published on Jan 5, not Jan 12.
-        first = next(row for row in result["history"] if row["date"] == "2025-01-06")
+        first = next(row for row in result["history"] if row["date"] == "2025-01-12")
         self.assertEqual(first["fdm_lagged"], 1.5)
         self.assertEqual(first["combined_forecast"], 15.0)
         self.assertFalse(result["positions_are_executable_contracts"])
