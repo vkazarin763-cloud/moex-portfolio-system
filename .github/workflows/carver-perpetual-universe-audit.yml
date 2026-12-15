@@ -59,8 +59,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y ca-certificates curl openssl
+          command -v curl
+          command -v openssl
+          command -v update-ca-certificates
           mkdir -p "$RUNNER_TEMP/moex-ca" "$RUNNER_TEMP/moex-ca-install"
           cd "$RUNNER_TEMP/moex-ca"
           curl --fail --show-error --location --retry 3 https://gu-st.ru/content/downloads/Russian_Trusted_Root_CA.cer -o Russian_Trusted_Root_CA.cer
