@@ -66,7 +66,30 @@ def main() -> None:
         print(f"\\n=== SOURCE MATCH {pattern} ===")
         for match in list(re.finditer(pattern, page.text, re.I))[:10]:
             print(repr(page.text[max(0, match.start()-1200):match.end()+2600]))
-    print("SCRIPT SOURCES:", re.findall(r'<script[^>]+src="([^"]+)"', page.text, re.I))
+    script_sources = re.findall(r'<script[^>]+src="([^"]+)"', page.text, re.I)
+    print("SCRIPT SOURCES:", script_sources)
+    print("IFRAMES:", re.findall(r'<iframe[^>]+>', page.text, re.I))
+    for term in ("contractresults", "FResults", "SwapRate", "result-table", "results-table", "table-container"):
+        hits = list(re.finditer(term, page.text, re.I))
+        print(f"HTML term {term}: {len(hits)}")
+        for hit in hits[:4]:
+            print(repr(page.text[max(0, hit.start()-300):hit.end()+500]))
+    # Search likely MOEX futures bundles for the data endpoint and table loader.
+    likely_scripts = [src for src in script_sources if any(key in src for key in
+        ("main-future", "library-future", "main-ru", "common.js", "main.js"))]
+    for src in likely_scripts:
+        url = src if src.startswith("http") else BASE + (src if src.startswith("/") else "/" + src)
+        try:
+            js = session.get(url, timeout=(15, 60))
+            describe("script " + src, js)
+            for term in ("SwapRate", "contractresults", "FResults", "ajax", "history"):
+                hits = list(re.finditer(term, js.text, re.I))
+                if hits:
+                    print(f"JS {src} term {term}: {len(hits)}")
+                    for hit in hits[:5]:
+                        print(repr(js.text[max(0, hit.start()-500):hit.end()+900]))
+        except requests.RequestException as exc:
+            print("SCRIPT FETCH ERROR", url, repr(exc))
 
     # FResultsSubmit() populates hidden day1/day2 from the day/month/year selects,
     # then submits every control in the GET form. Reproduce that browser behavior.
