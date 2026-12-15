@@ -6835,7 +6835,8 @@
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T06:00:00+00:00",
       "last_closed_h1": 216.5,
-      "last_processed_h1_at": "2026-12-15T06:00:00+00:00"
+      "last_processed_h1_at": "2026-12-15T06:00:00+00:00",
+      "last_data_error": "ConnectionError: HTTPSConnectionPool(host='api.finam.ru', port=443): Max retries exceeded with url: /v1/instruments/SMLT@MISX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-15T07%3A16%3A3"
     },
     {
       "experiment_id": "122a5d4d4f28f349432232427f7f835eb822b6766931a04e80c19fd80a43d663",
@@ -7568,7 +7569,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T06:00:00+00:00",
@@ -7655,7 +7656,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-15T06:00:00+00:00",
@@ -10712,8 +10713,8 @@
       "last_closed_h1": 216.5
     }
   ],
-  "updated_at": "2026-12-15T07:02:29.794465+00:00",
-  "last_run_id": "49484175206",
+  "updated_at": "2026-12-15T07:16:33.608617+00:00",
+  "last_run_id": "49486352807",
   "summary": {
     "baseline_tp3": {
       "trades": 122,
