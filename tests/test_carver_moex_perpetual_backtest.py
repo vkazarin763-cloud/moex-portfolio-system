@@ -3,6 +3,7 @@ import unittest
 from research.carver_moex.strategy_backtest_perpetuals import (
     contract_values,
     _sell_fee_rub,
+    _metrics,
     run_perpetual_backtest,
 )
 
@@ -46,6 +47,88 @@ class PerpetualBacktestTests(unittest.TestCase):
                          {"full", "out_of_sample_last_40pct"})
         for cost in (0.5, 1.0, 2.0):
             self.assertEqual(sum(r["cost_ticks_per_side"] == cost for r in report["results"]), 8)
+
+    def test_imoexf_funding_sign_and_lot_multiplier(self):
+        bars = [
+            {"begin": "2025-01-01", "close": 100.0},
+            {"begin": "2025-01-02", "close": 100.0},
+            {"begin": "2025-01-03", "close": 100.0},
+        ]
+        common = dict(
+            point_value=1.0, tick_value=1.0, lot_volume=10.0,
+            cost_ticks_per_side=0.0, start=1, sample="funding-test",
+            funding_by_date={"2025-01-02": 0.5, "2025-01-03": 0.5},
+        )
+        long_result = _metrics("test", bars, [0, 1, 1], **common)
+        short_result = _metrics("test", bars, [0, -1, -1], **common)
+        self.assertEqual(long_result["funding_pnl_rub_per_contract"], -5.0)
+        self.assertEqual(short_result["funding_pnl_rub_per_contract"], 5.0)
+        self.assertEqual(long_result["net_pnl_rub_per_contract"], -5.0)
+        self.assertEqual(short_result["net_pnl_rub_per_contract"], 5.0)
+
+    def test_backtest_rejects_missing_imoexf_funding_session(self):
+        from datetime import date, timedelta
+        bars = []
+        start = date(2025, 1, 1)
+        for i in range(120):
+            price = 100.0 + i * 0.1
+            bars.append({
+                "begin": (start + timedelta(days=i)).isoformat(),
+                "open": price, "high": price + 1, "low": price - 1,
+                "close": price, "volume": 1000,
+            })
+        payload = {
+            "daily_bars": {"IMOEXF": bars},
+            "metadata": {"IMOEXF": {"market_security": [{
+                "SECID": "IMOEXF", "BOARDID": "RFUD",
+                "MINSTEP": 0.5, "STEPPRICE": 1.0, "LOTVOLUME": 10,
+            }]}},
+        }
+        funding = {
+            "instrument": "IMOEXF",
+            "observations": [
+                {"date": row["begin"], "swap_rate": 0.5}
+                for row in bars[:-1]
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "funding coverage incomplete"):
+            run_perpetual_backtest(payload, cost_scenarios=(0.0,), funding_payload=funding)
+
+    def test_backtest_marks_imoexf_funding_as_included(self):
+        from datetime import date, timedelta
+        bars = []
+        start = date(2025, 1, 1)
+        for i in range(120):
+            price = 100.0 + i * 0.1
+            bars.append({
+                "begin": (start + timedelta(days=i)).isoformat(),
+                "open": price, "high": price + 1, "low": price - 1,
+                "close": price, "volume": 1000,
+            })
+        payload = {
+            "daily_bars": {"IMOEXF": bars},
+            "metadata": {"IMOEXF": {"market_security": [{
+                "SECID": "IMOEXF", "BOARDID": "RFUD",
+                "MINSTEP": 0.5, "STEPPRICE": 1.0, "LOTVOLUME": 10,
+            }]}},
+        }
+        funding = {
+            "instrument": "IMOEXF",
+            "source": "MOEX ISS",
+            "observations": [
+                {"date": row["begin"], "swap_rate": 0.0}
+                for row in bars
+            ],
+        }
+        report = run_perpetual_backtest(
+            payload, cost_scenarios=(0.0,), funding_payload=funding
+        )
+        self.assertEqual(report["status"], "partially_funding_adjusted")
+        self.assertTrue(report["instruments"][0]["funding_included"])
+        self.assertTrue(all(
+            row["funding_pnl_rub_per_contract"] == 0.0
+            for row in report["results"]
+        ))
 
     def test_rejects_mismatched_metadata_sec_id(self):
         payload = {
