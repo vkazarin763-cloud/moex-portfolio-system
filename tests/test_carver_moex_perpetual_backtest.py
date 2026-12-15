@@ -106,7 +106,7 @@ class PerpetualBacktestTests(unittest.TestCase):
             }},
         }
         funding = {
-            "instrument": "IMOEXF",
+            "instrument": "IMOEXF", "face_unit": "RUB", "lot_volume": 10,
             "observations": [
                 {"date": row["begin"], "swap_rate": 0.5}
                 for row in bars[:-1]
@@ -141,7 +141,7 @@ class PerpetualBacktestTests(unittest.TestCase):
         }
         funding = {
             "instrument": "IMOEXF",
-            "source": "MOEX ISS",
+            "source": "MOEX ISS", "face_unit": "RUB", "lot_volume": 10,
             "observations": [
                 {"date": row["begin"], "swap_rate": 0.0}
                 for row in bars
