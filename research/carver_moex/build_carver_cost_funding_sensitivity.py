@@ -86,7 +86,7 @@ def main() -> None:
     market = json.loads(Path(args.market).read_text(encoding="utf-8"))
     funding = [json.loads(Path(path).read_text(encoding="utf-8")) for path in args.funding]
     report = build_cost_funding_report(backtest, market, funding)
-    Path(args.output).write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    Path(args.output).write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({
         "status": report["status"],
         "variants": len(report["variants"]),
