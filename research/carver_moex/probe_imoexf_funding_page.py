@@ -1,22 +1,54 @@
-"""Probe the official MOEX IMOEXF trading-results page and CSV export routes."""
+"""Probe the official MOEX IMOEXF trading-results form submission."""
 from __future__ import annotations
 
 import re
+from html.parser import HTMLParser
 import requests
 
 BASE = "https://www.moex.com"
 PAGE = BASE + "/ru/derivatives/contractresults.aspx?code=IMOEXF"
-EXPORT = BASE + "/ru/derivatives/contractresults-exp.aspx"
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8",
 }
 
+class FormParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_form = False
+        self.form_name = None
+        self.values = {}
+        self.select_name = None
+        self.select_options = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "form" and a.get("name") == "FResults":
+            self.in_form = True
+            self.form_name = a.get("name")
+        elif self.in_form and tag == "input" and a.get("name"):
+            self.values[a["name"]] = a.get("value", "")
+        elif self.in_form and tag == "select":
+            self.select_name = a.get("name")
+            self.select_options = []
+        elif self.in_form and tag == "option" and self.select_name:
+            self.select_options.append((a.get("value", ""), "selected" in a))
+
+    def handle_endtag(self, tag):
+        if self.in_form and tag == "select" and self.select_name:
+            selected = next((v for v, yes in self.select_options if yes),
+                            self.select_options[0][0] if self.select_options else "")
+            self.values[self.select_name] = selected
+            self.select_name = None
+            self.select_options = []
+        elif tag == "form" and self.in_form:
+            self.in_form = False
+
 def describe(label: str, response: requests.Response) -> None:
-    print(f"\n[{label}] status={response.status_code} bytes={len(response.content)} "
+    print(f"\\n[{label}] status={response.status_code} bytes={len(response.content)} "
           f"type={response.headers.get('Content-Type')} url={response.url}")
-    print("preview:", repr(response.text[:350]))
+    print("preview:", repr(response.text[:300]))
 
 def main() -> None:
     session = requests.Session()
@@ -25,43 +57,36 @@ def main() -> None:
     page.raise_for_status()
     describe("official trading-results page", page)
 
-    html = page.text
-    for pattern in (r"function\s+FResultsSubmit\b", r"contractresults-exp", r"SwapRate", r"фандинг", r"CSV"):
-        print(f"\n=== SEARCH {pattern} ===")
-        for match in list(re.finditer(pattern, html, re.I))[:12]:
-            start, end = max(0, match.start() - 700), min(len(html), match.end() + 1200)
-            print(html[start:end].replace("\r", " ").replace("\n", " ")[:2200])
-    for script_src in re.findall(r"""<script[^>]+src=["']([^"']+)["']""", html, re.I):
-        print("SCRIPT SRC:", script_src)
-    for match in re.finditer(r'<form\b[^>]*>|<input\b[^>]*>|<select\b[^>]*>|<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>', html, re.I):
-        tag = match.group(0)
-        if any(word in tag.lower() for word in ("day1", "day2", "code", "csv", "export", "contractresults")):
-            print("PAGE ELEMENT:", tag[:700])
+    parser = FormParser()
+    parser.feed(page.text)
+    values = parser.values
+    print("FResults initial controls:", values)
+    print("SwapRate in initial page:", len(re.findall(r"SwapRate", page.text, re.I)))
 
-    candidates = [
-        {"day1": "20231114", "day2": "20261214", "code": "IMOEXF"},
-        {"day1": "14.11.2023", "day2": "14.12.2026", "code": "IMOEXF"},
-        {"from": "2023-11-14", "till": "2026-12-14", "code": "IMOEXF"},
-        {"from": "14.11.2023", "till": "14.12.2026", "code": "IMOEXF"},
+    # FResultsSubmit() populates hidden day1/day2 from the day/month/year selects,
+    # then submits every control in the GET form. Reproduce that browser behavior.
+    ranges = [
+        ("2023-11-14", "2026-12-14"),
+        ("2026-01-01", "2026-12-14"),
     ]
-    page_candidates = [
-        {"day1": "20231114", "day2": "20261214", "code": "IMOEXF"},
-        {"day1": "20260101", "day2": "20261214", "code": "IMOEXF"},
-        {"day1": "20261201", "day2": "20261215", "code": "IMOEXF"},
-    ]
-    for i, params in enumerate(page_candidates, 1):
-        try:
-            response = session.get(
-                PAGE, params=params, headers={"Referer": PAGE}, timeout=(15, 60),
-            )
-            describe(f"trading-results form candidate {i} params={params}", response)
-            print("SwapRate occurrences:", len(re.findall(r"SwapRate|фандинг|Funding", response.text, re.I)))
-            for needle in ("SwapRate", "Фандинг", "Funding", "Результаты торгов", "Торгов"):
-                pos = response.text.lower().find(needle.lower())
-                if pos >= 0:
-                    print(f"CONTEXT {needle}:", response.text[max(0,pos-500):pos+1200].replace("\\r"," ").replace("\\n"," ")[:1700])
-        except requests.RequestException as exc:
-            print(f"[page candidate {i}] ERROR: {exc}")
+    for index, (start, end) in enumerate(ranges, 1):
+        payload = dict(values)
+        for prefix, date in (("day1", start), ("day2", end)):
+            year, month, day = date.split("-")
+            payload[prefix] = year + month + day
+            payload[prefix + "day"] = str(int(day))
+            payload[prefix + "month"] = str(int(month))
+            payload[prefix + "year"] = year
+        response = session.get(PAGE, params=payload, headers={"Referer": PAGE},
+                               timeout=(15, 60))
+        describe(f"full FResults submit {index} {start}..{end}", response)
+        html = response.text
+        print("SwapRate occurrences:", len(re.findall(r"SwapRate", html, re.I)))
+        print("Funding/SwapRate snippets:")
+        for match in list(re.finditer(r"SwapRate|фандинг|Funding", html, re.I))[:8]:
+            print(repr(html[max(0, match.start()-250):match.end()+500]))
+        print("table row count:", len(re.findall(r"<tr\\b", html, re.I)))
+        print("HTML table headings:", re.findall(r"<th\\b[^>]*>(.*?)</th>", html, re.I)[:30])
 
 if __name__ == "__main__":
     main()
