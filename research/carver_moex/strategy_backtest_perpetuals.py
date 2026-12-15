@@ -132,6 +132,10 @@ def run_perpetual_backtest(
             "from": min(funding_by_date),
             "to": max(funding_by_date),
             "source": funding_payload.get("source", "MOEX ISS"),
+            "funding_field": "SWAPRATE",
+            "face_unit": "RUB",
+            "lot_volume": 10.0,
+            "conversion": "cashflow_rub = -position × SWAPRATE × LOTVOLUME",
         }
     metadata = payload.get("metadata", {})
     results = []
@@ -154,6 +158,24 @@ def run_perpetual_backtest(
         instrument_funding = None
         non_settlement_bar_dates = []
         if secid == "IMOEXF" and funding_by_date is not None:
+            description = metadata.get(secid, {}).get("description", [])
+            description_values = {
+                str(row.get("name")): str(row.get("value"))
+                for row in description if row.get("name") is not None
+            }
+            face_unit = description_values.get("FACEUNIT", "").upper()
+            perpetual_flag = description_values.get("PERPETUAL_FUTURES", "")
+            if face_unit not in {"RUB", "RUR", "SUR"} or perpetual_flag != "1":
+                raise ValueError(
+                    "IMOEXF funding field SWAPRATE requires MOEX metadata confirming "
+                    f"RUB face unit and perpetual status; got FACEUNIT={face_unit!r}, "
+                    f"PERPETUAL_FUTURES={perpetual_flag!r}"
+                )
+            if values["lot_volume"] != 10.0:
+                raise ValueError(
+                    f"IMOEXF expected MOEX lot volume 10 for SWAPRATE conversion, "
+                    f"got {values['lot_volume']}"
+                )
             funding_end = max(funding_by_date)
             future_bar_dates = [day for day in dates if day > funding_end]
             if future_bar_dates:
