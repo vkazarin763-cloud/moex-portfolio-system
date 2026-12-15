@@ -1,14 +1,11 @@
-"""Download the public MOEX IMOEXF daily funding export for research.
+"""Download public MOEX ISS daily historical funding observations for IMOEXF.
 
-The exchange's export is a CSV endpoint linked from the IMOEXF trading-results
-page. Values are preserved exactly as published; this module does not apply
-the contract lot multiplier or infer funding for missing sessions.
+The official ISS history endpoint exposes SWAPRATE and SWAPRATE_CURR. Pages
+are fetched with verified TLS; raw values are preserved without guessing units.
 """
 from __future__ import annotations
 
 import argparse
-import csv
-import io
 import json
 import statistics
 import sys
@@ -19,151 +16,174 @@ from typing import Any
 
 import requests
 
-EXPORT_URL = "https://www.moex.com/ru/derivatives/contractresults-exp.aspx"
+ISS_URL = (
+    "https://iss.moex.com/iss/history/engines/futures/markets/forts/"
+    "securities/IMOEXF.json"
+)
 START_DATE = date(2023, 11, 14)
+PAGE_SIZE = 100
+REQUIRED_COLUMNS = {"BOARDID", "TRADEDATE", "SECID", "SWAPRATE"}
 
 
-def _detect_delimiter(sample: str) -> str:
-    try:
-        return csv.Sniffer().sniff(sample, delimiters=",;\t").delimiter
-    except csv.Error:
-        return ","
+def _records(block: dict) -> list[dict[str, Any]]:
+    columns = block.get("columns") or []
+    return [dict(zip(columns, row)) for row in block.get("data") or []]
 
 
-def parse_funding_csv(payload: str) -> dict[str, Any]:
-    payload = payload.lstrip("\ufeff")
-    sample = payload[:8192]
-    delimiter = _detect_delimiter(sample)
-    reader = csv.DictReader(io.StringIO(payload), delimiter=delimiter)
-    if not reader.fieldnames:
-        raise ValueError("MOEX export has no CSV header")
-
-    fields = [str(name).strip() for name in reader.fieldnames]
-    funding_field = next(
-        (
-            original
-            for original, normalized in zip(reader.fieldnames, fields)
-            if "swaprate" in normalized.lower().replace("_", "").replace(" ", "")
-            or "фандинг" in normalized.lower()
-        ),
-        None,
-    )
-    if funding_field is None:
-        raise ValueError(f"Funding column not found; CSV headers: {fields}")
-
-    date_field = next(
-        (
-            original
-            for original, normalized in zip(reader.fieldnames, fields)
-            if normalized.lower() in {"tradedate", "trade date", "date", "дата"}
-        ),
-        None,
-    )
-    rows = []
-    for row in reader:
-        value = (row.get(funding_field) or "").strip()
-        if not value or value in {"-", "—"}:
-            continue
-        normalized_value = value.replace(" ", "").replace(",", ".")
-        try:
-            numeric_value = float(normalized_value)
-        except ValueError:
-            continue
-        rows.append(
-            {
-                "date": (row.get(date_field) or "").strip() if date_field else None,
-                "swap_rate_raw": numeric_value,
-                "source_row": {str(k): v for k, v in row.items()},
-            }
-        )
-
-    if not rows:
-        raise ValueError("Funding column exists, but no numeric funding observations were found")
-
-    values = [item["swap_rate_raw"] for item in rows]
-    return {
-        "delimiter": delimiter,
-        "headers": fields,
-        "funding_field": funding_field,
-        "date_field": date_field,
-        "row_count_with_funding": len(rows),
-        "min_swap_rate_raw": min(values),
-        "max_swap_rate_raw": max(values),
-        "mean_swap_rate_raw": statistics.fmean(values),
-        "observations": rows,
-    }
+def parse_iss_page(payload: dict) -> tuple[list[dict[str, Any]], int]:
+    history = payload.get("history")
+    if not isinstance(history, dict):
+        raise ValueError("MOEX ISS response has no history block")
+    columns = set(history.get("columns") or [])
+    missing = REQUIRED_COLUMNS - columns
+    if missing:
+        raise ValueError(f"MOEX ISS history is missing required columns: {sorted(missing)}")
+    rows = _records(history)
+    cursor_rows = _records(payload.get("history.cursor") or {})
+    if not cursor_rows or "TOTAL" not in cursor_rows[0]:
+        raise ValueError("MOEX ISS response has no history.cursor TOTAL")
+    return rows, int(cursor_rows[0]["TOTAL"])
 
 
-def download_export(start: date, end: date, output_dir: Path) -> dict[str, Any]:
+def download_history(
+    start: date, end: date, output_dir: Path, *,
+    session: requests.Session | None = None,
+) -> dict[str, Any]:
     if start < START_DATE:
         raise ValueError(f"IMOEXF history starts no earlier than {START_DATE.isoformat()}")
     if end < start:
         raise ValueError("End date must not precede start date")
 
-    params = {
-        "day1": start.strftime("%Y%m%d"),
-        "day2": end.strftime("%Y%m%d"),
-        "code": "IMOEXF",
-    }
-    session = requests.Session()
-    session.headers.update({"User-Agent": "moex-carver-research/1.0"})
-    last_error: Exception | None = None
-    response = None
-    for attempt in range(5):
-        try:
-            response = session.get(EXPORT_URL, params=params, timeout=(15, 90))
-            response.raise_for_status()
-            break
-        except requests.RequestException as exc:
-            last_error = exc
-            if attempt == 4:
-                raise
-            delay = 5 * (2 ** attempt)
-            print(f"MOEX export attempt {attempt + 1}/5 failed: {exc}; retrying in {delay}s", flush=True)
-            time.sleep(delay)
-    if response is None:
-        raise RuntimeError(f"MOEX export request failed: {last_error}")
+    client = session or requests.Session()
+    client.headers.update({"User-Agent": "moex-carver-research/1.0"})
+    all_rows: list[dict[str, Any]] = []
+    total: int | None = None
+    offset = 0
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    csv_path = output_dir / "imoexf-funding-raw.csv"
-    json_path = output_dir / "imoexf-funding-audit.json"
-    # Preserve the exact response even when the exchange changes its export
-    # format, so the failed run remains diagnosable from its artifact.
-    csv_path.write_bytes(response.content)
+    while total is None or offset < total:
+        params = {
+            "from": start.isoformat(),
+            "till": end.isoformat(),
+            "iss.meta": "off",
+            "iss.only": "history,history.cursor",
+            "start": offset,
+            "limit": PAGE_SIZE,
+        }
+        response = None
+        for attempt in range(5):
+            try:
+                response = client.get(ISS_URL, params=params, timeout=(15, 90))
+                response.raise_for_status()
+                payload = response.json()
+                page_rows, page_total = parse_iss_page(payload)
+                break
+            except (requests.RequestException, ValueError) as exc:
+                if attempt == 4:
+                    raise RuntimeError(
+                        f"MOEX ISS funding page start={offset} failed: {exc}"
+                    ) from exc
+                delay = 3 * (2 ** attempt)
+                print(
+                    f"MOEX ISS page {offset} attempt {attempt + 1}/5 failed: "
+                    f"{exc}; retrying in {delay}s",
+                    flush=True,
+                )
+                time.sleep(delay)
+        if response is None:
+            raise RuntimeError(f"MOEX ISS funding page start={offset} returned no response")
+        if total is None:
+            total = page_total
+        elif total != page_total:
+            raise ValueError(f"MOEX ISS history total changed during pagination: {total} -> {page_total}")
+        if not page_rows:
+            raise ValueError(f"MOEX ISS returned an empty page at offset {offset} before total={total}")
+        all_rows.extend(page_rows)
+        print(
+            f"IMOEXF funding history: fetched {len(all_rows)}/{total} rows",
+            flush=True,
+        )
+        offset += len(page_rows)
+        if len(page_rows) < PAGE_SIZE and offset < total:
+            raise ValueError(
+                f"MOEX ISS page ended early at {offset}, but cursor total is {total}"
+            )
 
-    text = response.content.decode(response.encoding or "utf-8-sig", errors="replace")
-    preview = " ".join(text[:500].split())
-    try:
-        if "<html" in text[:1000].lower() or "<!doctype" in text[:1000].lower():
-            raise ValueError("response is HTML, not CSV")
-        parsed = parse_funding_csv(text)
-    except ValueError as exc:
+    observations = []
+    for row in all_rows:
+        if row.get("SECID") != "IMOEXF" or row.get("BOARDID") != "RFUD":
+            raise ValueError(
+                f"Unexpected instrument/board in funding history: "
+                f"{row.get('SECID')}/{row.get('BOARDID')}"
+            )
+        trade_date = str(row.get("TRADEDATE") or "")
+        if not trade_date:
+            raise ValueError("MOEX ISS returned a row without TRADEDATE")
+        if not (start.isoformat() <= trade_date <= end.isoformat()):
+            raise ValueError(f"Out-of-range funding date: {trade_date}")
+        raw = row.get("SWAPRATE")
+        raw_curr = row.get("SWAPRATE_CURR")
+        observations.append({
+            "date": trade_date,
+            "swap_rate": None if raw is None else float(raw),
+            "swap_rate_curr": None if raw_curr is None else float(raw_curr),
+            "board": row["BOARDID"],
+            "secid": row["SECID"],
+        })
+
+    dates = [item["date"] for item in observations]
+    if dates != sorted(dates):
+        raise ValueError("MOEX ISS funding rows are not in ascending date order")
+    if len(set(dates)) != len(dates):
+        raise ValueError("MOEX ISS funding history contains duplicate trading dates")
+    if len(observations) != total:
+        raise ValueError(f"Fetched {len(observations)} rows but ISS cursor reports {total}")
+    if not observations or observations[0]["date"] != start.isoformat():
         raise ValueError(
-            f"MOEX export could not be parsed: {exc}; HTTP={response.status_code}; "
-            f"content-type={response.headers.get('Content-Type')}; "
-            f"bytes={len(response.content)}; final_url={response.url}; "
-            f"response_preview={preview!r}"
-        ) from exc
+            f"Funding history does not start on requested first date {start.isoformat()}"
+        )
+    if any(item["swap_rate"] is None for item in observations):
+        missing = [item["date"] for item in observations if item["swap_rate"] is None]
+        raise ValueError(f"SWAPRATE is missing on {len(missing)} trading dates: {missing[:10]}")
 
+    values = [float(item["swap_rate"]) for item in observations]
+    curr_values = [float(item["swap_rate_curr"]) for item in observations
+                   if item["swap_rate_curr"] is not None]
     report = {
-        "source_url": response.url,
+        "schema_version": 1,
+        "source": "Official MOEX ISS historical trading results",
+        "source_url": ISS_URL,
         "instrument": "IMOEXF",
+        "board": "RFUD",
         "requested_from": start.isoformat(),
         "requested_till": end.isoformat(),
-        "http_status": response.status_code,
-        "content_type": response.headers.get("Content-Type"),
-        "csv_bytes": len(response.content),
-        "funding_unit_note": (
-            "Raw SwapRate values are preserved as returned. No lot multiplier "
-            "or sign transformation is applied pending schema/settlement validation."
+        "rows_total": total,
+        "rows_received": len(observations),
+        "first_date": dates[0],
+        "last_date": dates[-1],
+        "unique_dates": len(set(dates)),
+        "swaprate_non_null": len(values),
+        "swaprate_curr_non_null": len(curr_values),
+        "swaprate_min": min(values),
+        "swaprate_max": max(values),
+        "swaprate_mean": statistics.fmean(values),
+        "swaprate_curr_min": min(curr_values) if curr_values else None,
+        "swaprate_curr_max": max(curr_values) if curr_values else None,
+        "observations": observations,
+        "unit_note": (
+            "Raw SWAPRATE and SWAPRATE_CURR are preserved exactly as numeric ISS "
+            "values. The backtest applies SWAPRATE × contract lot volume only after "
+            "validating the official MOEX settlement formula and instrument lot."
         ),
-        **{key: value for key, value in parsed.items() if key != "observations"},
-        "observations": parsed["observations"],
     }
-    json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({key: value for key, value in report.items() if key != "observations"}, ensure_ascii=False, indent=2))
-    print(f"Saved raw CSV: {csv_path}")
-    print(f"Saved audit JSON: {json_path}")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    raw_path = output_dir / "imoexf-funding-raw.json"
+    audit_path = output_dir / "imoexf-funding-audit.json"
+    raw_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    audit = {key: value for key, value in report.items() if key != "observations"}
+    audit_path.write_text(json.dumps(audit, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(audit, ensure_ascii=False, indent=2))
+    print(f"Saved raw ISS funding history: {raw_path}")
+    print(f"Saved funding audit: {audit_path}")
     return report
 
 
@@ -173,9 +193,11 @@ def main() -> int:
     parser.add_argument("--to-date", default=date.today().isoformat())
     parser.add_argument("--output-dir", default=".")
     args = parser.parse_args()
-    start = date.fromisoformat(args.from_date)
-    end = date.fromisoformat(args.to_date)
-    download_export(start, end, Path(args.output_dir))
+    download_history(
+        date.fromisoformat(args.from_date),
+        date.fromisoformat(args.to_date),
+        Path(args.output_dir),
+    )
     return 0
 
 
