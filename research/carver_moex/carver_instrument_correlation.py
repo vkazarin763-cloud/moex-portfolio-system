@@ -100,7 +100,7 @@ def build_instrument_correlation_history(
     instruments = sorted(daily_pnl_by_instrument)
     if len(instruments) < 2:
         raise ValueError("at least two instruments are required")
-    weekly = {name: _weekly_index_returns(values) for name, values in daily_pnl_by_instrument.items()}
+    if any(not values for values in daily_pnl_by_instrument.values()):\n        raise ValueError("each instrument requires non-empty daily P/L history")\n    weekly = {name: _weekly_index_returns(values) for name, values in daily_pnl_by_instrument.items()}
     all_weeks = sorted(set().union(*(set(values) for values in weekly.values())))
     history = []
     for end_index, week in enumerate(all_weeks):
