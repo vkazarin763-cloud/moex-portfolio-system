@@ -10,6 +10,7 @@ from research.carver_moex.carver_robustness import (
     build_idm_segment_summary,
     build_rule_weight_sensitivity,
     build_rule_weight_subsystem_pnl_sensitivity,
+    build_portfolio_weight_idm_sensitivity,
 )
 
 
@@ -26,15 +27,20 @@ def build_robustness_report(
         for name, report in idm["reports"].items()
     }
     pnl_sensitivity = None
+    portfolio_sensitivity = None
     if market_payload is not None and funding_payloads is not None:
         pnl_sensitivity = build_rule_weight_subsystem_pnl_sensitivity(
             market_payload, funding_payloads, backtest["instruments"], ewmac
+        )
+        portfolio_sensitivity = build_portfolio_weight_idm_sensitivity(
+            pnl_sensitivity, idm["reports"]
         )
     return {
         "schema_version": 1,
         "status": "research_diagnostic_only",
         "rule_weight_sensitivity": rule_sensitivity,
         "rule_weight_subsystem_pnl_sensitivity": pnl_sensitivity,
+        "portfolio_weight_idm_sensitivity": portfolio_sensitivity,
         "idm_time_segments": idm_segments,
         "candidate_instrument_weights_are_approved": False,
         "ewmac_rule_weights_are_approved": False,
