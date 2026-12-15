@@ -64,7 +64,7 @@ class PerpetualBacktestTests(unittest.TestCase):
         self.assertEqual(long_result["funding_pnl_rub_per_contract"], -5.0)
         self.assertEqual(short_result["funding_pnl_rub_per_contract"], 5.0)
         self.assertEqual(long_result["net_pnl_rub_per_contract"], -5.8)
-        self.assertEqual(short_result["net_pnl_rub_per_contract"], 5.0)
+        self.assertEqual(short_result["net_pnl_rub_per_contract"], 4.2)
 
     def test_weekend_candles_without_settlement_rows_do_not_create_funding(self):
         bars = [
