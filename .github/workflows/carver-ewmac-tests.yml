@@ -9,6 +9,8 @@ on:
       - "research/carver_moex/carver_portfolio.py"
       - "research/carver_moex/carver_forecast_combination.py"
       - "research/carver_moex/carver_subsystem_returns.py"
+      - "research/carver_moex/carver_instrument_correlation.py"
+      - "tests/test_carver_moex_instrument_correlation.py"
       - "tests/test_carver_moex_subsystem_returns.py"
       - "tests/test_carver_moex_ewmac.py"
       - "tests/test_carver_moex_portfolio.py"
@@ -48,3 +50,4 @@ jobs:
           python -m unittest discover -s tests -p "test_carver_moex_portfolio.py" -v
           python -m unittest discover -s tests -p "test_carver_moex_forecast_combination.py" -v
           python -m unittest discover -s tests -p "test_carver_moex_subsystem_returns.py" -v
+          python -m unittest discover -s tests -p "test_carver_moex_instrument_correlation.py" -v
