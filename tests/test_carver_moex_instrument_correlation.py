@@ -34,7 +34,8 @@ class CarverInstrumentCorrelationTests(unittest.TestCase):
         short = build_instrument_correlation_history(
             {"A": dict(list(a.items())[:19]), "B": dict(list(b.items())[:19])}
         )
-        self.assertIsNone(short["latest"]["correlations"]["A"]["B"])
+        self.assertEqual(short["latest"]["correlations"]["A"]["B"], 0.99)
+        self.assertEqual(short["latest"]["observation_counts"]["A"]["B"], 18)
         full = build_instrument_correlation_history({"A": a, "B": b})
         prefix = build_instrument_correlation_history(
             {"A": dict(list(a.items())[:25]), "B": dict(list(b.items())[:25])}
