@@ -7,9 +7,11 @@ on:
     paths:
       - "research/carver_moex/fetch_perpetual_universe.py"
       - "research/carver_moex/fetch_imoexf_funding.py"
+      - "research/carver_moex/fetch_fx_perpetual_funding.py"
       - "research/carver_moex/strategy_backtest_perpetuals.py"
       - "tests/test_carver_moex_perpetual_backtest.py"
       - "tests/test_carver_moex_imoexf_funding.py"
+      - "tests/test_carver_moex_fx_perpetual_funding.py"
       - ".github/workflows/carver-perpetual-universe-audit.yml"
   workflow_dispatch:
 
