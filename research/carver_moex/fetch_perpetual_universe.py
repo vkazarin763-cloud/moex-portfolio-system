@@ -54,16 +54,13 @@ def _get_json(session: requests.Session, url: str, *, attempts: int = 5) -> dict
 
 
 def fetch_metadata(secid: str, session: requests.Session) -> dict:
-    # Preserve the exact SECID; keep both instrument description and live
-    # market-data fields so contract metadata can be checked before P/L math.
-    instrument = _get_json(session, f"{BASE}/securities/{secid}.json")
+    # The exact FORTS security response already contains the primary-board
+    # contract parameters and marketdata. Avoid a second description endpoint.
     market = _get_json(
         session,
         f"{BASE}/engines/futures/markets/forts/securities/{secid}.json",
     )
     return {
-        "instrument_description": _block_rows(instrument, "description"),
-        "instrument_boards": _block_rows(instrument, "boards"),
         "market_security": _block_rows(market, "securities"),
         "marketdata": _block_rows(market, "marketdata"),
     }
