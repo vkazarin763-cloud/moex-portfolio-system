@@ -30,34 +30,66 @@ CONTRACTS = [
 ]
 
 
+def _write_checkpoint(bars: dict[str, list[dict]], quality: list[dict]) -> None:
+    """Persist every completed contract so a later timeout cannot erase progress."""
+    downloaded = [item["secid"] for item in CONTRACTS if item["secid"] in bars]
+    raw = {
+        "schema_version": 1,
+        "source": "MOEX ISS",
+        "contracts": CONTRACTS,
+        "downloaded_contracts": downloaded,
+        "daily_bars": bars,
+    }
+    Path("carver-si-2023-2026-raw.json").write_text(
+        json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    partial = {
+        "schema_version": 1,
+        "source": "MOEX ISS",
+        "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+        "status": "partial" if len(downloaded) < len(CONTRACTS) else "complete",
+        "downloaded_contracts": downloaded,
+        "missing_contracts": [item["secid"] for item in CONTRACTS if item["secid"] not in bars],
+        "contract_history_quality": quality,
+        "roll_audit": None,
+        "limitations": [
+            "Partial checkpoint only; no roll conclusions until all contracts are fetched.",
+            "Daily OHLCV does not reveal executable bid/ask spread or actual roll slippage.",
+            "Historical ISS availability may vary by endpoint and subscription entitlement.",
+        ],
+    }
+    Path("carver-si-2023-2026-audit.json").write_text(
+        json.dumps(partial, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+
 def main() -> int:
     bars: dict[str, list[dict]] = {}
     quality: list[dict] = []
     for index, contract in enumerate(CONTRACTS):
+        ticker = contract["secid"]
+        if ticker in bars:
+            continue
         expiry = date.fromisoformat(contract["expiry_date"])
-        # Include the previous expiry window for incoming contracts so adjacent
-        # contracts can be compared on the same observed sessions.
         start = (
             date.fromisoformat(CONTRACTS[index - 1]["expiry_date"]) - timedelta(days=20)
             if index else expiry - timedelta(days=20)
         )
         end = expiry + timedelta(days=1)
-        ticker = contract["secid"]
         rows = fetch_daily_candles(ticker, start.isoformat(), end.isoformat())
         bars[ticker] = rows
         quality.append(audit_candles(ticker, rows))
-        print(f"{ticker}: {len(rows)} daily candles ({start}..{end})", flush=True)
-        time.sleep(0.2)
+        _write_checkpoint(bars, quality)
+        print(f"{ticker}: {len(rows)} daily candles ({start}..{end}); checkpoint saved", flush=True)
+        time.sleep(1.0)
 
     payload = {"contracts": CONTRACTS, "daily_bars": bars}
-    Path("carver-si-2023-2026-raw.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
     roll = audit_roll_calendar(payload)
     report = {
         "schema_version": 1,
         "source": "MOEX ISS",
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+        "status": "complete",
         "contract_history_quality": quality,
         "roll_audit": roll,
         "limitations": [
@@ -82,7 +114,6 @@ def main() -> int:
             flush=True,
         )
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
