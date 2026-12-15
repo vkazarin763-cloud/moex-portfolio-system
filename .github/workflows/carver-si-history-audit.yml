@@ -15,7 +15,9 @@ on:
     branches:
       - main
     paths:
-      - "research/carver_moex/**"
+      - "research/carver_moex/fetch_si_roll_history.py"
+      - "research/carver_moex/strategy_backtest.py"
+      - "research/carver_moex/strategy_backtest_quarterly.py"
       - "tests/test_carver_moex_strategy_backtest.py"
       - "tests/test_carver_moex_quarterly_roll_backtest.py"
       - ".github/workflows/carver-si-history-audit.yml"
@@ -114,7 +116,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: carver-si-imoexf-funding-history-audit
+          name: carver-si-history-audit
           path: |
             carver-si-2023-2026-raw.json
             carver-si-2023-2026-audit.json
