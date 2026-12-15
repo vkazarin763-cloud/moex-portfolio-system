@@ -32,10 +32,25 @@ def _block_rows(payload: dict, block_name: str) -> list[dict]:
     return [dict(zip(cols, row)) for row in block.get("data", [])]
 
 
-def _get_json(session: requests.Session, url: str) -> dict:
-    response = session.get(url, params={"iss.meta": "off"}, timeout=(10, 60))
-    response.raise_for_status()
-    return response.json()
+def _get_json(session: requests.Session, url: str, *, attempts: int = 5) -> dict:
+    last_error = None
+    for attempt in range(attempts):
+        try:
+            response = session.get(url, params={"iss.meta": "off"}, timeout=(15, 60))
+            response.raise_for_status()
+            return response.json()
+        except requests.RequestException as exc:
+            last_error = exc
+            if attempt + 1 >= attempts:
+                break
+            delay = 3 * (2 ** attempt)
+            print(
+                f"MOEX metadata request failed ({attempt + 1}/{attempts}); "
+                f"retrying in {delay}s: {exc}",
+                flush=True,
+            )
+            time.sleep(delay)
+    raise RuntimeError(f"MOEX metadata request failed after {attempts} attempts: {last_error}")
 
 
 def fetch_metadata(secid: str, session: requests.Session) -> dict:
