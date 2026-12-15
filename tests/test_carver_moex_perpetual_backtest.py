@@ -1,0 +1,64 @@
+import unittest
+
+from research.carver_moex.strategy_backtest_perpetuals import (
+    contract_values,
+    _sell_fee_rub,
+    run_perpetual_backtest,
+)
+
+
+class PerpetualBacktestTests(unittest.TestCase):
+    def test_contract_values_use_moex_min_step_and_step_price(self):
+        values = contract_values({"MINSTEP": 0.001, "STEPPRICE": 1.0, "LOTVOLUME": 1000})
+        self.assertEqual(values["point_value_rub"], 1000.0)
+        self.assertEqual(values["tick_value_rub"], 1.0)
+        self.assertEqual(values["lot_volume"], 1000.0)
+
+    def test_finam_fee_is_sell_side_turnover_only(self):
+        self.assertAlmostEqual(_sell_fee_rub(12.394, 1, 1000), 9.9152)
+        self.assertEqual(_sell_fee_rub(12.394, 0, 1000), 0.0)
+
+    def test_backtest_has_full_and_oos_results_for_all_cost_scenarios(self):
+        bars = []
+        price = 100.0
+        for i in range(140):
+            price += 0.4 if (i // 12) % 2 == 0 else -0.15
+            bars.append({
+                "begin": f"2025-01-{(i % 28) + 1:02d} 00:00:00",
+                "open": price, "high": price + 1, "low": price - 1,
+                "close": price, "volume": 1000,
+            })
+        # Use unique ascending dates for a compact deterministic test series.
+        from datetime import date, timedelta
+        start = date(2025, 1, 1)
+        for i, row in enumerate(bars):
+            row["begin"] = (start + timedelta(days=i)).isoformat() + " 00:00:00"
+        payload = {
+            "daily_bars": {"TESTF": bars},
+            "metadata": {"TESTF": {"market_security": [{
+                "SECID": "TESTF", "BOARDID": "RFUD",
+                "MINSTEP": 0.01, "STEPPRICE": 10.0, "LOTVOLUME": 1000,
+            }]}},
+        }
+        report = run_perpetual_backtest(payload)
+        self.assertEqual(len(report["results"]), 24)
+        self.assertEqual({r["sample"] for r in report["results"]},
+                         {"full", "out_of_sample_last_40pct"})
+        for cost in (0.5, 1.0, 2.0):
+            self.assertEqual(sum(r["cost_ticks_per_side"] == cost for r in report["results"]), 8)
+
+    def test_rejects_mismatched_metadata_sec_id(self):
+        payload = {
+            "daily_bars": {"TESTF": [{"begin": f"2025-01-{i:02d}", "close": 100,
+                "high": 101, "low": 99, "open": 100, "volume": 1} for i in range(1, 101)]},
+            "metadata": {"TESTF": {"market_security": [{
+                "SECID": "OTHER", "BOARDID": "RFUD",
+                "MINSTEP": 0.01, "STEPPRICE": 10, "LOTVOLUME": 1000,
+            }]}},
+        }
+        with self.assertRaises(ValueError):
+            run_perpetual_backtest(payload)
+
+
+if __name__ == "__main__":
+    unittest.main()
