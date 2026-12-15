@@ -29,6 +29,12 @@ Use exponentially weighted moving-average crossovers (EWMAC), not a binary sign 
 
 Primary author source: https://qoppac.blogspot.com/2017/06/some-more-trading-rules.html
 
+### Book example parameter set
+
+The author's public `systematictradingexamples/ewmac.py` example (explicitly labelled chapter 7 / appendix B of *Systematic Trading*) uses daily data, EWMA spans `Lfast` and `Lslow = 4 × Lfast`, and an EWMA standard deviation of daily price changes with span 25. The author's companion `common.py` labels the fixed coefficients as Table 49: EWMAC(2,8)=10.6; (4,16)=7.5; (8,32)=5.3; (16,64)=3.75; (32,128)=2.65; (64,256)=1.87. The example uses the stitched futures price series, raw EWMAC = fast EWMA minus slow EWMA, divides by price-change volatility, multiplies by the rule scalar, and caps at +/-20.
+
+Implementation convention: the new module uses adjusted EWMA weights and an unbiased weighted standard deviation, matching the default semantics of the author's legacy pandas example as closely as practical. This is documented as an implementation convention, not a claim that every initialization detail is specified in the book. Past forecasts are prefix-invariant and use no future observations.
+
 ### Forecast scaling
 
 Carver describes scaling a raw rule forecast so its average absolute value is normally 10, then capping forecasts at +/-20. His detailed implementation discussion prefers a rolling/expanding median-based estimate for robustness, pools instruments when the rule is expected to be comparable across markets, and warns against estimating the scalar from too little history.
