@@ -148,6 +148,34 @@ def _series_metrics(history: list[dict], field: str, *, start_date: str | None =
     }
 
 
+
+def _six_month_segments(history: list[dict], field: str, *, oos_start: str) -> dict:
+    """Summarize non-overlapping calendar half-years without carrying DD across segments."""
+    dates = sorted({str(row["date"]) for row in history})
+    if not dates:
+        return {}
+    first_year, last_year = int(dates[0][:4]), int(dates[-1][:4])
+    result = {}
+    for year in range(first_year, last_year + 1):
+        for half, start, end in (
+            ("H1", f"{year}-01-01", f"{year}-06-30"),
+            ("H2", f"{year}-07-01", f"{year}-12-31"),
+        ):
+            rows = [row for row in history if start <= str(row["date"]) <= end]
+            if not rows:
+                continue
+            result[f"{year}-{half}"] = {
+                "from": rows[0]["date"],
+                "to": rows[-1]["date"],
+                "full": _series_metrics(rows, field),
+                "out_of_sample": (
+                    _series_metrics(rows, field, start_date=oos_start)
+                    if rows[-1]["date"] >= oos_start else None
+                ),
+            }
+    return result
+
+
 def build_rule_weight_subsystem_pnl_sensitivity(
     market_payload: dict,
     funding_payloads: dict[str, dict],
@@ -218,6 +246,9 @@ def build_rule_weight_subsystem_pnl_sensitivity(
                 "gross_plus_funding_full": _series_metrics(history, "gross_plus_funding_rub_per_1rub_daily_target"),
                 "cost_ticks_per_side": cost_ticks_per_side,
                 "sample": subsystem["sample"],
+                "six_month_segments": _six_month_segments(
+                    history, "net_pnl_rub_per_1rub_daily_target", oos_start=oos_start
+                ),
                 "positions_are_executable_contracts": False,
             }
             net_series[secid] = {
