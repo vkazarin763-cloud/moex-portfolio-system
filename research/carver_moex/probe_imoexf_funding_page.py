@@ -80,7 +80,10 @@ def main() -> None:
     try:
         module = session.get(module_url, timeout=(15, 60))
         describe("lazy ContractResults module", module)
-        for term in ("SwapRate", "contractresults", "funding", "api/", "fetch(", "axios", "iss", "tradingresults", "export", "download"):
+        print("LAZY MODULE FINAL URL:", module.url)
+        print("LAZY MODULE SIZE:", len(module.content))
+        print("LAZY MODULE PREFIX:", repr(module.text[:1200]))
+        for term in ("SwapRate", "contractresults", "funding", "api/", "fetch(", "axios", "iss", "tradingresults", "export", "download", "https://", "http://", "baseURL", "baseUrl", "url:", "endpoint"):
             hits = list(re.finditer(re.escape(term), module.text, re.I))
             if hits:
                 print(f"CONTRACT RESULTS MODULE term {term}: {len(hits)}")
