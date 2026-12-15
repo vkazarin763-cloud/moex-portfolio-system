@@ -1,7 +1,7 @@
 import unittest
 from datetime import date, timedelta
 
-from research.carver_moex.strategy_backtest import run_backtest
+from research.carver_moex.strategy_backtest import run_backtest, _finam_sell_fee_rub
 
 
 class StrategyBacktestTests(unittest.TestCase):
@@ -56,6 +56,11 @@ class StrategyBacktestTests(unittest.TestCase):
                                     rows[1]["net_pnl_rub_per_contract"])
             self.assertGreaterEqual(rows[1]["net_pnl_rub_per_contract"],
                                     rows[2]["net_pnl_rub_per_contract"])
+
+    def test_finam_sell_fee_does_not_apply_contract_multiplier_twice(self):
+        # Si's raw quote is already RUB per 1,000 USD lot.
+        self.assertAlmostEqual(_finam_sell_fee_rub(80000, 1, 0.0008), 64.0)
+        self.assertAlmostEqual(_finam_sell_fee_rub(80000, 0, 0.0008), 0.0)
 
     def test_finam_fee_is_charged_on_sells_not_buys(self):
         bars = self.make_bars([100 + i * 0.25 for i in range(130)])
