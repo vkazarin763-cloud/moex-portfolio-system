@@ -344,7 +344,7 @@ def run_perpetual_backtest(
         "results": results,
         "carver_ewmac_forecasts": carver_ewmac_reports,
         "carver_subsystem_returns": carver_subsystem_returns,
-        "carver_subsystem_returns_status": ("research_diagnostic_only" if carver_subsystem_returns is not None else "skipped_requires_at_least_two_funded_instruments"),
+        "carver_subsystem_returns_status": ("research_diagnostic_only" if carver_subsystem_returns is not None else "skipped_requires_at_least_two_instruments" if len(instruments) < 2 else "skipped_requires_complete_funding_history"),
         "limitations": [
             "Legacy results are independent proxies, not Carver results. The separate EWMAC section contains forecasts only, not positions or P/L.",
             "Funding is included only for instruments with complete verified ISS history and validated FACEUNIT/LOTVOLUME metadata.",
