@@ -18,7 +18,7 @@ jobs:
   historical-si-audit:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 220
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout research branch
         uses: actions/checkout@v4
@@ -76,8 +76,6 @@ jobs:
                   break
               except requests.RequestException as exc:
                   if attempt == 4:
-                      # The history fetcher has its own retry policy. Do not let
-                      # this diagnostic probe prevent it from running.
                       print(f"WARNING: diagnostic probe exhausted retries: {exc}")
                       print("Continuing to history fetcher, which retries each contract independently.")
                       break
@@ -102,16 +100,27 @@ jobs:
             --output carver-si-quarterly-roll-aware-backtest.json
       - name: Run focused quarterly Si roll execution tests
         run: python -m unittest discover -s tests -p "test_carver_moex_quarterly_roll_backtest.py" -v
-      - name: Upload raw MOEX data and audit report
+      - name: Download public IMOEXF funding CSV history
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+          SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+        run: |
+          python -m research.carver_moex.fetch_imoexf_funding \
+            --from-date 2023-11-14 \
+            --to-date 2026-12-14 \
+            --output-dir .
+      - name: Upload raw MOEX data and audit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: carver-si-2023-2026-history-audit
+          name: carver-si-imoexf-funding-history-audit
           path: |
             carver-si-2023-2026-raw.json
             carver-si-2023-2026-audit.json
             carver-si-2023-2026-continuous.json
             carver-si-strategy-backtest.json
             carver-si-quarterly-roll-aware-backtest.json
+            imoexf-funding-raw.csv
+            imoexf-funding-audit.json
           if-no-files-found: warn
           retention-days: 14
