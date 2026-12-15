@@ -143,3 +143,80 @@ def expanding_fdm(
         smoothed = alpha * raw + (1.0 - alpha) * smoothed
         result.append({"fdm": smoothed, "raw_fdm": raw, "observations": len(history), "warmup": False})
     return result
+
+def build_pooled_weekly_fdm(
+    instrument_forecasts: list[dict],
+    rule_names: list[str],
+    weights: dict[str, float],
+    *,
+    min_periods: int = 20,
+    maximum: float = 2.5,
+    smoothing_span: int = 125,
+) -> dict[str, list[dict]]:
+    """Pool the last available forecast per ISO week across instruments.
+
+    Every instrument's forecast for a given week uses one shared FDM estimated
+    only from pooled instrument-week rows strictly earlier than that week.
+    This is deliberately separate from position generation.
+    """
+    from datetime import date
+
+    if not instrument_forecasts:
+        raise ValueError("instrument forecast histories are required")
+    weekly: dict[tuple[int, int], list[dict]] = {}
+    seen_secids = set()
+    for instrument in instrument_forecasts:
+        secid = str(instrument.get("secid") or "")
+        if not secid or secid in seen_secids:
+            raise ValueError("instrument SECIDs must be non-empty and unique")
+        seen_secids.add(secid)
+        latest_by_week = {}
+        for row in instrument.get("history", []):
+            day = date.fromisoformat(str(row["date"])[:10])
+            values = row.get("rule_forecasts") or {}
+            if any(name not in values or values[name] is None for name in rule_names):
+                continue
+            forecasts = {name: float(values[name]) for name in rule_names}
+            if any(not math.isfinite(v) or abs(v) > 20.0 for v in forecasts.values()):
+                raise ValueError("pooled component forecasts must be finite and capped at +/-20")
+            week = day.isocalendar()[:2]
+            latest_by_week[week] = {"secid": secid, "date": day.isoformat(), **forecasts}
+        for week, row in latest_by_week.items():
+            weekly.setdefault(week, []).append(row)
+
+    weight_values = [float(weights[name]) for name in rule_names]
+    if set(rule_names) != set(weights) or not rule_names:
+        raise ValueError("rule names and forecast weights must match")
+    if any(not math.isfinite(w) or w < 0 for w in weight_values) or not math.isclose(sum(weight_values), 1.0, abs_tol=1e-9):
+        raise ValueError("forecast weights must be non-negative and sum to one")
+    if min_periods < 2 or smoothing_span < 1:
+        raise ValueError("min_periods must be >= 2 and smoothing_span must be positive")
+
+    alpha = 2.0 / (smoothing_span + 1.0)
+    smoothed = 1.0
+    pooled_history: list[dict[str, float]] = []
+    output = {secid: [] for secid in sorted(seen_secids)}
+    for week in sorted(weekly):
+        current_rows = sorted(weekly[week], key=lambda row: row["secid"])
+        warmup = len(pooled_history) < min_periods
+        raw_fdm = 1.0
+        if not warmup:
+            correlation = forecast_correlation_matrix(pooled_history, rule_names, floor_at_zero=True)
+            raw_fdm = forecast_diversification_multiplier(correlation, weight_values, maximum=maximum)
+            smoothed = alpha * raw_fdm + (1.0 - alpha) * smoothed
+        fdm = 1.0 if warmup else smoothed
+        for row in current_rows:
+            forecasts = {name: row[name] for name in rule_names}
+            combined = combine_forecasts(forecasts, weights, fdm)
+            output[row["secid"]].append({
+                "week": f"{week[0]}-W{week[1]:02d}",
+                "date": row["date"],
+                "fdm": round(fdm, 8),
+                "raw_fdm": round(raw_fdm, 8),
+                "pooled_prior_observations": len(pooled_history),
+                "warmup": warmup,
+                "combined_forecast": round(combined, 8),
+            })
+        pooled_history.extend({name: row[name] for name in rule_names} for row in current_rows)
+    return output
+
