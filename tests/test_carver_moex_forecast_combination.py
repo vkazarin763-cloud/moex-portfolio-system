@@ -52,7 +52,7 @@ class CarverForecastCombinationTests(unittest.TestCase):
             for i in range(35):
                 history.append({
                     "date": (date(2025, 1, 1) + timedelta(days=i)).isoformat(),
-                    "rule_forecasts": {"a": float(i + offset), "b": float((i * 7) % 17 + offset)},
+                    "rule_forecasts": {"a": float((i % 19) - 9 + offset), "b": float(((i * 7) % 17) - 8 + offset)},
                 })
             reports.append({"secid": secid, "history": history})
         weights = {"a": 0.5, "b": 0.5}
