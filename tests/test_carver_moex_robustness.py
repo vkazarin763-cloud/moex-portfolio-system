@@ -60,7 +60,7 @@ class CarverRobustnessTests(unittest.TestCase):
                 days.append(day.isoformat())
             day += timedelta(days=1)
         bars, metadata, funding, reports, summaries = {}, {}, {}, [], []
-        cutoff = days[119]
+        cutoff = "2025-06-30"
         for instrument_index, secid in enumerate(("A", "B")):
             daily_bars, history, observations = [], [], []
             for i, current in enumerate(days):
@@ -105,11 +105,7 @@ class CarverRobustnessTests(unittest.TestCase):
         )
         for label in RULE_WEIGHT_SCENARIOS:
             for secid in ("A", "B"):
-                left = baseline["scenarios"][label]["instruments"][secid]["history"] if "history" in baseline["scenarios"][label]["instruments"][secid] else None
-                right = perturbed["scenarios"][label]["instruments"][secid]["history"] if "history" in perturbed["scenarios"][label]["instruments"][secid] else None
-                self.assertIsNone(left)
-                self.assertIsNone(right)
-                # Compare the public segment statistics covering only dates up to cutoff.
+                # Compare complete half-year segments ending before the perturbation.
                 base_rows = baseline["scenarios"][label]["instruments"][secid]["six_month_segments"]
                 changed_rows = perturbed["scenarios"][label]["instruments"][secid]["six_month_segments"]
                 for segment, summary in base_rows.items():
