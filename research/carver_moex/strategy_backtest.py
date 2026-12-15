@@ -58,7 +58,7 @@ def _metrics(name, bars, signal, cost_ticks_per_side, start, sample,
         # A transition from long to short sells two contracts; short to long buys two.
         sell_units = max(previous - current, 0)
         tick_cost = turnover * cost_ticks_per_side
-        finam_cost = sell_units * raw_price * contract_size_usd * sell_rate
+        finam_cost = sell_units * raw_price * sell_rate
         gross.append(pnl)
         tick_costs.append(tick_cost)
         finam_costs.append(finam_cost)
@@ -90,7 +90,7 @@ def _metrics(name, bars, signal, cost_ticks_per_side, start, sample,
         "cost_ticks_per_side": cost_ticks_per_side,
         "finam_futures_buy_rate": FINAM_FUTURES_BUY_RATE,
         "finam_futures_sell_rate": sell_rate,
-        "si_contract_size_usd": contract_size_usd,
+        "si_contract_size_usd": contract_size_usd,\n        "finam_sell_fee_basis_rub_per_contract": "raw Si close is already RUB per 1000 USD lot",
         "position_changes": sum(1 for i in range(start, len(pos)) if pos[i] != pos[i-1]),
         "turnover_units_including_final_exit": changes,
         "active_days": sum(bool(x) for x in pos[start:]),
@@ -102,7 +102,7 @@ def _metrics(name, bars, signal, cost_ticks_per_side, start, sample,
         "max_drawdown_rub_per_contract": round(max_dd, 2),
         "annualized_daily_sharpe": round(_mean(net)/sd*math.sqrt(252), 3) if sd else 0.0,
         "win_days_pct": round(100*sum(x > 0 for x in net)/len(net), 2) if net else 0.0,
-        "note": "Finam fee is modeled only on sell transactions at 0.08% of Si contract notional; buy fee is 0%. Tick costs remain sensitivity proxies, not observed spread/slippage."
+        "note": "Finam fee is modeled only on sell transactions at 0.08% of raw Si close; MOEX quotes Si in RUB per 1000 USD lot, so do not multiply by 1000 again. Buy fee is 0%. Tick costs remain sensitivity proxies, not observed spread/slippage."
     }
 
 
@@ -150,7 +150,7 @@ def run_backtest(payload, cost_scenarios=(0.5, 1.0, 2.0),
             "tick_cost_scenarios_per_side": list(cost_scenarios),
             "finam_futures_buy_rate": FINAM_FUTURES_BUY_RATE,
             "finam_futures_sell_rate": finam_futures_sell_rate,
-            "finam_sell_fee_basis": "raw Si close in RUB per USD x 1000 USD contract size",
+            "finam_sell_fee_basis": "raw Si close in RUB per 1000 USD lot; MOEX quotes Si in RUB per lot",
             "finam_sell_fee_status": "user-supplied working assumption; 0% buy and 0.08% sell",
             "spread_slippage_status": "not observable in daily OHLCV; tick-cost scenarios are proxies"
         },
