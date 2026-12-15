@@ -155,7 +155,25 @@ def run_perpetual_backtest(
         non_settlement_bar_dates = []
         if secid == "IMOEXF" and funding_by_date is not None:
             funding_end = max(funding_by_date)
-            bars = [row for row in bars if str(row["begin"])[:10] <= funding_end]
+            future_bar_dates = [day for day in dates if day > funding_end]
+            if future_bar_dates:
+                requested_till = str(funding_payload.get("requested_till") or "")
+                if not requested_till or dates[-1] != requested_till:
+                    raise ValueError(
+                        "IMOEXF funding coverage incomplete: candles extend beyond "
+                        "the last official settlement date without a current-date boundary"
+                    )
+                from datetime import date
+                unexpected_future = [
+                    day for day in future_bar_dates[:-1]
+                    if date.fromisoformat(day).weekday() < 5
+                ]
+                if unexpected_future:
+                    raise ValueError(
+                        f"IMOEXF funding coverage incomplete after last settlement: "
+                        f"{unexpected_future[:10]}"
+                    )
+                bars = [row for row in bars if str(row["begin"])[:10] <= funding_end]
             dates = [str(row["begin"])[:10] for row in bars]
             if not dates or dates[0] < min(funding_by_date):
                 raise ValueError("IMOEXF candle history begins before verified funding coverage")
