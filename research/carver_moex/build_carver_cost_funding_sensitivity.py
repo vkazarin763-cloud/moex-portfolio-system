@@ -16,13 +16,14 @@ def build_cost_funding_report(backtest: dict, market: dict, funding_items: list[
     funding = {item["instrument"]: item for item in funding_items}
     idm_reports = build_idm_report(backtest)["reports"]
     variants = {}
-    for ticks in (0.5, 1.0, 2.0):
-        for funding_enabled in (True, False):
-            variant_funding = funding if funding_enabled else {
+    funding_scenarios = {"base": 1.0, "half": 0.5, "zero": 0.0, "reversed_half": -0.5}
+    for ticks in (0.5, 1.0, 2.0, 3.0, 4.0):
+        for funding_label, funding_factor in funding_scenarios.items():
+            variant_funding = {
                 secid: {
                     **item,
                     "observations": [
-                        {**row, "swap_rate": 0.0}
+                        {**row, "swap_rate": float(row["swap_rate"]) * funding_factor}
                         for row in item["observations"]
                     ],
                 }
@@ -34,10 +35,10 @@ def build_cost_funding_report(backtest: dict, market: dict, funding_items: list[
                 cost_ticks_per_side=ticks,
             )
             portfolio = build_portfolio_weight_idm_sensitivity(pnl, idm_reports)
-            label = f"ticks_{ticks:g}_funding_{'on' if funding_enabled else 'off'}"
+            label = f"ticks_{ticks:g}_funding_{funding_label}"
             variants[label] = {
                 "ticks_per_execution_side": ticks,
-                "official_funding_included": funding_enabled,
+                "funding_scenario": funding_label,
                 "cost_model": pnl["cost_model"],
                 "out_of_sample_common_start": pnl["out_of_sample_common_start"],
                 "instrument_results": {
@@ -59,15 +60,15 @@ def build_cost_funding_report(backtest: dict, market: dict, funding_items: list[
         "status": "research_diagnostic_only",
         "variants": variants,
         "comparisons": {
-            "funding_effect": "Compare funding_on vs funding_off at the same tick cost. This isolates official SWAPRATE cashflows while keeping price P/L and trading-cost assumptions unchanged.",
-            "tick_cost_effect": "Compare 0.5, 1.0 and 2.0 ticks per execution side with funding status held constant.",
+            "funding_effect": "Compare base, half-rate, zero-rate and sign-reversed half-rate SWAPRATE scenarios at the same tick cost; zero and reversal are counterfactual stresses.",
+            "tick_cost_effect": "Compare 0.5, 1, 2, 3 and 4 ticks per side at each funding stress level.",
         },
         "limitations": [
             "All P/L is normalized per instrument to a 1-RUB daily cash-volatility target before candidate instrument weights and IDM; it is not account return or actual contract P/L.",
             "Fractional risk units are diagnostic and are not executable contracts.",
             "IDM is based on the equal-rule-weight subsystem correlation history and is held fixed across rule-weight scenarios.",
             "Tick costs are modeled proxies, not observed historical bid/ask fills; exchange fees, taxes, financing and market impact are not included.",
-            "Funding-off is a counterfactual diagnostic, not an available trading mode.",
+            "Half, zero and sign-reversed funding are mechanical counterfactual stresses, not forecasts of MOEX funding.",
             "No instrument weights, rule weights, capital target, positions or live orders are approved or generated.",
         ],
         "positions_generated": False,
@@ -90,6 +91,8 @@ def main() -> None:
     print(json.dumps({
         "status": report["status"],
         "variants": len(report["variants"]),
+        "ticks_per_side": [0.5, 1.0, 2.0, 3.0, 4.0],
+        "funding_scenarios": ["base", "half", "zero", "reversed_half"],
         "positions_generated": False,
     }, ensure_ascii=False))
 
