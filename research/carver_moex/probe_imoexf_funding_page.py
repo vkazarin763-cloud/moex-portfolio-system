@@ -103,6 +103,20 @@ def main() -> None:
     except requests.RequestException as exc:
         print("VENDOR BUNDLE FETCH ERROR", repr(exc))
 
+    # Shared app bundle may define the imported MOEX API service module.
+    app_url = BASE + "/js/newmoex/js/app.js?v=20261209125942345"
+    try:
+        app = session.get(app_url, timeout=(15, 60))
+        describe("newmoex app bundle API lookup", app)
+        for term in ("b413:function", '"b413":function', "history.cursor", "SwapRate", "issBaseUrl", "iss.moex.com", "api/"):
+            hits = [m.start() for m in re.finditer(re.escape(term), app.text, re.I)]
+            if hits:
+                print(f"APP BUNDLE TERM {term}: {len(hits)}")
+                for pos in hits[:20]:
+                    print(repr(app.text[max(0, pos-2200):pos+6000]))
+    except requests.RequestException as exc:
+        print("APP BUNDLE FETCH ERROR", repr(exc))
+
     # Search likely MOEX futures bundles for the data endpoint and table loader.
     likely_scripts = [src for src in script_sources if any(key in src for key in
         ("main-future", "library-future", "main-ru", "common.js", "main.js", "newmoex", "mx.assets", "mx.auth"))]
