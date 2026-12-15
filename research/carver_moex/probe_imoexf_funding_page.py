@@ -74,6 +74,21 @@ def main() -> None:
         print(f"HTML term {term}: {len(hits)}")
         for hit in hits[:4]:
             print(repr(page.text[max(0, hit.start()-300):hit.end()+500]))
+    # The app manifest exposes the lazy-loaded ContractResults view chunk.
+    # Fetch it explicitly: it is not listed as a script tag in the initial HTML.
+    module_url = BASE + "/js/newmoex/js/views-ContractResults.d76cf2e7.js"
+    try:
+        module = session.get(module_url, timeout=(15, 60))
+        describe("lazy ContractResults module", module)
+        for term in ("SwapRate", "contractresults", "funding", "api/", "fetch(", "axios", "iss", "tradingresults", "export", "download"):
+            hits = list(re.finditer(re.escape(term), module.text, re.I))
+            if hits:
+                print(f"CONTRACT RESULTS MODULE term {term}: {len(hits)}")
+                for hit in hits[:30]:
+                    print(repr(module.text[max(0, hit.start()-1000):hit.end()+1800]))
+    except requests.RequestException as exc:
+        print("CONTRACT RESULTS MODULE FETCH ERROR", repr(exc))
+
     # Search likely MOEX futures bundles for the data endpoint and table loader.
     likely_scripts = [src for src in script_sources if any(key in src for key in
         ("main-future", "library-future", "main-ru", "common.js", "main.js", "newmoex", "mx.assets", "mx.auth"))]
