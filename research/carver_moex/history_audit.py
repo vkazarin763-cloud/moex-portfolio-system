@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -32,6 +33,9 @@ def fetch_daily_candles(
     session: Any | None = None,
     page_size: int = PAGE_SIZE,
     max_pages: int = 1000,
+    max_retries: int = 5,
+    retry_backoff_seconds: float = 2.0,
+    sleep: Any = time.sleep,
 ) -> list[dict]:
     """Fetch all available daily candles in a date range, using ISS start offsets."""
     ticker = str(ticker or "").strip()
@@ -49,20 +53,30 @@ def fetch_daily_candles(
     all_rows: list[dict] = []
     offset = 0
     for _ in range(max_pages):
-        response = http.get(
-            url,
-            params={
-                "iss.meta": "off",
-                "interval": 24,
-                "from": from_date,
-                "till": till_date,
-                "start": offset,
-                "iss.only": "candles",
-                "candles.columns": CANDLE_COLUMNS,
-            },
-            timeout=30,
-        )
-        response.raise_for_status()
+        params = {
+            "iss.meta": "off",
+            "interval": 24,
+            "from": from_date,
+            "till": till_date,
+            "start": offset,
+            "iss.only": "candles",
+            "candles.columns": CANDLE_COLUMNS,
+        }
+        # Retry transient network/HTTP failures without disabling TLS verification.
+        for attempt in range(max_retries):
+            try:
+                response = http.get(url, params=params, timeout=(10, 60))
+                response.raise_for_status()
+                break
+            except requests.RequestException:
+                if attempt + 1 >= max_retries:
+                    raise
+                delay = retry_backoff_seconds * (2 ** attempt)
+                print(
+                    f"{ticker}: ISS request failed (attempt {attempt + 1}/{max_retries}); retrying in {delay:.0f}s",
+                    flush=True,
+                )
+                sleep(delay)
         payload = response.json()
         block = payload.get("candles", {})
         if not isinstance(block, dict):
