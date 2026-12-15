@@ -13,6 +13,11 @@ FINAM_FUTURES_SELL_RATE = 0.0008
 SI_CONTRACT_SIZE_USD = 1000.0
 
 
+def _finam_sell_fee_rub(raw_price, sell_units, sell_rate):
+    """Fee on a sell; Si raw quote is already RUB per 1,000 USD lot."""
+    return sell_units * raw_price * sell_rate
+
+
 def _mean(xs):
     return sum(xs) / len(xs) if xs else 0.0
 
@@ -58,7 +63,7 @@ def _metrics(name, bars, signal, cost_ticks_per_side, start, sample,
         # A transition from long to short sells two contracts; short to long buys two.
         sell_units = max(previous - current, 0)
         tick_cost = turnover * cost_ticks_per_side
-        finam_cost = sell_units * raw_price * sell_rate
+        finam_cost = _finam_sell_fee_rub(raw_price, sell_units, sell_rate)
         gross.append(pnl)
         tick_costs.append(tick_cost)
         finam_costs.append(finam_cost)
@@ -70,7 +75,7 @@ def _metrics(name, bars, signal, cost_ticks_per_side, start, sample,
     if start < len(pos) and pos[-1] != 0 and net:
         raw_price = float(bars[-1].get("close", bars[-1]["adjusted_close"]))
         final_sell_units = max(pos[-1], 0)
-        final_finam = final_sell_units * raw_price * contract_size_usd * sell_rate
+        final_finam = _finam_sell_fee_rub(raw_price, final_sell_units, sell_rate)
         final_tick = abs(pos[-1]) * cost_ticks_per_side
         tick_costs[-1] += final_tick
         finam_costs[-1] += final_finam
