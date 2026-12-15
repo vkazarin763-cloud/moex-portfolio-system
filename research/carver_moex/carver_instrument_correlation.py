@@ -119,8 +119,6 @@ def build_instrument_correlation_history(
                 y = [weekly[right][day] for day in common]
                 count = len(common)
                 corr = _ewma_pair_corr(x, y, span, min_periods) if count >= min_periods else None
-                if corr is not None and floor_at_zero and left != right:
-                    corr = max(0.0, corr)
                 if left == right and corr is not None:
                     corr = 1.0
                 row["correlations"][left][right] = round(corr, 8) if corr is not None else None
