@@ -1,6 +1,14 @@
 name: Carver MOEX historical Si roll audit
 
 on:
+  push:
+    branches:
+      - research/robert-carver-moex
+    paths:
+      - "research/carver_moex/**"
+      - "tests/test_carver_moex_strategy_backtest.py"
+      - "tests/test_carver_moex_quarterly_roll_backtest.py"
+      - ".github/workflows/carver-si-history-audit.yml"
   pull_request:
     branches:
       - main
@@ -16,7 +24,7 @@ permissions:
 
 jobs:
   historical-si-audit:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 220
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.number == 220) || (github.event_name == 'push' && github.ref == 'refs/heads/research/robert-carver-moex')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
