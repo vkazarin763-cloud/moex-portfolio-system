@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import re
-from urllib.parse import urljoin
 import requests
 
 BASE = "https://www.moex.com"
@@ -15,7 +14,7 @@ HEADERS = {
 }
 
 def describe(label: str, response: requests.Response) -> None:
-    print(f"\\n[{label}] status={response.status_code} bytes={len(response.content)} "
+    print(f"\n[{label}] status={response.status_code} bytes={len(response.content)} "
           f"type={response.headers.get('Content-Type')} url={response.url}")
     print("preview:", repr(response.text[:350]))
 
@@ -27,7 +26,7 @@ def main() -> None:
     describe("official trading-results page", page)
 
     html = page.text
-    for match in re.finditer(r'<form\\b[^>]*>|<input\\b[^>]*>|<select\\b[^>]*>|<a\\b[^>]*href=["\\']([^"\\']+)["\\'][^>]*>', html, re.I):
+    for match in re.finditer(r'<form\b[^>]*>|<input\b[^>]*>|<select\b[^>]*>|<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>', html, re.I):
         tag = match.group(0)
         if any(word in tag.lower() for word in ("day1", "day2", "code", "csv", "export", "contractresults")):
             print("PAGE ELEMENT:", tag[:700])
