@@ -150,14 +150,57 @@ def build_instrument_correlation_history(
                     value = max(0.0, value)
                 row["correlations"][left][right] = round(value, 8)
         history.append(row)
+    # correlation_over_time() defaults to annual fitting intervals (12M/365D).
+    # It estimates from an expanding history, then holds each estimate until
+    # the next annual fitting boundary. The first period has no estimate and
+    # uses the 0.99 boring-correlation fallback.
+    daily_dates = sorted(set().union(*(set(values) for values in daily_pnl_by_instrument.values())))
+    first_day = date.fromisoformat(daily_dates[0])
+    last_day = date.fromisoformat(daily_dates[-1])
+    boundaries = [last_day]
+    while boundaries[-1] - timedelta(days=365) >= first_day:
+        boundaries.append(boundaries[-1] - timedelta(days=365))
+    boundaries.reverse()
+    snapshots = []
+    if boundaries:
+        start_boundary = boundaries[0]
+        fallback = {
+            left: {right: (1.0 if left == right else 0.99) for right in instruments}
+            for left in instruments
+        }
+        snapshots.append({
+            "date": start_boundary.isoformat(),
+            "fit_end_exclusive": start_boundary.isoformat(),
+            "correlations": fallback,
+            "observation_counts": {
+                left: {right: 0 for right in instruments} for left in instruments
+            },
+            "no_data_fallback": True,
+        })
+        for boundary in boundaries[1:-1]:
+            eligible = [
+                row for row in history
+                if row["date"] < boundary.isoformat()
+            ]
+            if eligible:
+                selected = eligible[-1]
+                snapshots.append({
+                    "date": boundary.isoformat(),
+                    "fit_end_exclusive": boundary.isoformat(),
+                    "correlations": selected["correlations"],
+                    "observation_counts": selected["observation_counts"],
+                    "no_data_fallback": False,
+                })
     return {
-        "method": "Daily subsystem P/L -> cumulative index -> forward-filled Sunday weekly index levels -> weekly differences -> expanding EWMA Pearson correlation; pairwise observations.",
+        "method": "Daily subsystem P/L -> cumulative index -> forward-filled Sunday weekly index levels -> weekly differences -> expanding EWMA Pearson correlation (span 25 weekly observations, min 20); annual expanding refits (365D), held between refits.",
         "frequency": "W (Sunday week-end)",
+        "refit_frequency": "365D (pysystemtrade correlation_over_time default interval_frequency=12M)",
         "ewma_span_weekly_observations": span,
         "minimum_weekly_observations": min_periods,
         "cleaning": "Matches public pysystemtrade missing-correlation cleaning: average available off-diagonal correlation for active pairs; 0.99 fallback for inactive pairs or when no estimate exists.",
         "floor_at_zero": floor_at_zero,
-        "history": history,
-        "latest": history[-1] if history else None,
+        "weekly_history": history,
+        "history": snapshots,
+        "latest": snapshots[-1] if snapshots else None,
         "positions_or_idm_generated": False,
     }
