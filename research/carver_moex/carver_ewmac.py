@@ -88,6 +88,7 @@ def calculate_ewmac_forecasts(
     # The first price difference is undefined (price.shift(1)); do not inject
     # a synthetic zero return into the volatility estimator.
     volatility = [None] + _ewma_std_unbiased(price_changes[1:], volatility_span)
+    forecasts = {}
 
     for (fast_span, slow_span), scalar in selected_rules.items():
         if fast_span <= 0 or slow_span <= fast_span:
