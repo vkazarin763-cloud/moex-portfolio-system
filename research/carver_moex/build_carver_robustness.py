@@ -38,6 +38,19 @@ def build_robustness_report(
         "idm_time_segments": idm_segments,
         "candidate_instrument_weights_are_approved": False,
         "ewmac_rule_weights_are_approved": False,
+        "walk_forward_evaluation": {
+            "status": "causal_fixed_scenario_walk_forward",
+            "evaluation_windows": "Non-overlapping calendar half-years, with partial first/last windows retained and explicitly dated.",
+            "parameters": "Four rule-weight scenarios are declared in advance and held fixed; no weights are optimized or refit on evaluation windows.",
+            "causal_state": [
+                "Daily EWMAC forecasts use current and prior prices only.",
+                "Pooled weekly FDM is estimated from strictly earlier instrument-week observations and shared across instruments.",
+                "Subsystem positions use the prior session forecast, prior session percentage volatility, and prior available weekly FDM.",
+                "Funding and P/L are applied on the current official settlement date; future observations are not used to revise prior P/L.",
+            ],
+            "validation": "A future-data perturbation test changes only prices, funding and rule forecasts after a cutoff and asserts that all completed earlier half-year metrics remain identical.",
+            "interpretation": "This is a fixed-parameter causal walk-forward evaluation, not an adaptive parameter-selection exercise or proof of live performance.",
+        },
         "positions_generated": False,
         "capital_or_risk_sizing_performed": False,
         "limitations": [
