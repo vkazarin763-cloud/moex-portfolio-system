@@ -8,6 +8,7 @@ from pathlib import Path
 from statistics import mean, stdev
 
 from research.carver_moex.strategy_backtest import _signals
+from research.carver_moex.carver_ewmac import EWMAC_RULES, calculate_ewmac_forecasts
 
 FINAM_FUTURES_SELL_RATE = 0.0008
 COST_SCENARIOS = (0.5, 1.0, 2.0)
@@ -101,6 +102,47 @@ def _metrics(name: str, bars: list[dict], signal: list[int], *,
     }
 
 
+
+def build_carver_ewmac_forecast_history(bars: list[dict]) -> dict:
+    """Build six-rule Carver EWMAC forecast history and equal-weight combination."""
+    closes = [float(row["close"]) for row in bars]
+    calculated = calculate_ewmac_forecasts(closes)
+    rule_keys = [f"ewmac_{fast}_{slow}" for fast, slow in EWMAC_RULES]
+    history = []
+    for index, bar in enumerate(bars):
+        rule_values = {key: calculated["rules"][key]["capped_forecast"][index] for key in rule_keys}
+        available = [value for value in rule_values.values() if value is not None]
+        combined = sum(float(value) for value in available) / len(rule_keys) if len(available) == len(rule_keys) else None
+        history.append({
+            "date": str(bar["begin"])[:10],
+            "rule_forecasts": rule_values,
+            "combined_forecast": round(combined, 8) if combined is not None else None,
+        })
+    valid = [row for row in history if row["combined_forecast"] is not None]
+    last = history[-1] if history else None
+    return {
+        "method": calculated["method"],
+        "combination": "Equal-weight arithmetic mean of six individually scaled and capped EWMAC forecasts; only emitted when all six are available.",
+        "forecast_cap_per_rule": calculated["forecast_cap"],
+        "forecast_target_abs_mean_per_rule": calculated["forecast_scale_target_abs_mean"],
+        "volatility_span": calculated["volatility_span"],
+        "rule_parameters": [
+            {"name": f"ewmac_{fast}_{slow}", "fast_span": fast, "slow_span": slow, "forecast_scalar": scalar}
+            for (fast, slow), scalar in EWMAC_RULES.items()
+        ],
+        "valid_combined_forecast_days": len(valid),
+        "first_valid_combined_date": valid[0]["date"] if valid else None,
+        "last_combined_forecast": last["combined_forecast"] if last else None,
+        "last_rule_forecasts": last["rule_forecasts"] if last else {},
+        "history": history,
+        "positions_generated": False,
+        "limitations": [
+            "Forecast combination only; no contract sizing, volatility target, or portfolio allocation.",
+            "Fixed rule scalars are the author's public Table 49 example values, not recalibrated on this short MOEX sample.",
+            "Perpetual contract closes are used directly; no expiry stitching is required for these instruments.",
+        ],
+    }
+
 def run_perpetual_backtest(
     payload: dict,
     cost_scenarios=COST_SCENARIOS,
@@ -141,6 +183,7 @@ def run_perpetual_backtest(
     metadata = payload.get("metadata", {})
     results = []
     summaries = []
+    carver_ewmac_reports = []
     for secid, bars in instruments.items():
         if len(bars) < 100:
             raise ValueError(f"{secid}: at least 100 daily bars are required")
@@ -204,6 +247,8 @@ def run_perpetual_backtest(
             non_settlement_bar_dates = missing
         else:
             funding_start_index = 1
+        # Independent book-method forecast track, separate from proxy P/L.
+        carver_ewmac_reports.append({"secid": secid, **build_carver_ewmac_forecast_history(bars)})
         signals = _signals([
             {**row, "date": str(row["begin"])[:10],
              "adjusted_close": float(row["close"]),
@@ -263,8 +308,9 @@ def run_perpetual_backtest(
             "funding": ("Daily cashflow for each supplied instrument = -position × SWAPRATE × exact MOEX LOTVOLUME." if funding_audits else "NOT INCLUDED: run with verified public MOEX ISS funding histories."),
         },
         "results": results,
+        "carver_ewmac_forecasts": carver_ewmac_reports,
         "limitations": [
-            "This is an independent strategy proxy, not a reproduction of Robert Carver's proprietary book rules.",
+            "Legacy results are independent proxies, not Carver results. The separate EWMAC section contains forecasts only, not positions or P/L.",
             "Funding is included only for instruments with complete verified ISS history and validated FACEUNIT/LOTVOLUME metadata.",
             "Funding histories are retrieved from public MOEX ISS history endpoints; no paid data was accessed.",
             "Finam fee rate is a user-supplied working assumption; actual tariff basis and exchange charges are not independently verified.",
