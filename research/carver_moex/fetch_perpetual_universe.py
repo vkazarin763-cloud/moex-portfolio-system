@@ -60,10 +60,11 @@ def fetch_metadata(secid: str, session: requests.Session) -> dict:
         session,
         f"{BASE}/engines/futures/markets/forts/securities/{secid}.json",
     )
+    description = _get_json(session, f"{BASE}/securities/{secid}.json")
     return {
         "market_security": _block_rows(market, "securities"),
         "marketdata": _block_rows(market, "marketdata"),
-        "description": _block_rows(market, "description"),
+        "description": _block_rows(description, "description"),
     }
 
 
