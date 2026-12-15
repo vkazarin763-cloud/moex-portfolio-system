@@ -1,8 +1,4 @@
-"""Preliminary one-contract strategy screening for MOEX perpetual futures.
-
-Funding is deliberately excluded because historical SwapRate was not present
-in the public daily-candle response. Results are screening estimates only.
-"""
+"""One-contract strategy screening for MOEX perpetual futures with verified funding where available."""
 from __future__ import annotations
 
 import argparse
@@ -38,12 +34,13 @@ def _sell_fee_rub(raw_price: float, sell_units: int, lot_volume: float,
 
 def _metrics(name: str, bars: list[dict], signal: list[int], *,
              point_value: float, tick_value: float, lot_volume: float,
-             cost_ticks_per_side: float, start: int, sample: str) -> dict:
+             cost_ticks_per_side: float, start: int, sample: str,
+             funding_by_date: dict[str, float] | None = None) -> dict:
     pos = [0] * len(bars)
     for i in range(1, len(bars)):
         pos[i] = int(signal[i - 1])
 
-    gross, tick_costs, finam_costs, net = [], [], [], []
+    gross, tick_costs, finam_costs, funding_pnl, net = [], [], [], [], []
     equity = [0.0]
     for i in range(start, len(bars)):
         previous, current = pos[i - 1], pos[i]
@@ -56,7 +53,15 @@ def _metrics(name: str, bars: list[dict], signal: list[int], *,
         gross.append(pnl)
         tick_costs.append(tick_cost)
         finam_costs.append(finam_cost)
-        net.append(pnl - tick_cost - finam_cost)
+        trade_date = str(bars[i]["begin"])[:10]
+        if funding_by_date is not None and trade_date not in funding_by_date:
+            raise ValueError(f"Missing IMOEXF funding for held session {trade_date}")
+        funding_cashflow = (
+            -current * float(funding_by_date[trade_date]) * lot_volume
+            if funding_by_date is not None else 0.0
+        )
+        funding_pnl.append(funding_cashflow)
+        net.append(pnl - tick_cost - finam_cost + funding_cashflow)
         equity.append(equity[-1] + net[-1])
 
     # Final liquidation: close long = sell; close short = buy.
@@ -83,6 +88,7 @@ def _metrics(name: str, bars: list[dict], signal: list[int], *,
         "turnover_units_including_final_exit": sum(abs(pos[i] - pos[i - 1]) for i in range(start, len(pos))) + (abs(pos[-1]) if net and pos[-1] else 0),
         "active_days": sum(bool(x) for x in pos[start:]),
         "gross_pnl_rub_per_contract": round(sum(gross), 2),
+        "funding_pnl_rub_per_contract": round(sum(funding_pnl), 2),
         "estimated_tick_cost_rub_per_contract": round(sum(tick_costs), 2),
         "estimated_finam_sell_commission_rub_per_contract": round(sum(finam_costs), 2),
         "estimated_cost_rub_per_contract": round(sum(tick_costs) + sum(finam_costs), 2),
@@ -93,8 +99,38 @@ def _metrics(name: str, bars: list[dict], signal: list[int], *,
     }
 
 
-def run_perpetual_backtest(payload: dict, cost_scenarios=COST_SCENARIOS) -> dict:
+def run_perpetual_backtest(
+    payload: dict,
+    cost_scenarios=COST_SCENARIOS,
+    funding_payload: dict | None = None,
+) -> dict:
     instruments = payload.get("daily_bars", {})
+    funding_by_date: dict[str, float] | None = None
+    funding_audit = None
+    if funding_payload is not None:
+        if funding_payload.get("instrument") != "IMOEXF":
+            raise ValueError("Funding payload must contain exact IMOEXF history")
+        observations = funding_payload.get("observations")
+        if not isinstance(observations, list) or not observations:
+            raise ValueError("Funding payload has no observations")
+        funding_by_date = {}
+        last_date = ""
+        for row in observations:
+            day = str(row.get("date") or "")
+            rate = row.get("swap_rate")
+            if not day or day <= last_date:
+                raise ValueError("Funding dates must be unique and ascending")
+            if rate is None:
+                raise ValueError(f"Funding SWAPRATE is missing for {day}")
+            funding_by_date[day] = float(rate)
+            last_date = day
+        funding_audit = {
+            "instrument": "IMOEXF",
+            "rows": len(funding_by_date),
+            "from": min(funding_by_date),
+            "to": max(funding_by_date),
+            "source": funding_payload.get("source", "MOEX ISS"),
+        }
     metadata = payload.get("metadata", {})
     results = []
     summaries = []
@@ -113,6 +149,15 @@ def run_perpetual_backtest(payload: dict, cost_scenarios=COST_SCENARIOS) -> dict
         if spec.get("SECID") != secid or spec.get("BOARDID") != "RFUD":
             raise ValueError(f"{secid}: exact SECID/primary board metadata mismatch")
         values = contract_values(spec)
+        instrument_funding = None
+        if secid == "IMOEXF" and funding_by_date is not None:
+            missing_funding = [day for day in dates if day not in funding_by_date]
+            if missing_funding:
+                raise ValueError(
+                    f"IMOEXF funding coverage incomplete: {len(missing_funding)} "
+                    f"bar dates missing; first={missing_funding[:10]}"
+                )
+            instrument_funding = funding_by_date
         signals = _signals([
             {**row, "date": str(row["begin"])[:10],
              "adjusted_close": float(row["close"]),
@@ -130,6 +175,7 @@ def run_perpetual_backtest(payload: dict, cost_scenarios=COST_SCENARIOS) -> dict
             "step_price": float(spec["STEPPRICE"]),
             "finam_sell_rate_assumption": FINAM_FUTURES_SELL_RATE,
             "out_of_sample_start": dates[oos_start],
+            "funding_included": instrument_funding is not None,
         })
         for strategy, signal in signals.items():
             for cost in cost_scenarios:
@@ -140,7 +186,8 @@ def run_perpetual_backtest(payload: dict, cost_scenarios=COST_SCENARIOS) -> dict
                                tick_value=values["tick_value_rub"],
                                lot_volume=values["lot_volume"],
                                cost_ticks_per_side=float(cost),
-                               start=1, sample="full"),
+                               start=1, sample="full",
+                               funding_by_date=instrument_funding),
                 })
                 results.append({
                     "secid": secid,
@@ -149,26 +196,30 @@ def run_perpetual_backtest(payload: dict, cost_scenarios=COST_SCENARIOS) -> dict
                                tick_value=values["tick_value_rub"],
                                lot_volume=values["lot_volume"],
                                cost_ticks_per_side=float(cost),
-                               start=oos_start, sample="out_of_sample_last_40pct"),
+                               start=oos_start, sample="out_of_sample_last_40pct",
+                               funding_by_date=instrument_funding),
                 })
     return {
         "schema_version": 1,
-        "status": "preliminary_screening_excluding_funding",
+        "status": ("partially_funding_adjusted" if funding_audit and any(x["secid"] == "IMOEXF" for x in summaries) else "preliminary_screening_excluding_funding"),
         "source": "MOEX ISS daily candles and exact RFUD instrument metadata",
         "instruments": summaries,
         "execution_model": "Close signal; one-day lag; one contract; close-to-close P/L; final liquidation cost.",
+        "funding_audit": funding_audit,
         "cost_model": {
             "tick_cost_scenarios_per_side": list(cost_scenarios),
             "finam_futures_buy_rate": 0.0,
             "finam_futures_sell_rate": FINAM_FUTURES_SELL_RATE,
             "finam_fee_basis": "0.08% of raw price multiplied by MOEX LOTVOLUME; working assumption from user",
-            "funding": "NOT INCLUDED: historical SwapRate was not present in the public daily-candle dataset",
+            "funding": ("IMOEXF: daily cashflow = -position × SWAPRATE × contract lot volume; "
+                        "CNYRUBF/USDRUBF funding remains excluded." if funding_audit else
+                        "NOT INCLUDED: run with verified public MOEX ISS funding history to include IMOEXF."),
         },
         "results": results,
         "limitations": [
             "This is an independent strategy proxy, not a reproduction of Robert Carver's proprietary book rules.",
-            "Funding/SwapRate is excluded and can materially change perpetual-futures P/L.",
-            "Historical SwapRate data may require an MOEX ISS historical-data subscription; no paid data was accessed.",
+            "Funding is included only for IMOEXF when the verified ISS history is supplied; funding for CNYRUBF and USDRUBF remains excluded and can materially change their P/L.",
+            "IMOEXF funding history is retrieved from the public MOEX ISS history endpoint; no paid data was accessed.",
             "Finam fee rate is a user-supplied working assumption; actual tariff basis and exchange charges are not independently verified.",
             "Tick-cost scenarios are proxies, not observed historical bid/ask or slippage.",
             "No margin, financing beyond funding, taxes, position sizing or portfolio diversification.",
@@ -181,9 +232,11 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", default="carver-moex-perpetual-raw.json")
     parser.add_argument("--output", default="carver-moex-perpetual-strategy-backtest.json")
+    parser.add_argument("--funding", default=None, help="Verified IMOEXF funding JSON from fetch_imoexf_funding")
     args = parser.parse_args()
     payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
-    report = run_perpetual_backtest(payload)
+    funding_payload = json.loads(Path(args.funding).read_text(encoding="utf-8")) if args.funding else None
+    report = run_perpetual_backtest(payload, funding_payload=funding_payload)
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({"instruments": report["instruments"], "results": report["results"]}, ensure_ascii=False, indent=2))
     return 0
