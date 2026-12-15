@@ -25,7 +25,7 @@ class CarverForecastCombinationTests(unittest.TestCase):
         rows = [{"a": float(i), "b": float(-i)} for i in range(30)]
         corr = forecast_correlation_matrix(rows, ["a", "b"], floor_at_zero=True)
         self.assertEqual(corr[0][1], 0.0)
-        self.assertAlmostEqual(forecast_diversification_multiplier(corr, [0.5, 0.5]), 2.0)
+        self.assertAlmostEqual(forecast_diversification_multiplier(corr, [0.5, 0.5]), 2 ** 0.5)
 
     def test_equal_weight_six_rule_combination_and_cap(self):
         names = ["a", "b", "c", "d", "e", "f"]
