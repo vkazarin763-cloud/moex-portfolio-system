@@ -6,9 +6,12 @@ not choose weights, optimize performance, create positions, or calculate P/L.
 from __future__ import annotations
 
 import math
-from statistics import mean
+from statistics import mean, stdev
 
 from research.carver_moex.carver_forecast_combination import build_pooled_weekly_fdm
+from research.carver_moex.carver_subsystem_returns import (
+    build_instrument_subsystem_returns, correlation_matrix,
+)
 
 RULE_NAMES = [
     "ewmac_2_8", "ewmac_4_16", "ewmac_8_32",
@@ -119,4 +122,124 @@ def build_idm_segment_summary(idm_report: dict) -> dict:
         "latest": idm_report.get("latest"),
         "weights_approved": False,
         "positions_generated": False,
+    }
+
+
+def _series_metrics(history: list[dict], field: str, *, start_date: str | None = None) -> dict:
+    rows = [row for row in history if start_date is None or row["date"] >= start_date]
+    values = [float(row[field]) for row in rows]
+    if not values:
+        return {"observations": 0, "total": None, "daily_mean": None, "daily_stdev": None, "annualized_stdev": None, "sharpe": None, "max_drawdown": None}
+    daily_mean = mean(values)
+    daily_stdev = stdev(values) if len(values) > 1 else 0.0
+    equity, peak, max_dd = 0.0, 0.0, 0.0
+    for value in values:
+        equity += value
+        peak = max(peak, equity)
+        max_dd = max(max_dd, peak - equity)
+    return {
+        "observations": len(values),
+        "total": round(sum(values), 6),
+        "daily_mean": round(daily_mean, 8),
+        "daily_stdev": round(daily_stdev, 8),
+        "annualized_stdev": round(daily_stdev * math.sqrt(252), 8),
+        "sharpe": round(daily_mean / daily_stdev * math.sqrt(252), 6) if daily_stdev > 0 else None,
+        "max_drawdown": round(max_dd, 6),
+    }
+
+
+def build_rule_weight_subsystem_pnl_sensitivity(
+    market_payload: dict,
+    funding_payloads: dict[str, dict],
+    instrument_summaries: list[dict],
+    forecast_reports: list[dict],
+    *,
+    cost_ticks_per_side: float = 1.0,
+) -> dict:
+    """Recalculate normalized subsystem P/L for each explicit rule-weight case."""
+    bars_by_instrument = market_payload.get("daily_bars", {})
+    metadata = market_payload.get("metadata", {})
+    reports = {row["secid"]: row for row in forecast_reports}
+    summaries = {row["secid"]: row for row in instrument_summaries}
+    secids = sorted(bars_by_instrument)
+    if set(secids) != set(reports) or set(secids) != set(funding_payloads) or set(secids) != set(summaries):
+        raise ValueError("market bars, forecasts, funding and summaries must cover identical instruments")
+    oos_start = max(str(summaries[secid]["out_of_sample_start"]) for secid in secids)
+    scenario_results = {}
+    for label, weights in RULE_WEIGHT_SCENARIOS.items():
+        pooled = build_pooled_weekly_fdm(
+            forecast_reports, RULE_NAMES, weights, min_periods=20,
+            maximum=2.5, smoothing_span=125,
+        )
+        per_instrument = {}
+        net_series, gross_series = {}, {}
+        for secid in secids:
+            source = reports[secid]
+            daily_history = []
+            for row in source["history"]:
+                values = row.get("rule_forecasts") or {}
+                if any(values.get(name) is None for name in RULE_NAMES):
+                    combined = None
+                else:
+                    combined = sum(float(values[name]) * weights[name] for name in RULE_NAMES)
+                    combined = max(-20.0, min(20.0, combined))
+                daily_history.append({"date": row["date"], "combined_forecast": combined})
+            forecast_report = {
+                "history": daily_history,
+                "weekly_pooled_fdm": pooled.get(secid, []),
+            }
+            funding_item = funding_payloads[secid]
+            funding = {
+                str(row["date"]): float(row["swap_rate"])
+                for row in funding_item["observations"]
+            }
+            market_rows = metadata.get(secid, {}).get("market_security", [])
+            if len(market_rows) != 1:
+                raise ValueError(f"{secid}: exact market security metadata is required")
+            subsystem = build_instrument_subsystem_returns(
+                secid, bars_by_instrument[secid], market_rows[0], funding,
+                forecast_report, funding_start=min(funding),
+                cost_ticks_per_side=cost_ticks_per_side,
+            )
+            history = subsystem["history"]
+            per_instrument[secid] = {
+                "full": _series_metrics(history, "net_pnl_rub_per_1rub_daily_target"),
+                "out_of_sample": _series_metrics(history, "net_pnl_rub_per_1rub_daily_target", start_date=oos_start),
+                "gross_plus_funding_full": _series_metrics(history, "gross_plus_funding_rub_per_1rub_daily_target"),
+                "cost_ticks_per_side": cost_ticks_per_side,
+                "sample": subsystem["sample"],
+                "positions_are_executable_contracts": False,
+            }
+            net_series[secid] = {
+                row["date"]: float(row["net_pnl_rub_per_1rub_daily_target"])
+                for row in history
+            }
+            gross_series[secid] = {
+                row["date"]: float(row["gross_plus_funding_rub_per_1rub_daily_target"])
+                for row in history
+            }
+        scenario_results[label] = {
+            "rule_weights": weights,
+            "instruments": per_instrument,
+            "full_net_correlation": correlation_matrix(net_series),
+            "oos_net_correlation": correlation_matrix(net_series, start_date=oos_start),
+            "full_gross_plus_funding_correlation": correlation_matrix(gross_series),
+            "oos_gross_plus_funding_correlation": correlation_matrix(gross_series, start_date=oos_start),
+        }
+    return {
+        "status": "research_diagnostic_only",
+        "normalization": "Each instrument separately targets 1 RUB daily cash volatility at forecast +10 before instrument weights/IDM; P/L is not account return.",
+        "out_of_sample_common_start": oos_start,
+        "cost_model": "Official MOEX SWAPRATE × exact LOTVOLUME; Finam 0.08% sell fee; one tick per execution side modeled proxy.",
+        "scenarios": scenario_results,
+        "positions_generated": False,
+        "capital_or_portfolio_risk_sizing_performed": False,
+        "limitations": [
+            "Alternative rule weights are diagnostic perturbations, not book-prescribed or approved weights.",
+            "No scenario is selected by profitability; all are reported side by side.",
+            "One-RUB daily risk normalization is not account capital or portfolio target risk.",
+            "Fractional positions are not executable contracts; no instrument weights, IDM allocation, capital multiplier, buffering or contract rounding.",
+            "Tick costs are modeled proxies, not observed historical fills; actual spread, exchange fees, taxes and financing are not included.",
+            "Volatility estimator follows current public pysystemtrade conventions, not a fully verified transcription of the book text.",
+        ],
     }
