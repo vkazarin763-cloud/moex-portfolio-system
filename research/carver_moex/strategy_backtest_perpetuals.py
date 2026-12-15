@@ -10,6 +10,7 @@ from statistics import mean, stdev
 from research.carver_moex.strategy_backtest import _signals
 from research.carver_moex.carver_ewmac import EWMAC_RULES, calculate_ewmac_forecasts
 from research.carver_moex.carver_forecast_combination import build_pooled_weekly_fdm
+from research.carver_moex.carver_subsystem_returns import build_subsystem_correlation_audit
 
 FINAM_FUTURES_SELL_RATE = 0.0008
 COST_SCENARIOS = (0.5, 1.0, 2.0)
@@ -313,6 +314,17 @@ def run_perpetual_backtest(
         report["rule_weights_status"] = "PROVISIONAL_EQUAL_WEIGHTS_NOT_VERIFIED_AS_FINAL_BOOK_WEIGHTS"
         report["positions_generated"] = False
 
+    carver_subsystem_returns = None
+    if funding_payloads and all(secid in funding_payloads for secid in instruments):
+        carver_subsystem_returns = build_subsystem_correlation_audit(
+            instruments,
+            metadata,
+            funding_payloads,
+            carver_ewmac_reports,
+            summaries,
+            cost_ticks_per_side=1.0,
+        )
+
     return {
         "schema_version": 1,
         "status": ("fully_funding_adjusted" if summaries and all(x["funding_included"] for x in summaries) else "partially_funding_adjusted" if funding_audits else "preliminary_screening_excluding_funding"),
@@ -329,6 +341,7 @@ def run_perpetual_backtest(
         },
         "results": results,
         "carver_ewmac_forecasts": carver_ewmac_reports,
+        "carver_subsystem_returns": carver_subsystem_returns,
         "limitations": [
             "Legacy results are independent proxies, not Carver results. The separate EWMAC section contains forecasts only, not positions or P/L.",
             "Funding is included only for instruments with complete verified ISS history and validated FACEUNIT/LOTVOLUME metadata.",
