@@ -81,8 +81,8 @@ def main() -> None:
     parser.add_argument("--market", required=True)
     parser.add_argument("--funding", nargs="+", required=True)
     parser.add_argument("--output", required=True)
-    backtest = json.loads(Path(parser.parse_args().backtest).read_text(encoding="utf-8"))
     args = parser.parse_args()
+    backtest = json.loads(Path(args.backtest).read_text(encoding="utf-8"))
     market = json.loads(Path(args.market).read_text(encoding="utf-8"))
     funding = [json.loads(Path(path).read_text(encoding="utf-8")) for path in args.funding]
     report = build_cost_funding_report(backtest, market, funding)
