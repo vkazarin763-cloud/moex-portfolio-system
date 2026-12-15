@@ -1,6 +1,18 @@
 name: Carver MOEX perpetual futures data gate
 
 on:
+  push:
+    branches:
+      - research/robert-carver-moex
+    paths:
+      - "research/carver_moex/fetch_perpetual_universe.py"
+      - "research/carver_moex/fetch_imoexf_funding.py"
+      - "research/carver_moex/fetch_fx_perpetual_funding.py"
+      - "research/carver_moex/strategy_backtest_perpetuals.py"
+      - "tests/test_carver_moex_perpetual_backtest.py"
+      - "tests/test_carver_moex_imoexf_funding.py"
+      - "tests/test_carver_moex_fx_perpetual_funding.py"
+      - ".github/workflows/carver-perpetual-universe-audit.yml"
   pull_request:
     branches:
       - main
@@ -20,7 +32,7 @@ permissions:
 
 jobs:
   perpetual-data-gate:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 220
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.number == 220) || (github.event_name == 'push' && github.ref == 'refs/heads/research/robert-carver-moex')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
