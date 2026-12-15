@@ -23,6 +23,7 @@ on:
       - "tests/test_carver_moex_idm_sensitivity.py"
       - "tests/test_carver_moex_subsystem_returns.py"
       - "research/carver_moex/CARVER_METHODOLOGY_AUDIT.md"
+      - "research/carver_moex/PROSPECTIVE_VALIDATION_PROTOCOL.md"
       - "tests/test_carver_moex_perpetual_backtest.py"
       - "research/carver_moex/carver_forecast_combination.py"
       - "tests/test_carver_moex_forecast_combination.py"
