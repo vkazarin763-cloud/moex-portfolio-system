@@ -6,6 +6,10 @@ on:
       - research/robert-carver-moex
     paths:
       - "research/carver_moex/carver_ewmac.py"
+      - "research/carver_moex/carver_portfolio.py"
+      - "tests/test_carver_moex_portfolio.py"
+      - "research/carver_moex/carver_portfolio.py"
+      - "tests/test_carver_moex_portfolio.py"
       - "tests/test_carver_moex_ewmac.py"
       - ".github/workflows/carver-ewmac-tests.yml"
   pull_request:
@@ -32,5 +36,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run isolated EWMAC unit tests
-        run: python -m unittest discover -s tests -p "test_carver_moex_ewmac.py" -v
+      - name: Run isolated Carver EWMAC and portfolio unit tests
+        run: |
+          python -m unittest discover -s tests -p "test_carver_moex_ewmac.py" -v
+          python -m unittest discover -s tests -p "test_carver_moex_portfolio.py" -v
