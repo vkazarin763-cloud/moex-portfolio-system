@@ -168,11 +168,15 @@ def download_history(
         "swaprate_mean": statistics.fmean(values),
         "swaprate_curr_min": min(curr_values) if curr_values else None,
         "swaprate_curr_max": max(curr_values) if curr_values else None,
+        "face_unit": "RUB",
+        "lot_volume": 10.0,
+        "funding_field_used": "SWAPRATE",
+        "funding_conversion": "-position × SWAPRATE × LOTVOLUME, RUB",
         "observations": observations,
         "unit_note": (
-            "Raw SWAPRATE and SWAPRATE_CURR are preserved exactly as numeric ISS "
-            "values. The backtest applies SWAPRATE × contract lot volume only after "
-            "validating the official MOEX settlement formula and instrument lot."
+            "MOEX IMOEXF specification uses RUB face unit and lot volume 10. "
+            "Raw SWAPRATE and SWAPRATE_CURR are preserved; the backtest applies "
+            "SWAPRATE × exact MOEX LOTVOLUME after runtime metadata validation."
         ),
     }
     output_dir.mkdir(parents=True, exist_ok=True)
