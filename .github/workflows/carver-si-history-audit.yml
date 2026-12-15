@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "research/carver_moex/**"
+      - "tests/test_carver_moex_strategy_backtest.py"
       - ".github/workflows/carver-si-history-audit.yml"
   workflow_dispatch:
 
@@ -102,5 +103,6 @@ jobs:
             carver-si-2023-2026-raw.json
             carver-si-2023-2026-audit.json
             carver-si-2023-2026-continuous.json
+            carver-si-strategy-backtest.json
           if-no-files-found: warn
           retention-days: 14
