@@ -317,7 +317,7 @@ def run_perpetual_backtest(
         report["positions_generated"] = False
 
     carver_subsystem_returns = None
-    if funding_payloads and all(secid in funding_payloads for secid in instruments):
+    if len(instruments) >= 2 and funding_payloads and all(secid in funding_payloads for secid in instruments):
         carver_subsystem_returns = build_subsystem_correlation_audit(
             audit_bars_by_instrument,
             metadata,
@@ -344,6 +344,7 @@ def run_perpetual_backtest(
         "results": results,
         "carver_ewmac_forecasts": carver_ewmac_reports,
         "carver_subsystem_returns": carver_subsystem_returns,
+        "carver_subsystem_returns_status": ("research_diagnostic_only" if carver_subsystem_returns is not None else "skipped_requires_at_least_two_funded_instruments"),
         "limitations": [
             "Legacy results are independent proxies, not Carver results. The separate EWMAC section contains forecasts only, not positions or P/L.",
             "Funding is included only for instruments with complete verified ISS history and validated FACEUNIT/LOTVOLUME metadata.",
