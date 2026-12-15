@@ -27,7 +27,7 @@ class StrategyBacktestTests(unittest.TestCase):
         closes = [100 + i * 0.5 for i in range(130)]
         report = run_backtest({"bars": self.make_bars(closes)})
         self.assertEqual(report["status"], "preliminary_research_only")
-        self.assertEqual(len(report["results"]), 12)
+        self.assertEqual(len(report["results"]), 24)
         self.assertEqual(
             {x["strategy"] for x in report["results"]},
             {"trend_20", "trend_60", "breakout_20", "mean_reversion_20"},
