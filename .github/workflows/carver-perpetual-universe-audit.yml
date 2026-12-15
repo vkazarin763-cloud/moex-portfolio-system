@@ -60,12 +60,18 @@ jobs:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
           SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
         run: python -m research.carver_moex.fetch_imoexf_funding --from-date 2023-11-14 --to-date "$(date -u +%F)" --output-dir .
+      - name: Fetch public CNYRUBF and USDRUBF funding histories
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+          SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+        run: python -m research.carver_moex.fetch_fx_perpetual_funding --from-date 2023-11-14 --to-date "$(date -u +%F)" --output-dir .
       - name: Run one-contract strategy screening with verified IMOEXF funding
         run: python -m research.carver_moex.strategy_backtest_perpetuals --input carver-moex-perpetual-raw.json --funding imoexf-funding-raw.json --output carver-moex-perpetual-strategy-backtest.json
       - name: Run focused perpetual and funding tests
         run: |
           python -m unittest discover -s tests -p "test_carver_moex_perpetual_backtest.py" -v
           python -m unittest discover -s tests -p "test_carver_moex_imoexf_funding.py" -v
+          python -m unittest discover -s tests -p "test_carver_moex_fx_perpetual_funding.py" -v
       - name: Upload read-only data and metadata audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -77,5 +83,9 @@ jobs:
             carver-moex-perpetual-strategy-backtest.json
             imoexf-funding-raw.json
             imoexf-funding-audit.json
+            cnyrubf-funding-raw.json
+            cnyrubf-funding-audit.json
+            usdrubf-funding-raw.json
+            usdrubf-funding-audit.json
           if-no-files-found: warn
           retention-days: 14
