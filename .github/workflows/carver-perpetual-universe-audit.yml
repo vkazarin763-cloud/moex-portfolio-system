@@ -11,6 +11,8 @@ on:
       - "research/carver_moex/strategy_backtest_perpetuals.py"
       - "research/carver_moex/carver_ewmac.py"
       - "research/carver_moex/carver_forecast_combination.py"
+      - "research/carver_moex/carver_subsystem_returns.py"
+      - "tests/test_carver_moex_subsystem_returns.py"
       - "research/carver_moex/CARVER_METHODOLOGY_AUDIT.md"
       - "tests/test_carver_moex_perpetual_backtest.py"
       - "research/carver_moex/carver_forecast_combination.py"
@@ -94,6 +96,7 @@ jobs:
           python -m unittest discover -s tests -p "test_carver_moex_ewmac.py" -v
           python -m unittest discover -s tests -p "test_carver_moex_imoexf_funding.py" -v
           python -m unittest discover -s tests -p "test_carver_moex_fx_perpetual_funding.py" -v
+          python -m unittest discover -s tests -p "test_carver_moex_subsystem_returns.py" -v
       - name: Upload read-only data and metadata audit
         if: always()
         uses: actions/upload-artifact@v4
