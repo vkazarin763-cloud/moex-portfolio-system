@@ -208,3 +208,27 @@ Added `carver_forecast_combination.py` with:
 - Causal expanding FDM estimator: the FDM applied at observation t uses only prior pooled weekly observations, with warm-up fallback 1.0 and optional EWMA smoothing.
 
 Important scope limitation: the current module is a tested calculation layer only. It is not yet connected to the MOEX forecast history or backtest. The caller must provide weekly pooled forecast rows in consistent instrument/date order and decide the approved pooling/sample convention. No forecast FDM values or subsystem returns are being reported yet. The earlier equal-weight forecast series remains explicitly provisional until the causal FDM stage is wired and audited.
+
+
+## Instrument correlation estimator: public implementation defaults pinned
+
+The instrument correlation estimator is distinct from forecast-rule correlation used for FDM.
+
+Verified against the author's current `sysdata/config/defaults.yaml` and implementation:
+- `instrument_correlation_estimate.frequency = "W"`: convert daily subsystem P/L into cumulative index levels, forward-fill the index, sample Sunday week-end levels, then difference to weekly returns.
+- `using_exponent = True`, `ew_lookback = 25`, `min_periods = 20`: exponentially weighted pairwise correlations over weekly observations.
+- `date_method = "expanding"`, while `correlation_over_time` retains its default `interval_frequency = "12M"` (implemented as 365 calendar days): refit correlation matrices annually using all history available before each boundary, then hold each estimate until the next refit. This is not a new matrix every week.
+- `cleaning = True`: missing correlations for active pairs are replaced by the average available off-diagonal correlation; inactive pairs use the 0.99 fallback.
+- `floor_at_zero = True`: apply the zero floor after cleaning.
+- `instrument_div_mult_estimate.ewma_span = 125`: smooth the resulting IDM in daily business-day space; `dm_max = 2.5`.
+
+The research implementation now produces weekly EWMA correlation diagnostics and annual expanding snapshots with the same fitting cadence, missing-correlation cleaning and zero floor. It does not yet smooth or calculate IDM because final instrument weights are not approved. No IDM is applied to positions.
+
+Primary source files:
+- https://github.com/pst-group/pysystemtrade/blob/master/sysdata/config/defaults.yaml
+- https://github.com/pst-group/pysystemtrade/blob/master/sysquant/estimators/correlation_over_time.py
+- https://github.com/pst-group/pysystemtrade/blob/master/sysquant/estimators/exponential_correlation.py
+- https://github.com/pst-group/pysystemtrade/blob/master/sysquant/estimators/correlations.py
+- https://github.com/pst-group/pysystemtrade/blob/master/sysquant/estimators/diversification_multipliers.py
+
+These are current author-maintained software defaults and implementation conventions, not a claim that every value is a literal constant in the book.
