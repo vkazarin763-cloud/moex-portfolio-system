@@ -1,4 +1,4 @@
-name: Carver EWMAC unit tests
+name: Carver EWMAC and portfolio unit tests
 
 on:
   push:
@@ -7,17 +7,17 @@ on:
     paths:
       - "research/carver_moex/carver_ewmac.py"
       - "research/carver_moex/carver_portfolio.py"
-      - "tests/test_carver_moex_portfolio.py"
-      - "research/carver_moex/carver_portfolio.py"
-      - "tests/test_carver_moex_portfolio.py"
       - "tests/test_carver_moex_ewmac.py"
+      - "tests/test_carver_moex_portfolio.py"
       - ".github/workflows/carver-ewmac-tests.yml"
   pull_request:
     branches:
       - main
     paths:
       - "research/carver_moex/carver_ewmac.py"
+      - "research/carver_moex/carver_portfolio.py"
       - "tests/test_carver_moex_ewmac.py"
+      - "tests/test_carver_moex_portfolio.py"
       - ".github/workflows/carver-ewmac-tests.yml"
   workflow_dispatch:
 
@@ -25,7 +25,7 @@ permissions:
   contents: read
 
 jobs:
-  ewmac-unit-tests:
+  carver-unit-tests:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.number == 220) || (github.event_name == 'push' && github.ref == 'refs/heads/research/robert-carver-moex')
     runs-on: ubuntu-latest
     timeout-minutes: 5
