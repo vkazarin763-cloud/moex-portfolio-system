@@ -124,18 +124,26 @@ def download_export(start: date, end: date, output_dir: Path) -> dict[str, Any]:
     if response is None:
         raise RuntimeError(f"MOEX export request failed: {last_error}")
 
-    text = response.content.decode(response.encoding or "utf-8-sig", errors="replace")
-    if "<html" in text[:1000].lower() or "<!doctype" in text[:1000].lower():
-        raise ValueError(
-            f"MOEX returned HTML instead of CSV (HTTP {response.status_code}, "
-            f"content-type={response.headers.get('Content-Type')})"
-        )
-
-    parsed = parse_funding_csv(text)
     output_dir.mkdir(parents=True, exist_ok=True)
     csv_path = output_dir / "imoexf-funding-raw.csv"
     json_path = output_dir / "imoexf-funding-audit.json"
+    # Preserve the exact response even when the exchange changes its export
+    # format, so the failed run remains diagnosable from its artifact.
     csv_path.write_bytes(response.content)
+
+    text = response.content.decode(response.encoding or "utf-8-sig", errors="replace")
+    preview = " ".join(text[:500].split())
+    try:
+        if "<html" in text[:1000].lower() or "<!doctype" in text[:1000].lower():
+            raise ValueError("response is HTML, not CSV")
+        parsed = parse_funding_csv(text)
+    except ValueError as exc:
+        raise ValueError(
+            f"MOEX export could not be parsed: {exc}; HTTP={response.status_code}; "
+            f"content-type={response.headers.get('Content-Type')}; "
+            f"bytes={len(response.content)}; final_url={response.url}; "
+            f"response_preview={preview!r}"
+        ) from exc
 
     report = {
         "source_url": response.url,
