@@ -68,7 +68,7 @@ jobs:
           SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
         run: python -m research.carver_moex.fetch_fx_perpetual_funding --from-date 2023-11-14 --to-date "$(date -u +%F)" --output-dir .
       - name: Run one-contract strategy screening with verified IMOEXF funding
-        run: python -m research.carver_moex.strategy_backtest_perpetuals --input carver-moex-perpetual-raw.json --funding imoexf-funding-raw.json --output carver-moex-perpetual-strategy-backtest.json
+        run: python -m research.carver_moex.strategy_backtest_perpetuals --input carver-moex-perpetual-raw.json --funding imoexf-funding-raw.json cnyrubf-funding-raw.json usdrubf-funding-raw.json --output carver-moex-perpetual-strategy-backtest.json
       - name: Run focused perpetual and funding tests
         run: |
           python -m unittest discover -s tests -p "test_carver_moex_perpetual_backtest.py" -v
