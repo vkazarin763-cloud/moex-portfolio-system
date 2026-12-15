@@ -66,6 +66,21 @@ class PerpetualBacktestTests(unittest.TestCase):
         self.assertEqual(long_result["net_pnl_rub_per_contract"], -5.0)
         self.assertEqual(short_result["net_pnl_rub_per_contract"], 5.0)
 
+    def test_weekend_candles_without_settlement_rows_do_not_create_funding(self):
+        bars = [
+            {"begin": "2025-01-03", "close": 100.0},
+            {"begin": "2025-01-04", "close": 100.0},
+            {"begin": "2025-01-05", "close": 100.0},
+            {"begin": "2025-01-06", "close": 100.0},
+        ]
+        result = _metrics(
+            "test", bars, [0, 1, 1, 1],
+            point_value=1.0, tick_value=1.0, lot_volume=10.0,
+            cost_ticks_per_side=0.0, start=1, sample="weekend-test",
+            funding_by_date={"2025-01-03": 0.5, "2025-01-06": 0.5},
+        )
+        self.assertEqual(result["funding_pnl_rub_per_contract"], -5.0)
+
     def test_backtest_rejects_missing_imoexf_funding_session(self):
         from datetime import date, timedelta
         bars = []
