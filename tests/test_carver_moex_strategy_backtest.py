@@ -8,6 +8,10 @@ class StrategyBacktestTests(unittest.TestCase):
     def make_bars(self, closes):
         return [{
             "date": (date(2024, 1, 1) + timedelta(days=i)).isoformat(),
+            "open": float(v),
+            "high": float(v + 1),
+            "low": float(v - 1),
+            "close": float(v),
             "adjusted_open": float(v),
             "adjusted_high": float(v + 1),
             "adjusted_low": float(v - 1),
@@ -37,23 +41,36 @@ class StrategyBacktestTests(unittest.TestCase):
             {x["cost_ticks_per_side"] for x in report["results"]},
             {0.5, 1.0, 2.0},
         )
+        self.assertEqual(report["cost_model"]["finam_futures_buy_rate"], 0.0)
+        self.assertEqual(report["cost_model"]["finam_futures_sell_rate"], 0.0008)
 
-    def test_costs_cannot_improve_net_pnl(self):
+    def test_costs_cannot_improve_net_pnl_within_each_sample(self):
         bars = self.make_bars([100 + i * 0.25 for i in range(130)])
         report = run_backtest({"bars": bars})
         grouped = {}
         for row in report["results"]:
-            grouped.setdefault(row["strategy"], []).append(row)
+            grouped.setdefault((row["strategy"], row["sample"]), []).append(row)
         for rows in grouped.values():
             rows.sort(key=lambda x: x["cost_ticks_per_side"])
-            self.assertGreaterEqual(
-                rows[0]["net_pnl_rub_per_contract"],
-                rows[1]["net_pnl_rub_per_contract"],
-            )
-            self.assertGreaterEqual(
-                rows[1]["net_pnl_rub_per_contract"],
-                rows[2]["net_pnl_rub_per_contract"],
-            )
+            self.assertGreaterEqual(rows[0]["net_pnl_rub_per_contract"],
+                                    rows[1]["net_pnl_rub_per_contract"])
+            self.assertGreaterEqual(rows[1]["net_pnl_rub_per_contract"],
+                                    rows[2]["net_pnl_rub_per_contract"])
+
+    def test_finam_fee_is_charged_on_sells_not_buys(self):
+        bars = self.make_bars([100 + i * 0.25 for i in range(130)])
+        report = run_backtest({"bars": bars}, cost_scenarios=(0.0,))
+        rows = [x for x in report["results"] if x["strategy"] == "trend_20"]
+        self.assertTrue(all(x["estimated_finam_sell_commission_rub_per_contract"] > 0 for x in rows))
+        self.assertTrue(all(x["finam_futures_buy_rate"] == 0.0 for x in rows))
+        self.assertTrue(all(x["finam_futures_sell_rate"] == 0.0008 for x in rows))
+
+    def test_higher_finam_sell_rate_cannot_improve_net_pnl(self):
+        bars = self.make_bars([100 + i * 0.25 for i in range(130)])
+        low = run_backtest({"bars": bars}, cost_scenarios=(0.0,), finam_futures_sell_rate=0.0004)
+        high = run_backtest({"bars": bars}, cost_scenarios=(0.0,), finam_futures_sell_rate=0.0008)
+        for a, b in zip(low["results"], high["results"]):
+            self.assertGreaterEqual(a["net_pnl_rub_per_contract"], b["net_pnl_rub_per_contract"])
 
 
 if __name__ == "__main__":
