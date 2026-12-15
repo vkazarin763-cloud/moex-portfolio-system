@@ -6,6 +6,9 @@ on:
       - main
     paths:
       - "research/carver_moex/fetch_perpetual_universe.py"
+      - "research/carver_moex/fetch_imoexf_funding.py"
+      - "research/carver_moex/strategy_backtest_perpetuals.py"
+      - "tests/test_carver_moex_perpetual_backtest.py"
       - ".github/workflows/carver-perpetual-universe-audit.yml"
   workflow_dispatch:
 
@@ -51,8 +54,15 @@ jobs:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
           SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
         run: python -m research.carver_moex.fetch_perpetual_universe
-      - name: Run preliminary one-contract strategy screening (funding excluded)
-        run: python -m research.carver_moex.strategy_backtest_perpetuals --input carver-moex-perpetual-raw.json --output carver-moex-perpetual-strategy-backtest.json
+      - name: Fetch complete public IMOEXF funding history
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+          SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+        run: python -m research.carver_moex.fetch_imoexf_funding --from-date 2023-11-14 --to-date "$(date -u +%F)" --output-dir .
+      - name: Run one-contract strategy screening with verified IMOEXF funding
+        run: python -m research.carver_moex.strategy_backtest_perpetuals --input carver-moex-perpetual-raw.json --funding imoexf-funding-raw.json --output carver-moex-perpetual-strategy-backtest.json
+      - name: Run focused perpetual and funding tests
+        run: python -m unittest discover -s tests -p "test_carver_moex_perpetual_backtest.py" -v
       - name: Upload read-only data and metadata audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -62,5 +72,7 @@ jobs:
             carver-moex-perpetual-universe-audit.json
             carver-moex-perpetual-raw.json
             carver-moex-perpetual-strategy-backtest.json
+            imoexf-funding-raw.json
+            imoexf-funding-audit.json
           if-no-files-found: warn
           retention-days: 14
