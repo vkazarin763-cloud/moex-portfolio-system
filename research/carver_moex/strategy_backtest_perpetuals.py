@@ -162,14 +162,20 @@ def run_perpetual_backtest(
             audit = funding_audits[secid]
             description = metadata.get(secid, {}).get("description", [])
             desc = {str(r.get("name")): str(r.get("value")) for r in description if r.get("name") is not None}
-            expected_face = {"IMOEXF": "RUB", "CNYRUBF": "CNY", "USDRUBF": "USD"}.get(secid)
+            # FACEUNIT is the settlement currency (RUB) for all three
+            # instruments. The funding audit's face_unit records the base
+            # currency represented by the lot for FX contracts.
+            expected_settlement_unit = "RUB"
+            expected_funding_unit = {"IMOEXF": "RUB", "CNYRUBF": "CNY", "USDRUBF": "USD"}.get(secid)
             expected_lot = {"IMOEXF": 10.0, "CNYRUBF": 1000.0, "USDRUBF": 1000.0}.get(secid)
-            allowed_face = {expected_face} if expected_face else set()
-            if secid == "IMOEXF": allowed_face.update({"RUR", "SUR"})
-            if expected_face is None or desc.get("FACEUNIT", "").upper() not in allowed_face or desc.get("PERPETUAL_FUTURES") != "1":
+            if (expected_funding_unit is None
+                    or desc.get("FACEUNIT", "").upper() != expected_settlement_unit
+                    or desc.get("PERPETUAL_FUTURES") != "1"):
                 raise ValueError(f"{secid} FACEUNIT/PERPETUAL_FUTURES metadata mismatch")
-            if values["lot_volume"] != expected_lot or audit["lot_volume"] != expected_lot or audit["face_unit"] != expected_face:
-                raise ValueError(f"{secid} funding lot/face-unit mismatch")
+            if (values["lot_volume"] != expected_lot
+                    or audit["lot_volume"] != expected_lot
+                    or audit["face_unit"] != expected_funding_unit):
+                raise ValueError(f"{secid} funding lot/base-currency mismatch")
             funding_end = max(instrument_funding)
             future_dates = [day for day in dates if day > funding_end]
             if future_dates:
