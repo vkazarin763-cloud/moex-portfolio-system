@@ -172,3 +172,23 @@ If one uses those provisional correlations with candidate weights (0.50, 0.25, 0
 5. Keep all quantities disabled until the user supplies/approves capital and annual volatility target.
 
 No final MOEX instrument weights or IDM have been written into the backtest configuration.
+
+
+## Subsystem-return correlation gate: correction and next dependency
+
+The book's Chapter 8 and Chapter 11 distinguish forecast diversification from instrument diversification:
+- Forecast diversification multiplier (FDM) is calculated from correlations between the component rule forecasts. The weighted average rule forecast is multiplied by FDM, then capped at +/-20.
+- Instrument diversification multiplier (IDM) is calculated from correlations between instrument trading subsystem returns, not from correlations between raw instrument prices or forecast levels.
+- For a dynamic system, if using Appendix C instrument-return correlation heuristics instead of measured subsystem-return correlations, Carver suggests multiplying those correlations by 0.7. If measured subsystem returns are available, use them directly.
+- The book explicitly recommends that back-tested subsystem returns used for correlation estimation be after costs and ideally rolling out-of-sample.
+
+### Current implementation gap
+
+The current EWMAC history helper averages six individually scaled/capped EWMAC forecasts equally, but does not calculate the forecast correlation matrix or FDM. Therefore:
+- This combined forecast is a provisional research proxy, not the complete Carver combined forecast.
+- Any return series or instrument correlation derived from it must be labelled provisional and must not be used as a final Carver IDM input.
+- The next required step is to implement the rule forecast weights and FDM from the six forecast histories, with causal/expanding or rolling out-of-sample correlation estimates and a 2.5 cap.
+- Only after that should the project generate cost- and funding-adjusted daily subsystem return series, then estimate instrument correlations on common dates and separately on OOS dates.
+- No weights, IDM, contract positions, or live execution should be activated as part of this diagnostic.
+
+The correlation diagnostic must retain a transparent daily ledger: date, prior-day forecast, position convention, price P/L, official funding cashflow, Finam sell commission, execution-cost proxy, net subsystem return, and inclusion/OOS flags. Any fractional normalized position used solely to estimate correlations must be labelled a research normalization, not an executable contract quantity.
