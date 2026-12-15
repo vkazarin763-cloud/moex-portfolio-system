@@ -1,4 +1,5 @@
 import unittest
+from datetime import date, timedelta
 
 from research.carver_moex.carver_forecast_combination import (
     combine_forecasts,
@@ -50,7 +51,7 @@ class CarverForecastCombinationTests(unittest.TestCase):
             history = []
             for i in range(35):
                 history.append({
-                    "date": f"2025-01-{(i % 28) + 1:02d}",
+                    "date": (date(2025, 1, 1) + timedelta(days=i)).isoformat(),
                     "rule_forecasts": {"a": float(i + offset), "b": float((i * 7) % 17 + offset)},
                 })
             reports.append({"secid": secid, "history": history})
