@@ -21,7 +21,7 @@ class CarverInstrumentCorrelationTests(unittest.TestCase):
             {"A": self._series(pattern), "B": self._series(pattern),
              "C": self._series(inverse)}
         )
-        latest = result["latest"]
+        latest = result["weekly_history"][-1]
         self.assertEqual(latest["correlations"]["A"]["B"], 1.0)
         self.assertEqual(latest["correlations"]["A"]["C"], 0.0)
         self.assertEqual(latest["observation_counts"]["A"]["B"], 34)
@@ -34,15 +34,15 @@ class CarverInstrumentCorrelationTests(unittest.TestCase):
         short = build_instrument_correlation_history(
             {"A": dict(list(a.items())[:19]), "B": dict(list(b.items())[:19])}
         )
-        self.assertEqual(short["latest"]["correlations"]["A"]["B"], 0.99)
-        self.assertEqual(short["latest"]["observation_counts"]["A"]["B"], 18)
+        self.assertEqual(short["weekly_history"][-1]["correlations"]["A"]["B"], 0.99)
+        self.assertEqual(short["weekly_history"][-1]["observation_counts"]["A"]["B"], 18)
         full = build_instrument_correlation_history({"A": a, "B": b})
         prefix = build_instrument_correlation_history(
             {"A": dict(list(a.items())[:25]), "B": dict(list(b.items())[:25])}
         )
         self.assertEqual(
-            prefix["latest"]["correlations"],
-            full["history"][24]["correlations"],
+            prefix["weekly_history"][-1]["correlations"],
+            full["weekly_history"][24]["correlations"],
         )
 
     def test_invalid_inputs_rejected(self):
