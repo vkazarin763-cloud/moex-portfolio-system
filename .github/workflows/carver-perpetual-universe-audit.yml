@@ -9,7 +9,10 @@ on:
       - "research/carver_moex/fetch_imoexf_funding.py"
       - "research/carver_moex/fetch_fx_perpetual_funding.py"
       - "research/carver_moex/strategy_backtest_perpetuals.py"
+      - "research/carver_moex/carver_ewmac.py"
+      - "research/carver_moex/CARVER_METHODOLOGY_AUDIT.md"
       - "tests/test_carver_moex_perpetual_backtest.py"
+      - "tests/test_carver_moex_ewmac.py"
       - "tests/test_carver_moex_imoexf_funding.py"
       - "tests/test_carver_moex_fx_perpetual_funding.py"
       - ".github/workflows/carver-perpetual-universe-audit.yml"
@@ -84,6 +87,7 @@ jobs:
       - name: Run focused perpetual and funding tests
         run: |
           python -m unittest discover -s tests -p "test_carver_moex_perpetual_backtest.py" -v
+          python -m unittest discover -s tests -p "test_carver_moex_ewmac.py" -v
           python -m unittest discover -s tests -p "test_carver_moex_imoexf_funding.py" -v
           python -m unittest discover -s tests -p "test_carver_moex_fx_perpetual_funding.py" -v
       - name: Upload read-only data and metadata audit
