@@ -54,6 +54,15 @@ class CarverInstrumentCorrelationTests(unittest.TestCase):
                  "B": {"2024-01-01": 1.0}}
             )
 
+    def test_expanding_correlation_refits_are_annual_not_weekly(self):
+        values = [float((i % 9) - 4 + i * 0.01) for i in range(165)]
+        a, b = self._series(values), self._series([x * 1.5 for x in values])
+        result = build_instrument_correlation_history({"A": a, "B": b})
+        self.assertGreaterEqual(len(result["history"]), 2)
+        self.assertTrue(result["history"][0]["no_data_fallback"])
+        self.assertFalse(result["history"][-1]["no_data_fallback"])
+        self.assertEqual(result["refit_frequency"], "365D (pysystemtrade correlation_over_time default interval_frequency=12M)")
+
 
 if __name__ == "__main__":
     unittest.main()
