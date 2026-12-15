@@ -192,3 +192,19 @@ The current EWMAC history helper averages six individually scaled/capped EWMAC f
 - No weights, IDM, contract positions, or live execution should be activated as part of this diagnostic.
 
 The correlation diagnostic must retain a transparent daily ledger: date, prior-day forecast, position convention, price P/L, official funding cashflow, Finam sell commission, execution-cost proxy, net subsystem return, and inclusion/OOS flags. Any fractional normalized position used solely to estimate correlations must be labelled a research normalization, not an executable contract quantity.
+
+
+## Forecast diversification multiplier (FDM): verified formula and implementation
+
+Book source: *Systematic Trading*, Chapter 8 (combined forecasts) and Appendix D (forecast diversification calculation). The rule is: use positive forecast weights summing to one; calculate the weighted average of already capped component forecasts; multiply by FDM; cap the combined forecast at +/-20. FDM is 1/sqrt(w' C w), capped at 2.5. Negative estimated forecast correlations are floored at zero to avoid unstable excessive multipliers. Carver prefers pooling forecast correlation information across instruments when estimating FDM.
+
+The author's maintained `pysystemtrade` defaults provide an implementation reference for forecast correlations: pool instruments, sample weekly, expanding estimation, exponential weighting, 250-observation EW lookback, minimum 20 observations, floor correlations at zero, and smooth the resulting diversification multiplier with EWMA span 125. These are software implementation defaults, not all explicit book constants; they are documented as an implementation convention for this research branch, not asserted as exact book requirements.
+
+Added `carver_forecast_combination.py` with:
+- Pairwise Pearson correlation matrix for pooled forecast observations.
+- Negative off-diagonal correlation flooring at zero.
+- Validated FDM formula and 2.5 maximum.
+- Weighted forecast combination followed by FDM and +/-20 cap.
+- Causal expanding FDM estimator: the FDM applied at observation t uses only prior pooled weekly observations, with warm-up fallback 1.0 and optional EWMA smoothing.
+
+Important scope limitation: the current module is a tested calculation layer only. It is not yet connected to the MOEX forecast history or backtest. The caller must provide weekly pooled forecast rows in consistent instrument/date order and decide the approved pooling/sample convention. No forecast FDM values or subsystem returns are being reported yet. The earlier equal-weight forecast series remains explicitly provisional until the causal FDM stage is wired and audited.
