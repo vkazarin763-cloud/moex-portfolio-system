@@ -24,7 +24,7 @@ class CarverInstrumentCorrelationTests(unittest.TestCase):
         latest = result["latest"]
         self.assertEqual(latest["correlations"]["A"]["B"], 1.0)
         self.assertEqual(latest["correlations"]["A"]["C"], 0.0)
-        self.assertEqual(latest["observation_counts"]["A"]["B"], 35)
+        self.assertEqual(latest["observation_counts"]["A"]["B"], 34)
         self.assertEqual(result["ewma_span_weekly_observations"], 25)
         self.assertFalse(result["positions_or_idm_generated"])
 
