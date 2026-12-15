@@ -13,6 +13,7 @@ from pathlib import Path
 
 from research.carver_moex.history_audit import fetch_daily_candles, audit_candles
 from research.carver_moex.roll_audit import audit_roll_calendar
+from research.carver_moex.continuous_series import build_back_adjusted_continuous_series
 
 # Last trading/expiry dates checked against official MOEX contract specifications.
 CONTRACTS = [
@@ -85,6 +86,10 @@ def main() -> int:
 
     payload = {"contracts": CONTRACTS, "daily_bars": bars}
     roll = audit_roll_calendar(payload)
+    continuous = build_back_adjusted_continuous_series(CONTRACTS, bars, roll)
+    Path("carver-si-2023-2026-continuous.json").write_text(
+        json.dumps(continuous, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     report = {
         "schema_version": 1,
         "source": "MOEX ISS",
@@ -92,6 +97,14 @@ def main() -> int:
         "status": "complete",
         "contract_history_quality": quality,
         "roll_audit": roll,
+        "continuous_series": {
+            "method": continuous["method"],
+            "bar_count": continuous["bar_count"],
+            "first_date": continuous["first_date"],
+            "last_date": continuous["last_date"],
+            "roll_count": continuous["roll_count"],
+            "output": "carver-si-2023-2026-continuous.json",
+        },
         "limitations": [
             "The contract list and expiry dates are explicit research inputs, not inferred.",
             "Daily OHLCV does not reveal executable bid/ask spread or actual roll slippage.",
@@ -103,6 +116,7 @@ def main() -> int:
     Path("carver-si-2023-2026-audit.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    print(f'continuous series: {continuous["bar_count"]} bars ({continuous["first_date"]}..{continuous["last_date"]})', flush=True)
     for item in roll["roll_pairs"]:
         gap = item["same_day_price_gap"]
         gap_text = "n/a" if not gap else f'{gap["percent_of_outgoing"]:.2f}%'
