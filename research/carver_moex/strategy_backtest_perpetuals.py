@@ -187,14 +187,23 @@ def run_perpetual_backtest(
                     raise ValueError(f"{secid} weekday funding gap after last settlement")
                 bars = [row for row in bars if str(row["begin"])[:10] <= funding_end]
             dates = [str(row["begin"])[:10] for row in bars]
-            if not dates or dates[0] < min(instrument_funding):
-                raise ValueError(f"{secid} candle history begins before funding coverage")
-            missing = [day for day in dates if day not in instrument_funding]
+            funding_start = min(instrument_funding)
+            funding_start_index = next(
+                (i for i, day in enumerate(dates) if day >= funding_start), None
+            )
+            if funding_start_index is None:
+                raise ValueError(f"{secid} candle history does not overlap funding coverage")
+            # Keep pre-funding candles for causal indicator warm-up, but exclude
+            # their P/L, costs and positions from the funding-adjusted sample.
+            covered_dates = dates[funding_start_index:]
+            missing = [day for day in covered_dates if day not in instrument_funding]
             from datetime import date
             missing_weekdays = [day for day in missing if date.fromisoformat(day).weekday() < 5]
             if missing_weekdays:
                 raise ValueError(f"{secid} funding coverage incomplete; weekday dates missing: {missing_weekdays[:10]}")
             non_settlement_bar_dates = missing
+        else:
+            funding_start_index = 1
         signals = _signals([
             {**row, "date": str(row["begin"])[:10],
              "adjusted_close": float(row["close"]),
@@ -202,10 +211,12 @@ def run_perpetual_backtest(
              "adjusted_low": float(row["low"])}
             for row in bars
         ])
-        oos_start = max(61, int(len(bars) * 0.60))
+        funded_span = max(1, len(bars) - funding_start_index)
+        oos_start = min(len(bars) - 1, funding_start_index + max(61, int(funded_span * 0.60)))
         summaries.append({
             "secid": secid,
-            "period": {"from": dates[0], "to": dates[-1]},
+            "period": {"from": dates[funding_start_index] if instrument_funding is not None else dates[0], "to": dates[-1]},
+            "indicator_warmup_from": dates[0] if instrument_funding is not None else None,
             "bars": len(bars),
             **values,
             "min_step": float(spec["MINSTEP"]),
@@ -224,7 +235,7 @@ def run_perpetual_backtest(
                                tick_value=values["tick_value_rub"],
                                lot_volume=values["lot_volume"],
                                cost_ticks_per_side=float(cost),
-                               start=1, sample="full",
+                               start=funding_start_index, sample="full",
                                funding_by_date=instrument_funding),
                 })
                 results.append({
