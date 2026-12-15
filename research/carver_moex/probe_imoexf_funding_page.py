@@ -76,12 +76,22 @@ def main() -> None:
             print(repr(page.text[max(0, hit.start()-300):hit.end()+500]))
     # Search likely MOEX futures bundles for the data endpoint and table loader.
     likely_scripts = [src for src in script_sources if any(key in src for key in
-        ("main-future", "library-future", "main-ru", "common.js", "main.js"))]
+        ("main-future", "library-future", "main-ru", "common.js", "main.js", "newmoex", "mx.assets", "mx.auth"))]
     for src in likely_scripts:
         url = src if src.startswith("http") else BASE + (src if src.startswith("/") else "/" + src)
         try:
             js = session.get(url, timeout=(15, 60))
             describe("script " + src, js)
+            for term in ("ContractResults", "SwapRate", "funding", "api/", "fetch(", "axios", "view.ContractResults"):
+                hits = list(re.finditer(term, js.text, re.I))
+                if hits:
+                    print(f"APP JS {src} term {term}: {len(hits)}")
+                    for hit in hits[:12]:
+                        print(repr(js.text[max(0, hit.start()-700):hit.end()+1400]))
+            if "newmoex" in src or "mx.assets" in src:
+                for line in js.text.splitlines():
+                    if any(term in line.lower() for term in ("contractresults", "swaprate", "funding", "api/", "futures")):
+                        print("APP JS LINE:", line[:1800])
             for term in ("SwapRate", "contractresults", "FResults", "ajax", "history"):
                 hits = list(re.finditer(term, js.text, re.I))
                 if hits:
