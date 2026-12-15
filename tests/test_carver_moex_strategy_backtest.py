@@ -6,7 +6,7 @@ from research.carver_moex.strategy_backtest import run_backtest
 class StrategyBacktestTests(unittest.TestCase):
     def make_bars(self, closes):
         return [{
-            "date": f"2024-01-{i + 1:02d}",
+            "date": (date(2024, 1, 1) + timedelta(days=i)).isoformat(),
             "adjusted_open": float(v),
             "adjusted_high": float(v + 1),
             "adjusted_low": float(v - 1),
