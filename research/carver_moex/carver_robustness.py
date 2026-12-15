@@ -176,6 +176,77 @@ def _six_month_segments(history: list[dict], field: str, *, oos_start: str) -> d
     return result
 
 
+
+def build_portfolio_weight_idm_sensitivity(
+    subsystem_report: dict,
+    idm_reports: dict[str, dict],
+) -> dict:
+    """Aggregate normalized subsystem P/L under explicit candidate weights and causal IDM."""
+    if subsystem_report.get("status") != "research_diagnostic_only":
+        raise ValueError("diagnostic subsystem report is required")
+    if set(idm_reports) != {"carver_weekly_instrument_correlation_net"}:
+        raise ValueError("net instrument-correlation IDM report is required")
+    idm_history = idm_reports["carver_weekly_instrument_correlation_net"].get("history", [])
+    scenarios = subsystem_report.get("scenarios", {})
+    if not idm_history or not scenarios:
+        raise ValueError("subsystem scenarios and IDM history are required")
+    candidate_weights = {
+        "50/25/25": {"IMOEXF": 0.50, "CNYRUBF": 0.25, "USDRUBF": 0.25},
+        "33.3/33.3/33.3": {"IMOEXF": 1.0/3.0, "CNYRUBF": 1.0/3.0, "USDRUBF": 1.0/3.0},
+        "40/30/30": {"IMOEXF": 0.40, "CNYRUBF": 0.30, "USDRUBF": 0.30},
+        "60/20/20": {"IMOEXF": 0.60, "CNYRUBF": 0.20, "USDRUBF": 0.20},
+        "25/37.5/37.5": {"IMOEXF": 0.25, "CNYRUBF": 0.375, "USDRUBF": 0.375},
+    }
+    idm_by_date = {row["date"]: row["smoothed_idm"] for row in idm_history}
+    dates = sorted(set.intersection(*[
+        set(row["date"] for row in scenario["instruments"][secid]["_daily"])
+        for scenario in []
+    ])) if False else None
+    # The source report intentionally stores summaries, not raw histories. Rebuild
+    # daily series from the scenario P/L rows attached by the caller when present.
+    result = {}
+    for rule_label, scenario in scenarios.items():
+        instruments = scenario["instruments"]
+        daily = {}
+        for secid, item in instruments.items():
+            rows = item.get("daily_history")
+            if rows is None:
+                raise ValueError("daily_history is required for portfolio aggregation")
+            daily[secid] = {row["date"]: float(row["net_pnl_rub_per_1rub_daily_target"]) for row in rows}
+        common_dates = sorted(set.intersection(*(set(values) for values in daily.values())))
+        portfolios = {}
+        for weight_label, weights in candidate_weights.items():
+            series = []
+            for day in common_dates:
+                if day not in idm_by_date:
+                    continue
+                multiplier = float(idm_by_date[day][weight_label])
+                pnl = sum(weights[secid] * multiplier * daily[secid][day] for secid in weights)
+                series.append({"date": day, "pnl": pnl})
+            history = [{"date": row["date"], "value": row["pnl"]} for row in series]
+            portfolios[weight_label] = {
+                "weights": weights,
+                "latest_idm": idm_by_date[series[-1]["date"]][weight_label] if series else None,
+                "full": _series_metrics(history, "value"),
+                "out_of_sample": _series_metrics(history, "value", start_date=subsystem_report["out_of_sample_common_start"]),
+                "positions_generated": False,
+            }
+        result[rule_label] = portfolios
+    return {
+        "status": "research_diagnostic_only",
+        "method": "Sum of per-instrument 1-RUB-daily-target normalized subsystem P/L multiplied by explicit candidate instrument weights and causal net-correlation IDM. No account capital or portfolio risk target is applied.",
+        "rule_weight_scenarios": result,
+        "candidate_weights_are_approved": False,
+        "positions_generated": False,
+        "capital_or_portfolio_risk_sizing_performed": False,
+        "limitations": [
+            "Candidate instrument weights are sensitivity cases, not book-mandated or approved weights.",
+            "IDM is estimated from the equal-rule-weight subsystem correlation history and then applied unchanged across EWMAC rule-weight sensitivity cases.",
+            "The normalized aggregation is not a real account return, contract P/L, or proof of investable profitability.",
+        ],
+    }
+
+
 def build_rule_weight_subsystem_pnl_sensitivity(
     market_payload: dict,
     funding_payloads: dict[str, dict],
