@@ -57,11 +57,14 @@ def build_idm_sensitivity(
         if active_snapshot is None:
             continue
         corr_map = active_snapshot["correlations"]
+        is_fallback = bool(active_snapshot.get("no_data_fallback", False))
         matrix = [[float(corr_map[left][right]) for right in instruments] for left in instruments]
         raw_values = {}
         smooth_values = {}
         for label, weights in normalized_weights.items():
-            raw = diversification_multiplier(weights, matrix, maximum=maximum)
+            # A 0.99 matrix is only a placeholder when no observations exist,
+            # not an estimated diversification benefit. Hold neutral IDM=1.0.
+            raw = 1.0 if is_fallback else diversification_multiplier(weights, matrix, maximum=maximum)
             previous = smoothed[label]
             current = raw if previous is None else alpha * raw + (1.0 - alpha) * previous
             smoothed[label] = current
