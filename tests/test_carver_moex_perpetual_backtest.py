@@ -150,13 +150,47 @@ class PerpetualBacktestTests(unittest.TestCase):
         report = run_perpetual_backtest(
             payload, cost_scenarios=(0.0,), funding_payload=funding
         )
-        self.assertEqual(report["status"], "partially_funding_adjusted")
+        self.assertEqual(report["status"], "fully_funding_adjusted")
         self.assertTrue(report["instruments"][0]["funding_included"])
         self.assertTrue(all(
             row["funding_pnl_rub_per_contract"] == 0.0
             for row in report["results"]
         ))
 
+    def test_currency_perpetual_funding_uses_verified_face_unit_and_lot(self):
+        from datetime import date, timedelta
+        bars = []
+        start = date(2025, 1, 1)
+        for i in range(120):
+            price = 12.0 + i * 0.001
+            bars.append({
+                "begin": (start + timedelta(days=i)).isoformat(),
+                "open": price, "high": price + 0.01, "low": price - 0.01,
+                "close": price, "volume": 1000,
+            })
+        payload = {
+            "daily_bars": {"CNYRUBF": bars},
+            "metadata": {"CNYRUBF": {
+                "market_security": [{
+                    "SECID": "CNYRUBF", "BOARDID": "RFUD",
+                    "MINSTEP": 0.001, "STEPPRICE": 1.0, "LOTVOLUME": 1000,
+                }],
+                "description": [
+                    {"name": "FACEUNIT", "value": "CNY"},
+                    {"name": "PERPETUAL_FUTURES", "value": "1"},
+                ],
+            }},
+        }
+        funding = {"instruments": {"CNYRUBF": {
+            "instrument": "CNYRUBF", "source": "MOEX ISS",
+            "face_unit": "CNY", "lot_volume": 1000,
+            "observations": [{"date": row["begin"], "swap_rate": 0.01} for row in bars],
+        }}}
+        report = run_perpetual_backtest(payload, cost_scenarios=(0.0,), funding_payload=funding)
+        self.assertTrue(report["instruments"][0]["funding_included"])
+        self.assertEqual(report["funding_audit"]["CNYRUBF"]["lot_volume"], 1000)
+        self.assertEqual(report["status"], "fully_funding_adjusted")
+        self.assertLess(report["results"][0]["funding_pnl_rub_per_contract"], 0)
     def test_rejects_mismatched_metadata_sec_id(self):
         payload = {
             "daily_bars": {"TESTF": [{"begin": f"2025-01-{i:02d}", "close": 100,
