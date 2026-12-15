@@ -1,5 +1,7 @@
 import unittest
 
+import requests
+
 from research.carver_moex.history_audit import audit_candles, fetch_daily_candles
 
 
@@ -51,6 +53,27 @@ class HistoryAuditTests(unittest.TestCase):
         self.assertEqual(result["zero_volume_rows"], 1)
         self.assertEqual(result["invalid_ohlc_rows"], 1)
         self.assertEqual(len(result["long_calendar_gaps_for_review"]), 1)
+
+    def test_retries_transient_timeout_without_disabling_tls(self):
+        class FlakySession:
+            def __init__(self):
+                self.calls = 0
+
+            def get(self, url, params=None, timeout=None):
+                self.calls += 1
+                if self.calls == 1:
+                    raise requests.Timeout("temporary timeout")
+                return Response({"candles": {"columns": ["begin", "open"], "data": [["2026-01-01", 1]]}})
+
+        session = FlakySession()
+        delays = []
+        rows = fetch_daily_candles(
+            "SiH6", "2026-01-01", "2026-01-31",
+            session=session, page_size=2, sleep=delays.append,
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(session.calls, 2)
+        self.assertEqual(delays, [2.0])
 
     def test_rejects_reversed_date_range(self):
         with self.assertRaises(ValueError):
