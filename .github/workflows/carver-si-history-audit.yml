@@ -78,5 +78,6 @@ jobs:
           path: |
             carver-si-2023-2026-raw.json
             carver-si-2023-2026-audit.json
+            carver-si-2023-2026-continuous.json
           if-no-files-found: warn
           retention-days: 14
