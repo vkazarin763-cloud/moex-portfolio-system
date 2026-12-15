@@ -9,6 +9,7 @@ from statistics import mean, stdev
 
 from research.carver_moex.strategy_backtest import _signals
 from research.carver_moex.carver_ewmac import EWMAC_RULES, calculate_ewmac_forecasts
+from research.carver_moex.carver_forecast_combination import build_pooled_weekly_fdm
 
 FINAM_FUTURES_SELL_RATE = 0.0008
 COST_SCENARIOS = (0.5, 1.0, 2.0)
@@ -293,6 +294,25 @@ def run_perpetual_backtest(
                                start=oos_start, sample="out_of_sample_last_40pct",
                                funding_by_date=instrument_funding),
                 })
+    # Research-only FDM: six EWMAC rule weights are explicit equal-weight
+    # placeholders pending confirmation of the exact book weighting inputs.
+    rule_names = [f"ewmac_{fast}_{slow}" for fast, slow in EWMAC_RULES]
+    provisional_rule_weights = {name: 1.0 / len(rule_names) for name in rule_names}
+    pooled_fdm = build_pooled_weekly_fdm(
+        carver_ewmac_reports, rule_names, provisional_rule_weights
+    )
+    for report in carver_ewmac_reports:
+        report["weekly_pooled_fdm"] = pooled_fdm.get(report["secid"], [])
+        report["fdm_method"] = (
+            "Last available daily capped forecasts per ISO week, pooled across "
+            "instruments; expanding correlation uses prior instrument-week rows only; "
+            "negative correlations floored at zero; EWMA smoothing span 125 weekly "
+            "observations; multiplier capped at 2.5."
+        )
+        report["rule_weights"] = provisional_rule_weights
+        report["rule_weights_status"] = "PROVISIONAL_EQUAL_WEIGHTS_NOT_VERIFIED_AS_FINAL_BOOK_WEIGHTS"
+        report["positions_generated"] = False
+
     return {
         "schema_version": 1,
         "status": ("fully_funding_adjusted" if summaries and all(x["funding_included"] for x in summaries) else "partially_funding_adjusted" if funding_audits else "preliminary_screening_excluding_funding"),
@@ -315,7 +335,8 @@ def run_perpetual_backtest(
             "Funding histories are retrieved from public MOEX ISS history endpoints; no paid data was accessed.",
             "Finam fee rate is a user-supplied working assumption; actual tariff basis and exchange charges are not independently verified.",
             "Tick-cost scenarios are proxies, not observed historical bid/ask or slippage.",
-            "No margin, financing beyond funding, taxes, position sizing or portfolio diversification.",
+            "Pooled weekly FDM is a research forecast-combination diagnostic only; provisional equal rule weights are not approved book parameters and no positions are generated.",
+            "No margin, financing beyond funding, taxes or position sizing.",
             "One-contract P/L is not account return. No profitability claim.",
         ],
     }
