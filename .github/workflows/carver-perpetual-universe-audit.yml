@@ -51,6 +51,8 @@ jobs:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
           SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
         run: python -m research.carver_moex.fetch_perpetual_universe
+      - name: Run preliminary one-contract strategy screening (funding excluded)
+        run: python -m research.carver_moex.strategy_backtest_perpetuals --input carver-moex-perpetual-raw.json --output carver-moex-perpetual-strategy-backtest.json
       - name: Upload read-only data and metadata audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -59,5 +61,6 @@ jobs:
           path: |
             carver-moex-perpetual-universe-audit.json
             carver-moex-perpetual-raw.json
+            carver-moex-perpetual-strategy-backtest.json
           if-no-files-found: warn
           retention-days: 14
