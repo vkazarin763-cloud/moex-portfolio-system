@@ -5,6 +5,7 @@ from research.carver_moex.carver_forecast_combination import (
     expanding_fdm,
     forecast_correlation_matrix,
     forecast_diversification_multiplier,
+    build_pooled_weekly_fdm,
 )
 
 
@@ -41,6 +42,29 @@ class CarverForecastCombinationTests(unittest.TestCase):
         self.assertEqual(result[:25], prefix)
         self.assertTrue(result[0]["warmup"])
         self.assertFalse(result[11]["warmup"])
+
+    def test_pooled_weekly_fdm_is_shared_and_causal(self):
+        names = ["a", "b"]
+        reports = []
+        for secid, offset in [("IMOEXF", 0.0), ("CNYRUBF", 1.0), ("USDRUBF", 2.0)]:
+            history = []
+            for i in range(35):
+                history.append({
+                    "date": f"2025-01-{(i % 28) + 1:02d}",
+                    "rule_forecasts": {"a": float(i + offset), "b": float((i * 7) % 17 + offset)},
+                })
+            reports.append({"secid": secid, "history": history})
+        weights = {"a": 0.5, "b": 0.5}
+        result = build_pooled_weekly_fdm(reports, names, weights, min_periods=10, smoothing_span=5)
+        self.assertEqual(set(result), {"IMOEXF", "CNYRUBF", "USDRUBF"})
+        self.assertTrue(result["IMOEXF"][0]["warmup"])
+        self.assertGreaterEqual(result["IMOEXF"][-1]["pooled_prior_observations"], 10)
+        # All instruments sharing a week receive exactly the same FDM.
+        by_week = {}
+        for rows in result.values():
+            for row in rows:
+                by_week.setdefault(row["week"], set()).add(row["fdm"])
+        self.assertTrue(all(len(values) == 1 for values in by_week.values()))
 
     def test_rejects_bad_weights_and_matrix(self):
         with self.assertRaises(ValueError):
