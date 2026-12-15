@@ -1,7 +1,16 @@
-"""Preliminary, transparent daily-bar proxies for MOEX Si research."""
+"""Preliminary daily-bar strategy proxies for MOEX Si, including Finam sell fees."""
 from __future__ import annotations
-import argparse, json, math, statistics
+
+import argparse
+import json
+import math
+import statistics
 from pathlib import Path
+
+
+FINAM_FUTURES_BUY_RATE = 0.0
+FINAM_FUTURES_SELL_RATE = 0.0008
+SI_CONTRACT_SIZE_USD = 1000.0
 
 
 def _mean(xs):
@@ -31,84 +40,127 @@ def _signals(bars):
     return out
 
 
-def _metrics(name, bars, signal, cost_ticks_per_side, start, sample, commission_per_side):
-    # Signal at close t, held only over close(t+1) -> close(t+2) interval.
+def _metrics(name, bars, signal, cost_ticks_per_side, start, sample,
+             sell_rate, contract_size_usd):
+    # Signal at close t, held from close t+1; one contract, close-to-close P/L.
     pos = [0] * len(bars)
     for i in range(1, len(bars)):
         pos[i] = signal[i-1]
-    gross, costs, equity = [], [], [0.0]
+
+    gross, tick_costs, finam_costs, net, equity = [], [], [], [], [0.0]
     changes = 0
     for i in range(start, len(bars)):
-        pnl = pos[i] * (float(bars[i]["adjusted_close"]) - float(bars[i-1]["adjusted_close"]))
-        turnover = abs(pos[i] - pos[i-1])
-        cost = turnover * (cost_ticks_per_side + commission_per_side)
-        changes += turnover
+        previous, current = pos[i-1], pos[i]
+        raw_price = float(bars[i].get("close", bars[i]["adjusted_close"]))
+        pnl = current * (float(bars[i]["adjusted_close"]) -
+                         float(bars[i-1]["adjusted_close"]))
+        turnover = abs(current - previous)
+        # A transition from long to short sells two contracts; short to long buys two.
+        sell_units = max(previous - current, 0)
+        tick_cost = turnover * cost_ticks_per_side
+        finam_cost = sell_units * raw_price * contract_size_usd * sell_rate
         gross.append(pnl)
-        costs.append(cost)
-        equity.append(equity[-1] + pnl - cost)
-    if start < len(pos):
-        final_cost = abs(pos[-1]) * (cost_ticks_per_side + commission_per_side)
-        if costs:
-            costs[-1] += final_cost
-            equity[-1] -= final_cost
+        tick_costs.append(tick_cost)
+        finam_costs.append(finam_cost)
+        net.append(pnl - tick_cost - finam_cost)
+        equity.append(equity[-1] + net[-1])
+        changes += turnover
+
+    # Liquidate the final position. Closing a long is a sale; closing a short is a buy.
+    if start < len(pos) and pos[-1] != 0 and net:
+        raw_price = float(bars[-1].get("close", bars[-1]["adjusted_close"]))
+        final_sell_units = max(pos[-1], 0)
+        final_finam = final_sell_units * raw_price * contract_size_usd * sell_rate
+        final_tick = abs(pos[-1]) * cost_ticks_per_side
+        tick_costs[-1] += final_tick
+        finam_costs[-1] += final_finam
+        net[-1] -= final_tick + final_finam
+        equity[-1] -= final_tick + final_finam
         changes += abs(pos[-1])
-    net = [g-c for g, c in zip(gross, costs)]
+
     peak = max_dd = 0.0
     for value in equity:
         peak = max(peak, value)
         max_dd = max(max_dd, peak-value)
+
     sd = _std(net)
     return {
-        "sample": sample, "strategy": name, "cost_ticks_per_side": cost_ticks_per_side,
-        "commission_rub_per_side": commission_per_side,
+        "sample": sample,
+        "strategy": name,
+        "cost_ticks_per_side": cost_ticks_per_side,
+        "finam_futures_buy_rate": FINAM_FUTURES_BUY_RATE,
+        "finam_futures_sell_rate": sell_rate,
+        "si_contract_size_usd": contract_size_usd,
         "position_changes": sum(1 for i in range(start, len(pos)) if pos[i] != pos[i-1]),
         "turnover_units_including_final_exit": changes,
         "active_days": sum(bool(x) for x in pos[start:]),
         "gross_pnl_rub_per_contract": round(sum(gross), 2),
-        "estimated_cost_rub_per_contract": round(sum(costs), 2),
+        "estimated_tick_cost_rub_per_contract": round(sum(tick_costs), 2),
+        "estimated_finam_sell_commission_rub_per_contract": round(sum(finam_costs), 2),
+        "estimated_cost_rub_per_contract": round(sum(tick_costs) + sum(finam_costs), 2),
         "net_pnl_rub_per_contract": round(sum(net), 2),
         "max_drawdown_rub_per_contract": round(max_dd, 2),
         "annualized_daily_sharpe": round(_mean(net)/sd*math.sqrt(252), 3) if sd else 0.0,
         "win_days_pct": round(100*sum(x > 0 for x in net)/len(net), 2) if net else 0.0,
-        "note": "Brokerage commission is unverified. Tick-cost sensitivity is a proxy, not observed spread/slippage."
+        "note": "Finam fee is modeled only on sell transactions at 0.08% of Si contract notional; buy fee is 0%. Tick costs remain sensitivity proxies, not observed spread/slippage."
     }
 
 
-def run_backtest(payload, cost_scenarios=(0.5, 1.0, 2.0), commission_per_side=0.0):
+def run_backtest(payload, cost_scenarios=(0.5, 1.0, 2.0),
+                 finam_futures_sell_rate=FINAM_FUTURES_SELL_RATE,
+                 contract_size_usd=SI_CONTRACT_SIZE_USD):
     bars = payload.get("bars", [])
     if len(bars) < 100:
         raise ValueError("at least 100 daily bars are required")
     dates = [x["date"] for x in bars]
     if dates != sorted(dates) or len(set(dates)) != len(dates):
         raise ValueError("bars must have unique ascending dates")
+    if not 0 <= finam_futures_sell_rate < 1:
+        raise ValueError("Finam sell commission rate must be between 0 and 1")
+    if contract_size_usd <= 0:
+        raise ValueError("contract size must be positive")
     if any(float(x["adjusted_close"]) <= 0 for x in bars):
         raise ValueError("adjusted closes must be positive")
+    if any(float(x.get("close", x["adjusted_close"])) <= 0 for x in bars):
+        raise ValueError("raw closes must be positive")
+
     signals = _signals(bars)
     oos_start = max(61, int(len(bars)*0.60))
     results = []
     for name, signal in signals.items():
         for cost in cost_scenarios:
-            results.append(_metrics(name, bars, signal, float(cost), 1, "full", commission_per_side))
-            results.append(_metrics(name, bars, signal, float(cost), oos_start, "out_of_sample_last_40pct", commission_per_side))
+            results.append(_metrics(name, bars, signal, float(cost), 1, "full",
+                                    finam_futures_sell_rate, contract_size_usd))
+            results.append(_metrics(name, bars, signal, float(cost), oos_start,
+                                    "out_of_sample_last_40pct",
+                                    finam_futures_sell_rate, contract_size_usd))
     return {
-        "schema_version": 1, "status": "preliminary_research_only",
+        "schema_version": 2,
+        "status": "preliminary_research_only",
         "source_series": "MOEX ISS Si additive back-adjusted daily continuous series",
-        "period": {"from": dates[0], "to": dates[-1]}, "bars": len(bars),
-        "chronological_split": {"out_of_sample_start": dates[oos_start], "out_of_sample_end": dates[-1],
+        "period": {"from": dates[0], "to": dates[-1]},
+        "bars": len(bars),
+        "chronological_split": {"out_of_sample_start": dates[oos_start],
+                                "out_of_sample_end": dates[-1],
                                 "parameters_fixed_without_optimization": True},
-        "contract": {"symbol_family": "Si", "tick_value_rub": 1.0,
-                     "source": "MOEX official FX futures parameters"},
+        "contract": {"symbol_family": "Si", "contract_size_usd": contract_size_usd,
+                     "tick_value_rub": 1.0, "source": "MOEX official FX futures parameters"},
         "execution_model": "Close signal; one-day lag; one contract; close-to-close point P/L; final liquidation cost.",
-        "cost_model": {"scenarios_ticks_per_side": list(cost_scenarios),
-                       "commission_rub_per_side": commission_per_side,
-                       "commission_status": "unverified; zero default is not a claim of free brokerage",
-                       "spread_slippage_status": "not observable in daily OHLCV; tick-cost scenarios are proxies"},
+        "cost_model": {
+            "tick_cost_scenarios_per_side": list(cost_scenarios),
+            "finam_futures_buy_rate": FINAM_FUTURES_BUY_RATE,
+            "finam_futures_sell_rate": finam_futures_sell_rate,
+            "finam_sell_fee_basis": "raw Si close in RUB per USD x 1000 USD contract size",
+            "finam_sell_fee_status": "user-supplied working assumption; 0% buy and 0.08% sell",
+            "spread_slippage_status": "not observable in daily OHLCV; tick-cost scenarios are proxies"
+        },
         "results": results,
         "limitations": [
             "Independent proxy rules, not copied or claimed to reproduce Robert Carver's book.",
             "Only about 2.5 years of daily data; statistical confidence is low.",
             "Adjusted prices generate signals; reported P/L is one-contract price-point P/L, not account return.",
-            "No verified broker commission, bid/ask, market impact, intraday execution or historical fee schedule.",
+            "Finam rates are user-supplied assumptions; actual tariff basis and any exchange fee require separate confirmation.",
+            "No verified bid/ask, market impact, intraday execution or historical fee schedule.",
             "No margin, financing, taxes, position sizing or portfolio diversification.",
             "Back-adjusted series is revised by future rolls and is not an executable price series.",
             "No profitability claim; all parameters are fixed and not optimized."
@@ -120,13 +172,16 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--input", default="carver-si-2023-2026-continuous.json")
     p.add_argument("--output", default="carver-si-strategy-backtest.json")
-    p.add_argument("--commission-per-side", type=float, default=0.0)
+    p.add_argument("--finam-futures-sell-rate", type=float, default=FINAM_FUTURES_SELL_RATE)
     a = p.parse_args()
-    report = run_backtest(json.loads(Path(a.input).read_text(encoding="utf-8")),
-                          commission_per_side=a.commission_per_side)
+    report = run_backtest(
+        json.loads(Path(a.input).read_text(encoding="utf-8")),
+        finam_futures_sell_rate=a.finam_futures_sell_rate,
+    )
     Path(a.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({"period": report["period"], "split": report["chronological_split"],
-                      "results": report["results"]}, ensure_ascii=False, indent=2))
+                      "cost_model": report["cost_model"], "results": report["results"]},
+                     ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
