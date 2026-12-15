@@ -1,0 +1,52 @@
+"""Probe the official MOEX IMOEXF trading-results page and CSV export routes."""
+from __future__ import annotations
+
+import re
+from urllib.parse import urljoin
+import requests
+
+BASE = "https://www.moex.com"
+PAGE = BASE + "/ru/derivatives/contractresults.aspx?code=IMOEXF"
+EXPORT = BASE + "/ru/derivatives/contractresults-exp.aspx"
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8",
+}
+
+def describe(label: str, response: requests.Response) -> None:
+    print(f"\\n[{label}] status={response.status_code} bytes={len(response.content)} "
+          f"type={response.headers.get('Content-Type')} url={response.url}")
+    print("preview:", repr(response.text[:350]))
+
+def main() -> None:
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    page = session.get(PAGE, timeout=(15, 60))
+    page.raise_for_status()
+    describe("official trading-results page", page)
+
+    html = page.text
+    for match in re.finditer(r'<form\\b[^>]*>|<input\\b[^>]*>|<select\\b[^>]*>|<a\\b[^>]*href=["\\']([^"\\']+)["\\'][^>]*>', html, re.I):
+        tag = match.group(0)
+        if any(word in tag.lower() for word in ("day1", "day2", "code", "csv", "export", "contractresults")):
+            print("PAGE ELEMENT:", tag[:700])
+
+    candidates = [
+        {"day1": "20231114", "day2": "20261214", "code": "IMOEXF"},
+        {"day1": "14.11.2023", "day2": "14.12.2026", "code": "IMOEXF"},
+        {"from": "2023-11-14", "till": "2026-12-14", "code": "IMOEXF"},
+        {"from": "14.11.2023", "till": "14.12.2026", "code": "IMOEXF"},
+    ]
+    for i, params in enumerate(candidates, 1):
+        try:
+            response = session.get(
+                EXPORT, params=params, headers={"Referer": PAGE, "Accept": "text/csv,application/csv,*/*"},
+                timeout=(15, 60),
+            )
+            describe(f"export candidate {i} params={params}", response)
+        except requests.RequestException as exc:
+            print(f"[export candidate {i}] ERROR: {exc}")
+
+if __name__ == "__main__":
+    main()
