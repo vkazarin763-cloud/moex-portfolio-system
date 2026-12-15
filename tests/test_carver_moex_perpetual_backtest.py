@@ -109,7 +109,7 @@ class PerpetualBacktestTests(unittest.TestCase):
             "instrument": "IMOEXF", "face_unit": "RUB", "lot_volume": 10,
             "observations": [
                 {"date": row["begin"], "swap_rate": 0.5}
-                for row in bars[:-1]
+                for row in (bars[:-2] + [bars[-1]])
             ],
         }
         with self.assertRaisesRegex(ValueError, "funding coverage incomplete"):
