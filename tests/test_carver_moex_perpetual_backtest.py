@@ -1,7 +1,9 @@
 import unittest
+import math
 
 from research.carver_moex.strategy_backtest_perpetuals import (
     contract_values,
+    build_carver_ewmac_forecast_history,
     _sell_fee_rub,
     _metrics,
     run_perpetual_backtest,
@@ -203,6 +205,25 @@ class PerpetualBacktestTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             run_perpetual_backtest(payload)
 
+
+
+    def test_carver_ewmac_combines_six_forecasts_without_creating_positions(self):
+        from datetime import date, timedelta
+        bars = []
+        start = date(2024, 1, 1)
+        for i in range(400):
+            close = 100.0 + 0.04 * i + 2.0 * math.sin(i / 11.0) + 0.8 * math.sin(i / 3.7)
+            bars.append({"begin": (start + timedelta(days=i)).isoformat(), "close": close})
+        report = build_carver_ewmac_forecast_history(bars)
+        self.assertEqual(len(report["rule_parameters"]), 6)
+        self.assertGreater(report["valid_combined_forecast_days"], 0)
+        self.assertFalse(report["positions_generated"])
+        self.assertIsNotNone(report["last_combined_forecast"])
+        self.assertEqual(set(report["last_rule_forecasts"]), {
+            "ewmac_2_8", "ewmac_4_16", "ewmac_8_32",
+            "ewmac_16_64", "ewmac_32_128", "ewmac_64_256",
+        })
+        self.assertLessEqual(abs(report["last_combined_forecast"]), 20.0)
 
 if __name__ == "__main__":
     unittest.main()
