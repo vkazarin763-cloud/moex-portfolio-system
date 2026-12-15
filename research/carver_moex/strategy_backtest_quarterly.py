@@ -254,8 +254,8 @@ def run_backtest(payload: dict, tick_scenarios=(0.5, 1.0, 2.0),
             for ticks in tick_scenarios:
                 full = _simulate(series, signal, float(ticks), 0, sell_rate)
                 oos = _simulate(series, signal, float(ticks), oos_simulation_start, sell_rate)
-                results.append({"strategy": strategy, "sample": "full", "ticks_per_side": ticks, **full})
-                results.append({"strategy": strategy, "sample": "out_of_sample_last_40pct", "ticks_per_side": ticks, **oos})
+                results.append({"expiry_buffer_calendar_days": buffer_days, "strategy": strategy, "sample": "full", "ticks_per_side": ticks, **full})
+                results.append({"expiry_buffer_calendar_days": buffer_days, "strategy": strategy, "sample": "out_of_sample_last_40pct", "ticks_per_side": ticks, **oos})
     return {
         "schema_version": 1,
         "status": "preliminary_roll_aware_research_only",
