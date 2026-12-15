@@ -1,0 +1,93 @@
+name: Carver MOEX perpetual futures data gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "research/carver_moex/fetch_perpetual_universe.py"
+      - "research/carver_moex/fetch_imoexf_funding.py"
+      - "research/carver_moex/fetch_fx_perpetual_funding.py"
+      - "research/carver_moex/strategy_backtest_perpetuals.py"
+      - "tests/test_carver_moex_perpetual_backtest.py"
+      - "tests/test_carver_moex_imoexf_funding.py"
+      - "tests/test_carver_moex_fx_perpetual_funding.py"
+      - ".github/workflows/carver-perpetual-universe-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  perpetual-data-gate:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 220
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install read-only research dependencies
+        run: python -m pip install requests pip-system-certs
+      - name: Install official Russian Trusted CA certificates
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ca-certificates curl openssl
+          mkdir -p "$RUNNER_TEMP/moex-ca" "$RUNNER_TEMP/moex-ca-install"
+          cd "$RUNNER_TEMP/moex-ca"
+          curl --fail --show-error --location --retry 3 https://gu-st.ru/content/downloads/Russian_Trusted_Root_CA.cer -o Russian_Trusted_Root_CA.cer
+          curl --fail --show-error --location --retry 3 https://gu-st.ru/content/downloads/Russian_Trusted_Sub_CA.cer -o Russian_Trusted_Sub_CA.cer
+          curl --fail --show-error --location --retry 3 https://gu-st.ru/content/downloads/Russian_Trusted_Sub_CA_2024.cer -o Russian_Trusted_Sub_CA_2024.cer
+          for cert in Russian_Trusted_Root_CA Russian_Trusted_Sub_CA Russian_Trusted_Sub_CA_2024; do
+            if openssl x509 -in "$cert.cer" -noout >/dev/null 2>&1; then
+              openssl x509 -in "$cert.cer" -out "$RUNNER_TEMP/moex-ca-install/$cert.crt"
+            else
+              openssl x509 -inform DER -in "$cert.cer" -out "$RUNNER_TEMP/moex-ca-install/$cert.crt"
+            fi
+          done
+          sudo cp "$RUNNER_TEMP"/moex-ca-install/*.crt /usr/local/share/ca-certificates/
+          sudo update-ca-certificates
+      - name: Fetch perpetual daily histories and exact MOEX metadata
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+          SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+        run: python -m research.carver_moex.fetch_perpetual_universe
+      - name: Fetch complete public IMOEXF funding history
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+          SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+        run: python -m research.carver_moex.fetch_imoexf_funding --from-date 2023-11-14 --to-date "$(date -u +%F)" --output-dir .
+      - name: Fetch public CNYRUBF and USDRUBF funding histories
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+          SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+        run: python -m research.carver_moex.fetch_fx_perpetual_funding --from-date 2023-11-14 --to-date "$(date -u +%F)" --output-dir .
+      - name: Run one-contract strategy screening with verified IMOEXF funding
+        run: python -m research.carver_moex.strategy_backtest_perpetuals --input carver-moex-perpetual-raw.json --funding imoexf-funding-raw.json --output carver-moex-perpetual-strategy-backtest.json
+      - name: Run focused perpetual and funding tests
+        run: |
+          python -m unittest discover -s tests -p "test_carver_moex_perpetual_backtest.py" -v
+          python -m unittest discover -s tests -p "test_carver_moex_imoexf_funding.py" -v
+          python -m unittest discover -s tests -p "test_carver_moex_fx_perpetual_funding.py" -v
+      - name: Upload read-only data and metadata audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: carver-moex-perpetual-universe-audit
+          path: |
+            carver-moex-perpetual-universe-audit.json
+            carver-moex-perpetual-raw.json
+            carver-moex-perpetual-strategy-backtest.json
+            imoexf-funding-raw.json
+            imoexf-funding-audit.json
+            cnyrubf-funding-raw.json
+            cnyrubf-funding-audit.json
+            usdrubf-funding-raw.json
+            usdrubf-funding-audit.json
+          if-no-files-found: warn
+          retention-days: 14
