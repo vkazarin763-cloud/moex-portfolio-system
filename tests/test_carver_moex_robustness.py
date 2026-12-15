@@ -8,6 +8,7 @@ from research.carver_moex.carver_robustness import (
 
 
 class CarverRobustnessTests(unittest.TestCase):
+    """Guard the diagnostic-only robustness report contract."""
     def _reports(self):
         reports = []
         start = date(2023, 1, 2)
