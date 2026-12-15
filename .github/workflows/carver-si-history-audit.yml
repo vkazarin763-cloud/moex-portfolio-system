@@ -88,6 +88,11 @@ jobs:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
           SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
         run: python -m research.carver_moex.fetch_si_roll_history
+      - name: Run preliminary strategy proxies with cost sensitivity
+        run: |
+          python -m research.carver_moex.strategy_backtest \
+            --input carver-si-2023-2026-continuous.json \
+            --output carver-si-strategy-backtest.json
       - name: Upload raw MOEX data and audit report
         if: always()
         uses: actions/upload-artifact@v4
