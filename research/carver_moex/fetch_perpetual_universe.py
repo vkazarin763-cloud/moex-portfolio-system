@@ -15,13 +15,13 @@ import requests
 from research.carver_moex.history_audit import fetch_daily_candles, audit_candles
 
 BASE = "https://iss.moex.com/iss"
-# A small, non-crypto shortlist based on MOEX's published derivatives-market
-# turnover/trade-count snapshot dated 2026-12-14. Excludes low-activity RGBIF
-# and all crypto-linked contracts. These are perpetuals, so no expiry stitching.
+# A small, non-crypto shortlist. Liquidity fields are read live from each
+# instrument's own MOEX ISS marketdata response, not copied from a stale snapshot.
+# Excludes crypto-linked contracts and low-activity candidates.
 CANDIDATES = [
-    {"secid": "IMOEXF", "family": "MOEX index perpetual", "snapshot_volume_contracts": 1338985, "snapshot_trades": 51626, "snapshot_open_interest": 2069852},
-    {"secid": "CNYRUBF", "family": "CNY/RUB perpetual", "snapshot_volume_contracts": 3145137, "snapshot_trades": 41694, "snapshot_open_interest": 15243218},
-    {"secid": "USDRUBF", "family": "USD/RUB perpetual", "snapshot_volume_contracts": 233874, "snapshot_trades": 25579, "snapshot_open_interest": 940160},
+    {"secid": "IMOEXF", "family": "MOEX index perpetual"},
+    {"secid": "CNYRUBF", "family": "CNY/RUB perpetual"},
+    {"secid": "USDRUBF", "family": "USD/RUB perpetual"},
 ]
 FROM_DATE = "2023-01-01"
 
@@ -81,8 +81,20 @@ def main() -> int:
         )
         raw_bars[secid] = candles
         quality = audit_candles(secid, candles)
+        market_row = (metadata.get("marketdata") or [{}])[0]
+        liquidity_snapshot = {
+            "trade_date": market_row.get("TRADEDATE"),
+            "volume_contracts": market_row.get("VOLTODAY"),
+            "trades": market_row.get("NUMTRADES"),
+            "open_interest_contracts": market_row.get("OPENPOSITION"),
+            "turnover_rub": market_row.get("VALTODAY"),
+            "bid": market_row.get("BID"),
+            "offer": market_row.get("OFFER"),
+            "spread": market_row.get("SPREAD"),
+        }
         results.append({
             **item,
+            "liquidity_snapshot": liquidity_snapshot,
             "history_quality": quality,
             "metadata": metadata,
             "backtest_gate": "pending_contract_tick_value_fee_and_funding_validation",
@@ -105,7 +117,7 @@ def main() -> int:
         "candidates": results,
         "selection_policy": {
             "universe": "three non-crypto perpetual futures with high MOEX-reported turnover and trade counts",
-            "snapshot_date": "2026-12-14",
+            "snapshot_date": "per-instrument MOEX ISS marketdata TRADEDATE",
             "excluded": ["crypto-linked futures", "low-activity candidates", "expiry-dated contracts requiring separate roll audits"],
         },
         "limitations": [
