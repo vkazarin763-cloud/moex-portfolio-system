@@ -20,6 +20,8 @@ on:
       - "research/carver_moex/carver_portfolio.py"
       - "tests/test_carver_moex_ewmac.py"
       - "tests/test_carver_moex_portfolio.py"
+      - "research/carver_moex/carver_forecast_combination.py"
+      - "tests/test_carver_moex_forecast_combination.py"
       - ".github/workflows/carver-ewmac-tests.yml"
   workflow_dispatch:
 
@@ -42,3 +44,4 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_carver_moex_ewmac.py" -v
           python -m unittest discover -s tests -p "test_carver_moex_portfolio.py" -v
+          python -m unittest discover -s tests -p "test_carver_moex_forecast_combination.py" -v
