@@ -94,7 +94,7 @@ def main() -> None:
     try:
         vendor = session.get(vendor_url, timeout=(15, 60))
         describe("newmoex shared vendor bundle", vendor)
-        for term in ("b413:function", '"b413":function', "iss.moex.com", "/iss/", "history.cursor", "SwapRate"):
+        for term in ("b413", "history.cursor", "SwapRate", "issBaseUrl", "iss.moex.com", "api/"):
             hits = [m.start() for m in re.finditer(re.escape(term), vendor.text, re.I)]
             if hits:
                 print(f"VENDOR TERM {term}: {len(hits)}")
