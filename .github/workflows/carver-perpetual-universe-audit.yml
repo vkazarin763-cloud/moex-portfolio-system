@@ -13,7 +13,10 @@ on:
       - "research/carver_moex/carver_forecast_combination.py"
       - "research/carver_moex/carver_subsystem_returns.py"
       - "research/carver_moex/carver_instrument_correlation.py"
+      - "research/carver_moex/carver_idm_sensitivity.py"
+      - "research/carver_moex/build_carver_idm_sensitivity.py"
       - "tests/test_carver_moex_instrument_correlation.py"
+      - "tests/test_carver_moex_idm_sensitivity.py"
       - "tests/test_carver_moex_subsystem_returns.py"
       - "research/carver_moex/CARVER_METHODOLOGY_AUDIT.md"
       - "tests/test_carver_moex_perpetual_backtest.py"
@@ -93,6 +96,8 @@ jobs:
         run: python -m research.carver_moex.fetch_fx_perpetual_funding --from-date 2023-11-14 --to-date "$(date -u +%F)" --output-dir .
       - name: Run one-contract strategy screening with verified IMOEXF funding
         run: python -m research.carver_moex.strategy_backtest_perpetuals --input carver-moex-perpetual-raw.json --funding imoexf-funding-raw.json cnyrubf-funding-raw.json usdrubf-funding-raw.json --output carver-moex-perpetual-strategy-backtest.json
+      - name: Build causal IDM sensitivity report from verified backtest
+        run: python -m research.carver_moex.build_carver_idm_sensitivity --input carver-moex-perpetual-strategy-backtest.json --output carver-moex-idm-sensitivity.json
       - name: Run focused perpetual and funding tests
         run: |
           python -m unittest discover -s tests -p "test_carver_moex_perpetual_backtest.py" -v
@@ -101,6 +106,7 @@ jobs:
           python -m unittest discover -s tests -p "test_carver_moex_fx_perpetual_funding.py" -v
           python -m unittest discover -s tests -p "test_carver_moex_subsystem_returns.py" -v
           python -m unittest discover -s tests -p "test_carver_moex_instrument_correlation.py" -v
+          python -m unittest discover -s tests -p "test_carver_moex_idm_sensitivity.py" -v
       - name: Upload read-only data and metadata audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -110,6 +116,7 @@ jobs:
             carver-moex-perpetual-universe-audit.json
             carver-moex-perpetual-raw.json
             carver-moex-perpetual-strategy-backtest.json
+            carver-moex-idm-sensitivity.json
             imoexf-funding-raw.json
             imoexf-funding-audit.json
             cnyrubf-funding-raw.json
