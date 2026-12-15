@@ -102,7 +102,7 @@ jobs:
       - name: Build causal IDM sensitivity report from verified backtest
         run: python -m research.carver_moex.build_carver_idm_sensitivity --input carver-moex-perpetual-strategy-backtest.json --output carver-moex-idm-sensitivity.json
       - name: Build Carver time-segment and EWMAC rule-weight robustness report
-        run: python -m research.carver_moex.build_carver_robustness --input carver-moex-perpetual-strategy-backtest.json --output carver-moex-robustness.json
+        run: python -m research.carver_moex.build_carver_robustness --input carver-moex-perpetual-strategy-backtest.json --market-input carver-moex-perpetual-raw.json --funding imoexf-funding-raw.json cnyrubf-funding-raw.json usdrubf-funding-raw.json --output carver-moex-robustness.json
       - name: Run focused perpetual and funding tests
         run: |
           python -m unittest discover -s tests -p "test_carver_moex_perpetual_backtest.py" -v
