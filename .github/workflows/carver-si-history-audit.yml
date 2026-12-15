@@ -5,7 +5,9 @@ on:
     branches:
       - research/robert-carver-moex
     paths:
-      - "research/carver_moex/**"
+      - "research/carver_moex/fetch_si_roll_history.py"
+      - "research/carver_moex/strategy_backtest.py"
+      - "research/carver_moex/strategy_backtest_quarterly.py"
       - "tests/test_carver_moex_strategy_backtest.py"
       - "tests/test_carver_moex_quarterly_roll_backtest.py"
       - ".github/workflows/carver-si-history-audit.yml"
@@ -108,16 +110,6 @@ jobs:
             --output carver-si-quarterly-roll-aware-backtest.json
       - name: Run focused quarterly Si roll execution tests
         run: python -m unittest discover -s tests -p "test_carver_moex_quarterly_roll_backtest.py" -v
-      - name: Download public IMOEXF funding CSV history
-        continue-on-error: true
-        env:
-          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
-          SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
-        run: |
-          python -m research.carver_moex.fetch_imoexf_funding \
-            --from-date 2023-11-14 \
-            --to-date 2026-12-14 \
-            --output-dir .
       - name: Upload raw MOEX data and audit reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -129,7 +121,5 @@ jobs:
             carver-si-2023-2026-continuous.json
             carver-si-strategy-backtest.json
             carver-si-quarterly-roll-aware-backtest.json
-            imoexf-funding-raw.csv
-            imoexf-funding-audit.json
           if-no-files-found: warn
           retention-days: 14
