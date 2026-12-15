@@ -14,7 +14,7 @@ class CarverEwmacTests(unittest.TestCase):
         })
 
     def test_uptrend_produces_positive_forecast(self):
-        closes = [100.0 + i * 0.5 for i in range(100)]
+        closes = [100.0 + i * 0.5 + i * i * 0.001 for i in range(100)]
         result = calculate_ewmac_forecasts(
             closes, rules={(4, 16): 7.5}
         )
@@ -22,7 +22,7 @@ class CarverEwmacTests(unittest.TestCase):
         self.assertGreater(values[-1], 0.0)
 
     def test_downtrend_produces_negative_forecast(self):
-        closes = [200.0 - i * 0.5 for i in range(100)]
+        closes = [200.0 - i * 0.5 - i * i * 0.001 for i in range(100)]
         result = calculate_ewmac_forecasts(
             closes, rules={(4, 16): 7.5}
         )
