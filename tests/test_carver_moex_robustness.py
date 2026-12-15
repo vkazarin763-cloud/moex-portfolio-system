@@ -75,7 +75,11 @@ class CarverRobustnessTests(unittest.TestCase):
             metadata[secid] = {"market_security": [{"STEPPRICE": 1.0, "MINSTEP": 0.01, "LOTVOLUME": 1.0}]}
             funding[secid] = {"instrument": secid, "observations": observations}
             reports.append({"secid": secid, "history": history})
-            summaries.append({"secid": secid, "out_of_sample_start": days[120]})
+            summaries.append({
+                "secid": secid,
+                "out_of_sample_start": days[120],
+                "period": {"from": days[0], "to": days[-1]},
+            })
         result = build_rule_weight_subsystem_pnl_sensitivity(
             {"daily_bars": bars, "metadata": metadata}, funding, summaries, reports
         )
