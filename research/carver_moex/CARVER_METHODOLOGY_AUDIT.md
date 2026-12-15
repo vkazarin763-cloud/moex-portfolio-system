@@ -126,3 +126,49 @@ No account-level contract quantities can be calculated until the user supplies o
 - No portfolio weights, IDM, target capital, target volatility, or contract positions have been fabricated.
 - No position sizing is enabled in the MOEX backtest.
 - Next implementation should be a pure, unit-tested calculation layer accepting explicit weights, correlations, capital, volatility target, FX and contract-value inputs. It should emit diagnostics and fail closed when any required input is missing. Only after independent input approval should it be connected to the research backtest.
+
+
+## Handcrafted instrument weights: book rules recovered
+
+Primary book reference checked: *Systematic Trading*, Chapter 4 (Table 8, group weights), Chapter 11 (instrument weights and IDM), Chapter 15 (Tables 46-48, worked futures portfolio), and Appendix C (Tables 50-55). A searchable copy was used only to verify the rules and page/table references; the user's own edition remains the preferred reference if edition differences matter.
+
+### Verified handcraft procedure
+
+- Group similar instruments bottom-up, using asset class and expected return correlations.
+- Assign weights within each group using the book's Table 8 patterns:
+  - one asset: 100%;
+  - two assets: 50% each;
+  - any number with identical correlations: equal weights;
+  - four or more with non-identical correlations: split into smaller/more homogeneous groups;
+  - three assets: use the matching Table 8 correlation pattern and its corresponding weights.
+- Then allocate across groups using the same logic, multiplying within-group and across-group weights to get final instrument weights.
+- For a dynamic systematic strategy, if only the book's indicative instrument-return correlations are available, use 0.7 × those correlations as a rough proxy for subsystem-return correlations. If back-tested subsystem-return correlations are available, use those directly.
+- Floor negative estimated correlations at zero before calculating diversification, and cap IDM at 2.5.
+- Do not adjust instrument weights for small apparent Sharpe differences without strong evidence. The book warns against noisy performance-based optimisation.
+
+Book's worked futures example (Chapter 15) groups instruments first by asset group and then asset class; its FX future is a separate asset group from equities, rates and commodities. The example uses handcrafting rather than optimising weights from a single backtest.
+
+### Provisional mapping to the three MOEX perpetuals (not yet approved as production weights)
+
+A transparent first hypothesis is:
+- IMOEXF: equity-index group, one instrument within that group.
+- CNYRUBF and USDRUBF: FX group, two instruments within that group.
+- If the two groups are treated as similarly distinct at the top level, Table 8 gives 50% to the equity-index group and 50% to the FX group. Within FX, the two instruments receive 50% each. This yields a *candidate* 50% / 25% / 25% allocation.
+
+This is a structural handcraft illustration, not yet a final Carver allocation. Two cautions prevent promotion to a verified portfolio:
+1. The book's within-FX rule-of-thumb correlation (Table 54) is for different FX rates against USD within the same region. CNYRUBF and USDRUBF are both quoted against RUB, so this is analogous but not an exact match to the table's definition.
+2. The book's 0.7 adjustment applies to underlying instrument correlations as a proxy for dynamic subsystem-return correlations. We have not yet built a complete, cost-adjusted, out-of-sample EWMAC subsystem return series for all three MOEX instruments.
+
+The equity-index versus FX cross-group indicative correlation in Table 50 is 0.1; the dynamic-system proxy would be 0.07. The same-region FX pair indicative correlation in Table 54 is 0.75; mechanically applying the dynamic 0.7 factor gives 0.525, but this is only an analogy for the RUB-quoted pair, not a directly specified Carver input.
+
+If one uses those provisional correlations with candidate weights (0.50, 0.25, 0.25), the formula gives an illustrative IDM of approximately 1.45 before the 2.5 cap. This number is a sensitivity illustration only and must not be used in a backtest or sizing decision until the FX correlation proxy is justified or replaced with measured subsystem-return correlations.
+
+### What must happen before these weights become usable
+
+1. Build the actual EWMAC subsystem daily return streams for each MOEX perpetual, with forecast weighting/combination, point values, official funding, commissions, roll/contract mechanics where applicable, and conservative execution costs.
+2. Use a strictly out-of-sample or expanding-window correlation estimate of those subsystem returns, or explicitly retain the book's rule-of-thumb correlation approach with its limitations.
+3. Compare the candidate 50/25/25 structure with plausible alternative groupings as a robustness audit, not by selecting the best-performing weights.
+4. Calculate IDM from the chosen correlation matrix and weights, with negative correlations floored at zero and the 2.5 cap.
+5. Keep all quantities disabled until the user supplies/approves capital and annual volatility target.
+
+No final MOEX instrument weights or IDM have been written into the backtest configuration.
