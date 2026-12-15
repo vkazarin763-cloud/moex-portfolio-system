@@ -125,13 +125,37 @@ def build_instrument_correlation_history(
                     corr = 1.0
                 row["correlations"][left][right] = round(corr, 8) if corr is not None else None
                 row["observation_counts"][left][right] = count
+        # Match pysystemtrade's cleaning: active pairs with missing estimates
+        # use the average available off-diagonal correlation; inactive pairs
+        # use the boring 0.99 fallback. Flooring is applied after cleaning.
+        active = {
+            name for name in instruments
+            if any(day <= week for day in weekly[name])
+        }
+        available = [
+            row["correlations"][left][right]
+            for i, left in enumerate(instruments)
+            for right in instruments[i + 1:]
+            if row["correlations"][left][right] is not None
+        ]
+        average_corr = sum(available) / len(available) if available else 0.99
+        for left in instruments:
+            for right in instruments:
+                value = row["correlations"][left][right]
+                if value is None:
+                    value = average_corr if left in active and right in active else 0.99
+                if left == right:
+                    value = 1.0
+                elif floor_at_zero:
+                    value = max(0.0, value)
+                row["correlations"][left][right] = round(value, 8)
         history.append(row)
     return {
         "method": "Daily subsystem P/L -> cumulative index -> forward-filled Sunday weekly index levels -> weekly differences -> expanding EWMA Pearson correlation; pairwise observations.",
         "frequency": "W (Sunday week-end)",
         "ewma_span_weekly_observations": span,
         "minimum_weekly_observations": min_periods,
-        "cleaning": "No missing-data imputation required for reported cells; insufficient pairs remain null. Public pysystemtrade cleaning uses average available correlation for active pairs and 0.99 fallback for inactive pairs.",
+        "cleaning": "Matches public pysystemtrade missing-correlation cleaning: average available off-diagonal correlation for active pairs; 0.99 fallback for inactive pairs or when no estimate exists.",
         "floor_at_zero": floor_at_zero,
         "history": history,
         "latest": history[-1] if history else None,
