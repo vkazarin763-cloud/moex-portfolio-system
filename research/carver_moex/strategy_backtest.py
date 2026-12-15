@@ -44,7 +44,7 @@ def _signals(bars):
     return result
 
 
-def _metrics(name, bars, signal, cost_ticks_per_side, tick_value=1.0, commission_per_side=0.0):
+def _metrics(name, bars, signal, cost_ticks_per_side, tick_value=1.0, commission_per_side=0.0, evaluation_start=1, sample="full"):
     # A close-time signal is acted on no earlier than the next daily close.
     positions = [0] * len(bars)
     for i in range(1, len(bars)):
