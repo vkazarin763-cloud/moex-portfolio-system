@@ -44,15 +44,24 @@ def main() -> None:
         {"from": "2023-11-14", "till": "2026-12-14", "code": "IMOEXF"},
         {"from": "14.11.2023", "till": "14.12.2026", "code": "IMOEXF"},
     ]
-    for i, params in enumerate(candidates, 1):
+    page_candidates = [
+        {"day1": "20231114", "day2": "20261214", "code": "IMOEXF"},
+        {"day1": "20260101", "day2": "20261214", "code": "IMOEXF"},
+        {"day1": "20261201", "day2": "20261215", "code": "IMOEXF"},
+    ]
+    for i, params in enumerate(page_candidates, 1):
         try:
             response = session.get(
-                EXPORT, params=params, headers={"Referer": PAGE, "Accept": "text/csv,application/csv,*/*"},
-                timeout=(15, 60),
+                PAGE, params=params, headers={"Referer": PAGE}, timeout=(15, 60),
             )
-            describe(f"export candidate {i} params={params}", response)
+            describe(f"trading-results form candidate {i} params={params}", response)
+            print("SwapRate occurrences:", len(re.findall(r"SwapRate|фандинг|Funding", response.text, re.I)))
+            for needle in ("SwapRate", "Фандинг", "Funding", "Результаты торгов", "Торгов"):
+                pos = response.text.lower().find(needle.lower())
+                if pos >= 0:
+                    print(f"CONTEXT {needle}:", response.text[max(0,pos-500):pos+1200].replace("\\r"," ").replace("\\n"," ")[:1700])
         except requests.RequestException as exc:
-            print(f"[export candidate {i}] ERROR: {exc}")
+            print(f"[page candidate {i}] ERROR: {exc}")
 
 if __name__ == "__main__":
     main()
