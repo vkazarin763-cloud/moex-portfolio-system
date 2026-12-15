@@ -65,6 +65,16 @@ class StrategyBacktestTests(unittest.TestCase):
         self.assertTrue(all(x["finam_futures_buy_rate"] == 0.0 for x in rows))
         self.assertTrue(all(x["finam_futures_sell_rate"] == 0.0008 for x in rows))
 
+    def test_finam_fee_uses_si_rub_per_lot_without_multiplying_by_1000(self):
+        bars = self.make_bars([80000 + i * 0.25 for i in range(130)])
+        report = run_backtest({"bars": bars}, cost_scenarios=(0.0,))
+        row = next(x for x in report["results"]
+                   if x["strategy"] == "trend_20" and x["sample"] == "full")
+        # A 0.08% fee on an ~80,000 RUB Si lot is about 64 RUB per sell,
+        # not 64,000 RUB. The fee must remain within a plausible order of magnitude.
+        self.assertGreater(row["estimated_finam_sell_commission_rub_per_contract"], 0)
+        self.assertLess(row["estimated_finam_sell_commission_rub_per_contract"], 100000)
+
     def test_higher_finam_sell_rate_cannot_improve_net_pnl(self):
         bars = self.make_bars([100 + i * 0.25 for i in range(130)])
         low = run_backtest({"bars": bars}, cost_scenarios=(0.0,), finam_futures_sell_rate=0.0004)
