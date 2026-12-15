@@ -186,6 +186,7 @@ def run_perpetual_backtest(
     results = []
     summaries = []
     carver_ewmac_reports = []
+    audit_bars_by_instrument = {}
     for secid, bars in instruments.items():
         if len(bars) < 100:
             raise ValueError(f"{secid}: at least 100 daily bars are required")
@@ -249,6 +250,7 @@ def run_perpetual_backtest(
             non_settlement_bar_dates = missing
         else:
             funding_start_index = 1
+        audit_bars_by_instrument[secid] = bars
         # Independent book-method forecast track, separate from proxy P/L.
         carver_ewmac_reports.append({"secid": secid, **build_carver_ewmac_forecast_history(bars)})
         signals = _signals([
@@ -317,7 +319,7 @@ def run_perpetual_backtest(
     carver_subsystem_returns = None
     if funding_payloads and all(secid in funding_payloads for secid in instruments):
         carver_subsystem_returns = build_subsystem_correlation_audit(
-            instruments,
+            audit_bars_by_instrument,
             metadata,
             funding_payloads,
             carver_ewmac_reports,
