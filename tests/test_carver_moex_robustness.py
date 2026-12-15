@@ -49,6 +49,74 @@ class CarverRobustnessTests(unittest.TestCase):
         self.assertEqual(result["segments_by_calendar_year"]["2025"]["x"]["mean"], 1.3)
         self.assertFalse(result["positions_generated"])
 
+    def test_future_data_perturbation_does_not_change_past_pnl(self):
+        import copy
+
+        start = date(2025, 1, 2)
+        days = []
+        day = start
+        while len(days) < 180:
+            if day.weekday() < 5:
+                days.append(day.isoformat())
+            day += timedelta(days=1)
+        bars, metadata, funding, reports, summaries = {}, {}, {}, [], []
+        cutoff = days[119]
+        for instrument_index, secid in enumerate(("A", "B")):
+            daily_bars, history, observations = [], [], []
+            for i, current in enumerate(days):
+                close = 100.0 + instrument_index * 20 + i * 0.03 + 2.0 * math.sin(i / 8.0)
+                daily_bars.append({"begin": current, "close": close})
+                values = {
+                    name: max(-20.0, min(20.0, 6.0 * math.sin(i / (4.0 + j) + instrument_index)))
+                    for j, name in enumerate(RULE_NAMES)
+                }
+                history.append({"date": current, "rule_forecasts": values})
+                observations.append({"date": current, "swap_rate": 0.01})
+            bars[secid] = daily_bars
+            metadata[secid] = {"market_security": [{"STEPPRICE": 1.0, "MINSTEP": 0.01, "LOTVOLUME": 1.0}]}
+            funding[secid] = {"instrument": secid, "observations": observations}
+            reports.append({"secid": secid, "history": history})
+            summaries.append({
+                "secid": secid, "out_of_sample_start": days[100],
+                "period": {"from": days[0], "to": days[-1]},
+            })
+
+        baseline = build_rule_weight_subsystem_pnl_sensitivity(
+            {"daily_bars": bars, "metadata": metadata}, funding, summaries, reports
+        )
+        altered_bars = copy.deepcopy(bars)
+        altered_funding = copy.deepcopy(funding)
+        altered_reports = copy.deepcopy(reports)
+        for secid in ("A", "B"):
+            for row in altered_bars[secid]:
+                if row["begin"] > cutoff:
+                    row["close"] *= 1.8
+            for row in altered_funding[secid]["observations"]:
+                if row["date"] > cutoff:
+                    row["swap_rate"] = -0.75
+            for row in altered_reports[("A", "B").index(secid)]["history"]:
+                if row["date"] > cutoff:
+                    for name in RULE_NAMES:
+                        row["rule_forecasts"][name] *= -1.0
+
+        perturbed = build_rule_weight_subsystem_pnl_sensitivity(
+            {"daily_bars": altered_bars, "metadata": metadata},
+            altered_funding, summaries, altered_reports,
+        )
+        for label in RULE_WEIGHT_SCENARIOS:
+            for secid in ("A", "B"):
+                left = baseline["scenarios"][label]["instruments"][secid]["history"] if "history" in baseline["scenarios"][label]["instruments"][secid] else None
+                right = perturbed["scenarios"][label]["instruments"][secid]["history"] if "history" in perturbed["scenarios"][label]["instruments"][secid] else None
+                self.assertIsNone(left)
+                self.assertIsNone(right)
+                # Compare the public segment statistics covering only dates up to cutoff.
+                base_rows = baseline["scenarios"][label]["instruments"][secid]["six_month_segments"]
+                changed_rows = perturbed["scenarios"][label]["instruments"][secid]["six_month_segments"]
+                for segment, summary in base_rows.items():
+                    if summary["to"] <= cutoff:
+                        self.assertEqual(summary, changed_rows[segment])
+
+
     def test_scenario_specific_normalized_subsystem_pnl(self):
         start = date(2025, 1, 2)
         days = []
