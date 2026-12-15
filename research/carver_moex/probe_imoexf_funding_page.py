@@ -62,6 +62,11 @@ def main() -> None:
     values = parser.values
     print("FResults initial controls:", values)
     print("SwapRate in initial page:", len(re.findall(r"SwapRate", page.text, re.I)))
+    for pattern in (r'<form[^>]+name=["\\']FResults["\\'][^>]*>', r'FResultsSubmit', r'contractresults[^"\\']+\\.js', r'WebMethod|PageMethods'):
+        print(f"\\n=== SOURCE MATCH {pattern} ===")
+        for match in list(re.finditer(pattern, page.text, re.I))[:10]:
+            print(repr(page.text[max(0, match.start()-1200):match.end()+2600]))
+    print("SCRIPT SOURCES:", re.findall(r'<script[^>]+src=["\\']([^"\\']+)["\\']', page.text, re.I))
 
     # FResultsSubmit() populates hidden day1/day2 from the day/month/year selects,
     # then submits every control in the GET form. Reproduce that browser behavior.
