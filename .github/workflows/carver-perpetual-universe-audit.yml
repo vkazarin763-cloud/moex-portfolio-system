@@ -15,6 +15,9 @@ on:
       - "research/carver_moex/carver_instrument_correlation.py"
       - "research/carver_moex/carver_idm_sensitivity.py"
       - "research/carver_moex/build_carver_idm_sensitivity.py"
+      - "research/carver_moex/carver_robustness.py"
+      - "research/carver_moex/build_carver_robustness.py"
+      - "tests/test_carver_moex_robustness.py"
       - "tests/test_carver_moex_instrument_correlation.py"
       - "tests/test_carver_moex_idm_sensitivity.py"
       - "tests/test_carver_moex_subsystem_returns.py"
@@ -98,6 +101,8 @@ jobs:
         run: python -m research.carver_moex.strategy_backtest_perpetuals --input carver-moex-perpetual-raw.json --funding imoexf-funding-raw.json cnyrubf-funding-raw.json usdrubf-funding-raw.json --output carver-moex-perpetual-strategy-backtest.json
       - name: Build causal IDM sensitivity report from verified backtest
         run: python -m research.carver_moex.build_carver_idm_sensitivity --input carver-moex-perpetual-strategy-backtest.json --output carver-moex-idm-sensitivity.json
+      - name: Build Carver time-segment and EWMAC rule-weight robustness report
+        run: python -m research.carver_moex.build_carver_robustness --input carver-moex-perpetual-strategy-backtest.json --output carver-moex-robustness.json
       - name: Run focused perpetual and funding tests
         run: |
           python -m unittest discover -s tests -p "test_carver_moex_perpetual_backtest.py" -v
@@ -107,6 +112,7 @@ jobs:
           python -m unittest discover -s tests -p "test_carver_moex_subsystem_returns.py" -v
           python -m unittest discover -s tests -p "test_carver_moex_instrument_correlation.py" -v
           python -m unittest discover -s tests -p "test_carver_moex_idm_sensitivity.py" -v
+          python -m unittest discover -s tests -p "test_carver_moex_robustness.py" -v
       - name: Upload read-only data and metadata audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -117,6 +123,7 @@ jobs:
             carver-moex-perpetual-raw.json
             carver-moex-perpetual-strategy-backtest.json
             carver-moex-idm-sensitivity.json
+            carver-moex-robustness.json
             imoexf-funding-raw.json
             imoexf-funding-audit.json
             cnyrubf-funding-raw.json
