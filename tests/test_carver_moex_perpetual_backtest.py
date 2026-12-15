@@ -176,7 +176,7 @@ class PerpetualBacktestTests(unittest.TestCase):
                     "MINSTEP": 0.001, "STEPPRICE": 1.0, "LOTVOLUME": 1000,
                 }],
                 "description": [
-                    {"name": "FACEUNIT", "value": "CNY"},
+                    {"name": "FACEUNIT", "value": "RUB"},
                     {"name": "PERPETUAL_FUTURES", "value": "1"},
                 ],
             }},
