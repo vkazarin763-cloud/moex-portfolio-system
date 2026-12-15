@@ -117,6 +117,27 @@ def main() -> None:
     except requests.RequestException as exc:
         print("APP BUNDLE FETCH ERROR", repr(exc))
 
+    # Verify whether the public ISS history route exposes the same daily rows.
+    iss_url = "https://iss.moex.com/iss/history/engines/futures/markets/forts/securities/IMOEXF.json"
+    try:
+        iss_response = session.get(
+            iss_url,
+            params={"from": "2023-11-14", "till": "2026-12-14",
+                    "iss.meta": "off", "iss.only": "history,history.cursor"},
+            timeout=(15, 60),
+        )
+        describe("public ISS historical IMOEXF route", iss_response)
+        print("ISS response body:", repr(iss_response.text[:6000]))
+        if iss_response.ok:
+            payload = iss_response.json()
+            history = payload.get("history", {})
+            print("ISS history columns:", history.get("columns"))
+            print("ISS history rows:", len(history.get("data", [])))
+            print("ISS history first rows:", history.get("data", [])[:5])
+            print("ISS cursor:", payload.get("history.cursor", {}).get("data", [])[:3])
+    except (requests.RequestException, ValueError) as exc:
+        print("ISS HISTORY REQUEST ERROR", repr(exc))
+
     # Search likely MOEX futures bundles for the data endpoint and table loader.
     likely_scripts = [src for src in script_sources if any(key in src for key in
         ("main-future", "library-future", "main-ru", "common.js", "main.js", "newmoex", "mx.assets", "mx.auth"))]
