@@ -287,10 +287,21 @@ def build_research_readiness(
         }
         first_funding = min(unique_funding_dates) if unique_funding_dates else None
         last_funding = max(unique_funding_dates) if unique_funding_dates else None
-        expected_dates = {
+        dates_inside_funding_window = {
             day for day in bar_dates
             if first_funding is not None and last_funding is not None
             and first_funding <= day <= last_funding
+        }
+        # MOEX perpetual daily candles may include weekend-marked bars, while
+        # official SWAPRATE settlement observations are not published on
+        # non-settlement weekend dates. Do not classify those as missing.
+        weekend_candle_dates = sorted(
+            day for day in dates_inside_funding_window
+            if date.fromisoformat(day).weekday() >= 5
+        )
+        expected_dates = {
+            day for day in dates_inside_funding_window
+            if date.fromisoformat(day).weekday() < 5
         }
         missing_dates = sorted(expected_dates - unique_funding_dates)
         duplicate_count = len(valid_dates) - len(unique_funding_dates)
@@ -304,7 +315,8 @@ def build_research_readiness(
             "last_funding_date": last_funding,
             "funding_observations": len(observations),
             "unique_funding_dates": len(unique_funding_dates),
-            "expected_candle_dates_within_funding_window": len(expected_dates),
+            "expected_weekday_candle_dates_within_funding_window": len(expected_dates),
+            "weekend_candle_dates_excluded_as_non_settlement": weekend_candle_dates,
             "missing_funding_dates": missing_dates,
             "duplicate_funding_date_count": duplicate_count,
             "null_swap_rate_dates": null_rate_dates,
