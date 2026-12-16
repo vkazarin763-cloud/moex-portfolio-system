@@ -375,20 +375,29 @@ def _market_regime_labels(bars: list[dict]) -> dict[str, str]:
 
 def _market_regime_pnl_summary(history: list[dict], regime_by_date: dict[str, str],
                                field: str, *, start_date: str | None = None) -> dict:
+    def summarize(rows_by_regime: dict[str, list[dict]]) -> dict:
+        total_count = sum(len(items) for items in rows_by_regime.values())
+        return {
+            label: {
+                **_series_metrics(rows, "value"),
+                "share_of_observations_pct": round(100 * len(rows) / total_count, 2) if total_count else None,
+            }
+            for label, rows in rows_by_regime.items()
+        }
+
     grouped = {"trend": [], "range": [], "high_volatility": [], "unclassified": []}
+    yearly = {}
     for row in history:
         day = str(row["date"])
         if start_date is not None and day < start_date:
             continue
         regime = regime_by_date.get(day, "unclassified")
-        grouped[regime].append({"date": day, "value": float(row[field])})
-    total_count = sum(len(items) for items in grouped.values())
+        item = {"date": day, "value": float(row[field])}
+        grouped[regime].append(item)
+        yearly.setdefault(day[:4], {key: [] for key in grouped})[regime].append(item)
     return {
-        label: {
-            **_series_metrics(rows, "value"),
-            "share_of_observations_pct": round(100 * len(rows) / total_count, 2) if total_count else None,
-        }
-        for label, rows in grouped.items()
+        **summarize(grouped),
+        "by_calendar_year": {year: summarize(rows) for year, rows in sorted(yearly.items())},
     }
 
 
