@@ -7753,7 +7753,8 @@
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T13:00:00+00:00",
       "last_closed_h1": 42.66,
-      "last_processed_h1_at": "2026-12-16T13:00:00+00:00"
+      "last_processed_h1_at": "2026-12-16T13:00:00+00:00",
+      "last_data_error": "ConnectionError: HTTPSConnectionPool(host='api.finam.ru', port=443): Read timed out."
     },
     {
       "experiment_id": "1ba03764cbdcdc71330f1c29abe35b5a7040fe96ea2ce138af372096c454dfca",
@@ -17635,8 +17636,8 @@
       "last_closed_h1": 39.12
     }
   ],
-  "updated_at": "2026-12-16T14:21:06.703187+00:00",
-  "last_run_id": "49818272637",
+  "updated_at": "2026-12-16T14:29:56.563895+00:00",
+  "last_run_id": "49818273039",
   "summary": {
     "baseline_tp3": {
       "trades": 201,
