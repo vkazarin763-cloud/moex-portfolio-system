@@ -55,10 +55,46 @@ def build_cost_funding_report(backtest: dict, market: dict, funding_items: list[
                 },
                 "portfolio_results": portfolio["rule_weight_scenarios"],
             }
+    execution_delay_variants = {}
+    # Base official funding is held fixed here. Each case changes only the
+    # number of sessions between the signal close and the position used.
+    for lag in (1, 2, 3):
+        for ticks in (1.0, 2.0, 3.0, 4.0):
+            delayed = build_rule_weight_subsystem_pnl_sensitivity(
+                market, funding, backtest["instruments"],
+                backtest["carver_ewmac_forecasts"],
+                cost_ticks_per_side=ticks,
+                forecast_lag_sessions=lag,
+            )
+            execution_delay_variants[f"lag_{lag}_ticks_{ticks:g}"] = {
+                "forecast_lag_sessions": lag,
+                "ticks_per_side": ticks,
+                "instruments": {
+                    rule: {
+                        secid: {
+                            "full_net": item["full"],
+                            "out_of_sample_net": item["out_of_sample"],
+                            "six_month_segments": item["six_month_segments"],
+                            "observations": item["sample"],
+                        }
+                        for secid, item in scenario["instruments"].items()
+                    }
+                    for rule, scenario in delayed["scenarios"].items()
+                },
+            }
     return {
         "schema_version": 1,
         "status": "research_diagnostic_only",
         "variants": variants,
+        "execution_delay_sensitivity": {
+            "status": "research_diagnostic_only",
+            "baseline_lag_sessions": 1,
+            "tested_lags_sessions": [1, 2, 3],
+            "tested_ticks_per_side": [1.0, 2.0, 3.0, 4.0],
+            "funding_scenario": "official_base",
+            "variants": execution_delay_variants,
+            "method": "Rebuilds causal subsystem P/L with forecast signal from 1, 2 or 3 prior sessions; volatility scaling remains based on the immediately prior session. Official funding and Finam sell commission are retained. IDM/portfolio aggregation is intentionally omitted because delayed returns require a fresh correlation and IDM history.",
+        },
         "comparisons": {
             "funding_effect": "Compare base, half-rate, zero-rate and sign-reversed half-rate SWAPRATE scenarios at the same tick cost; zero and reversal are counterfactual stresses.",
             "tick_cost_effect": "Compare 0.5, 1, 2, 3 and 4 ticks per side at each funding stress level.",
@@ -70,6 +106,7 @@ def build_cost_funding_report(backtest: dict, market: dict, funding_items: list[
             "Tick costs are modeled proxies, not observed historical bid/ask fills; exchange fees, taxes, financing and market impact are not included.",
             "Half, zero and sign-reversed funding are mechanical counterfactual stresses, not forecasts of MOEX funding.",
             "No instrument weights, rule weights, capital target, positions or live orders are approved or generated.",
+            "Execution-delay sensitivity is a historical stress test, not a fill simulator; delayed fills, bid/ask spread and market impact are not observed.",
         ],
         "positions_generated": False,
         "capital_or_risk_sizing_performed": False,
