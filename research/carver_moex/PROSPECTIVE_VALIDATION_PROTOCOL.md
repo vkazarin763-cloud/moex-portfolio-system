@@ -8,6 +8,10 @@ The historical MOEX sample through 2026-12-14 has already been inspected during 
 
 A genuinely prospective holdout remains useful as a later confirmation, but it is supplementary. It is not necessary to wait six months or accumulate 126 new observations before continuing the current research.
 
+## Audit execution
+
+The read-only perpetual data-gate workflow is configured to run on pushes to this protocol path on the research branch. A successful workflow run is required before reporting refreshed figures.
+
 ## Primary historical evaluation
 
 - Use the existing official MOEX histories for IMOEXF, CNYRUBF and USDRUBF.
