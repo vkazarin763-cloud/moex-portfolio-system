@@ -22,8 +22,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install read-only research dependencies
-        run: python -m pip install requests pip-system-certs
-      - name: Install official Russian Trusted CA certificates
+        run: python -m pip install pytest requests pip-system-certs
+      - name: Run focused research-agent tests\n        run: python -m pytest -q tests/test_autonomous_regime_selector.py tests/test_autonomous_strategy_batch.py\n      - name: Install official Russian Trusted CA certificates
         shell: bash
         run: |
           set -euo pipefail
