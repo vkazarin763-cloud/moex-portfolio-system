@@ -17020,7 +17020,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T12:00:00+00:00",
@@ -17460,23 +17460,109 @@
       "h1_status": "awaiting_first_post_entry_closed_h1",
       "last_closed_h1_at": "2026-12-16T12:00:00+00:00",
       "last_closed_h1": 62.1
+    },
+    {
+      "experiment_id": "691e27f49be2aeda3bc05110ad9a76486408af99e01c77a3d807ced1b90748ee",
+      "instrument": "RUAL@MISX",
+      "instrument_type": "stock",
+      "direction": "SHORT",
+      "opened_at": "2026-12-16T13:41:01.244782+00:00",
+      "entry": 20.735,
+      "stop": 20.94378571,
+      "targets": [
+        20.315,
+        20.21060714,
+        20.05401786
+      ],
+      "original_stop": 20.94378571,
+      "original_targets": [
+        20.315,
+        20.21060714,
+        20.05401786
+      ],
+      "atr_h1_14": 0.11892857,
+      "contract_multiplier": 1.0,
+      "opening_commission": 0.058058,
+      "source_signal_created_at": "2026-12-16T13:32:51.397195+00:00",
+      "real_orders_enabled": false,
+      "baseline_tp3": {
+        "status": "open",
+        "model": "baseline_tp3",
+        "stop": 20.94378571,
+        "targets": [
+          20.315,
+          20.21060714,
+          20.05401786
+        ],
+        "remaining": 1.0,
+        "gross_realized": 0.0,
+        "closing_commission": 0.0,
+        "opening_commission": 0.058058,
+        "net_realized": null,
+        "exit_reason": null,
+        "exit_at": null,
+        "risk_cash": 0.2087857100000008,
+        "risk_distance": 0.2087857100000008,
+        "targets_filled": [],
+        "trail_stop": null,
+        "trail_active": false,
+        "extreme_since_trail": null,
+        "last_mark": 20.735,
+        "max_favorable_R": 0.0,
+        "max_adverse_R": 0.0,
+        "partial_realized_net": 0.0
+      },
+      "atr_min_stop_runner": {
+        "status": "open",
+        "model": "atr_min_stop_runner",
+        "stop": 20.94378571,
+        "targets": [
+          20.421821435,
+          20.213035724999997,
+          19.899857159999996
+        ],
+        "remaining": 1.0,
+        "gross_realized": 0.0,
+        "closing_commission": 0.0,
+        "opening_commission": 0.058058,
+        "net_realized": null,
+        "exit_reason": null,
+        "exit_at": null,
+        "risk_cash": 0.2087857100000008,
+        "risk_distance": 0.2087857100000008,
+        "targets_filled": [],
+        "trail_stop": null,
+        "trail_active": false,
+        "extreme_since_trail": null,
+        "last_mark": 20.735,
+        "max_favorable_R": 0.0,
+        "max_adverse_R": 0.0,
+        "partial_realized_net": 0.0
+      },
+      "h1_data_quality": {
+        "invalid_or_unparseable": 0,
+        "unfinished_or_snapshot": 1
+      },
+      "h1_status": "awaiting_first_post_entry_closed_h1",
+      "last_closed_h1_at": "2026-12-16T12:00:00+00:00",
+      "last_closed_h1": 20.66
     }
   ],
-  "updated_at": "2026-12-16T13:31:26.034687+00:00",
-  "last_run_id": "49808301851",
+  "updated_at": "2026-12-16T13:41:01.244782+00:00",
+  "last_run_id": "49808301878",
   "summary": {
     "baseline_tp3": {
-      "trades": 199,
-      "open": 59,
+      "trades": 200,
+      "open": 60,
       "closed": 140,
       "wins": 11,
       "losses": 129,
       "win_rate_percent": 7.86,
       "realized_net_pnl": -8770.94807898,
       "partial_realized_net_pnl_open": 0.0,
-      "open_remaining_quantity": 59.0,
-      "average_max_favorable_R": 1.0008,
-      "average_max_adverse_R": 1.5953,
+      "open_remaining_quantity": 60.0,
+      "average_max_favorable_R": 0.9958,
+      "average_max_adverse_R": 1.5873,
       "average_net_R": -1.0726,
       "exit_reasons": {
         "STOP": 129,
@@ -17489,17 +17575,17 @@
       }
     },
     "atr_min_stop_runner": {
-      "trades": 199,
-      "open": 59,
+      "trades": 200,
+      "open": 60,
       "closed": 140,
       "wins": 11,
       "losses": 129,
       "win_rate_percent": 7.86,
       "realized_net_pnl": -8155.75855579,
       "partial_realized_net_pnl_open": 861.27881372,
-      "open_remaining_quantity": 56.0,
-      "average_max_favorable_R": 1.0145,
-      "average_max_adverse_R": 1.4069,
+      "open_remaining_quantity": 57.0,
+      "average_max_favorable_R": 1.0094,
+      "average_max_adverse_R": 1.3998,
       "average_net_R": -1.0367,
       "exit_reasons": {
         "STOP": 129,
