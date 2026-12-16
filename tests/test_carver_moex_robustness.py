@@ -158,6 +158,50 @@ class CarverRobustnessTests(unittest.TestCase):
         )
 
 
+    def test_portfolio_report_includes_calendar_half_year_segments(self):
+        dates = ["2025-01-02", "2025-06-30", "2025-07-01", "2025-12-30"]
+        instruments = {
+            "IMOEXF": [1.0, -0.5, 0.25, 0.5],
+            "CNYRUBF": [0.5, 0.25, -0.25, 0.5],
+            "USDRUBF": [-0.25, 0.5, 0.5, -0.25],
+        }
+        scenario_report = {
+            "status": "research_diagnostic_only",
+            "out_of_sample_common_start": "2025-07-01",
+            "scenarios": {
+                label: {
+                    "instruments": {
+                        secid: {
+                            "daily_history": [
+                                {"date": day, "net_pnl_rub_per_1rub_daily_target": value}
+                                for day, value in zip(dates, values)
+                            ]
+                        }
+                        for secid, values in instruments.items()
+                    }
+                }
+                for label in RULE_WEIGHT_SCENARIOS
+            },
+        }
+        labels = ["50/25/25", "33.3/33.3/33.3", "40/30/30", "60/20/20", "25/37.5/37.5"]
+        idm_report = {
+            "carver_weekly_instrument_correlation_net": {
+                "history": [
+                    {"date": day, "smoothed_idm": {label: 1.2 for label in labels}}
+                    for day in dates
+                ]
+            }
+        }
+        result = build_portfolio_weight_idm_sensitivity(scenario_report, idm_report)
+        for rule_label in RULE_WEIGHT_SCENARIOS:
+            for weight_label in labels:
+                segments = result["rule_weight_scenarios"][rule_label][weight_label]["six_month_segments"]
+                self.assertEqual(set(segments), {"2025-H1", "2025-H2"})
+                self.assertEqual(segments["2025-H1"]["full"]["observations"], 2)
+                self.assertIsNone(segments["2025-H1"]["out_of_sample"])
+                self.assertEqual(segments["2025-H2"]["full"]["observations"], 2)
+                self.assertEqual(segments["2025-H2"]["out_of_sample"]["observations"], 2)
+
     def test_scenario_specific_normalized_subsystem_pnl(self):
         start = date(2025, 1, 2)
         days = []
