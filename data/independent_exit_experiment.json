@@ -17012,7 +17012,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T09:00:00+00:00",
@@ -17106,8 +17106,8 @@
       "last_closed_h1": 39.28
     }
   ],
-  "updated_at": "2026-12-16T10:06:07.353730+00:00",
-  "last_run_id": "49770945336",
+  "updated_at": "2026-12-16T10:11:06.023857+00:00",
+  "last_run_id": "49771890348",
   "summary": {
     "baseline_tp3": {
       "trades": 195,
