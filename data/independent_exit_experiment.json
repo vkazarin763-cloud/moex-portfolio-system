@@ -14655,11 +14655,10 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T15:00:00+00:00",
       "last_closed_h1": 878.8,
-      "last_processed_h1_at": "2026-12-16T15:00:00+00:00",
-      "last_data_error": "HTTPError: 429 Client Error: Too Many Requests for url: https://api.finam.ru/v1/instruments/PLZL@MISX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-16T16%3A10%3A19.068342Z&interval"
+      "last_processed_h1_at": "2026-12-16T15:00:00+00:00"
     },
     {
       "experiment_id": "53da617d28ad2b0bb6b5a5f615e85243109c9ed812002819d87b162ab80245e4",
@@ -17732,8 +17731,8 @@
       "last_closed_h1": 39.47
     }
   ],
-  "updated_at": "2026-12-16T16:10:19.068342+00:00",
-  "last_run_id": "49840255408",
+  "updated_at": "2026-12-16T16:11:48.502110+00:00",
+  "last_run_id": "49842413948",
   "summary": {
     "baseline_tp3": {
       "trades": 202,
