@@ -309,8 +309,9 @@ def run_perpetual_backtest(
         report["fdm_method"] = (
             "Last available daily capped forecasts per ISO week, pooled across "
             "instruments; expanding correlation uses prior instrument-week rows only; "
-            "negative correlations floored at zero; EWMA smoothing span 125 weekly "
-            "observations; multiplier capped at 2.5."
+            "negative correlations floored at zero; EWMA smoothing span 125 business-day "
+            "equivalent, approximated on weekly observations (about 25 weeks); "
+            "multiplier capped at 2.5."
         )
         report["rule_weights"] = provisional_rule_weights
         report["rule_weights_status"] = "PROVISIONAL_EQUAL_WEIGHTS_NOT_VERIFIED_AS_FINAL_BOOK_WEIGHTS"
