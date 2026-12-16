@@ -121,30 +121,36 @@ class CarverRobustnessTests(unittest.TestCase):
             "daily_bars": {
                 "A": [
                     {"begin": "2023-01-02 00:00:00", "close": 100.0},
-                    {"begin": "2023-01-03 00:00:00", "close": 101.0},
-                    {"begin": "2023-01-04 00:00:00", "close": 102.0},
+                    {"begin": "2023-01-06 00:00:00", "close": 101.0},
+                    {"begin": "2023-01-07 00:00:00", "close": 101.5},
+                    {"begin": "2023-01-08 00:00:00", "close": 101.7},
+                    {"begin": "2023-01-09 00:00:00", "close": 102.0},
                 ]
             }
         }
         funding = {
             "A": {
                 "observations": [
-                    {"date": "2023-01-03", "swap_rate": 0.1},
-                    {"date": "2023-01-04", "swap_rate": -0.1},
+                    {"date": "2023-01-06", "swap_rate": 0.1},
+                    {"date": "2023-01-09", "swap_rate": -0.1},
                 ]
             }
         }
         result = build_research_readiness(market, funding)
         self.assertTrue(result["official_funding_coverage_pass"])
         self.assertEqual(result["funding_coverage"]["A"]["coverage_pct"], 100.0)
-        self.assertEqual(result["funding_coverage"]["A"]["expected_candle_dates_within_funding_window"], 2)
+        self.assertEqual(result["funding_coverage"]["A"]["expected_weekday_candle_dates_within_funding_window"], 2)
+        self.assertEqual(
+            result["funding_coverage"]["A"]["weekend_candle_dates_excluded_as_non_settlement"],
+            ["2023-01-07", "2023-01-08"],
+        )
         self.assertFalse(result["historical_execution_costs_complete"])
         self.assertFalse(result["trading_authorized"])
 
         funding["A"]["observations"].pop()
         failed = build_research_readiness(market, funding)
         self.assertFalse(failed["official_funding_coverage_pass"])
-        self.assertEqual(failed["funding_coverage"]["A"]["missing_funding_dates"], ["2023-01-04"])
+        self.assertEqual(failed["funding_coverage"]["A"]["missing_funding_dates"], ["2023-01-09"])
 
     def test_research_readiness_flags_duplicate_and_null_funding_rows(self):
         market = {"daily_bars": {"A": [{"begin": "2023-01-03", "close": 100.0}]}}
