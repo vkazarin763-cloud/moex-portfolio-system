@@ -5,6 +5,7 @@ import math
 from research.carver_moex.carver_robustness import (
     RULE_NAMES, RULE_WEIGHT_SCENARIOS, build_rule_weight_sensitivity,
     build_idm_segment_summary, build_rule_weight_subsystem_pnl_sensitivity,
+    build_research_readiness,
     build_portfolio_weight_idm_sensitivity,
 )
 
@@ -114,6 +115,51 @@ class CarverRobustnessTests(unittest.TestCase):
                         self.assertEqual(summary, changed_rows[segment])
 
 
+
+    def test_research_readiness_checks_official_funding_date_coverage(self):
+        market = {
+            "daily_bars": {
+                "A": [
+                    {"begin": "2023-01-02 00:00:00", "close": 100.0},
+                    {"begin": "2023-01-03 00:00:00", "close": 101.0},
+                    {"begin": "2023-01-04 00:00:00", "close": 102.0},
+                ]
+            }
+        }
+        funding = {
+            "A": {
+                "observations": [
+                    {"date": "2023-01-03", "swap_rate": 0.1},
+                    {"date": "2023-01-04", "swap_rate": -0.1},
+                ]
+            }
+        }
+        result = build_research_readiness(market, funding)
+        self.assertTrue(result["official_funding_coverage_pass"])
+        self.assertEqual(result["funding_coverage"]["A"]["coverage_pct"], 100.0)
+        self.assertEqual(result["funding_coverage"]["A"]["expected_candle_dates_within_funding_window"], 2)
+        self.assertFalse(result["historical_execution_costs_complete"])
+        self.assertFalse(result["trading_authorized"])
+
+        funding["A"]["observations"].pop()
+        failed = build_research_readiness(market, funding)
+        self.assertFalse(failed["official_funding_coverage_pass"])
+        self.assertEqual(failed["funding_coverage"]["A"]["missing_funding_dates"], ["2023-01-04"])
+
+    def test_research_readiness_flags_duplicate_and_null_funding_rows(self):
+        market = {"daily_bars": {"A": [{"begin": "2023-01-03", "close": 100.0}]}}
+        funding = {
+            "A": {
+                "observations": [
+                    {"date": "2023-01-03", "swap_rate": 0.1},
+                    {"date": "2023-01-03", "swap_rate": None},
+                ]
+            }
+        }
+        result = build_research_readiness(market, funding)
+        self.assertFalse(result["official_funding_coverage_pass"])
+        self.assertEqual(result["funding_coverage"]["A"]["duplicate_funding_date_count"], 1)
+        self.assertEqual(result["funding_coverage"]["A"]["null_swap_rate_dates"], ["2023-01-03"])
 
     def test_portfolio_weight_idm_sensitivity_is_diagnostic_only(self):
         dates = ["2025-01-02", "2025-01-03", "2025-01-06"]
