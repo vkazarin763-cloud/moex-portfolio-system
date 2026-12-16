@@ -8,6 +8,14 @@ from __future__ import annotations
 import math
 
 
+def _weekly_alpha_from_daily_span(daily_span: int, sessions_per_week: int = 5) -> float:
+    """Convert a business-day EWMA span to its equivalent weekly-step alpha."""
+    if daily_span < 1 or sessions_per_week < 1:
+        raise ValueError("daily span and sessions per week must be positive")
+    daily_alpha = 2.0 / (daily_span + 1.0)
+    return 1.0 - (1.0 - daily_alpha) ** sessions_per_week
+
+
 def _pearson(x: list[float], y: list[float]) -> float:
     if len(x) != len(y) or len(x) < 2:
         raise ValueError("correlation requires at least two paired observations")
@@ -115,11 +123,13 @@ def expanding_fdm(
     maximum: float = 2.5,
     smoothing_span: int = 125,
 ) -> list[dict]:
-    """Causal expanding FDM; each date uses only earlier weekly pooled observations.
+    """Causal expanding FDM using only earlier weekly pooled observations.
 
-    The first min_periods observations are warm-up. FDM estimates are then
-    exponentially smoothed in weekly observation space. The 125-observation span follows the author's current software default for weekly FDM smoothing; it is not asserted as a book constant. This is a research
-    implementation of the author's documented pooled/weekly/expanding approach.
+    ``smoothing_span`` is the author's 125-business-day smoothing span. Since
+    raw FDM is sampled weekly here, its decay is converted to the equivalent
+    five-business-day weekly step. This approximates daily-space smoothing;
+    exchange-holiday gaps are not represented exactly in this weekly helper.
+    The first min_periods observations are warm-up.
     """
     if set(rule_names) != set(weights) or not rule_names:
         raise ValueError("rule names and forecast weights must match")
@@ -128,7 +138,7 @@ def expanding_fdm(
         raise ValueError("forecast weights must be non-negative and sum to one")
     if min_periods < 2 or smoothing_span < 1:
         raise ValueError("min_periods must be >= 2 and smoothing_span must be positive")
-    alpha = 2.0 / (smoothing_span + 1.0)
+    alpha = _weekly_alpha_from_daily_span(smoothing_span)
     smoothed = 1.0
     result = []
     for index, current in enumerate(pooled_weekly_forecasts):
@@ -157,6 +167,9 @@ def build_pooled_weekly_fdm(
 
     Every instrument's forecast for a given week uses one shared FDM estimated
     only from pooled instrument-week rows strictly earlier than that week.
+    ``smoothing_span`` is in business days (author software default: 125),
+    converted to an equivalent five-session weekly EWMA step. This is a
+    weekly approximation to the author's daily-space smoothing convention.
     This is deliberately separate from position generation.
     """
     from datetime import date
@@ -192,7 +205,7 @@ def build_pooled_weekly_fdm(
     if min_periods < 2 or smoothing_span < 1:
         raise ValueError("min_periods must be >= 2 and smoothing_span must be positive")
 
-    alpha = 2.0 / (smoothing_span + 1.0)
+    alpha = _weekly_alpha_from_daily_span(smoothing_span)
     smoothed = 1.0
     pooled_history: list[dict[str, float]] = []
     output = {secid: [] for secid in sorted(seen_secids)}
