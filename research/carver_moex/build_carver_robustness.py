@@ -8,6 +8,7 @@ from pathlib import Path
 from research.carver_moex.build_carver_idm_sensitivity import build_report as build_idm_report
 from research.carver_moex.carver_robustness import (
     build_idm_segment_summary,
+    build_research_readiness,
     build_rule_weight_sensitivity,
     build_rule_weight_subsystem_pnl_sensitivity,
     build_portfolio_weight_idm_sensitivity,
@@ -42,6 +43,7 @@ def build_robustness_report(
         "rule_weight_subsystem_pnl_sensitivity": pnl_sensitivity,
         "portfolio_weight_idm_sensitivity": portfolio_sensitivity,
         "idm_time_segments": idm_segments,
+        "research_readiness": build_research_readiness(market_payload, funding_payloads),
         "candidate_instrument_weights_are_approved": False,
         "ewmac_rule_weights_are_approved": False,
         "walk_forward_evaluation": {
