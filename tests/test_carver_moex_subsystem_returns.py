@@ -47,6 +47,14 @@ class CarverSubsystemReturnTests(unittest.TestCase):
         self.assertEqual(first["combined_forecast"], 15.0)
         self.assertFalse(result["positions_are_executable_contracts"])
 
+    def test_forecast_lag_must_be_at_least_one_session(self):
+        with self.assertRaises(ValueError):
+            build_instrument_subsystem_returns(
+                "TESTF", [], {}, {}, {},
+                funding_start="2025-01-01",
+                forecast_lag_sessions=0,
+            )
+
     def test_correlation_matrix_uses_aligned_dates(self):
         data = {
             "A": {"d1": 1.0, "d2": 2.0, "d3": 3.0},
