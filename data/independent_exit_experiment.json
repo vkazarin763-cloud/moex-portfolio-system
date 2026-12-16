@@ -7573,7 +7573,8 @@
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T05:00:00+00:00",
       "last_closed_h1": 2014.0,
-      "last_processed_h1_at": "2026-12-16T05:00:00+00:00"
+      "last_processed_h1_at": "2026-12-16T05:00:00+00:00",
+      "last_data_error": "ConnectionError: HTTPSConnectionPool(host='api.finam.ru', port=443): Read timed out."
     },
     {
       "experiment_id": "5521c8eb980749ed400c34a1e015ee3a34b6d80484a9e5044021c82d871b866e",
@@ -12296,7 +12297,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T05:00:00+00:00",
@@ -13253,7 +13254,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T05:00:00+00:00",
@@ -14558,7 +14559,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T05:00:00+00:00",
@@ -16387,8 +16388,8 @@
       "last_closed_h1": 20.72
     }
   ],
-  "updated_at": "2026-12-16T06:11:57.858478+00:00",
-  "last_run_id": "49732525283",
+  "updated_at": "2026-12-16T06:16:31.936787+00:00",
+  "last_run_id": "49733261158",
   "summary": {
     "baseline_tp3": {
       "trades": 187,
