@@ -225,6 +225,35 @@ class CarverRobustnessTests(unittest.TestCase):
         self.assertEqual(len(three["windows"]), three["all_history"]["window_count"])
         self.assertIn("worst_window_max_drawdown", six["out_of_sample"])
 
+    def test_market_regime_labels_are_prior_only(self):
+        from research.carver_moex.carver_robustness import _market_regime_labels
+
+        bars = []
+        price = 100.0
+        start = date(2023, 1, 2)
+        for i in range(430):
+            # A deterministic mixture of quiet drift and a later volatile segment.
+            if i < 250:
+                change = 0.001 + 0.004 * math.sin(i / 5.0)
+            else:
+                change = 0.002 + 0.025 * math.sin(i * 1.7)
+            price *= math.exp(change)
+            bars.append({"begin": (start + timedelta(days=i)).isoformat(), "close": price})
+
+        baseline = _market_regime_labels(bars)
+        cutoff_index = 320
+        altered = [dict(row) for row in bars]
+        for i in range(cutoff_index, len(altered)):
+            altered[i]["close"] *= 1.7
+        perturbed = _market_regime_labels(altered)
+        cutoff_day = bars[cutoff_index]["begin"]
+        self.assertEqual(
+            {day: regime for day, regime in baseline.items() if day <= cutoff_day},
+            {day: regime for day, regime in perturbed.items() if day <= cutoff_day},
+        )
+        self.assertTrue(baseline)
+        self.assertTrue(set(baseline.values()).issubset({"trend", "range", "high_volatility"}))
+
     def test_scenario_specific_normalized_subsystem_pnl(self):
         start = date(2025, 1, 2)
         days = []
