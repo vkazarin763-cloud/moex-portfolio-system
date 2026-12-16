@@ -7,10 +7,18 @@ from research.carver_moex.carver_forecast_combination import (
     forecast_correlation_matrix,
     forecast_diversification_multiplier,
     build_pooled_weekly_fdm,
+    _weekly_alpha_from_daily_span,
 )
 
 
 class CarverForecastCombinationTests(unittest.TestCase):
+    def test_daily_fdm_smoothing_span_is_converted_to_weekly_decay(self):
+        daily_alpha = 2.0 / 126.0
+        expected_weekly_alpha = 1.0 - (1.0 - daily_alpha) ** 5
+        actual = _weekly_alpha_from_daily_span(125)
+        self.assertAlmostEqual(actual, expected_weekly_alpha)
+        self.assertAlmostEqual(2.0 / actual - 1.0, 25.04, places=1)
+
     def test_perfectly_correlated_rules_have_fdm_one(self):
         rows = [{"a": float(i), "b": float(i)} for i in range(30)]
         corr = forecast_correlation_matrix(rows, ["a", "b"])
