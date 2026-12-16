@@ -7659,7 +7659,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -7748,7 +7748,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -7922,7 +7922,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -8009,7 +8009,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -8100,7 +8100,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -8274,7 +8274,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -8454,7 +8454,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -8719,7 +8719,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -8897,7 +8897,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -8984,7 +8984,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -9680,7 +9680,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -9941,7 +9941,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -10032,7 +10032,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -10554,7 +10554,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -11774,7 +11774,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -11861,7 +11861,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -11948,7 +11948,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -12035,7 +12035,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -12122,7 +12122,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -12296,7 +12296,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -12470,7 +12470,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -12557,7 +12557,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -12731,7 +12731,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -12818,7 +12818,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -12992,7 +12992,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -13079,7 +13079,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -13253,7 +13253,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -13340,7 +13340,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -13427,7 +13427,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -13514,7 +13514,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -13601,7 +13601,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -13688,7 +13688,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -13775,7 +13775,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -13862,7 +13862,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -13949,7 +13949,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -14036,7 +14036,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -14123,7 +14123,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -14210,7 +14210,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -14297,7 +14297,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -14471,7 +14471,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -14558,7 +14558,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -14645,7 +14645,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -14732,7 +14732,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -14906,7 +14906,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -15256,7 +15256,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -15345,7 +15345,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -15519,7 +15519,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -15693,7 +15693,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -15780,7 +15780,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -15954,7 +15954,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -16041,7 +16041,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -16215,7 +16215,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -16302,7 +16302,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -16476,7 +16476,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -16563,7 +16563,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -16737,7 +16737,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "awaiting_first_post_entry_closed_h1",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -16823,7 +16823,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "awaiting_first_post_entry_closed_h1",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -16909,7 +16909,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "awaiting_first_post_entry_closed_h1",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
@@ -16995,15 +16995,15 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 1
+        "unfinished_or_snapshot": 0
       },
       "h1_status": "awaiting_first_post_entry_closed_h1",
       "last_closed_h1_at": "2026-12-16T07:00:00+00:00",
       "last_closed_h1": 328.4
     }
   ],
-  "updated_at": "2026-12-16T08:59:02.691482+00:00",
-  "last_run_id": "49757338170",
+  "updated_at": "2026-12-16T08:59:54.961628+00:00",
+  "last_run_id": "49758177347",
   "summary": {
     "baseline_tp3": {
       "trades": 194,
