@@ -230,6 +230,9 @@ def build_portfolio_weight_idm_sensitivity(
                 "latest_idm": idm_by_date[series[-1]["date"]][weight_label] if series else None,
                 "full": _series_metrics(history, "value"),
                 "out_of_sample": _series_metrics(history, "value", start_date=subsystem_report["out_of_sample_common_start"]),
+                "six_month_segments": _six_month_segments(
+                    history, "value", oos_start=subsystem_report["out_of_sample_common_start"]
+                ),
                 "positions_generated": False,
             }
         result[rule_label] = portfolios
