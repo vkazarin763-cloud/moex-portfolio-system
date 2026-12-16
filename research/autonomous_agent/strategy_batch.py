@@ -13,7 +13,7 @@ from datetime import date
 from pathlib import Path
 
 from research.carver_moex.roll_audit import audit_roll_calendar
-from research.carver_moex.strategy_backtest_quarterly import (
+from research.autonomous_agent.regime_selector import classify_market_regimes\nfrom research.carver_moex.strategy_backtest_quarterly import (
     FINAM_FUTURES_SELL_RATE,
     _execution_cost,
     _simulate,
