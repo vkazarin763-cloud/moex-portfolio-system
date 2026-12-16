@@ -225,6 +225,29 @@ class CarverRobustnessTests(unittest.TestCase):
         self.assertEqual(len(three["windows"]), three["all_history"]["window_count"])
         self.assertIn("worst_window_max_drawdown", six["out_of_sample"])
 
+    def test_market_regime_summary_groups_calendar_years_and_oos(self):
+        from research.carver_moex.carver_robustness import _market_regime_pnl_summary
+
+        history = [
+            {"date": "2024-12-30", "net": 1.0},
+            {"date": "2025-01-02", "net": -2.0},
+            {"date": "2025-09-22", "net": 3.0},
+            {"date": "2026-01-05", "net": 4.0},
+        ]
+        regimes = {
+            "2024-12-30": "range",
+            "2025-01-02": "trend",
+            "2025-09-22": "range",
+            "2026-01-05": "high_volatility",
+        }
+        full = _market_regime_pnl_summary(history, regimes, "net")
+        self.assertEqual(full["by_calendar_year"]["2024"]["range"]["total"], 1.0)
+        self.assertEqual(full["by_calendar_year"]["2025"]["trend"]["total"], -2.0)
+        oos = _market_regime_pnl_summary(history, regimes, "net", start_date="2025-09-19")
+        self.assertEqual(oos["by_calendar_year"]["2025"]["range"]["total"], 3.0)
+        self.assertNotIn("2024", oos["by_calendar_year"])
+        self.assertEqual(oos["by_calendar_year"]["2026"]["high_volatility"]["observations"], 1)
+
     def test_market_regime_labels_are_prior_only(self):
         from research.carver_moex.carver_robustness import _market_regime_labels
 
