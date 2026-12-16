@@ -128,8 +128,11 @@ def build_instrument_subsystem_returns(
     *,
     funding_start: str,
     cost_ticks_per_side: float = 1.0,
+    forecast_lag_sessions: int = 1,
 ) -> dict:
     """Build causal daily P/L for a one-RUB daily cash-volatility target."""
+    if forecast_lag_sessions < 1:
+        raise ValueError("forecast_lag_sessions must be at least one")
     point_value = float(market_security["STEPPRICE"]) / float(market_security["MINSTEP"])
     tick_value = float(market_security["STEPPRICE"])
     lot_volume = float(market_security["LOTVOLUME"])
@@ -149,8 +152,12 @@ def build_instrument_subsystem_returns(
         if day <= funding_start or i == 0:
             continue
         previous_day = dates[i - 1]
+        signal_index = i - forecast_lag_sessions
+        if signal_index < 0:
+            continue
+        signal_day = dates[signal_index]
         previous_vol = vol_pct[i - 1]
-        previous_forecast = forecast.get(previous_day)
+        previous_forecast = forecast.get(signal_day)
         if previous_vol is None or previous_vol <= 0 or previous_forecast is None:
             continue
         previous_price = closes[i - 1]
@@ -207,7 +214,8 @@ def build_instrument_subsystem_returns(
     net_std = stdev(net_values) if len(net_values) > 1 else 0.0
     return {
         "secid": secid,
-        "method": "Carver subsystem volatility scaling, normalized to 1 RUB daily cash-volatility target; forecast lagged one session; FDM lagged to prior weekly observation.",
+        "method": f"Carver subsystem volatility scaling, normalized to 1 RUB daily cash-volatility target; forecast lagged {forecast_lag_sessions} sessions; FDM lagged to prior weekly observation.",
+        "forecast_lag_sessions": forecast_lag_sessions,
         "sample": {"from": rows[0]["date"] if rows else None, "to": rows[-1]["date"] if rows else None, "observations": len(rows)},
         "cost_ticks_per_side": cost_ticks_per_side,
         "volatility": {
