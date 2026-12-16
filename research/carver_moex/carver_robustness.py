@@ -253,6 +253,97 @@ def _rolling_window_diagnostics(history: list[dict], field: str, *, oos_start: s
     }
 
 
+def build_research_readiness(
+    market_payload: dict | None,
+    funding_payloads: dict | None,
+) -> dict:
+    """Audit official funding coverage and disclose non-modeled execution costs.
+
+    This is a research-quality gate only. It never authorizes or sizes trades.
+    Candle dates before the first official funding observation are retained for
+    indicator warmup and are not treated as missing funding.
+    """
+    if market_payload is None or funding_payloads is None:
+        return {
+            "status": "not_evaluated",
+            "funding_coverage": {},
+            "historical_execution_costs_complete": False,
+            "untouched_holdout_available": False,
+            "trading_authorized": False,
+            "positions_generated": False,
+        }
+
+    coverage = {}
+    for secid, item in sorted(funding_payloads.items()):
+        observations = item.get("observations", [])
+        funding_dates = [str(row.get("date", ""))[:10] for row in observations]
+        valid_dates = [day for day in funding_dates if len(day) == 10]
+        unique_funding_dates = set(valid_dates)
+        bar_rows = market_payload.get("daily_bars", {}).get(secid, [])
+        bar_dates = {
+            str(row.get("begin", row.get("date", "")))[:10]
+            for row in bar_rows
+            if row.get("begin", row.get("date"))
+        }
+        first_funding = min(unique_funding_dates) if unique_funding_dates else None
+        last_funding = max(unique_funding_dates) if unique_funding_dates else None
+        expected_dates = {
+            day for day in bar_dates
+            if first_funding is not None and last_funding is not None
+            and first_funding <= day <= last_funding
+        }
+        missing_dates = sorted(expected_dates - unique_funding_dates)
+        duplicate_count = len(valid_dates) - len(unique_funding_dates)
+        null_rate_dates = [
+            str(row.get("date", ""))[:10]
+            for row in observations
+            if row.get("swap_rate") is None
+        ]
+        coverage[secid] = {
+            "first_funding_date": first_funding,
+            "last_funding_date": last_funding,
+            "funding_observations": len(observations),
+            "unique_funding_dates": len(unique_funding_dates),
+            "expected_candle_dates_within_funding_window": len(expected_dates),
+            "missing_funding_dates": missing_dates,
+            "duplicate_funding_date_count": duplicate_count,
+            "null_swap_rate_dates": null_rate_dates,
+            "coverage_pct": (
+                round(100.0 * (len(expected_dates) - len(missing_dates)) / len(expected_dates), 4)
+                if expected_dates else None
+            ),
+            "status": (
+                "pass" if expected_dates and not missing_dates and not duplicate_count
+                and not null_rate_dates else "attention"
+            ),
+        }
+
+    coverage_pass = bool(coverage) and all(
+        row["status"] == "pass" for row in coverage.values()
+    )
+    return {
+        "status": "research_only",
+        "funding_coverage": coverage,
+        "official_funding_coverage_pass": coverage_pass,
+        "historical_execution_costs_complete": False,
+        "execution_cost_gaps": [
+            "Historical bid/ask spread and actual fill slippage are not available in the backtest.",
+            "MOEX exchange and clearing fees are not included in the historical P/L.",
+            "Taxes, financing, margin funding and market impact are not included.",
+            "The one-tick-per-side model is a stress proxy, not an observed fill series.",
+        ],
+        "untouched_holdout_available": False,
+        "historical_sample_was_inspected_during_development": True,
+        "trading_authorized": False,
+        "positions_generated": False,
+        "interpretation": (
+            "Passing funding coverage validates only the alignment of official SWAPRATE "
+            "observations to candle dates inside the available funding window. It does not "
+            "validate fills, full costs, profitability, capital sizing or live readiness."
+        ),
+    }
+
+
 def build_portfolio_weight_idm_sensitivity(
     subsystem_report: dict,
     idm_reports: dict[str, dict],
