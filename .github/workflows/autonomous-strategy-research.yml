@@ -47,7 +47,7 @@ jobs:
           SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
         run: python -m research.carver_moex.fetch_si_roll_history
       - name: Run pre-registered autonomous strategy batch
-        run: python -m research.autonomous_agent.strategy_batch --input carver-si-2023-2026-raw.json --output autonomous-strategy-batch.json
+        run: python -m research.autonomous_agent.strategy_batch --input carver-si-2023-2027-raw.json --output autonomous-strategy-batch.json
       - name: Upload experiment report and trade log
         if: always()
         uses: actions/upload-artifact@v4
@@ -55,6 +55,6 @@ jobs:
           name: autonomous-moex-strategy-research
           path: |
             autonomous-strategy-batch.json
-            carver-si-2023-2026-audit.json
+            carver-si-2023-2027-audit.json
           if-no-files-found: warn
           retention-days: 30
