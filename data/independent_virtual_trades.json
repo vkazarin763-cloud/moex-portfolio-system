@@ -1143,7 +1143,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "8f8e4ed15c3169031744f2fb49962ca09e8bd177af778256e0504ed1a064bcd8",
@@ -1207,7 +1208,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "4a33d181b63f3d4434112d052b14ece232c562ec1fb58f98f9c05220c5997287",
@@ -1239,7 +1241,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "30fbe60cb60c4032c4a2b60c2a54b99ad192613d1f069a3749bead1a503ded21",
@@ -1271,7 +1274,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "11713313f8a0af75376491401abe02fcc7ecf5043b201b03c3d1fee7468ed949",
@@ -1303,7 +1307,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "2372eeb1e3ec425aa3d8b7e97990caa947ff204df4f0abf39a4b19c01ab19e3b",
@@ -1371,7 +1376,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "6652d2a766a6b07f589dc8bdc216014c790f24c99e333000ed5861d8ea68e743",
@@ -1439,7 +1445,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "0e97582678e7cc3877c54eff8c032d239868499faaa130aca9ba97866363733b",
@@ -1505,7 +1512,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "373308266876dfc061ce3c2ba2dee0e0d26d3b6d9e156caa69301659ed4496f3",
@@ -1537,7 +1545,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "baf912731120462a16f94042ae814f92193c5e1b4a17d2857708caaded45364e",
@@ -1571,7 +1580,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "9ed2ddecb9ad0ba21f1bde050b15a2a90e30b19b8ca9c3de55efe49d003e6603",
@@ -1699,7 +1709,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "529f595a24cc361f9754d8764112f376489e2c0cbd9695e18af69902b773f91f",
@@ -1731,7 +1742,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "a27aa1743a0aa702fdc1888aa1d5e6a92b2122af130172dcd13d60650195b87e",
@@ -1763,7 +1775,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "6735e3fe632fc12c1639799e79fb6b5bb5e416abbdd46c74679fe743152ec829",
@@ -1827,7 +1840,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "8990be01717258c49bc9323a237e5826df4a481c118ec6eae5c6582866e68847",
@@ -1930,7 +1944,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "b52de6ec23ff51ae55301b8244ec381903ba20294e5960e7413a6810aaffa43e",
@@ -1965,7 +1980,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "63a08e64c9552bbe8d45a5f91f1aebaa87adec4e32f338c75cc158fa7cc49ee2",
@@ -2063,7 +2079,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "159e5c6c9c375e47c4e9556ec2aeeea1903db8db960e5be461fecd17fc6b3819",
@@ -2095,7 +2112,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "0b0c337e8d5b4bf167fd2f5f1397a4d807b785d186bd364dbe8120546ce927b2",
@@ -2160,7 +2178,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "09d7287fc23710106ee663364fcd798f37faf1b1678b552db4fe75fbdea6a6fb",
@@ -2192,7 +2211,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "e2be9977a2d0f04abf75de4bcba0797e976d6b625d48f89ef9ef74099707d846",
@@ -2224,7 +2244,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "645438ab9aaee217f3037ea080f8aa33ae337a7fde61440cf7669f7b6fff6d57",
@@ -2256,7 +2277,8 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     },
     {
       "trade_id": "6b94ed65fcbac07047ceceb47bbec858d31c4a84d6b83428c6eda98a7a01fba6",
@@ -2288,11 +2310,12 @@
       "exit_at": null,
       "exit_reason": null,
       "real_orders_enabled": false,
-      "updated_at": "2026-12-16T20:56:49.749961+00:00"
+      "updated_at": "2026-12-16T20:56:49.749961+00:00",
+      "last_quote_error": "Stale Finam quote; position unchanged"
     }
   ],
-  "updated_at": "2026-12-16T20:56:49.749961+00:00",
-  "last_run_id": "49899704163",
+  "updated_at": "2026-12-16T21:07:17.797598+00:00",
+  "last_run_id": "49901689966",
   "performance": {
     "version": "1.0",
     "scope": "independent Finam scanner virtual trades only; commissions included in net results",
@@ -2314,9 +2337,9 @@
         "TP2": 8,
         "TP3": 6
       },
-      "open_marked_net_pnl": 3894.9979152,
-      "open_fresh_marks": 23,
-      "open_stale_or_missing_marks": 2,
+      "open_marked_net_pnl": 0.0,
+      "open_fresh_marks": 0,
+      "open_stale_or_missing_marks": 25,
       "win_rate_percent": 13.33,
       "average_net_pnl_per_closed_trade": -124.99044795,
       "profit_factor": 0.0079,
@@ -2340,9 +2363,9 @@
           "TP2": 4,
           "TP3": 2
         },
-        "open_marked_net_pnl": 3851.832096,
-        "open_fresh_marks": 8,
-        "open_stale_or_missing_marks": 0,
+        "open_marked_net_pnl": 0.0,
+        "open_fresh_marks": 0,
+        "open_stale_or_missing_marks": 8,
         "win_rate_percent": 16.67,
         "average_net_pnl_per_closed_trade": -463.24382667,
         "profit_factor": 0.0006,
@@ -2365,15 +2388,15 @@
           "TP2": 4,
           "TP3": 4
         },
-        "open_marked_net_pnl": 43.1658192,
-        "open_fresh_marks": 15,
-        "open_stale_or_missing_marks": 2,
+        "open_marked_net_pnl": 0.0,
+        "open_fresh_marks": 0,
+        "open_stale_or_missing_marks": 17,
         "win_rate_percent": 12.12,
         "average_net_pnl_per_closed_trade": -1.98921933,
         "profit_factor": 0.3899,
         "average_net_R": -1.7368
       }
     },
-    "updated_at": "2026-12-16T20:56:49.749961+00:00"
+    "updated_at": "2026-12-16T21:07:17.797598+00:00"
   }
 }
