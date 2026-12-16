@@ -28,6 +28,10 @@ CONTRACTS = [
     {"secid": "SiU5", "expiry_date": "2025-09-18"},
     {"secid": "SiZ5", "expiry_date": "2025-12-18"},
     {"secid": "SiH6", "expiry_date": "2026-03-19"},
+    {"secid": "SiM6", "expiry_date": "2026-06-18"},
+    {"secid": "SiU6", "expiry_date": "2026-09-17"},
+    {"secid": "SiZ6", "expiry_date": "2026-12-17"},
+    {"secid": "SiH7", "expiry_date": "2027-03-18"},
 ]
 
 
@@ -41,7 +45,7 @@ def _write_checkpoint(bars: dict[str, list[dict]], quality: list[dict]) -> None:
         "downloaded_contracts": downloaded,
         "daily_bars": bars,
     }
-    Path("carver-si-2023-2026-raw.json").write_text(
+    Path("carver-si-2023-2027-raw.json").write_text(
         json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     partial = {
