@@ -12300,7 +12300,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T11:00:00+00:00",
@@ -13257,7 +13257,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T11:00:00+00:00",
@@ -14562,7 +14562,7 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-16T11:00:00+00:00",
@@ -17457,8 +17457,8 @@
       "last_closed_h1": 62.5
     }
   ],
-  "updated_at": "2026-12-16T12:06:47.127501+00:00",
-  "last_run_id": "49792436077",
+  "updated_at": "2026-12-16T12:11:13.892058+00:00",
+  "last_run_id": "49793348663",
   "summary": {
     "baseline_tp3": {
       "trades": 199,
