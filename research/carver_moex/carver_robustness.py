@@ -408,8 +408,11 @@ def build_rule_weight_subsystem_pnl_sensitivity(
     forecast_reports: list[dict],
     *,
     cost_ticks_per_side: float = 1.0,
+    forecast_lag_sessions: int = 1,
 ) -> dict:
     """Recalculate normalized subsystem P/L for each explicit rule-weight case."""
+    if forecast_lag_sessions < 1:
+        raise ValueError("forecast_lag_sessions must be at least one")
     bars_by_instrument = market_payload.get("daily_bars", {})
     metadata = market_payload.get("metadata", {})
     reports = {row["secid"]: row for row in forecast_reports}
@@ -463,6 +466,7 @@ def build_rule_weight_subsystem_pnl_sensitivity(
                 secid, funded_bars, market_rows[0], funding,
                 forecast_report, funding_start=min(funding),
                 cost_ticks_per_side=cost_ticks_per_side,
+                forecast_lag_sessions=forecast_lag_sessions,
             )
             history = subsystem["history"]
             regime_by_date = _market_regime_labels(funded_bars)
@@ -516,6 +520,7 @@ def build_rule_weight_subsystem_pnl_sensitivity(
         "status": "research_diagnostic_only",
         "normalization": "Each instrument separately targets 1 RUB daily cash volatility at forecast +10 before instrument weights/IDM; P/L is not account return.",
         "out_of_sample_common_start": oos_start,
+        "forecast_lag_sessions": forecast_lag_sessions,
         "cost_model": "Official MOEX SWAPRATE × exact LOTVOLUME; Finam 0.08% sell fee; one tick per execution side modeled proxy.",
         "scenarios": scenario_results,
         "positions_generated": False,
