@@ -201,6 +201,14 @@ class CarverRobustnessTests(unittest.TestCase):
                 self.assertIsNone(segments["2025-H1"]["out_of_sample"])
                 self.assertEqual(segments["2025-H2"]["full"]["observations"], 2)
                 self.assertEqual(segments["2025-H2"]["out_of_sample"]["observations"], 2)
+                for segment in segments.values():
+                    for sample in (segment["full"], segment["out_of_sample"]):
+                        if sample is None:
+                            continue
+                        self.assertIsNotNone(sample["total"])
+                        self.assertIsNotNone(sample["daily_stdev"])
+                        self.assertIsNotNone(sample["sharpe"])
+                        self.assertIsNotNone(sample["max_drawdown"])
 
 
     def test_rolling_window_diagnostics_use_monthly_endpoints_and_oos_only(self):
