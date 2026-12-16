@@ -6,7 +6,8 @@ not choose weights, optimize performance, create positions, or calculate P/L.
 from __future__ import annotations
 
 import math
-from statistics import mean, stdev
+from datetime import date
+from statistics import mean, median, stdev
 
 from research.carver_moex.carver_forecast_combination import build_pooled_weekly_fdm
 from research.carver_moex.carver_subsystem_returns import (
@@ -177,6 +178,81 @@ def _six_month_segments(history: list[dict], field: str, *, oos_start: str) -> d
 
 
 
+
+def _rolling_window_diagnostics(history: list[dict], field: str, *, oos_start: str) -> dict:
+    """Summarize trailing 3/6 calendar-month windows at monthly endpoints.
+
+    Windows are intentionally sampled once per calendar month to avoid treating
+    every overlapping daily endpoint as an independent observation. OOS windows
+    must lie wholly after the common OOS start.
+    """
+    if not history:
+        return {"method": "monthly_endpoints_calendar_windows", "windows": {}}
+    ordered = sorted(history, key=lambda row: str(row["date"]))
+    by_month = {}
+    for row in ordered:
+        day = str(row["date"])
+        by_month[day[:7]] = row
+    first_month = str(ordered[0]["date"])[:7]
+    results = {}
+    for months in (3, 6):
+        windows = []
+        for end_month, end_row in sorted(by_month.items()):
+            end_day = date.fromisoformat(str(end_row["date"]))
+            start_ordinal = end_day.year * 12 + end_day.month - months
+            start_year, start_month0 = divmod(start_ordinal, 12)
+            start_month = start_month0 + 1
+            start_label = f"{start_year:04d}-{start_month:02d}"
+            if start_label < first_month:
+                continue
+            start_day = f"{start_label}-01"
+            rows = [
+                row for row in ordered
+                if start_day <= str(row["date"]) <= str(end_row["date"])
+            ]
+            if not rows or str(rows[0]["date"])[:7] != start_label:
+                continue
+            windows.append({
+                "from": rows[0]["date"],
+                "to": end_row["date"],
+                "metrics": _series_metrics(rows, field),
+            })
+        oos_windows = [
+            row for row in windows if row["from"] >= oos_start
+        ]
+        def summarize(items):
+            totals = [item["metrics"]["total"] for item in items
+                      if item["metrics"]["total"] is not None]
+            drawdowns = [item["metrics"]["max_drawdown"] for item in items
+                         if item["metrics"]["max_drawdown"] is not None]
+            worst = min(items, key=lambda item: item["metrics"]["total"]) if totals else None
+            return {
+                "window_count": len(totals),
+                "profitable_windows": sum(value > 0 for value in totals),
+                "profitable_windows_pct": round(
+                    100 * sum(value > 0 for value in totals) / len(totals), 2
+                ) if totals else None,
+                "median_window_total": round(median(totals), 6) if totals else None,
+                "worst_window_total": round(min(totals), 6) if totals else None,
+                "best_window_total": round(max(totals), 6) if totals else None,
+                "worst_window_max_drawdown": round(max(drawdowns), 6) if drawdowns else None,
+                "worst_window": (
+                    {"from": worst["from"], "to": worst["to"]}
+                    if worst else None
+                ),
+            }
+        results[f"{months}m"] = {
+            "all_history": summarize(windows),
+            "out_of_sample": summarize(oos_windows),
+            "windows": windows,
+            "out_of_sample_windows": oos_windows,
+        }
+    return {
+        "method": "Monthly endpoint; trailing calendar months; OOS windows are wholly after the common OOS start. Overlapping windows are descriptive and not independent samples.",
+        "windows": results,
+    }
+
+
 def build_portfolio_weight_idm_sensitivity(
     subsystem_report: dict,
     idm_reports: dict[str, dict],
@@ -329,6 +405,9 @@ def build_rule_weight_subsystem_pnl_sensitivity(
                     for row in history
                 ],
                 "six_month_segments": _six_month_segments(
+                    history, "net_pnl_rub_per_1rub_daily_target", oos_start=oos_start
+                ),
+                "rolling_window_diagnostics": _rolling_window_diagnostics(
                     history, "net_pnl_rub_per_1rub_daily_target", oos_start=oos_start
                 ),
                 "positions_are_executable_contracts": False,
