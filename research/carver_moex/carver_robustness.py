@@ -327,6 +327,71 @@ def build_portfolio_weight_idm_sensitivity(
     }
 
 
+def _market_regime_labels(bars: list[dict]) -> dict[str, str]:
+    """Assign each session a regime using prices available before that session.
+
+    High volatility has precedence when 20-session realized volatility exceeds
+    the median of the prior up-to-252 available 20-session volatility readings
+    (at least 60 prior readings). Otherwise, classify as trend when the
+    63-session absolute cumulative log return divided by its realized
+    volatility exceeds 1.0; classify remaining observations as range.
+    This is an exploratory, predeclared diagnostic, not a Carver book rule.
+    """
+    ordered = sorted(
+        (row for row in bars if row.get("close") is not None),
+        key=lambda row: str(row["begin"]),
+    )
+    dates = [str(row["begin"])[:10] for row in ordered]
+    closes = [float(row["close"]) for row in ordered]
+    returns = [None] + [
+        math.log(closes[i] / closes[i - 1]) if closes[i] > 0 and closes[i - 1] > 0 else None
+        for i in range(1, len(closes))
+    ]
+    vol20 = [None] * len(closes)
+    for i in range(20, len(closes)):
+        window = returns[i - 19:i + 1]
+        if all(value is not None for value in window):
+            vol20[i] = math.sqrt(sum(value * value for value in window))
+    labels = {}
+    prior_vol_readings = []
+    for i, day in enumerate(dates):
+        prior_index = i - 1
+        if prior_index < 63:
+            continue
+        recent_vol = vol20[prior_index]
+        history_vol = prior_vol_readings[-252:]
+        if recent_vol is not None and len(history_vol) >= 60 and recent_vol > median(history_vol):
+            labels[day] = "high_volatility"
+        else:
+            window = returns[prior_index - 62:prior_index + 1]
+            if len(window) == 63 and all(value is not None for value in window):
+                directional = abs(sum(window))
+                realized = math.sqrt(sum(value * value for value in window))
+                labels[day] = "trend" if realized > 0 and directional / realized >= 1.0 else "range"
+        if recent_vol is not None:
+            prior_vol_readings.append(recent_vol)
+    return labels
+
+
+def _market_regime_pnl_summary(history: list[dict], regime_by_date: dict[str, str],
+                               field: str, *, start_date: str | None = None) -> dict:
+    grouped = {"trend": [], "range": [], "high_volatility": [], "unclassified": []}
+    for row in history:
+        day = str(row["date"])
+        if start_date is not None and day < start_date:
+            continue
+        regime = regime_by_date.get(day, "unclassified")
+        grouped[regime].append({"date": day, "value": float(row[field])})
+    total_count = sum(len(items) for items in grouped.values())
+    return {
+        label: {
+            **_series_metrics(rows, "value"),
+            "share_of_observations_pct": round(100 * len(rows) / total_count, 2) if total_count else None,
+        }
+        for label, rows in grouped.items()
+    }
+
+
 def build_rule_weight_subsystem_pnl_sensitivity(
     market_payload: dict,
     funding_payloads: dict[str, dict],
@@ -391,7 +456,17 @@ def build_rule_weight_subsystem_pnl_sensitivity(
                 cost_ticks_per_side=cost_ticks_per_side,
             )
             history = subsystem["history"]
+            regime_by_date = _market_regime_labels(funded_bars)
+            regime_field = "net_pnl_rub_per_1rub_daily_target"
+            regime_diagnostics = {
+                "method": "Prior-session-only classification: high volatility if 20-session realized volatility exceeds the median of up to 252 prior readings (minimum 60); otherwise trend if 63-session absolute cumulative log return / realized volatility >= 1.0; otherwise range. High volatility takes precedence. Exploratory diagnostic, not a Carver book rule.",
+                "full": _market_regime_pnl_summary(history, regime_by_date, regime_field),
+                "out_of_sample": _market_regime_pnl_summary(history, regime_by_date, regime_field, start_date=oos_start),
+                "classified_observations": sum(row["date"] in regime_by_date for row in history),
+                "unclassified_observations": sum(row["date"] not in regime_by_date for row in history),
+            }
             per_instrument[secid] = {
+                "market_regime_diagnostics": regime_diagnostics,
                 "full": _series_metrics(history, "net_pnl_rub_per_1rub_daily_target"),
                 "out_of_sample": _series_metrics(history, "net_pnl_rub_per_1rub_daily_target", start_date=oos_start),
                 "gross_plus_funding_full": _series_metrics(history, "gross_plus_funding_rub_per_1rub_daily_target"),
