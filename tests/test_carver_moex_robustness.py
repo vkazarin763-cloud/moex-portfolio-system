@@ -202,6 +202,29 @@ class CarverRobustnessTests(unittest.TestCase):
                 self.assertEqual(segments["2025-H2"]["full"]["observations"], 2)
                 self.assertEqual(segments["2025-H2"]["out_of_sample"]["observations"], 2)
 
+
+    def test_rolling_window_diagnostics_use_monthly_endpoints_and_oos_only(self):
+        from research.carver_moex.carver_robustness import _rolling_window_diagnostics
+
+        history = []
+        day = date(2024, 1, 1)
+        while day <= date(2025, 12, 31):
+            if day.weekday() < 5:
+                history.append({
+                    "date": day.isoformat(),
+                    "value": 1.0 if day.month % 2 == 0 else -0.5,
+                })
+            day += timedelta(days=1)
+        result = _rolling_window_diagnostics(history, "value", oos_start="2025-01-01")
+        three = result["windows"]["3m"]
+        six = result["windows"]["6m"]
+        self.assertGreater(three["all_history"]["window_count"], 12)
+        self.assertGreater(six["all_history"]["window_count"], 12)
+        self.assertTrue(all(row["from"] >= "2025-01-01" for row in three["out_of_sample_windows"]))
+        self.assertTrue(all(row["from"] >= "2025-01-01" for row in six["out_of_sample_windows"]))
+        self.assertEqual(len(three["windows"]), three["all_history"]["window_count"])
+        self.assertIn("worst_window_max_drawdown", six["out_of_sample"])
+
     def test_scenario_specific_normalized_subsystem_pnl(self):
         start = date(2025, 1, 2)
         days = []
