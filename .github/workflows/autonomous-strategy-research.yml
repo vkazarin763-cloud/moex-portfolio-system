@@ -48,6 +48,11 @@ jobs:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
           SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
         run: python -m research.carver_moex.fetch_si_roll_history
+      - name: Fetch audited MOEX MIX contract history
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+          SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+        run: python -m research.carver_moex.fetch_mix_roll_history
       - name: Run pre-registered autonomous strategy batch
         run: python -m research.autonomous_agent.strategy_batch --input carver-si-2023-2027-raw.json --output autonomous-strategy-batch.json
       - name: Upload experiment report and trade log
@@ -58,5 +63,7 @@ jobs:
           path: |
             autonomous-strategy-batch.json
             carver-si-2023-2027-audit.json
+            carver-mix-2024-2027-audit.json
+            carver-mix-2024-2027-continuous.json
           if-no-files-found: warn
           retention-days: 30
