@@ -25,6 +25,8 @@ def read_json(path):
 
 
 def evidence_summary(si, mix, sberf):
+    # Keep provider prompts small: send decision-useful aggregates, never full
+    # walk-forward timelines/matrices or raw daily data.
     cross = {}
     for name, report in (("MIX", mix), ("SBRF", sberf)):
         rows = [r for r in report.get("results", [])
@@ -32,21 +34,28 @@ def evidence_summary(si, mix, sberf):
         fields = ("strategy", "net_pnl_rub_per_contract", "max_drawdown_rub_per_contract",
                   "annualized_daily_sharpe", "trade_count",
                   "largest_gross_trade_pct_of_total_gross_profit",
-                  "net_pnl_after_removing_largest_gross_trade_approx_rub", "sample_from", "sample_to")
+                  "net_pnl_after_removing_largest_gross_trade_approx_rub")
         cross[name] = {"instrument": report.get("instrument"), "period": report.get("period"),
-                       "bars": report.get("bars"), "rows": [{k: r.get(k) for k in fields} for r in rows],
-                       "limitations": report.get("limitations", [])[:8]}
+                       "bars": report.get("bars"),
+                       "rows": [{k: r.get(k) for k in fields} for r in rows],
+                       "limitations": report.get("limitations", [])[:5]}
     si_fields = ("hypothesis_id", "net_pnl_rub_per_contract", "max_drawdown_rub_per_contract",
                  "annualized_daily_sharpe", "active_days",
-                 "execution_count_including_rolls_and_final_exit", "decision", "reference_account_50000_rub")
+                 "execution_count_including_rolls_and_final_exit", "decision",
+                 "reference_account_50000_rub")
+    ranking = [{k: r.get(k) for k in si_fields}
+               for r in si.get("ranking_at_highest_cost", [])[:8]]
+    wf = si.get("walk_forward_regime_evaluation", {})
+    wf_rows = wf.get("strategies", []) if isinstance(wf, dict) else []
+    # Some report versions store aggregate comparisons under different keys.
+    wf_summary = {"method": wf.get("method"), "fold_count": wf.get("fold_count"),
+                  "comparisons": wf_rows[:8]} if isinstance(wf, dict) else {}
     return {
         "capital_reference_rub": 50000,
         "Si": {"period": si.get("period"), "bars": si.get("bars"),
-              "oos_ranking_highest_cost": [{k: r.get(k) for k in si_fields}
-                                           for r in si.get("ranking_at_highest_cost", [])[:10]],
-              "walk_forward": si.get("walk_forward_regime_evaluation"),
-              "regime_selection": si.get("regime_research_selection"),
-              "limitations": si.get("interpretation_limits", [])[:10]},
+              "oos_ranking_highest_cost": ranking,
+              "walk_forward_summary": wf_summary,
+              "interpretation_limits": si.get("interpretation_limits", [])[:6]},
         "cross_instrument": cross,
         "rules": ["Use supplied deterministic metrics; never invent or recalculate missing figures.",
                   "Per-contract P/L divided by 50,000 RUB is illustrative, not an account backtest.",
@@ -54,7 +63,6 @@ def evidence_summary(si, mix, sberf):
                   "Exchange fees, actual spread, market impact and historical margin are not fully modeled.",
                   "SBRF deliverable settlement is not modeled."]
     }
-
 
 def post_json(url, headers, body):
     response = requests.post(url, headers=headers, json=body, timeout=TIMEOUT)
