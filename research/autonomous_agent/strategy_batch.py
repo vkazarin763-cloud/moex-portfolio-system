@@ -241,6 +241,8 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
             if candidates:
                 mapping[regime] = max(candidates)[1]
         fold_adaptive, fold_fixed = [], {name: [] for name in signals}
+        fold_adaptive_active = 0
+        fold_fixed_active = {name: 0 for name in signals}
         regime_stats = {}
         selected_days = {name: 0 for name in signals}
         no_selection_days = 0
@@ -254,6 +256,7 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
             pnl = new*(float(indexes[sec][nxt]["close"])-float(indexes[sec][day]["close"]))-fee-slip
             adaptive.append(pnl)
             fold_adaptive.append(pnl)
+            fold_adaptive_active += int(new != 0)
             if chosen:
                 selected_days[chosen] += 1
             else:
@@ -268,14 +271,15 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
                 value = daily[name][i][0]
                 fixed[name].append(value)
                 fold_fixed[name].append(value)
-        def fold_summary(values):
+                fold_fixed_active[name] += int(daily[name][i][1] != 0)
+        def fold_summary(values, active_sessions):
             return {"net_pnl_rub_per_contract": round(sum(values), 2),
-                    "active_sessions": sum(1 for value in values if value != 0)}
+                    "active_sessions": active_sessions}
         folds.append({"train_from": dates[start].isoformat(), "train_to": dates[cursor-1].isoformat(),
                       "test_from": dates[cursor].isoformat(), "test_to": dates[end-1].isoformat(),
                       "selected_strategy_by_regime": mapping, "test_sessions": end-cursor,
-                      "adaptive": fold_summary(fold_adaptive),
-                      "fixed_strategies": {name: fold_summary(values) for name, values in fold_fixed.items()},
+                      "adaptive": fold_summary(fold_adaptive, fold_adaptive_active),
+                      "fixed_strategies": {name: fold_summary(values, fold_fixed_active[name]) for name, values in fold_fixed.items()},
                       "selected_strategy_days": selected_days, "no_selection_days": no_selection_days,
                       "by_regime": {name: {**values, "net_pnl_rub_per_contract": round(values["net_pnl_rub_per_contract"], 2)}
                                     for name, values in regime_stats.items()}})
