@@ -365,7 +365,7 @@ def main() -> int:
     parser.add_argument("--output", default="autonomous-strategy-batch.json")
     args = parser.parse_args()
     report = run_batch(json.loads(Path(args.input).read_text(encoding="utf-8")))
-    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\\n", encoding="utf-8")
+    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     print(json.dumps({"period": report["period"], "oos_start": report["pre_registration"]["oos_start"],
         "ranked": report["ranking_at_highest_cost"], "regime_selection": report["regime_research_selection"],
         "trade_log_groups": len(report["trade_log"])}, ensure_ascii=False))
