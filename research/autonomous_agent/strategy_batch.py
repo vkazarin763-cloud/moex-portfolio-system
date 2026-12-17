@@ -253,7 +253,9 @@ def run_batch(payload: dict, tick_scenarios=TICK_SCENARIOS) -> dict:
     walk_forward = {str(float(highest_cost)): _walk_forward_regime_evaluation(series, signals, regimes, float(highest_cost), SELL_RATE)}
     return {
         "schema_version": 2, "agent": "autonomous_moex_strategy_batch", "status": "research_only",
-        "instrument": "Si quarterly futures",\n        "strategy_count": len(HYPOTHESES),\n        "signal_data_policy": "All 24 hypotheses use adjusted daily closes only; no OHLC, volume, or unavailable fields are inferred.",
+        "instrument": "Si quarterly futures",
+        "strategy_count": len(HYPOTHESES),
+        "signal_data_policy": "All 25 hypotheses use adjusted daily closes only; no OHLC, volume, or unavailable fields are inferred.",
         "period": {"from": series["first_date"], "to": series["last_date"]}, "bars": len(series["rows"]),
         "hypotheses": HYPOTHESES,
         "pre_registration": {"oos_fraction": OOS_FRACTION, "oos_start": series["dates"][oos_start].isoformat(),
@@ -266,7 +268,9 @@ def run_batch(payload: dict, tick_scenarios=TICK_SCENARIOS) -> dict:
         "regime_timeline": regimes,
         "results": results, "ranking_at_highest_cost": ranked, "trade_log": trade_logs,
         "interpretation_limits": [
-            "One contract family only; not a diversified portfolio.",\n            "The 24 candidates are a broad exploratory batch, not 24 independent proven edges; selection among many candidates increases multiple-testing risk.",\n            "All signal rules are close-only proxies; intraday OHLC, volume, ATR, and order-book effects are not used.",
+            "One contract family only; not a diversified portfolio.",
+            "The 25 candidates are a broad exploratory batch, not 24 independent proven edges; selection among many candidates increases multiple-testing risk.",
+            "All signal rules are close-only proxies; intraday OHLC, volume, ATR, and order-book effects are not used.",
             "Daily OHLCV cannot identify realized spread or market impact; tick scenarios are proxies.",
             "Per-contract point P/L is not account return; margin, taxes and capital sizing are excluded.",
             "A positive result is only eligible for walk-forward robustness work, never live deployment.",
@@ -445,7 +449,8 @@ def main() -> int:
     parser.add_argument("--output", default="autonomous-strategy-batch.json")
     args = parser.parse_args()
     report = run_batch(json.loads(Path(args.input).read_text(encoding="utf-8")))
-    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2)+"
+", encoding="utf-8")
     print(json.dumps({"period": report["period"], "oos_start": report["pre_registration"]["oos_start"],
         "ranked": report["ranking_at_highest_cost"], "regime_selection": report["regime_research_selection"],
         "trade_log_groups": len(report["trade_log"])}, ensure_ascii=False))
