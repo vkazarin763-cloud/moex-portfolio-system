@@ -1,0 +1,78 @@
+# Cross-instrument validation plan
+
+Status: specification only; no cross-instrument P/L is calculated by this document.
+
+## Objective
+
+Test whether the strongest pre-registered Si candidates generalize to other liquid MOEX futures. The purpose is instrument-level replication, not to find a fresh best-performing instrument and crown it from the same sample.
+
+Initial candidates, frozen from the Si screen:
+- `sma_slope_20`
+- `price_sma_50`
+- `macd_12_26`
+- `trend_20` as a simple baseline
+- `vol_scaled_mom_20` as a lower-drawdown comparator
+
+Do not retune parameters per instrument. The same signal definitions and chronological splits must be used for every instrument.
+
+## Instrument eligibility
+
+An instrument may enter the experiment only after its official MOEX contract specifications and history are independently checked. The manifest must include:
+- exact security ID for every expiry and official expiry/last-trading date, with source URL and retrieval date;
+- quote currency and price quotation convention;
+- contract multiplier / lot size;
+- minimum price step and tick value in RUB;
+- point value and settlement convention;
+- official trading-session calendar or an explicit limitation;
+- volume and open-interest availability, with zero/missing values preserved;
+- broker commission schedule and its calculation basis, or a clearly labelled conservative proxy;
+- initial and maintenance margin history if available, otherwise account feasibility remains unknown.
+
+Never infer expiries from ticker suffixes. Never copy Si's tick value, multiplier, price scale, or commission formula to another contract.
+
+## Data and roll rules
+
+1. Fetch exact contract candles from MOEX ISS, preserving raw OHLCV and source metadata.
+2. Audit duplicates, missing fields, non-positive prices, invalid OHLC, zero-volume rows, date gaps, and overlapping adjacent expiries.
+3. Require explicit, sourced expiry metadata for every adjacent contract pair.
+4. Determine roll dates only from an audited, predeclared rule. Preserve the chosen rule and all candidate dates.
+5. Calculate signal features on a causal adjusted series, but calculate P/L on the actual held contract. Do not earn P/L across the price gap between expiries.
+6. Include both legs and modeled costs at rolls. If the required overlap or metadata is absent, mark the instrument ineligible rather than fabricate a continuous series.
+
+## Frozen experiment design
+
+- Use the existing five frozen candidates above; no new parameter search.
+- Use the same calendar boundaries across eligible instruments where histories permit.
+- Reserve a final chronological holdout that has not been used to choose candidates. Previously inspected Si periods are not a fresh holdout.
+- Report per-instrument results first, then an equal-risk portfolio only if sizing and contract risk can be defensibly normalized.
+- Include 0.5, 1, 2 and 4 tick-per-side cost scenarios as execution proxies unless observed spread data exists.
+- Report gross P/L, commission, spread/slippage proxy, roll costs, net P/L, turnover, active exposure, drawdown, worst segment, trade count, and top 1/3/5 trade contribution.
+- Run leave-one-instrument-out analysis and block/bootstrap uncertainty intervals. Do not treat daily observations as independent.
+- Compare with flat/cash and a simple trend baseline on identical dates and costs.
+- Apply a multiple-testing-aware interpretation. Instrument selection itself is another source of selection bias.
+
+## Capital translation
+
+The reference capital is 50,000 RUB, but per-contract P/L divided by 50,000 is only an illustration, not an account return. Do not claim a contract is affordable unless the relevant broker's margin requirement and a predeclared reserve are known. Report:
+- exchange initial/maintenance margin and source date;
+- broker margin if available;
+- worst historical adverse move / drawdown per contract;
+- margin plus drawdown plus reserve versus 50,000 RUB.
+
+If margin or reserve is unknown, output `account_feasibility: unknown`. Do not assume fractional contracts, leverage, compounding, or a fixed margin.
+
+## Promotion gates
+
+A candidate remains research-only unless it:
+- is positive net of costs on more than one eligible instrument;
+- is not dependent on one exceptional trade or one expiry;
+- survives the 2-tick and 4-tick stress cases;
+- has acceptable drawdown and turnover on the same risk basis;
+- beats or diversifies the baseline on the untouched holdout;
+- has adequate sample size and uncertainty bounds that do not make the result indistinguishable from noise.
+
+A positive pooled result cannot hide a losing instrument. Show every instrument separately. If data quality, metadata, or independent sample is inadequate, label the result `inconclusive`.
+
+## Safety boundary
+
+Research only. No broker connection, account access, orders, live signals, production scanner changes, Telegram changes, scheduled automation, paid data, or paid model/API usage. No automatic PR merge. The cross-instrument runner must fail closed on missing contract metadata.
