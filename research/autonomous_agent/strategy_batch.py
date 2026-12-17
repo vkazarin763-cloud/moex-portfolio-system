@@ -170,6 +170,7 @@ def run_batch(payload: dict, tick_scenarios=TICK_SCENARIOS) -> dict:
     for row in ranked:
         row["decision"] = ("advance_to_robustness" if row["net_pnl_rub_per_contract"] > 0 and row["trading_days"] >= 100
                            else "reject_or_inconclusive")
+    walk_forward = {str(float(highest_cost)): _walk_forward_regime_evaluation(series, signals, regimes, float(highest_cost), SELL_RATE)}
     return {
         "schema_version": 2, "agent": "autonomous_moex_strategy_batch", "status": "research_only",
         "instrument": "Si quarterly futures",
@@ -181,6 +182,7 @@ def run_batch(payload: dict, tick_scenarios=TICK_SCENARIOS) -> dict:
         "market_regime_rules": REGIME_RULES,
         "regime_strategy_matrix_at_highest_cost": matrices,
         "regime_research_selection": select_research_candidates(matrices),
+        "walk_forward_regime_evaluation": walk_forward,
         "regime_timeline": regimes,
         "results": results, "ranking_at_highest_cost": ranked, "trade_log": trade_logs,
         "interpretation_limits": [
@@ -193,6 +195,86 @@ def run_batch(payload: dict, tick_scenarios=TICK_SCENARIOS) -> dict:
         ],
     }
 
+
+
+WALK_FORWARD_TRAIN_SESSIONS = 252
+WALK_FORWARD_TEST_SESSIONS = 63
+WALK_FORWARD_MIN_REGIME_SESSIONS = 30
+WALK_FORWARD_MIN_ACTIVE_SESSIONS = 8
+
+
+def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
+    """Choose a regime mapping on past data and freeze it for the next test block."""
+    rows, dates, indexes = series["rows"], series["dates"], series["indexes"]
+    warmup, n = 80, len(rows)
+    daily = {name: {} for name in signals}
+    for name, signal in signals.items():
+        old = signal[warmup-1]
+        for i in range(warmup, n-1):
+            row, day, nxt = rows[i], dates[i], dates[i+1]
+            new = signal[i]
+            fee, slip, _ = _execution_cost(old, new, row, indexes, day, ticks, sell_rate)
+            sec = row["active_after_close"]
+            pnl = new * (float(indexes[sec][nxt]["close"])-float(indexes[sec][day]["close"]))-fee-slip
+            daily[name][i] = (pnl, new)
+            old = new
+        if n-2 in daily[name]:
+            sec = rows[-1]["active_after_close"]
+            close = float(indexes[sec][dates[-1]]["close"])
+            pnl, pos = daily[name][n-2]
+            daily[name][n-2] = (pnl-_sell_fee(close, max(old, 0), sell_rate)-abs(old)*ticks*SI_TICK_VALUE_RUB, pos)
+
+    adaptive, fixed = [], {name: [] for name in signals}
+    folds, cursor = [], warmup + WALK_FORWARD_TRAIN_SESSIONS
+    while cursor < n-1:
+        end = min(cursor+WALK_FORWARD_TEST_SESSIONS, n-1)
+        start = max(warmup, cursor-WALK_FORWARD_TRAIN_SESSIONS)
+        mapping = {}
+        for regime in {regimes[i]["composite_regime"] for i in range(start, cursor)}-{"insufficient_history"}:
+            candidates = []
+            for name in signals:
+                vals = [daily[name][i] for i in range(start, cursor) if i in daily[name] and regimes[i]["composite_regime"] == regime]
+                if len(vals) >= WALK_FORWARD_MIN_REGIME_SESSIONS and sum(p != 0 for _, p in vals) >= WALK_FORWARD_MIN_ACTIVE_SESSIONS:
+                    total = sum(v for v, _ in vals)
+                    if total > 0:
+                        candidates.append((total/len(vals), name))
+            if candidates:
+                mapping[regime] = max(candidates)[1]
+        old = 0
+        for i in range(cursor, end):
+            chosen = mapping.get(regimes[i]["composite_regime"])
+            new = signals[chosen][i] if chosen else 0
+            row, day, nxt = rows[i], dates[i], dates[i+1]
+            fee, slip, _ = _execution_cost(old, new, row, indexes, day, ticks, sell_rate)
+            sec = row["active_after_close"]
+            adaptive.append(new*(float(indexes[sec][nxt]["close"])-float(indexes[sec][day]["close"]))-fee-slip)
+            old = new
+            for name in signals:
+                fixed[name].append(daily[name][i][0])
+        folds.append({"train_from": dates[start].isoformat(), "train_to": dates[cursor-1].isoformat(),
+                      "test_from": dates[cursor].isoformat(), "test_to": dates[end-1].isoformat(),
+                      "selected_strategy_by_regime": mapping, "test_sessions": end-cursor})
+        cursor = end
+
+    def summary(values):
+        equity = peak = dd = 0.0
+        for value in values:
+            equity += value
+            peak = max(peak, equity)
+            dd = max(dd, peak-equity)
+        return {"sessions": len(values), "net_pnl_rub_per_contract": round(sum(values), 2),
+                "max_drawdown_rub_per_contract": round(dd, 2)}
+    comparison = {"adaptive_regime_selector": summary(adaptive)}
+    comparison.update({name: summary(values) for name, values in fixed.items()})
+    return {"method": "expanding_history_frozen_mapping_next_block",
+            "training_sessions": WALK_FORWARD_TRAIN_SESSIONS,
+            "test_block_sessions": WALK_FORWARD_TEST_SESSIONS,
+            "minimum_training_regime_sessions": WALK_FORWARD_MIN_REGIME_SESSIONS,
+            "minimum_training_active_sessions": WALK_FORWARD_MIN_ACTIVE_SESSIONS,
+            "cost_ticks_per_side": ticks, "folds": folds, "comparison": comparison,
+            "selection_bias_control": "Mapping for each test block is learned only from earlier sessions and frozen before that block.",
+            "limitations": ["Daily close execution and tick-cost proxies are approximate.",
+                            "Per-contract P/L is not account return; capital sizing, margin, taxes and carry are excluded."]}
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
