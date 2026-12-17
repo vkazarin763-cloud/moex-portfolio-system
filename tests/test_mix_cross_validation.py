@@ -19,4 +19,31 @@ class MixCrossValidationTests(unittest.TestCase):
         row={"is_roll_date":True,"roll":{"outgoing_secid":"MXZ6","incoming_secid":"MXH7"}}
         fee,tick,orders=_execution_cost(-1,-1,row,indexes,day,1.0)
         self.assertAlmostEqual(fee,182.4); self.assertAlmostEqual(tick,50.0); self.assertEqual(orders,2)
+
+    def test_runner_emits_frozen_candidate_grid_for_all_cost_and_roll_scenarios(self):
+        from datetime import date, timedelta
+        from unittest.mock import patch
+        from research.autonomous_agent.mix_cross_validation import run_mix_validation
+        dates=[date(2025,1,1)+timedelta(days=i) for i in range(220)]
+        rows=[]; prices={}
+        for i,day in enumerate(dates):
+            close=200000.0+i*20.0+(i%9)*7.0
+            prices[day]={"close":close}
+            rows.append({"adjusted_close":close,"is_roll_date":False,
+                         "contract_during_day":"MXH5","active_after_close":"MXH5","roll":None})
+        series={"rows":rows,"dates":dates,"indexes":{"MXH5":prices},
+                "first_date":dates[0].isoformat(),"last_date":dates[-1].isoformat()}
+        payload={"contracts":[{"secid":"MXH5","expiry_date":"2025-03-20"},
+                              {"secid":"MXM5","expiry_date":"2025-06-19"}],
+                 "daily_bars":{"MXH5":[],"MXM5":[]}}
+        with patch("research.autonomous_agent.mix_cross_validation.audit_roll_calendar",
+                   return_value={"roll_pairs":[]}):
+            with patch("research.autonomous_agent.mix_cross_validation.build_causal_series",
+                       return_value=series):
+                report=run_mix_validation(payload)
+        self.assertEqual(len(report["results"]),60)
+        self.assertEqual(set(x["strategy"] for x in report["results"]),set(CANDIDATES))
+        self.assertEqual(set(x["ticks_per_side"] for x in report["results"]),{0.5,1.0,2.0,4.0})
+        self.assertEqual(len(report["roll_buffer_scenarios"]),3)
+
 if __name__=="__main__": unittest.main()
