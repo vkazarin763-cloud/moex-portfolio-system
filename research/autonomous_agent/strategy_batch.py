@@ -269,7 +269,7 @@ def run_batch(payload: dict, tick_scenarios=TICK_SCENARIOS) -> dict:
         "results": results, "ranking_at_highest_cost": ranked, "trade_log": trade_logs,
         "interpretation_limits": [
             "One contract family only; not a diversified portfolio.",
-            "The 25 candidates are a broad exploratory batch, not 24 independent proven edges; selection among many candidates increases multiple-testing risk.",
+            "The 25 candidates are a broad exploratory batch, not 25 independent proven edges; selection among many candidates increases multiple-testing risk.",
             "All signal rules are close-only proxies; intraday OHLC, volume, ATR, and order-book effects are not used.",
             "Daily OHLCV cannot identify realized spread or market impact; tick scenarios are proxies.",
             "Per-contract point P/L is not account return; margin, taxes and capital sizing are excluded.",
