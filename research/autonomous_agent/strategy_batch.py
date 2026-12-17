@@ -49,7 +49,7 @@ MIN_ACTIVE_SESSIONS = 20
 
 
 def build_hypothesis_signals(rows: list[dict]) -> dict[str, list[int]]:
-    """Build 24 fixed, close-only hypotheses. Signals are known at close and earn next-interval P/L."""
+    """Build 25 fixed, close-only hypotheses. Signals are known at close and earn next-interval P/L."""
     closes = [float(row["adjusted_close"]) for row in rows]
     n = len(closes)
     result = {name: [0] * n for name in HYPOTHESES}
