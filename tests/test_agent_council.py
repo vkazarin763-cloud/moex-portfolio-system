@@ -66,3 +66,19 @@ def test_every_role_tries_groq_first_then_gigachat_fallback(tmp_path, monkeypatc
     assert all(agent["provider"] == "gigachat" and agent["fallback_used"]
                for agent in report["completed_agents"])
     assert calls == ["groq", "gigachat"] * 5
+
+def test_evidence_summary_excludes_large_walk_forward_payloads():
+    si = {
+        "ranking_at_highest_cost": [{"hypothesis_id": "trend_20"}],
+        "walk_forward_regime_evaluation": {
+            "method": "rolling",
+            "timeline": [{"day": i, "detail": "x" * 1000} for i in range(1000)],
+            "matrix": [{"regime": "range", "values": list(range(1000))}],
+        },
+    }
+    result = evidence_summary(si, {"results": []}, {"results": []})
+    encoded = json.dumps(result, ensure_ascii=False)
+    assert "timeline" not in encoded
+    assert "matrix" not in encoded
+    assert len(encoded) < 10000
+
