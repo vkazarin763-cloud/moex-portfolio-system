@@ -14,7 +14,7 @@ class StrategyBatchTests(unittest.TestCase):
         self.assertEqual(len(set(HYPOTHESES)), len(HYPOTHESES))
 
     def test_signals_are_flat_until_lookback_is_available(self):
-        signals = build_hypothesis_signals(self.rows([100 + i for i in range(80)]))
+        signals = build_hypothesis_signals(self.rows([100 + i for i in range(150)]))
         self.assertTrue(all(values[0] == 0 for values in signals.values()))
         self.assertEqual(signals["trend_120"][:120], [0] * 120)
         self.assertEqual(signals["breakout_100"][:100], [0] * 100)
@@ -27,7 +27,7 @@ class StrategyBatchTests(unittest.TestCase):
         self.assertTrue(all(len(values) == len(closes) for values in signals.values()))
         self.assertTrue(all(value in (-1, 0, 1) for values in signals.values() for value in values))
 
-    def test_breakout_uses_prior_closes_not_current_close_in_reference):
+    def test_breakout_uses_prior_closes_not_current_close_in_reference(self):
         closes = [100.0] * 25 + [110.0]
         signals = build_hypothesis_signals(self.rows(closes))
         self.assertEqual(signals["breakout_20"][-1], 1)
