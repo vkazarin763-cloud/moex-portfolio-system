@@ -89,5 +89,6 @@ jobs:
             carver-sberf-2024-2027-raw.json
             carver-sberf-2024-2027-continuous.json
             sberf-cross-instrument-validation.json
+            llm-research-council.json
           if-no-files-found: warn
           retention-days: 30
