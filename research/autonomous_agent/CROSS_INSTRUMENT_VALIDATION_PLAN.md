@@ -90,3 +90,19 @@ The branch now contains `research/autonomous_agent/mix_cross_validation.py` and 
 - Historical exchange fees are not included; the published Finam tariff says exchange fees are charged additionally.
 - Historical margin and broker reserve are unknown. The 50,000 RUB return translation is illustrative only.
 - Runner output is still research-only and awaits execution in GitHub Actions. A successful test run is not evidence of profitability.
+
+
+## SBERF third-instrument extension (2026-12-17)
+
+A third instrument pipeline has been added for Sberbank ordinary-share futures (MOEX short codes SRH4 through SRH7). The official MOEX Sberbank futures contract page lists the quarterly contract calendar and identifies the contract as deliverable; the current SRZ6 specification lists 100 shares per contract, a 1-point price tick and a 1 RUB tick value. These are current references only and must be checked against each historical expiry before interpreting P/L.
+
+- New acquisition module: `research/carver_moex/fetch_sberf_roll_history.py`.
+- New frozen validation runner: `research/autonomous_agent/sberf_cross_validation.py`.
+- Candidate set remains frozen from Si: sma_slope_20, price_sma_50, macd_12_26, trend_20, vol_scaled_mom_20.
+- Roll buffers remain 5, 7 and 10 calendar days; cost proxies remain 0.5, 1, 2 and 4 ticks per side.
+- The model closes positions before expiry and does not model physical delivery. SBRF futures are deliverable, so this is a material limitation.
+- Finam commission remains a published proxy, exchange fees are omitted, and historical margin/reserve are unknown.
+- The reference 50,000 RUB translation is not an account-return simulation or proof that one contract is affordable.
+- The manual Actions workflow on `main` now fetches SBRF history, runs focused tests and generates `sberf-cross-instrument-validation.json`.
+
+This is a third-instrument replication attempt, not an untouched holdout: all five candidates were selected using the earlier Si research. Results must be reported instrument-by-instrument and not pooled to conceal a failure.
