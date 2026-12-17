@@ -105,7 +105,7 @@ An LLM is useful for source discovery and proposing/formalizing hypotheses. Dete
 Build a useful vertical slice, not another framework of checks:
 
 1. One autonomous run reads existing MOEX daily data and official funding.
-2. It creates a fixed, pre-registered exploratory batch of 24 close-only hypotheses across momentum, breakout, moving-average, mean-reversion, oscillator, and volatility-scaled families. The batch is a discovery screen, not 24 independent proofs; multiple-testing risk must be reported.
+2. It creates a fixed, pre-registered exploratory batch of 25 close-only hypotheses across momentum, breakout, moving-average, mean-reversion, oscillator, and volatility-scaled families. The batch is a discovery screen, not 24 independent proofs; multiple-testing risk must be reported.
 3. It runs each candidate and simple baselines through one shared cost-aware engine.
 4. It exports trade-level records and a ranked report with reasons for rejection/promotion.
 5. It stores completed experiment IDs and does not rerun duplicates.
