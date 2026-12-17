@@ -250,6 +250,26 @@ def run_batch(payload: dict, tick_scenarios=TICK_SCENARIOS) -> dict:
     for row in ranked:
         row["decision"] = ("advance_to_robustness" if row["net_pnl_rub_per_contract"] > 0 and row["trading_days"] >= 100
                            else "reject_or_inconclusive")
+        capital = 50000.0
+        pnl = float(row["net_pnl_rub_per_contract"])
+        drawdown = float(row["max_drawdown_rub_per_contract"])
+        years = max((len(series["rows"]) - oos_start) / 252.0, 1/252.0)
+        trade_key = row["hypothesis_id"] + "|" + str(float(highest_cost))
+        trades = trade_logs.get(trade_key, [])
+        gross_trades = [float(t["gross_pnl_rub_per_contract"]) for t in trades]
+        gross_total = sum(gross_trades)
+        best_trade = max(gross_trades, default=0.0)
+        row["reference_account_50000_rub"] = {
+            "net_pnl_pct_of_starting_capital": round(100*pnl/capital, 2),
+            "simple_annualized_return_pct": round(100*pnl/capital/years, 2),
+            "max_drawdown_pct_of_starting_capital": round(100*drawdown/capital, 2),
+            "drawdown_budget_25pct_consumed_pct": round(100*drawdown/(capital*0.25), 2),
+            "trade_count": len(trades),
+            "largest_gross_trade_pct_of_total_gross_profit": round(100*best_trade/gross_total, 1) if gross_total > 0 else None,
+            "net_pnl_after_removing_largest_gross_trade_rub": round(pnl-best_trade, 2) if gross_trades else None,
+            "one_contract_affordability": "unknown_initial_margin_not_in_dataset",
+            "status": "illustrative_one_contract_pnl_divided_by_50000_not_a_backtested_account_return"
+        }
     walk_forward = {str(float(highest_cost)): _walk_forward_regime_evaluation(series, signals, regimes, float(highest_cost), SELL_RATE)}
     return {
         "schema_version": 2, "agent": "autonomous_moex_strategy_batch", "status": "research_only",
@@ -267,6 +287,13 @@ def run_batch(payload: dict, tick_scenarios=TICK_SCENARIOS) -> dict:
         "walk_forward_regime_evaluation": walk_forward,
         "regime_timeline": regimes,
         "results": results, "ranking_at_highest_cost": ranked, "trade_log": trade_logs,
+        "reference_account_scenario": {
+            "starting_capital_rub": 50000,
+            "position_assumption": "one Si contract, no compounding or fractional contracts",
+            "return_denominator": "starting capital of 50,000 RUB",
+            "drawdown_budget_reference_pct": 25,
+            "critical_caveat": "Per-contract P/L translation only. Initial margin and intraday margin changes are absent, so affordability and true account return cannot be established."
+        },
         "interpretation_limits": [
             "One contract family only; not a diversified portfolio.",
             "The 25 candidates are a broad exploratory batch, not 25 independent proven edges; selection among many candidates increases multiple-testing risk.",
