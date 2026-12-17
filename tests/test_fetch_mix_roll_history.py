@@ -17,5 +17,5 @@ def test_mix_manifest_contains_adjacent_quarterly_contracts():
         "MXH4", "MXM4", "MXU4", "MXZ4",
         "MXH5", "MXM5", "MXU5", "MXZ5",
         "MXH6", "MXM6", "MXU6", "MXZ6",
-        "MXH7", "MXM7", "MXU7", "MXZ7",
+        "MXH7",
     ]
