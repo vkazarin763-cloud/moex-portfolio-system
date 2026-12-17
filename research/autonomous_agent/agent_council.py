@@ -216,9 +216,11 @@ def run_council(si_path, mix_path, sberf_path, output_path):
                     answer, tokens = groq_call(messages, groq_key, groq_model)
                 else:
                     answer, tokens = giga_call(messages, giga_credentials, giga_scope, giga_model)
+                validation = validate_structured_output(answer, context)
                 completed.append({"role": role, "title": title, "provider": provider,
                                   "fallback_used": provider != "groq", "model": model,
-                                  "status": "completed", "content": answer, "usage": tokens})
+                                  "status": "completed", "content": answer,
+                                  "structured_validation": validation, "usage": tokens})
                 usage[role] = {"provider": provider, **tokens}
                 break
             except Exception as exc:
