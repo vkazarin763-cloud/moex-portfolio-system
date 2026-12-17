@@ -203,6 +203,30 @@ WALK_FORWARD_MIN_REGIME_SESSIONS = 30
 WALK_FORWARD_MIN_ACTIVE_SESSIONS = 8
 
 
+def _choose_trend_breakout_mapping(daily, regimes, start, end):
+    """Use only training observations: breakout must beat the trend baseline; otherwise stay trend or flat."""
+    mapping = {}
+    regime_names = {regimes[i]["composite_regime"] for i in range(start, end)} - {"insufficient_history"}
+    for regime in regime_names:
+        stats = {}
+        for name in ("trend_20", "breakout_20"):
+            vals = [daily[name][i] for i in range(start, end)
+                    if i in daily[name] and regimes[i]["composite_regime"] == regime]
+            active = sum(position != 0 for _, position in vals)
+            stats[name] = (sum(pnl for pnl, _ in vals), len(vals), active)
+        trend_pnl, trend_sessions, trend_active = stats["trend_20"]
+        breakout_pnl, breakout_sessions, breakout_active = stats["breakout_20"]
+        trend_ok = trend_sessions >= WALK_FORWARD_MIN_REGIME_SESSIONS and trend_active >= WALK_FORWARD_MIN_ACTIVE_SESSIONS
+        breakout_ok = breakout_sessions >= WALK_FORWARD_MIN_REGIME_SESSIONS and breakout_active >= WALK_FORWARD_MIN_ACTIVE_SESSIONS
+        if breakout_ok and breakout_pnl > 0 and (not trend_ok or breakout_pnl > trend_pnl):
+            mapping[regime] = "breakout_20"
+        elif trend_ok and trend_pnl > 0:
+            mapping[regime] = "trend_20"
+        else:
+            mapping[regime] = None
+    return mapping
+
+
 def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
     """Choose a regime mapping on past data and freeze it for the next test block."""
     rows, dates, indexes = series["rows"], series["dates"], series["indexes"]
@@ -224,7 +248,7 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
             pnl, pos = daily[name][n-2]
             daily[name][n-2] = (pnl-_sell_fee(close, max(old, 0), sell_rate)-abs(old)*ticks*SI_TICK_VALUE_RUB, pos)
 
-    adaptive, fixed = [], {name: [] for name in signals}
+    adaptive, fixed = [], {name: [] for name in signals}\n    two_strategy_switch = []
     folds, cursor, old = [], warmup + WALK_FORWARD_TRAIN_SESSIONS, 0
     while cursor < n-1:
         end = min(cursor+WALK_FORWARD_TEST_SESSIONS, n-1)
@@ -240,7 +264,7 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
                         candidates.append((total/len(vals), name))
             if candidates:
                 mapping[regime] = max(candidates)[1]
-        fold_adaptive, fold_fixed = [], {name: [] for name in signals}
+        fold_adaptive, fold_fixed = [], {name: [] for name in signals}\n        fold_switch = []\n        switch_mapping = _choose_trend_breakout_mapping(daily, regimes, start, cursor)\n        switch_old = old
         fold_adaptive_active = 0
         fold_fixed_active = {name: 0 for name in signals}
         regime_stats = {}
@@ -278,7 +302,7 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
         folds.append({"train_from": dates[start].isoformat(), "train_to": dates[cursor-1].isoformat(),
                       "test_from": dates[cursor].isoformat(), "test_to": dates[end-1].isoformat(),
                       "selected_strategy_by_regime": mapping, "test_sessions": end-cursor,
-                      "adaptive": fold_summary(fold_adaptive, fold_adaptive_active),
+                      "adaptive": fold_summary(fold_adaptive, fold_adaptive_active),\n                      "trend20_breakout_switch": fold_summary(fold_switch, sum(1 for i in range(cursor, end) if switch_mapping.get(regimes[i]["composite_regime"]) and signals[switch_mapping[regimes[i]["composite_regime"]]][i] != 0)),\n                      "trend20_breakout_mapping": switch_mapping,
                       "fixed_strategies": {name: fold_summary(values, fold_fixed_active[name]) for name, values in fold_fixed.items()},
                       "selected_strategy_days": selected_days, "no_selection_days": no_selection_days,
                       "by_regime": {name: {**values, "net_pnl_rub_per_contract": round(values["net_pnl_rub_per_contract"], 2)}
@@ -292,7 +316,7 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
         final_close = float(indexes[final_sec][final_day]["close"])
         adaptive[-1] -= _sell_fee(final_close, max(old, 0), sell_rate) + abs(old)*ticks*SI_TICK_VALUE_RUB
 
-    def summary(values):
+    if two_strategy_switch and switch_old:\n        final_row, final_day = rows[-1], dates[-1]\n        final_sec = final_row["active_after_close"]\n        final_close = float(indexes[final_sec][final_day]["close"])\n        two_strategy_switch[-1] -= _sell_fee(final_close, max(switch_old, 0), sell_rate) + abs(switch_old)*ticks*SI_TICK_VALUE_RUB\n\n    def summary(values):
         equity = peak = dd = 0.0
         for value in values:
             equity += value
@@ -300,7 +324,7 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
             dd = max(dd, peak-equity)
         return {"sessions": len(values), "net_pnl_rub_per_contract": round(sum(values), 2),
                 "max_drawdown_rub_per_contract": round(dd, 2)}
-    comparison = {"adaptive_regime_selector": summary(adaptive)}
+    comparison = {"adaptive_regime_selector": summary(adaptive),\n                  "trend20_breakout_switch": summary(two_strategy_switch)}
     comparison.update({name: summary(values) for name, values in fixed.items()})
     return {"method": "expanding_history_frozen_mapping_next_block",
             "training_sessions": WALK_FORWARD_TRAIN_SESSIONS,
@@ -308,7 +332,7 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
             "minimum_training_regime_sessions": WALK_FORWARD_MIN_REGIME_SESSIONS,
             "minimum_training_active_sessions": WALK_FORWARD_MIN_ACTIVE_SESSIONS,
             "cost_ticks_per_side": ticks, "folds": folds, "comparison": comparison,
-            "selection_bias_control": "Mapping for each test block is learned only from earlier sessions and frozen before that block.",
+            "selection_bias_control": "Mappings for each test block are learned only from earlier sessions and frozen before that block.",\n            "two_strategy_switch_rule": "Per regime, select Breakout 20 only when its positive training net P/L exceeds Trend 20; otherwise select Trend 20 when its training net P/L is positive; otherwise stay flat. Minimum 30 regime sessions and 8 active sessions.",
             "limitations": ["Daily close execution and tick-cost proxies are approximate.",
                             "Per-contract P/L is not account return; capital sizing, margin, taxes and carry are excluded."]}
 
