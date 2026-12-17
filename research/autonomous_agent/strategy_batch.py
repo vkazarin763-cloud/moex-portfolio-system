@@ -256,6 +256,13 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
                       "selected_strategy_by_regime": mapping, "test_sessions": end-cursor})
         cursor = end
 
+    # Charge liquidation of the adaptive selector's final position, matching fixed-strategy accounting.
+    if adaptive and old:
+        final_row, final_day = rows[-1], dates[-1]
+        final_sec = final_row["active_after_close"]
+        final_close = float(indexes[final_sec][final_day]["close"])
+        adaptive[-1] -= _sell_fee(final_close, max(old, 0), sell_rate) + abs(old)*ticks*SI_TICK_VALUE_RUB
+
     def summary(values):
         equity = peak = dd = 0.0
         for value in values:
