@@ -66,6 +66,58 @@ def evidence_summary(si, mix, sberf):
                   "SBRF deliverable settlement is not modeled."]
     }
 
+def _resolve_evidence_path(root, path):
+    value = root
+    for part in str(path).split("."):
+        if isinstance(value, dict) and part in value:
+            value = value[part]
+        elif isinstance(value, list) and part.isdigit() and int(part) < len(value):
+            value = value[int(part)]
+        else:
+            raise KeyError(path)
+    return value
+
+
+def validate_structured_output(raw, context):
+    """Validate every model-declared factual claim against an exact evidence path."""
+    try:
+        parsed = json.loads(raw)
+    except (TypeError, ValueError):
+        return {"format_status": "invalid_json", "validated_facts": [],
+                "unsupported_facts": [{"claim": "Ответ не является JSON", "reason": "invalid_json"}],
+                "hypotheses": [], "unknowns": [], "recommendations": []}
+    if not isinstance(parsed, dict):
+        parsed = {}
+    validated, unsupported = [], []
+    for fact in parsed.get("facts", []) if isinstance(parsed.get("facts", []), list) else []:
+        if not isinstance(fact, dict) or not fact.get("evidence_path"):
+            unsupported.append({"claim": fact.get("claim") if isinstance(fact, dict) else str(fact),
+                                "reason": "missing_evidence_path"})
+            continue
+        try:
+            expected = _resolve_evidence_path(context, fact["evidence_path"])
+        except (KeyError, TypeError, ValueError):
+            unsupported.append({"claim": fact.get("claim"), "evidence_path": fact.get("evidence_path"),
+                                "reason": "evidence_path_not_found"})
+            continue
+        supplied = fact.get("value")
+        matches = supplied == expected
+        if isinstance(supplied, (int, float)) and isinstance(expected, (int, float)):
+            matches = abs(float(supplied) - float(expected)) <= max(1e-8, abs(float(expected))*1e-8)
+        if matches:
+            validated.append({"claim": fact.get("claim"), "evidence_path": fact["evidence_path"],
+                              "value": expected})
+        else:
+            unsupported.append({"claim": fact.get("claim"), "evidence_path": fact["evidence_path"],
+                                "supplied_value": supplied, "evidence_value": expected,
+                                "reason": "value_mismatch"})
+    return {"format_status": "valid_json", "validated_facts": validated,
+            "unsupported_facts": unsupported,
+            "hypotheses": parsed.get("hypotheses", []) if isinstance(parsed.get("hypotheses", []), list) else [],
+            "unknowns": parsed.get("unknowns", []) if isinstance(parsed.get("unknowns", []), list) else [],
+            "recommendations": parsed.get("recommendations", []) if isinstance(parsed.get("recommendations", []), list) else []}
+
+
 def post_json(url, headers, body):
     response = None
     for attempt in range(MAX_RETRIES):
@@ -146,7 +198,7 @@ def run_council(si_path, mix_path, sberf_path, output_path):
         if role == "research_director":
             context["prior_agent_reviews"] = completed
         messages = [
-            {"role": "system", "content": "Ты участник команды исследования систематической торговли. Отвечай по-русски. Работай только с переданными данными. Разделяй факты, гипотезы и неизвестное. Не выдумывай числа, не давай торговых сигналов."},
+            {"role": "system", "content": "Ты участник команды исследования систематической торговли. Отвечай ТОЛЬКО валидным JSON-объектом без Markdown. Схема: {facts:[{claim:string,evidence_path:string,value:any}],hypotheses:[string],unknowns:[string],recommendations:[string]}. Каждый факт обязан содержать evidence_path, указывающий на точное поле внутри объекта ДАННЫЕ (например evidence.cross_instrument.MIX.rows.0.annualized_daily_sharpe), и value, точно равное этому полю. Не вычисляй новые факты и не округляй числа. Если точного поля нет, перенеси утверждение в hypotheses или unknowns. Разделяй гипотезы и факты. Не давай торговых сигналов."},
             {"role": "user", "content": task + "\n\nДАННЫЕ:\n" + json.dumps(context, ensure_ascii=False)}
         ]
         providers = []
@@ -175,7 +227,7 @@ def run_council(si_path, mix_path, sberf_path, output_path):
         else:
             skipped.append({"role": role, "status": "all_providers_failed", "attempts": failures})
     report = {
-        "schema_version": 1, "status": "completed" if completed else "unavailable",
+        "schema_version": 2, "status": "completed" if completed else "unavailable",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "mode": "advisory_only_no_trading_actions", "max_agent_roles": MAX_CALLS, "provider_order": ["groq", "gigachat"],
         "max_output_tokens_per_call": MAX_TOKENS,
