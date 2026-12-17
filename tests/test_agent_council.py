@@ -82,3 +82,39 @@ def test_evidence_summary_excludes_large_walk_forward_payloads():
     assert "matrix" not in encoded
     assert len(encoded) < 10000
 
+
+
+def test_post_json_retries_rate_limit_and_honors_retry_after(monkeypatch):
+    from types import SimpleNamespace
+    from research.autonomous_agent import agent_council as council
+
+    responses = [
+        SimpleNamespace(status_code=429, headers={"Retry-After": "3"}, ok=False, text="slow down"),
+        SimpleNamespace(status_code=200, headers={}, ok=True, text="", json=lambda: {"ok": True}),
+    ]
+    calls, delays = [], []
+    def fake_post(*args, **kwargs):
+        calls.append((args, kwargs))
+        return responses.pop(0)
+    monkeypatch.setattr(council.requests, "post", fake_post)
+    monkeypatch.setattr(council.time, "sleep", delays.append)
+
+    assert council.post_json("https://provider.test", {}, {}) == {"ok": True}
+    assert len(calls) == 2
+    assert delays == [3.0]
+
+
+def test_groq_uses_low_reasoning_and_larger_output_budget(monkeypatch):
+    from research.autonomous_agent import agent_council as council
+
+    captured = {}
+    def fake_post_json(url, headers, body):
+        captured.update(body)
+        return {"choices": [{"message": {"content": "Проверка завершена"}}], "usage": {}}
+    monkeypatch.setattr(council, "post_json", fake_post_json)
+
+    answer, _ = council.groq_call([], "not-a-real-key", "openai/gpt-oss-20b")
+
+    assert answer == "Проверка завершена"
+    assert captured["reasoning_effort"] == "low"
+    assert captured["max_completion_tokens"] == 1400
