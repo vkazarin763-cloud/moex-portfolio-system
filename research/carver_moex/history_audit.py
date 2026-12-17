@@ -33,8 +33,10 @@ def fetch_daily_candles(
     session: Any | None = None,
     page_size: int = PAGE_SIZE,
     max_pages: int = 1000,
-    max_retries: int = 5,
-    retry_backoff_seconds: float = 2.0,
+    max_retries: int = 8,
+    retry_backoff_seconds: float = 3.0,
+    max_retry_delay_seconds: float = 60.0,
+    request_timeout: tuple[float, float] = (20, 90),
     sleep: Any = time.sleep,
 ) -> list[dict]:
     """Fetch all available daily candles in a date range, using ISS start offsets."""
@@ -65,15 +67,31 @@ def fetch_daily_candles(
         # Retry transient network/HTTP failures without disabling TLS verification.
         for attempt in range(max_retries):
             try:
-                response = http.get(url, params=params, timeout=(10, 60))
+                response = http.get(url, params=params, timeout=request_timeout)
                 response.raise_for_status()
                 break
-            except requests.RequestException:
-                if attempt + 1 >= max_retries:
+            except requests.RequestException as exc:
+                # Retry only failures that may clear without changing the request.
+                # Bad tickers/parameters (4xx other than 408/429) fail immediately.
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                transient_http = status in (408, 425, 429) or (status is not None and 500 <= status <= 599)
+                transient_network = isinstance(
+                    exc,
+                    (requests.Timeout, requests.ConnectionError, requests.ChunkedEncodingError),
+                )
+                if not (transient_http or transient_network) or attempt + 1 >= max_retries:
                     raise
-                delay = retry_backoff_seconds * (2 ** attempt)
+                retry_after = None
+                response_obj = getattr(exc, "response", None)
+                if response_obj is not None:
+                    retry_after = response_obj.headers.get("Retry-After")
+                try:
+                    server_delay = float(retry_after) if retry_after is not None else 0.0
+                except (TypeError, ValueError):
+                    server_delay = 0.0
+                delay = min(max_retry_delay_seconds, max(server_delay, retry_backoff_seconds * (2 ** attempt)))
                 print(
-                    f"{ticker}: ISS request failed (attempt {attempt + 1}/{max_retries}); retrying in {delay:.0f}s",
+                    f"{ticker}: transient ISS failure ({type(exc).__name__}, attempt {attempt + 1}/{max_retries}); retrying in {delay:.0f}s",
                     flush=True,
                 )
                 sleep(delay)
