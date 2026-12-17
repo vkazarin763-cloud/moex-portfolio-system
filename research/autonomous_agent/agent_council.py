@@ -97,25 +97,19 @@ def run_council(si_path, mix_path, sberf_path, output_path):
     giga_model = os.getenv("GIGACHAT_MODEL", "").strip() or "GigaChat"
     giga_scope = os.getenv("GIGACHAT_SCOPE", "").strip() or "GIGACHAT_API_PERS"
     roles = [
-        ("strategy_discovery", "groq", "Исследователь стратегий",
+        ("strategy_discovery", "Исследователь стратегий",
          "Предложи максимум 3 новые гипотезы MOEX, не повторяй SMA slope, price/SMA, MACD, trend и vol-scaled momentum. Для каждой: механизм, точные правила, данные, риск переобучения, критерий опровержения."),
-        ("regime_research", "groq", "Аналитик режимов",
+        ("regime_research", "Аналитик режимов",
          "Какие выводы о рыночных режимах допустимы? Предложи до 3 заранее фиксируемых проверок режима без look-ahead и selection bias. Укажи недостающие данные."),
-        ("quant_review", "groq", "Количественный исследователь",
+        ("quant_review", "Количественный исследователь",
          "Проведи аудит метрик и дизайна: сопоставимость периодов, концентрация сделок, знаменатель 50k, multiple testing, недостающие издержки. Предложи детерминированные тесты."),
-        ("skeptical_review", "gigachat", "Независимый критик",
+        ("skeptical_review", "Независимый критик",
          "Попытайся опровергнуть привлекательные результаты. Выдели блокирующие проблемы: утечки, переобучение, зависимость от лучших сделок, комиссии, спред, маржа, переносы. Не выдумывай цифры."),
-        ("research_director", "gigachat", "Руководитель исследования",
+        ("research_director", "Руководитель исследования",
          "Сведи предыдущие отзывы и выбери 3 наиболее ценных следующих эксперимента с порядком и критериями принятия/отклонения. Не выбирай стратегию для реальной торговли.")
     ]
     completed, skipped, usage = [], [], {}
-    for role, provider, title, task in roles[:MAX_CALLS]:
-        if provider == "groq" and not groq_key:
-            skipped.append({"role": role, "provider": provider, "status": "missing_secret"})
-            continue
-        if provider == "gigachat" and not giga_credentials:
-            skipped.append({"role": role, "provider": provider, "status": "missing_secret"})
-            continue
+    for role, title, task in roles[:MAX_CALLS]:
         context = {"evidence": evidence}
         if role == "research_director":
             context["prior_agent_reviews"] = completed
@@ -123,25 +117,37 @@ def run_council(si_path, mix_path, sberf_path, output_path):
             {"role": "system", "content": "Ты участник команды исследования систематической торговли. Отвечай по-русски. Работай только с переданными данными. Разделяй факты, гипотезы и неизвестное. Не выдумывай числа, не давай торговых сигналов."},
             {"role": "user", "content": task + "\n\nДАННЫЕ:\n" + json.dumps(context, ensure_ascii=False)}
         ]
-        try:
-            if provider == "groq":
-                answer, tokens = groq_call(messages, groq_key, groq_model)
-                model = groq_model
-            else:
-                answer, tokens = giga_call(messages, giga_credentials, giga_scope, giga_model)
-                model = giga_model
-            completed.append({"role": role, "title": title, "provider": provider,
-                              "model": model, "status": "completed", "content": answer, "usage": tokens})
-            usage[role] = tokens
-        except Exception as exc:
-            skipped.append({"role": role, "provider": provider, "status": "provider_error",
-                            "error_type": type(exc).__name__, "message": str(exc)[:400]})
+        providers = []
+        if groq_key:
+            providers.append(("groq", groq_model))
+        if giga_credentials:
+            providers.append(("gigachat", giga_model))
+        if not providers:
+            skipped.append({"role": role, "status": "no_provider_credentials"})
+            continue
+        failures = []
+        for provider, model in providers:
+            try:
+                if provider == "groq":
+                    answer, tokens = groq_call(messages, groq_key, groq_model)
+                else:
+                    answer, tokens = giga_call(messages, giga_credentials, giga_scope, giga_model)
+                completed.append({"role": role, "title": title, "provider": provider,
+                                  "fallback_used": provider != "groq", "model": model,
+                                  "status": "completed", "content": answer, "usage": tokens})
+                usage[role] = {"provider": provider, **tokens}
+                break
+            except Exception as exc:
+                failures.append({"provider": provider, "error_type": type(exc).__name__,
+                                 "message": str(exc)[:400]})
+        else:
+            skipped.append({"role": role, "status": "all_providers_failed", "attempts": failures})
     report = {
         "schema_version": 1, "status": "completed" if completed else "unavailable",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "mode": "advisory_only_no_trading_actions", "max_provider_calls": MAX_CALLS,
+        "mode": "advisory_only_no_trading_actions", "max_agent_roles": MAX_CALLS, "provider_order": ["groq", "gigachat"],
         "max_output_tokens_per_call": MAX_TOKENS,
-        "providers": {"groq": {"configured": bool(groq_key), "model": groq_model},
+        "providers": {"primary": "groq", "fallback": "gigachat", "groq": {"configured": bool(groq_key), "model": groq_model},
                       "gigachat": {"configured": bool(giga_credentials), "model": giga_model, "scope": giga_scope}},
         "completed_agents": completed, "usage_by_agent": usage, "errors_or_skips": skipped,
         "deterministic_evidence_digest": evidence,
