@@ -1,0 +1,169 @@
+"""Bounded advisory LLM council. Deterministic Python remains authoritative."""
+import argparse
+import json
+import os
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+import requests
+
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GIGA_OAUTH_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"
+GIGA_URL = "https://api.giga.chat/v1/chat/completions"
+MAX_CALLS = 5
+MAX_TOKENS = 700
+TIMEOUT = (15, 75)
+
+
+def read_json(path):
+    with open(path, encoding="utf-8") as handle:
+        value = json.load(handle)
+    if not isinstance(value, dict):
+        raise ValueError(f"Expected JSON object: {path}")
+    return value
+
+
+def evidence_summary(si, mix, sberf):
+    cross = {}
+    for name, report in (("MIX", mix), ("SBRF", sberf)):
+        rows = [r for r in report.get("results", [])
+                if r.get("ticks_per_side") == 2.0 and r.get("expiry_buffer_calendar_days") == 7]
+        fields = ("strategy", "net_pnl_rub_per_contract", "max_drawdown_rub_per_contract",
+                  "annualized_daily_sharpe", "trade_count",
+                  "largest_gross_trade_pct_of_total_gross_profit",
+                  "net_pnl_after_removing_largest_gross_trade_approx_rub", "sample_from", "sample_to")
+        cross[name] = {"instrument": report.get("instrument"), "period": report.get("period"),
+                       "bars": report.get("bars"), "rows": [{k: r.get(k) for k in fields} for r in rows],
+                       "limitations": report.get("limitations", [])[:8]}
+    si_fields = ("hypothesis_id", "net_pnl_rub_per_contract", "max_drawdown_rub_per_contract",
+                 "annualized_daily_sharpe", "active_days",
+                 "execution_count_including_rolls_and_final_exit", "decision", "reference_account_50000_rub")
+    return {
+        "capital_reference_rub": 50000,
+        "Si": {"period": si.get("period"), "bars": si.get("bars"),
+              "oos_ranking_highest_cost": [{k: r.get(k) for k in si_fields}
+                                           for r in si.get("ranking_at_highest_cost", [])[:10]],
+              "walk_forward": si.get("walk_forward_regime_evaluation"),
+              "regime_selection": si.get("regime_research_selection"),
+              "limitations": si.get("interpretation_limits", [])[:10]},
+        "cross_instrument": cross,
+        "rules": ["Use supplied deterministic metrics; never invent or recalculate missing figures.",
+                  "Per-contract P/L divided by 50,000 RUB is illustrative, not an account backtest.",
+                  "MIX/SBRF candidates were selected on Si, so replication is not untouched independent discovery.",
+                  "Exchange fees, actual spread, market impact and historical margin are not fully modeled.",
+                  "SBRF deliverable settlement is not modeled."]
+    }
+
+
+def post_json(url, headers, body):
+    response = requests.post(url, headers=headers, json=body, timeout=TIMEOUT)
+    response.raise_for_status()
+    data = response.json()
+    if not isinstance(data, dict):
+        raise ValueError("Provider returned non-object JSON")
+    return data
+
+
+def groq_call(messages, api_key, model):
+    data = post_json(GROQ_URL, {"Authorization": f"Bearer {api_key}",
+                                "Content-Type": "application/json"},
+                     {"model": model, "messages": messages, "temperature": 0.2,
+                      "max_completion_tokens": MAX_TOKENS})
+    return data["choices"][0]["message"].get("content", ""), data.get("usage", {})
+
+
+def giga_call(messages, credentials, scope, model):
+    auth = requests.post(GIGA_OAUTH_URL, headers={
+        "Authorization": f"Basic {credentials}", "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "application/json", "RqUID": str(uuid.uuid4())},
+        data={"scope": scope}, timeout=TIMEOUT)
+    auth.raise_for_status()
+    token = auth.json().get("access_token")
+    if not token:
+        raise ValueError("GigaChat OAuth response has no access_token")
+    data = post_json(GIGA_URL, {"Authorization": f"Bearer {token}",
+                                "Content-Type": "application/json"},
+                     {"model": model, "messages": messages, "stream": False,
+                      "temperature": 0.2, "max_tokens": MAX_TOKENS})
+    return data["choices"][0]["message"].get("content", ""), data.get("usage", {})
+
+
+def run_council(si_path, mix_path, sberf_path, output_path):
+    evidence = evidence_summary(read_json(si_path), read_json(mix_path), read_json(sberf_path))
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    giga_credentials = os.getenv("GIGACHAT_CREDENTIALS", "").strip()
+    groq_model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+    giga_model = os.getenv("GIGACHAT_MODEL", "GigaChat")
+    giga_scope = os.getenv("GIGACHAT_SCOPE", "GIGACHAT_API_PERS")
+    roles = [
+        ("strategy_discovery", "groq", "Исследователь стратегий",
+         "Предложи максимум 3 новые гипотезы MOEX, не повторяй SMA slope, price/SMA, MACD, trend и vol-scaled momentum. Для каждой: механизм, точные правила, данные, риск переобучения, критерий опровержения."),
+        ("regime_research", "groq", "Аналитик режимов",
+         "Какие выводы о рыночных режимах допустимы? Предложи до 3 заранее фиксируемых проверок режима без look-ahead и selection bias. Укажи недостающие данные."),
+        ("quant_review", "groq", "Количественный исследователь",
+         "Проведи аудит метрик и дизайна: сопоставимость периодов, концентрация сделок, знаменатель 50k, multiple testing, недостающие издержки. Предложи детерминированные тесты."),
+        ("skeptical_review", "gigachat", "Независимый критик",
+         "Попытайся опровергнуть привлекательные результаты. Выдели блокирующие проблемы: утечки, переобучение, зависимость от лучших сделок, комиссии, спред, маржа, переносы. Не выдумывай цифры."),
+        ("research_director", "gigachat", "Руководитель исследования",
+         "Сведи предыдущие отзывы и выбери 3 наиболее ценных следующих эксперимента с порядком и критериями принятия/отклонения. Не выбирай стратегию для реальной торговли.")
+    ]
+    completed, skipped, usage = [], [], {}
+    for role, provider, title, task in roles[:MAX_CALLS]:
+        if provider == "groq" and not groq_key:
+            skipped.append({"role": role, "provider": provider, "status": "missing_secret"})
+            continue
+        if provider == "gigachat" and not giga_credentials:
+            skipped.append({"role": role, "provider": provider, "status": "missing_secret"})
+            continue
+        context = {"evidence": evidence}
+        if role == "research_director":
+            context["prior_agent_reviews"] = completed
+        messages = [
+            {"role": "system", "content": "Ты участник команды исследования систематической торговли. Отвечай по-русски. Работай только с переданными данными. Разделяй факты, гипотезы и неизвестное. Не выдумывай числа, не давай торговых сигналов."},
+            {"role": "user", "content": task + "\n\nДАННЫЕ:\n" + json.dumps(context, ensure_ascii=False)}
+        ]
+        try:
+            if provider == "groq":
+                answer, tokens = groq_call(messages, groq_key, groq_model)
+                model = groq_model
+            else:
+                answer, tokens = giga_call(messages, giga_credentials, giga_scope, giga_model)
+                model = giga_model
+            completed.append({"role": role, "title": title, "provider": provider,
+                              "model": model, "status": "completed", "content": answer, "usage": tokens})
+            usage[role] = tokens
+        except Exception as exc:
+            skipped.append({"role": role, "provider": provider, "status": "provider_error",
+                            "error_type": type(exc).__name__, "message": str(exc)[:400]})
+    report = {
+        "schema_version": 1, "status": "completed" if completed else "unavailable",
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "mode": "advisory_only_no_trading_actions", "max_provider_calls": MAX_CALLS,
+        "max_output_tokens_per_call": MAX_TOKENS,
+        "providers": {"groq": {"configured": bool(groq_key), "model": groq_model},
+                      "gigachat": {"configured": bool(giga_credentials), "model": giga_model, "scope": giga_scope}},
+        "completed_agents": completed, "usage_by_agent": usage, "errors_or_skips": skipped,
+        "deterministic_evidence_digest": evidence,
+        "guardrails": ["LLM output never changes numeric backtests or promotion gates.",
+                       "LLM cannot modify strategy code, workflows, secrets or production systems.",
+                       "No broker, order placement, Telegram, cron or live trading access."]
+    }
+    Path(output_path).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--si", default="autonomous-strategy-batch.json")
+    parser.add_argument("--mix", default="mix-cross-instrument-validation.json")
+    parser.add_argument("--sberf", default="sberf-cross-instrument-validation.json")
+    parser.add_argument("--output", default="llm-research-council.json")
+    args = parser.parse_args()
+    report = run_council(args.si, args.mix, args.sberf, args.output)
+    print(json.dumps({"status": report["status"], "completed_agents": len(report["completed_agents"]),
+                      "errors_or_skips": len(report["errors_or_skips"]), "output": args.output}))
+
+
+if __name__ == "__main__":
+    main()
