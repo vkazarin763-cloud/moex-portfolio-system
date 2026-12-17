@@ -9,7 +9,7 @@ class StrategyBatchTests(unittest.TestCase):
         return [{"adjusted_close": float(value)} for value in closes]
 
     def test_batch_has_distinct_pre_registered_families(self):
-        self.assertEqual(len(HYPOTHESES), 24)
+        self.assertEqual(len(HYPOTHESES), 25)
         self.assertGreaterEqual(len({x["family"] for x in HYPOTHESES.values()}), 7)
         self.assertEqual(len(set(HYPOTHESES)), len(HYPOTHESES))
 
@@ -20,10 +20,10 @@ class StrategyBatchTests(unittest.TestCase):
         self.assertEqual(signals["breakout_100"][:100], [0] * 100)
         self.assertTrue(all(value in (-1, 0, 1) for values in signals.values() for value in values))
 
-    def test_all_24_signals_are_causal_and_have_equal_length(self):
+    def test_all_25_signals_are_causal_and_have_equal_length(self):
         closes = [100.0 + ((i % 17) - 8) * 0.7 + i * 0.08 for i in range(260)]
         signals = build_hypothesis_signals(self.rows(closes))
-        self.assertEqual(len(signals), 24)
+        self.assertEqual(len(signals), 25)
         self.assertTrue(all(len(values) == len(closes) for values in signals.values()))
         self.assertTrue(all(value in (-1, 0, 1) for values in signals.values() for value in values))
 
