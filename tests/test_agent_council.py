@@ -118,3 +118,40 @@ def test_groq_uses_low_reasoning_and_larger_output_budget(monkeypatch):
     assert answer == "Проверка завершена"
     assert captured["reasoning_effort"] == "low"
     assert captured["max_completion_tokens"] == 1400
+
+
+
+def test_structured_agent_facts_require_exact_evidence_paths():
+    from research.autonomous_agent.agent_council import validate_structured_output
+
+    context = {"evidence": {"cross_instrument": {"MIX": {"rows": [
+        {"strategy": "price_sma_50", "annualized_daily_sharpe": 0.308}
+    ]}}}}
+    raw = json.dumps({
+        "facts": [
+            {"claim": "Sharpe Price SMA 50", "evidence_path": "evidence.cross_instrument.MIX.rows.0.annualized_daily_sharpe", "value": 0.308},
+            {"claim": "Все Sharpe MIX отрицательные", "evidence_path": "evidence.cross_instrument.MIX.rows.0.annualized_daily_sharpe", "value": -0.308},
+            {"claim": "Нет такого поля", "evidence_path": "evidence.cross_instrument.MIX.rows.0.missing", "value": 1}
+        ],
+        "hypotheses": ["Возможно, режим рынка влияет на результат"],
+        "unknowns": ["Историческая маржа"],
+        "recommendations": ["Проверить отдельные периоды"]
+    }, ensure_ascii=False)
+
+    result = validate_structured_output(raw, context)
+
+    assert result["format_status"] == "valid_json"
+    assert len(result["validated_facts"]) == 1
+    assert len(result["unsupported_facts"]) == 2
+    assert result["unsupported_facts"][0]["reason"] == "value_mismatch"
+    assert result["unsupported_facts"][1]["reason"] == "evidence_path_not_found"
+    assert result["hypotheses"]
+
+
+def test_structured_agent_output_rejects_non_json():
+    from research.autonomous_agent.agent_council import validate_structured_output
+
+    result = validate_structured_output("Свободный текст с неподтверждёнными цифрами 99%", {})
+
+    assert result["format_status"] == "invalid_json"
+    assert result["unsupported_facts"]
