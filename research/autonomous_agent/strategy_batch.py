@@ -348,7 +348,7 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
     comparison = {"adaptive_regime_selector": summary(adaptive),
                   "trend20_breakout_switch": summary(two_strategy_switch)}
     comparison.update({name: summary(values) for name, values in fixed.items()})
-    return {"method": "expanding_history_frozen_mapping_next_block",
+    return {"method": "rolling_252_session_training_frozen_mapping_next_63_session_block",
             "training_sessions": WALK_FORWARD_TRAIN_SESSIONS,
             "test_block_sessions": WALK_FORWARD_TEST_SESSIONS,
             "minimum_training_regime_sessions": WALK_FORWARD_MIN_REGIME_SESSIONS,
