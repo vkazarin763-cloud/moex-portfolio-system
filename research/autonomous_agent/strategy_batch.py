@@ -15,10 +15,31 @@ from research.carver_moex.strategy_backtest_quarterly import (
 )
 
 HYPOTHESES = {
-    "trend_20": {"family": "time_series_momentum", "rule": "close[t] vs close[t-20]"},
-    "trend_60": {"family": "time_series_momentum", "rule": "close[t] vs close[t-60]"},
-    "breakout_20": {"family": "channel_breakout", "rule": "close[t] above/below prior 20 closes"},
-    "mean_reversion_20": {"family": "mean_reversion", "rule": "fade 20-close z-score beyond +/-1.5"},
+    "trend_5": {"family": "time_series_momentum", "rule": "direction of close versus close 5 sessions ago"},
+    "trend_20": {"family": "time_series_momentum", "rule": "direction of close versus close 20 sessions ago"},
+    "trend_60": {"family": "time_series_momentum", "rule": "direction of close versus close 60 sessions ago"},
+    "trend_120": {"family": "time_series_momentum", "rule": "direction of close versus close 120 sessions ago"},
+    "breakout_10": {"family": "channel_breakout", "rule": "close breaks prior 10-session high/low"},
+    "breakout_20": {"family": "channel_breakout", "rule": "close breaks prior 20-session high/low"},
+    "breakout_55": {"family": "channel_breakout", "rule": "close breaks prior 55-session high/low"},
+    "breakout_100": {"family": "channel_breakout", "rule": "close breaks prior 100-session high/low"},
+    "ma_cross_5_20": {"family": "moving_average_trend", "rule": "5/20 simple moving-average cross"},
+    "ma_cross_10_50": {"family": "moving_average_trend", "rule": "10/50 simple moving-average cross"},
+    "ma_cross_20_60": {"family": "moving_average_trend", "rule": "20/60 simple moving-average cross"},
+    "price_sma_20": {"family": "moving_average_trend", "rule": "long above and short below 20-session SMA"},
+    "price_sma_50": {"family": "moving_average_trend", "rule": "long above and short below 50-session SMA"},
+    "price_sma_100": {"family": "moving_average_trend", "rule": "long above and short below 100-session SMA"},
+    "mean_reversion_10_z15": {"family": "mean_reversion", "rule": "fade 10-session z-score beyond +/-1.5"},
+    "mean_reversion_20_z15": {"family": "mean_reversion", "rule": "fade 20-session z-score beyond +/-1.5"},
+    "mean_reversion_20_z20": {"family": "mean_reversion", "rule": "fade 20-session z-score beyond +/-2.0"},
+    "rsi_2_reversal": {"family": "oscillator_reversal", "rule": "RSI(2) below 10 long, above 90 short"},
+    "rsi_5_reversal": {"family": "oscillator_reversal", "rule": "RSI(5) below 20 long, above 80 short"},
+    "macd_12_26": {"family": "moving_average_momentum", "rule": "12/26 EMA MACD sign"},
+    "vol_scaled_mom_20": {"family": "volatility_scaled_momentum", "rule": "20-session momentum only when absolute volatility-normalized score exceeds 0.5"},
+    "vol_scaled_mom_60": {"family": "volatility_scaled_momentum", "rule": "60-session momentum only when absolute volatility-normalized score exceeds 0.5"},
+    "dual_momentum_20_60": {"family": "time_series_momentum", "rule": "hold direction only when 20- and 60-session momentum agree"},
+    "sma_slope_20": {"family": "moving_average_trend", "rule": "direction of 20-session SMA versus its value 5 sessions ago"},
+    "mean_reversion_5_z15": {"family": "mean_reversion", "rule": "fade 5-session z-score beyond +/-1.5"},
 }
 TICK_SCENARIOS = (0.5, 1.0, 2.0)
 OOS_FRACTION = 0.40
@@ -28,20 +49,79 @@ MIN_ACTIVE_SESSIONS = 20
 
 
 def build_hypothesis_signals(rows: list[dict]) -> dict[str, list[int]]:
+    """Build 24 fixed, close-only hypotheses. Signals are known at close and earn next-interval P/L."""
     closes = [float(row["adjusted_close"]) for row in rows]
-    result = {name: [0] * len(rows) for name in HYPOTHESES}
-    for i, close in enumerate(closes):
-        if i >= 20:
-            prior = closes[i-20:i]
-            result["trend_20"][i] = (close > closes[i-20]) - (close < closes[i-20])
-            result["breakout_20"][i] = (close > max(prior)) - (close < min(prior))
-            mean, sd = statistics.mean(prior), statistics.stdev(prior)
-            z = (close - mean) / sd if sd else 0.0
-            result["mean_reversion_20"][i] = -1 if z >= 1.5 else (1 if z <= -1.5 else 0)
-        if i >= 60:
-            result["trend_60"][i] = (close > closes[i-60]) - (close < closes[i-60])
-    return result
+    n = len(closes)
+    result = {name: [0] * n for name in HYPOTHESES}
+    ema12 = ema26 = None
+    alpha12, alpha26 = 2 / 13, 2 / 27
 
+    for i, close in enumerate(closes):
+        # Recursive EMAs include today's close, which is available at signal time.
+        ema12 = close if ema12 is None else alpha12 * close + (1-alpha12) * ema12
+        ema26 = close if ema26 is None else alpha26 * close + (1-alpha26) * ema26
+        if i >= 26:
+            result["macd_12_26"][i] = (ema12 > ema26) - (ema12 < ema26)
+
+        for horizon in (5, 20, 60, 120):
+            if i >= horizon:
+                result[f"trend_{horizon}"][i] = (close > closes[i-horizon]) - (close < closes[i-horizon])
+
+        for horizon in (10, 20, 55, 100):
+            if i >= horizon:
+                prior = closes[i-horizon:i]
+                result[f"breakout_{horizon}"][i] = (close > max(prior)) - (close < min(prior))
+
+        for fast, slow in ((5, 20), (10, 50), (20, 60)):
+            if i >= slow-1:
+                fast_mean = statistics.mean(closes[i-fast+1:i+1])
+                slow_mean = statistics.mean(closes[i-slow+1:i+1])
+                result[f"ma_cross_{fast}_{slow}"][i] = (fast_mean > slow_mean) - (fast_mean < slow_mean)
+
+        for horizon in (20, 50, 100):
+            if i >= horizon-1:
+                mean = statistics.mean(closes[i-horizon+1:i+1])
+                result[f"price_sma_{horizon}"][i] = (close > mean) - (close < mean)
+
+        for horizon, threshold, name in (
+            (5, 1.5, "mean_reversion_5_z15"),
+            (10, 1.5, "mean_reversion_10_z15"),
+            (20, 1.5, "mean_reversion_20_z15"),
+            (20, 2.0, "mean_reversion_20_z20"),
+        ):
+            if i >= horizon:
+                window = closes[i-horizon+1:i+1]
+                sd = statistics.stdev(window) if len(window) > 1 else 0.0
+                z = (close-statistics.mean(window))/sd if sd else 0.0
+                result[name][i] = -1 if z >= threshold else (1 if z <= -threshold else 0)
+
+        # RSI based on the last N close-to-close changes; no future observations.
+        for period, low, high, name in ((2, 10, 90, "rsi_2_reversal"), (5, 20, 80, "rsi_5_reversal")):
+            if i >= period:
+                changes = [closes[j]-closes[j-1] for j in range(i-period+1, i+1)]
+                gains = sum(max(x, 0.0) for x in changes)/period
+                losses = sum(max(-x, 0.0) for x in changes)/period
+                rsi = 100.0 if losses == 0 and gains > 0 else (50.0 if losses == 0 else 100-100/(1+gains/losses))
+                result[name][i] = 1 if rsi < low else (-1 if rsi > high else 0)
+
+        for horizon in (20, 60):
+            if i >= horizon:
+                returns = [math.log(closes[j]/closes[j-1]) for j in range(i-horizon+1, i+1)]
+                vol = statistics.stdev(returns) if len(returns) > 1 else 0.0
+                score = math.log(close/closes[i-horizon])/(vol*math.sqrt(horizon)) if vol else 0.0
+                result[f"vol_scaled_mom_{horizon}"][i] = (1 if score > 0.5 else (-1 if score < -0.5 else 0))
+
+        if i >= 60:
+            m20 = (close > closes[i-20]) - (close < closes[i-20])
+            m60 = (close > closes[i-60]) - (close < closes[i-60])
+            result["dual_momentum_20_60"][i] = m20 if m20 == m60 else 0
+
+        if i >= 24:
+            today_sma = statistics.mean(closes[i-19:i+1])
+            prior_sma = statistics.mean(closes[i-24:i-4])
+            result["sma_slope_20"][i] = (today_sma > prior_sma) - (today_sma < prior_sma)
+
+    return result
 
 def _regime_strategy_matrix(series, signal, regimes, ticks, start, sell_rate):
     rows, dates, indexes = series["rows"], series["dates"], series["indexes"]
@@ -173,7 +253,7 @@ def run_batch(payload: dict, tick_scenarios=TICK_SCENARIOS) -> dict:
     walk_forward = {str(float(highest_cost)): _walk_forward_regime_evaluation(series, signals, regimes, float(highest_cost), SELL_RATE)}
     return {
         "schema_version": 2, "agent": "autonomous_moex_strategy_batch", "status": "research_only",
-        "instrument": "Si quarterly futures",
+        "instrument": "Si quarterly futures",\n        "strategy_count": len(HYPOTHESES),\n        "signal_data_policy": "All 24 hypotheses use adjusted daily closes only; no OHLC, volume, or unavailable fields are inferred.",
         "period": {"from": series["first_date"], "to": series["last_date"]}, "bars": len(series["rows"]),
         "hypotheses": HYPOTHESES,
         "pre_registration": {"oos_fraction": OOS_FRACTION, "oos_start": series["dates"][oos_start].isoformat(),
@@ -186,7 +266,7 @@ def run_batch(payload: dict, tick_scenarios=TICK_SCENARIOS) -> dict:
         "regime_timeline": regimes,
         "results": results, "ranking_at_highest_cost": ranked, "trade_log": trade_logs,
         "interpretation_limits": [
-            "One contract family only; not a diversified portfolio.",
+            "One contract family only; not a diversified portfolio.",\n            "The 24 candidates are a broad exploratory batch, not 24 independent proven edges; selection among many candidates increases multiple-testing risk.",\n            "All signal rules are close-only proxies; intraday OHLC, volume, ATR, and order-book effects are not used.",
             "Daily OHLCV cannot identify realized spread or market impact; tick scenarios are proxies.",
             "Per-contract point P/L is not account return; margin, taxes and capital sizing are excluded.",
             "A positive result is only eligible for walk-forward robustness work, never live deployment.",
@@ -230,7 +310,7 @@ def _choose_trend_breakout_mapping(daily, regimes, start, end):
 def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
     """Choose a regime mapping on past data and freeze it for the next test block."""
     rows, dates, indexes = series["rows"], series["dates"], series["indexes"]
-    warmup, n = 80, len(rows)
+    warmup, n = 121, len(rows)
     daily = {name: {} for name in signals}
     for name, signal in signals.items():
         old = signal[warmup-1]
