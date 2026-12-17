@@ -25,5 +25,16 @@ class StrategyBatchTests(unittest.TestCase):
         self.assertEqual(signals["breakout_20"][-1], 1)
 
 
+    def test_walk_forward_uses_past_training_and_frozen_test_blocks(self):
+        from research.autonomous_agent.strategy_batch import (
+            WALK_FORWARD_TRAIN_SESSIONS, WALK_FORWARD_TEST_SESSIONS,
+            WALK_FORWARD_MIN_REGIME_SESSIONS, WALK_FORWARD_MIN_ACTIVE_SESSIONS,
+        )
+        self.assertEqual(WALK_FORWARD_TRAIN_SESSIONS, 252)
+        self.assertEqual(WALK_FORWARD_TEST_SESSIONS, 63)
+        self.assertGreaterEqual(WALK_FORWARD_MIN_REGIME_SESSIONS, 20)
+        self.assertGreaterEqual(WALK_FORWARD_MIN_ACTIVE_SESSIONS, 5)
+
+
 if __name__ == "__main__":
     unittest.main()
