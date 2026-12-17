@@ -248,8 +248,10 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
             pnl, pos = daily[name][n-2]
             daily[name][n-2] = (pnl-_sell_fee(close, max(old, 0), sell_rate)-abs(old)*ticks*SI_TICK_VALUE_RUB, pos)
 
-    adaptive, fixed = [], {name: [] for name in signals}\n    two_strategy_switch = []
-    folds, cursor, old = [], warmup + WALK_FORWARD_TRAIN_SESSIONS, 0\n    switch_position = 0
+    adaptive, fixed = [], {name: [] for name in signals}
+    two_strategy_switch = []
+    folds, cursor, old = [], warmup + WALK_FORWARD_TRAIN_SESSIONS, 0
+    switch_position = 0
     while cursor < n-1:
         end = min(cursor+WALK_FORWARD_TEST_SESSIONS, n-1)
         start = max(warmup, cursor-WALK_FORWARD_TRAIN_SESSIONS)
@@ -264,7 +266,10 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
                         candidates.append((total/len(vals), name))
             if candidates:
                 mapping[regime] = max(candidates)[1]
-        fold_adaptive, fold_fixed = [], {name: [] for name in signals}\n        fold_switch = []\n        switch_mapping = _choose_trend_breakout_mapping(daily, regimes, start, cursor)\n        switch_old = switch_position
+        fold_adaptive, fold_fixed = [], {name: [] for name in signals}
+        fold_switch = []
+        switch_mapping = _choose_trend_breakout_mapping(daily, regimes, start, cursor)
+        switch_old = switch_position
         fold_adaptive_active = 0
         fold_fixed_active = {name: 0 for name in signals}
         regime_stats = {}
@@ -290,6 +295,13 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
             bucket["sessions"] += 1
             bucket["active_sessions"] += int(new != 0)
             bucket["net_pnl_rub_per_contract"] += pnl
+            switch_name = switch_mapping.get(regime)
+            switch_new = signals[switch_name][i] if switch_name else 0
+            switch_fee, switch_slip, _ = _execution_cost(switch_old, switch_new, row, indexes, day, ticks, sell_rate)
+            switch_pnl = switch_new * (float(indexes[sec][nxt]["close"])-float(indexes[sec][day]["close"])) - switch_fee - switch_slip
+            two_strategy_switch.append(switch_pnl)
+            fold_switch.append(switch_pnl)
+            switch_old = switch_new
             old = new
             for name in signals:
                 value = daily[name][i][0]
@@ -302,11 +314,14 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
         folds.append({"train_from": dates[start].isoformat(), "train_to": dates[cursor-1].isoformat(),
                       "test_from": dates[cursor].isoformat(), "test_to": dates[end-1].isoformat(),
                       "selected_strategy_by_regime": mapping, "test_sessions": end-cursor,
-                      "adaptive": fold_summary(fold_adaptive, fold_adaptive_active),\n                      "trend20_breakout_switch": fold_summary(fold_switch, sum(1 for i in range(cursor, end) if switch_mapping.get(regimes[i]["composite_regime"]) and signals[switch_mapping[regimes[i]["composite_regime"]]][i] != 0)),\n                      "trend20_breakout_mapping": switch_mapping,
+                      "adaptive": fold_summary(fold_adaptive, fold_adaptive_active),
+                      "trend20_breakout_switch": fold_summary(fold_switch, sum(1 for i in range(cursor, end) if switch_mapping.get(regimes[i]["composite_regime"]) and signals[switch_mapping[regimes[i]["composite_regime"]]][i] != 0)),
+                      "trend20_breakout_mapping": switch_mapping,
                       "fixed_strategies": {name: fold_summary(values, fold_fixed_active[name]) for name, values in fold_fixed.items()},
                       "selected_strategy_days": selected_days, "no_selection_days": no_selection_days,
                       "by_regime": {name: {**values, "net_pnl_rub_per_contract": round(values["net_pnl_rub_per_contract"], 2)}
                                     for name, values in regime_stats.items()}})
+        switch_position = switch_old
         cursor = end
 
     # Charge liquidation of the adaptive selector's final position, matching fixed-strategy accounting.
@@ -316,7 +331,13 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
         final_close = float(indexes[final_sec][final_day]["close"])
         adaptive[-1] -= _sell_fee(final_close, max(old, 0), sell_rate) + abs(old)*ticks*SI_TICK_VALUE_RUB
 
-    if two_strategy_switch and switch_position:\n        final_row, final_day = rows[-1], dates[-1]\n        final_sec = final_row["active_after_close"]\n        final_close = float(indexes[final_sec][final_day]["close"])\n        two_strategy_switch[-1] -= _sell_fee(final_close, max(switch_position, 0), sell_rate) + abs(switch_position)*ticks*SI_TICK_VALUE_RUB\n\n    def summary(values):
+    if two_strategy_switch and switch_position:
+        final_row, final_day = rows[-1], dates[-1]
+        final_sec = final_row["active_after_close"]
+        final_close = float(indexes[final_sec][final_day]["close"])
+        two_strategy_switch[-1] -= _sell_fee(final_close, max(switch_position, 0), sell_rate) + abs(switch_position)*ticks*SI_TICK_VALUE_RUB
+
+    def summary(values):
         equity = peak = dd = 0.0
         for value in values:
             equity += value
@@ -324,7 +345,8 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
             dd = max(dd, peak-equity)
         return {"sessions": len(values), "net_pnl_rub_per_contract": round(sum(values), 2),
                 "max_drawdown_rub_per_contract": round(dd, 2)}
-    comparison = {"adaptive_regime_selector": summary(adaptive),\n                  "trend20_breakout_switch": summary(two_strategy_switch)}
+    comparison = {"adaptive_regime_selector": summary(adaptive),
+                  "trend20_breakout_switch": summary(two_strategy_switch)}
     comparison.update({name: summary(values) for name, values in fixed.items()})
     return {"method": "expanding_history_frozen_mapping_next_block",
             "training_sessions": WALK_FORWARD_TRAIN_SESSIONS,
@@ -332,7 +354,8 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
             "minimum_training_regime_sessions": WALK_FORWARD_MIN_REGIME_SESSIONS,
             "minimum_training_active_sessions": WALK_FORWARD_MIN_ACTIVE_SESSIONS,
             "cost_ticks_per_side": ticks, "folds": folds, "comparison": comparison,
-            "selection_bias_control": "Mappings for each test block are learned only from earlier sessions and frozen before that block.",\n            "two_strategy_switch_rule": "Per regime, select Breakout 20 only when its positive training net P/L exceeds Trend 20; otherwise select Trend 20 when its training net P/L is positive; otherwise stay flat. Minimum 30 regime sessions and 8 active sessions.",
+            "selection_bias_control": "Mappings for each test block are learned only from earlier sessions and frozen before that block.",
+            "two_strategy_switch_rule": "Per regime, select Breakout 20 only when its positive training net P/L exceeds Trend 20; otherwise select Trend 20 when its training net P/L is positive; otherwise stay flat. Minimum 30 regime sessions and 8 active sessions.",
             "limitations": ["Daily close execution and tick-cost proxies are approximate.",
                             "Per-contract P/L is not account return; capital sizing, margin, taxes and carry are excluded."]}
 
@@ -342,7 +365,8 @@ def main() -> int:
     parser.add_argument("--output", default="autonomous-strategy-batch.json")
     args = parser.parse_args()
     report = run_batch(json.loads(Path(args.input).read_text(encoding="utf-8")))
-    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2)+"
+", encoding="utf-8")
     print(json.dumps({"period": report["period"], "oos_start": report["pre_registration"]["oos_start"],
         "ranked": report["ranking_at_highest_cost"], "regime_selection": report["regime_research_selection"],
         "trade_log_groups": len(report["trade_log"])}, ensure_ascii=False))
