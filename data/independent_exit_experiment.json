@@ -16265,7 +16265,7 @@
         "invalid_or_unparseable": 0,
         "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-17T06:00:00+00:00",
       "last_closed_h1": 26.25,
       "last_processed_h1_at": "2026-12-17T06:00:00+00:00"
@@ -18620,8 +18620,8 @@
       "last_closed_h1": 42.95
     }
   ],
-  "updated_at": "2026-12-17T07:10:57.341225+00:00",
-  "last_run_id": "49996867067",
+  "updated_at": "2026-12-17T07:12:34.228067+00:00",
+  "last_run_id": "49998308415",
   "summary": {
     "baseline_tp3": {
       "trades": 212,
