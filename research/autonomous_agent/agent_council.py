@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,7 +13,8 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 GIGA_OAUTH_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"
 GIGA_URL = "https://api.giga.chat/v1/chat/completions"
 MAX_CALLS = 5
-MAX_TOKENS = 700
+MAX_TOKENS = 1400
+MAX_RETRIES = 3
 TIMEOUT = (15, 75)
 
 
@@ -65,20 +67,39 @@ def evidence_summary(si, mix, sberf):
     }
 
 def post_json(url, headers, body):
-    response = requests.post(url, headers=headers, json=body, timeout=TIMEOUT)
-    response.raise_for_status()
-    data = response.json()
-    if not isinstance(data, dict):
-        raise ValueError("Provider returned non-object JSON")
-    return data
+    response = None
+    for attempt in range(MAX_RETRIES):
+        response = requests.post(url, headers=headers, json=body, timeout=TIMEOUT)
+        if response.status_code == 429 or response.status_code in (500, 502, 503, 504):
+            if attempt + 1 < MAX_RETRIES:
+                retry_after = response.headers.get("Retry-After", "")
+                try:
+                    delay = min(30.0, max(0.0, float(retry_after)))
+                except (TypeError, ValueError):
+                    delay = min(8.0, 2.0 ** attempt)
+                time.sleep(delay)
+                continue
+        if not response.ok:
+            detail = (response.text or "")[:300].replace("\\n", " ")
+            raise requests.HTTPError(
+                f"HTTP {response.status_code} from provider: {detail}", response=response
+            )
+        data = response.json()
+        if not isinstance(data, dict):
+            raise ValueError("Provider returned non-object JSON")
+        return data
+    raise requests.HTTPError("Provider request retries exhausted", response=response)
 
 
 def groq_call(messages, api_key, model):
     data = post_json(GROQ_URL, {"Authorization": f"Bearer {api_key}",
                                 "Content-Type": "application/json"},
                      {"model": model, "messages": messages, "temperature": 0.2,
-                      "max_completion_tokens": MAX_TOKENS})
-    return data["choices"][0]["message"].get("content", ""), data.get("usage", {})
+                      "max_completion_tokens": MAX_TOKENS, "reasoning_effort": "low"})
+    content = data["choices"][0]["message"].get("content", "")
+    if not isinstance(content, str) or not content.strip():
+        raise ValueError("Groq returned an empty answer; retry with fallback provider")
+    return content, data.get("usage", {})
 
 
 def giga_call(messages, credentials, scope, model):
@@ -94,7 +115,10 @@ def giga_call(messages, credentials, scope, model):
                                 "Content-Type": "application/json"},
                      {"model": model, "messages": messages, "stream": False,
                       "temperature": 0.2, "max_tokens": MAX_TOKENS})
-    return data["choices"][0]["message"].get("content", ""), data.get("usage", {})
+    content = data["choices"][0]["message"].get("content", "")
+    if not isinstance(content, str) or not content.strip():
+        raise ValueError("GigaChat returned an empty answer")
+    return content, data.get("usage", {})
 
 
 def run_council(si_path, mix_path, sberf_path, output_path):
@@ -102,7 +126,7 @@ def run_council(si_path, mix_path, sberf_path, output_path):
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     giga_credentials = os.getenv("GIGACHAT_CREDENTIALS", "").strip()
     groq_model = os.getenv("GROQ_MODEL", "").strip() or "openai/gpt-oss-20b"
-    giga_model = os.getenv("GIGACHAT_MODEL", "").strip() or "GigaChat"
+    giga_model = os.getenv("GIGACHAT_MODEL", "").strip() or "GigaChat-2"
     giga_scope = os.getenv("GIGACHAT_SCOPE", "").strip() or "GIGACHAT_API_PERS"
     roles = [
         ("strategy_discovery", "Исследователь стратегий",
