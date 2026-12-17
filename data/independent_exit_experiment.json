@@ -15386,7 +15386,8 @@
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-17T07:00:00+00:00",
       "last_closed_h1": 45579.0,
-      "last_processed_h1_at": "2026-12-17T07:00:00+00:00"
+      "last_processed_h1_at": "2026-12-17T07:00:00+00:00",
+      "last_data_error": "HTTPError: 429 Client Error: Too Many Requests for url: https://api.finam.ru/v1/instruments/BTZ6@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-17T08%3A59%3A15.112419Z&interval"
     },
     {
       "experiment_id": "1abc0f830d1902c9e4d2cad2f92ffdb0e874f337d85d907282d6ec41a2f3a692",
@@ -18706,8 +18707,8 @@
       "last_closed_h1": 42.67
     }
   ],
-  "updated_at": "2026-12-17T08:51:00.342947+00:00",
-  "last_run_id": "50013285359",
+  "updated_at": "2026-12-17T08:59:15.112419+00:00",
+  "last_run_id": "50014099556",
   "summary": {
     "baseline_tp3": {
       "trades": 213,
