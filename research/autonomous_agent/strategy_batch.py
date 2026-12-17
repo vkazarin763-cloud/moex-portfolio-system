@@ -225,7 +225,7 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
             daily[name][n-2] = (pnl-_sell_fee(close, max(old, 0), sell_rate)-abs(old)*ticks*SI_TICK_VALUE_RUB, pos)
 
     adaptive, fixed = [], {name: [] for name in signals}
-    folds, cursor = [], warmup + WALK_FORWARD_TRAIN_SESSIONS
+    folds, cursor, old = [], warmup + WALK_FORWARD_TRAIN_SESSIONS, 0
     while cursor < n-1:
         end = min(cursor+WALK_FORWARD_TEST_SESSIONS, n-1)
         start = max(warmup, cursor-WALK_FORWARD_TRAIN_SESSIONS)
@@ -240,7 +240,6 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
                         candidates.append((total/len(vals), name))
             if candidates:
                 mapping[regime] = max(candidates)[1]
-        old = 0
         for i in range(cursor, end):
             chosen = mapping.get(regimes[i]["composite_regime"])
             new = signals[chosen][i] if chosen else 0
