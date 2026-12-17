@@ -1,0 +1,62 @@
+name: Autonomous MOEX strategy research batch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autonomous-moex-strategy-research
+  cancel-in-progress: false
+
+jobs:
+  research-batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/autonomous-strategy-agent
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install read-only research dependencies
+        run: python -m pip install pytest requests pip-system-certs
+      - name: Run focused research-agent tests
+        run: python -m pytest -q tests/test_autonomous_regime_selector.py tests/test_autonomous_strategy_batch.py
+      - name: Install official Russian Trusted CA certificates
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ca-certificates curl openssl
+          mkdir -p "$RUNNER_TEMP/moex-ca" "$RUNNER_TEMP/moex-ca-install"
+          cd "$RUNNER_TEMP/moex-ca"
+          for cert in Russian_Trusted_Root_CA Russian_Trusted_Sub_CA Russian_Trusted_Sub_CA_2024; do
+            curl --fail --show-error --location --retry 3 "https://gu-st.ru/content/downloads/${cert}.cer" -o "${cert}.cer"
+            if openssl x509 -in "${cert}.cer" -noout >/dev/null 2>&1; then
+              openssl x509 -in "${cert}.cer" -out "$RUNNER_TEMP/moex-ca-install/${cert}.crt"
+            else
+              openssl x509 -inform DER -in "${cert}.cer" -out "$RUNNER_TEMP/moex-ca-install/${cert}.crt"
+            fi
+          done
+          sudo cp "$RUNNER_TEMP"/moex-ca-install/*.crt /usr/local/share/ca-certificates/
+          sudo update-ca-certificates
+      - name: Fetch audited MOEX Si contract history
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+          SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+        run: python -m research.carver_moex.fetch_si_roll_history
+      - name: Run pre-registered autonomous strategy batch
+        run: python -m research.autonomous_agent.strategy_batch --input carver-si-2023-2027-raw.json --output autonomous-strategy-batch.json
+      - name: Upload experiment report and trade log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autonomous-moex-strategy-research
+          path: |
+            autonomous-strategy-batch.json
+            carver-si-2023-2027-audit.json
+          if-no-files-found: warn
+          retention-days: 30
