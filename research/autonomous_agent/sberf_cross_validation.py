@@ -87,7 +87,7 @@ def _simulate(series,signal,ticks,start):
       "trading_days":len(net),"sample_from":dates[start+1].isoformat(),"sample_to":dates[-1].isoformat(),
       "account_feasibility":"unknown_historical_margin_and_reserve_not_in_dataset"}
 
-def run_mix_validation(payload):
+def run_sberf_validation(payload):
     contracts=payload.get("contracts",[]); bars=payload.get("daily_bars",{})
     if len(contracts)<2 or not bars: raise ValueError("SBERF payload requires explicit contracts and daily_bars")
     if any(not c.get("secid") or not c.get("expiry_date") for c in contracts): raise ValueError("every expiry needs explicit security ID and expiry date")
@@ -110,7 +110,7 @@ def run_mix_validation(payload):
       "period":{"from":series["first_date"],"to":series["last_date"]},"bars":len(series["rows"]),
       "candidate_policy":"frozen from prior Si screen; no SBERF parameter tuning","candidates":list(CANDIDATES),
       "reference_account_scenario":{"starting_capital_rub":50000,"position_assumption":"one SBRF futures contract; no compounding or fractional contracts",
-        "return_denominator":"50,000 RUB starting capital","account_return_warning":"per-contract P/L divided by 50,000 is illustrative, not a backtested account return",
+        "return_denominator":"50,000 RUB starting capital","account_return_warning":"per-contract P/L divided by 50,000 is illustrative, not a backtested account return; delivery is not modeled",
         "historical_margin_and_reserve":"unknown; affordability not established"},
       "contract_specification":{"contract_size_shares":100,"price_quotation":"SBRF contract points (1 point = RUB 1 per contract)","price_tick_points":1,
         "tick_value_rub":1,"point_value_rub":1,"broker_sell_commission_rate":0.0008,"broker_buy_commission_rate":0.0,
@@ -128,15 +128,16 @@ def run_mix_validation(payload):
         "Roll dates use audited expiry-buffer rule when no eligible volume crossover is observed.",
         "Signals use causal adjusted closes; P/L uses actual held-contract closes.",
         "Per-contract P/L divided by 50,000 is not true account return or proof of affordability.",
+        "SBRF is deliverable; this simulation closes positions before expiry and does not model physical delivery.",
         "Candidates were selected from Si results, so this is not fully independent validation."]}
 
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--input",default="carver-sberf-2024-2027-raw.json")
-    parser.add_argument("--output",default="mix-cross-instrument-validation.json")
+    parser.add_argument("--output",default="sberf-cross-instrument-validation.json")
     args=parser.parse_args()
     payload=json.loads(Path(args.input).read_text(encoding="utf-8"))
-    report=run_mix_validation(payload)
+    report=run_sberf_validation(payload)
     Path(args.output).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"instrument":report["instrument"],"period":report["period"],"bars":report["bars"],"results":len(report["results"]),"output":args.output},ensure_ascii=False))
     return 0
