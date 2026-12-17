@@ -249,7 +249,7 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
             daily[name][n-2] = (pnl-_sell_fee(close, max(old, 0), sell_rate)-abs(old)*ticks*SI_TICK_VALUE_RUB, pos)
 
     adaptive, fixed = [], {name: [] for name in signals}\n    two_strategy_switch = []
-    folds, cursor, old = [], warmup + WALK_FORWARD_TRAIN_SESSIONS, 0
+    folds, cursor, old = [], warmup + WALK_FORWARD_TRAIN_SESSIONS, 0\n    switch_position = 0
     while cursor < n-1:
         end = min(cursor+WALK_FORWARD_TEST_SESSIONS, n-1)
         start = max(warmup, cursor-WALK_FORWARD_TRAIN_SESSIONS)
@@ -264,7 +264,7 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
                         candidates.append((total/len(vals), name))
             if candidates:
                 mapping[regime] = max(candidates)[1]
-        fold_adaptive, fold_fixed = [], {name: [] for name in signals}\n        fold_switch = []\n        switch_mapping = _choose_trend_breakout_mapping(daily, regimes, start, cursor)\n        switch_old = old
+        fold_adaptive, fold_fixed = [], {name: [] for name in signals}\n        fold_switch = []\n        switch_mapping = _choose_trend_breakout_mapping(daily, regimes, start, cursor)\n        switch_old = switch_position
         fold_adaptive_active = 0
         fold_fixed_active = {name: 0 for name in signals}
         regime_stats = {}
@@ -316,7 +316,7 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
         final_close = float(indexes[final_sec][final_day]["close"])
         adaptive[-1] -= _sell_fee(final_close, max(old, 0), sell_rate) + abs(old)*ticks*SI_TICK_VALUE_RUB
 
-    if two_strategy_switch and switch_old:\n        final_row, final_day = rows[-1], dates[-1]\n        final_sec = final_row["active_after_close"]\n        final_close = float(indexes[final_sec][final_day]["close"])\n        two_strategy_switch[-1] -= _sell_fee(final_close, max(switch_old, 0), sell_rate) + abs(switch_old)*ticks*SI_TICK_VALUE_RUB\n\n    def summary(values):
+    if two_strategy_switch and switch_position:\n        final_row, final_day = rows[-1], dates[-1]\n        final_sec = final_row["active_after_close"]\n        final_close = float(indexes[final_sec][final_day]["close"])\n        two_strategy_switch[-1] -= _sell_fee(final_close, max(switch_position, 0), sell_rate) + abs(switch_position)*ticks*SI_TICK_VALUE_RUB\n\n    def summary(values):
         equity = peak = dd = 0.0
         for value in values:
             equity += value
