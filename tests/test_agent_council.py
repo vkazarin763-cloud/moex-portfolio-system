@@ -1,0 +1,41 @@
+import json
+
+from research.autonomous_agent.agent_council import evidence_summary, run_council
+
+
+def _write(path, payload):
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+
+def test_council_skips_missing_provider_secrets_without_network(tmp_path, monkeypatch):
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("GIGACHAT_CREDENTIALS", raising=False)
+    si, mix, sberf = (tmp_path / name for name in ("si.json", "mix.json", "sberf.json"))
+    _write(si, {"ranking_at_highest_cost": []})
+    _write(mix, {"results": []})
+    _write(sberf, {"results": []})
+    output = tmp_path / "council.json"
+
+    report = run_council(str(si), str(mix), str(sberf), str(output))
+
+    assert report["status"] == "unavailable"
+    assert report["completed_agents"] == []
+    assert len(report["errors_or_skips"]) == 5
+    assert all(item["status"] == "missing_secret" for item in report["errors_or_skips"])
+    assert json.loads(output.read_text())["mode"] == "advisory_only_no_trading_actions"
+
+
+def test_evidence_summary_uses_fixed_two_tick_seven_day_scenario():
+    si = {"ranking_at_highest_cost": [{"hypothesis_id": "sma_slope_20"}]}
+    mix = {"instrument": "MIX", "results": [
+        {"strategy": "price_sma_50", "ticks_per_side": 2.0,
+         "expiry_buffer_calendar_days": 7, "net_pnl_rub_per_contract": 123}]}
+    sberf = {"instrument": "SBRF", "results": [
+        {"strategy": "macd", "ticks_per_side": 1.0, "expiry_buffer_calendar_days": 7,
+         "net_pnl_rub_per_contract": 999},
+        {"strategy": "macd", "ticks_per_side": 2.0, "expiry_buffer_calendar_days": 7,
+         "net_pnl_rub_per_contract": -5}]}
+    result = evidence_summary(si, mix, sberf)
+    assert result["capital_reference_rub"] == 50000
+    assert result["cross_instrument"]["MIX"]["rows"][0]["net_pnl_rub_per_contract"] == 123
+    assert result["cross_instrument"]["SBRF"]["rows"][0]["net_pnl_rub_per_contract"] == -5
