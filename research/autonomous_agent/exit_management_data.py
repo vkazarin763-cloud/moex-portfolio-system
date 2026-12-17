@@ -118,7 +118,7 @@ def main() -> int:
     args = parser.parse_args()
     payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
     report = build_readiness_report(payload)
-    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({key: report[key] for key in (
         "status", "bar_count", "first_date", "last_date", "atr_available_bars", "roll_date_bars"
     )}, ensure_ascii=False))
