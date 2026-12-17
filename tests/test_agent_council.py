@@ -21,7 +21,7 @@ def test_council_skips_missing_provider_secrets_without_network(tmp_path, monkey
     assert report["status"] == "unavailable"
     assert report["completed_agents"] == []
     assert len(report["errors_or_skips"]) == 5
-    assert all(item["status"] == "missing_secret" for item in report["errors_or_skips"])
+    assert all(item["status"] == "no_provider_credentials" for item in report["errors_or_skips"])
     assert json.loads(output.read_text())["mode"] == "advisory_only_no_trading_actions"
 
 
@@ -39,3 +39,30 @@ def test_evidence_summary_uses_fixed_two_tick_seven_day_scenario():
     assert result["capital_reference_rub"] == 50000
     assert result["cross_instrument"]["MIX"]["rows"][0]["net_pnl_rub_per_contract"] == 123
     assert result["cross_instrument"]["SBRF"]["rows"][0]["net_pnl_rub_per_contract"] == -5
+
+def test_every_role_tries_groq_first_then_gigachat_fallback(tmp_path, monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-groq")
+    monkeypatch.setenv("GIGACHAT_CREDENTIALS", "test-giga")
+    calls = []
+
+    def fail_groq(messages, key, model):
+        calls.append("groq")
+        raise RuntimeError("simulated Groq outage")
+
+    def giga(messages, credentials, scope, model):
+        calls.append("gigachat")
+        return ("fallback answer", {"prompt_tokens": 10, "completion_tokens": 20})
+
+    monkeypatch.setattr("research.autonomous_agent.agent_council.groq_call", fail_groq)
+    monkeypatch.setattr("research.autonomous_agent.agent_council.giga_call", giga)
+    si, mix, sberf = (tmp_path / name for name in ("si.json", "mix.json", "sberf.json"))
+    _write(si, {"ranking_at_highest_cost": []})
+    _write(mix, {"results": []})
+    _write(sberf, {"results": []})
+
+    report = run_council(str(si), str(mix), str(sberf), str(tmp_path / "out.json"))
+
+    assert len(report["completed_agents"]) == 5
+    assert all(agent["provider"] == "gigachat" and agent["fallback_used"]
+               for agent in report["completed_agents"])
+    assert calls == ["groq", "gigachat"] * 5
