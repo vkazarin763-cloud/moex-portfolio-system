@@ -30,9 +30,6 @@ CONTRACTS = [
     {"secid": "MXU6", "expiry_date": "2026-09-17"},
     {"secid": "MXZ6", "expiry_date": "2026-12-17"},
     {"secid": "MXH7", "expiry_date": "2027-03-18"},
-    {"secid": "MXM7", "expiry_date": "2027-06-17"},
-    {"secid": "MXU7", "expiry_date": "2027-09-16"},
-    {"secid": "MXZ7", "expiry_date": "2027-12-16"},
 ]
 
 OUTPUT_PREFIX = "carver-mix-2024-2027"
