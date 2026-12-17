@@ -77,7 +77,7 @@ def fetch_daily_candles(
                 transient_http = status in (408, 425, 429) or (status is not None and 500 <= status <= 599)
                 transient_network = isinstance(
                     exc,
-                    (requests.Timeout, requests.ConnectionError, requests.ChunkedEncodingError),
+                    (requests.Timeout, requests.ConnectionError, requests.exceptions.ChunkedEncodingError),
                 )
                 if not (transient_http or transient_network) or attempt + 1 >= max_retries:
                     raise
