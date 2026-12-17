@@ -240,19 +240,45 @@ def _walk_forward_regime_evaluation(series, signals, regimes, ticks, sell_rate):
                         candidates.append((total/len(vals), name))
             if candidates:
                 mapping[regime] = max(candidates)[1]
+        fold_adaptive, fold_fixed = [], {name: [] for name in signals}
+        regime_stats = {}
+        selected_days = {name: 0 for name in signals}
+        no_selection_days = 0
         for i in range(cursor, end):
-            chosen = mapping.get(regimes[i]["composite_regime"])
+            regime = regimes[i]["composite_regime"]
+            chosen = mapping.get(regime)
             new = signals[chosen][i] if chosen else 0
             row, day, nxt = rows[i], dates[i], dates[i+1]
             fee, slip, _ = _execution_cost(old, new, row, indexes, day, ticks, sell_rate)
             sec = row["active_after_close"]
-            adaptive.append(new*(float(indexes[sec][nxt]["close"])-float(indexes[sec][day]["close"]))-fee-slip)
+            pnl = new*(float(indexes[sec][nxt]["close"])-float(indexes[sec][day]["close"]))-fee-slip
+            adaptive.append(pnl)
+            fold_adaptive.append(pnl)
+            if chosen:
+                selected_days[chosen] += 1
+            else:
+                no_selection_days += 1
+            bucket = regime_stats.setdefault(regime, {"sessions": 0, "selected_strategy": mapping.get(regime),
+                "active_sessions": 0, "net_pnl_rub_per_contract": 0.0})
+            bucket["sessions"] += 1
+            bucket["active_sessions"] += int(new != 0)
+            bucket["net_pnl_rub_per_contract"] += pnl
             old = new
             for name in signals:
-                fixed[name].append(daily[name][i][0])
+                value = daily[name][i][0]
+                fixed[name].append(value)
+                fold_fixed[name].append(value)
+        def fold_summary(values):
+            return {"net_pnl_rub_per_contract": round(sum(values), 2),
+                    "active_sessions": sum(1 for value in values if value != 0)}
         folds.append({"train_from": dates[start].isoformat(), "train_to": dates[cursor-1].isoformat(),
                       "test_from": dates[cursor].isoformat(), "test_to": dates[end-1].isoformat(),
-                      "selected_strategy_by_regime": mapping, "test_sessions": end-cursor})
+                      "selected_strategy_by_regime": mapping, "test_sessions": end-cursor,
+                      "adaptive": fold_summary(fold_adaptive),
+                      "fixed_strategies": {name: fold_summary(values) for name, values in fold_fixed.items()},
+                      "selected_strategy_days": selected_days, "no_selection_days": no_selection_days,
+                      "by_regime": {name: {**values, "net_pnl_rub_per_contract": round(values["net_pnl_rub_per_contract"], 2)}
+                                    for name, values in regime_stats.items()}})
         cursor = end
 
     # Charge liquidation of the adaptive selector's final position, matching fixed-strategy accounting.
