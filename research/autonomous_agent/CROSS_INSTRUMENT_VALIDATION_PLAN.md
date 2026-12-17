@@ -1,6 +1,6 @@
 # Cross-instrument validation plan
 
-Status: specification only; no cross-instrument P/L is calculated by this document.
+Status: MIX validation runner implemented on the research branch; the next manual workflow run must execute its tests and generate the first MIX P/L report. No MIX profitability result is established yet.
 
 ## Objective
 
@@ -76,3 +76,17 @@ A positive pooled result cannot hide a losing instrument. Show every instrument 
 ## Safety boundary
 
 Research only. No broker connection, account access, orders, live signals, production scanner changes, Telegram changes, scheduled automation, paid data, or paid model/API usage. No automatic PR merge. The cross-instrument runner must fail closed on missing contract metadata.
+
+
+## MIX runner implementation status (2026-12-17)
+
+The branch now contains `research/autonomous_agent/mix_cross_validation.py` and focused tests. The manual research workflow runs the MIX runner after audited MIX history acquisition and uploads `mix-cross-instrument-validation.json`.
+
+- Frozen candidates: sma_slope_20, price_sma_50, macd_12_26, trend_20, vol_scaled_mom_20.
+- Roll buffer sensitivity: 5, 7 and 10 calendar days.
+- Execution-cost proxies: 0.5, 1, 2 and 4 ticks per side.
+- MIX tick value: 25 RUB for a 25-point tick, implying 1 RUB per index point for the current published contract specification.
+- Finam published futures commission proxy: 0.08% on sells, 0% on buys.
+- Historical exchange fees are not included; the published Finam tariff says exchange fees are charged additionally.
+- Historical margin and broker reserve are unknown. The 50,000 RUB return translation is illustrative only.
+- Runner output is still research-only and awaits execution in GitHub Actions. A successful test run is not evidence of profitability.
