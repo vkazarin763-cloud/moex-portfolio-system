@@ -24,7 +24,7 @@ jobs:
       - name: Install read-only research dependencies
         run: python -m pip install pytest requests pip-system-certs
       - name: Run focused research-agent tests
-        run: python -m pytest -q tests/test_autonomous_regime_selector.py tests/test_autonomous_strategy_batch.py tests/test_fetch_mix_roll_history.py
+        run: python -m pytest -q tests/test_autonomous_regime_selector.py tests/test_autonomous_strategy_batch.py tests/test_fetch_mix_roll_history.py tests/test_mix_cross_validation.py
       - name: Install official Russian Trusted CA certificates
         shell: bash
         run: |
@@ -53,6 +53,8 @@ jobs:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
           SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
         run: python -m research.carver_moex.fetch_mix_roll_history
+      - name: Run frozen MIX cross-instrument validation
+        run: python -m research.autonomous_agent.mix_cross_validation --input carver-mix-2024-2027-raw.json --output mix-cross-instrument-validation.json
       - name: Run pre-registered autonomous strategy batch
         run: python -m research.autonomous_agent.strategy_batch --input carver-si-2023-2027-raw.json --output autonomous-strategy-batch.json
       - name: Upload experiment report and trade log
@@ -65,5 +67,6 @@ jobs:
             carver-si-2023-2027-audit.json
             carver-mix-2024-2027-audit.json
             carver-mix-2024-2027-continuous.json
+            mix-cross-instrument-validation.json
           if-no-files-found: warn
           retention-days: 30
