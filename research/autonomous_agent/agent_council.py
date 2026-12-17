@@ -93,9 +93,9 @@ def run_council(si_path, mix_path, sberf_path, output_path):
     evidence = evidence_summary(read_json(si_path), read_json(mix_path), read_json(sberf_path))
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     giga_credentials = os.getenv("GIGACHAT_CREDENTIALS", "").strip()
-    groq_model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
-    giga_model = os.getenv("GIGACHAT_MODEL", "GigaChat")
-    giga_scope = os.getenv("GIGACHAT_SCOPE", "GIGACHAT_API_PERS")
+    groq_model = os.getenv("GROQ_MODEL", "").strip() or "openai/gpt-oss-20b"
+    giga_model = os.getenv("GIGACHAT_MODEL", "").strip() or "GigaChat"
+    giga_scope = os.getenv("GIGACHAT_SCOPE", "").strip() or "GIGACHAT_API_PERS"
     roles = [
         ("strategy_discovery", "groq", "Исследователь стратегий",
          "Предложи максимум 3 новые гипотезы MOEX, не повторяй SMA slope, price/SMA, MACD, trend и vol-scaled momentum. Для каждой: механизм, точные правила, данные, риск переобучения, критерий опровержения."),
