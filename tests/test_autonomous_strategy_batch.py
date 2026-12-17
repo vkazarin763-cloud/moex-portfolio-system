@@ -36,5 +36,20 @@ class StrategyBatchTests(unittest.TestCase):
         self.assertGreaterEqual(WALK_FORWARD_MIN_ACTIVE_SESSIONS, 5)
 
 
+    def test_two_strategy_switch_uses_training_edge_and_can_stay_flat(self):
+        from research.autonomous_agent.strategy_batch import _choose_trend_breakout_mapping
+        regimes = [{"composite_regime": "range_normal"} for _ in range(40)]
+        daily = {
+            "trend_20": {i: (1.0, 1) for i in range(40)},
+            "breakout_20": {i: (2.0, 1) for i in range(40)},
+        }
+        self.assertEqual(_choose_trend_breakout_mapping(daily, regimes, 0, 40)["range_normal"], "breakout_20")
+        daily["breakout_20"] = {i: (0.5, 1) for i in range(40)}
+        self.assertEqual(_choose_trend_breakout_mapping(daily, regimes, 0, 40)["range_normal"], "trend_20")
+        daily["trend_20"] = {i: (-1.0, 1) for i in range(40)}
+        daily["breakout_20"] = {i: (-0.5, 1) for i in range(40)}
+        self.assertIsNone(_choose_trend_breakout_mapping(daily, regimes, 0, 40)["range_normal"])
+
+
 if __name__ == "__main__":
     unittest.main()
