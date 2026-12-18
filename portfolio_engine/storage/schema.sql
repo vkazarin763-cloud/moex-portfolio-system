@@ -147,4 +147,5 @@ create unique index if not exists ls_virtual_short_trades_cycle_key_uidx
 -- The journal is server-side only. RLS stays enabled; service_role is the
 -- only role granted the Data API operations required by the trusted worker.
 alter table public.ls_virtual_short_trades enable row level security;
+revoke all on table public.ls_virtual_short_trades from anon, authenticated;
 grant insert, select on table public.ls_virtual_short_trades to service_role;
