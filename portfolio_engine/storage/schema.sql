@@ -149,3 +149,27 @@ create unique index if not exists ls_virtual_short_trades_cycle_key_uidx
 alter table public.ls_virtual_short_trades enable row level security;
 revoke all on table public.ls_virtual_short_trades from anon, authenticated;
 grant insert, select on table public.ls_virtual_short_trades to service_role;
+
+
+-- Append-only daily valuation snapshots. A quote can be recorded only once
+-- per trade and exchange observation timestamp.
+create table if not exists ls_virtual_short_marks (
+  id uuid primary key default gen_random_uuid(),
+  trade_id uuid not null references ls_virtual_short_trades(trade_id),
+  instrument text not null,
+  observed_at timestamptz not null,
+  mark_price numeric(20,8) not null check (mark_price > 0),
+  quantity integer not null check (quantity > 0),
+  gross_pnl numeric(20,8) not null,
+  open_fee numeric(20,8) not null,
+  estimated_close_fee numeric(20,8) not null,
+  net_pnl numeric(20,8) not null,
+  source text not null,
+  created_at timestamptz not null default now(),
+  unique (trade_id, observed_at)
+);
+create index if not exists ls_virtual_short_marks_trade_time_idx
+  on ls_virtual_short_marks (trade_id, observed_at desc);
+alter table public.ls_virtual_short_marks enable row level security;
+revoke all on table public.ls_virtual_short_marks from anon, authenticated;
+grant insert, select on table public.ls_virtual_short_marks to service_role;
