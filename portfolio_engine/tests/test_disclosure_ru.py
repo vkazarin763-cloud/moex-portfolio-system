@@ -32,6 +32,14 @@ FIXTURE = """
 
 
 class DisclosureParserTests(unittest.TestCase):
+    def _response(self, chunks, headers=None, status=200, url="https://www.disclosure.ru/issuer/GetFileMD5?md5=abc123"):
+        response = Mock()
+        response.status_code = status
+        response.url = url
+        response.headers = headers or {}
+        response.iter_content.return_value = chunks
+        return response
+
     def test_extracts_publication_date_separately_from_trigger_date(self):
         docs = parse_issuer_index(FIXTURE, "https://www.disclosure.ru/issuer/1234567890/")
         self.assertEqual(len(docs), 3)
@@ -48,16 +56,14 @@ class DisclosureParserTests(unittest.TestCase):
         self.assertEqual(docs[2].published_on, date(2025, 2, 2))
 
     def test_invalid_inn_rejected_before_network(self):
-        client = DisclosureRuClient(session=Mock())
+        session = Mock()
         with self.assertRaises(ValueError):
-            client.list_documents("SBER")
-
+            DisclosureRuClient(session=session).list_documents("SBER")
+        session.get.assert_not_called()
 
     def test_download_snapshot_hashes_original_bytes(self):
         session = Mock()
-        response = Mock()
-        response.headers = {"Content-Length": "7"}
-        response.iter_content.return_value = [b"pdfdata"]
+        response = self._response([b"pdfdata"], {"Content-Length": "7"})
         session.get.return_value = response
         snapshot = DisclosureRuClient(session=session).download_snapshot(
             "https://www.disclosure.ru/issuer/GetFileMD5?md5=abc123"
@@ -65,6 +71,11 @@ class DisclosureParserTests(unittest.TestCase):
         self.assertEqual(snapshot.content, b"pdfdata")
         self.assertEqual(snapshot.content_sha256, sha256(b"pdfdata").hexdigest())
         self.assertIsNotNone(snapshot.retrieved_at.tzinfo)
+        session.get.assert_called_once_with(
+            "https://www.disclosure.ru/issuer/GetFileMD5?md5=abc123",
+            timeout=20.0, stream=True, allow_redirects=False,
+        )
+        response.close.assert_called_once()
 
     def test_download_rejects_non_official_host_before_network(self):
         session = Mock()
@@ -73,15 +84,34 @@ class DisclosureParserTests(unittest.TestCase):
             client.download_snapshot("https://example.com/report.pdf")
         session.get.assert_not_called()
 
+    def test_download_rejects_redirect_without_following_it(self):
+        session = Mock()
+        response = self._response([], status=302)
+        response.headers = {"Location": "https://attacker.example/file"}
+        session.get.return_value = response
+        with self.assertRaisesRegex(ValueError, "redirects are not followed"):
+            DisclosureRuClient(session=session).download_snapshot(
+                "https://www.disclosure.ru/issuer/GetFileMD5?md5=abc123"
+            )
+        response.close.assert_called_once()
+
+    def test_download_rejects_unexpected_final_host(self):
+        session = Mock()
+        response = self._response([b"payload"], url="https://attacker.example/file")
+        session.get.return_value = response
+        with self.assertRaisesRegex(ValueError, "outside the official host"):
+            DisclosureRuClient(session=session).download_snapshot(
+                "https://www.disclosure.ru/issuer/GetFileMD5?md5=abc123"
+            )
+
     def test_download_enforces_streamed_size_limit(self):
         session = Mock()
-        response = Mock()
-        response.headers = {}
-        response.iter_content.return_value = [b"1234", b"5678"]
+        response = self._response([b"1234", b"5678"])
         session.get.return_value = response
         client = DisclosureRuClient(session=session, max_document_bytes=5)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "size limit"):
             client.download_snapshot("https://www.disclosure.ru/issuer/GetFileMD5?md5=abc123")
+        response.close.assert_called_once()
 
     def test_empty_or_changed_markup_fails_closed(self):
         with self.assertRaises(ValueError):
