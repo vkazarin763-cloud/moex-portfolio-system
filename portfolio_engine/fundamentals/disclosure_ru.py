@@ -10,7 +10,6 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timezone
 from hashlib import sha256
 from html.parser import HTMLParser
-from typing import Iterable
 from urllib.parse import urljoin, urlparse
 from zoneinfo import ZoneInfo
 
@@ -18,6 +17,7 @@ import requests
 
 
 BASE_URL = "https://www.disclosure.ru/"
+OFFICIAL_HOSTS = {"www.disclosure.ru", "disclosure.ru"}
 MOSCOW = ZoneInfo("Europe/Moscow")
 
 
@@ -212,30 +212,46 @@ class DisclosureRuClient:
         return documents
 
     def download_snapshot(self, document_url: str) -> DocumentSnapshot:
-        """Download a disclosure file with a strict host and size boundary."""
+        """Download a disclosure file without following redirects off-domain."""
         parsed = urlparse(document_url)
-        if parsed.scheme != "https" or parsed.hostname not in {"www.disclosure.ru", "disclosure.ru"}:
+        if parsed.scheme != "https" or parsed.hostname not in OFFICIAL_HOSTS:
             raise ValueError("document URL must use the official disclosure.ru HTTPS host")
-        response = self.session.get(document_url, timeout=self.timeout, stream=True)
-        response.raise_for_status()
-        declared_size = response.headers.get("Content-Length")
-        if declared_size and int(declared_size) > self.max_document_bytes:
-            raise ValueError("disclosure document exceeds configured size limit")
-        chunks: list[bytes] = []
-        total = 0
-        for chunk in response.iter_content(chunk_size=64 * 1024):
-            if not chunk:
-                continue
-            total += len(chunk)
-            if total > self.max_document_bytes:
-                raise ValueError("disclosure document exceeds configured size limit")
-            chunks.append(chunk)
-        content = b"".join(chunks)
-        if not content:
-            raise ValueError("disclosure document download was empty")
-        return DocumentSnapshot(
-            source_url=document_url,
-            retrieved_at=datetime.now(timezone.utc),
-            content_sha256=sha256(content).hexdigest(),
-            content=content,
+        response = self.session.get(
+            document_url, timeout=self.timeout, stream=True, allow_redirects=False
         )
+        try:
+            if 300 <= response.status_code < 400:
+                raise ValueError("disclosure document redirects are not followed")
+            response.raise_for_status()
+            final_url = urlparse(getattr(response, "url", document_url))
+            if final_url.scheme != "https" or final_url.hostname not in OFFICIAL_HOSTS:
+                raise ValueError("disclosure document resolved outside the official host")
+            declared_size = response.headers.get("Content-Length")
+            if declared_size:
+                try:
+                    if int(declared_size) > self.max_document_bytes:
+                        raise ValueError("disclosure document exceeds configured size limit")
+                except ValueError as exc:
+                    if str(exc) == "disclosure document exceeds configured size limit":
+                        raise
+                    raise ValueError("disclosure document has an invalid Content-Length") from None
+            chunks: list[bytes] = []
+            total = 0
+            for chunk in response.iter_content(chunk_size=64 * 1024):
+                if not chunk:
+                    continue
+                total += len(chunk)
+                if total > self.max_document_bytes:
+                    raise ValueError("disclosure document exceeds configured size limit")
+                chunks.append(chunk)
+            content = b"".join(chunks)
+            if not content:
+                raise ValueError("disclosure document download was empty")
+            return DocumentSnapshot(
+                source_url=document_url,
+                retrieved_at=datetime.now(timezone.utc),
+                content_sha256=sha256(content).hexdigest(),
+                content=content,
+            )
+        finally:
+            response.close()
