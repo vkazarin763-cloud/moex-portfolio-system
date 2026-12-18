@@ -1,4 +1,5 @@
 name: Supabase connection and lifecycle check
+# Exercises only disposable synthetic rows; never calls a broker API.
 
 on:
   push:
