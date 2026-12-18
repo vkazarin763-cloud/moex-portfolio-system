@@ -55,6 +55,8 @@ jobs:
         run: python -m research.carver_moex.fetch_mix_roll_history
       - name: Run frozen MIX cross-instrument validation
         run: python -m research.autonomous_agent.mix_cross_validation --input carver-mix-2024-2027-raw.json --output mix-cross-instrument-validation.json
+      - name: Run fixed-signal OHLC exit experiment on MIX
+        run: python -m research.autonomous_agent.exit_management_backtest --instrument mix --input carver-mix-2024-2027-raw.json --output exit-management-mix.json
       - name: Fetch audited MOEX Sberbank futures contract history
         env:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
@@ -62,6 +64,8 @@ jobs:
         run: python -m research.carver_moex.fetch_sberf_roll_history
       - name: Run frozen Sberbank futures cross-instrument validation
         run: python -m research.autonomous_agent.sberf_cross_validation --input carver-sberf-2024-2027-raw.json --output sberf-cross-instrument-validation.json
+      - name: Run fixed-signal OHLC exit experiment on SBRF
+        run: python -m research.autonomous_agent.exit_management_backtest --instrument sberf --input carver-sberf-2024-2027-raw.json --output exit-management-sberf.json
       - name: Run pre-registered autonomous strategy batch
         run: python -m research.autonomous_agent.strategy_batch --input carver-si-2023-2027-raw.json --output autonomous-strategy-batch.json
       - name: Audit causal Si OHLC and ATR readiness
@@ -96,5 +100,7 @@ jobs:
             llm-research-council.json
             exit-management-data-audit.json
             exit-management-backtest.json
+            exit-management-mix.json
+            exit-management-sberf.json
           if-no-files-found: warn
           retention-days: 30
