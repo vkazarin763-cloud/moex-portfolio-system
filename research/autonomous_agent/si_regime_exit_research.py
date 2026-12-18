@@ -134,7 +134,7 @@ def main() -> int:
     args = parser.parse_args()
     payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
     report = run_regime_research(payload)
-    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": report["status"], "period": report["period"],
                       "results": len(report["results"]), "regimes": len(report["regime_timeline"])}))
     return 0
