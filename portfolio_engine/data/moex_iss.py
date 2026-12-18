@@ -6,6 +6,8 @@ column metadata so upstream schema changes fail visibly instead of being guessed
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from decimal import Decimal, InvalidOperation
 from typing import Any, Optional
 
@@ -13,6 +15,7 @@ import requests
 
 
 DEFAULT_ISS_URL = "https://iss.moex.com/iss"
+MOSCOW = ZoneInfo("Europe/Moscow")
 
 
 class MoexISSError(RuntimeError):
@@ -42,6 +45,28 @@ class MoexQuote:
     bid: Optional[Decimal]
     offer: Optional[Decimal]
     updated_at: Optional[str]
+    observed_at: Optional[datetime] = None
+
+    @property
+    def spread_pct(self) -> Optional[Decimal]:
+        if self.bid is None or self.offer is None or self.bid <= 0 or self.offer < self.bid:
+            return None
+        midpoint = (self.bid + self.offer) / Decimal("2")
+        return (self.offer - self.bid) / midpoint * Decimal("100")
+
+
+def _parse_moex_time(value: Any) -> Optional[datetime]:
+    if value in (None, ""):
+        return None
+    if not isinstance(value, str):
+        raise MoexISSError("MOEX ISS returned an invalid quote timestamp")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        raise MoexISSError("MOEX ISS returned an invalid quote timestamp") from None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=MOSCOW)
+    return parsed.astimezone(timezone.utc)
 
 
 def _rows(payload: dict[str, Any], block: str) -> list[dict[str, Any]]:
@@ -142,4 +167,5 @@ class MoexISSClient:
             last=_decimal(row.get("LAST")), bid=_decimal(row.get("BID")),
             offer=_decimal(row.get("OFFER")),
             updated_at=str(row.get("SYSTIME") or "") or None,
+            observed_at=_parse_moex_time(row.get("SYSTIME")),
         )
