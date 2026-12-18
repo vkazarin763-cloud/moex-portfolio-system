@@ -1,0 +1,146 @@
+"""Read-only Finam Trade API adapter for account discovery and reconciliation.
+
+This module intentionally has no order-placement method. It uses the documented
+REST facade so account access can be verified before an execution adapter exists.
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+from typing import Any, Mapping, Optional
+
+import requests
+
+
+DEFAULT_BASE_URL = "https://api.finam.ru"
+
+
+class FinamAPIError(RuntimeError):
+    """A sanitized Finam API error. Never includes credentials or response bodies."""
+
+
+@dataclass(frozen=True)
+class FinamSession:
+    access_token: str
+    account_ids: tuple[str, ...]
+    readonly: bool
+
+
+@dataclass(frozen=True)
+class BrokerPosition:
+    symbol: str
+    quantity: Decimal
+    average_price: Optional[Decimal]
+    current_price: Optional[Decimal]
+
+
+@dataclass(frozen=True)
+class BrokerAccountSnapshot:
+    account_id: str
+    account_type: str
+    status: str
+    equity: Optional[Decimal]
+    unrealized_profit: Optional[Decimal]
+    cash: tuple[tuple[str, Decimal], ...]
+    positions: tuple[BrokerPosition, ...]
+
+
+def _decimal(value: Any) -> Optional[Decimal]:
+    if value is None or value == "":
+        return None
+    if isinstance(value, Mapping):
+        value = value.get("value")
+    if value is None or value == "":
+        return None
+    try:
+        return Decimal(str(value))
+    except (InvalidOperation, ValueError, TypeError):
+        raise FinamAPIError("Finam returned a malformed decimal field") from None
+
+
+class FinamReadOnlyClient:
+    def __init__(self, secret: str, *, base_url: str = DEFAULT_BASE_URL,
+                 session: Optional[requests.Session] = None, timeout: int = 15):
+        if not secret or not secret.strip():
+            raise ValueError("Finam API secret is required")
+        self._secret = secret.strip()
+        self._base_url = base_url.rstrip("/")
+        self._http = session or requests.Session()
+        self._timeout = timeout
+        self._access_token: Optional[str] = None
+
+    @classmethod
+    def from_env(cls) -> "FinamReadOnlyClient":
+        secret = os.environ.get("FINAM_API_SECRET", "")
+        if not secret:
+            raise ValueError("FINAM_API_SECRET is not configured")
+        return cls(secret)
+
+    def _request(self, method: str, path: str, *, token: Optional[str] = None,
+                 json: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+        headers = {"Accept": "application/json"}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        try:
+            response = self._http.request(method, self._base_url + path,
+                                          headers=headers, json=json, timeout=self._timeout)
+            response.raise_for_status()
+            payload = response.json()
+        except (requests.RequestException, ValueError) as exc:
+            # Do not propagate request objects, headers, response bodies or secrets.
+            raise FinamAPIError(f"Finam API request failed ({method} {path})") from None
+        if not isinstance(payload, dict):
+            raise FinamAPIError("Finam API returned an unexpected response")
+        return payload
+
+    def authenticate(self) -> FinamSession:
+        auth = self._request("POST", "/v1/sessions", json={"secret": self._secret})
+        token = auth.get("token")
+        if not isinstance(token, str) or not token:
+            raise FinamAPIError("Finam authentication response did not contain a token")
+        details = self._request("POST", "/v1/sessions/details", json={"token": token})
+        ids = details.get("account_ids")
+        if not isinstance(ids, list) or not all(isinstance(x, str) and x for x in ids):
+            raise FinamAPIError("Finam token details did not contain valid account IDs")
+        readonly = details.get("readonly")
+        if not isinstance(readonly, bool):
+            raise FinamAPIError("Finam token details did not declare readonly status")
+        self._access_token = token
+        return FinamSession(token, tuple(ids), readonly)
+
+    def get_account(self, account_id: str) -> BrokerAccountSnapshot:
+        if not self._access_token:
+            raise FinamAPIError("Authenticate before requesting account data")
+        if not account_id or account_id.strip() != account_id:
+            raise ValueError("A valid account ID is required")
+        payload = self._request("GET", f"/v1/accounts/{account_id}", token=self._access_token)
+        if payload.get("account_id") != account_id:
+            raise FinamAPIError("Finam account response ID does not match the requested account")
+        positions = []
+        for item in payload.get("positions", []):
+            if not isinstance(item, dict) or not item.get("symbol"):
+                raise FinamAPIError("Finam returned a malformed position")
+            quantity = _decimal(item.get("quantity"))
+            if quantity is None:
+                raise FinamAPIError("Finam position has no quantity")
+            positions.append(BrokerPosition(
+                symbol=str(item["symbol"]), quantity=quantity,
+                average_price=_decimal(item.get("average_price")),
+                current_price=_decimal(item.get("current_price")),
+            ))
+        cash = []
+        for item in payload.get("cash", []):
+            if not isinstance(item, dict) or not item.get("currency_code"):
+                raise FinamAPIError("Finam returned malformed cash data")
+            units = Decimal(str(item.get("units", 0)))
+            nanos = Decimal(str(item.get("nanos", 0))) / Decimal("1000000000")
+            cash.append((str(item["currency_code"]), units + nanos))
+        return BrokerAccountSnapshot(
+            account_id=account_id,
+            account_type=str(payload.get("type", "")),
+            status=str(payload.get("status", "")),
+            equity=_decimal(payload.get("equity")),
+            unrealized_profit=_decimal(payload.get("unrealized_profit")),
+            cash=tuple(cash), positions=tuple(positions),
+        )
