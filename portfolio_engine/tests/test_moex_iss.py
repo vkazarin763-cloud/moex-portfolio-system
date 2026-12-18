@@ -66,6 +66,7 @@ class MoexISSTests(unittest.TestCase):
         http = FakeSession([
             {"candles": {"columns": columns, "data": [first]}},
             {"candles": {"columns": columns, "data": [second]}},
+            {"candles": {"columns": columns, "data": []}},
         ])
         candles = MoexISSClient(session=http).get_daily_candles(
             "SBER", date_from="2026-12-17", date_till="2026-12-18", limit=1)
