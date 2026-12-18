@@ -36,6 +36,11 @@ class DocumentClassifierTests(unittest.TestCase):
         self.assertTrue(result.audited)
         self.assertFalse(result.requires_financial_extraction)
 
+    def test_material_event_does_not_false_match_ras(self):
+        result = classify_disclosure("Раскрытие существенного факта")
+        self.assertEqual(result.kind, DocumentKind.MATERIAL_EVENT)
+        self.assertEqual(result.reporting_basis, ReportingBasis.UNKNOWN)
+
     def test_empty_title_rejected(self):
         with self.assertRaises(ValueError):
             classify_disclosure("  ")
