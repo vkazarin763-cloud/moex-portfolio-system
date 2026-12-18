@@ -1,6 +1,6 @@
-# MOEX External Signal Hub
+# MOEX Portfolio Research System
 
-A read-only collector and virtual-trading research system for externally published MOEX ideas.
+This repository contains two isolated systems: the legacy read-only external-signal collector and the separate long-horizon fundamental portfolio engine under `portfolio_engine/`.
 
 ## Scope
 - Collect public signal posts and ideas; preserve original text, URL, author and publication time.
@@ -10,8 +10,10 @@ A read-only collector and virtual-trading research system for externally publish
 - Keep source-reported outcomes separate from standardized simulated outcomes.
 - No broker account access, no order placement, no real-money execution.
 
-## Safety boundary
-This repository must not contain broker order, account, portfolio allocation or live execution code. Data collection is read-only. Virtual prices are evidence for research, not executable quotes.
+## Safety boundaries
+- The legacy `signal_hub` collector remains read-only: it does not place broker orders or manage the long-horizon portfolio. Its virtual prices are research evidence, not executable quotes.
+- The isolated `portfolio_engine/` package owns the separate long-term equity experiment. It must use dedicated `ls_*` storage and must not change the legacy collector, Telegram delivery, virtual-trade ledgers or their schedules.
+- Portfolio-engine live execution remains disabled until its Finam API adapter, account reconciliation, idempotency, safeguards and end-to-end tests are verified. No credentials belong in source, logs or artifacts.
 
 ## MVP commands
 ```bash
