@@ -7,7 +7,6 @@ immutable source snapshot.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
 from enum import Enum
 import re
 
@@ -54,7 +53,7 @@ def classify_disclosure(title: str, section: str = "") -> ClassifiedDocument:
     if "мсфо" in text or "ifrs" in text:
         basis = ReportingBasis.IFRS
         matched.append("IFRS")
-    elif "рсбу" in text or "рас" in text or "бухгалтерск" in text:
+    elif "рсбу" in text or "бухгалтерск" in text or "российским стандартам бухгалтерского учета" in text:
         basis = ReportingBasis.RAS
         matched.append("RAS")
     else:
