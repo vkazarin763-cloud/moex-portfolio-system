@@ -18,7 +18,6 @@ def build_downside_snapshot(
     candles: Sequence[MoexDailyCandle],
     quote: MoexQuote,
     benchmark_candles: Sequence[MoexDailyCandle],
-    benchmark_quote: MoexQuote,
     *,
     as_of: datetime,
     max_quote_age_seconds: int = 180,
@@ -33,12 +32,9 @@ def build_downside_snapshot(
         raise MarketFeatureError("timezone-aware as_of and positive quote age limit required")
     if quote.secid != secid or quote.last is None or quote.observed_at is None:
         raise MarketFeatureError("share quote is missing, mismatched or untimestamped")
-    if benchmark_quote.last is None or benchmark_quote.observed_at is None:
-        raise MarketFeatureError("benchmark quote is missing or untimestamped")
-    for item in (quote, benchmark_quote):
-        age = (as_of - item.observed_at).total_seconds()
-        if age < 0 or age > max_quote_age_seconds:
-            raise MarketFeatureError("share or benchmark quote is stale or future-dated")
+    age = (as_of - quote.observed_at).total_seconds()
+    if age < 0 or age > max_quote_age_seconds:
+        raise MarketFeatureError("share quote is stale or future-dated")
     if quote.spread_pct is None:
         raise MarketFeatureError("share quote has no valid bid/offer spread")
 
@@ -71,10 +67,10 @@ def build_downside_snapshot(
     if avg_volume <= 0:
         raise MarketFeatureError("20-session average volume is unavailable")
 
-    return_5d = (quote.last / share[-6].close - Decimal("1")) * Decimal("100")
-    return_20d = (quote.last / share[0].close - Decimal("1")) * Decimal("100")
+    return_5d = (share[-1].close / share[-6].close - Decimal("1")) * Decimal("100")
+    return_20d = (share[-1].close / share[0].close - Decimal("1")) * Decimal("100")
     benchmark_return_20d = (
-        benchmark_quote.last / benchmark[0].close - Decimal("1")
+        benchmark[-1].close / benchmark[0].close - Decimal("1")
     ) * Decimal("100")
     volume_ratio = share[-1].volume / avg_volume
     quote_age = int((as_of - quote.observed_at).total_seconds())
