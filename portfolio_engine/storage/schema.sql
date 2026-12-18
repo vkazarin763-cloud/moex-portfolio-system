@@ -70,3 +70,67 @@ create table if not exists ls_financial_statements (
 );
 create index if not exists ls_financial_statements_pit_idx
   on ls_financial_statements (instrument, published_at, retrieved_at);
+
+
+-- Read-only issuer news snapshots and hypothetical short research journal.
+create table if not exists ls_news_events (
+  id uuid primary key default gen_random_uuid(),
+  source text not null,
+  source_news_id bigint not null,
+  version bigint not null check (version > 0),
+  title text not null default '',
+  body text not null default '',
+  published_at timestamptz,
+  received_at timestamptz,
+  source_url text not null default '',
+  language text not null default '',
+  symbols text[] not null default '{}',
+  deleted boolean not null default false,
+  source_version bigint not null default 0,
+  retrieved_at timestamptz not null default now(),
+  unique (source, source_news_id, version)
+);
+create index if not exists ls_news_events_published_idx
+  on ls_news_events (published_at desc);
+create index if not exists ls_news_events_symbols_idx
+  on ls_news_events using gin (symbols);
+
+create table if not exists ls_market_snapshots (
+  id uuid primary key default gen_random_uuid(),
+  instrument text not null,
+  board_id text not null,
+  last_price numeric(20,8),
+  bid numeric(20,8),
+  offer numeric(20,8),
+  observed_at timestamptz,
+  retrieved_at timestamptz not null default now(),
+  quote_age_seconds integer,
+  spread_pct numeric(12,6),
+  source text not null default 'MOEX_ISS',
+  raw_hash text
+);
+create index if not exists ls_market_snapshots_instrument_time_idx
+  on ls_market_snapshots (instrument, observed_at desc);
+
+create table if not exists ls_virtual_short_trades (
+  trade_id uuid primary key,
+  instrument text not null,
+  thesis_id text not null default '',
+  opened_at timestamptz not null,
+  entry_price numeric(20,8) not null check (entry_price > 0),
+  quantity integer not null check (quantity > 0),
+  lot_size integer not null check (lot_size > 0),
+  open_fee numeric(20,8) not null default 0,
+  state text not null check (state in ('OPEN','CLOSED')),
+  closed_at timestamptz,
+  exit_price numeric(20,8),
+  close_fee numeric(20,8) not null default 0,
+  gross_pnl numeric(20,8),
+  net_pnl numeric(20,8),
+  note text not null default '',
+  created_at timestamptz not null default now(),
+  check ((state = 'OPEN' and closed_at is null and exit_price is null)
+      or (state = 'CLOSED' and closed_at is not null and exit_price > 0))
+);
+create index if not exists ls_virtual_short_trades_state_time_idx
+  on ls_virtual_short_trades (state, opened_at desc);
