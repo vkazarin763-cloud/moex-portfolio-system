@@ -42,3 +42,22 @@ Tests: `python -m unittest discover -s portfolio_engine/tests -v`.
 `portfolio_engine.fundamentals.statements.FinancialStatement` is the normalized immutable statement record for IFRS/RAS data. It requires the reporting period, original publication time, retrieval time, currency/unit, Decimal metrics, source URL and content hash. A statement is not eligible for a historical decision until both publication and retrieval timestamps are at or before that decision. Revisions are stored as distinct source snapshots, never silently substituted into earlier dates.
 
 The model and additive `ls_financial_statements` table are in place. A production crawler for issuer reports and disclosure documents is still pending; no source is currently represented as fully ingested merely because the data model exists.
+
+
+## Issuer disclosures (read-only discovery phase)
+
+`portfolio_engine.fundamentals.disclosure_ru.DisclosureRuClient` reads an issuer page on Disclosure.ru using its INN and extracts dated document rows, including the document title, source section, publication date, optional trigger date and original download URL. The parser supports both table layouts observed on the portal: tables with a separate trigger-date column and tables with only a publication-date column.
+
+Publication dates on these issuer index pages are date-only, not precise intraday timestamps. The adapter therefore preserves `publication_precision="date"` and exposes a conservative end-of-day Moscow timestamp for point-in-time eligibility. It never substitutes the reporting-period/trigger date for the publication date. A missing issuer page or changed markup fails closed instead of returning an empty success.
+
+Example:
+
+```python
+from portfolio_engine.fundamentals.disclosure_ru import DisclosureRuClient
+
+documents = DisclosureRuClient().list_documents("<issuer INN>")
+for document in documents:
+    print(document.title, document.published_on, document.document_url)
+```
+
+This is currently a document-index adapter only. It does not yet download/archive the linked files, extract PDF/XLS metrics, or map issuer INNs to MOEX tickers. Those are separate steps requiring validated issuer identity mapping and immutable source snapshots. The portal's index page is the authority for the publication date; the report's accounting period is retained separately as its trigger/reporting context.
