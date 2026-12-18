@@ -100,3 +100,25 @@ This ledger is not evidence that a short sale was borrowable or executable. It c
 The thesis key is a stable SHA-256 digest of the share and its supporting evidence versions. The runner accepts persisted thesis IDs and refuses to create a duplicate. The caller must enforce a database UNIQUE constraint on that key and persist the trade and key atomically; the in-memory check alone is not cross-run persistence. The current function is a deterministic research-cycle component, not a scheduled ingestion worker: fetching, historical return calculation, instrument reference verification, persistence and daily mark-to-market still need their own adapters.
 
 No Finam order API is called. No real short-sale availability is inferred. Keep live execution disabled.
+
+
+## Persistent virtual-trade journal and daily valuation
+
+`portfolio_engine.storage.supabase_short_trade_store.SupabaseShortTradeStore`
+provides server-side PostgREST operations for the research journal:
+- atomic insert-if-new for virtual trades using the unique thesis/cycle key;
+- retrieval of currently open hypothetical shorts;
+- append-only mark snapshots unique by trade and exchange observation timestamp.
+
+`portfolio_engine.mark_to_market.mark_open_virtual_shorts` accepts fresh MOEX
+quote objects and marks every persisted open paper short. It rejects missing,
+stale and future-dated quotes, calculates short gross P/L, subtracts opening
+commission and estimates the closing commission, then stores a unique valuation
+snapshot. A repeated quote timestamp is reported as a duplicate and is not
+counted twice. This is a callable daily valuation component, not yet a scheduled
+production job. It never submits broker orders or closes trades automatically.
+
+The additive SQL now includes `ls_virtual_short_marks`, with RLS enabled and
+Data API access restricted to the server role. The schema remains unapplied:
+the correct Supabase project must first be identified, backed up and explicitly
+migrated. Keep the service-role secret in a trusted server runtime only.
