@@ -5,7 +5,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Sequence
 
-from portfolio_engine.data.moex_iss import MoexDailyCandle, MoexQuote
+from portfolio_engine.data.moex_iss import MOSCOW, MoexDailyCandle, MoexQuote
 from portfolio_engine.downside_screen import DownsideSnapshot
 
 
@@ -45,7 +45,7 @@ def build_downside_snapshot(
                 raise MarketFeatureError("candle timestamps must be timezone-aware")
             if candle.end > as_of:
                 raise MarketFeatureError("future candle is not eligible")
-            session = candle.begin.date().isoformat()
+            session = candle.begin.astimezone(MOSCOW).date().isoformat()
             if session in result and result[session] != candle:
                 raise MarketFeatureError("duplicate conflicting session candle")
             result[session] = candle
