@@ -143,3 +143,8 @@ alter table ls_virtual_short_trades
   add column if not exists evidence_keys text[] not null default '{}';
 create unique index if not exists ls_virtual_short_trades_cycle_key_uidx
   on ls_virtual_short_trades (cycle_key);
+
+-- The journal is server-side only. RLS stays enabled; service_role is the
+-- only role granted the Data API operations required by the trusted worker.
+alter table public.ls_virtual_short_trades enable row level security;
+grant insert, select on table public.ls_virtual_short_trades to service_role;
