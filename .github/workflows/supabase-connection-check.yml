@@ -42,6 +42,10 @@ jobs:
           if not base.startswith("https://"):
               print("SUPABASE_URL must be an HTTPS project URL")
               sys.exit(1)
+          key_kind = ("sb_secret" if key.startswith("sb_secret_") else
+                      "sb_publishable" if key.startswith("sb_publishable_") else
+                      "legacy_jwt" if key.startswith("eyJ") else "unknown")
+          print(f"Credential format detected: {key_kind}; key value is never displayed")
 
           checks = (
               ("ls_virtual_short_trades", "trade_id"),
@@ -64,7 +68,15 @@ jobs:
                           sys.exit(1)
                       print(f"{table}: service-role access OK (HTTP 200, no rows requested)")
               except urllib.error.HTTPError as exc:
-                  print(f"{table}: access failed (HTTP {exc.code}); response body suppressed")
+                  try:
+                      import json
+                      payload = json.loads(exc.read().decode("utf-8", "replace"))
+                      code = payload.get("code", "not_provided") if isinstance(payload, dict) else "not_json"
+                      message = payload.get("message", "no_message") if isinstance(payload, dict) else "no_message"
+                      safe_message = str(message)[:180].replace(key, "[REDACTED]")
+                      print(f"{table}: HTTP {exc.code}; API code={code}; message={safe_message}")
+                  except Exception:
+                      print(f"{table}: HTTP {exc.code}; error response could not be safely parsed")
                   sys.exit(1)
               except Exception as exc:
                   print(f"{table}: connection failed ({type(exc).__name__}); details suppressed")
