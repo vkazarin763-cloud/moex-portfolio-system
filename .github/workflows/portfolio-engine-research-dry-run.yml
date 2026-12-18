@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/portfolio-engine-research-dry-run.yml"
       - "portfolio_engine/research_runner.py"
+      - "portfolio_engine/data/moex_iss.py"
 
 permissions:
   contents: read
@@ -47,19 +48,26 @@ jobs:
               "reason": "Finam token is not marked read-only; news request withheld" if not session.readonly else None,
           }, ensure_ascii=False))
           market = MoexISSClient()
-          shares = market.search_shares(limit=15)
-          eligible = [s for s in shares if s.listing_level in (1, 2, 3)
-                      and s.lot_size and s.lot_size > 0 and s.primary_boardid]
           now = datetime.now(timezone.utc)
           date_from = (now.date() - timedelta(days=120)).isoformat()
           date_till = now.date().isoformat()
           report = {
-              "moex_discovered_shares": len(shares),
-              "moex_listing_1_3_candidates_in_sample": len(eligible),
+              "moex_discovered_shares": "not_tested",
+              "moex_listing_1_3_candidates_in_sample": "not_tested",
+              "share_universe_error": None,
               "benchmark_history": "not_tested",
               "sample_share_history": "not_tested",
               "sample_share_quote": "not_tested",
           }
+          try:
+              shares = market.search_shares(limit=15)
+              eligible = [s for s in shares if s.listing_level in (1, 2, 3)
+                          and s.lot_size and s.lot_size > 0 and s.primary_boardid]
+              report["moex_discovered_shares"] = len(shares)
+              report["moex_listing_1_3_candidates_in_sample"] = len(eligible)
+          except Exception as exc:
+              shares, eligible = (), []
+              report["share_universe_error"] = str(exc)[:180]
           try:
               benchmark = market.get_daily_candles(
                   "IMOEX", date_from=date_from, date_till=date_till, market="index")
