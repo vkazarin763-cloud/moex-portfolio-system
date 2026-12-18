@@ -51,16 +51,21 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
     for i in range(start, len(rows)-1):
         close = float(rows[i]["adjusted_close"])
         raw_signal = int(signal[i])
+        if not pos and method in ("trend_reversal", "atr_trailing_stop") and raw_signal != previous_signal:
+            blocked = False
+        entered_this_close = False
         if method == "hold_until_opposite_signal":
             desired = -pos if pos and raw_signal == -pos else (raw_signal if not pos and raw_signal else pos)
         elif method == "trend_reversal":
-            desired = 0 if pos and trend[i] != pos else (raw_signal if not pos and raw_signal == trend[i] else (pos if pos else 0))
+            if pos and trend[i] != pos:
+                desired = 0
+                blocked = True
+            else:
+                desired = raw_signal if not pos and raw_signal and not blocked else (pos if pos else 0)
         else:
             if pos:
                 desired = raw_signal if raw_signal == -pos else pos
             else:
-                if raw_signal != previous_signal:
-                    blocked = False
                 desired = raw_signal if raw_signal and not blocked else 0
 
         day_cost = 0.0
@@ -88,6 +93,7 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
                 pass
             pos, stop, extreme = desired, None, None
             if pos:
+                entered_this_close = True
                 extreme = close
                 if method == "atr_trailing_stop":
                     if atr[i] is None:
@@ -106,7 +112,7 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
                 active["tick_cost_rub"] += roll_ticks
                 active["commission_rub"] += fee
 
-        if pos and method == "atr_trailing_stop":
+        if pos and method == "atr_trailing_stop" and not entered_this_close:
             if atr[i] is None:
                 raise ValueError("ATR unavailable while position is active")
             extreme = max(extreme, float(bars[i]["high"])) if pos > 0 else min(extreme, float(bars[i]["low"]))
