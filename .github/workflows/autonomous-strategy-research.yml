@@ -95,5 +95,6 @@ jobs:
             sberf-cross-instrument-validation.json
             llm-research-council.json
             exit-management-data-audit.json
+            exit-management-backtest.json
           if-no-files-found: warn
           retention-days: 30
