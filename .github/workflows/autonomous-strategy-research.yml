@@ -76,7 +76,9 @@ jobs:
         run: python -m research.autonomous_agent.si_regime_exit_research --input carver-si-2023-2027-raw.json --output si-regime-exit-research.json
       - name: Run regime-conditioned chronological Si walk-forward selector
         run: python -m research.autonomous_agent.si_regime_walk_forward --input carver-si-2023-2027-raw.json --output si-regime-walk-forward.json
-      - name: Run single-strategy Si regime risk-off gate\n        run: python -m research.autonomous_agent.si_regime_risk_off_gate --input carver-si-2023-2027-raw.json --output si-regime-risk-off-gate.json\n      - name: Run advisory Groq and GigaChat research council
+      - name: Run single-strategy Si regime risk-off gate
+        run: python -m research.autonomous_agent.si_regime_risk_off_gate --input carver-si-2023-2027-raw.json --output si-regime-risk-off-gate.json
+      - name: Run advisory Groq and GigaChat research council
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
@@ -105,7 +107,8 @@ jobs:
             exit-management-data-audit.json
             exit-management-backtest.json
             si-regime-exit-research.json
-            si-regime-walk-forward.json\n            si-regime-risk-off-gate.json
+            si-regime-walk-forward.json
+            si-regime-risk-off-gate.json
             exit-management-mix.json
             exit-management-sberf.json
           if-no-files-found: warn
