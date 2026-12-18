@@ -169,3 +169,77 @@ class MoexISSClient:
             updated_at=str(row.get("SYSTIME") or "") or None,
             observed_at=_parse_moex_time(row.get("SYSTIME")),
         )
+
+
+@dataclass(frozen=True)
+class MoexDailyCandle:
+    """One completed daily candle returned by MOEX ISS."""
+    begin: datetime
+    end: datetime
+    open: Decimal
+    high: Decimal
+    low: Decimal
+    close: Decimal
+    volume: Decimal
+    value: Decimal | None
+
+
+def _parse_candle_time(value: Any) -> datetime:
+    parsed = _parse_moex_time(value)
+    if parsed is None:
+        raise MoexISSError("MOEX ISS candle is missing its timestamp")
+    return parsed
+
+
+def _parse_daily_candle(row: dict[str, Any]) -> MoexDailyCandle:
+    required = ("begin", "end", "open", "high", "low", "close", "volume")
+    if any(row.get(key) in (None, "") for key in required):
+        raise MoexISSError("MOEX ISS returned an incomplete daily candle")
+    opening, high, low, close = (_decimal(row[k]) for k in ("open", "high", "low", "close"))
+    volume, value = _decimal(row["volume"]), _decimal(row.get("value"))
+    if (None in (opening, high, low, close, volume) or min(opening, high, low, close) <= 0
+            or volume < 0 or high < max(opening, close, low)
+            or low > min(opening, close, high)):
+        raise MoexISSError("MOEX ISS returned invalid daily candle values")
+    begin, end = _parse_candle_time(row["begin"]), _parse_candle_time(row["end"])
+    if end < begin:
+        raise MoexISSError("MOEX ISS candle end precedes its begin")
+    return MoexDailyCandle(begin, end, opening, high, low, close, volume, value)
+
+
+def _get_daily_candles(self: MoexISSClient, secid: str, *, date_from: str,
+                       date_till: str, limit: int = 100, max_pages: int = 20
+                       ) -> tuple[MoexDailyCandle, ...]:
+    """Fetch completed daily candles with bounded pagination; no synthetic fills.
+
+    MOEX may restrict historical depth by subscription. Any HTTP/API failure is
+    surfaced as MoexISSError and callers must exclude the instrument for this cycle.
+    """
+    import re
+    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", date_from or "") or not re.fullmatch(
+            r"\\d{4}-\\d{2}-\\d{2}", date_till or "") or date_from > date_till:
+        raise ValueError("date_from and date_till must be ordered YYYY-MM-DD dates")
+    if not secid.strip() or not 1 <= limit <= 500 or not 1 <= max_pages <= 100:
+        raise ValueError("valid secid, limit and max_pages are required")
+    path = f"engines/stock/markets/shares/securities/{secid}/candles.json"
+    found: dict[datetime, MoexDailyCandle] = {}
+    start = 0
+    for _ in range(max_pages):
+        payload = self._get(path, {"interval": 24, "from": date_from, "till": date_till,
+                                  "start": start, "limit": limit, "iss.only": "candles"})
+        rows = _rows(payload, "candles")
+        for raw in rows:
+            candle = _parse_daily_candle(raw)
+            if candle.begin in found and found[candle.begin] != candle:
+                raise MoexISSError("MOEX ISS returned conflicting candles for one session")
+            found[candle.begin] = candle
+        if len(rows) < limit:
+            break
+        start += len(rows)
+    else:
+        raise MoexISSError("MOEX ISS candle pagination exceeded its safety limit")
+    return tuple(found[key] for key in sorted(found)
+                 if date_from <= found[key].begin.astimezone(MOSCOW).date().isoformat() <= date_till)
+
+
+MoexISSClient.get_daily_candles = _get_daily_candles
