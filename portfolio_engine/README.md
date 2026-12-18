@@ -91,3 +91,12 @@ The Finam read-only client now has `get_all_news_history`, which follows the doc
 `portfolio_engine.virtual_short_ledger` records research-only hypothetical equity shorts, with share quantity derived from lots and the configured lot size. It calculates gross P/L, opening/closing commissions and net P/L, and supports open-trade mark-to-market. The default commission model uses the previously supplied experiment assumptions: 0.28% on the opening sell and 0% on the covering buy. These are configurable and must be reconciled with the actual tariff before interpreting results.
 
 This ledger is not evidence that a short sale was borrowable or executable. It currently excludes borrow/financing charges, dividends owed to the lender, taxes, market impact and slippage. Reports must label results as **hypothetical, before omitted short costs**. It is not connected to Finam order placement. The additive SQL tables for news snapshots, quote snapshots and virtual shorts are in `storage/schema.sql`; no migration has been applied to Supabase.
+
+
+## Timestamp-safe downside research cycle
+
+`portfolio_engine.research_cycle.evaluate_and_record_virtual_short` joins one MOEX share snapshot with normalized Finam news and point-in-time financial evidence. It recalculates quote age from the actual observation timestamp, rejects future quotes, requires both publication and retrieval timestamps for news, ignores withdrawn news tombstones, and only treats financial evidence as valid when both source timestamps precede the decision. It then invokes the downside screener and, only for eligible research candidates, creates a one-minimum-lot hypothetical short in the separate paper ledger.
+
+The thesis key is a stable SHA-256 digest of the share and its supporting evidence versions. The runner accepts persisted thesis IDs and refuses to create a duplicate. The caller must enforce a database UNIQUE constraint on that key and persist the trade and key atomically; the in-memory check alone is not cross-run persistence. The current function is a deterministic research-cycle component, not a scheduled ingestion worker: fetching, historical return calculation, instrument reference verification, persistence and daily mark-to-market still need their own adapters.
+
+No Finam order API is called. No real short-sale availability is inferred. Keep live execution disabled.
