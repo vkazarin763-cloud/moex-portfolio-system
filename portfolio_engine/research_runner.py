@@ -1,6 +1,7 @@
 """Orchestrate one read-only MOEX/Finam downside research cycle.
 
 Persistence is opt-in. This module has no broker order-placement capability.
+The configured runner rejects persistence and requires an explicitly read-only Finam session.
 """
 from __future__ import annotations
 
