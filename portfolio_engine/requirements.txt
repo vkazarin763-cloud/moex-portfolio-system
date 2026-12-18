@@ -1,0 +1,2 @@
+# Runtime dependency for read-only Finam and MOEX ISS adapters.
+requests>=2.31,<3
