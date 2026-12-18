@@ -20658,7 +20658,8 @@
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-18T18:00:00+00:00",
       "last_closed_h1": 215.6,
-      "last_processed_h1_at": "2026-12-18T18:00:00+00:00"
+      "last_processed_h1_at": "2026-12-18T18:00:00+00:00",
+      "last_data_error": "HTTPError: 429 Client Error: Too Many Requests for url: https://api.finam.ru/v1/instruments/SMLT@MISX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-18T19%3A58%3A44.137059Z&interval"
     },
     {
       "experiment_id": "813454ee3e3834b6252e2b44b703635662c75db925d36ef62a6cd29ee42a814b",
@@ -25123,8 +25124,8 @@
       "last_closed_h1": 70.98
     }
   ],
-  "updated_at": "2026-12-18T19:49:36.955610+00:00",
-  "last_run_id": "50373828255",
+  "updated_at": "2026-12-18T19:58:44.137059+00:00",
+  "last_run_id": "50375592207",
   "summary": {
     "baseline_tp3": {
       "trades": 283,
