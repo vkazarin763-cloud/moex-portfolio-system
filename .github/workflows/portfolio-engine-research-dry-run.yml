@@ -1,0 +1,51 @@
+name: Portfolio research dry run (read-only)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feature/autonomous-fundamental-portfolio-engine"
+    paths:
+      - ".github/workflows/portfolio-engine-research-dry-run.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  research-dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/autonomous-fundamental-portfolio-engine
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install runtime dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run bounded read-only research cycle
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from dataclasses import asdict
+          from datetime import datetime, timedelta, timezone
+          from portfolio_engine.research_runner import run_configured_news_catalyst_cycle
+
+          now = datetime.now(timezone.utc)
+          result = run_configured_news_catalyst_cycle(
+              decision_at=now,
+              date_from=(now.date() - timedelta(days=120)).isoformat(),
+              date_till=now.date().isoformat(),
+              persist=False,
+              max_shares=15,
+          )
+          print("READ_ONLY_RESEARCH_SUMMARY")
+          print(json.dumps(asdict(result), ensure_ascii=False, indent=2, default=str))
+          print("SAFETY: persist=false; Finam session verified read-only; no broker order API; no Supabase writes.")
+          PY
