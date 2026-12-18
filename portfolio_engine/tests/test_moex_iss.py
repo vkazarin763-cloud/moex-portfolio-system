@@ -30,6 +30,7 @@ class MoexISSTests(unittest.TestCase):
         self.assertEqual(shares[0].lot_size, 10)
         self.assertEqual(shares[0].listing_level, 1)
         self.assertEqual(http.calls[0][1]["params"]["iss.only"], "securities")
+        self.assertNotIn("iss.json", http.calls[0][1]["params"])
 
     def test_quote_returns_decimal_values(self):
         http = FakeSession([{"marketdata": {
