@@ -23,6 +23,15 @@ def news(p=NOW-timedelta(hours=1), r=NOW-timedelta(minutes=30)):
     return FinamNewsEvent(42,1,"source","Negative update","details",p,r,
       "https://news.example/42","ru",("SBER",),False,1)
 
+class FakeTradeStore:
+    def __init__(self, inserted=True):
+        self.inserted = inserted
+        self.calls = []
+    def save_if_new(self, trade, *, evidence_keys=()):
+        self.calls.append((trade, evidence_keys))
+        return self.inserted
+
+
 class ResearchCycleTests(unittest.TestCase):
     def run_cycle(self, **kw):
         args=dict(snapshot=snap(),decision_at=NOW,lot_size=10)
@@ -57,6 +66,17 @@ class ResearchCycleTests(unittest.TestCase):
         self.assertIn("duplicate_thesis_already_recorded",second.exclusions)
     def test_fundamental_evidence_can_trigger(self):
         self.assertIsNotNone(self.run_cycle(fundamental_evidence=[ev()]).trade)
+    def test_persistent_store_receives_trade_and_evidence_keys(self):
+        store = FakeTradeStore()
+        x = self.run_cycle(news_events=[news()], trade_store=store)
+        self.assertIsNotNone(x.trade)
+        self.assertEqual(len(store.calls), 1)
+        self.assertIn("N:source:42:1", store.calls[0][1])
+    def test_persistent_conflict_does_not_return_unrecorded_trade(self):
+        store = FakeTradeStore(inserted=False)
+        x = self.run_cycle(news_events=[news()], trade_store=store)
+        self.assertIsNone(x.trade)
+        self.assertIn("duplicate_thesis_already_persisted", x.exclusions)
 
 if __name__=="__main__":
     unittest.main()
