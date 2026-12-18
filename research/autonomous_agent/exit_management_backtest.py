@@ -45,6 +45,7 @@ def _trend_signal(rows: list[dict]) -> list[int]:
 
 def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
     daily, trades = [], []
+    total_commission = total_ticks = 0.0
     pos, stop, extreme, active = 0, None, None, None
     blocked, previous_signal = False, 0
     for i in range(start, len(rows)-1):
@@ -53,7 +54,7 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
         if method == "hold_until_opposite_signal":
             desired = -pos if pos and raw_signal == -pos else (raw_signal if not pos and raw_signal else pos)
         elif method == "trend_reversal":
-            desired = 0 if pos and trend[i] != pos else (raw_signal if not pos else pos)
+            desired = 0 if pos and trend[i] != pos else (raw_signal if not pos and raw_signal == trend[i] else (pos if pos else 0))
         else:
             if pos:
                 desired = raw_signal if raw_signal == -pos else pos
@@ -70,22 +71,18 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
                 active = None
             # Close old and/or open new. Each sell-side unit incurs the broker fee.
             units = abs(desired-pos)
-            day_cost += units * ticks * SI_TICK_VALUE_RUB
+            transaction_ticks = units * ticks * SI_TICK_VALUE_RUB
+            day_cost += transaction_ticks
+            total_ticks += transaction_ticks
             sell_units = max(pos-desired, 0)
             if sell_units:
                 fee = _sell_fee(close, sell_units, FINAM_FUTURES_SELL_RATE)
                 day_cost += fee
-                if active:
-                    active["commission_rub"] += fee
+                total_commission += fee
             if desired:
                 active = {"entry_date": rows[i]["date"], "direction": "LONG" if desired > 0 else "SHORT",
                           "gross_pnl_rub_per_contract": 0.0, "commission_rub": 0.0, "tick_cost_rub": 0.0,
                           "stop_fill_types": []}
-                if desired < 0:
-                    fee = _sell_fee(close, 1, FINAM_FUTURES_SELL_RATE)
-                    day_cost += fee
-                    active["commission_rub"] += fee
-                active["tick_cost_rub"] += units * ticks * SI_TICK_VALUE_RUB
             if pos and active is None:
                 # Exit costs are included in the daily account curve below.
                 pass
@@ -101,8 +98,10 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
         if pos and rows[i]["is_roll_date"]:
             roll_ticks = 2 * ticks * SI_TICK_VALUE_RUB
             day_cost += roll_ticks
+            total_ticks += roll_ticks
             fee = _sell_fee(close, 1, FINAM_FUTURES_SELL_RATE)
             day_cost += fee
+            total_commission += fee
             if active:
                 active["tick_cost_rub"] += roll_ticks
                 active["commission_rub"] += fee
@@ -122,9 +121,11 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
         if active:
             active["gross_pnl_rub_per_contract"] += gross
         if hit:
-            exit_cost = ticks * SI_TICK_VALUE_RUB
-            if pos > 0:
-                exit_cost += _sell_fee(fill, 1, FINAM_FUTURES_SELL_RATE)
+            exit_ticks = ticks * SI_TICK_VALUE_RUB
+            exit_fee = _sell_fee(fill, 1, FINAM_FUTURES_SELL_RATE) if pos > 0 else 0.0
+            exit_cost = exit_ticks + exit_fee
+            total_ticks += exit_ticks
+            total_commission += exit_fee
             day_cost += exit_cost
             if active:
                 active["tick_cost_rub"] += ticks * SI_TICK_VALUE_RUB
@@ -144,8 +145,11 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
     if pos:
         last = float(rows[-1]["adjusted_close"])
         final_cost = ticks * SI_TICK_VALUE_RUB
+        total_ticks += ticks * SI_TICK_VALUE_RUB
         if pos > 0:
-            final_cost += _sell_fee(last, 1, FINAM_FUTURES_SELL_RATE)
+            final_fee = _sell_fee(last, 1, FINAM_FUTURES_SELL_RATE)
+            final_cost += final_fee
+            total_commission += final_fee
         if daily:
             daily[-1] -= final_cost
         if active:
@@ -175,8 +179,8 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
         "largest_gross_trade_pct_of_gross_winning_trades": round(largest/gross_winners*100,2) if gross_winners else None,
         "net_pnl_after_removing_largest_winning_trade_rub": round(total-largest,2),
         "gross_pnl_rub_per_contract": round(sum(t["gross_pnl_rub_per_contract"] for t in trades),2),
-        "estimated_commission_rub_per_contract": round(sum(t["commission_rub"] for t in trades),2),
-        "estimated_tick_cost_rub_per_contract": round(sum(t["tick_cost_rub"] for t in trades),2),
+        "estimated_commission_rub_per_contract": round(total_commission,2),
+        "estimated_tick_cost_rub_per_contract": round(total_ticks,2),
         "sample_sessions": len(daily),
         "account_return_status": "one_contract_pnl_divided_by_50000_not_account_return_margin_unknown",
         "trade_log": trades,
