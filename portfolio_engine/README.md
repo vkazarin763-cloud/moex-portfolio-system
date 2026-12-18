@@ -35,3 +35,10 @@ Official contract reference: [Finam Trade API gRPC/REST documentation](https://a
 This is market-reference data only. Before a symbol can enter a portfolio or an order intent, the engine must additionally verify current trading status, board eligibility, lot-size freshness, quote timestamp/spread, and the Finam instrument mapping. MOEX listing level is not used as a substitute for liquidity or short-sale permission.
 
 Tests: `python -m unittest discover -s portfolio_engine/tests -v`.
+
+
+## Point-in-time financial statements
+
+`portfolio_engine.fundamentals.statements.FinancialStatement` is the normalized immutable statement record for IFRS/RAS data. It requires the reporting period, original publication time, retrieval time, currency/unit, Decimal metrics, source URL and content hash. A statement is not eligible for a historical decision until both publication and retrieval timestamps are at or before that decision. Revisions are stored as distinct source snapshots, never silently substituted into earlier dates.
+
+The model and additive `ls_financial_statements` table are in place. A production crawler for issuer reports and disclosure documents is still pending; no source is currently represented as fully ingested merely because the data model exists.
