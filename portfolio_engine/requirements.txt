@@ -1,2 +1,5 @@
 # Runtime dependency for read-only Finam and MOEX ISS adapters.
 requests>=2.31,<3
+
+# Read-only XLSX parsing for issuer financial statements.
+openpyxl>=3.1,<4
