@@ -31,8 +31,8 @@ class MarketFeatureTests(unittest.TestCase):
     def test_builds_returns_volume_and_drawdown_reference(self):
         result = build_downside_snapshot(
             "SBER", candles(), quote("SBER", "110"),
-            candles("200", volume="2000"), quote("IMOEX", "220"), as_of=NOW)
-        self.assertEqual(result.return_20d_pct, D("10"))
+            candles("200", volume="2000"), as_of=NOW)
+        self.assertEqual(result.return_20d_pct, D("20"))
         self.assertGreater(result.return_5d_pct, 0)
         self.assertEqual(result.volume_ratio_20d, D("1"))
         self.assertEqual(result.peak_20d, D("122"))
@@ -45,20 +45,19 @@ class MarketFeatureTests(unittest.TestCase):
                 "SBER", candles()[:-1], quote("SBER", "110"),
                 candles(), quote("IMOEX", "220"), as_of=NOW)
 
-    def test_stale_benchmark_quote_fails_closed(self):
+    def test_stale_share_quote_fails_closed(self):
         stale = NOW - timedelta(minutes=10)
         with self.assertRaises(MarketFeatureError):
             build_downside_snapshot(
-                "SBER", candles(), quote("SBER", "110"),
-                candles("200"), quote("IMOEX", "220", observed=stale),
-                as_of=NOW)
+                "SBER", candles(), quote("SBER", "110", observed=stale),
+                candles("200"), as_of=NOW)
 
     def test_missing_share_spread_fails_closed(self):
         no_spread = MoexQuote("SBER", "TQBR", D("110"), None, None, None, NOW)
         with self.assertRaises(MarketFeatureError):
             build_downside_snapshot(
                 "SBER", candles(), no_spread,
-                candles("200"), quote("IMOEX", "220"), as_of=NOW)
+                candles("200"), as_of=NOW)
 
 
 if __name__ == "__main__":
