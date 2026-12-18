@@ -1,0 +1,143 @@
+"""Orchestrate one read-only MOEX/Finam downside research cycle.
+
+Persistence is opt-in. This module has no broker order-placement capability.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Protocol
+
+from portfolio_engine.data.finam_news import FinamNewsEvent
+from portfolio_engine.data.market_features import MarketFeatureError, build_downside_snapshot
+from portfolio_engine.data.moex_iss import MoexISSClient, MoexISSError, MoexShare
+from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
+from portfolio_engine.research_cycle import evaluate_and_record_virtual_short
+from portfolio_engine.storage.supabase_short_trade_store import SupabaseShortTradeStore
+
+
+class NewsReader(Protocol):
+    def get_all_news_history(self, start: datetime, end: datetime, **kwargs) -> tuple[FinamNewsEvent, ...]: ...
+
+
+class ShareMarketReader(Protocol):
+    def search_shares(self, query: str = "", *, limit: int = 100) -> tuple[MoexShare, ...]: ...
+    def get_share_quote(self, secid: str, boardid: str): ...
+    def get_daily_candles(self, secid: str, *, date_from: str, date_till: str,
+                          market: str = "shares", limit: int = 100,
+                          max_pages: int = 20): ...
+
+
+@dataclass(frozen=True)
+class ResearchRunSummary:
+    scanned_shares: int
+    listing_filtered_shares: int
+    evaluated_shares: int
+    eligible_theses: int
+    proposed_trades: int
+    persisted_trades: int
+    exclusions: tuple[str, ...]
+    data_errors: tuple[str, ...]
+
+
+def run_news_catalyst_downside_cycle(
+    market: ShareMarketReader,
+    news_client: NewsReader,
+    *,
+    decision_at: datetime,
+    persist: bool = False,
+    trade_store: SupabaseShortTradeStore | None = None,
+    benchmark_secid: str = "IMOEX",
+    date_from: str,
+    date_till: str,
+    news_lookback_days: int = 7,
+    max_shares: int = 500,
+) -> ResearchRunSummary:
+    """Evaluate listing-level 1-3 shares; persist only when explicitly enabled.
+
+    This phase uses Finam news catalysts only. No unverified financial metrics are
+    synthesized. Missing history, quotes, spread, lot size or timestamps exclude
+    a share. MOEX history may be subscription-restricted and failures are recorded.
+    """
+    from datetime import timedelta
+
+    if decision_at.tzinfo is None or news_lookback_days <= 0:
+        raise ValueError("timezone-aware decision_at and positive news lookback required")
+    if not 1 <= max_shares <= 500:
+        raise ValueError("max_shares must be between 1 and 500")
+    if persist and trade_store is None:
+        raise ValueError("trade_store is required when persist=True")
+
+    shares = market.search_shares(limit=max_shares)
+    eligible_shares = tuple(sorted(
+        (s for s in shares if s.listing_level in (1, 2, 3)
+         and s.lot_size is not None and s.lot_size > 0
+         and s.primary_boardid),
+        key=lambda s: s.secid,
+    ))
+    exclusions: list[str] = []
+    errors: list[str] = []
+    news = news_client.get_all_news_history(
+        decision_at - timedelta(days=news_lookback_days), decision_at,
+        page_size=100, max_pages=20,
+    )
+    benchmark = market.get_daily_candles(
+        benchmark_secid, date_from=date_from, date_till=date_till,
+        market="index", limit=100, max_pages=20,
+    )
+    proposed = eligible = persisted = evaluated = 0
+
+    for share in eligible_shares:
+        try:
+            candles = market.get_daily_candles(
+                share.secid, date_from=date_from, date_till=date_till,
+                market="shares", limit=100, max_pages=20,
+            )
+            quote = market.get_share_quote(share.secid, share.primary_boardid)
+            snapshot = build_downside_snapshot(
+                share.secid, candles, quote, benchmark, decision_at=decision_at
+            )
+            result = evaluate_and_record_virtual_short(
+                snapshot, decision_at=decision_at, news_events=news,
+                lot_size=share.lot_size,
+                trade_store=trade_store if persist else None,
+            )
+            evaluated += 1
+            if result.assessment.eligible_for_research:
+                eligible += 1
+            exclusions.extend(f"{share.secid}:{reason}" for reason in result.exclusions)
+            if result.trade is not None:
+                proposed += 1
+                if persist:
+                    persisted += 1
+        except (MoexISSError, MarketFeatureError, ValueError) as exc:
+            errors.append(f"{share.secid}:{type(exc).__name__}")
+        except Exception as exc:
+            # Keep one bad issuer from aborting the whole research batch.
+            errors.append(f"{share.secid}:unexpected_{type(exc).__name__}")
+
+    return ResearchRunSummary(
+        scanned_shares=len(shares),
+        listing_filtered_shares=len(eligible_shares),
+        evaluated_shares=evaluated,
+        eligible_theses=eligible,
+        proposed_trades=proposed,
+        persisted_trades=persisted,
+        exclusions=tuple(exclusions),
+        data_errors=tuple(errors),
+    )
+
+
+def run_configured_news_catalyst_cycle(
+    *, decision_at: datetime, date_from: str, date_till: str,
+    persist: bool = False,
+) -> ResearchRunSummary:
+    """Build read-only MOEX/Finam clients from server environment configuration."""
+    market = MoexISSClient()
+    news = FinamReadOnlyClient.from_env()
+    news.authenticate()
+    store = SupabaseShortTradeStore.from_env() if persist else None
+    return run_news_catalyst_downside_cycle(
+        market, news, decision_at=decision_at, date_from=date_from,
+        date_till=date_till, persist=persist, trade_store=store,
+    )
