@@ -1,0 +1,115 @@
+name: Autonomous MOEX strategy research batch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autonomous-moex-strategy-research
+  cancel-in-progress: false
+
+jobs:
+  research-batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/autonomous-strategy-agent
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install read-only research dependencies
+        run: python -m pip install pytest requests pip-system-certs
+      - name: Run focused research-agent tests
+        run: python -m pytest -q tests/test_autonomous_regime_selector.py tests/test_autonomous_strategy_batch.py tests/test_fetch_mix_roll_history.py tests/test_mix_cross_validation.py tests/test_fetch_sberf_roll_history.py tests/test_sberf_cross_validation.py tests/test_history_audit_retries.py tests/test_agent_council.py tests/test_exit_management_data.py tests/test_exit_management_backtest.py tests/test_si_regime_exit_research.py tests/test_si_regime_walk_forward.py tests/test_si_regime_risk_off_gate.py
+      - name: Install official Russian Trusted CA certificates
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ca-certificates curl openssl
+          mkdir -p "$RUNNER_TEMP/moex-ca" "$RUNNER_TEMP/moex-ca-install"
+          cd "$RUNNER_TEMP/moex-ca"
+          for cert in Russian_Trusted_Root_CA Russian_Trusted_Sub_CA Russian_Trusted_Sub_CA_2024; do
+            curl --fail --show-error --location --retry 3 "https://gu-st.ru/content/downloads/${cert}.cer" -o "${cert}.cer"
+            if openssl x509 -in "${cert}.cer" -noout >/dev/null 2>&1; then
+              openssl x509 -in "${cert}.cer" -out "$RUNNER_TEMP/moex-ca-install/${cert}.crt"
+            else
+              openssl x509 -inform DER -in "${cert}.cer" -out "$RUNNER_TEMP/moex-ca-install/${cert}.crt"
+            fi
+          done
+          sudo cp "$RUNNER_TEMP"/moex-ca-install/*.crt /usr/local/share/ca-certificates/
+          sudo update-ca-certificates
+      - name: Fetch audited MOEX Si contract history
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+          SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+        run: python -m research.carver_moex.fetch_si_roll_history
+      - name: Fetch audited MOEX MIX contract history
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+          SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+        run: python -m research.carver_moex.fetch_mix_roll_history
+      - name: Run frozen MIX cross-instrument validation
+        run: python -m research.autonomous_agent.mix_cross_validation --input carver-mix-2024-2027-raw.json --output mix-cross-instrument-validation.json
+      - name: Run fixed-signal OHLC exit experiment on MIX
+        run: python -m research.autonomous_agent.exit_management_backtest --instrument mix --input carver-mix-2024-2027-raw.json --output exit-management-mix.json
+      - name: Fetch audited MOEX Sberbank futures contract history
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+          SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+        run: python -m research.carver_moex.fetch_sberf_roll_history
+      - name: Run frozen Sberbank futures cross-instrument validation
+        run: python -m research.autonomous_agent.sberf_cross_validation --input carver-sberf-2024-2027-raw.json --output sberf-cross-instrument-validation.json
+      - name: Run fixed-signal OHLC exit experiment on SBRF
+        run: python -m research.autonomous_agent.exit_management_backtest --instrument sberf --input carver-sberf-2024-2027-raw.json --output exit-management-sberf.json
+      - name: Run pre-registered autonomous strategy batch
+        run: python -m research.autonomous_agent.strategy_batch --input carver-si-2023-2027-raw.json --output autonomous-strategy-batch.json
+      - name: Audit causal Si OHLC and ATR readiness
+        run: python -m research.autonomous_agent.exit_management_data --input carver-si-2023-2027-raw.json --output exit-management-data-audit.json
+      - name: Run fixed-signal OHLC exit management experiment
+        run: python -m research.autonomous_agent.exit_management_backtest --input carver-si-2023-2027-raw.json --output exit-management-backtest.json
+      - name: Run causal Si regime attribution for frozen exit strategies
+        run: python -m research.autonomous_agent.si_regime_exit_research --input carver-si-2023-2027-raw.json --output si-regime-exit-research.json
+      - name: Run regime-conditioned chronological Si walk-forward selector
+        run: python -m research.autonomous_agent.si_regime_walk_forward --input carver-si-2023-2027-raw.json --output si-regime-walk-forward.json
+      - name: Run single-strategy Si regime risk-off gate
+        run: python -m research.autonomous_agent.si_regime_risk_off_gate --input carver-si-2023-2027-raw.json --output si-regime-risk-off-gate.json
+      - name: Run advisory Groq and GigaChat research council
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
+          GIGACHAT_MODEL: ${{ vars.GIGACHAT_MODEL }}
+          GIGACHAT_SCOPE: ${{ vars.GIGACHAT_SCOPE }}
+        run: python -m research.autonomous_agent.agent_council --si autonomous-strategy-batch.json --mix mix-cross-instrument-validation.json --sberf sberf-cross-instrument-validation.json --output llm-research-council.json
+      - name: Upload experiment report and trade log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autonomous-moex-strategy-research
+          path: |
+            autonomous-strategy-batch.json
+            carver-si-2023-2027-audit.json
+            carver-si-2023-2027-raw.json
+            carver-mix-2024-2027-audit.json
+            carver-mix-2024-2027-raw.json
+            carver-mix-2024-2027-continuous.json
+            mix-cross-instrument-validation.json
+            carver-sberf-2024-2027-audit.json
+            carver-sberf-2024-2027-raw.json
+            carver-sberf-2024-2027-continuous.json
+            sberf-cross-instrument-validation.json
+            llm-research-council.json
+            exit-management-data-audit.json
+            exit-management-backtest.json
+            si-regime-exit-research.json
+            si-regime-walk-forward.json
+            si-regime-risk-off-gate.json
+            exit-management-mix.json
+            exit-management-sberf.json
+          if-no-files-found: warn
+          retention-days: 30

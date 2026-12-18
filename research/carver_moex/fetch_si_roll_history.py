@@ -28,6 +28,10 @@ CONTRACTS = [
     {"secid": "SiU5", "expiry_date": "2025-09-18"},
     {"secid": "SiZ5", "expiry_date": "2025-12-18"},
     {"secid": "SiH6", "expiry_date": "2026-03-19"},
+    {"secid": "SiM6", "expiry_date": "2026-06-18"},
+    {"secid": "SiU6", "expiry_date": "2026-09-17"},
+    {"secid": "SiZ6", "expiry_date": "2026-12-17"},
+    {"secid": "SiH7", "expiry_date": "2027-03-18"},
 ]
 
 
@@ -41,7 +45,7 @@ def _write_checkpoint(bars: dict[str, list[dict]], quality: list[dict]) -> None:
         "downloaded_contracts": downloaded,
         "daily_bars": bars,
     }
-    Path("carver-si-2023-2026-raw.json").write_text(
+    Path("carver-si-2023-2027-raw.json").write_text(
         json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     partial = {
@@ -59,7 +63,7 @@ def _write_checkpoint(bars: dict[str, list[dict]], quality: list[dict]) -> None:
             "Historical ISS availability may vary by endpoint and subscription entitlement.",
         ],
     }
-    Path("carver-si-2023-2026-audit.json").write_text(
+    Path("carver-si-2023-2027-audit.json").write_text(
         json.dumps(partial, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
@@ -87,7 +91,7 @@ def main() -> int:
     payload = {"contracts": CONTRACTS, "daily_bars": bars}
     roll = audit_roll_calendar(payload)
     continuous = build_back_adjusted_continuous_series(CONTRACTS, bars, roll)
-    Path("carver-si-2023-2026-continuous.json").write_text(
+    Path("carver-si-2023-2027-continuous.json").write_text(
         json.dumps(continuous, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     report = {
@@ -103,17 +107,16 @@ def main() -> int:
             "first_date": continuous["first_date"],
             "last_date": continuous["last_date"],
             "roll_count": continuous["roll_count"],
-            "output": "carver-si-2023-2026-continuous.json",
+            "output": "carver-si-2023-2027-continuous.json",
         },
         "limitations": [
             "The contract list and expiry dates are explicit research inputs, not inferred.",
             "Daily OHLCV does not reveal executable bid/ask spread or actual roll slippage.",
             "Raw close gaps are not transaction costs or strategy P/L.",
             "Historical ISS availability may vary by endpoint and subscription entitlement.",
-            "This report does not construct an adjusted continuous futures series.",
         ],
     }
-    Path("carver-si-2023-2026-audit.json").write_text(
+    Path("carver-si-2023-2027-audit.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     print(f'continuous series: {continuous["bar_count"]} bars ({continuous["first_date"]}..{continuous["last_date"]})', flush=True)
