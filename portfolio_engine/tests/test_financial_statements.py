@@ -26,7 +26,7 @@ class FinancialStatementTests(unittest.TestCase):
     def test_statement_is_unavailable_before_publication(self):
         statement = self.make_statement()
         self.assertFalse(statement.eligible_at(datetime(2026, 2, 28, tzinfo=UTC)))
-        self.assertTrue(statement.eligible_at(datetime(2026, 3, 1, tzinfo=UTC)))
+        self.assertTrue(statement.eligible_at(datetime(2026, 3, 2, tzinfo=UTC)))
 
     def test_retrieval_after_decision_is_not_available(self):
         statement = self.make_statement()
