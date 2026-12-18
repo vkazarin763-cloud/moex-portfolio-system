@@ -170,6 +170,29 @@ create table if not exists ls_virtual_short_marks (
 );
 create index if not exists ls_virtual_short_marks_trade_time_idx
   on ls_virtual_short_marks (trade_id, observed_at desc);
+-- Final table-level RLS and grants are declared below for every engine table.
+
+
+-- All portfolio-engine tables are private server-side storage. RLS is enabled
+-- on every table; no anon/authenticated policies are created. The trusted
+-- server-side service_role is the only intended access path.
+alter table public.ls_portfolios enable row level security;
+alter table public.ls_assessments enable row level security;
+alter table public.ls_portfolio_targets enable row level security;
+alter table public.ls_execution_audit enable row level security;
+alter table public.ls_financial_statements enable row level security;
+alter table public.ls_news_events enable row level security;
+alter table public.ls_market_snapshots enable row level security;
+alter table public.ls_virtual_short_trades enable row level security;
 alter table public.ls_virtual_short_marks enable row level security;
-revoke all on table public.ls_virtual_short_marks from anon, authenticated;
-grant insert, select on table public.ls_virtual_short_marks to service_role;
+
+revoke all on table public.ls_portfolios, public.ls_assessments,
+  public.ls_portfolio_targets, public.ls_execution_audit,
+  public.ls_financial_statements, public.ls_news_events,
+  public.ls_market_snapshots, public.ls_virtual_short_trades,
+  public.ls_virtual_short_marks from anon, authenticated;
+grant all on table public.ls_portfolios, public.ls_assessments,
+  public.ls_portfolio_targets, public.ls_execution_audit,
+  public.ls_financial_statements, public.ls_news_events,
+  public.ls_market_snapshots, public.ls_virtual_short_trades,
+  public.ls_virtual_short_marks to service_role;
