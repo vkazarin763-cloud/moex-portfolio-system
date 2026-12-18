@@ -14,7 +14,7 @@ No live orders are enabled by this scaffold. Finam execution must use the curren
 
 ## Finam account connection (read-only verification phase)
 
-The first broker integration step is deliberately read-only. `portfolio_engine.execution.finam_readonly.FinamReadOnlyClient` authenticates with the Finam Trade API, reads token details (including account IDs and the API's readonly flag), and fetches a selected account snapshot (cash, positions, equity and unrealized P/L). It has no order-placement or cancellation methods.
+The first broker integration step is deliberately read-only. `portfolio_engine.execution.finam_readonly.FinamReadOnlyClient` authenticates with the Finam Trade API, reads token details (including account IDs and the API's readonly flag), fetches a selected account snapshot (cash, positions, equity and unrealized P/L), and retrieves news history by publication-time interval with cursor pagination. It has no order-placement or cancellation methods.
 
 Configure `FINAM_API_SECRET` as a GitHub Actions secret only after confirming that the token belongs to the dedicated experiment account. Never paste the secret into chat, source files, workflow output or logs. The adapter does not print it. Account IDs should be configured separately as protected deployment configuration, not guessed from a token. Do not run live workflows with an account ID until it has been matched against the Finam token's `account_ids` response.
 
@@ -25,3 +25,5 @@ Run the adapter tests with:
 ```bash
 python -m unittest portfolio_engine.tests.test_finam_readonly -v
 ```
+
+Official contract reference: [Finam Trade API gRPC/REST documentation](https://api.finam.ru/docs/grpc/), including [GetAccount](https://api.finam.ru/docs/grpc/getaccount.md) and [GetNewsHistory](https://api.finam.ru/docs/grpc/getnewshistory.md).
