@@ -65,6 +65,43 @@ class FinamReadOnlyTests(unittest.TestCase):
         self.assertEqual(http.calls[0][2]["params"]["cursor"], "prev")
         self.assertEqual(http.calls[0][2]["params"]["time_range.from"], "2026-12-01T00:00:00Z")
 
+    def test_paginated_news_history_normalizes_and_keeps_latest_version(self):
+        from datetime import datetime, timezone
+        item = {"id": 8, "version": 1, "source": "finam", "title": "Old",
+                "text": "old text", "published_at": {"seconds": 1000, "nanos": 0},
+                "received_at": {"seconds": 1001, "nanos": 0},
+                "symbols": ["SBER@MISX"], "deleted": False}
+        revised = dict(item, version=2, title="Updated")
+        http = FakeSession([
+            {"items": [item], "next_cursor": "page2"},
+            {"items": [revised], "next_cursor": ""},
+        ])
+        client = FinamReadOnlyClient("secret", session=http)
+        client._access_token = "jwt"
+        events = client.get_all_news_history(
+            datetime(2026, 12, 1, tzinfo=timezone.utc),
+            datetime(2026, 12, 2, tzinfo=timezone.utc),
+            symbols=("SBER@MISX",),
+        )
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0].version, 2)
+        self.assertEqual(events[0].title, "Updated")
+        self.assertEqual(http.calls[1][2]["params"]["cursor"], "page2")
+
+    def test_news_history_repeated_cursor_fails_closed(self):
+        from datetime import datetime, timezone
+        item = {"id": 8, "version": 1, "source": "finam", "title": "x", "text": "y",
+                "published_at": {"seconds": 1000, "nanos": 0}, "symbols": [], "deleted": False}
+        http = FakeSession([{"items": [item], "next_cursor": "same"},
+                            {"items": [item], "next_cursor": "same"}])
+        client = FinamReadOnlyClient("secret", session=http)
+        client._access_token = "jwt"
+        with self.assertRaises(FinamAPIError):
+            client.get_all_news_history(
+                datetime(2026, 12, 1, tzinfo=timezone.utc),
+                datetime(2026, 12, 2, tzinfo=timezone.utc),
+            )
+
     def test_news_history_rejects_naive_or_invalid_interval(self):
         from datetime import datetime, timezone
         client = FinamReadOnlyClient("secret", session=FakeSession([]))
