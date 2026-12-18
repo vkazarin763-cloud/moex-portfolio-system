@@ -69,6 +69,7 @@ class FinamReadOnlyClient:
         self._http = session or requests.Session()
         self._timeout = timeout
         self._access_token: Optional[str] = None
+        self._account_ids: tuple[str, ...] = ()
 
     @classmethod
     def from_env(cls) -> "FinamReadOnlyClient":
@@ -107,13 +108,16 @@ class FinamReadOnlyClient:
         if not isinstance(readonly, bool):
             raise FinamAPIError("Finam token details did not declare readonly status")
         self._access_token = token
-        return FinamSession(token, tuple(ids), readonly)
+        self._account_ids = tuple(ids)
+        return FinamSession(token, self._account_ids, readonly)
 
     def get_account(self, account_id: str) -> BrokerAccountSnapshot:
         if not self._access_token:
             raise FinamAPIError("Authenticate before requesting account data")
         if not account_id or account_id.strip() != account_id:
             raise ValueError("A valid account ID is required")
+        if account_id not in self._account_ids:
+            raise FinamAPIError("Requested account ID is not authorized by the Finam session")
         payload = self._request("GET", f"/v1/accounts/{account_id}", token=self._access_token)
         if payload.get("account_id") != account_id:
             raise FinamAPIError("Finam account response ID does not match the requested account")
