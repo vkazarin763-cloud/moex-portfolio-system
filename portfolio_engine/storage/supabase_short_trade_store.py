@@ -14,6 +14,7 @@ from portfolio_engine.virtual_short_ledger import ShortTrade
 
 
 class HttpSession(Protocol):
+    def get(self, url: str, *, headers: dict, timeout: int): ...
     def post(self, url: str, *, json: dict, headers: dict, timeout: int): ...
 
 
@@ -32,7 +33,52 @@ class SupabaseShortTradeStore:
             raise RuntimeError("SUPABASE_URL and server-side SUPABASE_SERVICE_ROLE_KEY are required")
         return cls(base_url, key, session or requests.Session())
 
-    def save_if_new(self, trade: ShortTrade, *, evidence_keys: tuple[str, ...] = ()) -> bool:
+    def _headers(self, *, prefer: str | None = None) -> dict[str, str]:
+        headers = {
+            "apikey": self.service_role_key,
+            "Authorization": f"Bearer {self.service_role_key}",
+            "Content-Type": "application/json",
+        }
+        if prefer:
+            headers["Prefer"] = prefer
+        return headers
+
+    @staticmethod
+    def _check(response) -> None:
+        if response.status_code < 200 or response.status_code >= 300:
+            raise RuntimeError(f"Supabase request failed: HTTP {response.status_code}: {response.text[:500]}")
+
+    def fetch_open_trades(self) -> list[dict]:
+        url = (f"{self.base_url}/rest/v1/ls_virtual_short_trades"
+               "?state=eq.OPEN&select=trade_id,instrument,entry_price,quantity,open_fee")
+        response = self.session.get(url, headers=self._headers(), timeout=self.timeout_seconds)
+        self._check(response)
+        rows = response.json()
+        if not isinstance(rows, list):
+            raise RuntimeError("Supabase returned an unexpected open-trades response")
+        return rows
+
+    def record_mark(self, *, trade_id: str, instrument: str, observed_at,
+                    mark_price, quantity: int, gross_pnl, open_fee,
+                    estimated_close_fee, net_pnl, source: str) -> bool:
+        payload = {
+            "trade_id": trade_id, "instrument": instrument,
+            "observed_at": observed_at.isoformat(), "mark_price": str(mark_price),
+            "quantity": quantity, "gross_pnl": str(gross_pnl),
+            "open_fee": str(open_fee), "estimated_close_fee": str(estimated_close_fee),
+            "net_pnl": str(net_pnl), "source": source,
+        }
+        url = f"{self.base_url}/rest/v1/ls_virtual_short_marks?on_conflict=trade_id,observed_at"
+        response = self.session.post(url, json=payload,
+            headers=self._headers(prefer="resolution=ignore-duplicates,return=representation"),
+            timeout=self.timeout_seconds)
+        self._check(response)
+        rows = response.json() if response.text.strip() else []
+        if not isinstance(rows, list):
+            raise RuntimeError("Supabase returned an unexpected mark insert response")
+        return len(rows) == 1
+
+    def save_if_new(self, trade: ShortTrade, *, evidence_keys: tuple[str, ...] = ()):
         if not trade.thesis_id:
             raise ValueError("a non-empty thesis_id is required for idempotent persistence")
         payload = {
@@ -55,16 +101,10 @@ class SupabaseShortTradeStore:
             "note": trade.note,
         }
         url = f"{self.base_url}/rest/v1/ls_virtual_short_trades?on_conflict=cycle_key"
-        headers = {
-            "apikey": self.service_role_key,
-            "Authorization": f"Bearer {self.service_role_key}",
-            "Content-Type": "application/json",
-            "Prefer": "resolution=ignore-duplicates,return=representation",
-        }
-        response = self.session.post(url, json=payload, headers=headers,
-                                     timeout=self.timeout_seconds)
-        if response.status_code < 200 or response.status_code >= 300:
-            raise RuntimeError(f"Supabase trade insert failed: HTTP {response.status_code}: {response.text[:500]}")
+        response = self.session.post(url, json=payload,
+            headers=self._headers(prefer="resolution=ignore-duplicates,return=representation"),
+            timeout=self.timeout_seconds)
+        self._check(response)
         rows = response.json() if response.text.strip() else []
         if not isinstance(rows, list):
             raise RuntimeError("Supabase returned an unexpected insert response")
