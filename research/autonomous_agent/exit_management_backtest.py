@@ -193,11 +193,15 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier, 
     }
 
 
-def run_exit_experiment(payload: dict, tick_scenarios=TICK_SCENARIOS, instrument: str = "si") -> dict:
-    instrument_config = {"si": ("Si quarterly futures", tick_value_si), "mix": ("MIX index futures", 25.0), "sberf": ("SBRF Sberbank futures", 1.0)}
-    if instrument not in instrument_config:
+def instrument_settings(instrument: str) -> tuple[str, float]:
+    settings = {"si": ("Si quarterly futures", tick_value_si), "mix": ("MIX index futures", 25.0), "sberf": ("SBRF Sberbank futures", 1.0)}
+    if instrument not in settings:
         raise ValueError(f"unsupported instrument: {instrument}")
-    instrument_label, tick_value = instrument_config[instrument]
+    return settings[instrument]
+
+
+def run_exit_experiment(payload: dict, tick_scenarios=TICK_SCENARIOS, instrument: str = "si") -> dict:
+    instrument_label, tick_value = instrument_settings(instrument)
     audit = audit_roll_calendar(payload, expiry_buffer_days=7)
     series = build_causal_series(payload, audit)
     readiness = build_readiness_report(payload)
