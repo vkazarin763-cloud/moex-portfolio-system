@@ -24,7 +24,7 @@ def build_downside_snapshot(
 ) -> DownsideSnapshot:
     """Derive 5/20-session returns, drawdown reference and volume ratio.
 
-    Requires 21 common completed sessions and two fresh, timestamped quotes.
+    Requires 21 common completed sessions and one fresh, timestamped share quote.
     Missing sessions are never forward-filled. Fundamental/news flags are left
     false; the research cycle must independently supply point-in-time evidence.
     """
