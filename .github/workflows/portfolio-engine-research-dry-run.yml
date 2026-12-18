@@ -28,24 +28,71 @@ jobs:
           python-version: "3.12"
       - name: Install runtime dependencies
         run: python -m pip install -r requirements.txt
-      - name: Run bounded read-only research cycle
+      - name: Verify Finam permission and probe MOEX history
         shell: bash
         run: |
           python - <<'PY'
           import json
-          from dataclasses import asdict
           from datetime import datetime, timedelta, timezone
-          from portfolio_engine.research_runner import run_configured_news_catalyst_cycle
+          from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
+          from portfolio_engine.data.moex_iss import MoexISSClient
 
+          finam = FinamReadOnlyClient.from_env()
+          session = finam.authenticate()
+          print(json.dumps({
+              "finam_authenticated": True,
+              "finam_session_readonly": session.readonly,
+              "finam_news_fetch": "skipped" if not session.readonly else "permitted",
+              "reason": "Finam token is not marked read-only; news request withheld" if not session.readonly else None,
+          }, ensure_ascii=False))
+          market = MoexISSClient()
+          shares = market.search_shares(limit=15)
+          eligible = [s for s in shares if s.listing_level in (1, 2, 3)
+                      and s.lot_size and s.lot_size > 0 and s.primary_boardid]
           now = datetime.now(timezone.utc)
-          result = run_configured_news_catalyst_cycle(
-              decision_at=now,
-              date_from=(now.date() - timedelta(days=120)).isoformat(),
-              date_till=now.date().isoformat(),
-              persist=False,
-              max_shares=15,
-          )
-          print("READ_ONLY_RESEARCH_SUMMARY")
-          print(json.dumps(asdict(result), ensure_ascii=False, indent=2, default=str))
-          print("SAFETY: persist=false; Finam session verified read-only; no broker order API; no Supabase writes.")
+          date_from = (now.date() - timedelta(days=120)).isoformat()
+          date_till = now.date().isoformat()
+          report = {
+              "moex_discovered_shares": len(shares),
+              "moex_listing_1_3_candidates_in_sample": len(eligible),
+              "benchmark_history": "not_tested",
+              "sample_share_history": "not_tested",
+              "sample_share_quote": "not_tested",
+          }
+          try:
+              benchmark = market.get_daily_candles(
+                  "IMOEX", date_from=date_from, date_till=date_till, market="index")
+              report["benchmark_history"] = {"status": "ok", "candles": len(benchmark)}
+          except Exception as exc:
+              report["benchmark_history"] = {"status": "error", "type": type(exc).__name__}
+          if eligible:
+              share = eligible[0]
+              report["sample_secid"] = share.secid
+              try:
+                  candles = market.get_daily_candles(
+                      share.secid, date_from=date_from, date_till=date_till, market="shares")
+                  report["sample_share_history"] = {"status": "ok", "candles": len(candles)}
+              except Exception as exc:
+                  report["sample_share_history"] = {"status": "error", "type": type(exc).__name__}
+              try:
+                  quote = market.get_share_quote(share.secid, share.primary_boardid)
+                  report["sample_share_quote"] = {
+                      "status": "ok", "has_last": quote.last is not None,
+                      "has_bid": quote.bid is not None, "has_offer": quote.offer is not None,
+                  }
+              except Exception as exc:
+                  report["sample_share_quote"] = {"status": "error", "type": type(exc).__name__}
+          print("LIVE_DATA_PROBE")
+          print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
+          if session.readonly:
+              from dataclasses import asdict
+              from portfolio_engine.research_runner import run_configured_news_catalyst_cycle
+              result = run_configured_news_catalyst_cycle(
+                  decision_at=now, date_from=date_from, date_till=date_till,
+                  persist=False, max_shares=15)
+              print("READ_ONLY_RESEARCH_SUMMARY")
+              print(json.dumps(asdict(result), ensure_ascii=False, indent=2, default=str))
+          else:
+              print("FULL_RESEARCH_CYCLE=BLOCKED: Finam credential must report readonly=true.")
+          print("SAFETY: no order API is implemented or invoked; persist=false; no Supabase writes.")
           PY
