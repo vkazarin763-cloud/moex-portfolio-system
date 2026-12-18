@@ -71,3 +71,10 @@ Only annual/interim/financial-statement classes are marked for downstream financ
 `portfolio_engine.fundamentals.xlsx_extractor.extract_xlsx_metrics` reads XLSX snapshots in read-only/data-only mode and extracts a deliberately narrow set of explicitly labelled metrics: revenue, net income, total assets, equity, total debt and operating cash flow. Each candidate retains its worksheet and exact numeric cell, the matched source label, an explicitly visible period header when found, and unit/currency hints.
 
 Values are returned as Decimal and are never scaled based on a unit hint. The extractor does not infer a missing reporting period, currency or unit, does not fill missing values, and does not calculate financial ratios. Unknown labels are ignored. It enforces file, sheet, row and column limits. The output is a set of reviewable metric candidates, not yet an approved FinancialStatement and not yet eligible for scoring. PDF/OCR extraction and issuer-specific statement layouts remain separate follow-up work.
+
+
+## Downside continuation research screener
+
+`portfolio_engine.downside_screen.assess_downside` ranks MOEX share candidates where a 20-session drawdown, negative 5/20-session momentum, relative underperformance and volume confirmation are corroborated by a negative fundamental or news catalyst. It rejects stale quotes, wide spreads and positive counter-catalysts. Thresholds are explicit and configurable; the result includes a score, reasons and exclusions.
+
+This is a **research shortlist only**. It does not establish that a share is borrowable/shortable at Finam, does not calculate an executable entry/stop/target, does not create a portfolio target and cannot place orders. The caller must supply verified market observations and timestamped fundamental/news evidence. Until live data adapters, short-sale permission/borrow checks, historical validation and execution controls are independently verified, keep it out of live execution.
