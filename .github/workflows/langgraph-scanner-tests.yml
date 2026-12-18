@@ -5,6 +5,7 @@ on:
     paths:
       - "research_agents/**"
       - "tests/test_research_agent_graph.py"
+      - "tests/test_research_agent_universe.py"
       - "tests/test_research_agent_discovery.py"
       - "tests/test_research_agent_ai_review.py"
       - "signal_hub/agents/core.py"
@@ -29,4 +30,4 @@ jobs:
       - name: Install scanner dependencies
         run: python -m pip install -r requirements-agent-scan.txt pytest
       - name: Run isolated LangGraph scanner tests
-        run: python -m pytest -q tests/test_research_agent_graph.py tests/test_research_agent_discovery.py tests/test_research_agent_ai_review.py tests/test_research_agent_storage.py tests/test_adaptive_shadow_ledger.py
+        run: python -m pytest -q tests/test_research_agent_graph.py tests/test_research_agent_universe.py tests/test_research_agent_discovery.py tests/test_research_agent_ai_review.py tests/test_research_agent_storage.py tests/test_adaptive_shadow_ledger.py
