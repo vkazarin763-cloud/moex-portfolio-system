@@ -10,3 +10,5 @@ The check requests zero rows and never prints credentials or response bodies.
 It does not insert, update, or delete data. It is not a trading workflow.
 
 Credential diagnostics also report only the key format prefix and a sanitized API error message. Never paste the key into logs or chat.
+
+Latest verification run should use the current workflow revision after diagnostic updates.
