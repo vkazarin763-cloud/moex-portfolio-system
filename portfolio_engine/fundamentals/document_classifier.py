@@ -75,7 +75,7 @@ def classify_disclosure(title: str, section: str = "") -> ClassifiedDocument:
     elif any(term in text for term in ("дивиденд", "рекомендации по распределению прибыли")):
         kind = DocumentKind.DIVIDEND
         matched.append("dividend")
-    elif any(term in text for term in ("существенный факт", "раскрытие инсайдерской информации", "material event")):
+    elif any(term in text for term in ("существенный факт", "существенного факта", "раскрытие инсайдерской информации", "material event")):
         kind = DocumentKind.MATERIAL_EVENT
         matched.append("material_event")
     elif any(term in text for term in ("реорганизац", "конвертац", "дроблен", "обратный выкуп", "corporate action")):
