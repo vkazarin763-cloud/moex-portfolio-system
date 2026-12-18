@@ -36,7 +36,8 @@ class SupabaseShortTradeStoreTests(unittest.TestCase):
         session = FakeSession(FakeResponse(rows=[{"trade_id": "id"}], text='[{"trade_id":"id"}]'))
         store = SupabaseShortTradeStore("https://example.supabase.co", "server-secret", session)
         self.assertTrue(store.save_if_new(self.trade(), evidence_keys=("N:finam:42:1",)))
-        url, payload, headers, timeout = session.calls[0]
+        method, url, payload, headers, timeout = session.calls[0]
+        self.assertEqual(method, "POST")
         self.assertIn("on_conflict=cycle_key", url)
         self.assertEqual(payload["cycle_key"], "abc123")
         self.assertEqual(payload["evidence_keys"], ["N:finam:42:1"])
