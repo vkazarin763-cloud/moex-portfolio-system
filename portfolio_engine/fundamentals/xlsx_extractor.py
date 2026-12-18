@@ -107,7 +107,6 @@ def extract_xlsx_metrics(content: bytes, *, max_bytes: int = MAX_WORKBOOK_BYTES)
                             metric, label, value, sheet.title, candidate.coordinate,
                             period.group(0) if period else None, unit, currency,
                         ))
-                        break
     finally:
         workbook.close()
     return tuple(output)
