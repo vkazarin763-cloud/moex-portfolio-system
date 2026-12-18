@@ -45,3 +45,28 @@ create table if not exists ls_execution_audit (
   detail jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
+
+
+-- Immutable point-in-time issuer financial statement snapshots.
+create table if not exists ls_financial_statements (
+  id uuid primary key default gen_random_uuid(),
+  issuer_id text not null,
+  instrument text not null,
+  statement_type text not null check (statement_type in ('IFRS','RAS','unknown')),
+  period_start timestamptz not null,
+  period_end timestamptz not null,
+  published_at timestamptz not null,
+  retrieved_at timestamptz not null,
+  currency text not null,
+  measurement_unit text not null,
+  metrics jsonb not null,
+  source_url text not null,
+  source_hash text not null,
+  revision integer not null default 1 check (revision > 0),
+  created_at timestamptz not null default now(),
+  check (period_start < period_end),
+  check (published_at <= retrieved_at),
+  unique (instrument, statement_type, period_start, period_end, source_hash)
+);
+create index if not exists ls_financial_statements_pit_idx
+  on ls_financial_statements (instrument, published_at, retrieved_at);
