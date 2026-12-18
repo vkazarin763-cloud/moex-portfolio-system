@@ -134,3 +134,12 @@ create table if not exists ls_virtual_short_trades (
 );
 create index if not exists ls_virtual_short_trades_state_time_idx
   on ls_virtual_short_trades (state, opened_at desc);
+
+
+-- Atomic idempotency key and source trace for persisted research-cycle trades.
+-- Nullable for legacy rows; every newly persisted cycle trade supplies a key.
+alter table ls_virtual_short_trades
+  add column if not exists cycle_key text,
+  add column if not exists evidence_keys text[] not null default '{}';
+create unique index if not exists ls_virtual_short_trades_cycle_key_uidx
+  on ls_virtual_short_trades (cycle_key);
