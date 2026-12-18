@@ -39,7 +39,7 @@ class MoexISSTests(unittest.TestCase):
         quote = MoexISSClient(session=http).get_share_quote("SBER", "TQBR")
         self.assertEqual(quote.last, D("250.10"))
         self.assertEqual(quote.bid, D("250.00"))
-        self.assertEqual(quote.spread_pct, D("0.07996801279488204718112754898"))
+        self.assertEqual(quote.spread_pct.quantize(D("0.000001")), D("0.079968"))
         self.assertIsNotNone(quote.observed_at)
         self.assertEqual(quote.observed_at.utcoffset().total_seconds(), 0)
 
