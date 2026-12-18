@@ -49,6 +49,29 @@ class FinamReadOnlyTests(unittest.TestCase):
         self.assertEqual(account.positions[0].symbol, "SBER@MISX")
         self.assertEqual(account.positions[0].quantity, D("1"))
 
+
+    def test_news_history_uses_publication_interval_and_cursor(self):
+        http = FakeSession([{"items": [{"id": 7, "published_at": {"seconds": 1}}], "next_cursor": "next"}])
+        client = FinamReadOnlyClient("secret", session=http)
+        client._access_token = "jwt"
+        from datetime import datetime, timezone
+        result = client.get_news_history(
+            datetime(2026, 12, 1, tzinfo=timezone.utc),
+            datetime(2026, 12, 2, tzinfo=timezone.utc),
+            symbols=("SBER@MISX",), page_size=20, cursor="prev",
+        )
+        self.assertEqual(result["next_cursor"], "next")
+        self.assertEqual(http.calls[0][1], "https://api.finam.ru/v1/news/history")
+        self.assertEqual(http.calls[0][2]["params"]["cursor"], "prev")
+        self.assertEqual(http.calls[0][2]["params"]["time_range.from"], "2026-12-01T00:00:00Z")
+
+    def test_news_history_rejects_naive_or_invalid_interval(self):
+        from datetime import datetime, timezone
+        client = FinamReadOnlyClient("secret", session=FakeSession([]))
+        client._access_token = "jwt"
+        with self.assertRaises(ValueError):
+            client.get_news_history(datetime(2026, 12, 1), datetime(2026, 12, 2, tzinfo=timezone.utc))
+
     def test_account_read_requires_authentication(self):
         client = FinamReadOnlyClient("secret", session=FakeSession([]))
         with self.assertRaises(FinamAPIError):
