@@ -1,4 +1,4 @@
-name: Supabase connection check
+name: Supabase connection and lifecycle check
 
 on:
   push:
@@ -16,70 +16,49 @@ jobs:
   verify-server-credentials:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 4
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
       - name: Validate credentials and private table access
         shell: bash
         run: |
           python - <<'PY'
-          import os
-          import sys
-          import urllib.error
-          import urllib.request
-
+          import os, sys, json, urllib.error, urllib.request
           base = os.environ.get("SUPABASE_URL", "").rstrip("/")
           key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
-          missing = [name for name, value in (
-              ("SUPABASE_URL", base),
-              ("SUPABASE_SERVICE_ROLE_KEY", key),
-          ) if not value]
-          if missing:
-              print("Missing repository Actions secret(s): " + ", ".join(missing))
+          if not base.startswith("https://") or not key:
+              print("Missing or invalid server-side Supabase credentials")
               sys.exit(1)
-          if not base.startswith("https://"):
-              print("SUPABASE_URL must be an HTTPS project URL")
-              sys.exit(1)
-          key_kind = ("sb_secret" if key.startswith("sb_secret_") else
-                      "sb_publishable" if key.startswith("sb_publishable_") else
-                      "legacy_jwt" if key.startswith("eyJ") else "unknown")
-          print(f"Credential format detected: {key_kind}; key value is never displayed")
-
-          checks = (
-              ("ls_virtual_short_trades", "trade_id"),
-              ("ls_virtual_short_marks", "id"),
-          )
-          for table, field in checks:
-              url = f"{base}/rest/v1/{table}?select={field}&limit=0"
-              headers = {
-                  "apikey": key,
-                  "Accept": "application/json",
-              }
-              # New sb_secret_* keys are API keys, not JWTs.
+          kind = ("sb_secret" if key.startswith("sb_secret_") else
+                  "sb_publishable" if key.startswith("sb_publishable_") else
+                  "legacy_jwt" if key.startswith("eyJ") else "unknown")
+          print(f"Credential format detected: {kind}; key value is never displayed")
+          for table, field in (("ls_virtual_short_trades", "trade_id"),
+                               ("ls_virtual_short_marks", "id")):
+              headers = {"apikey": key, "Accept": "application/json"}
               if not key.startswith("sb_secret_"):
                   headers["Authorization"] = f"Bearer {key}"
-              request = urllib.request.Request(url, headers=headers)
+              req = urllib.request.Request(
+                  f"{base}/rest/v1/{table}?select={field}&limit=0", headers=headers)
               try:
-                  with urllib.request.urlopen(request, timeout=15) as response:
+                  with urllib.request.urlopen(req, timeout=15) as response:
                       if response.status != 200:
-                          print(f"{table}: unexpected HTTP {response.status}")
-                          sys.exit(1)
-                      print(f"{table}: service-role access OK (HTTP 200, no rows requested)")
+                          raise RuntimeError(f"{table}: unexpected HTTP {response.status}")
+                      print(f"{table}: access OK (HTTP 200)")
               except urllib.error.HTTPError as exc:
                   try:
-                      import json
                       payload = json.loads(exc.read().decode("utf-8", "replace"))
-                      code = payload.get("code", "not_provided") if isinstance(payload, dict) else "not_json"
-                      message = payload.get("message", "no_message") if isinstance(payload, dict) else "no_message"
-                      safe_message = str(message)[:180].replace(key, "[REDACTED]")
-                      print(f"{table}: HTTP {exc.code}; API code={code}; message={safe_message}")
+                      code = payload.get("code", "unknown")
+                      message = str(payload.get("message", "request failed"))[:160].replace(key, "[REDACTED]")
                   except Exception:
-                      print(f"{table}: HTTP {exc.code}; error response could not be safely parsed")
+                      code, message = "unknown", "response suppressed"
+                  print(f"{table}: HTTP {exc.code}; API code={code}; message={message}")
                   sys.exit(1)
-              except Exception as exc:
-                  print(f"{table}: connection failed ({type(exc).__name__}); details suppressed")
-                  sys.exit(1)
-          print("Supabase server credentials verified. No data was read or written.")
           PY
+      - name: Run isolated virtual-trade lifecycle smoke test
+        shell: bash
+        run: python -m portfolio_engine.storage.supabase_lifecycle_smoke
