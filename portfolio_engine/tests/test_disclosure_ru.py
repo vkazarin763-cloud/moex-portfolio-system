@@ -1,4 +1,5 @@
 import unittest
+from hashlib import sha256
 from datetime import date
 from unittest.mock import Mock
 
@@ -50,6 +51,37 @@ class DisclosureParserTests(unittest.TestCase):
         client = DisclosureRuClient(session=Mock())
         with self.assertRaises(ValueError):
             client.list_documents("SBER")
+
+
+    def test_download_snapshot_hashes_original_bytes(self):
+        session = Mock()
+        response = Mock()
+        response.headers = {"Content-Length": "7"}
+        response.iter_content.return_value = [b"pdfdata"]
+        session.get.return_value = response
+        snapshot = DisclosureRuClient(session=session).download_snapshot(
+            "https://www.disclosure.ru/issuer/GetFileMD5?md5=abc123"
+        )
+        self.assertEqual(snapshot.content, b"pdfdata")
+        self.assertEqual(snapshot.content_sha256, sha256(b"pdfdata").hexdigest())
+        self.assertIsNotNone(snapshot.retrieved_at.tzinfo)
+
+    def test_download_rejects_non_official_host_before_network(self):
+        session = Mock()
+        client = DisclosureRuClient(session=session)
+        with self.assertRaises(ValueError):
+            client.download_snapshot("https://example.com/report.pdf")
+        session.get.assert_not_called()
+
+    def test_download_enforces_streamed_size_limit(self):
+        session = Mock()
+        response = Mock()
+        response.headers = {}
+        response.iter_content.return_value = [b"1234", b"5678"]
+        session.get.return_value = response
+        client = DisclosureRuClient(session=session, max_document_bytes=5)
+        with self.assertRaises(ValueError):
+            client.download_snapshot("https://www.disclosure.ru/issuer/GetFileMD5?md5=abc123")
 
     def test_empty_or_changed_markup_fails_closed(self):
         with self.assertRaises(ValueError):
