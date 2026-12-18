@@ -8,17 +8,9 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from typing import Protocol
-from urllib.parse import quote
-
 import requests
 
 from portfolio_engine.virtual_short_ledger import ShortTrade
-
-
-class HttpResponse(Protocol):
-    status_code: int
-    text: str
-    def json(self): ...
 
 
 class HttpSession(Protocol):
