@@ -12,6 +12,7 @@ from hashlib import sha256
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
 from zoneinfo import ZoneInfo
+import re
 
 import requests
 
@@ -55,27 +56,30 @@ class _DisclosureHTMLParser(HTMLParser):
         self._table_depth = 0
         self._in_doc_table = False
         self._doc_table_depth = 0
+        self._current_rows: list[list[tuple[str, list[str]]]] = []
         self._row: list[tuple[str, list[str]]] | None = None
         self._cell_text: list[str] | None = None
         self._cell_links: list[str] | None = None
         self._capture_issuer = False
         self._issuer_text: list[str] = []
         self._heading_text: list[str] = []
-        self._in_heading = False
+        self._heading_depth = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attrs_dict = dict(attrs)
-        if tag == "p" and attrs_dict.get("align") == "center":
+        if tag == "p" and (attrs_dict.get("align") or "").casefold() == "center":
             self._capture_issuer = True
             self._issuer_text = []
         if tag in {"b", "u"} and not self._in_doc_table:
-            self._in_heading = True
-            self._heading_text = []
+            self._heading_depth += 1
+            if self._heading_depth == 1:
+                self._heading_text = []
         if tag == "table":
             self._table_depth += 1
-            if attrs_dict.get("class") == "doctable":
+            if "doctable" in (attrs_dict.get("class") or "").split():
                 self._in_doc_table = True
                 self._doc_table_depth = self._table_depth
+                self._current_rows = []
         elif self._in_doc_table and tag == "tr" and self._table_depth == self._doc_table_depth:
             self._row = []
         elif self._in_doc_table and tag == "td" and self._row is not None:
@@ -90,26 +94,24 @@ class _DisclosureHTMLParser(HTMLParser):
         if tag == "p" and self._capture_issuer:
             self.issuer_name = " ".join("".join(self._issuer_text).split())
             self._capture_issuer = False
-        if tag in {"b", "u"} and self._in_heading:
-            heading = " ".join("".join(self._heading_text).split())
-            if heading and len(heading) > 4:
-                self._section = heading.strip(" :")
-            self._in_heading = False
+        if tag in {"b", "u"} and self._heading_depth:
+            self._heading_depth -= 1
+            if self._heading_depth == 0:
+                heading = " ".join("".join(self._heading_text).split())
+                if heading and len(heading) > 4:
+                    self._section = heading.strip(" :")
         if tag == "td" and self._cell_text is not None and self._row is not None:
-            text = " ".join("".join(self._cell_text).split())
-            self._row.append((text, self._cell_links or []))
+            cell_text = " ".join("".join(self._cell_text).split())
+            self._row.append((cell_text, self._cell_links or []))
             self._cell_text = None
             self._cell_links = None
         elif tag == "tr" and self._row is not None:
             if self._row:
-                if not hasattr(self, "_current_rows"):
-                    self._current_rows = []
                 self._current_rows.append(self._row)
             self._row = None
         elif tag == "table":
             if self._in_doc_table and self._table_depth == self._doc_table_depth:
-                rows = getattr(self, "_current_rows", [])
-                self.sections.append((self._section, rows))
+                self.sections.append((self._section, self._current_rows))
                 self._current_rows = []
                 self._in_doc_table = False
             self._table_depth = max(0, self._table_depth - 1)
@@ -117,15 +119,14 @@ class _DisclosureHTMLParser(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self._capture_issuer:
             self._issuer_text.append(data)
-        if self._in_heading:
+        if self._heading_depth:
             self._heading_text.append(data)
         if self._cell_text is not None:
             self._cell_text.append(data)
 
 
 def _parse_date(value: str) -> date | None:
-    import re
-    match = re.search(r"(?<!\\d)(\\d{2}\\.\\d{2}\\.\\d{4})(?!\\d)", value)
+    match = re.search(r"(?<!\d)(\d{2}\.\d{2}\.\d{4})(?!\d)", value)
     if not match:
         return None
     try:
@@ -163,7 +164,11 @@ def parse_issuer_index(html: str, page_url: str) -> list[DisclosureDocument]:
             published = _parse_date(row[publication_index][0])
             if not title or not published:
                 continue
-            trigger = _parse_date(row[trigger_index][0]) if trigger_index is not None and trigger_index < len(row) else None
+            trigger = (
+                _parse_date(row[trigger_index][0])
+                if trigger_index is not None and trigger_index < len(row)
+                else None
+            )
             links = [link for _, cell_links in row for link in cell_links]
             document_link = next(
                 (link for link in links if "GetFileMD5" in link or "GetNews" in link),
@@ -181,6 +186,8 @@ def parse_issuer_index(html: str, page_url: str) -> list[DisclosureDocument]:
                 document_url=urljoin(page_url, document_link),
                 trigger_on=trigger,
             ))
+    if not documents:
+        raise ValueError("no dated issuer documents found; page may be missing or markup changed")
     return documents
 
 
@@ -206,10 +213,7 @@ class DisclosureRuClient:
         response = self.session.get(url, timeout=self.timeout)
         response.raise_for_status()
         response.encoding = response.apparent_encoding or response.encoding
-        documents = parse_issuer_index(response.text, url)
-        if not documents:
-            raise ValueError("no dated issuer documents found; page may be missing or markup changed")
-        return documents
+        return parse_issuer_index(response.text, url)
 
     def download_snapshot(self, document_url: str) -> DocumentSnapshot:
         """Download a disclosure file without following redirects off-domain."""
@@ -229,12 +233,13 @@ class DisclosureRuClient:
             declared_size = response.headers.get("Content-Length")
             if declared_size:
                 try:
-                    if int(declared_size) > self.max_document_bytes:
-                        raise ValueError("disclosure document exceeds configured size limit")
-                except ValueError as exc:
-                    if str(exc) == "disclosure document exceeds configured size limit":
-                        raise
+                    declared_size_int = int(declared_size)
+                except (TypeError, ValueError):
                     raise ValueError("disclosure document has an invalid Content-Length") from None
+                if declared_size_int < 0:
+                    raise ValueError("disclosure document has an invalid Content-Length")
+                if declared_size_int > self.max_document_bytes:
+                    raise ValueError("disclosure document exceeds configured size limit")
             chunks: list[bytes] = []
             total = 0
             for chunk in response.iter_content(chunk_size=64 * 1024):
