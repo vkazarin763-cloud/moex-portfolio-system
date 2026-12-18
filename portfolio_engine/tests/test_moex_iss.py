@@ -56,5 +56,40 @@ class MoexISSTests(unittest.TestCase):
         self.assertEqual(http.calls, [])
 
 
+
+    def test_daily_candles_parse_decimal_values_and_paginate(self):
+        columns = ["begin", "end", "open", "high", "low", "close", "volume", "value"]
+        first = ["2026-12-17 10:00:00", "2026-12-17 18:50:00",
+                 "100", "110", "95", "105", "1000", "105000"]
+        second = ["2026-12-18 10:00:00", "2026-12-18 18:50:00",
+                  "105", "112", "103", "110", "1200", "132000"]
+        http = FakeSession([
+            {"candles": {"columns": columns, "data": [first]}},
+            {"candles": {"columns": columns, "data": [second]}},
+        ])
+        candles = MoexISSClient(session=http).get_daily_candles(
+            "SBER", date_from="2026-12-17", date_till="2026-12-18", limit=1)
+        self.assertEqual(len(candles), 2)
+        self.assertEqual(candles[0].close, D("105"))
+        self.assertEqual(candles[1].volume, D("1200"))
+        self.assertEqual(http.calls[0][1]["params"]["interval"], 24)
+        self.assertEqual(http.calls[1][1]["params"]["start"], 1)
+
+    def test_daily_candles_reject_invalid_ohlc(self):
+        columns = ["begin", "end", "open", "high", "low", "close", "volume", "value"]
+        bad = ["2026-12-18 10:00:00", "2026-12-18 18:50:00",
+               "100", "90", "95", "105", "1000", "105000"]
+        http = FakeSession([{"candles": {"columns": columns, "data": [bad]}}])
+        with self.assertRaises(MoexISSError):
+            MoexISSClient(session=http).get_daily_candles(
+                "SBER", date_from="2026-12-18", date_till="2026-12-18")
+
+    def test_daily_candles_validate_date_range_before_network(self):
+        http = FakeSession([])
+        with self.assertRaises(ValueError):
+            MoexISSClient(session=http).get_daily_candles(
+                "SBER", date_from="2026-12-19", date_till="2026-12-18")
+        self.assertEqual(http.calls, [])
+
 if __name__ == "__main__":
     unittest.main()
