@@ -47,3 +47,39 @@ test before configuring the runtime secrets.
 
 Live Finam execution remains disabled. This adapter persists virtual research
 trades only.
+
+
+## Security follow-up before production connection
+
+The migration has been applied to the connected Supabase project and the two
+unique indexes were verified. A post-migration security inspection found that
+RLS is enabled for `ls_virtual_short_trades` and `ls_virtual_short_marks`,
+but disabled for seven other engine tables. Those seven tables must not be
+used from a browser/client role. The following remediation is prepared but
+**has not been applied** because it changes access controls; review and approve
+it before enabling the runtime:
+
+```sql
+alter table public.ls_portfolios enable row level security;
+alter table public.ls_assessments enable row level security;
+alter table public.ls_portfolio_targets enable row level security;
+alter table public.ls_execution_audit enable row level security;
+alter table public.ls_financial_statements enable row level security;
+alter table public.ls_news_events enable row level security;
+alter table public.ls_market_snapshots enable row level security;
+
+revoke all on table public.ls_portfolios, public.ls_assessments,
+  public.ls_portfolio_targets, public.ls_execution_audit,
+  public.ls_financial_statements, public.ls_news_events,
+  public.ls_market_snapshots from anon, authenticated;
+grant all on table public.ls_portfolios, public.ls_assessments,
+  public.ls_portfolio_targets, public.ls_execution_audit,
+  public.ls_financial_statements, public.ls_news_events,
+  public.ls_market_snapshots to service_role;
+```
+
+No client policies are intended: this is server-only research storage. The
+connected project currently has no rows in the new tables. Do not configure
+the production worker until this access-control remediation has been reviewed,
+and the service-role secret is present only in protected GitHub Actions
+secrets. The live Finam execution path remains disabled.
