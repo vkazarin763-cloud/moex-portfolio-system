@@ -7,10 +7,11 @@ the publication date. It does not parse financial metrics from PDFs yet.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timezone
+from hashlib import sha256
 from html.parser import HTMLParser
 from typing import Iterable
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 import requests
@@ -18,6 +19,14 @@ import requests
 
 BASE_URL = "https://www.disclosure.ru/"
 MOSCOW = ZoneInfo("Europe/Moscow")
+
+
+@dataclass(frozen=True)
+class DocumentSnapshot:
+    source_url: str
+    retrieved_at: datetime
+    content_sha256: str
+    content: bytes
 
 
 @dataclass(frozen=True)
@@ -178,9 +187,12 @@ def parse_issuer_index(html: str, page_url: str) -> list[DisclosureDocument]:
 class DisclosureRuClient:
     """Fetch issuer document indexes; no credentials and no order capabilities."""
 
-    def __init__(self, session: requests.Session | None = None, timeout: float = 20.0) -> None:
+    def __init__(self, session: requests.Session | None = None, timeout: float = 20.0, max_document_bytes: int = 30_000_000) -> None:
         self.session = session or requests.Session()
         self.timeout = timeout
+        self.max_document_bytes = max_document_bytes
+        if max_document_bytes < 1:
+            raise ValueError("max_document_bytes must be positive")
         self.session.headers.setdefault("User-Agent", "MOEX-Portfolio-Research/0.1 (+read-only)")
 
     @staticmethod
@@ -198,3 +210,32 @@ class DisclosureRuClient:
         if not documents:
             raise ValueError("no dated issuer documents found; page may be missing or markup changed")
         return documents
+
+    def download_snapshot(self, document_url: str) -> DocumentSnapshot:
+        """Download a disclosure file with a strict host and size boundary."""
+        parsed = urlparse(document_url)
+        if parsed.scheme != "https" or parsed.hostname not in {"www.disclosure.ru", "disclosure.ru"}:
+            raise ValueError("document URL must use the official disclosure.ru HTTPS host")
+        response = self.session.get(document_url, timeout=self.timeout, stream=True)
+        response.raise_for_status()
+        declared_size = response.headers.get("Content-Length")
+        if declared_size and int(declared_size) > self.max_document_bytes:
+            raise ValueError("disclosure document exceeds configured size limit")
+        chunks: list[bytes] = []
+        total = 0
+        for chunk in response.iter_content(chunk_size=64 * 1024):
+            if not chunk:
+                continue
+            total += len(chunk)
+            if total > self.max_document_bytes:
+                raise ValueError("disclosure document exceeds configured size limit")
+            chunks.append(chunk)
+        content = b"".join(chunks)
+        if not content:
+            raise ValueError("disclosure document download was empty")
+        return DocumentSnapshot(
+            source_url=document_url,
+            retrieved_at=datetime.now(timezone.utc),
+            content_sha256=sha256(content).hexdigest(),
+            content=content,
+        )
