@@ -24,7 +24,7 @@ jobs:
       - name: Install read-only research dependencies
         run: python -m pip install pytest requests pip-system-certs
       - name: Run focused research-agent tests
-        run: python -m pytest -q tests/test_autonomous_regime_selector.py tests/test_autonomous_strategy_batch.py tests/test_fetch_mix_roll_history.py tests/test_mix_cross_validation.py tests/test_fetch_sberf_roll_history.py tests/test_sberf_cross_validation.py tests/test_history_audit_retries.py tests/test_agent_council.py tests/test_exit_management_data.py tests/test_exit_management_backtest.py
+        run: python -m pytest -q tests/test_autonomous_regime_selector.py tests/test_autonomous_strategy_batch.py tests/test_fetch_mix_roll_history.py tests/test_mix_cross_validation.py tests/test_fetch_sberf_roll_history.py tests/test_sberf_cross_validation.py tests/test_history_audit_retries.py tests/test_agent_council.py tests/test_exit_management_data.py tests/test_exit_management_backtest.py tests/test_si_regime_exit_research.py
       - name: Install official Russian Trusted CA certificates
         shell: bash
         run: |
