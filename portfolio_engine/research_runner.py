@@ -130,14 +130,18 @@ def run_news_catalyst_downside_cycle(
 
 def run_configured_news_catalyst_cycle(
     *, decision_at: datetime, date_from: str, date_till: str,
-    persist: bool = False,
+    persist: bool = False, max_shares: int = 500,
 ) -> ResearchRunSummary:
     """Build read-only MOEX/Finam clients from server environment configuration."""
+    if persist:
+        raise ValueError("Configured research runner is read-only; persistence is disabled")
     market = MoexISSClient()
     news = FinamReadOnlyClient.from_env()
-    news.authenticate()
-    store = SupabaseShortTradeStore.from_env() if persist else None
+    session = news.authenticate()
+    if not session.readonly:
+        raise RuntimeError("Finam session is not explicitly marked read-only")
     return run_news_catalyst_downside_cycle(
         market, news, decision_at=decision_at, date_from=date_from,
-        date_till=date_till, persist=persist, trade_store=store,
+        date_till=date_till, persist=False, trade_store=None,
+        max_shares=max_shares,
     )
