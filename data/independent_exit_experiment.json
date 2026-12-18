@@ -16372,13 +16372,12 @@
       },
       "h1_data_quality": {
         "invalid_or_unparseable": 0,
-        "unfinished_or_snapshot": 0
+        "unfinished_or_snapshot": 1
       },
-      "h1_status": "tracking",
+      "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-18T07:00:00+00:00",
       "last_closed_h1": 26.1,
-      "last_processed_h1_at": "2026-12-18T07:00:00+00:00",
-      "last_data_error": "HTTPError: 429 Client Error: Too Many Requests for url: https://api.finam.ru/v1/instruments/IBH7@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-18T08%3A09%3A27.872828Z&interval"
+      "last_processed_h1_at": "2026-12-18T07:00:00+00:00"
     },
     {
       "experiment_id": "4d46ac4369df8f53e45b16eb0b4df758d7438eeadfeaf1687159ea47ead83b06",
@@ -22353,8 +22352,8 @@
       "last_closed_h1": 4776.0
     }
   ],
-  "updated_at": "2026-12-18T08:09:27.872828+00:00",
-  "last_run_id": "50252897909",
+  "updated_at": "2026-12-18T08:11:24.164819+00:00",
+  "last_run_id": "50253567962",
   "summary": {
     "baseline_tp3": {
       "trades": 253,
