@@ -57,3 +57,10 @@ The snapshot downloader stores the exact response bytes in memory with a SHA-256
 The mapping layer intentionally does **not** infer legal identity from ticker names, brand names, fuzzy text matches or an unverified `emitent_id`. The MOEX ISS securities fields currently collected by this project do not yet establish a verified INN link. A mapping must be populated from an official registry or issuer disclosure and reviewed before it can be used. Missing or duplicate SECID mappings raise an error instead of selecting an arbitrary issuer.
 
 This is an identity-control primitive, not a populated issuer directory. No company should enter fundamental scoring until its mapping has been verified and its evidence snapshot retained.
+
+
+## Disclosure document classification
+
+`portfolio_engine.fundamentals.document_classifier.classify_disclosure` classifies disclosure titles conservatively into annual reports, interim reports, financial statements, audit reports, material events, dividends, corporate actions and other documents. It separately records IFRS/RAS/unknown basis, an explicitly stated reporting year/quarter, audit markers and the matched title terms.
+
+Only annual/interim/financial-statement classes are marked for downstream financial extraction. This is a routing hint, not proof that the file contains parseable statements. Classification never creates metric values, publication timestamps or issuer identity. Unknown titles remain `other`; title-based RAS detection deliberately avoids broad substring matches.
