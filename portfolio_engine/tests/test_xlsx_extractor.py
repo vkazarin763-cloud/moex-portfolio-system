@@ -14,10 +14,12 @@ def workbook_bytes():
 
 class XlsxExtractorTests(unittest.TestCase):
     def test_extracts_labelled_values_with_provenance(self):
-        items=extract_xlsx_metrics(workbook_bytes()); self.assertEqual(len(items),4)
+        items=extract_xlsx_metrics(workbook_bytes()); self.assertEqual(len(items),5)
         self.assertEqual(items[0].metric,"revenue"); self.assertEqual(items[0].value,D("1250.5"))
         self.assertEqual(items[0].cell,"B2"); self.assertEqual(items[0].period_label,"2024")
         self.assertEqual(items[0].unit_hint,"million"); self.assertEqual(items[0].currency_hint,"RUB")
+        revenue_2023=next(x for x in items if x.metric=="revenue" and x.cell=="C2")
+        self.assertEqual(revenue_2023.value,D("1100")); self.assertEqual(revenue_2023.period_label,"2023")
     def test_parentheses_are_negative(self):
         item=next(x for x in extract_xlsx_metrics(workbook_bytes()) if x.metric=="net_income")
         self.assertEqual(item.value,D("-25.4"))
