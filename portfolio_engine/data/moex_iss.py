@@ -170,7 +170,7 @@ class MoexISSClient:
             observed_at=_parse_moex_time(row.get("SYSTIME")),
         )
     def get_daily_candles(self, secid: str, *, date_from: str,
-                          date_till: str, limit: int = 100, max_pages: int = 20
+                          date_till: str, market: str = "shares", limit: int = 100, max_pages: int = 20
                           ) -> tuple["MoexDailyCandle", ...]:
         """Fetch completed daily candles with bounded pagination; no synthetic fills.
 
@@ -180,9 +180,10 @@ class MoexISSClient:
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_from or "") or not re.fullmatch(
                 r"\d{4}-\d{2}-\d{2}", date_till or "") or date_from > date_till:
             raise ValueError("date_from and date_till must be ordered YYYY-MM-DD dates")
-        if not secid.strip() or not 1 <= limit <= 500 or not 1 <= max_pages <= 100:
-            raise ValueError("valid secid, limit and max_pages are required")
-        path = f"engines/stock/markets/shares/securities/{secid}/candles.json"
+        if (not secid.strip() or market not in {"shares", "index"}
+                or not 1 <= limit <= 500 or not 1 <= max_pages <= 100):
+            raise ValueError("valid secid, market, limit and max_pages are required")
+        path = f"engines/stock/markets/{market}/securities/{secid}/candles.json"
         found: dict[datetime, MoexDailyCandle] = {}
         start = 0
         for _ in range(max_pages):
