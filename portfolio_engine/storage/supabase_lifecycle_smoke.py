@@ -52,9 +52,6 @@ trade_id = str(uuid.uuid4())
 duplicate_trade_id = str(uuid.uuid4())
 cycle_key = f"smoke-test:{uuid.uuid4()}"
 observed_at = datetime.now(timezone.utc).isoformat()
-created_trade = False
-created_mark = False
-
 trade = {
     "trade_id": trade_id,
     "instrument": "SMOKE_TEST",
@@ -87,7 +84,6 @@ try:
         trade, "resolution=ignore-duplicates,return=representation")
     if status not in (200, 201) or len(rows) != 1:
         raise RuntimeError("Initial virtual trade insert was not confirmed")
-    created_trade = True
     print("PASS: synthetic virtual trade created")
 
     duplicate = dict(trade, trade_id=duplicate_trade_id)
@@ -103,7 +99,6 @@ try:
         mark, "resolution=ignore-duplicates,return=representation")
     if len(mark_rows) != 1:
         raise RuntimeError("Initial mark insert was not confirmed")
-    created_mark = True
     print("PASS: mark-to-market snapshot created")
 
     _, duplicate_mark_rows = request("POST", "ls_virtual_short_marks",
