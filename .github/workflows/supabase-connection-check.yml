@@ -49,11 +49,14 @@ jobs:
           )
           for table, field in checks:
               url = f"{base}/rest/v1/{table}?select={field}&limit=0"
-              request = urllib.request.Request(url, headers={
+              headers = {
                   "apikey": key,
-                  "Authorization": f"Bearer {key}",
                   "Accept": "application/json",
-              })
+              }
+              # New sb_secret_* keys are API keys, not JWTs.
+              if not key.startswith("sb_secret_"):
+                  headers["Authorization"] = f"Bearer {key}"
+              request = urllib.request.Request(url, headers=headers)
               try:
                   with urllib.request.urlopen(request, timeout=15) as response:
                       if response.status != 200:
