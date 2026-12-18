@@ -113,8 +113,11 @@ class MoexISSClient:
                                      params=query, timeout=self.timeout)
             response.raise_for_status()
             payload = response.json()
+        except requests.HTTPError as exc:
+            status = exc.response.status_code if exc.response is not None else "unknown"
+            raise MoexISSError(f"MOEX ISS HTTP {status} for {path}") from None
         except (requests.RequestException, ValueError):
-            raise MoexISSError(f"MOEX ISS request failed: {path}") from None
+            raise MoexISSError(f"MOEX ISS transport/JSON failure: {path}") from None
         # Keep the default columns/data JSON format. The extended format returns
         # a list of objects and is not compatible with the strict _rows parser.
         if not isinstance(payload, dict):
