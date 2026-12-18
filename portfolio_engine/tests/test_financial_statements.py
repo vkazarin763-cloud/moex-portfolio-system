@@ -18,7 +18,7 @@ class FinancialStatementTests(unittest.TestCase):
             retrieved_at=datetime(2026, 3, 2, tzinfo=UTC),
             currency="RUB", unit="million",
             metrics={"revenue": D("1000"), "net_income": D("120")},
-            source_url="https://issuer.example/report.pdf", source_hash="sha256:abc",
+            source_url="https://issuer.example/report.pdf", source_hash="a" * 64,
         )
         values.update(overrides)
         return FinancialStatement(**values)
@@ -35,6 +35,26 @@ class FinancialStatementTests(unittest.TestCase):
     def test_naive_timestamp_is_rejected(self):
         with self.assertRaises(ValueError):
             self.make_statement(published_at=datetime(2026, 3, 1))
+
+    def test_source_hash_must_be_sha256(self):
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            self.make_statement(source_hash="sha256:abc")
+
+    def test_non_https_source_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "HTTPS"):
+            self.make_statement(source_url="http://issuer.example/report.pdf")
+
+    def test_metrics_are_immutable_after_construction(self):
+        metrics = {"revenue": D("1000")}
+        statement = self.make_statement(metrics=metrics)
+        metrics["revenue"] = D("0")
+        self.assertEqual(statement.metrics["revenue"], D("1000"))
+        with self.assertRaises(TypeError):
+            statement.metrics["revenue"] = D("1")
+
+    def test_non_finite_decimal_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "finite Decimal"):
+            self.make_statement(metrics={"revenue": D("NaN")})
 
     def test_metric_values_must_be_decimal(self):
         with self.assertRaises(ValueError):
