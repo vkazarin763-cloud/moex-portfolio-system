@@ -27,3 +27,11 @@ python -m unittest portfolio_engine.tests.test_finam_readonly -v
 ```
 
 Official contract reference: [Finam Trade API gRPC/REST documentation](https://api.finam.ru/docs/grpc/), including [GetAccount](https://api.finam.ru/docs/grpc/getaccount.md) and [GetNewsHistory](https://api.finam.ru/docs/grpc/getnewshistory.md).
+
+## MOEX ISS market-data adapter
+
+`portfolio_engine.data.moex_iss.MoexISSClient` provides read-only share search and per-board quote retrieval from the public MOEX ISS JSON interface. It preserves the exchange's security identifiers, primary board, lot size, currency and listing level. Quote numbers are parsed as `Decimal`. Missing or malformed response blocks fail closed; this adapter does not invent fallback prices or instrument metadata.
+
+This is market-reference data only. Before a symbol can enter a portfolio or an order intent, the engine must additionally verify current trading status, board eligibility, lot-size freshness, quote timestamp/spread, and the Finam instrument mapping. MOEX listing level is not used as a substitute for liquidity or short-sale permission.
+
+Tests: `python -m unittest discover -s portfolio_engine/tests -v`.
