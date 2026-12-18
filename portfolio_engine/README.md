@@ -36,13 +36,11 @@ This is market-reference data only. Before a symbol can enter a portfolio or an 
 
 Tests: `python -m unittest discover -s portfolio_engine/tests -v`.
 
-
 ## Point-in-time financial statements
 
 `portfolio_engine.fundamentals.statements.FinancialStatement` is the normalized immutable statement record for IFRS/RAS data. It requires the reporting period, original publication time, retrieval time, currency/unit, Decimal metrics, source URL and content hash. A statement is not eligible for a historical decision until both publication and retrieval timestamps are at or before that decision. Revisions are stored as distinct source snapshots, never silently substituted into earlier dates.
 
 The model and additive `ls_financial_statements` table are in place. A production crawler for issuer reports and disclosure documents is still pending; no source is currently represented as fully ingested merely because the data model exists.
-
 
 ## Issuer disclosures (read-only discovery phase)
 
@@ -50,14 +48,12 @@ The model and additive `ls_financial_statements` table are in place. A productio
 
 Publication dates on these issuer index pages are date-only, not precise intraday timestamps. The adapter therefore preserves `publication_precision="date"` and exposes a conservative end-of-day Moscow timestamp for point-in-time eligibility. It never substitutes the reporting-period/trigger date for the publication date. A missing issuer page or changed markup fails closed instead of returning an empty success.
 
-Example:
+The snapshot downloader stores the exact response bytes in memory with a SHA-256 digest and retrieval timestamp. It enforces a size limit and refuses redirects, preventing an issuer-page link from silently sending the downloader to an unrelated host. Persistent archival and PDF/XLS extraction are not implemented yet.
 
-```python
-from portfolio_engine.fundamentals.disclosure_ru import DisclosureRuClient
+## MOEX instrument to legal-issuer identity
 
-documents = DisclosureRuClient().list_documents("<issuer INN>")
-for document in documents:
-    print(document.title, document.published_on, document.document_url)
-```
+`portfolio_engine.fundamentals.issuer_mapping` introduces an explicit evidence-backed mapping record. A mapping binds an exact MOEX `SECID` (and optional ISIN / `emitent_id`) to a legal issuer's INN, legal name, source URL, source-content SHA-256 and timezone-aware review timestamp. INN checksums and evidence metadata are validated.
 
-This is currently a document-index adapter only. It does not yet download/archive the linked files, extract PDF/XLS metrics, or map issuer INNs to MOEX tickers. Those are separate steps requiring validated issuer identity mapping and immutable source snapshots. The portal's index page is the authority for the publication date; the report's accounting period is retained separately as its trigger/reporting context.
+The mapping layer intentionally does **not** infer legal identity from ticker names, brand names, fuzzy text matches or an unverified `emitent_id`. The MOEX ISS securities fields currently collected by this project do not yet establish a verified INN link. A mapping must be populated from an official registry or issuer disclosure and reviewed before it can be used. Missing or duplicate SECID mappings raise an error instead of selecting an arbitrary issuer.
+
+This is an identity-control primitive, not a populated issuer directory. No company should enter fundamental scoring until its mapping has been verified and its evidence snapshot retained.
