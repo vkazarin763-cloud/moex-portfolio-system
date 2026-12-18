@@ -169,6 +169,39 @@ class MoexISSClient:
             updated_at=str(row.get("SYSTIME") or "") or None,
             observed_at=_parse_moex_time(row.get("SYSTIME")),
         )
+    def get_daily_candles(self, secid: str, *, date_from: str,
+                       date_till: str, limit: int = 100, max_pages: int = 20
+                       ) -> tuple[MoexDailyCandle, ...]:
+        """Fetch completed daily candles with bounded pagination; no synthetic fills.
+
+        Historical depth may be subscription-restricted. Fail closed on any API error.
+        """
+    import re
+    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", date_from or "") or not re.fullmatch(
+            r"\\d{4}-\\d{2}-\\d{2}", date_till or "") or date_from > date_till:
+        raise ValueError("date_from and date_till must be ordered YYYY-MM-DD dates")
+    if not secid.strip() or not 1 <= limit <= 500 or not 1 <= max_pages <= 100:
+        raise ValueError("valid secid, limit and max_pages are required")
+    path = f"engines/stock/markets/shares/securities/{secid}/candles.json"
+    found: dict[datetime, MoexDailyCandle] = {}
+    start = 0
+    for _ in range(max_pages):
+        payload = self._get(path, {"interval": 24, "from": date_from, "till": date_till,
+                                  "start": start, "limit": limit, "iss.only": "candles"})
+        rows = _rows(payload, "candles")
+        for raw in rows:
+            candle = _parse_daily_candle(raw)
+            if candle.begin in found and found[candle.begin] != candle:
+                raise MoexISSError("MOEX ISS returned conflicting candles for one session")
+            found[candle.begin] = candle
+        if len(rows) < limit:
+            break
+        start += len(rows)
+    else:
+        raise MoexISSError("MOEX ISS candle pagination exceeded its safety limit")
+    return tuple(found[key] for key in sorted(found)
+                 if date_from <= found[key].begin.astimezone(MOSCOW).date().isoformat() <= date_till)
+
 
 
 @dataclass(frozen=True)
@@ -206,40 +239,3 @@ def _parse_daily_candle(row: dict[str, Any]) -> MoexDailyCandle:
         raise MoexISSError("MOEX ISS candle end precedes its begin")
     return MoexDailyCandle(begin, end, opening, high, low, close, volume, value)
 
-
-def _get_daily_candles(self: MoexISSClient, secid: str, *, date_from: str,
-                       date_till: str, limit: int = 100, max_pages: int = 20
-                       ) -> tuple[MoexDailyCandle, ...]:
-    """Fetch completed daily candles with bounded pagination; no synthetic fills.
-
-    MOEX may restrict historical depth by subscription. Any HTTP/API failure is
-    surfaced as MoexISSError and callers must exclude the instrument for this cycle.
-    """
-    import re
-    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", date_from or "") or not re.fullmatch(
-            r"\\d{4}-\\d{2}-\\d{2}", date_till or "") or date_from > date_till:
-        raise ValueError("date_from and date_till must be ordered YYYY-MM-DD dates")
-    if not secid.strip() or not 1 <= limit <= 500 or not 1 <= max_pages <= 100:
-        raise ValueError("valid secid, limit and max_pages are required")
-    path = f"engines/stock/markets/shares/securities/{secid}/candles.json"
-    found: dict[datetime, MoexDailyCandle] = {}
-    start = 0
-    for _ in range(max_pages):
-        payload = self._get(path, {"interval": 24, "from": date_from, "till": date_till,
-                                  "start": start, "limit": limit, "iss.only": "candles"})
-        rows = _rows(payload, "candles")
-        for raw in rows:
-            candle = _parse_daily_candle(raw)
-            if candle.begin in found and found[candle.begin] != candle:
-                raise MoexISSError("MOEX ISS returned conflicting candles for one session")
-            found[candle.begin] = candle
-        if len(rows) < limit:
-            break
-        start += len(rows)
-    else:
-        raise MoexISSError("MOEX ISS candle pagination exceeded its safety limit")
-    return tuple(found[key] for key in sorted(found)
-                 if date_from <= found[key].begin.astimezone(MOSCOW).date().isoformat() <= date_till)
-
-
-MoexISSClient.get_daily_candles = _get_daily_candles
