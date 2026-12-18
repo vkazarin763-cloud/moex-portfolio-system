@@ -64,3 +64,10 @@ This is an identity-control primitive, not a populated issuer directory. No comp
 `portfolio_engine.fundamentals.document_classifier.classify_disclosure` classifies disclosure titles conservatively into annual reports, interim reports, financial statements, audit reports, material events, dividends, corporate actions and other documents. It separately records IFRS/RAS/unknown basis, an explicitly stated reporting year/quarter, audit markers and the matched title terms.
 
 Only annual/interim/financial-statement classes are marked for downstream financial extraction. This is a routing hint, not proof that the file contains parseable statements. Classification never creates metric values, publication timestamps or issuer identity. Unknown titles remain `other`; title-based RAS detection deliberately avoids broad substring matches.
+
+
+## XLSX financial metric extraction
+
+`portfolio_engine.fundamentals.xlsx_extractor.extract_xlsx_metrics` reads XLSX snapshots in read-only/data-only mode and extracts a deliberately narrow set of explicitly labelled metrics: revenue, net income, total assets, equity, total debt and operating cash flow. Each candidate retains its worksheet and exact numeric cell, the matched source label, an explicitly visible period header when found, and unit/currency hints.
+
+Values are returned as Decimal and are never scaled based on a unit hint. The extractor does not infer a missing reporting period, currency or unit, does not fill missing values, and does not calculate financial ratios. Unknown labels are ignored. It enforces file, sheet, row and column limits. The output is a set of reviewable metric candidates, not yet an approved FinancialStatement and not yet eligible for scoring. PDF/OCR extraction and issuer-specific statement layouts remain separate follow-up work.
