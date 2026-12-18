@@ -107,7 +107,7 @@ class MoexISSClient:
         self.timeout = timeout
 
     def _get(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
-        query = {"iss.meta": "off", "iss.json": "extended", **params}
+        query = {"iss.meta": "off", **params}
         try:
             response = self.http.get(f"{self.base_url}/{path.lstrip('/')}",
                                      params=query, timeout=self.timeout)
@@ -115,8 +115,8 @@ class MoexISSClient:
             payload = response.json()
         except (requests.RequestException, ValueError):
             raise MoexISSError(f"MOEX ISS request failed: {path}") from None
-        # ISS extended JSON may be returned as [metadata, data] in some modes;
-        # use standard object format to keep the parsing contract explicit.
+        # Keep the default columns/data JSON format. The extended format returns
+        # a list of objects and is not compatible with the strict _rows parser.
         if not isinstance(payload, dict):
             raise MoexISSError("MOEX ISS returned an unexpected JSON shape")
         return payload
