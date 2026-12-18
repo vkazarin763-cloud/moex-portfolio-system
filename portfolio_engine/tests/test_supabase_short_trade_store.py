@@ -56,6 +56,39 @@ class SupabaseShortTradeStoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             store.save_if_new(trade)
 
+    def test_fetch_open_trades_uses_server_role_and_open_filter(self):
+        rows = [{"trade_id":"id","instrument":"SBER","entry_price":"250","quantity":10,"open_fee":"7"}]
+        session = FakeSession(FakeResponse(rows=rows, text='[{"trade_id":"id"}]'))
+        store = SupabaseShortTradeStore("https://example.supabase.co", "server-secret", session)
+        self.assertEqual(store.fetch_open_trades(), rows)
+        method, url, _, headers, _ = session.calls[0]
+        self.assertEqual(method, "GET")
+        self.assertIn("state=eq.OPEN", url)
+        self.assertEqual(headers["Authorization"], "Bearer server-secret")
+
+    def test_record_mark_is_idempotent(self):
+        session = FakeSession(FakeResponse(rows=[{"id":"mark"}], text='[{"id":"mark"}]'))
+        store = SupabaseShortTradeStore("https://example.supabase.co", "server-secret", session)
+        inserted = store.record_mark(trade_id="t1", instrument="SBER",
+            observed_at=datetime(2026,12,18,tzinfo=timezone.utc), mark_price=D("240"),
+            quantity=10, gross_pnl=D("100"), open_fee=D("7"),
+            estimated_close_fee=D("0"), net_pnl=D("93"), source="MOEX_ISS")
+        self.assertTrue(inserted)
+        method, url, payload, headers, _ = session.calls[0]
+        self.assertEqual(method, "POST")
+        self.assertIn("on_conflict=trade_id,observed_at", url)
+        self.assertEqual(payload["net_pnl"], "93")
+        self.assertIn("resolution=ignore-duplicates", headers["Prefer"])
+
+    def test_duplicate_mark_returns_false(self):
+        session = FakeSession(FakeResponse(rows=[], text="[]"))
+        store = SupabaseShortTradeStore("https://example.supabase.co", "server-secret", session)
+        inserted = store.record_mark(trade_id="t1", instrument="SBER",
+            observed_at=datetime(2026,12,18,tzinfo=timezone.utc), mark_price=D("240"),
+            quantity=10, gross_pnl=D("100"), open_fee=D("7"),
+            estimated_close_fee=D("0"), net_pnl=D("93"), source="MOEX_ISS")
+        self.assertFalse(inserted)
+
     def test_http_error_is_not_treated_as_duplicate(self):
         session = FakeSession(FakeResponse(status_code=401, text="unauthorized"))
         store = SupabaseShortTradeStore("https://example.supabase.co", "server-secret", session)
