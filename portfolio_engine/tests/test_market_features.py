@@ -43,7 +43,7 @@ class MarketFeatureTests(unittest.TestCase):
         with self.assertRaises(MarketFeatureError):
             build_downside_snapshot(
                 "SBER", candles()[:-1], quote("SBER", "110"),
-                candles(), quote("IMOEX", "220"), as_of=NOW)
+                candles(), as_of=NOW)
 
     def test_stale_share_quote_fails_closed(self):
         stale = NOW - timedelta(minutes=10)
