@@ -18,11 +18,11 @@ def test_gate_blocks_regime_with_insufficient_history():
     assert "insufficient_regime_sessions" in result["range_normal"]["reasons"]
 
 
-def test_gate_blocks_negative_regime_even_if_other_regime_is_positive():
+def test_gate_allows_positive_regime_and_blocks_negative_regime():
     daily = [10.0] * 45 + [-10.0] * 45
     labels = ["range_normal"] * 45 + ["trending_down_normal"] * 45
     result = regime_gate(_stats(), daily, labels)
-    assert result["range_normal"]["decision"] == "block"
+    assert result["range_normal"]["decision"] == "allow"
     assert result["trending_down_normal"]["decision"] == "block"
 
 
