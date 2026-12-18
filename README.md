@@ -8,12 +8,12 @@ This repository contains two isolated systems: the legacy read-only external-sig
 - Never discard incomplete ideas: archive them with missing fields and parsing notes.
 - Track virtual trades only from prices observed after publication.
 - Keep source-reported outcomes separate from standardized simulated outcomes.
-- No broker account access, no order placement, no real-money execution.
+- The separate `portfolio_engine/` is explicitly allowed to access the dedicated Finam experiment account and place real-money equity orders autonomously once its rollout gates are passed and live mode is enabled.
 
 ## Safety boundaries
 - The legacy `signal_hub` collector remains read-only: it does not place broker orders or manage the long-horizon portfolio. Its virtual prices are research evidence, not executable quotes.
 - The isolated `portfolio_engine/` package owns the separate long-term equity experiment. It must use dedicated `ls_*` storage and must not change the legacy collector, Telegram delivery, virtual-trade ledgers or their schedules.
-- Portfolio-engine live execution remains disabled until its Finam API adapter, account reconciliation, idempotency, safeguards and end-to-end tests are verified. No credentials belong in source, logs or artifacts.
+- Real-money trading is an intended capability of `portfolio_engine/`, not prohibited by this repository. The engine may autonomously submit real equity orders on the dedicated Finam experiment account without per-trade manual approval after the Finam API adapter, account mapping, reconciliation, idempotency, safeguards and end-to-end tests are verified and live mode is explicitly enabled. Until then, live execution must remain OFF and fail closed. No credentials belong in source, logs or artifacts.
 
 ## MVP commands
 ```bash
@@ -24,7 +24,7 @@ python -m signal_hub.cli report
 python -m signal_hub.cli sync-finam  # requires FINAM_API_SECRET
 ```
 
-The system includes public-source adapters, SQLite storage, a virtual-trade ledger and a read-only Finam Trade API market-data adapter. Set the GitHub Actions secret `FINAM_API_SECRET` to enable quote synchronization. This is a Finam Trade API credential, not an AI Screener MCP token. The code only calls session authentication and market-data quote endpoints; it does not call account, order or trading endpoints. If the secret is absent, public collection continues and price synchronization is skipped.
+The legacy signal collector includes public-source adapters, SQLite storage, a virtual-trade ledger and a read-only Finam Trade API market-data adapter. Its Finam quote synchronization is separate from the portfolio engine's dedicated account and execution integration. Real order placement, when enabled after the portfolio-engine rollout gates, belongs only to `portfolio_engine/` and must never be added to the legacy collector.
 
 ## Test-only source research\n\nBCS Express public trading recommendations can be collected separately with `python -m signal_hub.cli collect-bcs-research`. This command writes to `data/source_research.sqlite3`, not the main signal ledger. These observations are research-only and are not eligible for scoring, independent-source confirmation, virtual trades or Telegram notifications. It is not part of the scheduled public collector.\n\nHorizon labels are: `intraday` (within the trading day), `short` (a few days), `medium` (weeks), and `long` (months or longer). The parser assigns a horizon only when the author's wording supports it; otherwise it remains unset. Virtual-trade time safeguards remain separate: intraday 8 hours, short 3 days, medium 5 days, long 20 days; unspecified horizons retain the existing 24-hour safety cap.\n\n## Data policy
 - Do not use candles dated before a signal's publication to open or score a virtual trade.
