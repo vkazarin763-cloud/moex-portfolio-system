@@ -26,3 +26,18 @@ def test_short_stop_fills_at_stop_when_intraday_high_touches():
 def test_stop_not_triggered_when_bar_stays_clear():
     assert stop_fill(1, 100.0, {"open": 102.0, "high": 105.0, "low": 101.0, "close": 103.0}) is None
     assert stop_fill(-1, 110.0, {"open": 108.0, "high": 109.0, "low": 105.0, "close": 107.0}) is None
+
+
+from research.autonomous_agent.exit_management_backtest import instrument_settings
+
+
+def test_exit_experiment_uses_instrument_specific_tick_values():
+    assert instrument_settings("mix") == ("MIX index futures", 25.0)
+    assert instrument_settings("sberf") == ("SBRF Sberbank futures", 1.0)
+    assert instrument_settings("si")[0] == "Si quarterly futures"
+
+
+def test_exit_experiment_rejects_unknown_instrument():
+    import pytest
+    with pytest.raises(ValueError, match="unsupported instrument"):
+        instrument_settings("unknown")
