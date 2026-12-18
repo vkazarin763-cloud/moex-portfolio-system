@@ -188,6 +188,7 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier, 
         "estimated_commission_rub_per_contract": round(total_commission,2),
         "estimated_tick_cost_rub_per_contract": round(total_ticks,2),
         "sample_sessions": len(daily),
+        "daily_pnl_rub_per_contract": [round(value, 8) for value in daily],
         "account_return_status": "one_contract_pnl_divided_by_50000_not_account_return_margin_unknown",
         "trade_log": trades,
     }
@@ -221,6 +222,7 @@ def run_exit_experiment(payload: dict, tick_scenarios=TICK_SCENARIOS, instrument
             for method, multiplier in configs:
                 result = _simulate(rows,bars,atr,signals[name],trend,start,float(ticks),method,multiplier,tick_value)
                 trades = result.pop("trade_log")
+                result.pop("daily_pnl_rub_per_contract")
                 results.append({"strategy":name,"method":method if multiplier is None else f"atr_trailing_{multiplier:g}x",
                                 "atr_multiplier":multiplier,"ticks_per_side":float(ticks),**result})
     return {
