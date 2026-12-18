@@ -28,7 +28,7 @@ class MetricCandidate:
     currency_hint: str | None
 
 def _norm(value):
-    return re.sub(r"\\s+", " ", str(value or "").casefold().replace("ё", "е")).strip(" :;,.\\t")
+    return re.sub(r"\s+", " ", str(value or "").casefold().replace("ё", "е")).strip(" :;,.\\t")
 
 def _decimal(value):
     if isinstance(value, bool) or value is None: return None
