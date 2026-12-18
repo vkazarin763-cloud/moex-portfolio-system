@@ -6,6 +6,13 @@ on:
       - "portfolio_engine/**"
       - "docs/PORTFOLIO_ENGINE_AUTONOMOUS_EXECUTION.md"
       - ".github/workflows/portfolio-engine-tests.yml"
+  push:
+    branches:
+      - "feature/autonomous-fundamental-portfolio-engine"
+    paths:
+      - "portfolio_engine/**"
+      - "docs/PORTFOLIO_ENGINE_AUTONOMOUS_EXECUTION.md"
+      - ".github/workflows/portfolio-engine-tests.yml"
   workflow_dispatch:
 
 permissions:
