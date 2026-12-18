@@ -42,6 +42,7 @@ class FinamReadOnlyTests(unittest.TestCase):
                 "average_price": {"value": "250"}, "current_price": {"value": "275"}}]}])
         client = FinamReadOnlyClient("secret", session=http)
         client._access_token = "jwt"
+        client._account_ids = ("A1",)
         account = client.get_account("A1")
         self.assertEqual(account.equity, D("12500.25"))
         self.assertEqual(account.cash, (("RUB", D("1000.5")),))
@@ -53,10 +54,20 @@ class FinamReadOnlyTests(unittest.TestCase):
         with self.assertRaises(FinamAPIError):
             client.get_account("A1")
 
+    def test_account_outside_token_allowlist_is_rejected_without_request(self):
+        http = FakeSession([])
+        client = FinamReadOnlyClient("secret", session=http)
+        client._access_token = "jwt"
+        client._account_ids = ("A2",)
+        with self.assertRaises(FinamAPIError):
+            client.get_account("A1")
+        self.assertEqual(http.calls, [])
+
     def test_account_id_mismatch_fails_closed(self):
         http = FakeSession([{"account_id": "OTHER", "positions": [], "cash": []}])
         client = FinamReadOnlyClient("secret", session=http)
         client._access_token = "jwt"
+        client._account_ids = ("A1",)
         with self.assertRaises(FinamAPIError):
             client.get_account("A1")
 
