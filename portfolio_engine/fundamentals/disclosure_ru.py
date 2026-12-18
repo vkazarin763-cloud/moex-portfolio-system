@@ -45,6 +45,7 @@ class _DisclosureHTMLParser(HTMLParser):
         self._section = ""
         self._table_depth = 0
         self._in_doc_table = False
+        self._doc_table_depth = 0
         self._row: list[tuple[str, list[str]]] | None = None
         self._cell_text: list[str] | None = None
         self._cell_links: list[str] | None = None
@@ -65,7 +66,8 @@ class _DisclosureHTMLParser(HTMLParser):
             self._table_depth += 1
             if attrs_dict.get("class") == "doctable":
                 self._in_doc_table = True
-        elif self._in_doc_table and tag == "tr" and self._table_depth == 2:
+                self._doc_table_depth = self._table_depth
+        elif self._in_doc_table and tag == "tr" and self._table_depth == self._doc_table_depth:
             self._row = []
         elif self._in_doc_table and tag == "td" and self._row is not None:
             self._cell_text = []
@@ -96,7 +98,7 @@ class _DisclosureHTMLParser(HTMLParser):
                 self._current_rows.append(self._row)
             self._row = None
         elif tag == "table":
-            if self._in_doc_table and self._table_depth == 2:
+            if self._in_doc_table and self._table_depth == self._doc_table_depth:
                 rows = getattr(self, "_current_rows", [])
                 self.sections.append((self._section, rows))
                 self._current_rows = []
