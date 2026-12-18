@@ -10,7 +10,7 @@ from pathlib import Path
 from research.autonomous_agent.exit_management_data import build_readiness_report
 from research.autonomous_agent.strategy_batch import build_hypothesis_signals
 from research.carver_moex.roll_audit import audit_roll_calendar
-from research.carver_moex.strategy_backtest_quarterly import FINAM_FUTURES_SELL_RATE, SI_TICK_VALUE_RUB, _sell_fee, build_causal_series
+from research.carver_moex.strategy_backtest_quarterly import FINAM_FUTURES_SELL_RATE, SI_TICK_VALUE_RUB as tick_value_si, _sell_fee, build_causal_series
 
 CANDIDATES = ("sma_slope_20", "price_sma_50", "macd_12_26", "trend_20", "vol_scaled_mom_20")
 ATR_MULTIPLIERS = (2.0, 3.0)
@@ -43,7 +43,7 @@ def _trend_signal(rows: list[dict]) -> list[int]:
     return out
 
 
-def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
+def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier, tick_value):
     daily, trades = [], []
     total_commission = total_ticks = 0.0
     pos, stop, extreme, active = 0, None, None, None
@@ -76,7 +76,7 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
                 active = None
             # Close old and/or open new. Each sell-side unit incurs the broker fee.
             units = abs(desired-pos)
-            transaction_ticks = units * ticks * SI_TICK_VALUE_RUB
+            transaction_ticks = units * ticks * tick_value
             day_cost += transaction_ticks
             total_ticks += transaction_ticks
             sell_units = max(pos-desired, 0)
@@ -102,7 +102,7 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
 
         # A roll closes and reopens the same directional exposure at the roll close.
         if pos and rows[i]["is_roll_date"]:
-            roll_ticks = 2 * ticks * SI_TICK_VALUE_RUB
+            roll_ticks = 2 * ticks * tick_value
             day_cost += roll_ticks
             total_ticks += roll_ticks
             fee = _sell_fee(close, 1, FINAM_FUTURES_SELL_RATE)
@@ -127,14 +127,14 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
         if active:
             active["gross_pnl_rub_per_contract"] += gross
         if hit:
-            exit_ticks = ticks * SI_TICK_VALUE_RUB
+            exit_ticks = ticks * tick_value
             exit_fee = _sell_fee(fill, 1, FINAM_FUTURES_SELL_RATE) if pos > 0 else 0.0
             exit_cost = exit_ticks + exit_fee
             total_ticks += exit_ticks
             total_commission += exit_fee
             day_cost += exit_cost
             if active:
-                active["tick_cost_rub"] += ticks * SI_TICK_VALUE_RUB
+                active["tick_cost_rub"] += ticks * tick_value
                 if pos > 0:
                     active["commission_rub"] += _sell_fee(fill, 1, FINAM_FUTURES_SELL_RATE)
                 active["exit_date"] = rows[i+1]["date"]
@@ -150,8 +150,8 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
     # Final close liquidation and costs.
     if pos:
         last = float(rows[-1]["adjusted_close"])
-        final_cost = ticks * SI_TICK_VALUE_RUB
-        total_ticks += ticks * SI_TICK_VALUE_RUB
+        final_cost = ticks * tick_value
+        total_ticks += ticks * tick_value
         if pos > 0:
             final_fee = _sell_fee(last, 1, FINAM_FUTURES_SELL_RATE)
             final_cost += final_fee
@@ -159,7 +159,7 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
         if daily:
             daily[-1] -= final_cost
         if active:
-            active["tick_cost_rub"] += ticks * SI_TICK_VALUE_RUB
+            active["tick_cost_rub"] += ticks * tick_value
             if pos > 0:
                 active["commission_rub"] += _sell_fee(last, 1, FINAM_FUTURES_SELL_RATE)
             active["exit_date"] = rows[-1]["date"]
@@ -193,7 +193,11 @@ def _simulate(rows, bars, atr, signal, trend, start, ticks, method, multiplier):
     }
 
 
-def run_exit_experiment(payload: dict, tick_scenarios=TICK_SCENARIOS) -> dict:
+def run_exit_experiment(payload: dict, tick_scenarios=TICK_SCENARIOS, instrument: str = "si") -> dict:
+    instrument_config = {"si": ("Si quarterly futures", tick_value_si), "mix": ("MIX index futures", 25.0), "sberf": ("SBRF Sberbank futures", 1.0)}
+    if instrument not in instrument_config:
+        raise ValueError(f"unsupported instrument: {instrument}")
+    instrument_label, tick_value = instrument_config[instrument]
     audit = audit_roll_calendar(payload, expiry_buffer_days=7)
     series = build_causal_series(payload, audit)
     readiness = build_readiness_report(payload)
@@ -211,13 +215,13 @@ def run_exit_experiment(payload: dict, tick_scenarios=TICK_SCENARIOS) -> dict:
             configs = [("hold_until_opposite_signal",None),("trend_reversal",None)]
             configs += [("atr_trailing_stop",k) for k in (2.0,3.0)]
             for method, multiplier in configs:
-                result = _simulate(rows,bars,atr,signals[name],trend,start,float(ticks),method,multiplier)
+                result = _simulate(rows,bars,atr,signals[name],trend,start,float(ticks),method,multiplier,tick_value)
                 trades = result.pop("trade_log")
                 results.append({"strategy":name,"method":method if multiplier is None else f"atr_trailing_{multiplier:g}x",
                                 "atr_multiplier":multiplier,"ticks_per_side":float(ticks),**result})
     return {
         "schema_version":1,"status":"research_only_exit_management_comparison",
-        "instrument":"Si quarterly futures","period":{"from":rows[start]["date"],"to":rows[-1]["date"]},
+        "instrument":instrument_label,"tick_value_rub":tick_value,"period":{"from":rows[start]["date"],"to":rows[-1]["date"]},
         "bars":len(rows),"oos_fraction":OOS_FRACTION,"candidates_frozen_from_prior_si_screen":list(CANDIDATES),
         "exit_methods":["hold_until_opposite_signal","trend_reversal","atr_trailing_2x","atr_trailing_3x"],
         "atr":{"method":"Wilder ATR(14)","available_bars":readiness["atr_available_bars"]},
@@ -237,10 +241,11 @@ def run_exit_experiment(payload: dict, tick_scenarios=TICK_SCENARIOS) -> dict:
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--input",default="carver-si-2023-2027-raw.json")
+    parser.add_argument("--instrument", choices=("si", "mix", "sberf"), default="si")
     parser.add_argument("--output",default="exit-management-backtest.json")
     args=parser.parse_args()
     payload=json.loads(Path(args.input).read_text(encoding="utf-8"))
-    report=run_exit_experiment(payload)
+    report=run_exit_experiment(payload, instrument=args.instrument)
     Path(args.output).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({"status":report["status"],"results":len(report["results"]),"period":report["period"]}))
     return 0
