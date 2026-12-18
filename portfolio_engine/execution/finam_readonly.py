@@ -9,6 +9,7 @@ import os
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Any, Mapping, Optional
+from datetime import datetime, timezone
 
 import requests
 
@@ -110,6 +111,42 @@ class FinamReadOnlyClient:
         self._access_token = token
         self._account_ids = tuple(ids)
         return FinamSession(token, self._account_ids, readonly)
+
+
+    def get_news_history(self, start: datetime, end: datetime, *,
+                         symbols: tuple[str, ...] = (), sources: tuple[str, ...] = (),
+                         page_size: int = 50, cursor: str = "") -> dict[str, Any]:
+        """Fetch one page of Finam news using publication-time bounds (UTC)."""
+        if not self._access_token:
+            raise FinamAPIError("Authenticate before requesting news")
+        if start.tzinfo is None or end.tzinfo is None or start >= end:
+            raise ValueError("News interval must be timezone-aware and start before end")
+        if not 1 <= page_size <= 100:
+            raise ValueError("page_size must be between 1 and 100")
+        start_utc, end_utc = start.astimezone(timezone.utc), end.astimezone(timezone.utc)
+        params = {
+            "time_range.from": start_utc.isoformat().replace("+00:00", "Z"),
+            "time_range.to": end_utc.isoformat().replace("+00:00", "Z"),
+            "page_size": page_size,
+            "cursor": cursor,
+        }
+        if symbols:
+            params["filter.symbols"] = list(symbols)
+        if sources:
+            params["filter.sources"] = list(sources)
+        try:
+            response = self._http.request(
+                "GET", self._base_url + "/v1/news/history",
+                headers={"Accept": "application/json", "Authorization": f"Bearer {self._access_token}"},
+                params=params, timeout=self._timeout,
+            )
+            response.raise_for_status()
+            payload = response.json()
+        except (requests.RequestException, ValueError):
+            raise FinamAPIError("Finam news-history request failed") from None
+        if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
+            raise FinamAPIError("Finam returned a malformed news-history response")
+        return payload
 
     def get_account(self, account_id: str) -> BrokerAccountSnapshot:
         if not self._access_token:
