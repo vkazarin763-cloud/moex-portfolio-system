@@ -95,7 +95,7 @@ def run_news_catalyst_downside_cycle(
             )
             quote = market.get_share_quote(share.secid, share.primary_boardid)
             snapshot = build_downside_snapshot(
-                share.secid, candles, quote, benchmark, decision_at=decision_at
+                share.secid, candles, quote, benchmark, as_of=decision_at
             )
             result = evaluate_and_record_virtual_short(
                 snapshot, decision_at=decision_at, news_events=news,
