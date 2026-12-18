@@ -6,6 +6,7 @@ on:
       - "feature/autonomous-fundamental-portfolio-engine"
     paths:
       - ".github/workflows/supabase-connection-check.yml"
+      - "portfolio_engine/**"
   workflow_dispatch:
 
 permissions:
