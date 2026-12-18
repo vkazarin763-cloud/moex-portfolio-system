@@ -13,6 +13,8 @@ from datetime import datetime, timezone
 
 import requests
 
+from ..data.finam_news import FinamNewsEvent, normalize_news_page
+
 
 DEFAULT_BASE_URL = "https://api.finam.ru"
 
@@ -147,6 +149,43 @@ class FinamReadOnlyClient:
         if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
             raise FinamAPIError("Finam returned a malformed news-history response")
         return payload
+
+    def get_all_news_history(self, start: datetime, end: datetime, *,
+                             symbols: tuple[str, ...] = (), sources: tuple[str, ...] = (),
+                             page_size: int = 100, max_pages: int = 20) -> tuple[FinamNewsEvent, ...]:
+        """Fetch and normalize bounded GetNewsHistory pages, retaining latest versions.
+
+        A repeated cursor or exhausted page budget fails closed rather than silently
+        returning a partial history as complete.
+        """
+        if not 1 <= max_pages <= 100:
+            raise ValueError("max_pages must be between 1 and 100")
+        if not 1 <= page_size <= 100:
+            raise ValueError("page_size must be between 1 and 100")
+        cursor = ""
+        seen_cursors: set[str] = set()
+        latest: dict[tuple[str, int], FinamNewsEvent] = {}
+        for page_number in range(max_pages):
+            payload = self.get_news_history(
+                start, end, symbols=symbols, sources=sources,
+                page_size=page_size, cursor=cursor,
+            )
+            events, next_cursor = normalize_news_page(payload)
+            for event in events:
+                key = (event.source, event.news_id)
+                if key not in latest or event.version > latest[key].version:
+                    latest[key] = event
+            if not next_cursor:
+                return tuple(sorted(
+                    latest.values(),
+                    key=lambda e: (e.published_at or datetime.min.replace(tzinfo=timezone.utc), -e.news_id),
+                    reverse=True,
+                ))
+            if next_cursor in seen_cursors or next_cursor == cursor:
+                raise FinamAPIError("Finam news history returned a repeated cursor")
+            seen_cursors.add(next_cursor)
+            cursor = next_cursor
+        raise FinamAPIError("Finam news history page limit reached; result is incomplete")
 
     def get_account(self, account_id: str) -> BrokerAccountSnapshot:
         if not self._access_token:
