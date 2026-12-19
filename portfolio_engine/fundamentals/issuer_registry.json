@@ -16,7 +16,8 @@
         "evidence_sha256": "c58fd3aa28861494be631a3b9a013f3c5ef22c52784dadcf8c95eb41d88de6d2",
         "verified_at": "2026-12-19T00:00:00+00:00",
         "verification_method": "official_registry"
-      }
+      },
+      "financial_report_url": "https://bo.nalog.gov.ru/download/bfo/pdf/54366105"
     },
     {
       "secid": "SBER",
@@ -50,8 +51,9 @@
         "evidence_sha256": "009e15c502be2dbabd675646e19e87e9e06787d709dc7f149719abfeef2f1456",
         "verified_at": "2026-12-19T00:00:00+00:00",
         "verification_method": "official_registry"
-      }
+      },
+      "financial_report_url": "https://bo.nalog.gov.ru/download/bfo/pdf/54723849"
     }
   ],
-  "notes": "Issuer identity excerpts are normalized from official Federal Tax Service pages; SHA-256 is verified by the loader. Instrument excerpts are normalized from each security's official MOEX ISS description, including full instrument name, ISIN, listing level and EMITTER_ID; SHA-256 is verified by the loader. INNs pass checksum validation. Only records with both government issuer evidence and exchange instrument evidence are admitted."
+  "notes": "Issuer identity excerpts are normalized from official Federal Tax Service pages; SHA-256 is verified by the loader. Instrument excerpts are normalized from each security's official MOEX ISS description, including full instrument name, ISIN, listing level and EMITTER_ID; SHA-256 is verified by the loader. INNs pass checksum validation. Only records with both government issuer evidence and exchange instrument evidence are admitted. Financial report URLs are official FNS BFO PDF exports; export date inside each PDF is used as the conservative date the report was verifiably present in the public FNS resource. SBER has no verified FNS BFO PDF source and is not assigned one."
 }
