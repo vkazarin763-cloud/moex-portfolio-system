@@ -1,0 +1,169 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "observed_date": "2026-12-19",
+  "source_kind": "issuer_published_material_search_index_extract",
+  "source_bytes_downloaded": false,
+  "documents": [
+    {
+      "ticker": "SBER",
+      "period_end": "2026-09-30",
+      "source_url": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+      "secondary_primary_source_url": "https://www.sberbank.com/common/img/uploaded/files/info/results_q3_abpab2l1_2026.pdf",
+      "status": "issuer_indexed_values_matched_full_source_pending",
+      "metrics": [
+        {
+          "metric": "net_income",
+          "value": 1529.9,
+          "prior": 1307.3,
+          "unit": "billion RUB",
+          "source_locator": "PDF indexed page 3, income table",
+          "yoy_pct_reported": 17
+        },
+        {
+          "metric": "roe",
+          "value": 24,
+          "prior": 23.7,
+          "unit": "percent",
+          "source_locator": "PDF indexed page 3, financial ratios"
+        },
+        {
+          "metric": "net_interest_margin",
+          "value": 6.6,
+          "prior": 6.1,
+          "unit": "percent",
+          "source_locator": "PDF indexed page 3, financial ratios"
+        },
+        {
+          "metric": "cost_of_risk",
+          "value": 1.1,
+          "prior": 1.5,
+          "unit": "percent",
+          "source_locator": "PDF indexed page 3, financial ratios"
+        },
+        {
+          "metric": "capital_adequacy_N20_0",
+          "value": 13.7,
+          "quarter_change_pp": -1.4,
+          "unit": "percent",
+          "source_locator": "Issuer release key results and PDF indexed page 7; bank states dividend payment as explanation"
+        },
+        {
+          "metric": "cost_income_ratio",
+          "value": 28.4,
+          "prior": 28,
+          "unit": "percent",
+          "source_locator": "PDF indexed page 3, financial ratios"
+        },
+        {
+          "metric": "net_interest_income",
+          "value": 3158.8,
+          "prior": 2567.8,
+          "unit": "billion RUB",
+          "source_locator": "Issuer release financial table"
+        },
+        {
+          "metric": "operating_income_before_provisions",
+          "value": 3489.6,
+          "prior": 3078.7,
+          "unit": "billion RUB",
+          "source_locator": "Issuer release financial table"
+        },
+        {
+          "metric": "operating_expense_magnitude",
+          "value": 990.6,
+          "prior": 863.6,
+          "unit": "billion RUB",
+          "source_locator": "Issuer release financial table; expense magnitude"
+        }
+      ],
+      "limitations": [
+        "Search-index extracts from issuer HTML and issuer PDF; complete direct PDF/HTML retrieval failed, no visual validation and no document hash.",
+        "N20.0 is a regulatory capital ratio, not the IFRS total capital ratio."
+      ]
+    },
+    {
+      "ticker": "GMKN",
+      "period_end": "2026-06-30",
+      "source_url": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+      "status": "issuer_indexed_values_matched_full_source_pending",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 8.3,
+          "unit": "billion USD",
+          "source_locator": "Issuer release, key facts for H1 2026"
+        },
+        {
+          "metric": "ebitda",
+          "value": 3.9,
+          "unit": "billion USD",
+          "source_locator": "Issuer release, key facts for H1 2026"
+        },
+        {
+          "metric": "ebitda_margin",
+          "value": 47,
+          "unit": "percent",
+          "source_locator": "Issuer release, key facts for H1 2026"
+        },
+        {
+          "metric": "issuer_fcf",
+          "value": 1.2,
+          "unit": "billion USD",
+          "source_locator": "Issuer release, key facts for H1 2026"
+        },
+        {
+          "metric": "adjusted_issuer_fcf",
+          "value": 0.2,
+          "unit": "billion USD",
+          "source_locator": "Issuer release, key facts for H1 2026"
+        },
+        {
+          "metric": "net_debt_ebitda",
+          "value": 1.3,
+          "unit": "ratio",
+          "source_locator": "Issuer release, key facts for H1 2026"
+        },
+        {
+          "metric": "net_debt",
+          "value": 9.1,
+          "unit": "billion USD",
+          "source_locator": "Issuer release, key facts for H1 2026"
+        },
+        {
+          "metric": "cash_operating_expenses",
+          "value": 3.2,
+          "unit": "billion USD",
+          "source_locator": "Issuer release, key facts for H1 2026"
+        },
+        {
+          "metric": "net_working_capital",
+          "value": 3.4,
+          "unit": "billion USD",
+          "source_locator": "Issuer release, key facts for H1 2026"
+        },
+        {
+          "metric": "capex",
+          "value": 1.4,
+          "unit": "billion USD",
+          "source_locator": "Issuer release, key facts for H1 2026"
+        }
+      ],
+      "limitations": [
+        "Rounded reported values from indexed issuer press release; direct page returned only navigation, no full tables or document hash.",
+        "Issuer reports higher working capital and capital expenditure as factors in lower FCF; adjusted FCF definition must be checked.",
+        "No comparable prior numeric amounts from this extract."
+      ]
+    }
+  ],
+  "phor": {
+    "ticker": "PHOR",
+    "source_run": 50497222471,
+    "source_job": 155812454957,
+    "source_url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230",
+    "status": "primary_pdf_text_rechecked_column_headers_still_pending",
+    "limitations": [
+      "Existing extracted rows from pages 5–8 rechecked, not visual inspection. No promotion of confidence until column headers confirmed."
+    ]
+  }
+}
