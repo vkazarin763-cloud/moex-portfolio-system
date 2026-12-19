@@ -55,6 +55,29 @@ def main():
         item['sector_status']='provisional' if item['ticker'] in lookup else 'unverified'
         item['model_candidate']='financial_specific' if item['sector_candidate'] in ('bank','financial_mixed','insurance','telecom_mixed') else 'pending_sector_verification'
     print('FINAM_SECTOR_CANDIDATES',json.dumps(dict(Counter(x['sector_candidate'] for x in diagnostics)),sort_keys=True),flush=True)
+    def ratio(a,b):
+        if b<=0: return None
+        v=a/b
+        return round(v,4) if math.isfinite(v) else None
+    industrial={'oil_gas','metals_mining','power','technology','retail','fertilizer','transport'}
+    for item in diagnostics:
+        m=item['metrics']; sector=item['sector_candidate']
+        if sector in industrial:
+            item['research_model']='nonfinancial_candidate'
+            item['experimental_ratios']={
+                'net_debt_to_ebitda':ratio(m['net_debt'],m['ebitda']),
+                'net_debt_to_equity':ratio(m['net_debt'],m['equity']),
+                'net_margin':ratio(m['net_income'],m['revenue']),
+                'fcf_margin':ratio(m['fcf'],m['revenue'])}
+        elif sector=='bank':
+            item['research_model']='bank_candidate'
+            item['experimental_ratios']={'book_equity_to_assets':ratio(m['equity'],m['total_assets'])}
+            item['missing_model_inputs']=['regulatory_capital_adequacy','nonperforming_loans','net_interest_margin']
+        else:
+            item['research_model']='blocked_pending_sector_or_specialized_model'
+            item['experimental_ratios']={}
+        item['limitations'].append('Experimental ratios assume comparable provider units and periods, not verified. Book equity/assets is not regulatory capital adequacy.')
+    print('FINAM_MODEL_COVERAGE',json.dumps(dict(Counter(x['research_model'] for x in diagnostics)),sort_keys=True),flush=True)
     groups=Counter(len(x['flags']) for x in diagnostics)
     print('FINAM_FLAG_DISTRIBUTION',json.dumps(dict(groups),sort_keys=True),flush=True)
     Path('finam_snapshot_review.json').write_text(json.dumps(dict(diagnostics=diagnostics,ai_batches=[]),ensure_ascii=False,indent=2))
