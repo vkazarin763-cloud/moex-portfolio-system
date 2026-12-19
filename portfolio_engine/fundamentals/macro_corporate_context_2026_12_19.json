@@ -79,9 +79,9 @@
       "recommendation_url": "https://www.x5.ru/ru/news/x5-obyavlyaet-o-razmere-rekomenduemyh-dividendov-za-9-mesyaczev-2026-goda/",
       "corroborating_url": "https://www.finmarket.ru/shares/news/6762280",
       "source_status": "issuer_indexed_dividend_table_and_secondary_approval_report",
-      "eligible_share_count_implied": 246001725,
+      "eligible_share_count_implied": 245996950,
       "issued_share_count_moex": 271572872,
-      "unreconciled_difference": 25571147,
+      "unreconciled_difference": 25575922,
       "limitations": "Implied eligible count calculated from total/204; no inference that all difference is treasury shares. Record date passed. Payment completion not independently verified."
     },
     {
