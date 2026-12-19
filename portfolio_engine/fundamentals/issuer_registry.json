@@ -17,7 +17,11 @@
         "verified_at": "2026-12-19T00:00:00+00:00",
         "verification_method": "official_registry"
       },
-      "financial_report_url": "https://bo.nalog.gov.ru/download/bfo/pdf/54366105"
+      "disclosure_company_id": 934,
+      "disclosure_company_title": "ПАО \"Газпром\"",
+      "disclosure_evidence_url": "https://www.e-disclosure.ru/portal/files.aspx?id=934&type=3",
+      "disclosure_evidence_excerpt": "ПАО \"Газпром\"\nБухгалтерская (финансовая) отчетность\n2025 | Годовая бухгалтерская отчетность (все формы) | 16.03.2026",
+      "disclosure_evidence_sha256": "302aeebfb2de4c47817aa56cc96adff61f6bd31dcbbf35e2adf25bcb44abcfad"
     },
     {
       "secid": "SBER",
@@ -34,7 +38,12 @@
         "evidence_sha256": "bc47d8be84066207758b9b10dcec98ad32ec7928ac61a21c3a388fa2d158e8ef",
         "verified_at": "2026-12-19T00:00:00+00:00",
         "verification_method": "official_registry"
-      }
+      },
+      "disclosure_company_id": 3043,
+      "disclosure_company_title": "ПАО Сбербанк",
+      "disclosure_evidence_url": "https://www.e-disclosure.ru/portal/files.aspx?id=3043&type=3",
+      "disclosure_evidence_excerpt": "ПАО Сбербанк\nБухгалтерская (финансовая) отчетность\n2025 | Годовая бухгалтерская отчетность (все формы) | 16.03.2026",
+      "disclosure_evidence_sha256": "e5432e527ab679004a149c10ae39502a5da085ba0d2398345c5b481827d001e3"
     },
     {
       "secid": "LKOH",
@@ -52,8 +61,12 @@
         "verified_at": "2026-12-19T00:00:00+00:00",
         "verification_method": "official_registry"
       },
-      "financial_report_url": "https://bo.nalog.gov.ru/download/bfo/pdf/54723849"
+      "disclosure_company_id": 17,
+      "disclosure_company_title": "ПАО \"ЛУКОЙЛ\"",
+      "disclosure_evidence_url": "https://www.e-disclosure.ru/portal/files.aspx?id=17&type=3",
+      "disclosure_evidence_excerpt": "ПАО \"ЛУКОЙЛ\"\nБухгалтерская (финансовая) отчетность\n2025 | Годовая бухгалтерская отчетность (все формы) | 20.03.2026",
+      "disclosure_evidence_sha256": "b4ac0d854b1c951b777c9d1c8033d39a920e31199461f7d2f08f99bd13cd5bf6"
     }
   ],
-  "notes": "Issuer identity excerpts are normalized from official Federal Tax Service pages; SHA-256 is verified by the loader. Instrument excerpts are normalized from each security's official MOEX ISS description, including full instrument name, ISIN, listing level and EMITTER_ID; SHA-256 is verified by the loader. INNs pass checksum validation. Only records with both government issuer evidence and exchange instrument evidence are admitted. Financial report URLs are official FNS BFO PDF exports; export date inside each PDF is used as the conservative date the report was verifiably present in the public FNS resource. SBER has no verified FNS BFO PDF source and is not assigned one."
+  "notes": "Issuer identity is verified against official FNS evidence; MOEX SECID/ISIN/EMITTER_ID against MOEX ISS; Interfax company IDs are tied to official e-disclosure company pages and SHA-256 evidence excerpts. Annual RAS archives and their publication dates are discovered live from Interfax, not hardcoded."
 }
