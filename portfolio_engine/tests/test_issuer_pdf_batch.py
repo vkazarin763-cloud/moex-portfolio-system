@@ -42,3 +42,22 @@ class BatchTests(unittest.TestCase):
         cash=[("деятельности","157 264","117 195")]
         debt=[("Обязательства по аренде","2 978","3 020")]
         self.assertEqual(hydr_metrics(balance,income,cash,debt),HYDR_REVIEWED)
+
+
+    def test_mts_ifrs_rows_and_negative_parent_equity(self):
+        from portfolio_engine.fundamentals.issuer_pdf_batch import mts_metrics, MTSS_REVIEWED
+        assets=["ИТОГО АКТИВЫ 1,768,424 1,516,963"]
+        capital=["Итого капитал 16,958 (11,234)",
+                 "Капитал акционеров Компании (11,717) (37,679)",
+                 "Долговые обязательства 23 334,315 270,004",
+                 "Долговые обязательства 23 378,742 401,775",
+                 "Обязательства по аренде 24 92,364 98,411"]
+        income=["Выручка 5,6 807,186 703,741",
+                "Прибыль за год от продолжающейся деятельности 38,637 31,519",
+                "Прибыль за год 38,637 51,300"]
+        cash=["Чистый приток денежных средств от операционной деятельности 274,431 158,959"]
+        metrics,parent_equity=mts_metrics(assets,capital,income,cash)
+        self.assertEqual(metrics,MTSS_REVIEWED)
+        self.assertEqual(parent_equity,{2025:-11717,2024:-37679})
+        with self.assertRaises(ValueError):
+            mts_metrics(assets,capital,income,cash+cash)

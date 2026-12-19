@@ -40,8 +40,10 @@ SOURCES = {
     },
     "MTSS": {
         "url": "https://storage.ir.mts.ru/mts-ir/images/documents/statements/MTS%20IFRS%20Cons%20FS%2024-25-rus.pdf",
-        "publication_url": "https://ir.mts.ru/investors/financial_center/financial_results",
+        "publication_url": "https://www.e-disclosure.ru/portal/files.aspx?id=236&type=4",
         "published": "2026-03-18",
+        "identity_url": "https://www.moex.com/ru/listing/securities-cards.aspx?code=RU0007775219",
+        "inn": "7740000076", "isin": "RU0007775219",
     },
     "X5": {
         "url": "https://www.x5.ru/wp-content/uploads/2026/03/auditorskoe-zaklyuchenie-i-finansovaya-otchetnost_pao-kcz-iks-5_2025.pdf",
@@ -234,6 +236,44 @@ def hydr_metrics(balance, income, cash, debt_note):
     return result
 
 
+
+MTSS_REVIEWED = {
+    2025: {"revenue": 807186, "net_income": 38637, "total_assets": 1768424,
+           "equity": 16958, "total_debt": 713057, "operating_cash_flow": 274431},
+    2024: {"revenue": 703741, "net_income": 51300, "total_assets": 1516963,
+           "equity": -11234, "total_debt": 671779, "operating_cash_flow": 158959},
+}
+
+# Match exact row labels, with optional explicitly expected note number.
+# Commas are thousands separators in the original report.
+MTS_NUMBER = r"(?:\(?-?\d{1,3}(?:,\d{3})+\)?|\(?-?\d+\)?)"
+
+def mts_pairs(rows, label, *, notes=None, count=1):
+    note_pattern = r"\s+" + re.escape(notes) if notes else ""
+    pattern = re.compile(r"^" + re.escape(label) + note_pattern + r"\s+(" + MTS_NUMBER + r")\s+(" + MTS_NUMBER + r")$", re.I)
+    matches = [pattern.fullmatch(" ".join(row.split())) for row in rows]
+    values = [(number(m[1]), number(m[2])) for m in matches if m]
+    if len(values) != count:
+        raise ValueError(f"{label}: expected {count} rows, found {len(values)}")
+    return values
+
+def mts_metrics(assets_page, capital_page, income_page, cash_page):
+    assets = mts_pairs(assets_page, "ИТОГО АКТИВЫ")[0]
+    equity = mts_pairs(capital_page, "Итого капитал")[0]
+    parent_equity = mts_pairs(capital_page, "Капитал акционеров Компании")[0]
+    debt = mts_pairs(capital_page, "Долговые обязательства", notes="23", count=2)
+    revenue = mts_pairs(income_page, "Выручка", notes="5,6")[0]
+    profit = mts_pairs(income_page, "Прибыль за год")[0]
+    cash = mts_pairs(cash_page, "Чистый приток денежных средств от операционной деятельности")[0]
+    metrics = {year: dict(zip(
+        ("revenue","net_income","total_assets","equity","total_debt","operating_cash_flow"),
+        (revenue[i],profit[i],assets[i],equity[i],debt[0][i]+debt[1][i],cash[i])
+    )) for i,year in enumerate((2025,2024))}
+    if metrics != MTSS_REVIEWED or parent_equity != (-11717,-37679):
+        raise ValueError("MTSS values differ from independently reviewed IFRS tables")
+    return metrics, dict(zip((2025,2024),parent_equity))
+
+
 def normalized_score(ticker, meta, metrics, digest, retrieved_at):
     published = datetime.fromisoformat(meta["published"]+"T23:59:59").replace(
         tzinfo=ZoneInfo("Europe/Moscow"))
@@ -275,6 +315,32 @@ def inspect_one(ticker, meta):
             except ValueError as exc:
                 result["status"] = "downloaded_review_required"
                 result["error"] = str(exc)
+        elif ticker == "MTSS":
+            try:
+                if len(doc) != 89:
+                    raise ValueError("Unexpected MTS report page count")
+                audit = " ".join(doc[2].get_text().casefold().split())
+                if not all(token in audit for token in ("мобильные телесистемы","по нашему мнению","мсфо","2025")):
+                    raise ValueError("MTS audit identity or IFRS opinion not verified")
+                pages = [doc[i] for i in (8,9,10,13)]
+                for page in pages:
+                    heading = " ".join(page.get_text().casefold().split())
+                    if not all(token in heading for token in ("мобильные телесистемы","2025","2024","миллионах российских рублей")):
+                        raise ValueError("MTS primary page identity, years or units not verified")
+                rows = [rows_from_page(page) for page in pages]
+                metrics,parent_equity = mts_metrics(*rows)
+                result["metrics"] = metrics
+                result["parent_equity"] = parent_equity
+                result["reporting_basis"] = "IFRS"
+                result["audit_review"] = "unmodified IFRS opinion"
+                result["extraction_method"] = "automatic_pdf_text_with_reviewed_row_validation"
+                result["status"] = "verified_ifrs_sector_model_required"
+                result["ranking_excluded_reason"] = "mixed_telecom_banking_group_with_negative_parent_equity"
+                result["total_debt_definition"] = "current and noncurrent debt obligations; excludes leases and separately reported bank deposits and obligations"
+                result["diagnostic_quality"] = normalized_score(ticker,meta,metrics,digest,retrieved)
+            except Exception as exc:
+                result["status"] = "downloaded_parse_blocked"
+                result["error"] = f"{type(exc).__name__}: {exc}"
         elif ticker == "HYDR":
             try:
                 if len(doc) != 71:
@@ -326,6 +392,8 @@ def main():
     ranked = sorted((x for x in records if x["status"]=="scored"),
                     key=lambda x:Decimal(x["quality"]["score"]),reverse=True)
     summary = {"attempted":len(records), "scored":len(ranked),
+               "verified_ifrs_sector_model_required":sum(x["status"]=="verified_ifrs_sector_model_required" for x in records),
+               "downloaded":sum("source_sha256" in x for x in records),
                "ranked":[{"ticker":x["ticker"],"score":x["quality"]["score"]} for x in ranked],
                "records":records,"real_orders_enabled":False,"persist":False}
     output=json.dumps(summary,ensure_ascii=False,indent=2,default=str)
