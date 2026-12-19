@@ -94,6 +94,25 @@ class FNSBFOTests(unittest.TestCase):
                 retrieved_at=self.retrieved, decision_at=self.decision,
             )
 
+    def test_403_uses_reader_fallback_and_keeps_both_urls(self):
+        session = Mock()
+        blocked = Mock()
+        blocked.status_code = 403
+        reader = Mock()
+        reader.status_code = 200
+        reader.json.return_value = {"data": {"content": TEXT}}
+        session.get.side_effect = [blocked, reader]
+        snapshot = FNSBFOClient(session=session).download_report(self.url)
+        self.assertEqual(snapshot.content_type, "text/markdown")
+        self.assertEqual(snapshot.source_url, self.url)
+        self.assertEqual(
+            snapshot.retrieval_url,
+            "https://r.jina.ai/" + self.url,
+        )
+        self.assertEqual(snapshot.content, TEXT.encode("utf-8"))
+        blocked.close.assert_called_once()
+        reader.close.assert_called_once()
+
     def test_invalid_fns_report_url_rejected_before_network(self):
         session = Mock()
         with self.assertRaisesRegex(ValueError, "official report PDF"):
