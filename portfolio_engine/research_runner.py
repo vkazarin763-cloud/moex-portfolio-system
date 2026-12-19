@@ -154,3 +154,69 @@ def run_configured_news_catalyst_cycle(
     return run_fundamental_research_cycle(
         market, news, decision_at=decision_at, max_shares=max_shares,
     )
+
+
+@dataclass(frozen=True)
+class FundamentalResearchRunSummary:
+    scanned_shares: int
+    listing_filtered_shares: int
+    fundamental_assessed: int
+    fundamental_candidates: int
+    insufficient_fundamental_data: int
+    execution_ready: int
+    execution_blocked: int
+    execution_blocked_reasons: tuple[str, ...]
+    news_events_fetched: int
+    assessments: tuple[FundamentalAssessment, ...]
+
+
+def run_fundamental_research_cycle(
+    market: ShareMarketReader,
+    news_client: NewsReader,
+    *,
+    decision_at: datetime,
+    statements_by_instrument: Mapping[str, tuple[FinancialStatement, ...]] | None = None,
+    news_lookback_days: int = 30,
+    max_shares: int = 500,
+) -> FundamentalResearchRunSummary:
+    """Discover and assess companies without requesting current quotes or candles.
+
+    Until verified issuer mappings and statement ingestion are supplied, issuers
+    are explicitly marked insufficient rather than assigned synthetic metrics.
+    News is collected as separate evidence for subsequent event classification.
+    Execution is intentionally not evaluated in this research-only pass.
+    """
+    if decision_at.tzinfo is None or decision_at.utcoffset() is None:
+        raise ValueError("timezone-aware decision_at is required")
+    if not 1 <= max_shares <= 500 or news_lookback_days <= 0:
+        raise ValueError("max_shares must be 1..500 and news lookback must be positive")
+    shares = market.search_shares(limit=max_shares)
+    eligible = tuple(sorted(
+        (share for share in shares if share.listing_level in (1, 2, 3)
+         and share.lot_size is not None and share.lot_size > 0
+         and bool(share.primary_boardid)),
+        key=lambda share: share.secid,
+    ))
+    news = news_client.get_all_news_history(
+        decision_at - timedelta(days=news_lookback_days), decision_at,
+        page_size=100, max_pages=20,
+    )
+    supplied = statements_by_instrument or {}
+    assessments = tuple(
+        assess_fundamentals(share.secid, supplied.get(share.secid, ()), decision_at=decision_at)
+        for share in eligible
+    )
+    ready = sum(item.status == "ready_for_fundamental_scoring" for item in assessments)
+    insufficient = len(assessments) - ready
+    return FundamentalResearchRunSummary(
+        scanned_shares=len(shares),
+        listing_filtered_shares=len(eligible),
+        fundamental_assessed=len(assessments),
+        fundamental_candidates=ready,
+        insufficient_fundamental_data=insufficient,
+        execution_ready=0,
+        execution_blocked=len(eligible),
+        execution_blocked_reasons=("execution_gate_not_run_in_research_cycle",),
+        news_events_fetched=len(news),
+        assessments=assessments,
+    )
