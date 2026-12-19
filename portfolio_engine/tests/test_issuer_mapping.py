@@ -50,11 +50,16 @@ class IssuerMappingTests(unittest.TestCase):
             "instrument_evidence_url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json",
             "instrument_evidence_excerpt": "MOEX proof",
             "instrument_evidence_sha256": hashlib.sha256(b"MOEX proof").hexdigest(),
+            "disclosure_company_id": 17,
+            "disclosure_company_title": "ПАО Газпром",
+            "disclosure_evidence_url": "https://www.e-disclosure.ru/portal/files.aspx?id=17&type=3",
+            "disclosure_evidence_excerpt": "disclosure proof",
+            "disclosure_evidence_sha256": hashlib.sha256(b"disclosure proof").hexdigest(),
             "issuer": {
                 "inn": "7736050003", "legal_name": "ПАО Газпром",
                 "evidence_url": "https://www.nalog.gov.ru/example",
                 "evidence_excerpt": "issuer proof",
-                "evidence_sha256": __import__("hashlib").sha256(b"issuer proof").hexdigest(),
+                "evidence_sha256": hashlib.sha256(b"issuer proof").hexdigest(),
                 "verified_at": "2026-12-18T00:00:00+00:00",
                 "verification_method": "official_registry",
             },
@@ -70,7 +75,12 @@ class IssuerMappingTests(unittest.TestCase):
             "secid": "GAZP", "isin": "",
             "instrument_evidence_url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json",
             "instrument_evidence_excerpt": "MOEX proof",
-            "instrument_evidence_sha256": __import__("hashlib").sha256(b"MOEX proof").hexdigest(),
+            "instrument_evidence_sha256": hashlib.sha256(b"MOEX proof").hexdigest(),
+            "disclosure_company_id": 17,
+            "disclosure_company_title": "ПАО Газпром",
+            "disclosure_evidence_url": "https://www.e-disclosure.ru/portal/files.aspx?id=17&type=3",
+            "disclosure_evidence_excerpt": "disclosure proof",
+            "disclosure_evidence_sha256": hashlib.sha256(b"disclosure proof").hexdigest(),
             "issuer": {
                 "inn": "7736050003", "legal_name": "ПАО Газпром",
                 "evidence_url": "https://www.nalog.gov.ru/example",
@@ -98,10 +108,8 @@ class IssuerMappingTests(unittest.TestCase):
         self.assertEqual({item.secid for item in mappings}, {"GAZP", "SBER", "LKOH"})
         self.assertEqual(len({item.issuer.inn for item in mappings}), 3)
         self.assertEqual({item.secid: item.emitent_id for item in mappings}, {"GAZP": 711, "SBER": 484, "LKOH": 770})
-        reports = {item.secid: item.financial_report_url for item in mappings}
-        self.assertIn("/download/bfo/pdf/", reports["GAZP"])
-        self.assertIn("/download/bfo/pdf/", reports["LKOH"])
-        self.assertEqual(reports["SBER"], "")
+        disclosure_ids = {item.secid: item.disclosure_company_id for item in mappings}
+        self.assertEqual(disclosure_ids, {"GAZP": 934, "SBER": 3043, "LKOH": 17})
 
     def test_missing_or_ambiguous_mapping_fails_closed(self):
         mapping = InstrumentIssuerMapping("GAZP", "RU0007661625", None, self.identity())
