@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import Mapping, Protocol
 
@@ -265,9 +266,27 @@ def run_fundamental_research_cycle(
     )
     ready = sum(item.status == "ready_for_fundamental_scoring" for item in assessments)
     insufficient = len(assessments) - ready
+    scoring_profiles = {mapping.secid: mapping.scoring_profile for mapping in issuer_mappings}
     quality_scores = tuple(
-        score_fundamental_quality(
-            share.secid, supplied.get(share.secid, ()), decision_at=analysis_at,
+        (
+            FundamentalQualityScore(
+                instrument=share.secid,
+                status="sector_specific_model_required",
+                score=None,
+                growth_score=None,
+                profitability_score=None,
+                stability_score=None,
+                revenue_growth=None,
+                net_margin=None,
+                debt_to_equity=None,
+                operating_cash_conversion=None,
+                period_end=None,
+                reasons=("bank_financial_statements_require_bank_specific_scoring_model",),
+            )
+            if scoring_profiles.get(share.secid, "industrial") == "bank"
+            else score_fundamental_quality(
+                share.secid, supplied.get(share.secid, ()), decision_at=analysis_at,
+            )
         )
         for share in eligible
     )
