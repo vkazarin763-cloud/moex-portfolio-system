@@ -1,8 +1,11 @@
+import json
+import tempfile
 import unittest
 from datetime import datetime, timezone
+from pathlib import Path
 
 from portfolio_engine.fundamentals.issuer_mapping import (
-    InstrumentIssuerMapping, IssuerIdentity, resolve_issuer,
+    InstrumentIssuerMapping, IssuerIdentity, load_issuer_registry, resolve_issuer,
 )
 
 
@@ -39,6 +42,43 @@ class IssuerMappingTests(unittest.TestCase):
                 verified_at=datetime(2026, 12, 18, tzinfo=timezone.utc),
                 verification_method="official_registry",
             )
+
+    def test_registry_loader_accepts_only_fresh_unique_evidence(self):
+        record = {
+            "secid": "GAZP", "isin": "RU0007661625", "emitent_id": 1234,
+            "issuer": {
+                "inn": "7736050003", "legal_name": "ПАО Газпром",
+                "evidence_url": "https://www.nalog.gov.ru/example",
+                "evidence_sha256": "a" * 64,
+                "verified_at": "2026-12-18T00:00:00+00:00",
+                "verification_method": "official_registry",
+            },
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps({"schema_version": 1, "mappings": [record]}), encoding="utf-8")
+            loaded = load_issuer_registry(path, as_of=datetime(2026, 12, 19, tzinfo=timezone.utc))
+            self.assertEqual([item.secid for item in loaded], ["GAZP"])
+
+    def test_registry_rejects_duplicate_and_stale_records(self):
+        record = {
+            "secid": "GAZP", "isin": "", "issuer": {
+                "inn": "7736050003", "legal_name": "ПАО Газпром",
+                "evidence_url": "https://www.nalog.gov.ru/example",
+                "evidence_sha256": "a" * 64,
+                "verified_at": "2024-01-01T00:00:00+00:00",
+                "verification_method": "official_registry",
+            },
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps({"schema_version": 1, "mappings": [record]}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "stale"):
+                load_issuer_registry(path, as_of=datetime(2026, 12, 19, tzinfo=timezone.utc))
+            record["issuer"]["verified_at"] = "2026-12-18T00:00:00+00:00"
+            path.write_text(json.dumps({"schema_version": 1, "mappings": [record, record]}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate SECID"):
+                load_issuer_registry(path, as_of=datetime(2026, 12, 19, tzinfo=timezone.utc))
 
     def test_missing_or_ambiguous_mapping_fails_closed(self):
         mapping = InstrumentIssuerMapping("GAZP", "RU0007661625", None, self.identity())
