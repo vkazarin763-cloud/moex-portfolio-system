@@ -8,6 +8,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from detector import ImpulseDetector
+from catalyst import CatalystWorker
 
 SYMBOLS = ("VKCO@MISX", "SBER@MISX", "YDEX@MISX")
 MAX_AGE = 30.0
@@ -112,6 +113,7 @@ def main():
             age_ranges = {}
             detector = ImpulseDetector()
             impulses = Counter()
+            catalyst = CatalystWorker(emit)
 
             def quote_request():
                 detector.reset()  # do not span stream reconnects
@@ -142,6 +144,7 @@ def main():
                     news_counts[category] += 1
                     if item.deleted:
                         news_counts["deleted"] += 1
+                    catalyst.news(item, published, observed)
                     emit("news", source=item.source, id=str(item.id), version=item.version,
                          category=category, deleted=item.deleted, symbols=list(item.symbols),
                          published_at=iso(published), provider_received_at=iso(received),
@@ -189,6 +192,7 @@ def main():
                         for candidate in detector.update(symbol, stamp.timestamp(), observed.timestamp(), price, snapshot):
                             impulses[symbol] += 1
                             emit("impulse_candidate", **candidate)
+                            catalyst.price(candidate, observed)
                     if counts["quotes"] <= 3:
                         emit("quote_sample", symbol=symbol, at=iso(stamp), observed_at=iso(observed),
                              age_seconds=age, snapshot=snapshot, last=price,
@@ -201,17 +205,19 @@ def main():
                 qf = pool.submit(observe_stream, "quotes", client.market_data.SubscribeQuote,
                                  quote_request, quote_handler, deadline)
                 news_stream, quote_stream = nf.result(), qf.result()
+            catalyst_summary = catalyst.close()
             emit("observer_summary", started_at=iso(started), ended_at=iso(now()),
                  news_stream=news_stream, quote_stream=quote_stream,
                  news=dict(news_counts), sources=dict(sources),
                  quotes={s: dict(c) for s, c in quote_counts.items()},
-                 impulse_candidates=dict(impulses),
+                 impulse_candidates=dict(impulses), catalyst=catalyst_summary,
                  quote_age_min_max_seconds=age_ranges,
                  quote_latest_timestamp={s: iso(t) for s, t in last_seen.items()},
-                 safety="read-only; no orders, LLM, database or scheduled runs")
+                 safety="no orders, no database, no scheduled runs; external analysis disabled by default")
             # No messages on a quiet session is inconclusive, not proof of failure.
             return int(bool(news_stream.get("fatal_errors") or quote_stream.get("fatal_errors")
-                            or news_stream.get("retry_limit") or quote_stream.get("retry_limit")))
+                            or news_stream.get("retry_limit") or quote_stream.get("retry_limit")
+                            or catalyst_summary.get("worker_alive") or catalyst_summary.get("worker_errors")))
     except Exception as exc:
         emit("error", code=error_code(exc))
         return 1
