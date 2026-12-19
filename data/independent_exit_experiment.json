@@ -14737,7 +14737,8 @@
       "h1_status": "up_to_date",
       "last_closed_h1_at": "2026-12-17T15:00:00+00:00",
       "last_closed_h1": 1015.0,
-      "last_processed_h1_at": "2026-12-17T15:00:00+00:00"
+      "last_processed_h1_at": "2026-12-17T15:00:00+00:00",
+      "last_data_error": "HTTPError: 404 Client Error: Not Found for url: https://api.finam.ru/v1/instruments/SCZ6@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-19T05%3A31%3A29.294367Z&interval.end_tim"
     },
     {
       "experiment_id": "6e749e44db93b33cf62e38890417e564aebda1c4cfe095d7fffb18bc4e2d625f",
@@ -25384,8 +25385,8 @@
       "last_closed_h1": 52.88
     }
   ],
-  "updated_at": "2026-12-19T05:26:29.880784+00:00",
-  "last_run_id": "50448735995",
+  "updated_at": "2026-12-19T05:31:29.294367+00:00",
+  "last_run_id": "50449218231",
   "summary": {
     "baseline_tp3": {
       "trades": 286,
