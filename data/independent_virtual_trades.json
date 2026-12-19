@@ -1731,7 +1731,7 @@
       "exit_reason": null,
       "real_orders_enabled": false,
       "updated_at": "2026-12-17T15:42:44.207979+00:00",
-      "last_quote_error": "Stale Finam quote; position unchanged"
+      "last_quote_error": "HTTPError: 404 Client Error: Not Found for url: https://api.finam.ru/v1/instruments/SCZ6@RTSX/quotes/latest"
     },
     {
       "trade_id": "529f595a24cc361f9754d8764112f376489e2c0cbd9695e18af69902b773f91f",
@@ -3052,8 +3052,8 @@
       "last_quote_error": "Stale Finam quote; position unchanged"
     }
   ],
-  "updated_at": "2026-12-19T05:26:00.488108+00:00",
-  "last_run_id": "50448735995",
+  "updated_at": "2026-12-19T05:31:02.049345+00:00",
+  "last_run_id": "50449218231",
   "performance": {
     "version": "1.0",
     "scope": "independent Finam scanner virtual trades only; commissions included in net results",
@@ -3135,6 +3135,6 @@
         "average_net_R": -1.0794
       }
     },
-    "updated_at": "2026-12-19T05:26:00.488108+00:00"
+    "updated_at": "2026-12-19T05:31:02.049345+00:00"
   }
 }
