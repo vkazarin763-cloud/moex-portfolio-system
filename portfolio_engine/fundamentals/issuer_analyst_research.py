@@ -151,9 +151,27 @@ def call(batch,provider):
         url="https://api.giga.chat/v1/chat/completions"
     payload={"model":model,"temperature":0.1,"max_tokens":2400,
              "messages":[{"role":"system","content":SYSTEM},{"role":"user","content":json.dumps(batch,ensure_ascii=False)}]}
-    if groq: payload["response_format"]={"type":"json_object"}
+    if groq:
+        payload["response_format"]={"type":"json_object"}
+    else:
+        # Official GigaChat v1 structured-output contract:
+        # https://developers.sber.ru/docs/ru/gigachat/guides/structured-output
+        hypothesis_schema={"type":"object","properties":{
+            "evidence_ids":{"type":"array","items":{"type":"string"}},
+            "hypothesis":{"type":"string"},"check":{"type":"string"}},
+            "required":["evidence_ids","hypothesis","check"],"additionalProperties":False}
+        review_schema={"type":"object","properties":{
+            "ticker":{"type":"string"},
+            "hypotheses":{"type":"array","items":hypothesis_schema}},
+            "required":["ticker","hypotheses"],"additionalProperties":False}
+        payload["response_format"]={"type":"json_schema","strict":True,
+            "schema":{"type":"object","properties":{"reviews":{"type":"array","items":review_schema}},
+                      "required":["reviews"],"additionalProperties":False}}
+        payload["function_call"]="none"
     r=requests.post(url,headers={"Authorization":"Bearer "+token},json=payload,timeout=75,allow_redirects=False)
     print("SYNTHESIS_HTTP",provider,r.status_code)
+    if groq:
+        print("SYNTHESIS_LIMITS",json.dumps({k.lower():v for k,v in r.headers.items() if k.lower()=="retry-after" or k.lower().startswith("x-ratelimit-")}))
     if r.status_code==429: raise ProviderRateLimit()
     if r.status_code in (400,403):
         # Do not route a potentially moderated or policy-rejected request elsewhere.
@@ -169,7 +187,16 @@ def call(batch,provider):
     raw=choice["message"]["content"].strip()
     match=re.fullmatch(r"```(?:json)?\s*(.*?)\s*```",raw,re.S|re.I)
     if match: raw=match.group(1)
-    return validate(json.loads(raw),batch),model
+    try:
+        parsed=json.loads(raw)
+    except json.JSONDecodeError as exc:
+        print("SYNTHESIS_JSON_DIAGNOSTIC",provider,json.dumps({"length":len(raw),"starts_object":raw.startswith("{"),"ends_object":raw.endswith("}"),"error_position":exc.pos,"finish_reason":reason}))
+        raise
+    try:
+        return validate(parsed,batch),model
+    except ValueError as exc:
+        print("SYNTHESIS_VALIDATION",provider,str(exc))
+        raise
 
 def main():
     source=Path("refresh/issuer_information_refresh.json").read_bytes()
