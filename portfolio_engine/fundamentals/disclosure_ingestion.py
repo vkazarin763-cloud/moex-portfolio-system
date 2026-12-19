@@ -33,20 +33,39 @@ def _annual_period(year: int):
 def _select_annual_metrics(
     candidates: Iterable[MetricCandidate], year: int,
 ) -> tuple[dict, str, str] | None:
-    selected = {}
+    selected: dict[str, tuple[object, str | None, str | None]] = {}
     for metric in REQUIRED_METRICS:
         matches = [
             item for item in candidates
             if item.metric == metric and item.period_label == str(year)
         ]
+        if metric == "total_debt" and len(matches) == 2:
+            labels = {
+                " ".join(item.label.casefold().replace("ё", "е").split())
+                for item in matches
+            }
+            expected = {
+                "долгосрочные заемные средства",
+                "краткосрочные заемные средства",
+            }
+            if labels != expected:
+                return None
+            if len({item.unit_hint for item in matches}) != 1 or len({item.currency_hint for item in matches}) != 1:
+                return None
+            selected[metric] = (
+                sum((item.value for item in matches)),
+                matches[0].unit_hint,
+                matches[0].currency_hint,
+            )
+            continue
         if len(matches) != 1:
             return None
-        selected[metric] = matches[0]
-    units = {item.unit_hint for item in selected.values()}
-    currencies = {item.currency_hint for item in selected.values()}
+        selected[metric] = (matches[0].value, matches[0].unit_hint, matches[0].currency_hint)
+    units = {item[1] for item in selected.values()}
+    currencies = {item[2] for item in selected.values()}
     if len(units) != 1 or None in units or len(currencies) != 1 or None in currencies:
         return None
-    return ({key: item.value for key, item in selected.items()},
+    return ({key: item[0] for key, item in selected.items()},
             next(iter(currencies)), next(iter(units)))
 
 
