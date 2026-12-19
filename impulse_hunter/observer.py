@@ -1,0 +1,209 @@
+"""Bounded read-only forward observer. No accounts, orders, LLM or database."""
+import json
+import math
+import os
+import threading
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+
+SYMBOLS = ("VKCO@MISX", "SBER@MISX", "YDEX@MISX")
+MAX_AGE = 30.0
+DURATION = 120
+LOCK = threading.Lock()
+
+
+def now():
+    return datetime.now(timezone.utc)
+
+
+def emit(event, **fields):
+    with LOCK:
+        print(json.dumps({"event": event, **fields}, ensure_ascii=False), flush=True)
+
+
+def ts(value):
+    return value.ToDatetime(tzinfo=timezone.utc) if value.seconds > 0 else None
+
+
+def iso(value):
+    return value.isoformat() if value is not None else None
+
+
+def delay(observed, source):
+    return round((observed - source).total_seconds(), 3) if source else None
+
+
+def number(value):
+    try:
+        v = float(value.value)
+        return v if math.isfinite(v) else None
+    except (ValueError, TypeError, AttributeError):
+        return None
+
+
+def error_code(exc):
+    try:
+        return exc.code().name
+    except Exception:
+        return type(exc).__name__
+
+
+def observe_stream(label, rpc, make_request, handle, deadline):
+    stats = Counter()
+    failures = 0
+    while deadline - time.monotonic() > 0.1:
+        remaining = deadline - time.monotonic()
+        stats["connections"] += 1
+        opened = now()
+        emit("stream_open", stream=label, attempt=stats["connections"], at=iso(opened))
+        terminal = "ENDED"
+        try:
+            for response in rpc(make_request(), timeout=remaining):
+                stats["messages"] += 1
+                handle(response, now())
+                if time.monotonic() >= deadline:
+                    break
+        except Exception as exc:
+            terminal = error_code(exc)
+        closed = now()
+        emit("stream_close", stream=label, terminal=terminal, at=iso(closed))
+        if deadline - time.monotonic() <= 0.5:
+            break
+        if terminal not in {"ENDED", "UNAVAILABLE", "DEADLINE_EXCEEDED", "CANCELLED", "INTERNAL"}:
+            stats["fatal_errors"] += 1
+            break
+        failures += 1
+        stats["early_ends"] += 1
+        if failures >= 3:
+            stats["retry_limit"] += 1
+            break
+        pause = min(2 ** (failures - 1), max(0, deadline - time.monotonic()))
+        emit("stream_gap", stream=label, from_at=iso(closed), retry_in_seconds=pause)
+        time.sleep(pause)
+    return dict(stats)
+
+
+def main():
+    from finam_trade_api import FinamClient
+    from finam_trade_api.news import SubscribeNewsRequest
+    from finam_trade_api.market_data import SubscribeQuoteRequest
+
+    secret = os.environ.get("FINAM_API_SECRET")
+    if not secret:
+        emit("error", code="missing_secret")
+        return 1
+    try:
+        with FinamClient(secret=secret) as client:
+            if not client.get_token():
+                emit("error", code="authentication_unverified")
+                return 1
+            started = now()
+            deadline = time.monotonic() + DURATION
+            emit("observer_start", at=iso(started), symbols=SYMBOLS, seconds=DURATION,
+                 fresh_quote_max_age_seconds=MAX_AGE)
+            news_counts = Counter()
+            seen = set()
+            sources = Counter()
+            quote_counts = {s: Counter() for s in SYMBOLS}
+            last_seen = {}
+            age_ranges = {}
+
+            def news_request():
+                request = SubscribeNewsRequest()
+                # Replay a short overlapping interval after reconnect, deduplicate by version.
+                getattr(request, "from").FromDatetime(started - timedelta(minutes=2))
+                return request
+
+            def news_handler(response, observed):
+                if not response.items:
+                    news_counts["heartbeats"] += 1
+                for item in response.items:
+                    key = (item.source, item.id, item.version)
+                    if key in seen:
+                        news_counts["duplicates"] += 1
+                        continue
+                    seen.add(key)
+                    published = ts(item.published_at)
+                    received = ts(item.received_at)
+                    updated = ts(item.updated_at)
+                    sources[item.source] += 1
+                    category = ("unknown_time" if published is None else
+                                "future_timestamp" if published > observed else
+                                "new_publication" if published >= started else "older_publication")
+                    news_counts[category] += 1
+                    if item.deleted:
+                        news_counts["deleted"] += 1
+                    emit("news", source=item.source, id=str(item.id), version=item.version,
+                         category=category, deleted=item.deleted, symbols=list(item.symbols),
+                         published_at=iso(published), provider_received_at=iso(received),
+                         updated_at=iso(updated), observed_at=iso(observed),
+                         publication_age_seconds=delay(observed, published),
+                         provider_received_age_seconds=delay(observed, received))
+
+            def quote_handler(response, observed):
+                if response.HasField("error") and response.error.code:
+                    emit("quote_stream_error", code=int(response.error.code))
+                for quote in response.quote:
+                    symbol = quote.symbol
+                    if symbol not in quote_counts:
+                        emit("unexpected_symbol", symbol=symbol)
+                        continue
+                    counts = quote_counts[symbol]
+                    counts["quotes"] += 1
+                    stamp = ts(quote.timestamp)
+                    age = delay(observed, stamp)
+                    price = number(quote.last)
+                    snapshot = bool(quote.is_data_snapshot)
+                    counts["snapshots" if snapshot else "updates"] += 1
+                    if age is None:
+                        counts["missing_timestamp"] += 1
+                    elif age < 0:
+                        counts["future_timestamp"] += 1
+                    elif age > MAX_AGE:
+                        counts["stale"] += 1
+                    else:
+                        counts["fresh"] += 1
+                        if not snapshot:
+                            counts["fresh_updates"] += 1
+                    if price is None or price <= 0:
+                        counts["invalid_last"] += 1
+                    previous = last_seen.get(symbol)
+                    if previous and stamp and stamp < previous:
+                        counts["out_of_order"] += 1
+                    elif stamp:
+                        last_seen[symbol] = stamp
+                    if age is not None:
+                        bounds = age_ranges.setdefault(symbol, [age, age])
+                        bounds[0] = min(bounds[0], age)
+                        bounds[1] = max(bounds[1], age)
+                    if counts["quotes"] <= 3:
+                        emit("quote_sample", symbol=symbol, at=iso(stamp), observed_at=iso(observed),
+                             age_seconds=age, snapshot=snapshot, last=price,
+                             bid=number(quote.bid), ask=number(quote.ask),
+                             volume=number(quote.volume))
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                nf = pool.submit(observe_stream, "news", client.news.SubscribeNews,
+                                 news_request, news_handler, deadline)
+                qf = pool.submit(observe_stream, "quotes", client.market_data.SubscribeQuote,
+                                 lambda: SubscribeQuoteRequest(symbols=SYMBOLS), quote_handler, deadline)
+                news_stream, quote_stream = nf.result(), qf.result()
+            emit("observer_summary", started_at=iso(started), ended_at=iso(now()),
+                 news_stream=news_stream, quote_stream=quote_stream,
+                 news=dict(news_counts), sources=dict(sources),
+                 quotes={s: dict(c) for s, c in quote_counts.items()},
+                 quote_age_min_max_seconds=age_ranges,
+                 quote_latest_timestamp={s: iso(t) for s, t in last_seen.items()},
+                 safety="read-only; no orders, LLM, database or scheduled runs")
+            # No messages on a quiet session is inconclusive, not proof of failure.
+            return int(bool(news_stream.get("fatal_errors") or quote_stream.get("fatal_errors")
+                            or news_stream.get("retry_limit") or quote_stream.get("retry_limit")))
+    except Exception as exc:
+        emit("error", code=error_code(exc))
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
