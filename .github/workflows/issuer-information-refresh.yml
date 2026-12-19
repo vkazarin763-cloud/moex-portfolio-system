@@ -9,7 +9,6 @@ on:
       - 'portfolio_engine/data/issuer_market_snapshot.py'
 permissions:
   contents: read
-  actions: read
 concurrency:
   group: issuer-information-refresh-${{ github.ref }}
   cancel-in-progress: false
@@ -23,18 +22,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r portfolio_engine/requirements.txt
-      - uses: actions/download-artifact@v4
-        with:
-          name: issuer-research-brief
-          run-id: 50507016995
-          github-token: ${{ github.token }}
-          path: baseline
-      - uses: actions/download-artifact@v4
-        with:
-          name: finam-issuer-news-review
-          run-id: 50492954056
-          github-token: ${{ github.token }}
-          path: previous
+      - name: Load versioned research baseline
+        run: |
+          set -euo pipefail
+          mkdir -p baseline previous
+          cp portfolio_engine/data/research_baseline_2026_12_19.json baseline/issuer_research_brief.json
+          cp portfolio_engine/data/news_moderation_exclusions.json previous/news_review.json
+          printf '%s\n' '78049446a5a9c0ccec16388d74155107b01aaee0f85c52e521b93ad029c7a448  baseline/issuer_research_brief.json' 'a9193485efea9f96432babae981dde9b7d6242a4f79965b4278077dd64615332  previous/news_review.json' | sha256sum -c -
       - name: Install official Russian Trusted CA certificates
         run: |
           set -euo pipefail
