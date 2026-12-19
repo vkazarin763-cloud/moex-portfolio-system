@@ -43,7 +43,7 @@ class QuoteIndependentRunnerTests(unittest.TestCase):
         self.assertEqual(result.execution_blocked, 1)
         self.assertIn("execution_gate_not_run_in_research_cycle",
                       result.execution_blocked_reasons)
-        self.assertEqual(news.interval[0], NOW - timedelta(days=30))
+        self.assertEqual(news.interval[0], NOW - timedelta(days=7))
 
     def test_verified_disclosure_ingestion_is_wired_into_runner(self):
         issuer = IssuerIdentity(
