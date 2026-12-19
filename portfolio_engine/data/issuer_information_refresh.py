@@ -59,6 +59,28 @@ def main():
                 state="excluded_distinct_legal_issuer"
             else: state="unverified_candidate"
             links.append({**r,"review_status":state})
+    # Discover possible reporting updates from the same news snapshot, without
+    # accepting headlines as filings or silently changing the financial baseline.
+    reporting_complete=bool(news and steps["news"]=="success" and news.get("complete") is True
+                            and not news.get("failures") and not any(x["source"]=="news" for x in failures))
+    reporting_watch=[]
+    if reporting_complete:
+        seen_reporting=set()
+        for r in news["links"]:
+            if r.get("title_mentions")!=[r["ticker"]] or r["ticker"] not in profiles:
+                continue
+            topics=set(r.get("title_topics",[]))
+            kinds=sorted(topics & {"reporting","operations"})
+            if not kinds or not r.get("eligible_for_human_review"):
+                continue
+            k=(r["ticker"],tuple(r["identity"]))
+            if k in known or k in seen_reporting: continue
+            if r["ticker"]=="SBER" and "сбербанк киб" in r["title"].casefold(): continue
+            seen_reporting.add(k)
+            reporting_watch.append({"ticker":r["ticker"],"identity":r["identity"],"title":r["title"],
+                "published_at":r["published_at"],"topics":kinds,
+                "baseline_period_end":profiles[r["ticker"]]["report_period_end"],
+                "status":"primary_disclosure_required","financial_baseline_updated":False})
     report=[]
     for t,p in sorted(profiles.items()):
         classes=sorted([r for r in by_class.values() if r.get("issuer")==t],key=lambda r:r["ticker"])
@@ -84,6 +106,8 @@ def main():
             "collectors":steps,"collection_complete":not failures,"failures":failures,
             "profiles":report,"macro_refresh":macro,"news_collection_metadata":{k:news[k] for k in ("start","end","unique_publications_seen","coverage")} if news else None,
             "news_review_counts":dict(Counter(r["review_status"] for r in links)),
+            "reporting_watch":{"coverage_complete":reporting_complete,"candidates":reporting_watch,
+                "scope":"Finam issuer-specific candidate headlines in the collected seven-day window; not a complete disclosure search."},
             "limitations":["Financial statements and verified events are a dated baseline, not refreshed by these collectors.",
                 "Fresh market values do not automatically replace baseline TTM proxies. Issued value is not verified capitalization.",
                 "Older last trades may occur outside sessions; no executable price or order instructions.",
@@ -99,9 +123,12 @@ def main():
         lines.append("| "+p["ticker"]+" | "+str(len(p["market_refresh"]))+" | "+str(n)+" | "+str(u)+" |")
         print("REFRESH_PROFILE",p["ticker"],len(p["market_refresh"]),n,u)
     lines += ["","Macro metrics: "+str(len(macro["rows"]) if macro else 0),
-              "News review: "+json.dumps(result["news_review_counts"]), "Failures: "+json.dumps(failures),
+              "News review: "+json.dumps(result["news_review_counts"]),
+              "Reporting watch complete within news scope: "+str(reporting_complete),
+              "Potential new reporting disclosures: "+str(len(reporting_watch)), "Failures: "+json.dumps(failures),
               "","## Limitations"]+["- "+v for v in result["limitations"]]
     Path("issuer_information_refresh.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+    print("REPORTING_WATCH",reporting_complete,len(reporting_watch))
     print("REFRESH_COVERAGE",len(report),len(by_class),len(macro["rows"]) if macro else 0,len(links),json.dumps(failures))
     if failures: raise SystemExit("Partial refresh; inspect saved evidence")
 
