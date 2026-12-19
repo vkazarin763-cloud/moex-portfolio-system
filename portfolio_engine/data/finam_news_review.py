@@ -12,7 +12,8 @@ def validate(data,packets):
     expected={p["id"]:p for p in packets}
     seen=set()
     for x in data["reviews"]:
-        if not isinstance(x,dict) or set(x)!={"id","impact","importance","horizon","evidence"}: raise ValueError("Fields")
+        if not isinstance(x,dict) or not {"id","impact","importance","horizon","evidence"}.issubset(x): raise ValueError("Fields")
+        for extra in set(x)-{"id","impact","importance","horizon","evidence"}: del x[extra]
         i=x["id"]
         if i not in expected or i in seen: raise ValueError("Identity")
         seen.add(i)
@@ -42,7 +43,7 @@ def call(packets,provider):
     choice=response.json()["choices"][0]
     if choice.get("finish_reason")=="length": raise ValueError("Truncated")
     raw=choice["message"]["content"].strip()
-    fenced=re.fullmatch(r"```(?:json)?\\s*(.*?)\\s*```",raw,re.S|re.I)
+    fenced=re.fullmatch(r"```(?:json)?\s*(.*?)\s*```",raw,re.S|re.I)
     if fenced: raw=fenced.group(1)
     return validate(json.loads(raw),packets),model
 def main():
