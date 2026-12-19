@@ -101,7 +101,7 @@ def main():
     if args.source_run<=0: raise ValueError("Invalid source run")
     source=Path(args.input).read_bytes()
     refresh=json.loads(source)
-    packets,evidence=make_packets(refresh)
+    packets,evidence=make_packets(refresh,allow_partial=True)
     if {p["ticker"] for p in packets}!=set(RULES): raise ValueError("Issuer coverage")
     reviews=[]
     for p in packets:
@@ -123,13 +123,16 @@ def main():
         for h in p["hypotheses"]: counts[h["status"]]=counts.get(h["status"],0)+1
     out={"research_only":True,"trading_enabled":False,"ai_used":False,"source_run":args.source_run,
          "source_sha256":hashlib.sha256(source).hexdigest(),"baseline_as_of":refresh["baseline_as_of"],
-         "observed_at":refresh["observed_at"],"reviews":reviews,"evidence":evidence,"counts":counts,
+         "observed_at":refresh["observed_at"],"source_collection_complete":refresh["collection_complete"],
+         "source_failures":refresh["failures"],"reviews":reviews,"evidence":evidence,"counts":counts,
          "limitations":["Predicates use saved evidence, not newly verified disclosures. Preliminary source claims require rechecking.",
             "Rule matches are arithmetic conditions, not established economic causality.",
             "No backtesting, ranking, price forecast, recommendation, allocation or orders.",
             "Rules are fixed for the current eight issuers and do not infer new business models."]}
     Path("issuer_rule_research.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
     lines=["# Экономический обзор по сохранённым данным","Финансовая база: "+out["baseline_as_of"],
+           "Полнота входного сбора: "+str(out["source_collection_complete"]),
+           "Ошибки сбора: "+json.dumps(out["source_failures"],ensure_ascii=False),
            "Явные экономические правила; ИИ не вызывался. Условные гипотезы, не торговые сигналы.",
            "Первичные раскрытия заново не проверялись. SBER/X5/GMKN предварительные, PHOR требует визуальной проверки колонок."]
     for p in reviews:
@@ -143,6 +146,7 @@ def main():
         print("RULE_PROFILE",p["ticker"],json.dumps([{"rule_id":h["rule_id"],"status":h["status"]} for h in p["hypotheses"]],ensure_ascii=False))
     Path("issuer_rule_research.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     print("RULE_COVERAGE",len(reviews),json.dumps(counts))
+    print("RULE_INPUT_COMPLETENESS",out["source_collection_complete"],json.dumps(out["source_failures"]))
     if counts.get("insufficient_evidence"): raise SystemExit("Incomplete evidence")
 
 if __name__=="__main__":
