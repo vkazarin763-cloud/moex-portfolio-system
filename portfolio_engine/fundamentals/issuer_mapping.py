@@ -66,6 +66,7 @@ class InstrumentIssuerMapping:
     disclosure_evidence_url: str = ""
     disclosure_evidence_excerpt: str = ""
     disclosure_evidence_sha256: str = ""
+    scoring_profile: str = "industrial"
 
     def __post_init__(self) -> None:
         if not re.fullmatch(r"[A-Z0-9]{1,20}", self.secid):
@@ -82,6 +83,8 @@ class InstrumentIssuerMapping:
             raise ValueError("MOEX instrument evidence excerpt SHA-256 mismatch")
         if self.disclosure_company_id is not None and self.disclosure_company_id <= 0:
             raise ValueError("Interfax disclosure company ID must be positive")
+        if self.scoring_profile not in {"industrial", "bank"}:
+            raise ValueError("unsupported fundamental scoring profile")
         if self.disclosure_evidence_url:
             parsed = urlparse(self.disclosure_evidence_url)
             if parsed.scheme != "https" or parsed.hostname != "www.e-disclosure.ru":
@@ -158,6 +161,7 @@ def load_issuer_registry(
                 disclosure_evidence_url=str(record.get("disclosure_evidence_url") or ""),
                 disclosure_evidence_excerpt=str(record.get("disclosure_evidence_excerpt") or ""),
                 disclosure_evidence_sha256=str(record.get("disclosure_evidence_sha256") or ""),
+                scoring_profile=str(record.get("scoring_profile") or "industrial"),
             )
         except (KeyError, TypeError, AttributeError) as exc:
             raise ValueError(f"issuer registry record {index} is incomplete: {exc}") from exc
