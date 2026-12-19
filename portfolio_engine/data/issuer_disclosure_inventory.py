@@ -5,6 +5,7 @@ from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlunsplit
+import codecs
 import json
 import re
 import requests
@@ -50,6 +51,20 @@ class Links(HTMLParser):
             self.links.append((href,clean(" ".join(parts)) or clean(title)))
             self.active=None
 
+def decode_html(raw,declared):
+    # Some servers return malformed repeated Content-Type/charset values.
+    candidates=[]
+    if raw.startswith(codecs.BOM_UTF8): candidates.append("utf-8-sig")
+    match=re.search(rb'charset\s*=\s*["\x27]?\s*([A-Za-z0-9._-]+)',raw[:8192],re.I)
+    if declared and declared.lower()!="iso-8859-1":
+        candidates.append(re.split(r'[,;\s]+',declared.strip())[0])
+    if match: candidates.append(match.group(1).decode("ascii"))
+    candidates.extend(["utf-8","cp1251"])
+    for enc in dict.fromkeys(candidates):
+        try: return raw.decode(enc,errors="strict")
+        except (LookupError,UnicodeError): continue
+    raise UnicodeError("Unable to decode HTML")
+
 def fetch(url,hosts):
     # Bound redirects and bytes; only official HTTPS hosts, no credential forwarding.
     with requests.Session() as session:
@@ -68,10 +83,7 @@ def fetch(url,hosts):
                     if total>MAX_BYTES: raise ValueError("HTML too large")
                     chunks.append(chunk)
                 raw=b"".join(chunks)
-                encoding=r.encoding
-                # requests defaults text/html to ISO-8859-1 if header has no charset.
-                if not encoding or encoding.lower()=="iso-8859-1": encoding="utf-8"
-                return url,raw,raw.decode(encoding,errors="replace")
+                return url,raw,decode_html(raw,r.encoding)
         raise ValueError("Redirect limit")
 
 def scan(ticker,source,baseline_period):
@@ -110,7 +122,7 @@ def scan(ticker,source,baseline_period):
         # HTML accessibility does not establish full disclosure coverage.
         out["status"]="index_observed" if found else "no_matching_links_or_dynamic_content"
         return out
-    except (requests.RequestException,ValueError,RuntimeError,UnicodeError) as e:
+    except (requests.RequestException,ValueError,RuntimeError,UnicodeError,LookupError) as e:
         out["error_type"]=type(e).__name__
         if isinstance(e,RuntimeError) and re.fullmatch(r"HTTP \d{3}",str(e)):
             out["http_error"]=str(e)
@@ -123,8 +135,15 @@ def main():
     periods={p["ticker"]:p["report_period_end"] for p in baseline["profiles"]}
     if set(periods)!=set(SOURCES): raise ValueError("Universe mismatch")
     with ThreadPoolExecutor(max_workers=4) as pool:
-        futures=[pool.submit(scan,t,SOURCES[t],periods[t]) for t in sorted(SOURCES)]
-        rows=[f.result() for f in futures]
+        futures={t:pool.submit(scan,t,SOURCES[t],periods[t]) for t in sorted(SOURCES)}
+        rows=[]
+        for t,f in futures.items():
+            try: rows.append(f.result())
+            except Exception as e:
+                rows.append({"ticker":t,"index_url":SOURCES[t][0],
+                    "observed_at":datetime.now(timezone.utc).isoformat(),
+                    "baseline_period_end":periods[t],"status":"unavailable",
+                    "error_type":type(e).__name__,"candidates":[]})
     report={"research_only":True,"trading_enabled":False,"observed_at":datetime.now(timezone.utc).isoformat(),
         "baseline_as_of":baseline["as_of"],"financial_baseline_updated":False,"rows":rows,
         "limitations":["Initial inventory, not change detection. HTML links are not verified filings.",
