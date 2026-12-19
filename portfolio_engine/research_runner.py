@@ -8,13 +8,15 @@ from __future__ import annotations
 # Data-only probe rerun: Finam timestamp parser now accepts RFC3339 payloads.
 
 from dataclasses import dataclass
-from datetime import datetime
-from typing import Protocol
+from datetime import datetime, timedelta
+from typing import Mapping, Protocol
 
 from portfolio_engine.data.finam_news import FinamNewsEvent
 from portfolio_engine.data.market_features import MarketFeatureError, build_downside_snapshot
 from portfolio_engine.data.moex_iss import MoexISSClient, MoexISSError, MoexShare
 from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
+from portfolio_engine.fundamentals.research import FundamentalAssessment, assess_fundamentals
+from portfolio_engine.fundamentals.statements import FinancialStatement
 from portfolio_engine.research_cycle import evaluate_and_record_virtual_short
 from portfolio_engine.storage.supabase_short_trade_store import SupabaseShortTradeStore
 
@@ -134,25 +136,21 @@ def run_news_catalyst_downside_cycle(
 
 
 def run_configured_news_catalyst_cycle(
-    *, decision_at: datetime, date_from: str, date_till: str,
+    *,
+    decision_at: datetime, date_from: str, date_till: str,
     persist: bool = False, max_shares: int = 500,
-) -> ResearchRunSummary:
-    """Run data-only research with the configured Finam credential.
+) -> FundamentalResearchRunSummary:
+    """Run quote-independent fundamental discovery using Finam GET news only.
 
-    Finam's session readonly flag describes the credential's capabilities, not
-    the methods this application invokes. This runner uses authentication plus
-    Finam's GET news-history endpoint only. It has no order placement/cancel
-    method, refuses persistence, and never writes to Supabase.
+    date_from/date_till remain accepted for workflow compatibility; the
+    fundamental research pass does not require market candles or live prices.
+    The configured runner never persists and never writes to Supabase.
     """
     if persist:
         raise ValueError("Configured research runner is read-only; persistence is disabled")
     market = MoexISSClient()
     news = FinamReadOnlyClient.from_env()
-    # Do not gate safe GET data reads on readonly=false. The token can be
-    # trade-capable, but this code path has no broker order API.
     news.authenticate()
-    return run_news_catalyst_downside_cycle(
-        market, news, decision_at=decision_at, date_from=date_from,
-        date_till=date_till, persist=False, trade_store=None,
-        max_shares=max_shares,
+    return run_fundamental_research_cycle(
+        market, news, decision_at=decision_at, max_shares=max_shares,
     )
