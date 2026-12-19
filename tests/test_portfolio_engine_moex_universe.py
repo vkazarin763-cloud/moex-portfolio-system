@@ -9,9 +9,9 @@ class _Response:
         return {
             "securities": {
                 "columns": [
-                    "secid", "shortname", "isin", "regnumber", "emitent_id",
-                    "primary_boardid", "market", "engine", "lotsize",
-                    "currencyid", "listlevel",
+                    "SECID", "SHORTNAME", "ISIN", "REGNUMBER", "EMITENT_ID",
+                    "PRIMARY_BOARDID", "MARKET", "ENGINE", "LOTSIZE",
+                    "CURRENCYID", "LISTLEVEL",
                 ],
                 "data": [[
                     "SBER", "Сбербанк", "RU0009029540", "1-03-01481-B",
