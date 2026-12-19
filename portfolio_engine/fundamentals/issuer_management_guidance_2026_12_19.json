@@ -1,0 +1,91 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "retrieved_date": "2026-12-19",
+  "records": [
+    {
+      "ticker": "SBER",
+      "publication_date": "2026-11-12",
+      "period_start": "2027-01-01",
+      "period_end": "2027-12-31",
+      "source_url": "https://www.sberbank.com/ru/news-and-media/press-releases/article?blockID=7&lang=ru&newsID=c36443a2-8ec2-4e24-b559-920bae9177e9&regionID=77&type=NEWS",
+      "source_status": "issuer_indexed_text_retrieved_full_document_unavailable",
+      "guidance": [
+        {
+          "metric": "net_interest_margin",
+          "unit": "percent",
+          "kind": "approximate",
+          "value": 6
+        },
+        {
+          "metric": "cost_of_risk",
+          "unit": "percent",
+          "kind": "approximate",
+          "value": 1.4
+        },
+        {
+          "metric": "cost_income_ratio",
+          "unit": "percent",
+          "kind": "range",
+          "low": 30,
+          "high": 33
+        },
+        {
+          "metric": "net_fee_income_growth",
+          "unit": "percent",
+          "kind": "approximate",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "ticker": "SBER",
+      "publication_date": "2026-11-12",
+      "period_start": "2027-01-01",
+      "period_end": "2029-12-31",
+      "source_url": "https://www.sberbank.com/ru/news-and-media/press-releases/article?blockID=7&lang=ru&newsID=87a71f56-bb98-4dd1-95ba-c7bf79ac82e7&regionID=77&type=NEWS",
+      "source_status": "issuer_indexed_text_retrieved_full_document_unavailable",
+      "guidance": [
+        {
+          "metric": "roe",
+          "unit": "percent",
+          "kind": "annual_minimum_target",
+          "value": 21
+        },
+        {
+          "metric": "dividend_payout_ratio",
+          "unit": "percent",
+          "kind": "policy_target_not_payment",
+          "value": 50
+        }
+      ]
+    },
+    {
+      "ticker": "YDEX",
+      "publication_date": "2026-12-10",
+      "period_start": "2026-01-01",
+      "period_end": "2026-12-31",
+      "source_url": "https://ir.yandex.ru/press-releases?id=10-12-2026-01&year=2026",
+      "source_status": "issuer_html_text_retrieved",
+      "guidance": [
+        {
+          "metric": "adjusted_ebitda",
+          "unit": "billion RUB",
+          "kind": "approximate",
+          "value": 350
+        },
+        {
+          "metric": "dividend_per_share",
+          "unit": "RUB/share",
+          "kind": "expected_minimum_not_approved",
+          "value": 110
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Management outlooks are not actual results, guaranteed dividends or independent forecasts.",
+    "Source text retrieved 2026-12-19; no source byte hash was obtained.",
+    "2026 guidance is not 2027 guidance. Annual ROE target is not a forecast of net income."
+  ]
+}
