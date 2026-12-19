@@ -1,0 +1,63 @@
+name: Finam news coverage
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/finam-news-coverage.yml']
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - run: |
+          python - <<'PY'
+          import json,re
+          from datetime import datetime,timedelta,timezone
+          from pathlib import Path
+          from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
+          aliases={'MTSS':r'\b(?:МТС|MTSS)\b','NVTK':r'новатэк|\bNVTK\b','PHOR':r'фосагро|\bPHOR\b','PLZL':r'\bполюс\w*|\bPLZL\b','YDEX':r'яндекс|\bYDEX\b'}
+          client=FinamReadOnlyClient.from_env()
+          client.authenticate()
+          end=datetime.now(timezone.utc)
+          latest={}
+          failed=[]
+          for day in range(30):
+              stop=end-timedelta(days=day)
+              try:
+                  events=client.get_all_news_history(stop-timedelta(days=1),stop,max_pages=20)
+                  for e in events:
+                      key=(e.source,e.news_id)
+                      if key not in latest or e.version>latest[key].version: latest[key]=e
+                  print('DAY',day,'EVENTS',len(events),flush=True)
+              except Exception as exc:
+                  failed.append({'day':day,'error':type(exc).__name__})
+                  print('DAY_FAILED',day,type(exc).__name__,flush=True)
+                  break
+          coverage={t:[] for t in aliases}
+          for e in latest.values():
+              if e.deleted: continue
+              for t,pattern in aliases.items():
+                  tagged=t+'@MISX' in e.symbols
+                  headline=bool(re.search(pattern,e.title or '',re.I))
+                  body=bool(re.search(pattern,e.text or '',re.I))
+                  if tagged or headline or body:
+                      coverage[t].append({'source':e.source,'news_id':e.news_id,'version':e.version,'title':e.title,'published_at':str(e.published_at),'tagged':tagged,'headline_candidate':headline,'body_candidate':body})
+          report={'requested_days':30,'complete':not failed,'failed':failed,'unique_events':len(latest),'coverage':coverage}
+          Path('news_coverage.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print('COVERAGE',json.dumps({t:len(v) for t,v in coverage.items()}))
+          if failed: raise RuntimeError('Incomplete history')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: news-coverage
+          path: news_coverage.json
