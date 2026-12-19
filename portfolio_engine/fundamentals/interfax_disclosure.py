@@ -129,7 +129,11 @@ def parse_interfax_annual_index(
     parser.feed(html)
     page_text = " ".join(parser.all_text)
     if _norm(expected_company_title) not in _norm(page_text):
-        raise ValueError("Interfax company page title does not match the reviewed issuer mapping")
+        excerpt = " ".join(page_text.split())[:220]
+        raise ValueError(
+            "Interfax company page title does not match the reviewed issuer mapping; "
+            f"page excerpt={excerpt!r}"
+        )
     header_pos = next(
         (i for i, row in enumerate(parser.rows)
          if any(_norm("Тип документа") in _norm(cell[0]) for cell in row)),
