@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/portfolio-engine-research-dry-run.yml"
       - "portfolio_engine/research_runner.py"
+      - "portfolio_engine/fundamentals/**"
       - "portfolio_engine/data/moex_iss.py"
       - "portfolio_engine/data/finam_news.py"
       - "portfolio_engine/execution/finam_readonly.py"
@@ -33,7 +34,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install runtime dependencies
-        run: python -m pip install -r requirements.txt
+        run: python -m pip install -r requirements.txt -r portfolio_engine/requirements.txt
       - name: Install official Russian Trusted CA certificates
         shell: bash
         run: |
