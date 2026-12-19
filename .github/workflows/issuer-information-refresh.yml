@@ -92,6 +92,13 @@ jobs:
       - name: Evaluate static business sensitivities
         if: ${{ !cancelled() && steps.dossiers.outcome == 'success' }}
         run: python -m portfolio_engine.fundamentals.issuer_scenario_research
+      - name: Compare dated management outlooks
+        id: forward
+        if: ${{ !cancelled() && steps.dossiers.outcome == 'success' }}
+        run: python -m portfolio_engine.fundamentals.issuer_forward_research
+      - name: Build 2027 macro and business driver model
+        if: ${{ !cancelled() && steps.forward.outcome == 'success' }}
+        run: python -m portfolio_engine.fundamentals.issuer_forward_drivers
       - name: Publish summary
         if: always()
         run: |
@@ -111,6 +118,9 @@ jobs:
           if [ -f issuer_scenario_research.md ]; then
             cat issuer_scenario_research.md >> "$GITHUB_STEP_SUMMARY"
           fi
+          for file in issuer_forward_research.md issuer_forward_drivers.md; do
+            if [ -f "$file" ]; then cat "$file" >> "$GITHUB_STEP_SUMMARY"; fi
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -131,4 +141,8 @@ jobs:
             issuer_research_dossiers.md
             issuer_scenario_research.json
             issuer_scenario_research.md
+            issuer_forward_research.json
+            issuer_forward_research.md
+            issuer_forward_drivers.json
+            issuer_forward_drivers.md
           if-no-files-found: warn
