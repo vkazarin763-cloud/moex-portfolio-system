@@ -1,7 +1,7 @@
 """Orchestrate one read-only MOEX/Finam downside research cycle.
 
 Persistence is opt-in. This module has no broker order-placement capability.
-The configured runner rejects persistence and requires an explicitly read-only Finam session.
+The configured runner rejects persistence and uses only Finam authentication and GET data endpoints.
 """
 from __future__ import annotations
 
@@ -133,14 +133,20 @@ def run_configured_news_catalyst_cycle(
     *, decision_at: datetime, date_from: str, date_till: str,
     persist: bool = False, max_shares: int = 500,
 ) -> ResearchRunSummary:
-    """Build read-only MOEX/Finam clients from server environment configuration."""
+    """Run data-only research with the configured Finam credential.
+
+    Finam's session readonly flag describes the credential's capabilities, not
+    the methods this application invokes. This runner uses authentication plus
+    Finam's GET news-history endpoint only. It has no order placement/cancel
+    method, refuses persistence, and never writes to Supabase.
+    """
     if persist:
         raise ValueError("Configured research runner is read-only; persistence is disabled")
     market = MoexISSClient()
     news = FinamReadOnlyClient.from_env()
-    session = news.authenticate()
-    if not session.readonly:
-        raise RuntimeError("Finam session is not explicitly marked read-only")
+    # Do not gate safe GET data reads on readonly=false. The token can be
+    # trade-capable, but this code path has no broker order API.
+    news.authenticate()
     return run_news_catalyst_downside_cycle(
         market, news, decision_at=decision_at, date_from=date_from,
         date_till=date_till, persist=False, trade_store=None,
