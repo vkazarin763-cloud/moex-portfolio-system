@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import math
 from typing import Any
 
 
@@ -29,8 +30,25 @@ class FinamNewsEvent:
 def _timestamp(value: Any, field: str) -> datetime | None:
     if value is None:
         return None
+    # Finam's REST JSON may expose protobuf Timestamp as RFC3339 text,
+    # while some gateways return the {seconds, nanos} representation.
+    if isinstance(value, str):
+        try:
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            raise FinamNewsError(f"{field} contains an invalid RFC3339 timestamp") from None
+        if parsed.tzinfo is None:
+            raise FinamNewsError(f"{field} timestamp must include a timezone")
+        return parsed.astimezone(timezone.utc)
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if not math.isfinite(value):
+            raise FinamNewsError(f"{field} contains an invalid epoch value")
+        try:
+            return datetime.fromtimestamp(value, timezone.utc)
+        except (OverflowError, OSError, ValueError):
+            raise FinamNewsError(f"{field} is outside supported datetime range") from None
     if not isinstance(value, dict):
-        raise FinamNewsError(f"{field} must be a timestamp object")
+        raise FinamNewsError(f"{field} must be an RFC3339 string or timestamp object")
     seconds, nanos = value.get("seconds"), value.get("nanos", 0)
     if seconds is None:
         raise FinamNewsError(f"{field}.seconds is required")
