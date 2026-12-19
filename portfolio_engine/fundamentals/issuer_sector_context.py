@@ -1,6 +1,7 @@
 """Sector transmission map, not a forecast or trading signal."""
 import json
 import math
+from hashlib import sha256
 from datetime import datetime, date
 from urllib.parse import urlsplit
 from pathlib import Path
@@ -47,7 +48,8 @@ def load_commodities(refresh):
         return {},{"status":"unavailable","error_type":type(e).__name__,"count":0}
 
 def main():
-    refresh=json.loads(Path("issuer_information_refresh.json").read_text())
+    raw=Path("issuer_information_refresh.json").read_bytes()
+    refresh=json.loads(raw)
     if refresh.get("research_only") is not True or refresh.get("trading_enabled") is not False:
         raise ValueError("Research-only input required")
     if {p["ticker"] for p in refresh["profiles"]}!=set(CHANNELS):
@@ -64,7 +66,7 @@ def main():
                 "status":("monthly_worldbank_reference" if metric in commodities else "official_reference_observed") if observation else "source_required",
                 "observation":observation,"economic_effect_verified":False})
     out={"research_only":True,"trading_enabled":False,"observed_at":refresh["observed_at"],
-         "rows":rows,"commodity_collection":commodity_status,"limitations":["Channels are hypotheses, not causal estimates.",
+         "source_sha256":sha256(raw).hexdigest(),"rows":rows,"commodity_collection":commodity_status,"limitations":["Channels are hypotheses, not causal estimates.",
          "World Bank completed-month benchmarks are not real-time quotes or issuer realized prices.",
          "Missing sector observations are not zero and are not filled from stale data.",
          "No forecast, ranking, historical fitting or orders."]}
