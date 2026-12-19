@@ -223,13 +223,20 @@ async function researchSchema(req:Request) {
     cursor=answer.result.nextCursor;
     if(!cursor) break;
   }
+  if(new URL(req.url).pathname.endsWith('/research-pilot')) {
+    const results=[];
+    for(const identifier of ['SBER','GAZP','LKOH','PHOR','YDEX']) {
+      try { const a=await rpc('tools/call',{name:'get_fundamental_overview',arguments:{identifier}},token,init.sid,protocol); results.push({identifier,result:a.result}); } catch { results.push({identifier,error:'provider_call_failed'}); }
+    }
+    return json({results});
+  }
   return json({schemas});
 }
 
 Deno.serve(async(req:Request)=>{
   try{
     const url=new URL(req.url);
-    if(req.method==="POST"&&url.pathname.endsWith("/finam-oauth/research-schema")) return await researchSchema(req);
+    if(req.method==="POST"&&(url.pathname.endsWith("/finam-oauth/research-schema")||url.pathname.endsWith("/finam-oauth/research-pilot"))) return await researchSchema(req);
     if(req.method==="POST"&&url.pathname.endsWith("/finam-oauth/prepare")) return await prepare(req);
     if(req.method==="GET"&&url.pathname.endsWith("/finam-oauth/start")) return await start(url);
     if(req.method==="GET"&&url.pathname.endsWith("/finam-oauth/callback")) return await callback(req,url);
