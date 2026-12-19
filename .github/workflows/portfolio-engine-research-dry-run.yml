@@ -58,14 +58,24 @@ jobs:
         run: |
           python - <<'PY'
           import requests
-          response = requests.get(
-              "https://iss.moex.com/iss/securities.json",
+          from requests.adapters import HTTPAdapter
+          from urllib3.util.retry import Retry
+
+          retry = Retry(
+              total=4, connect=4, read=2, backoff_factor=1.5,
+              status_forcelist=(429, 500, 502, 503, 504),
+              allowed_methods=frozenset({"GET"}),
+          )
+          session = requests.Session()
+          session.mount("https://", HTTPAdapter(max_retries=retry))
+          response = session.get(
+              "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json",
               params={"iss.meta": "off", "iss.only": "securities", "limit": 1},
-              timeout=20,
+              timeout=(30, 45),
           )
           response.raise_for_status()
           print("MOEX ISS TLS verified with Russian Trusted CA; HTTP", response.status_code)
-          print("Returned security rows:", len(response.json().get("securities", {}).get("data", [])))
+          print("Returned market-share rows:", len(response.json().get("securities", {}).get("data", [])))
           PY
       - name: Run data-only Finam research and probe MOEX history
         shell: bash
@@ -95,9 +105,9 @@ jobs:
               network["iss_dns_error"] = type(exc).__name__
           try:
               response = requests.get(
-                  "https://iss.moex.com/iss/securities.json",
+                  "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json",
                   params={"iss.meta": "off", "iss.only": "securities", "limit": 1},
-                  timeout=20,
+                  timeout=(30, 45),
               )
               network["iss_tls_verified_status"] = response.status_code
               network["iss_content_type"] = response.headers.get("content-type", "")[:80]
