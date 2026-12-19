@@ -168,7 +168,7 @@ class MoexISSClient:
                     return tuple(result.values())
             # Some ISS responses are shorter than the requested page size.
             # Continue by the actual row count; stop if the server repeats a page.
-            if page_added == 0:
+            if page_added == 0 or limit <= page_size:
                 break
             params["start"] += len(records)
         return tuple(result.values())
