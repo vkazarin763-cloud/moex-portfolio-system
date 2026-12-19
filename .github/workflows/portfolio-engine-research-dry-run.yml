@@ -10,6 +10,7 @@ on:
       - "portfolio_engine/fundamentals/issuer_pdf_batch.py"
       - "portfolio_engine/fundamentals/pdf_metric_candidates.py"
       - "portfolio_engine/fundamentals/scan_metric_review.py"
+      - "portfolio_engine/fundamentals/financial_evidence_ledger.py"
       - "portfolio_engine/fundamentals/reviewed_pdf_evidence.py"
       - "portfolio_engine/fundamentals/issuer_document_collector.py"
       - "portfolio_engine/fundamentals/issuer_source_catalog.json"

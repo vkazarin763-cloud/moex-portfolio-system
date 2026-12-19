@@ -381,19 +381,32 @@ def main():
             if ticker == "PHOR":
                 issuer_pdf_pilot.main(snapshot=snapshot)
                 phor=json.loads(Path("phor_2025_pilot.json").read_text())
-                records.append({"ticker":ticker,"status":"scored","quality":phor["quality"],
-                                "source_sha256":phor["source_sha256"]})
+                records.append({**phor,"ticker":ticker,"status":"scored","reporting_basis":"IFRS",
+                                "extraction_method":"automatic_pdf_text_with_reviewed_row_validation"})
             else:
                 records.append(inspect_one(ticker,snapshot.source,snapshot))
         except Exception as exc:
             records.append({"ticker":ticker,"status":"downloaded_parse_blocked",
                             "source_sha256":snapshot.digest,"error":str(exc)[:240]})
     (ROOT/"candidate_inventory.json").write_text(json.dumps(candidate_inventory,ensure_ascii=False,indent=2),encoding="utf-8")
+    # Adapter contract: existing successfully reviewed records all use
+    # explicitly reviewed RUB million units. Never annotate failed candidates.
+    for record in records:
+        if record.get("status") in {"scored","verified_ifrs_sector_model_required","reviewed_ifrs_sector_model_required","reviewed_disclosed_non_ifrs"}:
+            record.setdefault("currency","RUB")
+            record.setdefault("unit","million")
+            if record["ticker"]=="HYDR":
+                record.setdefault("inn","2460066195")
+                record.setdefault("isin","RU000A0JPKH7")
+    from portfolio_engine.fundamentals.financial_evidence_ledger import export_ledger
+    ledger=export_ledger(records,snapshots,ROOT)
     ranked = sorted((x for x in records if x["status"]=="scored"),
                     key=lambda x:Decimal(x["quality"]["score"]),reverse=True)
     summary = {"attempted":len(records), "scored":len(ranked),
                "verified_ifrs_sector_model_required":sum(x["status"]=="verified_ifrs_sector_model_required" for x in records),
                "downloaded":inventory["downloaded"],
+               "reviewed_financial_issuers":ledger["reviewed_issuers"],
+               "reviewed_annual_records":ledger["annual_records"],
                "ranked":[{"ticker":x["ticker"],"score":x["quality"]["score"]} for x in ranked],
                "records":records,"real_orders_enabled":False,"persist":False}
     output=json.dumps(summary,ensure_ascii=False,indent=2,default=str)

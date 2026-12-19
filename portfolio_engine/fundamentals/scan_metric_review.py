@@ -92,7 +92,16 @@ def verify_hydr(snapshot, root):
     extracted={}
     evidence={}
     for metric,(page,label,note,pair) in HYDR_ROWS.items():
-        values,raw=reviewed_row(pages[page],label,note,pair)
+        try:
+            values,raw=reviewed_row(pages[page],label,note,pair)
+        except ValueError:
+            # Expose only relevant public statement rows, without relaxing
+            # any label, number or audit checks and without rerunning OCR.
+            key=norm(label).split()[0]
+            fragments=[line[:240] for line in pages[page].splitlines()
+                       if key in norm(line) or str(abs(pair[0])) in re.sub(r"\D","",line)]
+            print("HYDR_ROW_DIAGNOSTIC",metric,repr(fragments[:12]))
+            raise
         extracted[metric]=values
         evidence[metric]={"page":page+1,"row":raw,"values":values,"method":methods[page]}
     metrics={}
