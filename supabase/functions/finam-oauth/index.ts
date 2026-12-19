@@ -226,7 +226,7 @@ async function researchSchema(req:Request) {
   if(new URL(req.url).pathname.endsWith('/research-pilot')) {
     const results=[];
     for(const identifier of ['SBER','GAZP','LKOH','PHOR','YDEX']) {
-      try { const a=await rpc('tools/call',{name:'get_fundamental_overview',arguments:{identifier}},token,init.sid,protocol); results.push({identifier,result:a.result}); } catch { results.push({identifier,error:'provider_call_failed'}); }
+      try { const a=await rpc('tools/call',{name:'get_security_metrics',arguments:{identifier:'MOEX:'+identifier}},token,init.sid,protocol); results.push({identifier,result:a.result}); } catch { results.push({identifier,error:'provider_call_failed'}); }
     }
     return json({results});
   }
