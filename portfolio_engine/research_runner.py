@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Mapping, Protocol
 
 from portfolio_engine.data.finam_news import FinamNewsEvent
@@ -18,7 +19,7 @@ from portfolio_engine.execution.finam_readonly import FinamNewsPageLimitError, F
 from portfolio_engine.fundamentals.research import FundamentalAssessment, assess_fundamentals
 from portfolio_engine.fundamentals.disclosure_ingestion import ingest_disclosure_statements
 from portfolio_engine.fundamentals.disclosure_ru import DisclosureRuClient
-from portfolio_engine.fundamentals.issuer_mapping import InstrumentIssuerMapping
+from portfolio_engine.fundamentals.issuer_mapping import InstrumentIssuerMapping, load_issuer_registry
 from portfolio_engine.fundamentals.quality_scoring import FundamentalQualityScore, score_fundamental_quality
 from portfolio_engine.fundamentals.statements import FinancialStatement
 from portfolio_engine.research_cycle import evaluate_and_record_virtual_short
@@ -155,8 +156,12 @@ def run_configured_news_catalyst_cycle(
     market = MoexISSClient()
     news = FinamReadOnlyClient.from_env()
     news.authenticate()
+    registry_path = Path(__file__).parent / "fundamentals" / "issuer_registry.json"
+    issuer_mappings = load_issuer_registry(registry_path, as_of=decision_at)
+    disclosure_client = DisclosureRuClient() if issuer_mappings else None
     return run_fundamental_research_cycle(
         market, news, decision_at=decision_at, max_shares=max_shares,
+        issuer_mappings=issuer_mappings, disclosure_client=disclosure_client,
     )
 
 
