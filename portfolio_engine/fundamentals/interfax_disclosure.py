@@ -115,6 +115,16 @@ def parse_interfax_annual_index(
 ) -> tuple[InterfaxAnnualDocument, ...]:
     if reporting_basis not in {"RAS", "IFRS"}:
         raise ValueError("reporting_basis must be RAS or IFRS")
+    expected_type = "3" if reporting_basis == "RAS" else "4"
+    page = urlparse(page_url)
+    query = parse_qs(page.query)
+    if (page.scheme != "https" or page.hostname not in OFFICIAL_HOSTS
+            or page.path.casefold() != "/portal/files.aspx"
+            or query.get("id") != [str(company_id)]
+            or query.get("type") != [expected_type]):
+        raise ValueError("Interfax issuer index URL does not match the reviewed company ID and report type")
+    if not expected_company_title.strip():
+        raise ValueError("expected Interfax company title is required")
     parser = _IndexParser()
     parser.feed(html)
     page_text = " ".join(parser.all_text)
