@@ -1,0 +1,53 @@
+name: PHOR interim primary source
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/phor-interim-primary.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install PDF utilities
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Download disclosed archive
+        run: |
+          curl --fail --show-error --location --retry 2 --max-time 90 --max-filesize 15000000 'https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230' -o phor.zip
+      - name: Validate archive and extract statement pages
+        run: |
+          python - <<'PY'
+          import hashlib,json,subprocess,zipfile
+          from pathlib import Path
+          archive=Path('phor.zip')
+          out=Path('extracted'); out.mkdir()
+          meta={'source_url':'https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230','archive_sha256':hashlib.sha256(archive.read_bytes()).hexdigest(),'status':'pending_visual_and_metric_review','documents':[]}
+          with zipfile.ZipFile(archive) as z:
+              members=[i for i in z.infolist() if not i.is_dir() and i.filename.lower().endswith('.pdf')]
+              if not members or len(members)>10 or sum(i.file_size for i in members)>40_000_000: raise ValueError('Unexpected archive contents')
+              for n,member in enumerate(members):
+                  raw=z.read(member)
+                  if not raw.startswith(b'%PDF-'): raise ValueError('Invalid PDF')
+                  pdf=out/f'document_{n}.pdf'; pdf.write_bytes(raw)
+                  txt=out/f'document_{n}.txt'
+                  subprocess.run(['pdftotext','-layout','-f','1','-l','10',str(pdf),str(txt)],check=True,timeout=60)
+                  content=txt.read_text()
+                  meta['documents'].append({'member':member.filename,'pdf_sha256':hashlib.sha256(raw).hexdigest(),'pages_extracted':'1-10 or fewer','text_characters':len(content)})
+                  print('PRIMARY_DOCUMENT',n,'TEXT_CHARS',len(content))
+                  for page,body in enumerate(content.split('\f'),1):
+                      if any(k in body.lower() for k in ('выручка','прибыль','денежных средств','revenue','profit')):
+                          print('STATEMENT_PAGE',n,page)
+                          for line in body.splitlines():
+                              if any(k in line.lower() for k in ('выручка','прибыль','денежных средств','revenue','profit','себестоимость','заем','кредит','капитал','основных средств')):
+                                  print(line[:250])
+          (out/'manifest.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2))
+          print('PHOR_PRIMARY_DOCUMENTS',len(meta['documents']))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phor-interim-primary
+          path: extracted/
+          if-no-files-found: warn
