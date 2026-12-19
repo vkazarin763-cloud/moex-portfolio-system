@@ -118,14 +118,14 @@ def _decimal(value: str) -> Decimal | None:
 def _row_values(section: str, code: str, *, minimum: int = 2) -> tuple[Decimal, ...]:
     """Read distinct numeric cells from one PDF table row; fail closed if columns collapse."""
     for line in section.splitlines():
-        match = re.search(rf"(?<!\\d){re.escape(code)}(?!\\d)", line)
+        match = re.search(rf"(?<!\d){re.escape(code)}(?!\d)", line)
         if not match:
             continue
         tail = line[match.end():].strip()
         if "|" in tail:
             cells = tail.split("|")
         else:
-            cells = re.split(r"\\t+| {2,}", tail)
+            cells = re.split(r"\t+| {2,}", tail)
         values = []
         for cell in cells:
             parsed = _decimal(cell)
