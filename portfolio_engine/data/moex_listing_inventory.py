@@ -8,9 +8,10 @@ def main():
     client=MoexISSClient(timeout=45)
     seen={}
     start=0
-    for _ in range(100):
+    for page in range(100):
         payload=client._get("engines/stock/markets/shares/securities.json",{"iss.only":"securities","primary_board":1,"limit":100,"start":start})
         rows=_rows(payload,"securities")
+        print("MOEX_PAGE",page,start,len(rows),flush=True)
         if not rows:
             break
         before=len(seen)
@@ -23,7 +24,20 @@ def main():
                 raise ValueError("Conflicting security rows")
             seen[key]=row
         if len(seen)==before:
-            raise ValueError("Repeated page")
+            # Market endpoint may ignore start/limit and return the entire table.
+            # Confirm against an independent request without pagination parameters.
+            full=_rows(client._get("engines/stock/markets/shares/securities.json",{"iss.only":"securities","primary_board":1}),"securities")
+            reference={}
+            for raw in full:
+                row={k.lower():v for k,v in raw.items()}
+                key=(row.get("secid"),row.get("boardid"))
+                if not all(key) or key in reference:
+                    raise ValueError("Invalid unpaginated inventory")
+                reference[key]=row
+            if len(reference)<=100 or set(reference)!=set(seen):
+                raise ValueError("Repeated page without matching full-table inventory")
+            print("MOEX_UNPAGINATED_MATCH",len(reference))
+            break
         start+=len(rows)
     else:
         raise ValueError("Pagination cap reached")
