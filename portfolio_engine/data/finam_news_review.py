@@ -52,7 +52,7 @@ def main():
         try:
             reviews,model=call(packets,provider)
         except Exception as exc:
-            failures.append({"provider":provider,"error":type(exc).__name__})
+            failures.append({"provider":provider,"error":type(exc).__name__,"stage":str(exc) if type(exc) is ValueError and str(exc) in {"Envelope","Fields","Identity","Labels","Importance","Evidence","Missing review"} else "json_decode" if isinstance(exc,json.JSONDecodeError) else "transport_or_response"})
             continue
         result={"provider":provider,"model":model,"research_only":True,"reviews":[{**x,"source":rows[int(x["id"])]["source"],"news_id":rows[int(x["id"])]["news_id"],"version":rows[int(x["id"])]["version"],"content_sha256":rows[int(x["id"])]["content_sha256"],"url":rows[int(x["id"])]["url"],"tickers":rows[int(x["id"])]["matched_tickers"]} for x in reviews],"failures":failures}
         Path("news_review.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
