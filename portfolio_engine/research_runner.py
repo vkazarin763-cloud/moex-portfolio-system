@@ -17,9 +17,7 @@ from portfolio_engine.data.market_features import MarketFeatureError, build_down
 from portfolio_engine.data.moex_iss import MoexISSClient, MoexISSError, MoexShare
 from portfolio_engine.execution.finam_readonly import FinamNewsPageLimitError, FinamReadOnlyClient
 from portfolio_engine.fundamentals.research import FundamentalAssessment, assess_fundamentals
-from portfolio_engine.fundamentals.disclosure_ingestion import ingest_disclosure_statements
-from portfolio_engine.fundamentals.disclosure_ru import DisclosureRuClient
-from portfolio_engine.fundamentals.fns_bfo import FNSBFOClient, ingest_fns_bfo_statements
+from portfolio_engine.fundamentals.interfax_disclosure import InterfaxDisclosureClient, ingest_interfax_statements
 from portfolio_engine.fundamentals.issuer_mapping import InstrumentIssuerMapping, load_issuer_registry
 from portfolio_engine.fundamentals.quality_scoring import FundamentalQualityScore, score_fundamental_quality
 from portfolio_engine.fundamentals.statements import FinancialStatement
@@ -159,12 +157,10 @@ def run_configured_news_catalyst_cycle(
     news.authenticate()
     registry_path = Path(__file__).parent / "fundamentals" / "issuer_registry.json"
     issuer_mappings = load_issuer_registry(registry_path, as_of=decision_at)
-    disclosure_client = DisclosureRuClient() if issuer_mappings else None
-    fns_bfo_client = FNSBFOClient() if issuer_mappings else None
+    interfax_client = InterfaxDisclosureClient() if issuer_mappings else None
     return run_fundamental_research_cycle(
         market, news, decision_at=decision_at, max_shares=max_shares,
-        issuer_mappings=issuer_mappings, disclosure_client=disclosure_client,
-        fns_bfo_client=fns_bfo_client,
+        issuer_mappings=issuer_mappings, interfax_client=interfax_client,
     )
 
 
@@ -200,8 +196,7 @@ def run_fundamental_research_cycle(
     decision_at: datetime,
     statements_by_instrument: Mapping[str, tuple[FinancialStatement, ...]] | None = None,
     issuer_mappings: tuple[InstrumentIssuerMapping, ...] = (),
-    disclosure_client: DisclosureRuClient | None = None,
-    fns_bfo_client: FNSBFOClient | None = None,
+    interfax_client: InterfaxDisclosureClient | None = None,
     news_lookback_days: int = 7,
     max_shares: int = 500,
 ) -> FundamentalResearchRunSummary:
@@ -238,25 +233,19 @@ def run_fundamental_research_cycle(
         news_complete = False
         news_warning = f"page_limit_reached_after_{exc.pages_fetched}_pages"
     supplied = dict(statements_by_instrument or {})
-    if disclosure_client is not None and not issuer_mappings:
-        raise ValueError("verified issuer mappings are required for disclosure ingestion")
-    if any(mapping.financial_report_url for mapping in issuer_mappings) and fns_bfo_client is None:
-        raise ValueError("fns_bfo_client is required for mappings with official FNS report URLs")
-    if any(not mapping.financial_report_url for mapping in issuer_mappings) and disclosure_client is None:
-        raise ValueError("disclosure_client is required for mappings without an FNS report URL")
+    if interfax_client is not None and not issuer_mappings:
+        raise ValueError("verified issuer mappings are required for Interfax report ingestion")
+    if issuer_mappings and interfax_client is None:
+        raise ValueError("interfax_client is required when verified issuer mappings are supplied")
     ingestion_errors: list[str] = []
     ingested_count = 0
     if issuer_mappings:
         for mapping in issuer_mappings:
             try:
-                if mapping.financial_report_url:
-                    ingested = ingest_fns_bfo_statements(
-                        (mapping,), fns_bfo_client, decision_at=decision_at,
-                    )
-                else:
-                    ingested = ingest_disclosure_statements(
-                        (mapping,), disclosure_client, decision_at=decision_at,
-                    )
+                ingested = ingest_interfax_statements(
+                    (mapping,), interfax_client, decision_at=decision_at,
+                    reporting_basis="RAS", max_annual_reports=3,
+                )
                 for statement in ingested:
                     supplied[statement.instrument] = supplied.get(statement.instrument, ()) + (statement,)
                 ingested_count += len(ingested)
