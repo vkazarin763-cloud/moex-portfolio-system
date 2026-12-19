@@ -54,7 +54,7 @@ def main():
         for r in news["links"]:
             if not r["eligible_for_human_review"]: continue
             k=(r["ticker"],tuple(r["identity"]))
-            if k in known: state="previously_confirmed_exact_identity"
+            if k in known: state="archived_identity_match_primary_verification_pending"
             elif r["ticker"]=="SBER" and "сбербанк киб" in r["title"].casefold():
                 state="excluded_distinct_legal_issuer"
             else: state="unverified_candidate"
@@ -74,7 +74,7 @@ def main():
             if not kinds or not r.get("eligible_for_human_review"):
                 continue
             k=(r["ticker"],tuple(r["identity"]))
-            if k in known or k in seen_reporting: continue
+            if k in seen_reporting: continue
             if r["ticker"]=="SBER" and "сбербанк киб" in r["title"].casefold(): continue
             seen_reporting.add(k)
             reporting_watch.append({"ticker":r["ticker"],"identity":r["identity"],"title":r["title"],
@@ -99,6 +99,7 @@ def main():
             snapshots.append({"ticker":r["ticker"],"status":status,"age_seconds_at_report":int(age) if age is not None else None,
                               "market_evidence":r,"issued_value_rub":str(Decimal(quote["last"])*Decimal(c["ISSUESIZE"])) if valid else None})
         report.append({"ticker":t,"baseline_financial_and_verified_event_evidence":p,
+                       "archived_event_verification_status":"primary_verification_pending",
                        "baseline_as_of":base["as_of"],"market_refresh":snapshots,
                        "news_candidates":[r for r in links if r["ticker"]==t]})
     result={"research_only":True,"trading_enabled":False,"observed_at":now.isoformat(),
@@ -108,18 +109,18 @@ def main():
             "news_review_counts":dict(Counter(r["review_status"] for r in links)),
             "reporting_watch":{"coverage_complete":reporting_complete,"candidates":reporting_watch,
                 "scope":"Finam issuer-specific candidate headlines in the collected seven-day window; not a complete disclosure search."},
-            "limitations":["Financial statements and verified events are a dated baseline, not refreshed by these collectors.",
+            "limitations":["Legacy baseline_financial_and_verified_event_evidence field is retained for compatibility; archived event claims are not independently verified. Exact identity is not event verification.",
                 "Fresh market values do not automatically replace baseline TTM proxies. Issued value is not verified capitalization.",
                 "Older last trades may occur outside sessions; no executable price or order instructions.",
                 "Unverified news is not a fact or a trading signal. No AI, backtesting, orders or portfolio changes."]}
     Path("issuer_information_refresh.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     lines=["# Issuer information refresh", "Observed: "+result["observed_at"],
-           "Financial/verified-event baseline: "+base["as_of"],
+           "Dated financial and archived event-claim baseline: "+base["as_of"],
            "Collectors: "+json.dumps(steps), "Collection complete: "+str(result["collection_complete"]),
            "| Issuer | Share classes | Recent at collection | Unverified news |","|---|---:|---:|---:|"]
     for p in report:
         n=sum(r["status"]=="recent_at_collection" for r in p["market_refresh"])
-        u=sum(r["review_status"]=="unverified_candidate" for r in p["news_candidates"])
+        u=sum(r["review_status"] in {"unverified_candidate","archived_identity_match_primary_verification_pending"} for r in p["news_candidates"])
         lines.append("| "+p["ticker"]+" | "+str(len(p["market_refresh"]))+" | "+str(n)+" | "+str(u)+" |")
         print("REFRESH_PROFILE",p["ticker"],len(p["market_refresh"]),n,u)
     lines += ["","Macro metrics: "+str(len(macro["rows"]) if macro else 0),
