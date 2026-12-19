@@ -40,7 +40,7 @@ class FundamentalResearchTests(unittest.TestCase):
         self.assertEqual(len(result.missing_metrics), 6)
 
     def test_future_published_or_retrieved_statement_is_excluded(self):
-        future = statement(published=NOW + timedelta(hours=1))
+        future = statement(published=NOW + timedelta(hours=1), retrieved=NOW + timedelta(hours=2))
         result = assess_fundamentals("SBER", [future], decision_at=NOW)
         self.assertEqual(result.statements_considered, 0)
         self.assertEqual(result.status, "insufficient_fundamental_data")
