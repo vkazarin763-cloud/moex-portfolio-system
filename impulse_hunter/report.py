@@ -1,0 +1,94 @@
+"""Produce a concise CI summary without external calls or market-data export."""
+import json
+import sys
+from pathlib import Path
+from statistics import median
+
+SYMBOLS = ("VKCO@MISX", "SBER@MISX", "YDEX@MISX")
+
+
+def make_report(lines):
+    summary = None
+    news_delays = []
+    errors = 0
+    for line in lines:
+        try:
+            event = json.loads(line)
+        except (ValueError, TypeError):
+            continue
+        if not isinstance(event, dict):
+            continue
+        kind = event.get("event")
+        if kind == "observer_summary":
+            summary = event
+        elif kind == "news" and event.get("category") == "new_publication" and not event.get("deleted"):
+            lag = event.get("publication_age_seconds")
+            if isinstance(lag, (int, float)) and 0 <= lag < float("inf"):
+                news_delays.append(lag)
+        elif kind in {"error", "quote_stream_error", "catalyst_error"}:
+            errors += 1
+    out = ["# MOEX IMPULSE HUNTER — отчёт наблюдения", ""]
+    if summary is None:
+        return "\n".join(out + ["**Нет итогового отчёта.** Запуск не завершён или остановился до формирования статистики. Прибыльность не оценена.", ""])
+    quotes = summary.get("quotes", {})
+    paper = summary.get("paper", {})
+    counts = paper.get("counts", {})
+    catalyst = summary.get("catalyst", {})
+    streams = [summary.get(name, {}) for name in ("news_stream", "quote_stream")]
+    bad = errors or any(s.get("fatal_errors") or s.get("retry_limit") for s in streams) or catalyst.get("worker_errors") or catalyst.get("worker_alive")
+    fresh_symbols = sum(quotes.get(s, {}).get("fresh_updates", 0) > 0 for s in SYMBOLS)
+    measured = sum(h.get("measured", 0) for h in paper.get("horizons", {}).values())
+    if bad:
+        status = "Ошибки или незавершённая обработка; выводы ограничены."
+    elif fresh_symbols == 0:
+        status = "Свежих обновлений нет; пригодность потока в активные торги не подтверждена."
+    elif fresh_symbols < len(SYMBOLS):
+        status = "Свежие обновления только по части инструментов."
+    elif measured == 0:
+        status = "Свежие обновления есть; завершённых измерений доходности нет."
+    else:
+        status = "Есть завершённые гипотетические измерения; это не подтверждение прибыльности стратегии."
+    out.extend(["**" + status + "**", "", "| Инструмент | Получено | Свежие обновления | Устаревшие |",
+                "|---|---:|---:|---:|"])
+    for s in SYMBOLS:
+        q = quotes.get(s, {})
+        out.append(f"| {s} | {q.get('quotes', 0)} | {q.get('fresh_updates', 0)} | {q.get('stale', 0)} |")
+    out.extend(["", f"Новые публикации с измеренной задержкой: {len(news_delays)}.",
+                f"Медиана задержки новых публикаций: {median(news_delays):.3f} с." if news_delays else "Задержка новых публикаций не измерена.",
+                f"Ценовые кандидаты: {sum(summary.get('impulse_candidates', {}).values())}; независимые эпизоды: {counts.get('episodes', 0)}; виртуальные входы: {counts.get('entered', 0)}.",
+                "", "| Горизонт | Измерено | Не измерено | Средняя доходность, % | Положительных, % |",
+                "|---|---:|---:|---:|---:|"])
+    def fmt(x):
+        return "—" if x is None else f"{x:.3f}"
+    for h in (60, 300, 900):
+        row = paper.get("horizons", {}).get(str(h), {})
+        out.append(f"| {h // 60} мин | {row.get('measured', 0)} | {row.get('unmeasured', 0)} | {fmt(row.get('mean_net_pct'))} | {fmt(row.get('positive_rate_pct'))} |")
+    out.extend(["", f"Попытки вызова ИИ: {catalyst.get('provider_attempts', 0)}; ошибок событий: {errors}.",
+                "", "Гипотетическая оценка bid/ask с брокерской комиссией 0,28% на продажу. Не учитываются биржевые сборы, размер доступной ликвидности, доступность шорта, налоги и проскальзывание. Нет оценки пропусков по всему рынку. Пустой результат не равен нулевой прибыли.", ""])
+    return "\n".join(out)
+
+
+def self_test():
+    assert "Нет итогового отчёта" in make_report(["not json"])
+    stale = {"event": "observer_summary", "quotes": {"VKCO@MISX": {"quotes": 3, "stale": 3}}}
+    assert "Свежих обновлений нет" in make_report([json.dumps(stale)])
+    s = {"event": "observer_summary", "quotes": {k: {"fresh_updates": 1} for k in SYMBOLS},
+         "paper": {"horizons": {"60": {"measured": 1, "mean_net_pct": 1.25, "positive_rate_pct": 100}}}}
+    lines = [json.dumps({"event": "news", "category": "older_publication", "publication_age_seconds": 3000}),
+             json.dumps({"event": "news", "category": "new_publication", "publication_age_seconds": 2}),
+             json.dumps(s)]
+    report = make_report(lines)
+    assert "2.000 с." in report and "1.250" in report and "не подтверждение прибыльности" in report
+    print("summary self-test OK (no network)")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 1:
+        self_test()
+    else:
+        path = Path(sys.argv[1])
+        if path.is_file():
+            with path.open(encoding="utf-8") as stream:
+                print(make_report(stream))
+        else:
+            print(make_report([]))
