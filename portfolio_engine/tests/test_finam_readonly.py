@@ -2,7 +2,7 @@ import unittest
 from decimal import Decimal as D
 
 from portfolio_engine.execution.finam_readonly import (
-    FinamAPIError, FinamReadOnlyClient,
+    FinamAPIError, FinamNewsPageLimitError, FinamReadOnlyClient,
 )
 
 
@@ -87,6 +87,24 @@ class FinamReadOnlyTests(unittest.TestCase):
         self.assertEqual(events[0].version, 2)
         self.assertEqual(events[0].title, "Updated")
         self.assertEqual(http.calls[1][2]["params"]["cursor"], "page2")
+
+    def test_page_limit_exposes_partial_events_without_claiming_completeness(self):
+        from datetime import datetime, timezone
+        item = {"id": 9, "version": 1, "source": "finam", "title": "Latest",
+                "text": "partial", "published_at": {"seconds": 1000, "nanos": 0},
+                "symbols": [], "deleted": False}
+        http = FakeSession([{"items": [item], "next_cursor": "more"}])
+        client = FinamReadOnlyClient("secret", session=http)
+        client._access_token = "jwt"
+        with self.assertRaises(FinamNewsPageLimitError) as raised:
+            client.get_all_news_history(
+                datetime(2026, 12, 1, tzinfo=timezone.utc),
+                datetime(2026, 12, 2, tzinfo=timezone.utc),
+                max_pages=1,
+            )
+        self.assertEqual(len(raised.exception.events), 1)
+        self.assertEqual(raised.exception.pages_fetched, 1)
+        self.assertEqual(raised.exception.events[0].title, "Latest")
 
     def test_news_history_repeated_cursor_fails_closed(self):
         from datetime import datetime, timezone
