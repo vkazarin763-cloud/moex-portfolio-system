@@ -225,8 +225,8 @@ async function researchSchema(req:Request) {
   }
   if(new URL(req.url).pathname.endsWith('/research-pilot')) {
     const results=[];
-    for(const identifier of ['SBER','GAZP','LKOH','PHOR','YDEX']) {
-      try { const a=await rpc('tools/call',{name:'get_security_metrics',arguments:{identifier:'MOEX:'+identifier}},token,init.sid,protocol); results.push({identifier,result:a.result}); } catch { results.push({identifier,error:'provider_call_failed'}); }
+    for(const identifier of ['PHOR','YDEX']) for(const date of ['2024-12-30','2025-12-30','2026-06-30']) {
+      try { const a=await rpc('tools/call',{name:'get_security_metrics',arguments:{identifier:'MOEX:'+identifier,as_of_date:date,metrics:['currency','revenue','net_income','total_assets','equity','net_debt','cfo','fcf','ebitda','roe','roa','evebitda']}},token,init.sid,protocol); results.push({identifier,date,result:a.result}); } catch { results.push({identifier,date,error:'provider_call_failed'}); }
     }
     return json({results});
   }
