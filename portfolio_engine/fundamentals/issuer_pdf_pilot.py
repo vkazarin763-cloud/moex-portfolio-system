@@ -82,23 +82,29 @@ def extract_metrics(balance: list[str], cashflow: list[str], revenue: list[str],
     return metrics
 
 
-def _rows(page, half: str) -> list[str]:
-    """Group words by vertical center in one side of the report's spread."""
+def _rows(page, half: str, *, rotated_clockwise: bool = False) -> list[str]:
+    """Group words into rows in a landscape or rotated table."""
     import pymupdf
     rect = page.rect
     mid = (rect.x0 + rect.x1) / 2
     clip = pymupdf.Rect(rect.x0, rect.y0, mid, rect.y1) if half == "left" else (
         pymupdf.Rect(mid, rect.y0, rect.x1, rect.y1)
     )
-    words = sorted(page.get_text("words", clip=clip), key=lambda w: ((w[1]+w[3])/2, w[0]))
+    # The equity-movement table is printed sideways, with text running
+    # downward and logical rows progressing from right to left.
+    across = (lambda w: -(w[0] + w[2]) / 2) if rotated_clockwise else (
+        lambda w: (w[1] + w[3]) / 2
+    )
+    along = (lambda w: w[1]) if rotated_clockwise else (lambda w: w[0])
+    words = sorted(page.get_text("words", clip=clip), key=lambda w: (across(w), along(w)))
     groups: list[tuple[float, list]] = []
     for word in words:
-        y = (word[1] + word[3]) / 2
-        if not groups or abs(y - groups[-1][0]) > 2.5:
-            groups.append((y, [word]))
+        position = across(word)
+        if not groups or abs(position - groups[-1][0]) > 2.5:
+            groups.append((position, [word]))
         else:
             groups[-1][1].append(word)
-    return [" ".join(w[4] for w in sorted(words, key=lambda w: w[0]))
+    return [" ".join(w[4] for w in sorted(words, key=along))
             for _, words in groups]
 
 
@@ -115,10 +121,8 @@ def parse_pdf(content: bytes) -> dict[int, dict[str, int]]:
         # Note 5 is on the right half of spread 10; equity movement is on
         # spread 5, left half. Search both halves with strict row counts.
         revenue = _rows(doc[9], "left") + _rows(doc[9], "right")
-        equity_movement = _rows(doc[4], "left") + _rows(doc[4], "right")
-        print("EQUITY_MOVEMENT_ROWS:")
-        for row in equity_movement:
-            print(row[:260])
+        equity_movement = _rows(doc[4], "left", rotated_clockwise=True)
+        print("EQUITY_PROFIT_ROWS:", [row for row in equity_movement if "Прибыль" in row][:8])
         return extract_metrics(balance, cashflow, revenue, equity_movement)
 
 
