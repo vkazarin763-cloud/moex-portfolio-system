@@ -61,7 +61,11 @@ class InstrumentIssuerMapping:
     instrument_evidence_url: str = ""
     instrument_evidence_excerpt: str = ""
     instrument_evidence_sha256: str = ""
-    financial_report_url: str = ""
+    disclosure_company_id: int | None = None
+    disclosure_company_title: str = ""
+    disclosure_evidence_url: str = ""
+    disclosure_evidence_excerpt: str = ""
+    disclosure_evidence_sha256: str = ""
 
     def __post_init__(self) -> None:
         if not re.fullmatch(r"[A-Z0-9]{1,20}", self.secid):
@@ -76,11 +80,14 @@ class InstrumentIssuerMapping:
                 raise ValueError("instrument evidence must come from official MOEX ISS HTTPS")
         if self.instrument_evidence_excerpt and sha256(self.instrument_evidence_excerpt.encode("utf-8")).hexdigest() != self.instrument_evidence_sha256:
             raise ValueError("MOEX instrument evidence excerpt SHA-256 mismatch")
-        if self.financial_report_url:
-            parsed = urlparse(self.financial_report_url)
-            if (parsed.scheme != "https" or parsed.hostname != "bo.nalog.gov.ru"
-                    or not parsed.path.startswith("/download/bfo/pdf/")):
-                raise ValueError("financial report must be an official FNS BFO PDF URL")
+        if self.disclosure_company_id is not None and self.disclosure_company_id <= 0:
+            raise ValueError("Interfax disclosure company ID must be positive")
+        if self.disclosure_evidence_url:
+            parsed = urlparse(self.disclosure_evidence_url)
+            if parsed.scheme != "https" or parsed.hostname != "www.e-disclosure.ru":
+                raise ValueError("disclosure evidence must use official e-disclosure HTTPS")
+        if self.disclosure_evidence_excerpt and sha256(self.disclosure_evidence_excerpt.encode("utf-8")).hexdigest() != self.disclosure_evidence_sha256:
+            raise ValueError("Interfax disclosure evidence excerpt SHA-256 mismatch")
 
 
 def resolve_issuer(
@@ -146,7 +153,11 @@ def load_issuer_registry(
                 instrument_evidence_url=str(record["instrument_evidence_url"]),
                 instrument_evidence_excerpt=instrument_excerpt,
                 instrument_evidence_sha256=instrument_hash,
-                financial_report_url=str(record.get("financial_report_url") or ""),
+                disclosure_company_id=record.get("disclosure_company_id"),
+                disclosure_company_title=str(record.get("disclosure_company_title") or ""),
+                disclosure_evidence_url=str(record.get("disclosure_evidence_url") or ""),
+                disclosure_evidence_excerpt=str(record.get("disclosure_evidence_excerpt") or ""),
+                disclosure_evidence_sha256=str(record.get("disclosure_evidence_sha256") or ""),
             )
         except (KeyError, TypeError, AttributeError) as exc:
             raise ValueError(f"issuer registry record {index} is incomplete: {exc}") from exc
@@ -156,6 +167,11 @@ def load_issuer_registry(
             raise ValueError(f"duplicate INN in issuer registry: {issuer.inn}")
         if issuer.verified_at > as_of:
             raise ValueError(f"future issuer verification timestamp: {mapping.secid}")
+        if (mapping.disclosure_company_id is None or not mapping.disclosure_company_title
+                or not mapping.disclosure_evidence_url or not mapping.disclosure_evidence_excerpt
+                or sha256(mapping.disclosure_evidence_excerpt.encode("utf-8")).hexdigest()
+                != mapping.disclosure_evidence_sha256):
+            raise ValueError(f"Interfax company identity evidence is incomplete: {mapping.secid}")
         if as_of - issuer.verified_at > max_age:
             raise ValueError(f"stale issuer verification evidence: {mapping.secid}")
         seen_secids.add(mapping.secid)
