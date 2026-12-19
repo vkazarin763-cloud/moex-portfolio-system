@@ -88,6 +88,8 @@ def main():
                     reviews.append({**x,**{k:row[k] for k in ("source","news_id","version","content_sha256","url")},"tickers":row["matched_tickers"]})
             except Exception as exc:
                 stage=str(exc) if type(exc) is ValueError and str(exc) in {"Envelope","Fields","Identity","Labels","Importance","Evidence","Missing review","Provider moderation","Truncated"} else "json_decode" if isinstance(exc,json.JSONDecodeError) else "transport_or_response"
+                if type(exc) is RuntimeError and re.fullmatch(r"(Chat|OAuth) HTTP [0-9]{3}",str(exc)):
+                    stage=str(exc)
                 failures.append({"provider":provider,"id":packet["id"],"error":type(exc).__name__,"stage":stage})
         results.append({"provider":provider,"research_only":True,"reviews":reviews})
         print("FINAM_NEWS_AI_REVIEW",json.dumps({"provider":provider,"count":len(reviews),"impacts":[x["impact"] for x in reviews]}))
