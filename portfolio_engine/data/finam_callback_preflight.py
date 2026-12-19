@@ -18,19 +18,24 @@ from portfolio_engine.data.finam_mcp_probe import (
 CALLBACK="https://hbvyrznthzpstutcriuw.supabase.co/functions/v1/finam-oauth/callback"
 KNOWN_ERRORS={"invalid_request","invalid_client","unauthorized_client","invalid_redirect_uri",
               "redirect_uri_mismatch","unsupported_response_type","invalid_scope","invalid_target",
-              "access_denied","server_error","temporarily_unavailable"}
+              "access_denied","server_error","temporarily_unavailable","login_required","consent_required","interaction_required","invalid_resource","invalid_client_id"}
 
 def classify(response):
     location=response.headers.get("Location","")
     parsed=urlsplit(location)
-    errors=parse_qs(parsed.query).get("error",[])
+    params=parse_qs(parsed.query,keep_blank_values=True)
+    errors=params.get("error",[])
     text=response.text[:32768].casefold()
     # Do not publish arbitrary upstream content. Look for explicit mismatch.
     mismatch=any(x in text for x in ("invalid_redirect_uri","redirect_uri_mismatch",
                 "redirect uri mismatch","invalid redirect uri","redirect_uri is not registered",
                 "invalid redirect_uri","redirect uri is not allowed",
                 "недопустимый redirect_uri","неверный redirect_uri"))
-    result={"http":response.status_code,"redirect_present":bool(location)}
+    result={"http":response.status_code,"redirect_present":bool(location),
+            "redirect_exact_callback":bool(location and parsed.scheme=="https" and parsed.netloc=="hbvyrznthzpstutcriuw.supabase.co" and parsed.path==urlsplit(CALLBACK).path),
+            "code_parameter_present":"code" in params,"state_parameter_present":"state" in params,
+            "error_parameter_present":"error" in params,"error_description_present":"error_description" in params,
+            "fragment_present":bool(parsed.fragment)}
     if errors and errors[0] in KNOWN_ERRORS:
         result["oauth_error"]=errors[0]
     if mismatch or result.get("oauth_error") in ("invalid_redirect_uri","redirect_uri_mismatch"):
