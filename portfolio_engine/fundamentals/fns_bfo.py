@@ -1,13 +1,13 @@
 """Read-only ingestion of annual Russian accounting reports from FNS BFO PDFs.
 
-The FNS export date is used as a conservative first-observed-publication date:
-it proves the report was present in the official public resource no later than
-that date. It is not represented as the issuer's original filing timestamp.
+The FNS export date is checked against retrieval date. Since the PDF exposes
+only date precision, published_at records the exact first-observed retrieval
+timestamp, not an inferred midnight or the issuer's original filing timestamp.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, time, timezone
+from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 from io import BytesIO
