@@ -300,6 +300,11 @@ class InterfaxDisclosureClient:
                     page.wait_for_load_state("networkidle", timeout=8_000)
                 except Exception:
                     pass
+                for cookie in page.context.cookies():
+                    self.session.cookies.set(
+                        cookie["name"], cookie["value"],
+                        domain=cookie.get("domain"), path=cookie.get("path", "/"),
+                    )
                 return page.content()
             finally:
                 browser.close()
