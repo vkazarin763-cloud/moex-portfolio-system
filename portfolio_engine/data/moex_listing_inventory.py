@@ -48,8 +48,16 @@ def main():
         candidates.append({k:row.get(k) for k in ("secid","boardid","isin","shortname","listlevel","lotsize","sectype","currencyid")})
     candidates.sort(key=lambda x:(x["listlevel"],x["secid"],x["boardid"]))
     report={"observed_at":datetime.now(timezone.utc).isoformat(),"raw_rows":len(seen),"listing_candidates":len(candidates),"by_level":dict(Counter(x["listlevel"] for x in candidates)),"by_sectype":dict(Counter(str(x["sectype"]) for x in candidates)),"candidates":candidates}
+    # ISS SECTYPE 1 and 2: ordinary and preferred shares.
+    # Other instrument types are retained in the raw inventory for audit.
+    shares=[x for x in candidates if str(x["sectype"]) in ("1","2")]
+    report["share_count"]=len(shares)
+    report["shares_by_level"]=dict(Counter(x["listlevel"] for x in shares))
+    report["shares"]=shares
+    assert shares
+    assert len({x["secid"] for x in shares})==len(shares)
     assert candidates
     Path("moex_listing_inventory.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
-    print("MOEX_LISTING_INVENTORY",json.dumps({k:v for k,v in report.items() if k!="candidates"},ensure_ascii=False))
+    print("MOEX_LISTING_INVENTORY",json.dumps({k:v for k,v in report.items() if k not in ("candidates","shares")},ensure_ascii=False))
 if __name__=="__main__":
     main()
