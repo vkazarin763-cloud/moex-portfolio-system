@@ -1,8 +1,7 @@
 """Independent issuer PDF batch. Download real bytes, archive evidence, fail closed.
 
-NVTK has reviewed 2025/2024 values from pages 7, 8 and 10 of the signed
-disclosed financial statements. Other reports remain discovery candidates until
-their exact table structure, units, audit opinion and rows are reviewed.
+NVTK is a manually reviewed, separately labelled non-IFRS snapshot.
+HYDR is a reviewed IFRS extraction pilot. Other sources remain discovery candidates.
 """
 from __future__ import annotations
 
@@ -31,6 +30,23 @@ SOURCES = {
         "published": "2026-02-11",
         "identity_url": "https://www.moex.com/ru/listing/securities-cards.aspx?code=1-02-00268-E",
         "inn": "6316031581", "isin": "RU000A0DKVS5",
+    },
+    "HYDR": {
+        "url": "https://storage.yandexcloud.net/storage.rushydro.ru/iblock/585/585b9e66c710007219e59b4db582d559/IFRS%20RusHydro_2512_rus_bp.pdf",
+        "publication_url": "https://e-disclosure.ru/portal/files.aspx?id=8580&type=4",
+        "published": "2026-03-19",
+        "identity_url": "https://www.moex.com/ru/stocks/hydr",
+        "inn": "2460066195", "isin": "RU000A0JPKH7",
+    },
+    "MTSS": {
+        "url": "https://storage.ir.mts.ru/mts-ir/images/documents/statements/MTS%20IFRS%20Cons%20FS%2024-25-rus.pdf",
+        "publication_url": "https://ir.mts.ru/investors/financial_center/financial_results",
+        "published": "2026-03-18",
+    },
+    "X5": {
+        "url": "https://www.x5.ru/wp-content/uploads/2026/03/auditorskoe-zaklyuchenie-i-finansovaya-otchetnost_pao-kcz-iks-5_2025.pdf",
+        "publication_url": "https://x5.ru/ru/investors/financial-statements/",
+        "published": "2026-03-20",
     },
     "ALRS": {
         "url": "https://www.alrosa.ru/upload/iblock/620/obrrs2cz6mzdxhmrej55992zgbmjklr0/ALROSA%20IFRS%202025%20RUS%20%28%D1%80%D0%B0%D1%81%D0%BA%D1%80%D1%8B%D0%B2%D0%B0%D0%B5%D0%BC%D0%B0%D1%8F%29.pdf",
@@ -61,8 +77,11 @@ def download(url: str) -> tuple[bytes, datetime]:
     parsed = urlparse(url)
     if parsed.scheme != "https" or parsed.hostname not in {
         "www.novatek.ru", "www.alrosa.ru", "www.nlmk.com",
+        "storage.yandexcloud.net", "storage.ir.mts.ru", "www.x5.ru",
     }:
         raise ValueError("Unreviewed source host")
+    if parsed.hostname == "storage.yandexcloud.net" and not parsed.path.startswith("/storage.rushydro.ru/"):
+        raise ValueError("Unreviewed RusHydro storage path")
     with requests.get(url, timeout=(15, 45), stream=True, allow_redirects=False) as response:
         if response.status_code != 200:
             raise RuntimeError(f"HTTP {response.status_code}")
@@ -125,6 +144,96 @@ def nvtk_metrics(balance: list[str], income: list[str], cash: list[str]) -> dict
     return result
 
 
+
+# Manually inspected official source pages 7, 8 and 10. The prior CI download
+# had this digest; an altered source must be reviewed again. This is not
+# automated PDF extraction and must never be labelled full IFRS.
+NVTK_SNAPSHOT_SHA256 = "598acd0a2660bf8c04e0ae5f0c08d8530d5228faad0191ad33eaf57e46219e90"
+HYDR_REVIEWED = {
+    2025: {"revenue": 663772, "net_income": 117839, "total_assets": 1756059,
+           "equity": 703593, "total_debt": 771534, "operating_cash_flow": 157264},
+    2024: {"revenue": 579817, "net_income": -61162, "total_assets": 1365732,
+           "equity": 585304, "total_debt": 564474, "operating_cash_flow": 117195},
+}
+
+
+def reviewed_nv_snapshot(digest):
+    if digest != NVTK_SNAPSHOT_SHA256:
+        raise ValueError("NVTK document version changed: new visual review required")
+    return {
+        "status": "reviewed_disclosed_non_ifrs",
+        "reporting_basis": "disclosed_consolidated_non_ifrs",
+        "extraction_method": "manual_visual_review_of_official_report",
+        "metrics": NVTK_REVIEWED,
+        "reviewed_pages": [7, 8, 10],
+        "audit_review": "Auditor states disclosed report is not IFRS because required disclosures are omitted; separate full IFRS report exists.",
+        "ranking_excluded_reason": "not_full_ifrs",
+    }
+
+
+def financial_columns(page):
+    """Separate label/note and two financial columns by reviewed page geometry.
+
+    For the current RusHydro report only; no guessing a missing cell.
+    """
+    words = sorted(page.get_text("words"), key=lambda w: ((w[1]+w[3])/2, w[0]))
+    groups = []
+    for word in words:
+        y = (word[1]+word[3])/2
+        if not groups or abs(y-groups[-1][0]) > 2.5:
+            groups.append((y, [word]))
+        else:
+            groups[-1][1].append(word)
+    result = []
+    for _, words in groups:
+        parts = [[], [], []]
+        for w in sorted(words, key=lambda w:w[0]):
+            x = ((w[0]+w[2])/2-page.rect.x0)/page.rect.width
+            if x < .58:
+                parts[0].append(w[4])
+            elif .70 <= x < .85:
+                parts[1].append(w[4])
+            elif .85 <= x < .97:
+                parts[2].append(w[4])
+        result.append(tuple(" ".join(part) for part in parts))
+    return result
+
+
+def column_pair(rows, label):
+    values = []
+    for name, first, second in rows:
+        if " ".join(name.casefold().split()) != label.casefold():
+            continue
+        if not re.fullmatch(NUMBER, first) or not re.fullmatch(NUMBER, second):
+            continue
+        values.append((number(first), number(second)))
+    if len(values) != 1:
+        raise ValueError(f"{label}: expected one complete financial row, found {len(values)}")
+    return values[0]
+
+
+def hydr_metrics(balance, income, cash, debt_note):
+    assets = column_pair(balance, "ИТОГО АКТИВЫ")
+    equity = column_pair(balance, "ИТОГО КАПИТАЛ")
+    long_debt = column_pair(balance, "Долгосрочные заемные средства")
+    short_debt = column_pair(balance, "долгосрочных заемных средств")
+    revenue = column_pair(income, "Выручка")
+    profit = column_pair(income, "Прибыль / (убыток) за год")
+    cash_pair = column_pair(cash, "деятельности")
+    # Note 19 explicitly separates lease liabilities from borrowings.
+    leases = column_pair(debt_note, "Обязательства по аренде")
+    result = {
+        year: dict(zip(
+            ("revenue", "net_income", "total_assets", "equity", "total_debt", "operating_cash_flow"),
+            (revenue[i], profit[i], assets[i], equity[i],
+             long_debt[i]+short_debt[i]-leases[i], cash_pair[i]),
+        )) for i,year in enumerate((2025, 2024))
+    }
+    if result != HYDR_REVIEWED:
+        raise ValueError("HYDR values differ from reviewed primary statements and note 19")
+    return result
+
+
 def normalized_score(ticker, meta, metrics, digest, retrieved_at):
     published = datetime.fromisoformat(meta["published"]+"T23:59:59").replace(
         tzinfo=ZoneInfo("Europe/Moscow"))
@@ -157,24 +266,44 @@ def inspect_one(ticker, meta):
         for i in range(min(12, len(doc))):
             diagnostic.append(f"\nPAGE {i+1}\n"+"\n".join(rows_from_page(doc[i])))
         (ROOT/f"{ticker}_primary_pages.txt").write_text("\n".join(diagnostic)[:100000],encoding="utf-8")
+        result["primary_page_text_chars"] = {
+            str(i+1): len(doc[i].get_text().strip()) for i in range(min(12,len(doc)))
+        }
         if ticker == "NVTK":
             try:
-                if len(doc) != 24:
-                    raise ValueError("Unexpected NVTK report page count")
-                pages = [doc[i] for i in (6,7,9)]
-                for page in pages:
-                    normalized = " ".join(page.get_text().casefold().split())
-                    if "новатэк" not in normalized or "2025" not in normalized or "2024" not in normalized or "миллионах рублей" not in normalized:
-                        raise ValueError("NVTK primary page identity, years or units not verified")
-                metrics = nvtk_metrics(*(rows_from_page(page) for page in pages))
+                result.update(reviewed_nv_snapshot(digest))
+            except ValueError as exc:
+                result["status"] = "downloaded_review_required"
+                result["error"] = str(exc)
+        elif ticker == "HYDR":
+            try:
+                if len(doc) != 71:
+                    raise ValueError("Unexpected HYDR report page count")
+                cover = " ".join(doc[0].get_text().casefold().split())
+                audit = " ".join(doc[2].get_text().casefold().split())
+                if "русгидро" not in cover or "2025" not in cover or "мсфо" not in cover:
+                    raise ValueError("HYDR report identity or basis not verified")
+                if "по нашему мнению" not in audit or "мсфо" not in audit:
+                    raise ValueError("HYDR audit opinion not recognized")
+                pages = [doc[i] for i in (9,10,12,53)]
+                for page in pages[:3]:
+                    heading = " ".join(page.get_text().casefold().split())
+                    if not all(token in heading for token in ("русгидро","2025","2024","млн российских рублей")):
+                        raise ValueError("HYDR primary page identity, years or units not verified")
+                columns = [financial_columns(page) for page in pages]
+                # Provide bounded diagnostic output only for the selected tables.
+                (ROOT/"HYDR_columns.json").write_text(json.dumps(columns,ensure_ascii=False),encoding="utf-8")
+                metrics = hydr_metrics(*columns)
                 result["metrics"] = metrics
                 result["quality"] = normalized_score(ticker,meta,metrics,digest,retrieved)
                 result["status"] = result["quality"]["status"]
-                result["audit_review"] = "disclosed consolidated report; audit details not fully reviewed"
-                result["total_debt_definition"] = "noncurrent borrowings plus current portion of noncurrent borrowings"
+                result["reporting_basis"] = "IFRS"
+                result["audit_review"] = "unmodified opinion on IFRS statements"
+                result["total_debt_definition"] = "long- and short-term borrowings less lease liabilities (note 19)"
             except Exception as exc:
                 result["status"] = "downloaded_parse_blocked"
                 result["error"] = f"{type(exc).__name__}: {exc}"
+
     return result
 
 

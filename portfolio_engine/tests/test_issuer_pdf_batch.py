@@ -1,6 +1,6 @@
 import unittest
 
-from portfolio_engine.fundamentals.issuer_pdf_batch import nvtk_metrics, row_pair, NVTK_REVIEWED
+from portfolio_engine.fundamentals.issuer_pdf_batch import nvtk_metrics, row_pair, NVTK_REVIEWED, reviewed_nv_snapshot, NVTK_SNAPSHOT_SHA256, hydr_metrics, HYDR_REVIEWED
 
 
 class BatchTests(unittest.TestCase):
@@ -22,3 +22,23 @@ class BatchTests(unittest.TestCase):
         for rows in (["Прибыль 1 2","Прибыль 3 4"],["Прибыль до налога 1 2"],[]):
             with self.assertRaises(ValueError):
                 row_pair(rows,"Прибыль")
+
+    def test_disclosed_report_is_not_ranked_as_ifrs(self):
+        item=reviewed_nv_snapshot(NVTK_SNAPSHOT_SHA256)
+        self.assertEqual(item["status"],"reviewed_disclosed_non_ifrs")
+        self.assertNotIn("quality",item)
+        self.assertEqual(item["metrics"],NVTK_REVIEWED)
+        with self.assertRaises(ValueError):
+            reviewed_nv_snapshot("0"*64)
+
+    def test_hydr_normalized_borrowings_exclude_leases(self):
+        balance=[
+            ("ИТОГО АКТИВЫ","1 756 059","1 365 732"),
+            ("ИТОГО КАПИТАЛ","703 593","585 304"),
+            ("Долгосрочные заемные средства","477 190","396 487"),
+            ("долгосрочных заемных средств","297 322","171 007"),
+        ]
+        income=[("Выручка","663 772","579 817"),("Прибыль / (убыток) за год","117 839","(61 162)")]
+        cash=[("деятельности","157 264","117 195")]
+        debt=[("Обязательства по аренде","2 978","3 020")]
+        self.assertEqual(hydr_metrics(balance,income,cash,debt),HYDR_REVIEWED)
