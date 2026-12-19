@@ -7,7 +7,8 @@ A mapping is usable only after its issuer identity and evidence have been review
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
+from hashlib import sha256
 from pathlib import Path
 import json
 from urllib.parse import urlparse
@@ -57,6 +58,9 @@ class InstrumentIssuerMapping:
     isin: str
     emitent_id: int | None
     issuer: IssuerIdentity
+    instrument_evidence_url: str = ""
+    instrument_evidence_excerpt: str = ""
+    instrument_evidence_sha256: str = ""
 
     def __post_init__(self) -> None:
         if not re.fullmatch(r"[A-Z0-9]{1,20}", self.secid):
@@ -65,6 +69,12 @@ class InstrumentIssuerMapping:
             raise ValueError("ISIN has an invalid format")
         if self.emitent_id is not None and self.emitent_id <= 0:
             raise ValueError("MOEX emitent_id must be positive when supplied")
+        if self.instrument_evidence_url:
+            parsed = urlparse(self.instrument_evidence_url)
+            if parsed.scheme != "https" or parsed.hostname != "iss.moex.com":
+                raise ValueError("instrument evidence must come from official MOEX ISS HTTPS")
+        if self.instrument_evidence_excerpt and sha256(self.instrument_evidence_excerpt.encode("utf-8")).hexdigest() != self.instrument_evidence_sha256:
+            raise ValueError("MOEX instrument evidence excerpt SHA-256 mismatch")
 
 
 def resolve_issuer(
@@ -106,6 +116,9 @@ def load_issuer_registry(
         if not isinstance(issuer_data, dict):
             raise ValueError(f"issuer registry record {index} has no issuer object")
         try:
+            issuer_excerpt = str(issuer_data["evidence_excerpt"])
+            if sha256(issuer_excerpt.encode("utf-8")).hexdigest() != str(issuer_data["evidence_sha256"]):
+                raise ValueError("issuer evidence excerpt SHA-256 mismatch")
             verified_at = datetime.fromisoformat(issuer_data["verified_at"].replace("Z", "+00:00"))
             issuer = IssuerIdentity(
                 inn=str(issuer_data["inn"]),
@@ -115,11 +128,18 @@ def load_issuer_registry(
                 verified_at=verified_at,
                 verification_method=str(issuer_data["verification_method"]),
             )
+            instrument_excerpt = str(record["instrument_evidence_excerpt"])
+            instrument_hash = str(record["instrument_evidence_sha256"])
+            if sha256(instrument_excerpt.encode("utf-8")).hexdigest() != instrument_hash:
+                raise ValueError("MOEX instrument evidence excerpt SHA-256 mismatch")
             mapping = InstrumentIssuerMapping(
                 secid=str(record["secid"]),
                 isin=str(record.get("isin") or ""),
                 emitent_id=record.get("emitent_id"),
                 issuer=issuer,
+                instrument_evidence_url=str(record["instrument_evidence_url"]),
+                instrument_evidence_excerpt=instrument_excerpt,
+                instrument_evidence_sha256=instrument_hash,
             )
         except (KeyError, TypeError, AttributeError) as exc:
             raise ValueError(f"issuer registry record {index} is incomplete: {exc}") from exc
