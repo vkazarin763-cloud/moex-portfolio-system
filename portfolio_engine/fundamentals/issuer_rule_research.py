@@ -1,4 +1,5 @@
 """Deterministic issuer research; no provider calls, order actions, or scores."""
+import argparse
 import hashlib
 import json
 from decimal import Decimal
@@ -93,7 +94,12 @@ def evaluate(rule, by_metric):
             "evidence_ids":refs,"predicates":tests,"hypothesis":hypothesis if triggered else None,"check":check}
 
 def main():
-    source=Path("refresh/issuer_information_refresh.json").read_bytes()
+    parser=argparse.ArgumentParser(description="Evaluate research rules on the supplied information snapshot")
+    parser.add_argument("--input",default="refresh/issuer_information_refresh.json")
+    parser.add_argument("--source-run",type=int,default=50509736663)
+    args=parser.parse_args()
+    if args.source_run<=0: raise ValueError("Invalid source run")
+    source=Path(args.input).read_bytes()
     refresh=json.loads(source)
     packets,evidence=make_packets(refresh)
     if {p["ticker"] for p in packets}!=set(RULES): raise ValueError("Issuer coverage")
@@ -115,7 +121,7 @@ def main():
     counts={}
     for p in reviews:
         for h in p["hypotheses"]: counts[h["status"]]=counts.get(h["status"],0)+1
-    out={"research_only":True,"trading_enabled":False,"ai_used":False,"source_run":50509736663,
+    out={"research_only":True,"trading_enabled":False,"ai_used":False,"source_run":args.source_run,
          "source_sha256":hashlib.sha256(source).hexdigest(),"baseline_as_of":refresh["baseline_as_of"],
          "observed_at":refresh["observed_at"],"reviews":reviews,"evidence":evidence,"counts":counts,
          "limitations":["Predicates use saved evidence, not newly verified disclosures. Preliminary source claims require rechecking.",
