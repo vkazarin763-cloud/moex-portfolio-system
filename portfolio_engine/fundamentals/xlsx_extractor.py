@@ -80,10 +80,14 @@ def extract_xlsx_metrics(content: bytes, *, max_bytes: int = MAX_WORKBOOK_BYTES)
         if len(workbook.sheetnames) > 100:
             raise ValueError("workbook has too many sheets")
         for sheet in workbook.worksheets:
-            cached = []
+            period_by_column = {}
             for row_number, row in enumerate(sheet.iter_rows(max_row=20000, max_col=200), start=1):
                 cells = list(row)
-                cached.append(cells)
+                for cell in cells:
+                    if isinstance(cell.value, str):
+                        period_match = re.search(r"\\b(?:19|20)\\d{2}\\b|\\b[1-4]\\s*(?:квартал|кв\\.?|quarter)\\b", _norm(cell.value))
+                        if period_match:
+                            period_by_column[cell.column] = period_match.group(0)
                 for index, cell in enumerate(cells):
                     if not isinstance(cell.value, str):
                         continue
@@ -105,7 +109,7 @@ def extract_xlsx_metrics(content: bytes, *, max_bytes: int = MAX_WORKBOOK_BYTES)
                         unit, currency = _hints(context)
                         output.append(MetricCandidate(
                             metric, label, value, sheet.title, candidate.coordinate,
-                            period.group(0) if period else None, unit, currency,
+                            period_label, unit, currency,
                         ))
     finally:
         workbook.close()
