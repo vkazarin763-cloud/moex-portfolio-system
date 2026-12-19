@@ -78,7 +78,8 @@ def main():
     here=Path(__file__)
     macro=load(here.with_name("cbr_forward_scenarios_2027.json"))
     phor=load(here.with_name("phor_annual_cost_evidence_2025.json"))
-    for source in (macro,phor):
+    x5=load(here.with_name("x5_confirmed_bond_terms_2026_12_19.json"))
+    for source in (macro,phor,x5):
         if date.fromisoformat(source["retrieved_date"])>today:
             raise ValueError("Reference source collected after snapshot")
     if macro["period_start"]!="2027-01-01" or macro["period_end"]!="2027-12-31":
@@ -121,6 +122,30 @@ def main():
         "hypothetical_incremental_cost_million_rub":str(sulfur*D(".10")),
         "scheduled_2027_debt_as_of_2025_year_end":phor["debt_schedule"],
         "limitations":"2025 quantities and costs held constant, no offsets. Not a forecast of 2027 or verification of interim 2026."}
+    if x5["ticker"]!="X5" or x5["legal_issuer"]!="ООО ИКС 5 ФИНАНС":
+        raise ValueError("Unexpected bond issuer")
+    issues={i["series"]:i for i in x5["issues"]}
+    if len(issues)!=len(x5["issues"]) or set(issues)!={"003P-25","003P-26"}:
+        raise ValueError("Unexpected issues")
+    floating,fixed=issues["003P-25"],issues["003P-26"]
+    for i in issues.values():
+        if date.fromisoformat(i["placed_date"])>today or not i["source_url"].startswith("https://www.x5.ru/"):
+            raise ValueError("Invalid issue provenance")
+    if floating["coupon_type"]!="floating" or fixed["coupon_type"]!="fixed":
+        raise ValueError("Coupon type mismatch")
+    fl,fx,spread,coupon=map(lambda v:D(str(v)),(floating["nominal_billion_rub"],fixed["nominal_billion_rub"],floating["spread_pp"],fixed["coupon_pct"]))
+    if not all(v.is_finite() and v>0 for v in (fl,fx,spread,coupon)):
+        raise ValueError("Invalid bond terms")
+    fixed_cost=fx*coupon/100
+    bond_rows=[]
+    for s in macro["scenarios"]:
+        lo,hi=interval(s["annual_average_key_rate"])
+        floating_cost=[fl*(r+spread)/100 for r in (lo,hi)]
+        bond_rows.append({"scenario":s["id"],"floating_coupon_billion_rub":[str(v) for v in floating_cost],
+            "fixed_coupon_billion_rub":str(fixed_cost),
+            "total_coupon_reference_billion_rub":[str(v+fixed_cost) for v in floating_cost]})
+    x5_reference={"source":x5,"scenario_rows":bond_rows,"annual_sensitivity_billion_rub_per_key_rate_pp":str(fl/100),
+        "status":"conditional_gross_coupon_reference_not_group_finance_forecast"}
     fm={p["ticker"]:p for p in forward["rows"]}
     if len(fm)!=len(forward["rows"]) or set(fm)!=UNIVERSE: raise ValueError("Issuer coverage")
     profiles=[]
@@ -129,6 +154,7 @@ def main():
              "status":"equations_defined_company_assumptions_missing",
              "numerical_2027_forecast":None}
         if t=="PHOR": row["dated_cost_reference"]=phor_reference
+        if t=="X5": row["confirmed_bond_terms_sensitivity"]=x5_reference
         profiles.append(row)
         print("DRIVER_PROFILE",t,len(row["equations"]),len(row["required"]))
     out={"research_only":True,"trading_enabled":False,"observed_at":refresh["observed_at"],"source_sha256":h,
@@ -148,6 +174,7 @@ def main():
     Path("issuer_forward_drivers.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     print("RATE_REFERENCE_EXAMPLES",json.dumps(rate_examples,ensure_ascii=False))
     print("PHOR_COST_REFERENCE",json.dumps(phor_reference,ensure_ascii=False))
+    print("X5_BOND_COUPON_SCENARIOS",json.dumps(bond_rows,ensure_ascii=False))
     print("FORWARD_DRIVER_COVERAGE",len(profiles),len(rate_examples),sum(p["numerical_2027_forecast"] is not None for p in profiles))
 if __name__=="__main__":
     main()
