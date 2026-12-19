@@ -1,0 +1,36 @@
+name: Finam research schema probe
+on:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: [.github/workflows/finam-research-schema.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Discover read-only research schemas
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request,urllib.error
+          url='https://hbvyrznthzpstutcriuw.supabase.co/functions/v1/finam-oauth/research-schema'
+          try:
+              urllib.request.urlopen(urllib.request.Request(url,data=b'{}'),timeout=20)
+              raise SystemExit('Unauthenticated request unexpectedly accepted')
+          except urllib.error.HTTPError as e:
+              assert e.code==401
+          key=os.environ['SUPABASE_SERVICE_ROLE_KEY']
+          headers={'apikey':key,'Content-Type':'application/json'}
+          if not key.startswith('sb_secret_'): headers['Authorization']='Bearer '+key
+          try:
+              with urllib.request.urlopen(urllib.request.Request(url,data=b'{}',headers=headers),timeout=90) as response:
+                  result=json.load(response)
+          except urllib.error.HTTPError as e:
+              print('SCHEMA_HTTP',e.code)
+              raise SystemExit(1)
+          assert isinstance(result.get('schemas'),list)
+          print('FINAM_RESEARCH_SCHEMAS',json.dumps(result,ensure_ascii=False))
+          PY
