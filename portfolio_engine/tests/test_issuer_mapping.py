@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -48,7 +49,7 @@ class IssuerMappingTests(unittest.TestCase):
             "secid": "GAZP", "isin": "RU0007661625", "emitent_id": 1234,
             "instrument_evidence_url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json",
             "instrument_evidence_excerpt": "MOEX proof",
-            "instrument_evidence_sha256": __import__("hashlib").sha256(b"MOEX proof").hexdigest(),
+            "instrument_evidence_sha256": hashlib.sha256(b"MOEX proof").hexdigest(),
             "issuer": {
                 "inn": "7736050003", "legal_name": "ПАО Газпром",
                 "evidence_url": "https://www.nalog.gov.ru/example",
@@ -73,7 +74,8 @@ class IssuerMappingTests(unittest.TestCase):
             "issuer": {
                 "inn": "7736050003", "legal_name": "ПАО Газпром",
                 "evidence_url": "https://www.nalog.gov.ru/example",
-                "evidence_sha256": "a" * 64,
+                "evidence_excerpt": "issuer proof",
+                "evidence_sha256": hashlib.sha256(b"issuer proof").hexdigest(),
                 "verified_at": "2024-01-01T00:00:00+00:00",
                 "verification_method": "official_registry",
             },
