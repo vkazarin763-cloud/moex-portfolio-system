@@ -20,3 +20,9 @@ class ScanReviewTests(unittest.TestCase):
         snap=SimpleNamespace(ticker="YDEX",source={"url":"https://example.com"},content=b"wrong")
         with self.assertRaises(ValueError):
             reviewed_record(snap)
+
+    def test_ocr_missing_thousands_separator(self):
+        pair,_=reviewed_row("ИТОГО АКТИВЫ 1756 059 1 365 732","итого активы","",(1756059,1365732))
+        self.assertEqual(pair,(1756059,1365732))
+        with self.assertRaises(ValueError):
+            reviewed_row("ИТОГО АКТИВЫ 1756 059 1 365 733","итого активы","",(1756059,1365732))

@@ -31,8 +31,10 @@ HYDR_ROWS = {
 def number_pattern(value):
     """Match only the reviewed integer, grouped or ungrouped."""
     digits=str(abs(value))
-    formatted=f"{abs(value):,}".replace(",", " ")
-    inner="(?:"+re.escape(digits)+"|"+re.escape(formatted)+")"
+    # Accept missing spaces at thousands boundaries only. Every digit still
+    # has to match, and the two separate values must remain separate.
+    groups=f"{abs(value):,}".split(",")
+    inner="(?:"+re.escape(digits)+"|"+r"\s?".join(map(re.escape,groups))+")"
     return r"(?:\("+inner+r"\)|-"+inner+r")" if value<0 else inner
 
 def reviewed_row(text, label, note, pair):
