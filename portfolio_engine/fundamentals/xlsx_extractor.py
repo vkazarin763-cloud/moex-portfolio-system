@@ -92,10 +92,10 @@ def extract_xlsx_metrics(content: bytes, *, max_bytes: int = MAX_WORKBOOK_BYTES)
                 # Retain period headers for the whole sheet. Financial labels can
                 # be dozens of rows below the year headings in issuer workbooks.
                 for cell in cells:
-                    if isinstance(cell.value, str):
+                    if isinstance(cell.value, (str, int)) and not isinstance(cell.value, bool):
                         period_match = re.search(
                             r"\b(?:19|20)\d{2}\b|\b[1-4]\s*(?:квартал|кв\.?|quarter)\b",
-                            _norm(cell.value),
+                            _norm(str(cell.value)),
                         )
                         if period_match:
                             period_by_column[cell.column] = period_match.group(0)
