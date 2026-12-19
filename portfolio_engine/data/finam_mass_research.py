@@ -1,0 +1,61 @@
+import os,json,math,urllib.request,urllib.error,time
+from pathlib import Path
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs): return None
+urllib.request.install_opener(urllib.request.build_opener(NoRedirect()))
+BASE='https://hbvyrznthzpstutcriuw.supabase.co'
+key=os.environ['SUPABASE_SERVICE_ROLE_KEY']
+headers={'apikey':key,'Content-Type':'application/json'}
+if not key.startswith('sb_secret_'): headers['Authorization']='Bearer '+key
+def request(path,body=None,extra=None):
+    req=urllib.request.Request(BASE+path,data=None if body is None else json.dumps(body).encode(),headers={**headers,**(extra or {})})
+    with urllib.request.urlopen(req,timeout=100) as response:
+        return json.load(response) if response.status!=201 else None
+def refresh():
+    result=request('/functions/v1/finam-oauth/refresh-research',dict(client_id=os.environ['FINAM_MCP_CLIENT_ID'],client_secret=os.environ['FINAM_MCP_CLIENT_SECRET'],force=False))
+    assert result['status'] in ('refreshed','still_valid')
+def main():
+    inv=json.loads(Path('moex_listing_inventory.json').read_text())
+    ids=[x['secid'] for x in inv['shares']]
+    assert len(ids)==len(set(ids)) and 0<len(ids)<=1000
+    date='2026-12-18'
+    run=int(os.environ['GITHUB_RUN_ID'])
+    fields=set('currency revenue net_income total_assets equity net_debt cfo fcf ebitda roe roa evebitda'.split())
+    endpoint='/rest/v1/ls_finam_fundamental_snapshots'
+    report=[]
+    refresh()
+    for start in range(0,len(ids),10):
+        group=ids[start:start+10]
+        rows=[]
+        try:
+            batch=request('/functions/v1/finam-oauth/research-batch',dict(identifiers=group,as_of_date=date))
+            assert sorted(x['identifier'] for x in batch['results'])==sorted(group)
+        except (urllib.error.URLError,TimeoutError,ValueError,AssertionError,KeyError):
+            report.extend(dict(ticker=t,status='batch_failed') for t in group)
+            continue
+        for x in batch['results']:
+            t=x['identifier']
+            try:
+                assert not x['result'].get('isError')
+                d=json.loads(x['result']['content'][0]['text'])
+                assert d['security']['slug']=='MOEX:'+t and d['as_of_date']==date
+                assert d['error'] is None and not d['unknown_metrics']
+                m=d['metrics']
+                assert set(m)==fields and m['currency']=='RUB'
+                assert all(type(v) in (int,float) and math.isfinite(v) for k,v in m.items() if k!='currency')
+                rows.append(dict(ticker=t,as_of_date=date,source_run_id=run,metrics=m))
+            except (AssertionError,KeyError,TypeError,ValueError,IndexError):
+                report.append(dict(ticker=t,status='incomplete'))
+        if rows:
+            request(endpoint,rows,{'Prefer':'resolution=ignore-duplicates,return=minimal'})
+            saved=request(endpoint+'?source_run_id=eq.'+str(run)+'&select=ticker,as_of_date,source_run_id,metrics,verification_status')
+            assert all(dict(x,verification_status='unverified') in saved for x in rows)
+            report.extend(dict(ticker=x['ticker'],status='saved') for x in rows)
+        print('FINAM_MASS_PROGRESS',start+len(group),len(ids),len(rows),flush=True)
+        Path('finam_mass_report.json').write_text(json.dumps(report,indent=2))
+        time.sleep(1)
+    assert sorted(x['ticker'] for x in report)==sorted(ids)
+    from collections import Counter
+    print('FINAM_MASS_SUMMARY',json.dumps(dict(Counter(x['status'] for x in report))))
+    assert any(x['status']=='saved' for x in report)
+if __name__=='__main__': main()
