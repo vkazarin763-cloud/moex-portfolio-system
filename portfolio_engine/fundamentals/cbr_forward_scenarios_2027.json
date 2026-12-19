@@ -1,0 +1,115 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "retrieved_date": "2026-12-19",
+  "period_start": "2027-01-01",
+  "period_end": "2027-12-31",
+  "source_url": "https://www.cbr.ru/about_br/publ/ondkp/on_2027_2029/",
+  "source_status": "official_html_table_reviewed_no_byte_hash",
+  "vintage": "2026-10-23 forecast; November 2026 policy guidelines",
+  "units": {
+    "annual_average_key_rate": "percent",
+    "year_end_inflation": "percent",
+    "real_gdp_growth": "percent",
+    "oil_tax_reference_annual_average": "USD/bbl"
+  },
+  "scenarios": [
+    {
+      "id": "disinflation",
+      "label": "Дезинфляционный",
+      "annual_average_key_rate": [
+        10,
+        12
+      ],
+      "year_end_inflation": [
+        3,
+        4
+      ],
+      "real_gdp_growth": [
+        2,
+        3
+      ],
+      "oil_tax_reference_annual_average": [
+        55,
+        55
+      ]
+    },
+    {
+      "id": "base",
+      "label": "Базовый",
+      "annual_average_key_rate": [
+        12.5,
+        13.5
+      ],
+      "year_end_inflation": [
+        4,
+        4
+      ],
+      "real_gdp_growth": [
+        1,
+        2
+      ],
+      "oil_tax_reference_annual_average": [
+        55,
+        55
+      ]
+    },
+    {
+      "id": "proinflation",
+      "label": "Проинфляционный",
+      "annual_average_key_rate": [
+        14,
+        16
+      ],
+      "year_end_inflation": [
+        4.5,
+        5.5
+      ],
+      "real_gdp_growth": [
+        0.5,
+        1.5
+      ],
+      "oil_tax_reference_annual_average": [
+        50,
+        50
+      ]
+    },
+    {
+      "id": "risk",
+      "label": "Рисковый",
+      "annual_average_key_rate": [
+        19,
+        21
+      ],
+      "year_end_inflation": [
+        11,
+        13
+      ],
+      "real_gdp_growth": [
+        -4,
+        -3
+      ],
+      "oil_tax_reference_annual_average": [
+        40,
+        40
+      ]
+    }
+  ],
+  "survey": {
+    "source_url": "https://www.cbr.ru/statistics/ddkp/mo_br",
+    "fieldwork_start": "2026-12-04",
+    "fieldwork_end": "2026-12-08",
+    "respondents": 32,
+    "method": "median of surveyed economists, not a CBR forecast",
+    "annual_average_key_rate": 13.5,
+    "year_end_inflation": 5.2,
+    "real_gdp_growth": 1.1,
+    "annual_average_USD_RUB": 88,
+    "nominal_wage_growth": 7.6
+  },
+  "limitations": [
+    "No scenario probabilities assigned. Tax-reference Russian oil price is not Brent.",
+    "Survey median is separate from the CBR scenarios. No automatic FX substitution into CBR scenarios.",
+    "Annual-average rate is not the year-end rate or a company borrowing cost."
+  ]
+}
