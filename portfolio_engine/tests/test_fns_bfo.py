@@ -78,12 +78,12 @@ class FNSBFOTests(unittest.TestCase):
         self.assertEqual(statements[0].retrieved_at, same_day)
 
     def test_future_export_date_is_rejected(self):
-        next_day = datetime(2026, 12, 20, 12, tzinfo=timezone.utc)
+        retrieval_before_export = datetime(2026, 12, 19, 12, tzinfo=timezone.utc)
         with self.assertRaisesRegex(ValueError, "later than retrieval date"):
             parse_fns_bfo_text(
                 TEXT.replace("19.12.2026", "20.12.2026"), self.mapping,
                 source_url=self.url, source_hash="b" * 64,
-                retrieved_at=next_day, decision_at=next_day,
+                retrieved_at=retrieval_before_export, decision_at=retrieval_before_export,
             )
 
     def test_wrong_issuer_in_pdf_is_rejected(self):
