@@ -14,7 +14,7 @@ from typing import Mapping, Protocol
 from portfolio_engine.data.finam_news import FinamNewsEvent
 from portfolio_engine.data.market_features import MarketFeatureError, build_downside_snapshot
 from portfolio_engine.data.moex_iss import MoexISSClient, MoexISSError, MoexShare
-from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
+from portfolio_engine.execution.finam_readonly import FinamNewsPageLimitError, FinamReadOnlyClient
 from portfolio_engine.fundamentals.research import FundamentalAssessment, assess_fundamentals
 from portfolio_engine.fundamentals.disclosure_ingestion import ingest_disclosure_statements
 from portfolio_engine.fundamentals.disclosure_ru import DisclosureRuClient
@@ -176,6 +176,8 @@ class FundamentalResearchRunSummary:
     execution_blocked: int
     execution_blocked_reasons: tuple[str, ...]
     news_events_fetched: int
+    news_history_complete: bool
+    news_history_warning: str | None
     assessments: tuple[FundamentalAssessment, ...]
 
 
@@ -208,10 +210,20 @@ def run_fundamental_research_cycle(
          and bool(share.primary_boardid)),
         key=lambda share: share.secid,
     ))
-    news = news_client.get_all_news_history(
-        decision_at - timedelta(days=news_lookback_days), decision_at,
-        page_size=100, max_pages=20,
-    )
+    news_complete = True
+    news_warning = None
+    try:
+        news = news_client.get_all_news_history(
+            decision_at - timedelta(days=news_lookback_days), decision_at,
+            page_size=100, max_pages=20,
+        )
+    except FinamNewsPageLimitError as exc:
+        # Keep the normalized recent events, but label the news evidence as
+        # incomplete. A pagination cap must not suppress independent financial
+        # statement research or be mistaken for a complete news scan.
+        news = exc.events
+        news_complete = False
+        news_warning = f"page_limit_reached_after_{exc.pages_fetched}_pages"
     supplied = dict(statements_by_instrument or {})
     if issuer_mappings and disclosure_client is None:
         raise ValueError("disclosure_client is required when verified issuer mappings are supplied")
@@ -255,5 +267,7 @@ def run_fundamental_research_cycle(
         execution_blocked=len(eligible),
         execution_blocked_reasons=("execution_gate_not_run_in_research_cycle",),
         news_events_fetched=len(news),
+        news_history_complete=news_complete,
+        news_history_warning=news_warning,
         assessments=assessments,
     )
