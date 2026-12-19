@@ -2,12 +2,19 @@ name: Portfolio research dry run (data-only)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - "feature/fundamental-issuer-pdf-pilot"
+    paths:
+      - "portfolio_engine/fundamentals/issuer_pdf_pilot.py"
+      - ".github/workflows/portfolio-engine-research-dry-run.yml"
 
 permissions:
   contents: read
 
 jobs:
   research-dry-run:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -158,3 +165,27 @@ jobs:
           print(json.dumps(asdict(result), ensure_ascii=False, indent=2, default=str))
           print("SAFETY: Finam GET data endpoints only; no order API; persist=false; no Supabase writes.")
           PY
+
+  issuer-pdf-pilot:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pilot dependencies
+        run: python -m pip install -r portfolio_engine/requirements.txt "pymupdf>=1.24,<2"
+      - name: Download original issuer PDF and verify actual metrics
+        run: python -m portfolio_engine.fundamentals.issuer_pdf_pilot
+      - name: Archive source and result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phor-2025-issuer-pdf-evidence
+          path: |
+            phor_2025_original.pdf
+            phor_2025_pilot.json
+          if-no-files-found: warn
+          retention-days: 7
