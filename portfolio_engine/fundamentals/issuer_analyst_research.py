@@ -91,19 +91,20 @@ def make_packets(refresh, *, allow_partial=False):
             m=rows[metric]
             data=pick(m,("metric","value","prior","unit","yoy_pct_reported","yoy_pct_calculated","yoy_multiple_reported","as_of","prior_as_of","quarter_change_pp"))
             data["period_end"]=interim["period_end"]
-            add("financial",data,interim["source_url"],m.get("verification_status",interim.get("source_status","manual_review")))
+            status=m.get("verification_status",interim.get("source_status","manual_review"))
+            if t in {"SBER","GMKN","X5"}:
+                status="preliminary_saved_source_claim_requires_primary_recheck"
+            elif t=="PHOR":
+                status="primary_pdf_text_column_visual_review_pending"
+            add("financial",data,interim["source_url"],status)
         if integrated:
             cash=integrated["cash_debt"]
             cf=cash.get("cash_flow",{})
             if cf.get("cash_flow_proxy") is not None:
                 add("financial",{"metric":"cash_flow_proxy",**pick(cf,("cash_flow_proxy","prior_cash_flow_proxy","definition","unit")),"period_end":cash["period_end"]},
                     cash["source_url"],cf.get("verification",cf["proxy_status"]))
-        for e in p["corporate_events"]:
-            if e.get("event_verified") is False: continue
-            status=e.get("source_status") or e.get("source_access") or "manually_confirmed_event_only"
-            if e["stage"]=="management_guidance": status+="; guidance_not_actual"
-            if e["kind"] in ("dividend","dividend_outlook"): status+="; payment_not_independently_verified"
-            add("event",pick(e,EVENT_FIELDS),e["source_url"],status)
+        # Legacy event flags are archived claims, not independently verified provenance.
+        # Do not feed them to a provider or economic predicates until a primary ledger exists.
         for k in MACRO[t]:
             if k not in macro:
                 continue
@@ -114,6 +115,7 @@ def make_packets(refresh, *, allow_partial=False):
             cap=integrated["capital"]
             limits.append("Capital audit status: "+cap["status"])
         limits.append("Financial baseline dated "+r["baseline_as_of"]+"; current news candidates not verified or included.")
+        limits.append("Archived corporate event claims excluded pending primary-source verification; exact news identity is not event verification.")
         if not set(MACRO[t]).issubset(macro):
             limits.append("Required official macro observations unavailable; dependent rules cannot be evaluated.")
         packets.append({"ticker":t,"facts":items,"limitations":limits})
