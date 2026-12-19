@@ -72,6 +72,9 @@ jobs:
       - name: Evaluate economic research rules
         if: ${{ !cancelled() && (steps.assemble.outcome == 'success' || steps.assemble.outcome == 'failure') }}
         run: python -m portfolio_engine.fundamentals.issuer_rule_research --input issuer_information_refresh.json --source-run "$GITHUB_RUN_ID"
+      - name: Map sector context
+        if: ${{ !cancelled() && (steps.assemble.outcome == 'success' || steps.assemble.outcome == 'failure') }}
+        run: python -m portfolio_engine.fundamentals.issuer_sector_context
       - name: Publish summary
         if: always()
         run: |
@@ -94,4 +97,5 @@ jobs:
             issuer_current_news.json
             issuer_rule_research.json
             issuer_rule_research.md
+            issuer_sector_context.json
           if-no-files-found: warn
