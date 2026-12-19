@@ -108,32 +108,53 @@ class ResearchRunnerTests(unittest.TestCase):
         self.assertEqual(result.financial_ingestion_errors, ("GAZP:ValueError:disclosure portal unavailable",))
         self.assertEqual(result.fundamental_assessed, 1)
 
-    def test_fundamental_decision_time_moves_after_statement_retrieval(self):
+    def test_fundamental_decision_time_moves_after_retrieval_and_bank_is_not_industrial_scored(self):
         retrieved = NOW + timedelta(hours=1)
-        statement = FinancialStatement(
-            issuer_id="7707083893",
-            instrument="SBER",
-            statement_type="RAS",
-            period_start=datetime(2025, 1, 1, tzinfo=timezone.utc),
-            period_end=datetime(2026, 1, 1, tzinfo=timezone.utc),
-            published_at=retrieved,
-            retrieved_at=retrieved,
-            currency="RUB",
-            unit="thousand_RUB",
-            metrics={
-                "revenue": D("1000"), "net_income": D("100"),
-                "total_assets": D("2000"), "equity": D("1000"),
-                "total_debt": D("300"), "operating_cash_flow": D("120"),
-            },
-            source_url="https://bo.nalog.gov.ru/download/bfo/pdf/54723849",
-            source_hash="c" * 64,
+        def annual(year):
+            return FinancialStatement(
+                issuer_id="7707083893",
+                instrument="SBER",
+                statement_type="RAS",
+                period_start=datetime(year, 1, 1, tzinfo=timezone.utc),
+                period_end=datetime(year + 1, 1, 1, tzinfo=timezone.utc),
+                published_at=retrieved,
+                retrieved_at=retrieved,
+                currency="RUB",
+                unit="thousand",
+                metrics={
+                    "revenue": D("1000"), "net_income": D("100"),
+                    "total_assets": D("2000"), "equity": D("1000"),
+                    "total_debt": D("300"), "operating_cash_flow": D("120"),
+                },
+                source_url="https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=123",
+                source_hash="c" * 64,
+            )
+
+        issuer = IssuerIdentity(
+            inn="7707083893", legal_name="ПАО Сбербанк",
+            evidence_url="https://www.nalog.gov.ru/example",
+            evidence_sha256="a" * 64, verified_at=NOW,
+            verification_method="official_registry",
         )
+        mapping = InstrumentIssuerMapping(
+            "SBER", "RU0009029540", 484, issuer,
+            disclosure_company_id=3043,
+            disclosure_company_title="ПАО Сбербанк",
+            scoring_profile="bank",
+        )
+        class EmptyInterfax:
+            def list_annual_documents(self, company_id, company_title, *, reporting_basis="RAS"):
+                return ()
+
         result = run_fundamental_research_cycle(
             FakeMarket(), FakeNews(), decision_at=NOW,
-            statements_by_instrument={"SBER": (statement,)},
+            statements_by_instrument={"SBER": (annual(2024), annual(2025))},
+            issuer_mappings=(mapping,), interfax_client=EmptyInterfax(),
         )
         self.assertEqual(result.fundamental_analysis_at, retrieved)
         self.assertEqual(result.assessments[0].status, "ready_for_fundamental_scoring")
+        self.assertEqual(result.quality_scores[0].status, "sector_specific_model_required")
+        self.assertEqual(result.fundamental_scored, 0)
 
     def test_persist_true_without_store_is_rejected(self):
         with self.assertRaises(ValueError):
