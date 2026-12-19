@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 10
     env:
       FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+      FINAM_ACCOUNT_ID: ${{ secrets.FINAM_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,9 +43,57 @@ jobs:
           client=FinamReadOnlyClient.from_env()
           session=client.authenticate()
           rows=[]
-          catalog=client._request('GET','/v1/assets',token=session.access_token)['assets']
-          if not isinstance(catalog,list): raise ValueError('Malformed asset catalog')
-          print('MARKET_CATALOG_SIZE',len(catalog))
+          from urllib.parse import quote as urlquote
+          from portfolio_engine.data.moex_iss import MoexISSClient,_rows
+          tickers=('MTSS','NVTK','PHOR','PLZL','YDEX')
+          wanted={t+'@MISX' for t in tickers}
+          account=os.getenv('FINAM_ACCOUNT_ID','').strip()
+          if account not in session.account_ids:
+              account=session.account_ids[0] if len(session.account_ids)==1 else None
+          def read_finam(path,params=None):
+              try:
+                  resp=requests.get('https://api.finam.ru'+path,params=params,headers={'Authorization':'Bearer '+session.access_token},timeout=25,allow_redirects=False)
+                  status=resp.status_code
+                  if status!=200: return status,None
+                  payload=resp.json()
+                  if not isinstance(payload,dict): return 'unexpected_shape',None
+                  return status,payload
+              except (requests.RequestException,ValueError) as exc:
+                  return type(exc).__name__,None
+          details={}
+          if account:
+              for symbol in sorted(wanted):
+                  status,payload=read_finam('/v1/assets/'+urlquote(symbol,safe=''),{'account_id':account})
+                  print('MARKET_DETAIL_STATUS',symbol,status)
+                  if payload and str(payload.get('ticker',''))+'@'+str(payload.get('mic',''))==symbol and payload.get('isin'):
+                      details[symbol]=payload
+          else:
+              print('MARKET_DETAIL_STATUS','no_unique_authorized_account')
+          catalog={}
+          if wanted-set(details):
+              cursor=''
+              seen=set()
+              for page in range(30):
+                  status,payload=read_finam('/v1/assets/all',{'only_active':'true','cursor':cursor})
+                  print('MARKET_CATALOG_PAGE',page,status)
+                  if not payload or not isinstance(payload.get('assets'),list): break
+                  for item in payload['assets']:
+                      if item.get('symbol') in wanted and item.get('isin') and not item.get('is_archived'):
+                          key=item['symbol']
+                          if key in catalog and catalog[key]['isin']!=item['isin']: raise ValueError('Conflicting catalog ISIN')
+                          catalog[key]=item
+                  if wanted<=set(catalog)|set(details): break
+                  cursor=str(payload.get('next_cursor') or '')
+                  if not cursor or cursor=='0' or cursor in seen: break
+                  seen.add(cursor)
+          moex=MoexISSClient(timeout=30)
+          try:
+              table=moex._get('engines/stock/markets/shares/securities.json',{'iss.only':'securities','primary_board':1})
+              inventory=[{k.upper():v for k,v in x.items()} for x in _rows(table,'securities')]
+              print('MARKET_MOEX_INVENTORY',len(inventory))
+          except Exception as exc:
+              print('MARKET_MOEX_INVENTORY_ERROR',type(exc).__name__)
+              inventory=[]
           def positive(v):
               if isinstance(v,dict): v=v.get('value')
               d=Decimal(str(v))
@@ -64,45 +113,38 @@ jobs:
               except Exception as exc:
                   row['errors'].append({'stage':'quote','type':type(exc).__name__})
               try:
-                  matches=[v for v in catalog if v.get('symbol')==symbol and v.get('ticker')==ticker and v.get('mic')=='MISX' and not v.get('is_archived')]
-                  if len(matches)!=1 or not matches[0].get('isin'): raise ValueError('Catalog identity mismatch')
-                  asset=matches[0]
-                  row['asset']={k:asset.get(k) for k in ('ticker','mic','isin','type','name')}
-                  row['asset']['source']='Finam assets catalog'
-                  # Account-independent catalog is sufficient for ISIN matching.
-                  # Only request detail if there is exactly one authorized account.
-                  if len(session.account_ids)==1:
-                      from urllib.parse import quote as urlquote
-                      resp=requests.get('https://api.finam.ru/v1/assets/'+urlquote(symbol,safe=''),params={'account_id':session.account_ids[0]},headers={'Authorization':'Bearer '+session.access_token},timeout=20,allow_redirects=False)
-                      print('MARKET_ASSET_DETAIL_STATUS',ticker,resp.status_code)
-                      if resp.status_code==200:
-                          detail=resp.json()
-                          if detail.get('ticker')==ticker and detail.get('mic')=='MISX' and detail.get('isin')==asset['isin']:
-                              row['asset'].update({k:detail.get(k) for k in ('quote_currency','lot_size','board')})
-                      resp.close()
+                  asset=details.get(symbol) or catalog.get(symbol)
+                  if not asset or asset.get('ticker')!=ticker or asset.get('mic')!='MISX' or not asset.get('isin'): raise ValueError('Asset identity unconfirmed')
+                  row['asset']={k:asset.get(k) for k in ('ticker','mic','isin','type','name','quote_currency','lot_size','board')}
+                  row['asset']['source']='Finam GetAsset' if symbol in details else 'Finam AllAssets'
               except Exception as exc:
                   row['errors'].append({'stage':'asset','type':type(exc).__name__})
               try:
-                  url='https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities/'+ticker+'.json'
-                  res=requests.get(url,params={'iss.meta':'off','iss.only':'securities','securities.columns':'SECID,BOARDID,ISIN,ISSUESIZE,CURRENCYID,LOTSIZE'},timeout=25)
-                  res.raise_for_status()
-                  table=res.json()['securities']
-                  print('MARKET_MOEX_SCHEMA',ticker,table['columns'],'ROWS',len(table['data']))
-                  matches=[dict(zip(table['columns'],v)) for v in table['data']]
-                  matches=[v for v in matches if v['SECID']==ticker and v['BOARDID']=='TQBR']
-                  if len(matches)!=1: raise ValueError('Share class identity mismatch')
-                  m=matches[0]
-                  m['ISSUESIZE']=positive(m['ISSUESIZE'])
-                  if Decimal(m['ISSUESIZE'])%1: raise ValueError('Fractional issue size')
-                  if not row.get('asset',{}).get('isin') or m['ISIN']!=row['asset']['isin']: raise ValueError('ISIN not verified')
-                  print('MARKET_ISIN_MATCH',ticker,m['ISIN'])
-                  row['share_class']={**m,'source_url':url,'observed_at':datetime.now(timezone.utc).isoformat(),'meaning':'issued shares of listed class, not verified total outstanding shares'}
+                  matches=[v for v in inventory if v.get('SECID')==ticker and str(v.get('SECTYPE')) in ('1','2')]
+                  if len(matches)==1 and matches[0].get('ISSUESIZE') is not None:
+                      m=matches[0]
+                      url='https://iss.moex.com/iss/engines/stock/markets/shares/securities.json?primary_board=1'
+                  else:
+                      path='engines/stock/markets/shares/boards/TQBR/securities/'+ticker+'.json'
+                      raw=moex._get(path,{'iss.only':'securities'})
+                      vals=[{k.upper():v for k,v in v.items()} for v in _rows(raw,'securities')]
+                      print('MARKET_MOEX_SCHEMA',ticker,raw['securities']['columns'],'ROWS',len(vals))
+                      matches=[v for v in vals if v.get('SECID')==ticker and v.get('BOARDID')=='TQBR']
+                      if len(matches)!=1: raise ValueError('Share class identity mismatch')
+                      m=matches[0]
+                      url='https://iss.moex.com/iss/'+path
+                  size=positive(m.get('ISSUESIZE'))
+                  if Decimal(size)%1 or not m.get('ISIN'): raise ValueError('Invalid share class metadata')
+                  row['share_class']={k:m.get(k) for k in ('SECID','BOARDID','ISIN','CURRENCYID','LOTSIZE','SECTYPE')}
+                  row['share_class'].update(ISSUESIZE=size,source_url=url,observed_at=datetime.now(timezone.utc).isoformat(),meaning='issued shares of listed class, not verified total outstanding shares')
+                  row['share_class']['finam_isin_confirmed']=bool(row.get('asset',{}).get('isin')==m['ISIN'])
+                  if not row['share_class']['finam_isin_confirmed']: raise ValueError('Cross-source ISIN not verified')
               except Exception as exc:
                   row['errors'].append({'stage':'moex_share_class','type':type(exc).__name__})
               rows.append(row)
               print('MARKET_ROW',json.dumps(row,ensure_ascii=False))
           Path('issuer_market_snapshot.json').write_text(json.dumps({'research_only':True,'trading_enabled':False,'rows':rows},ensure_ascii=False,indent=2))
-          print('MARKET_COVERAGE',sum('quote' in r for r in rows),sum('asset' in r for r in rows),sum('share_class' in r for r in rows))
+          print('MARKET_COVERAGE',sum('quote' in r for r in rows),sum('asset' in r for r in rows),sum(r.get('share_class',{}).get('finam_isin_confirmed',False) for r in rows))
           if any(r['errors'] for r in rows): raise RuntimeError('Partial market snapshot')
           PY
       - uses: actions/upload-artifact@v4
