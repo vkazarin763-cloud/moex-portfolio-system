@@ -39,6 +39,7 @@ class ResearchRunSummary:
     eligible_theses: int
     proposed_trades: int
     persisted_trades: int
+    news_events_fetched: int
     exclusions: tuple[str, ...]
     data_errors: tuple[str, ...]
 
@@ -126,6 +127,7 @@ def run_news_catalyst_downside_cycle(
         eligible_theses=eligible,
         proposed_trades=proposed,
         persisted_trades=persisted,
+        news_events_fetched=len(news),
         exclusions=tuple(exclusions),
         data_errors=tuple(errors),
     )
