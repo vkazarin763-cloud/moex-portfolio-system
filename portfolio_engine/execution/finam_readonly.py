@@ -23,6 +23,15 @@ class FinamAPIError(RuntimeError):
     """A sanitized Finam API error. Never includes credentials or response bodies."""
 
 
+class FinamNewsPageLimitError(FinamAPIError):
+    """News page budget exhausted; carries normalized partial data and is never complete."""
+
+    def __init__(self, events: tuple[FinamNewsEvent, ...], pages_fetched: int):
+        super().__init__("Finam news history page limit reached; result is incomplete")
+        self.events = events
+        self.pages_fetched = pages_fetched
+
+
 @dataclass(frozen=True)
 class FinamSession:
     access_token: str
@@ -185,7 +194,12 @@ class FinamReadOnlyClient:
                 raise FinamAPIError("Finam news history returned a repeated cursor")
             seen_cursors.add(next_cursor)
             cursor = next_cursor
-        raise FinamAPIError("Finam news history page limit reached; result is incomplete")
+        partial = tuple(sorted(
+            latest.values(),
+            key=lambda e: (e.published_at or datetime.min.replace(tzinfo=timezone.utc), -e.news_id),
+            reverse=True,
+        ))
+        raise FinamNewsPageLimitError(partial, max_pages)
 
     def get_account(self, account_id: str) -> BrokerAccountSnapshot:
         if not self._access_token:
