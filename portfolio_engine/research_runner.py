@@ -190,6 +190,7 @@ class FundamentalResearchRunSummary:
     issuer_reports_attempted: int = 0
     financial_statements_ingested: int = 0
     financial_ingestion_errors: tuple[str, ...] = ()
+    fundamental_analysis_at: datetime | None = None
 
 
 def run_fundamental_research_cycle(
@@ -263,15 +264,21 @@ def run_fundamental_research_cycle(
                 # A portal outage or malformed issuer page must not suppress
                 # independent research for other verified issuers.
                 ingestion_errors.append(f"{mapping.secid}:{type(exc).__name__}:{str(exc)[:120]}")
+    available_statements = tuple(
+        statement for statements in supplied.values() for statement in statements
+    )
+    analysis_at = max(
+        (decision_at, *(statement.retrieved_at for statement in available_statements))
+    )
     assessments = tuple(
-        assess_fundamentals(share.secid, supplied.get(share.secid, ()), decision_at=decision_at)
+        assess_fundamentals(share.secid, supplied.get(share.secid, ()), decision_at=analysis_at)
         for share in eligible
     )
     ready = sum(item.status == "ready_for_fundamental_scoring" for item in assessments)
     insufficient = len(assessments) - ready
     quality_scores = tuple(
         score_fundamental_quality(
-            share.secid, supplied.get(share.secid, ()), decision_at=decision_at,
+            share.secid, supplied.get(share.secid, ()), decision_at=analysis_at,
         )
         for share in eligible
     )
@@ -301,4 +308,5 @@ def run_fundamental_research_cycle(
         issuer_reports_attempted=len(issuer_mappings),
         financial_statements_ingested=ingested_count,
         financial_ingestion_errors=tuple(ingestion_errors),
+        fundamental_analysis_at=analysis_at,
     )
