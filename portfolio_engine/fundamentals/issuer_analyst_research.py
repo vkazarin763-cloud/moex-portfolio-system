@@ -50,12 +50,25 @@ class ProviderFailure(Exception): pass
 def pick(obj, fields):
     return {k:obj[k] for k in fields if k in obj and obj[k] is not None}
 
-def make_packets(refresh):
-    if refresh.get("research_only") is not True or refresh.get("trading_enabled") is not False or refresh.get("collection_complete") is not True:
+def make_packets(refresh, *, allow_partial=False):
+    if refresh.get("research_only") is not True or refresh.get("trading_enabled") is not False:
+        raise ValueError("Research-only refresh required")
+    if not allow_partial and refresh.get("collection_complete") is not True:
         raise ValueError("Complete research refresh required")
     if len(refresh["profiles"])!=8 or {x["ticker"] for x in refresh["profiles"]}!=EXPECTED:
         raise ValueError("Issuer coverage")
-    macro={r["metric"]:r for r in refresh["macro_refresh"]["rows"]}
+    macro_source=refresh.get("macro_refresh")
+    macro={}
+    if (isinstance(macro_source,dict) and macro_source.get("research_only") is True
+            and macro_source.get("trading_enabled") is False
+            and macro_source.get("complete") is True and not macro_source.get("errors")
+            and refresh.get("collectors",{}).get("macro")=="success"
+            and not any(x.get("source")=="macro" for x in refresh.get("failures",[]))):
+        rows=macro_source.get("rows",[])
+        if isinstance(rows,list) and len(rows)==len({r["metric"] for r in rows})==8:
+            macro={r["metric"]:r for r in rows}
+    if not allow_partial and not set().union(*MACRO.values()).issubset(macro):
+        raise ValueError("Complete official macro observations required")
     packets=[]
     evidence={}
     for r in sorted(refresh["profiles"],key=lambda x:x["ticker"]):
@@ -92,6 +105,8 @@ def make_packets(refresh):
             if e["kind"] in ("dividend","dividend_outlook"): status+="; payment_not_independently_verified"
             add("event",pick(e,EVENT_FIELDS),e["source_url"],status)
         for k in MACRO[t]:
+            if k not in macro:
+                continue
             m=macro[k]
             add("macro",pick(m,("metric","value","unit","effective_date","kind")),m["source_url"],"official_reference_not_realized_company_price")
         limits=list(dict.fromkeys(interim["limitations"]+p["limitations"]))
@@ -99,6 +114,8 @@ def make_packets(refresh):
             cap=integrated["capital"]
             limits.append("Capital audit status: "+cap["status"])
         limits.append("Financial baseline dated "+r["baseline_as_of"]+"; current news candidates not verified or included.")
+        if not set(MACRO[t]).issubset(macro):
+            limits.append("Required official macro observations unavailable; dependent rules cannot be evaluated.")
         packets.append({"ticker":t,"facts":items,"limitations":limits})
     return packets,evidence
 
