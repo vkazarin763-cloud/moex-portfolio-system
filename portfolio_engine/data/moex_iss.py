@@ -14,7 +14,7 @@ from typing import Any, Optional
 import requests
 
 
-DEFAULT_ISS_URL = "https://iss.moex.com/iss"
+DEFAULT_ISS_URL = "https://iss.moex.com/iss"  # Public ISS endpoint; connectivity is probed separately.
 MOSCOW = ZoneInfo("Europe/Moscow")
 
 
