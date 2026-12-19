@@ -41,6 +41,7 @@ def call(packets,provider):
     response=requests.post(url,headers={"Authorization":"Bearer "+token},json=payload,timeout=60,allow_redirects=False)
     if response.status_code!=200: raise RuntimeError("Chat HTTP "+str(response.status_code))
     choice=response.json()["choices"][0]
+    if choice.get("finish_reason")=="blacklist": raise ValueError("Provider moderation")
     if choice.get("finish_reason")=="length": raise ValueError("Truncated")
     raw=choice["message"]["content"].strip()
     fenced=re.fullmatch(r"```(?:json)?\s*(.*?)\s*```",raw,re.S|re.I)
@@ -72,15 +73,19 @@ def main():
     failures=[]
     results=[]
     for provider in ("groq","gigachat"):
-        try:
-            reviews,model=call(packets,provider)
-        except Exception as exc:
-            failures.append({"provider":provider,"error":type(exc).__name__,"stage":str(exc) if type(exc) is ValueError and str(exc) in {"Envelope","Fields","Identity","Labels","Importance","Evidence","Missing review"} else "json_decode" if isinstance(exc,json.JSONDecodeError) else "transport_or_response"})
-            continue
-        result={"provider":provider,"model":model,"research_only":True,"reviews":[{**x,"source":rows[int(x["id"])]["source"],"news_id":rows[int(x["id"])]["news_id"],"version":rows[int(x["id"])]["version"],"content_sha256":rows[int(x["id"])]["content_sha256"],"url":rows[int(x["id"])]["url"],"tickers":rows[int(x["id"])]["matched_tickers"]} for x in reviews],"failures":failures}
-        results.append(result)
-        print("FINAM_NEWS_AI_REVIEW",json.dumps({"provider":provider,"model":model,"count":len(reviews),"impacts":[x["impact"] for x in reviews],"failures":failures}))
+        reviews=[]
+        for packet in packets:
+            try:
+                batch,model=call([packet],provider)
+                for x in batch:
+                    row=rows[int(x["id"])]
+                    reviews.append({**x,**{k:row[k] for k in ("source","news_id","version","content_sha256","url")},"tickers":row["matched_tickers"]})
+            except Exception as exc:
+                stage=str(exc) if type(exc) is ValueError and str(exc) in {"Envelope","Fields","Identity","Labels","Importance","Evidence","Missing review","Provider moderation","Truncated"} else "json_decode" if isinstance(exc,json.JSONDecodeError) else "transport_or_response"
+                failures.append({"provider":provider,"id":packet["id"],"error":type(exc).__name__,"stage":stage})
+        results.append({"provider":provider,"research_only":True,"reviews":reviews})
+        print("FINAM_NEWS_AI_REVIEW",json.dumps({"provider":provider,"count":len(reviews),"impacts":[x["impact"] for x in reviews]}))
     Path("news_review.json").write_text(json.dumps({"research_only":True,"results":results,"failures":failures},ensure_ascii=False,indent=2))
-    print("FINAM_NEWS_AI_COMPARISON",json.dumps({"successful":[r["provider"] for r in results],"failures":failures}))
-    if len(results)!=2: raise RuntimeError("Both providers must pass the comparison")
+    print("FINAM_NEWS_AI_COMPARISON",json.dumps({"counts":{r["provider"]:len(r["reviews"]) for r in results},"failures":failures}))
+    if any(len(r["reviews"])!=len(packets) for r in results): raise RuntimeError("Incomplete provider comparison")
 if __name__=="__main__": main()
