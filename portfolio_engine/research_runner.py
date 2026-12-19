@@ -19,6 +19,7 @@ from portfolio_engine.execution.finam_readonly import FinamNewsPageLimitError, F
 from portfolio_engine.fundamentals.research import FundamentalAssessment, assess_fundamentals
 from portfolio_engine.fundamentals.disclosure_ingestion import ingest_disclosure_statements
 from portfolio_engine.fundamentals.disclosure_ru import DisclosureRuClient
+from portfolio_engine.fundamentals.fns_bfo import FNSBFOClient, ingest_fns_bfo_statements
 from portfolio_engine.fundamentals.issuer_mapping import InstrumentIssuerMapping, load_issuer_registry
 from portfolio_engine.fundamentals.quality_scoring import FundamentalQualityScore, score_fundamental_quality
 from portfolio_engine.fundamentals.statements import FinancialStatement
@@ -159,9 +160,11 @@ def run_configured_news_catalyst_cycle(
     registry_path = Path(__file__).parent / "fundamentals" / "issuer_registry.json"
     issuer_mappings = load_issuer_registry(registry_path, as_of=decision_at)
     disclosure_client = DisclosureRuClient() if issuer_mappings else None
+    fns_bfo_client = FNSBFOClient() if issuer_mappings else None
     return run_fundamental_research_cycle(
         market, news, decision_at=decision_at, max_shares=max_shares,
         issuer_mappings=issuer_mappings, disclosure_client=disclosure_client,
+        fns_bfo_client=fns_bfo_client,
     )
 
 
@@ -184,9 +187,9 @@ class FundamentalResearchRunSummary:
     news_history_complete: bool
     news_history_warning: str | None
     assessments: tuple[FundamentalAssessment, ...]
-    disclosure_issuers_attempted: int = 0
-    disclosure_statements_ingested: int = 0
-    disclosure_ingestion_errors: tuple[str, ...] = ()
+    issuer_reports_attempted: int = 0
+    financial_statements_ingested: int = 0
+    financial_ingestion_errors: tuple[str, ...] = ()
 
 
 def run_fundamental_research_cycle(
@@ -197,6 +200,7 @@ def run_fundamental_research_cycle(
     statements_by_instrument: Mapping[str, tuple[FinancialStatement, ...]] | None = None,
     issuer_mappings: tuple[InstrumentIssuerMapping, ...] = (),
     disclosure_client: DisclosureRuClient | None = None,
+    fns_bfo_client: FNSBFOClient | None = None,
     news_lookback_days: int = 7,
     max_shares: int = 500,
 ) -> FundamentalResearchRunSummary:
@@ -233,25 +237,32 @@ def run_fundamental_research_cycle(
         news_complete = False
         news_warning = f"page_limit_reached_after_{exc.pages_fetched}_pages"
     supplied = dict(statements_by_instrument or {})
-    if issuer_mappings and disclosure_client is None:
-        raise ValueError("disclosure_client is required when verified issuer mappings are supplied")
     if disclosure_client is not None and not issuer_mappings:
         raise ValueError("verified issuer mappings are required for disclosure ingestion")
+    if any(mapping.financial_report_url for mapping in issuer_mappings) and fns_bfo_client is None:
+        raise ValueError("fns_bfo_client is required for mappings with official FNS report URLs")
+    if any(not mapping.financial_report_url for mapping in issuer_mappings) and disclosure_client is None:
+        raise ValueError("disclosure_client is required for mappings without an FNS report URL")
     ingestion_errors: list[str] = []
     ingested_count = 0
     if issuer_mappings:
         for mapping in issuer_mappings:
             try:
-                ingested = ingest_disclosure_statements(
-                    (mapping,), disclosure_client, decision_at=decision_at,
-                )
+                if mapping.financial_report_url:
+                    ingested = ingest_fns_bfo_statements(
+                        (mapping,), fns_bfo_client, decision_at=decision_at,
+                    )
+                else:
+                    ingested = ingest_disclosure_statements(
+                        (mapping,), disclosure_client, decision_at=decision_at,
+                    )
                 for statement in ingested:
                     supplied[statement.instrument] = supplied.get(statement.instrument, ()) + (statement,)
                 ingested_count += len(ingested)
             except Exception as exc:
                 # A portal outage or malformed issuer page must not suppress
                 # independent research for other verified issuers.
-                ingestion_errors.append(f"{mapping.secid}:{type(exc).__name__}")
+                ingestion_errors.append(f"{mapping.secid}:{type(exc).__name__}:{str(exc)[:120]}")
     assessments = tuple(
         assess_fundamentals(share.secid, supplied.get(share.secid, ()), decision_at=decision_at)
         for share in eligible
@@ -287,7 +298,7 @@ def run_fundamental_research_cycle(
         news_history_complete=news_complete,
         news_history_warning=news_warning,
         assessments=assessments,
-        disclosure_issuers_attempted=len(issuer_mappings),
-        disclosure_statements_ingested=ingested_count,
-        disclosure_ingestion_errors=tuple(ingestion_errors),
+        issuer_reports_attempted=len(issuer_mappings),
+        financial_statements_ingested=ingested_count,
+        financial_ingestion_errors=tuple(ingestion_errors),
     )
