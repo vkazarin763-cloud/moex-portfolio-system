@@ -45,7 +45,15 @@ def call(packets,provider):
     raw=choice["message"]["content"].strip()
     fenced=re.fullmatch(r"```(?:json)?\s*(.*?)\s*```",raw,re.S|re.I)
     if fenced: raw=fenced.group(1)
-    return validate(json.loads(raw),packets),model
+    try:
+        parsed=json.loads(raw)
+    except json.JSONDecodeError as exc:
+        print("AI_JSON_DIAGNOSTIC",json.dumps({"provider":provider,"length":len(raw),"fenced":raw.startswith("```"),"starts_object":raw.startswith("{"),"starts_array":raw.startswith("["),"ends_object":raw.endswith("}"),"error_position":exc.pos,"finish_reason":choice.get("finish_reason")}))
+        raise
+    allowed={"id","impact","importance","horizon","evidence"}
+    items=parsed.get("reviews") if isinstance(parsed,dict) else None
+    print("AI_SCHEMA_DIAGNOSTIC",json.dumps({"provider":provider,"root_type":type(parsed).__name__,"reviews_type":type(items).__name__,"items":[{"type":type(x).__name__,"missing":sorted(allowed-set(x)) if isinstance(x,dict) else sorted(allowed),"extra_count":len(set(x)-allowed) if isinstance(x,dict) else 0} for x in items[:10]] if isinstance(items,list) else []}))
+    return validate(parsed,packets),model
 def main():
     base=os.environ["SUPABASE_URL"].rstrip("/")
     if base!="https://hbvyrznthzpstutcriuw.supabase.co": raise ValueError("Database")
