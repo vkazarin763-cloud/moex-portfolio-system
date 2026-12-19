@@ -145,6 +145,7 @@ def run_configured_news_catalyst_cycle(
     persist: bool = False, max_shares: int = 500,
     market_client: ShareMarketReader | None = None,
     news_client: NewsReader | None = None,
+    shares: tuple[MoexShare, ...] | None = None,
 ) -> FundamentalResearchRunSummary:
     """Run quote-independent fundamental discovery using Finam GET news only.
 
@@ -164,6 +165,7 @@ def run_configured_news_catalyst_cycle(
     return run_fundamental_research_cycle(
         market, news, decision_at=decision_at, max_shares=max_shares,
         issuer_mappings=issuer_mappings, interfax_client=interfax_client,
+        shares=shares,
     )
 
 
@@ -202,6 +204,7 @@ def run_fundamental_research_cycle(
     interfax_client: InterfaxDisclosureClient | None = None,
     news_lookback_days: int = 7,
     max_shares: int = 500,
+    shares: tuple[MoexShare, ...] | None = None,
 ) -> FundamentalResearchRunSummary:
     """Discover and assess companies without requesting current quotes or candles.
 
@@ -214,7 +217,9 @@ def run_fundamental_research_cycle(
         raise ValueError("timezone-aware decision_at is required")
     if not 1 <= max_shares <= 500 or news_lookback_days <= 0:
         raise ValueError("max_shares must be 1..500 and news lookback must be positive")
-    shares = market.search_shares(limit=max_shares)
+    shares = tuple(shares) if shares is not None else market.search_shares(limit=max_shares)
+    if len(shares) > max_shares:
+        raise ValueError("provided share universe exceeds max_shares")
     eligible = tuple(sorted(
         (share for share in shares if share.listing_level in (1, 2, 3)
          and share.lot_size is not None and share.lot_size > 0
