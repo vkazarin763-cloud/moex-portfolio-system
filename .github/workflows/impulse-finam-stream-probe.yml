@@ -1,0 +1,110 @@
+name: Impulse Hunter - Finam stream probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: impulse-finam-stream-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install official SDK
+        run: python -m pip install finam-sdk==2.26.0
+      - name: Read-only stream probe
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, time
+          from datetime import datetime, timedelta, timezone
+          from finam_trade_api import FinamClient
+          from finam_trade_api.news import GetNewsSourcesRequest, SubscribeNewsRequest
+          from finam_trade_api.market_data import SubscribeQuoteRequest
+
+          def emit(**fields):
+              print(json.dumps(fields, ensure_ascii=False), flush=True)
+
+          def error_code(exc):
+              try:
+                  return exc.code().name
+              except Exception:
+                  return type(exc).__name__
+
+          def timestamp(value):
+              return value.ToDatetime(tzinfo=timezone.utc) if value.seconds > 0 else None
+
+          def run_stream(label, rpc, request, news=False):
+              start = datetime.now(timezone.utc)
+              monotonic_start = time.monotonic()
+              messages = items = live = heartbeats = 0
+              first_ms = None
+              delays = []
+              terminal = "ended"
+              try:
+                  for response in rpc(request, timeout=30):
+                      now = datetime.now(timezone.utc)
+                      messages += 1
+                      if first_ms is None:
+                          first_ms = round((time.monotonic() - monotonic_start) * 1000)
+                      if news:
+                          batch = response.items
+                          items += len(batch)
+                          heartbeats += int(not batch)
+                          for item in batch:
+                              published = timestamp(item.published_at)
+                              received = timestamp(item.received_at)
+                              if published and published >= start:
+                                  live += 1
+                                  delays.append(round((now - published).total_seconds(), 3))
+                              if items <= 100:
+                                  emit(test=label, source=item.source, published_at=published.isoformat() if published else None, provider_received_at=received.isoformat() if received else None, observed_at=now.isoformat(), live=bool(published and published >= start))
+                      else:
+                          items += 1
+                      if not news and messages >= 20:
+                          terminal = "sample_limit"
+                          break
+              except Exception as exc:
+                  terminal = error_code(exc)
+              emit(test=label, messages=messages, items=items, heartbeats=heartbeats,
+                   live_news=live, live_publication_to_observer_seconds=delays[:20],
+                   first_message_ms=first_ms, terminal=terminal,
+                   status="received" if items else "heartbeat_only" if messages else "unverified")
+              return messages, terminal
+
+          secret = os.environ.get("FINAM_API_SECRET")
+          if not secret:
+              emit(status="missing_secret")
+              raise SystemExit(1)
+          try:
+              with FinamClient(secret=secret) as client:
+                  if not client.get_token():
+                      emit(status="authentication_unverified")
+                      raise SystemExit(1)
+                  emit(auth="ok", mode="market_data_only")
+                  try:
+                      sources = client.news.GetNewsSources(GetNewsSourcesRequest(), timeout=20)
+                      emit(test="news_sources", sources=[{"id": s.id, "name": s.name} for s in sources.sources])
+                  except Exception as exc:
+                      emit(test="news_sources", error=error_code(exc))
+                  request = SubscribeNewsRequest()
+                  getattr(request, "from").FromDatetime(datetime.now(timezone.utc) - timedelta(hours=2))
+                  run_stream("news", client.news.SubscribeNews, request, news=True)
+                  run_stream("quotes", client.market_data.SubscribeQuote,
+                             SubscribeQuoteRequest(symbols=["VKCO@MISX", "SBER@MISX", "YDEX@MISX"]))
+          except Exception as exc:
+              emit(status="probe_error", error=error_code(exc))
+              raise SystemExit(1)
+          emit(safety="No orders, AI requests, or database writes. Historical news is not a live latency measurement.")
+          PY
