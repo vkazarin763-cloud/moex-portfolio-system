@@ -5,7 +5,12 @@ from pathlib import Path
 from portfolio_engine.data.moex_iss import MoexISSClient, _rows
 
 def main():
-    client=MoexISSClient(timeout=45)
+    import requests
+    from requests.adapters import HTTPAdapter
+    from urllib3.util.retry import Retry
+    session=requests.Session()
+    session.mount("https://iss.moex.com/",HTTPAdapter(max_retries=Retry(total=4,connect=4,read=2,backoff_factor=2,status_forcelist=(429,500,502,503,504),allowed_methods=frozenset({"GET"}))))
+    client=MoexISSClient(timeout=45,session=session)
     seen={}
     start=0
     for page in range(100):
