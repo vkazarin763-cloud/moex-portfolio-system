@@ -98,9 +98,9 @@ class ResearchRunnerTests(unittest.TestCase):
             FakeMarket(), FakeNews(), decision_at=NOW,
             issuer_mappings=(mapping,), disclosure_client=BrokenDisclosure(),
         )
-        self.assertEqual(result.disclosure_issuers_attempted, 1)
-        self.assertEqual(result.disclosure_statements_ingested, 0)
-        self.assertEqual(result.disclosure_ingestion_errors, ("GAZP:ValueError",))
+        self.assertEqual(result.issuer_reports_attempted, 1)
+        self.assertEqual(result.financial_statements_ingested, 0)
+        self.assertEqual(result.financial_ingestion_errors, ("GAZP:ValueError:disclosure portal unavailable",))
         self.assertEqual(result.fundamental_assessed, 1)
 
     def test_persist_true_without_store_is_rejected(self):
