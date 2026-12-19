@@ -12384,7 +12384,7 @@
       "last_closed_h1_at": "2026-12-17T15:00:00+00:00",
       "last_closed_h1": 1015.0,
       "last_processed_h1_at": "2026-12-17T15:00:00+00:00",
-      "last_data_error": "HTTPError: 404 Client Error: Not Found for url: https://api.finam.ru/v1/instruments/SCZ6@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-19T07%3A01%3A04.041412Z&interval.end_tim"
+      "last_data_error": "HTTPError: 404 Client Error: Not Found for url: https://api.finam.ru/v1/instruments/SCZ6@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-19T07%3A10%3A41.412091Z&interval.end_tim"
     },
     {
       "experiment_id": "9ab29ae1a32b2c20efc0dd665bc16cff2469848769a8a10b71bb8bab0b2c3d57",
@@ -13370,7 +13370,7 @@
       "last_closed_h1_at": "2026-12-17T15:00:00+00:00",
       "last_closed_h1": 1015.0,
       "last_processed_h1_at": "2026-12-17T15:00:00+00:00",
-      "last_data_error": "HTTPError: 404 Client Error: Not Found for url: https://api.finam.ru/v1/instruments/SCZ6@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-19T07%3A09%3A22.357310Z&interval.end_tim"
+      "last_data_error": "HTTPError: 404 Client Error: Not Found for url: https://api.finam.ru/v1/instruments/SCZ6@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-19T07%3A10%3A41.412091Z&interval.end_tim"
     },
     {
       "experiment_id": "1f00cc032aba7829c5872265a907b690f7c585af90c76c2258bfcc54189c83c4",
@@ -25564,8 +25564,8 @@
       "last_closed_h1": 41.95
     }
   ],
-  "updated_at": "2026-12-19T07:09:22.357310+00:00",
-  "last_run_id": "50457409162",
+  "updated_at": "2026-12-19T07:10:41.412091+00:00",
+  "last_run_id": "50457830712",
   "summary": {
     "baseline_tp3": {
       "trades": 288,
