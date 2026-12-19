@@ -4,7 +4,7 @@ from datetime import date
 from unittest.mock import Mock
 
 from portfolio_engine.fundamentals.disclosure_ru import (
-    DisclosureRuClient, parse_issuer_index,
+    DisclosureIssuerNotFoundError, DisclosureRuClient, parse_issuer_index,
 )
 
 
@@ -113,9 +113,16 @@ class DisclosureParserTests(unittest.TestCase):
             client.download_snapshot("https://www.disclosure.ru/issuer/GetFileMD5?md5=abc123")
         response.close.assert_called_once()
 
+    def test_missing_issuer_is_reported_as_specific_source_limitation(self):
+        with self.assertRaises(DisclosureIssuerNotFoundError):
+            parse_issuer_index(
+                "<html>нет такого эмитента</html>",
+                "https://www.disclosure.ru/issuer/1234567890/",
+            )
+
     def test_empty_or_changed_markup_fails_closed(self):
         with self.assertRaises(ValueError):
-            parse_issuer_index("<html>нет такого эмитента</html>", "https://www.disclosure.ru/issuer/1234567890/")
+            parse_issuer_index("<html>unexpected page</html>", "https://www.disclosure.ru/issuer/1234567890/")
 
 
 if __name__ == "__main__":
