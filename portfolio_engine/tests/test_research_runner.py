@@ -83,8 +83,8 @@ class ResearchRunnerTests(unittest.TestCase):
         self.assertEqual(store.saved[0][0].instrument, "SBER")
 
     def test_disclosure_failure_is_reported_without_aborting_fundamental_scan(self):
-        class BrokenDisclosure:
-            def list_documents(self, inn):
+        class BrokenInterfax:
+            def list_annual_documents(self, company_id, company_title, *, reporting_basis="RAS"):
                 raise ValueError("disclosure portal unavailable")
 
         issuer = IssuerIdentity(
@@ -94,10 +94,14 @@ class ResearchRunnerTests(unittest.TestCase):
             verified_at=NOW,
             verification_method="official_registry",
         )
-        mapping = InstrumentIssuerMapping("GAZP", "RU0007661625", None, issuer)
+        mapping = InstrumentIssuerMapping(
+            "GAZP", "RU0007661625", 711, issuer,
+            disclosure_company_id=934,
+            disclosure_company_title='ПАО "Газпром"',
+        )
         result = run_fundamental_research_cycle(
             FakeMarket(), FakeNews(), decision_at=NOW,
-            issuer_mappings=(mapping,), disclosure_client=BrokenDisclosure(),
+            issuer_mappings=(mapping,), interfax_client=BrokenInterfax(),
         )
         self.assertEqual(result.issuer_reports_attempted, 1)
         self.assertEqual(result.financial_statements_ingested, 0)
