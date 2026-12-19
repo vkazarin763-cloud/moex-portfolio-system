@@ -12,7 +12,7 @@ jobs:
     env:
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
     steps:
-      - name: Discover read-only research schemas
+      - name: Fetch structured financial metrics
         run: |
           python - <<'PY'
           import os,json,urllib.request,urllib.error
@@ -34,5 +34,5 @@ jobs:
           assert isinstance(result.get('results'),list)
           assert len(result['results'])==5
           assert any('result' in x and not x['result'].get('isError') for x in result['results'])
-          print('FINAM_FUNDAMENTAL_PILOT',json.dumps(result,ensure_ascii=False))
+          print('FINAM_NUMERIC_METRICS',json.dumps(result,ensure_ascii=False))
           PY
