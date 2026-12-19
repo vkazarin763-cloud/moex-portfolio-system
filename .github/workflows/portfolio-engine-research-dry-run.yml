@@ -9,6 +9,7 @@ on:
       - ".github/workflows/portfolio-engine-research-dry-run.yml"
       - "portfolio_engine/research_runner.py"
       - "portfolio_engine/data/moex_iss.py"
+      - "portfolio_engine/execution/finam_readonly.py"
 
 permissions:
   contents: read
@@ -35,6 +36,8 @@ jobs:
         run: |
           python - <<'PY'
           import json
+          import socket
+          import requests
           from datetime import datetime, timedelta, timezone
           from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
           from portfolio_engine.data.moex_iss import MoexISSClient
@@ -47,6 +50,22 @@ jobs:
               "finam_news_fetch": "skipped" if not session.readonly else "permitted",
               "reason": "Finam token is not marked read-only; news request withheld" if not session.readonly else None,
           }, ensure_ascii=False))
+          network = {}
+          try:
+              network["iss_dns"] = sorted({item[4][0] for item in socket.getaddrinfo(
+                  "iss.moex.com", 443, type=socket.SOCK_STREAM)})
+          except Exception as exc:
+              network["iss_dns_error"] = type(exc).__name__
+          try:
+              response = requests.get(
+                  "https://iss.moex.com/iss/securities.json",
+                  params={"iss.meta": "off", "iss.only": "securities", "limit": 1},
+                  timeout=15, headers={"Accept": "application/json", "User-Agent": "MOEX-Portfolio-Research/1.0"})
+              network["iss_http_status"] = response.status_code
+              network["iss_content_type"] = response.headers.get("content-type", "")[:80]
+              network["iss_body_prefix"] = response.text[:120].replace("\\n", " ")
+          except Exception as exc:
+              network["iss_request_error"] = type(exc).__name__
           market = MoexISSClient()
           now = datetime.now(timezone.utc)
           date_from = (now.date() - timedelta(days=120)).isoformat()
@@ -91,6 +110,7 @@ jobs:
                   }
               except Exception as exc:
                   report["sample_share_quote"] = {"status": "error", "type": type(exc).__name__}
+          report["network_diagnostics"] = network
           print("LIVE_DATA_PROBE")
           print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
           if session.readonly:
