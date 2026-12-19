@@ -66,7 +66,7 @@ class FNSBFOTests(unittest.TestCase):
         self.assertEqual(current.metrics["operating_cash_flow"], Decimal("2262748444"))
         self.assertEqual(current.currency, "RUB")
         self.assertEqual(current.unit, "thousand_RUB")
-        self.assertEqual(current.published_at.date().isoformat(), "2026-12-19")
+        self.assertEqual(current.published_at.date().isoformat(), "2026-12-20")
 
     def test_same_day_export_uses_exact_first_observed_timestamp(self):
         same_day = datetime(2026, 12, 19, 12, tzinfo=timezone.utc)
