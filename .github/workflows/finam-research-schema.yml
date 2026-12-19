@@ -34,5 +34,30 @@ jobs:
           assert isinstance(result.get('results'),list)
           assert len(result['results'])==6
           assert any('result' in x and not x['result'].get('isError') for x in result['results'])
-          print('FINAM_HISTORICAL_METRICS',json.dumps(result,ensure_ascii=False))
+          import math
+          expected={(t,d) for t in ('PHOR','YDEX') for d in ('2024-12-30','2025-12-30','2026-06-30')}
+          fields=set('currency revenue net_income total_assets equity net_debt cfo fcf ebitda roe roa evebitda'.split())
+          rows=[]
+          for x in result['results']:
+              pair=(x['identifier'],x['date'])
+              assert pair in expected
+              expected.remove(pair)
+              assert not x['result'].get('isError')
+              d=json.loads(x['result']['content'][0]['text'])
+              assert d['security']['slug']=='MOEX:'+pair[0] and d['as_of_date']==pair[1]
+              assert d['error'] is None and not d['unknown_metrics']
+              m=d['metrics']
+              assert set(m)==fields and m['currency']=='RUB'
+              assert all(type(v) in (int,float) and math.isfinite(v) for k,v in m.items() if k!='currency')
+              rows.append(dict(ticker=pair[0],as_of_date=pair[1],source_run_id=int(os.environ['GITHUB_RUN_ID']),metrics=m))
+          assert not expected
+          endpoint='https://hbvyrznthzpstutcriuw.supabase.co/rest/v1/ls_finam_fundamental_snapshots'
+          headers['Prefer']='resolution=ignore-duplicates,return=minimal'
+          with urllib.request.urlopen(urllib.request.Request(endpoint,data=json.dumps(rows).encode(),headers=headers),timeout=30) as response:
+              assert response.status==201
+          with urllib.request.urlopen(urllib.request.Request(endpoint+'?source_run_id=eq.'+os.environ['GITHUB_RUN_ID']+'&select=ticker,as_of_date,source_run_id,metrics,verification_status',headers=headers),timeout=30) as response:
+              saved=json.load(response)
+          assert len(saved)==len(rows)
+          assert all(dict(x,verification_status='unverified') in saved for x in rows)
+          print('FINAM_SNAPSHOTS_CONFIRMED',len(saved))
           PY
