@@ -250,7 +250,46 @@ def inspect_one(ticker, meta, snapshot):
         result["primary_page_text_chars"] = {
             str(i+1): len(doc[i].get_text().strip()) for i in range(min(12,len(doc)))
         }
-        if snapshot.source["url"] != SOURCES[ticker]["url"]:
+        if ticker in {"YDEX","PLZL"}:
+            from portfolio_engine.fundamentals.reviewed_pdf_evidence import reviewed_record
+            try:
+                result.update(reviewed_record(snapshot))
+            except ValueError as exc:
+                result["status"]="downloaded_review_required"
+                result["error"]=str(exc)
+        elif ticker == "HYDR" and snapshot.source["url"] != SOURCES[ticker]["url"]:
+            from portfolio_engine.fundamentals.scan_metric_review import verify_hydr
+            try:
+                metrics,evidence=verify_hydr(snapshot,ROOT)
+                if metrics!=HYDR_REVIEWED:
+                    raise ValueError("OCR-derived financial values differ from reviewed reference")
+                # The exact publication date of the alternate PDF is not
+                # established. Use first observed availability, not an assumed
+                # earlier publication date from another file revision.
+                meta={**meta,"inn":"2460066195","isin":"RU000A0JPKH7",
+                      "published":retrieved.astimezone(ZoneInfo("Europe/Moscow")).date().isoformat()}
+                # Do not backdate or move retrieved_at into the future.
+                statements=tuple(FinancialStatement(
+                    issuer_id=meta["inn"],instrument=ticker,statement_type="IFRS",
+                    period_start=datetime(year,1,1,tzinfo=timezone.utc),
+                    period_end=datetime(year+1,1,1,tzinfo=timezone.utc),
+                    published_at=retrieved,retrieved_at=retrieved,currency="RUB",unit="million",
+                    metrics={k:Decimal(v) for k,v in values.items()},source_url=meta["url"],source_hash=digest
+                ) for year,values in sorted(metrics.items()))
+                result["metrics"]=metrics
+                result["metric_evidence"]=evidence
+                result["quality"]=asdict(score_fundamental_quality(ticker,statements,decision_at=retrieved))
+                result["status"]=result["quality"]["status"]
+                result["reporting_basis"]="IFRS"
+                result["availability_at"]=retrieved.isoformat()
+                result["publication_precision"]="observed_only"
+                result["audit_review"]="unmodified opinion cross-checked against reviewed original and scan"
+                result["extraction_method"]="bounded_ocr_exact_reviewed_rows"
+                result["total_debt_definition"]="short and long borrowings less lease liabilities"
+            except Exception as exc:
+                result["status"]="downloaded_parse_blocked"
+                result["error"]=f"{type(exc).__name__}: {exc}"
+        elif snapshot.source["url"] != SOURCES[ticker]["url"]:
             result["status"] = "downloaded_alternate_source_review_required"
         elif ticker == "NVTK":
             try:
