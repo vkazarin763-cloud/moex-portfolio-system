@@ -1,0 +1,58 @@
+name: Issuer capital audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/issuer-capital-audit.yml'
+      - 'portfolio_engine/fundamentals/share_capital_sources.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-market-snapshot
+          run-id: 50498848925
+          github-token: ${{ github.token }}
+      - run: |
+          python - <<'PY'
+          import json
+          from decimal import Decimal
+          from pathlib import Path
+          sources=json.loads(Path('portfolio_engine/fundamentals/share_capital_sources.json').read_text())
+          market=json.loads(Path('issuer_market_snapshot.json').read_text())
+          for d in (sources,market):
+              if d.get('research_only') is not True or d.get('trading_enabled') is not False:
+                  raise ValueError('Research only')
+          rows=[]
+          for s in sources['issuers']:
+              t=s['ticker']
+              found=[r for r in market['rows'] if r['ticker']==t]
+              if len(found)!=1: raise ValueError('Market identity mismatch')
+              m=found[0]
+              if m['errors'] or not m['share_class']['finam_isin_confirmed']: raise ValueError('Market evidence incomplete')
+              exchange=Decimal(m['share_class']['ISSUESIZE'])
+              issued=Decimal(s['issued_ordinary'])
+              delta=issued-exchange
+              if not issued.is_finite() or issued<=0 or exchange<=0: raise ValueError('Invalid share count')
+              status='issued_count_matches' if delta==0 else 'fractional_difference' if abs(delta)<1 else 'material_count_mismatch'
+              if 'voting_ordinary' in s:
+                  if Decimal(s['voting_ordinary']+s['incentive_nonvoting_nondistributing_ordinary'])!=issued:
+                      raise ValueError('Issuer classes do not reconcile')
+              row={'ticker':t,'source':s,'moex_issued_ordinary':str(exchange),'issuer_issued_ordinary':str(issued),'difference':str(delta),'status':status,'outstanding_count_verified':False,'company_market_cap':None,'company_multiple_status':'unverified_capital_basis'}
+              rows.append(row)
+              print('CAPITAL_AUDIT',t,status,str(delta))
+          if len(rows)!=5 or len({r['ticker'] for r in rows})!=5: raise ValueError('Issuer coverage')
+          Path('issuer_capital_audit.json').write_text(json.dumps({'research_only':True,'trading_enabled':False,'market_run':50498848925,'rows':rows},ensure_ascii=False,indent=2))
+          print('CAPITAL_AUDIT_COVERAGE',len(rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issuer-capital-audit
+          path: issuer_capital_audit.json
+          if-no-files-found: error
