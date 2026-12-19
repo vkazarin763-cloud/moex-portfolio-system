@@ -7,6 +7,7 @@ on:
       - "feature/fundamental-issuer-pdf-pilot"
     paths:
       - "portfolio_engine/fundamentals/issuer_pdf_pilot.py"
+      - "portfolio_engine/fundamentals/issuer_pdf_batch.py"
       - ".github/workflows/portfolio-engine-research-dry-run.yml"
 
 permissions:
@@ -178,14 +179,15 @@ jobs:
       - name: Install pilot dependencies
         run: python -m pip install -r portfolio_engine/requirements.txt "pymupdf>=1.24,<2"
       - name: Download original issuer PDF and verify actual metrics
-        run: python -m portfolio_engine.fundamentals.issuer_pdf_pilot
+        run: python -m portfolio_engine.fundamentals.issuer_pdf_batch
       - name: Archive source and result
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: phor-2025-issuer-pdf-evidence
+          name: issuer-2025-pdf-batch-evidence
           path: |
             phor_2025_original.pdf
             phor_2025_pilot.json
+            issuer_pdf_evidence/
           if-no-files-found: warn
           retention-days: 7
