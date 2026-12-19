@@ -22,7 +22,10 @@ TOPICS = {
     "corporate": r"совет\s+директоров|выкуп|реорганизац|поглощен|корпоративн\w+\s+действи",
 }
 COMMENTARY = re.compile(r"обзор|прогноз|наш[аи]?\s+(?:ожидани|оценк)|по\s+наш(?:им|ей)\s+оценк|стратеги[яию]|подборк|топ[- ]?\d|аналитик|рынок\s+акци|лучшие\s+акции|инвестиционн\w+\s+иде", re.I)
-OTHER_COMPANIES = re.compile(r"(?<!\w)(?:лукойл\w*|lkoh|сбербанк\w*|сбер|sber|газпром\w*|gazp|втб|vtbr)(?!\w)", re.I)
+OTHER_COMPANIES = re.compile(r"(?<!\w)(?:лукойл\w*|lkoh|сбербанк\w*|сбер|sber|газпром\w*|gazp|втб|vtbr|займер\w*|zaym)(?!\w)", re.I)
+HEADLINE_CONTEXT = re.compile(r"что\s+не\s+так|перспективн|потенциал\s+роста|выглядит|свободных\s+денег|в\s+ожидании|основные\s+события|если\s+|может\s+|могут\s+|вероятност|предпосылк|приблизит|акции.{0,100}(?:растут|падают|подскочили|снизились|выросли)", re.I)
+GUIDANCE = re.compile(r"рассчитывает|ожидает|планирует|намерен|прогнозирует|ориентир", re.I)
+REPORTED_ACTION = re.compile(r"опубликовал|представил|сообщил|(?:выросл|снизил|увеличил|сократил|достигл|составил)|рекомендовал|одобрил|утвердил|подтвердил|повысил|понизил|объявил|завершил|разместил|погасил|вступил", re.I)
 SUBSIDIARY_AMBIGUITY = {"MTSS": re.compile(r"мтс[\s-]+банк|mts[\s-]+bank", re.I)}
 BLOCK = {"p", "div", "section", "article", "br", "li", "tr", "h1", "h2", "h3", "h4", "blockquote", "table", "figure", "ul", "ol"}
 
@@ -95,11 +98,13 @@ def classify(row, ticker, title, body, blocked):
     direct_spans = [s for s in spans if not s["multiple_issuers"] and not s["commentary"]]
     if blocked:
         state = "provider_moderation_deferred"
-    elif ambiguous or COMMENTARY.search(title) or len(title_names) > 1 or OTHER_COMPANIES.search(title):
+    elif ambiguous or COMMENTARY.search(title) or HEADLINE_CONTEXT.search(title) or len(title_names) > 1 or OTHER_COMPANIES.search(title):
         state = "context_only"
-    elif title_direct and row["source"] in {"depositary", "events"}:
+    elif title_direct and row["source"] == "depositary":
         state = "corporate_notice_candidate"
-    elif title_direct and direct_spans:
+    elif title_direct and GUIDANCE.search(title):
+        state = "issuer_guidance_candidate"
+    elif title_direct and direct_spans and REPORTED_ACTION.search(title):
         state = "issuer_event_candidate"
     elif spans or ticker in title_names:
         state = "context_only"
@@ -109,7 +114,7 @@ def classify(row, ticker, title, body, blocked):
         "ticker": ticker, "state": state, "title_topics": title_topics,
         "title_mentions": title_names, "evidence_spans": spans,
         "event_verified": False, "economic_effect_verified": False,
-        "eligible_for_human_review": state in {"corporate_notice_candidate", "issuer_event_candidate"},
+        "eligible_for_human_review": state in {"corporate_notice_candidate", "issuer_event_candidate", "issuer_guidance_candidate"},
     }
 
 def identity(row):
