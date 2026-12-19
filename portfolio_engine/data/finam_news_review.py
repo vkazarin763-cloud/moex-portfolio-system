@@ -36,7 +36,8 @@ def call(packets,provider):
         if response.status_code!=200: raise RuntimeError("OAuth HTTP "+str(response.status_code))
         token=response.json()["access_token"]
         url="https://api.giga.chat/v1/chat/completions"
-    payload=dict(model=model,temperature=0.1,max_tokens=1800,messages=[{"role":"system","content":SYSTEM},{"role":"user","content":json.dumps(packets,ensure_ascii=False)}])
+    instruction=SYSTEM+" В этом запросе ровно одна новость. Верни массив reviews ровно с одним объектом. Поле id должно быть "+json.dumps(packets[0]["id"]) + "." if len(packets)==1 else SYSTEM
+    payload=dict(model=model,temperature=0.1,max_tokens=1800,messages=[{"role":"system","content":instruction},{"role":"user","content":json.dumps(packets,ensure_ascii=False)}])
     if groq: payload["response_format"]={"type":"json_object"}
     response=requests.post(url,headers={"Authorization":"Bearer "+token},json=payload,timeout=60,allow_redirects=False)
     if response.status_code!=200: raise RuntimeError("Chat HTTP "+str(response.status_code))
