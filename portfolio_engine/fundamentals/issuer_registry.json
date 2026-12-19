@@ -21,7 +21,8 @@
       "disclosure_company_title": "ПАО \"Газпром\"",
       "disclosure_evidence_url": "https://www.e-disclosure.ru/portal/files.aspx?id=934&type=3",
       "disclosure_evidence_excerpt": "ПАО \"Газпром\"\nБухгалтерская (финансовая) отчетность\n2025 | Годовая бухгалтерская отчетность (все формы) | 16.03.2026",
-      "disclosure_evidence_sha256": "302aeebfb2de4c47817aa56cc96adff61f6bd31dcbbf35e2adf25bcb44abcfad"
+      "disclosure_evidence_sha256": "302aeebfb2de4c47817aa56cc96adff61f6bd31dcbbf35e2adf25bcb44abcfad",
+      "scoring_profile": "industrial"
     },
     {
       "secid": "SBER",
@@ -43,7 +44,8 @@
       "disclosure_company_title": "ПАО Сбербанк",
       "disclosure_evidence_url": "https://www.e-disclosure.ru/portal/files.aspx?id=3043&type=3",
       "disclosure_evidence_excerpt": "ПАО Сбербанк\nБухгалтерская (финансовая) отчетность\n2025 | Годовая бухгалтерская отчетность (все формы) | 16.03.2026",
-      "disclosure_evidence_sha256": "e5432e527ab679004a149c10ae39502a5da085ba0d2398345c5b481827d001e3"
+      "disclosure_evidence_sha256": "e5432e527ab679004a149c10ae39502a5da085ba0d2398345c5b481827d001e3",
+      "scoring_profile": "bank"
     },
     {
       "secid": "LKOH",
@@ -65,7 +67,8 @@
       "disclosure_company_title": "ПАО \"ЛУКОЙЛ\"",
       "disclosure_evidence_url": "https://www.e-disclosure.ru/portal/files.aspx?id=17&type=3",
       "disclosure_evidence_excerpt": "ПАО \"ЛУКОЙЛ\"\nБухгалтерская (финансовая) отчетность\n2025 | Годовая бухгалтерская отчетность (все формы) | 20.03.2026",
-      "disclosure_evidence_sha256": "b4ac0d854b1c951b777c9d1c8033d39a920e31199461f7d2f08f99bd13cd5bf6"
+      "disclosure_evidence_sha256": "b4ac0d854b1c951b777c9d1c8033d39a920e31199461f7d2f08f99bd13cd5bf6",
+      "scoring_profile": "industrial"
     }
   ],
   "notes": "Issuer identity is verified against official FNS evidence; MOEX SECID/ISIN/EMITTER_ID against MOEX ISS; Interfax company IDs are tied to official e-disclosure company pages and SHA-256 evidence excerpts. Annual RAS archives and their publication dates are discovered live from Interfax, not hardcoded."
