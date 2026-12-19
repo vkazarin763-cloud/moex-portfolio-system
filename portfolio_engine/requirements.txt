@@ -3,6 +3,3 @@ requests>=2.31,<3
 
 # Read-only XLSX parsing for issuer financial statements.
 openpyxl>=3.1,<4
-
-# Read-only PDF extraction for official FNS BFO annual reports.
-pypdf>=5,<7
