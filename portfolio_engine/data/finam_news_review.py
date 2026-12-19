@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import uuid
+import time
 import re
 import requests
 from portfolio_engine.fundamentals.fundamental_review import _message
@@ -40,8 +41,20 @@ def call(packets,provider):
     payload=dict(model=model,temperature=0.1,max_tokens=1800,messages=[{"role":"system","content":instruction},{"role":"user","content":json.dumps(packets,ensure_ascii=False)}])
     if groq: payload["response_format"]={"type":"json_object"}
     response=requests.post(url,headers={"Authorization":"Bearer "+token},json=payload,timeout=60,allow_redirects=False)
+    if groq:
+        limits={k.lower():v for k,v in response.headers.items() if k.lower()=="retry-after" or k.lower().startswith("x-ratelimit-")}
+        print("AI_RATE_LIMIT",json.dumps({"provider":provider,"status":response.status_code,"limits":limits}))
+        if response.status_code==429:
+            delay=limits.get("retry-after","")
+            if delay.isdigit() and 0<int(delay)<=60:
+                time.sleep(int(delay)+1)
+                response=requests.post(url,headers={"Authorization":"Bearer "+token},json=payload,timeout=60,allow_redirects=False)
+                print("AI_RATE_RETRY",json.dumps({"provider":provider,"status":response.status_code}))
     if response.status_code!=200: raise RuntimeError("Chat HTTP "+str(response.status_code))
-    choice=response.json()["choices"][0]
+    data=response.json()
+    usage=data.get("usage") or {}
+    print("AI_USAGE",json.dumps({"provider":provider,**{k:usage[k] for k in ("prompt_tokens","completion_tokens","total_tokens") if type(usage.get(k)) is int}}))
+    choice=data["choices"][0]
     if choice.get("finish_reason")=="blacklist": raise ValueError("Provider moderation")
     if choice.get("finish_reason")=="length": raise ValueError("Truncated")
     raw=choice["message"]["content"].strip()
