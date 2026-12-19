@@ -19,6 +19,7 @@ from portfolio_engine.fundamentals.research import FundamentalAssessment, assess
 from portfolio_engine.fundamentals.disclosure_ingestion import ingest_disclosure_statements
 from portfolio_engine.fundamentals.disclosure_ru import DisclosureRuClient
 from portfolio_engine.fundamentals.issuer_mapping import InstrumentIssuerMapping
+from portfolio_engine.fundamentals.quality_scoring import FundamentalQualityScore, score_fundamental_quality
 from portfolio_engine.fundamentals.statements import FinancialStatement
 from portfolio_engine.research_cycle import evaluate_and_record_virtual_short
 from portfolio_engine.storage.supabase_short_trade_store import SupabaseShortTradeStore
@@ -164,8 +165,13 @@ class FundamentalResearchRunSummary:
     scanned_shares: int
     listing_filtered_shares: int
     fundamental_assessed: int
+    fundamental_evidence_complete: int
+    fundamental_scored: int
     fundamental_candidates: int
+    fundamental_unscored: int
     insufficient_fundamental_data: int
+    ranked_instruments: tuple[str, ...]
+    quality_scores: tuple[FundamentalQualityScore, ...]
     execution_ready: int
     execution_blocked: int
     execution_blocked_reasons: tuple[str, ...]
@@ -223,12 +229,28 @@ def run_fundamental_research_cycle(
     )
     ready = sum(item.status == "ready_for_fundamental_scoring" for item in assessments)
     insufficient = len(assessments) - ready
+    quality_scores = tuple(
+        score_fundamental_quality(
+            share.secid, supplied.get(share.secid, ()), decision_at=decision_at,
+        )
+        for share in eligible
+    )
+    ranked = tuple(sorted(
+        (item for item in quality_scores if item.status == "scored"),
+        key=lambda item: (-item.score, item.instrument),
+    ))
+    scored_count = len(ranked)
     return FundamentalResearchRunSummary(
         scanned_shares=len(shares),
         listing_filtered_shares=len(eligible),
         fundamental_assessed=len(assessments),
-        fundamental_candidates=ready,
+        fundamental_evidence_complete=ready,
+        fundamental_scored=scored_count,
+        fundamental_candidates=scored_count,
+        fundamental_unscored=len(eligible) - scored_count,
         insufficient_fundamental_data=insufficient,
+        ranked_instruments=tuple(item.instrument for item in ranked),
+        quality_scores=quality_scores,
         execution_ready=0,
         execution_blocked=len(eligible),
         execution_blocked_reasons=("execution_gate_not_run_in_research_cycle",),
