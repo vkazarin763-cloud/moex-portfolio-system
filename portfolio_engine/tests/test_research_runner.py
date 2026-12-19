@@ -8,6 +8,7 @@ from portfolio_engine.research_runner import (
     run_fundamental_research_cycle, run_news_catalyst_downside_cycle,
 )
 from portfolio_engine.fundamentals.issuer_mapping import InstrumentIssuerMapping, IssuerIdentity
+from portfolio_engine.fundamentals.statements import FinancialStatement
 
 
 NOW = datetime(2026, 12, 18, 12, tzinfo=timezone.utc)
@@ -102,6 +103,33 @@ class ResearchRunnerTests(unittest.TestCase):
         self.assertEqual(result.financial_statements_ingested, 0)
         self.assertEqual(result.financial_ingestion_errors, ("GAZP:ValueError:disclosure portal unavailable",))
         self.assertEqual(result.fundamental_assessed, 1)
+
+    def test_fundamental_decision_time_moves_after_statement_retrieval(self):
+        retrieved = NOW + timedelta(hours=1)
+        statement = FinancialStatement(
+            issuer_id="7707083893",
+            instrument="SBER",
+            statement_type="RAS",
+            period_start=datetime(2025, 1, 1, tzinfo=timezone.utc),
+            period_end=datetime(2026, 1, 1, tzinfo=timezone.utc),
+            published_at=retrieved,
+            retrieved_at=retrieved,
+            currency="RUB",
+            unit="thousand_RUB",
+            metrics={
+                "revenue": D("1000"), "net_income": D("100"),
+                "total_assets": D("2000"), "equity": D("1000"),
+                "total_debt": D("300"), "operating_cash_flow": D("120"),
+            },
+            source_url="https://bo.nalog.gov.ru/download/bfo/pdf/54723849",
+            source_hash="c" * 64,
+        )
+        result = run_fundamental_research_cycle(
+            FakeMarket(), FakeNews(), decision_at=NOW,
+            statements_by_instrument={"SBER": (statement,)},
+        )
+        self.assertEqual(result.fundamental_analysis_at, retrieved)
+        self.assertEqual(result.assessments[0].status, "ready_for_fundamental_scoring")
 
     def test_persist_true_without_store_is_rejected(self):
         with self.assertRaises(ValueError):
