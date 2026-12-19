@@ -223,6 +223,21 @@ async function researchSchema(req:Request) {
     cursor=answer.result.nextCursor;
     if(!cursor) break;
   }
+  if(new URL(req.url).pathname.endsWith('/research-batch')) {
+    const raw=await req.text();
+    if(raw.length>2048) return msg("Bad request",400);
+    const input=JSON.parse(raw);
+    const ids=input.identifiers, date=input.as_of_date;
+    if(!Array.isArray(ids)||ids.length<1||ids.length>10||new Set(ids).size!==ids.length||ids.some(x=>typeof x!=="string"||!/^[A-Z0-9]{1,16}$/.test(x))||typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date)) return msg("Bad request",400);
+    const results=[];
+    for(const identifier of ids) {
+      try {
+        const a=await rpc('tools/call',{name:'get_security_metrics',arguments:{identifier:'MOEX:'+identifier,as_of_date:date,metrics:['currency','revenue','net_income','total_assets','equity','net_debt','cfo','fcf','ebitda','roe','roa','evebitda']}},token,init.sid,protocol);
+        results.push({identifier,date,result:a.result});
+      } catch { results.push({identifier,date,error:'provider_call_failed'}); }
+    }
+    return json({results});
+  }
   if(new URL(req.url).pathname.endsWith('/research-pilot')) {
     const results=[];
     for(const identifier of ['PHOR','YDEX']) for(const date of ['2024-12-30','2025-12-30','2026-06-30']) {
@@ -279,7 +294,7 @@ async function refreshResearch(req:Request) {
 Deno.serve(async(req:Request)=>{
   try{
     const url=new URL(req.url);
-    if(req.method==="POST"&&(url.pathname.endsWith("/finam-oauth/research-schema")||url.pathname.endsWith("/finam-oauth/research-pilot")||url.pathname.endsWith("/finam-oauth/research-catalog"))) return await researchSchema(req);
+    if(req.method==="POST"&&(url.pathname.endsWith("/finam-oauth/research-schema")||url.pathname.endsWith("/finam-oauth/research-pilot")||url.pathname.endsWith("/finam-oauth/research-catalog")||url.pathname.endsWith("/finam-oauth/research-batch"))) return await researchSchema(req);
     if(req.method==="POST"&&url.pathname.endsWith("/finam-oauth/refresh-research")) return await refreshResearch(req);
     if(req.method==="POST"&&url.pathname.endsWith("/finam-oauth/prepare")) return await prepare(req);
     if(req.method==="GET"&&url.pathname.endsWith("/finam-oauth/start")) return await start(url);
