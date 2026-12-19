@@ -1,0 +1,41 @@
+import json
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from portfolio_engine.data.moex_iss import MoexISSClient, _rows
+
+def main():
+    client=MoexISSClient(timeout=45)
+    seen={}
+    start=0
+    for _ in range(100):
+        payload=client._get("engines/stock/markets/shares/securities.json",{"iss.only":"securities","primary_board":1,"limit":100,"start":start})
+        rows=_rows(payload,"securities")
+        if not rows:
+            break
+        before=len(seen)
+        for raw in rows:
+            row={k.lower():v for k,v in raw.items()}
+            key=(row.get("secid"),row.get("boardid"))
+            if not all(key):
+                raise ValueError("Missing security or board")
+            if key in seen and seen[key]!=row:
+                raise ValueError("Conflicting security rows")
+            seen[key]=row
+        if len(seen)==before:
+            raise ValueError("Repeated page")
+        start+=len(rows)
+    else:
+        raise ValueError("Pagination cap reached")
+    candidates=[]
+    for row in seen.values():
+        if row.get("listlevel") not in (1,2,3):
+            continue
+        candidates.append({k:row.get(k) for k in ("secid","boardid","isin","shortname","listlevel","lotsize","sectype","currencyid")})
+    candidates.sort(key=lambda x:(x["listlevel"],x["secid"],x["boardid"]))
+    report={"observed_at":datetime.now(timezone.utc).isoformat(),"raw_rows":len(seen),"listing_candidates":len(candidates),"by_level":dict(Counter(x["listlevel"] for x in candidates)),"by_sectype":dict(Counter(str(x["sectype"]) for x in candidates)),"candidates":candidates}
+    assert candidates
+    Path("moex_listing_inventory.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    print("MOEX_LISTING_INVENTORY",json.dumps({k:v for k,v in report.items() if k!="candidates"},ensure_ascii=False))
+if __name__=="__main__":
+    main()
