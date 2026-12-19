@@ -1,0 +1,33 @@
+name: Prepare one-time Finam mobile login
+
+on:
+  push:
+    branches:
+      - feature/fundamental-issuer-pdf-pilot
+    paths:
+      - .github/workflows/finam-mobile-prepare.yml
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-login:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      FINAM_MCP_CLIENT_ID: ${{ secrets.FINAM_MCP_CLIENT_ID }}
+      FINAM_MCP_CLIENT_SECRET: ${{ secrets.FINAM_MCP_CLIENT_SECRET }}
+      FINAM_OAUTH_SESSION_ID: "31db9b12-aca7-44e1-be47-191d5f822b88"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install runtime dependencies
+        run: python -m pip install -r portfolio_engine/requirements.txt
+      - name: Check protection and prepare the requested session
+        run: python -m portfolio_engine.data.finam_oauth_prepare
