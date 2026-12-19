@@ -61,6 +61,7 @@ class InstrumentIssuerMapping:
     instrument_evidence_url: str = ""
     instrument_evidence_excerpt: str = ""
     instrument_evidence_sha256: str = ""
+    financial_report_url: str = ""
 
     def __post_init__(self) -> None:
         if not re.fullmatch(r"[A-Z0-9]{1,20}", self.secid):
@@ -75,6 +76,11 @@ class InstrumentIssuerMapping:
                 raise ValueError("instrument evidence must come from official MOEX ISS HTTPS")
         if self.instrument_evidence_excerpt and sha256(self.instrument_evidence_excerpt.encode("utf-8")).hexdigest() != self.instrument_evidence_sha256:
             raise ValueError("MOEX instrument evidence excerpt SHA-256 mismatch")
+        if self.financial_report_url:
+            parsed = urlparse(self.financial_report_url)
+            if (parsed.scheme != "https" or parsed.hostname != "bo.nalog.gov.ru"
+                    or not parsed.path.startswith("/download/bfo/pdf/")):
+                raise ValueError("financial report must be an official FNS BFO PDF URL")
 
 
 def resolve_issuer(
@@ -140,6 +146,7 @@ def load_issuer_registry(
                 instrument_evidence_url=str(record["instrument_evidence_url"]),
                 instrument_evidence_excerpt=instrument_excerpt,
                 instrument_evidence_sha256=instrument_hash,
+                financial_report_url=str(record.get("financial_report_url") or ""),
             )
         except (KeyError, TypeError, AttributeError) as exc:
             raise ValueError(f"issuer registry record {index} is incomplete: {exc}") from exc
