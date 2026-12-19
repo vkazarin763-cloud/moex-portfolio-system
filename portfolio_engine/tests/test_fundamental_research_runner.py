@@ -68,14 +68,32 @@ class QuoteIndependentRunnerTests(unittest.TestCase):
             source_url="https://www.disclosure.ru/report.xlsx",
             source_hash="b" * 64,
         )
+        previous_financials = FinancialStatement(
+            issuer_id=issuer.inn, instrument="SBER", statement_type="IFRS",
+            period_start=datetime(2024, 1, 1, tzinfo=timezone.utc),
+            period_end=datetime(2025, 1, 1, tzinfo=timezone.utc),
+            published_at=datetime(2025, 3, 1, tzinfo=timezone.utc),
+            retrieved_at=datetime(2025, 3, 2, tzinfo=timezone.utc),
+            currency="RUB", unit="million",
+            metrics={
+                "revenue": D("90"), "net_income": D("8"),
+                "total_assets": D("180"), "equity": D("70"),
+                "total_debt": D("45"), "operating_cash_flow": D("9"),
+            },
+            source_url="https://www.disclosure.ru/report-2024.xlsx",
+            source_hash="c" * 64,
+        )
         with patch("portfolio_engine.research_runner.ingest_disclosure_statements",
-                   return_value=(financials,)) as ingest:
+                   return_value=(previous_financials, financials)) as ingest:
             result = run_fundamental_research_cycle(
                 MarketWithoutQuoteAPI(), NewsReader(), decision_at=NOW,
                 issuer_mappings=(mapping,), disclosure_client=object(),
             )
         ingest.assert_called_once()
+        self.assertEqual(result.fundamental_evidence_complete, 1)
+        self.assertEqual(result.fundamental_scored, 1)
         self.assertEqual(result.fundamental_candidates, 1)
+        self.assertEqual(result.ranked_instruments, ("SBER",))
         self.assertEqual(result.insufficient_fundamental_data, 0)
 
     def test_invalid_max_shares_is_rejected(self):
