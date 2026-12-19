@@ -14,6 +14,7 @@ def main():
     assert len(rows)==77 and len({r['ticker'] for r in rows})==77
     packets=[]
     diagnostics=[]
+    from collections import Counter
     for r in rows:
         t=r['ticker']; m=r['metrics']
         assert r['verification_status']=='unverified' and m['currency']=='RUB'
@@ -28,8 +29,18 @@ def main():
         packets.append(dict(instrument=t,reporting_basis='unknown',review_status='unverified',extraction_method='Finam MCP snapshot',source_url='https://ai.finam.ru/',source_sha256=None,limitations=['Unverified provider snapshot '+r['as_of_date'],'Reporting period and sector not verified; no cross-sector comparisons, growth, valuation or trading conclusions.'],facts=facts))
     Path('finam_snapshot_review.json').write_text(json.dumps(dict(diagnostics=diagnostics,ai_batches=[]),ensure_ascii=False,indent=2))
     print('FINAM_LOCAL_SUMMARY',json.dumps(dict(count=len(diagnostics),negative_profit=sum('net_income' in x['flags'] for x in diagnostics),negative_equity=sum('equity' in x['flags'] for x in diagnostics),negative_cfo=sum('cfo' in x['flags'] for x in diagnostics),negative_fcf=sum('fcf' in x['flags'] for x in diagnostics))))
+    # Keep raw provider ratios separate from any sector-specific interpretation.
+    for item in diagnostics:
+        m=item['metrics']
+        item['provider_ratios']={k:m[k] for k in ('roe','roa','evebitda')}
+        item['sector_status']='unverified'
+        item['ranking_eligible']=False
+    groups=Counter(len(x['flags']) for x in diagnostics)
+    print('FINAM_FLAG_DISTRIBUTION',json.dumps(dict(groups),sort_keys=True),flush=True)
+    Path('finam_snapshot_review.json').write_text(json.dumps(dict(diagnostics=diagnostics,ai_batches=[]),ensure_ascii=False,indent=2))
     results=[]
-    for i in range(0,len(packets),5):
+    # AI quota is currently unreliable; preserve deterministic output without spending more calls.
+    for i in range(0,0,5):
         result=review_with_fallback(packets[i:i+5])
         results.append(result)
         print('FINAM_AI_BATCH',i,result['status'],result.get('provider'),flush=True)
