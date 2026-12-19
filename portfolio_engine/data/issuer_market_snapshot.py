@@ -53,14 +53,19 @@ if wanted-set(details):
         cursor=str(payload.get('next_cursor') or '')
         if not cursor or cursor=='0' or cursor in seen: break
         seen.add(cursor)
-moex=MoexISSClient(timeout=30)
+moex=MoexISSClient(timeout=12)
+moex_available=True
+inventory_error=None
+individual_requests=0
 try:
     table=moex._get('engines/stock/markets/shares/securities.json',{'iss.only':'securities','primary_board':1})
     inventory=[{k.upper():v for k,v in x.items()} for x in _rows(table,'securities')]
     print('MARKET_MOEX_INVENTORY',len(inventory))
 except Exception as exc:
-    print('MARKET_MOEX_INVENTORY_ERROR',type(exc).__name__)
+    inventory_error=type(exc).__name__
+    print('MARKET_MOEX_INVENTORY_ERROR',inventory_error,str(exc)[:240])
     inventory=[]
+    moex_available=False
 def positive(v):
     if isinstance(v,dict): v=v.get('value')
     d=Decimal(str(v))
@@ -77,7 +82,9 @@ for ticker in tickers:
         now=datetime.now(timezone.utc)
         if ts.tzinfo is None or ts>now: raise ValueError('Quote timestamp invalid')
         row['quote']={'last':positive(quote['last']),'timestamp':ts.isoformat(),'observed_at':now.isoformat(),'age_seconds':int((now-ts).total_seconds()),'is_data_snapshot':quote.get('is_data_snapshot'),'kind':'last_trade_not_close'}
+        row['quote_status']='recent_at_collection' if row['quote']['age_seconds']<=300 else 'older_last_trade'
     except Exception as exc:
+        row['quote_status']='unavailable'
         row['errors'].append({'stage':'quote','type':type(exc).__name__})
     try:
         asset=details.get(symbol) or catalog.get(symbol)
@@ -87,13 +94,22 @@ for ticker in tickers:
     except Exception as exc:
         row['errors'].append({'stage':'asset','type':type(exc).__name__})
     try:
+        if not moex_available:
+            raise RuntimeError('MOEX inventory unavailable; per-class requests suppressed')
         matches=[v for v in inventory if v.get('SECID')==ticker and str(v.get('SECTYPE')) in ('1','2')]
         if len(matches)==1 and matches[0].get('ISSUESIZE') is not None:
             m=matches[0]
             url='https://iss.moex.com/iss/engines/stock/markets/shares/securities.json?primary_board=1'
         else:
             path='engines/stock/markets/shares/boards/TQBR/securities/'+ticker+'.json'
-            raw=moex._get(path,{'iss.only':'securities'})
+            if individual_requests>=2: raise RuntimeError('Bounded per-class request budget exhausted')
+            individual_requests+=1
+            try:
+                raw=moex._get(path,{'iss.only':'securities'})
+            except Exception as exc:
+                moex_available=False
+                print('MARKET_MOEX_FALLBACK_ERROR',ticker,type(exc).__name__,str(exc)[:240])
+                raise
             vals=[{k.upper():v for k,v in v.items()} for v in _rows(raw,'securities')]
             print('MARKET_MOEX_SCHEMA',ticker,raw['securities']['columns'],'ROWS',len(vals))
             matches=[v for v in vals if v.get('SECID')==ticker and v.get('BOARDID')=='TQBR']
@@ -108,10 +124,12 @@ for ticker in tickers:
         if not row['share_class']['finam_isin_confirmed']: raise ValueError('Cross-source ISIN not verified')
         expected_type='2' if ticker=='SBERP' else '1'
         if str(m.get('SECTYPE'))!=expected_type or row['asset'].get('quote_currency')!='RUB' or m.get('CURRENCYID') not in ('SUR','RUB') or row['asset'].get('type')!='EQUITIES' or row['asset'].get('board')!=m.get('BOARDID'): raise ValueError('Class or currency mismatch')
+        row['share_class_status']='verified_at_collection'
     except Exception as exc:
-        row['errors'].append({'stage':'moex_share_class','type':type(exc).__name__})
+        row['share_class_status']='unverified_at_collection'
+        row['errors'].append({'stage':'moex_share_class','type':type(exc).__name__,'reason':str(exc)[:240]})
     rows.append(row)
     print('MARKET_ROW',json.dumps(row,ensure_ascii=False))
-Path('issuer_market_snapshot.json').write_text(json.dumps({'research_only':True,'trading_enabled':False,'rows':rows},ensure_ascii=False,indent=2))
+Path('issuer_market_snapshot.json').write_text(json.dumps({'research_only':True,'trading_enabled':False,'rows':rows,'moex_inventory_error':inventory_error,'moex_individual_requests':individual_requests},ensure_ascii=False,indent=2))
 print('MARKET_COVERAGE',sum('quote' in r for r in rows),sum('asset' in r for r in rows),sum(r.get('share_class',{}).get('finam_isin_confirmed',False) for r in rows))
 if any(r['errors'] for r in rows): raise RuntimeError('Partial market snapshot')
