@@ -22,6 +22,10 @@ OFFICIAL_HOSTS = {"www.disclosure.ru", "disclosure.ru"}
 MOSCOW = ZoneInfo("Europe/Moscow")
 
 
+class DisclosureIssuerNotFoundError(ValueError):
+    """The AK&M disclosure directory has no issuer page for this INN."""
+
+
 @dataclass(frozen=True)
 class DocumentSnapshot:
     source_url: str
@@ -136,6 +140,8 @@ def _parse_date(value: str) -> date | None:
 
 
 def parse_issuer_index(html: str, page_url: str) -> list[DisclosureDocument]:
+    if "нет такого эмитента" in html.casefold():
+        raise DisclosureIssuerNotFoundError("issuer_not_found_in_akm_disclosure_directory")
     parser = _DisclosureHTMLParser()
     parser.feed(html)
     documents: list[DisclosureDocument] = []
