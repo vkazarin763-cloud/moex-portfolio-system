@@ -138,6 +138,10 @@ class MoexISSClient:
             "limit": page_size,
             "start": 0,
             "iss.only": "securities",
+            # Restrict rows to the instrument's primary trading board. In this
+            # market table the board identifier is BOARDID, not necessarily
+            # PRIMARY_BOARDID as exposed by the global securities directory.
+            "primary_board": 1,
         }
         if query.strip():
             params["q"] = query.strip()
@@ -164,7 +168,7 @@ class MoexISSClient:
                     secid=key, shortname=str(row.get("shortname") or ""),
                     isin=str(row.get("isin") or ""), regnumber=str(row.get("regnumber") or ""),
                     emitent_id=_int(row.get("emitent_id")),
-                    primary_boardid=str(row.get("primary_boardid") or ""),
+                    primary_boardid=str(row.get("primary_boardid") or row.get("boardid") or ""),
                     market=str(row.get("market") or ""), engine=str(row.get("engine") or ""),
                     lot_size=_int(row.get("lotsize")), currencyid=str(row.get("currencyid") or ""),
                     listing_level=_int(row.get("listlevel")),
