@@ -73,4 +73,13 @@ jobs:
           assert len(saved)==len(rows)
           assert all(dict(x,verification_status='unverified') in saved for x in rows)
           print('FINAM_SNAPSHOTS_CONFIRMED',len(saved))
+          catalog_url=url.replace('/research-pilot','/research-catalog')
+          with urllib.request.urlopen(urllib.request.Request(catalog_url,data=b'{}',headers=headers),timeout=90) as response:
+              catalog=json.load(response)
+          assert len(catalog['results'])==5
+          for x in catalog['results']:
+              assert not x['result'].get('isError')
+              raw=x['result']['content'][0]['text']
+              assert len(raw)<200000
+              print('FINAM_CATALOG',x['name'],json.dumps(x['args']),raw[:18000])
           PY
