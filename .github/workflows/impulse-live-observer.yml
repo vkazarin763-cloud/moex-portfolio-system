@@ -27,8 +27,14 @@ jobs:
         run: python -m py_compile impulse_hunter/observer.py
       - name: Check detector with synthetic inputs
         run: python impulse_hunter/detector.py
+      - name: Check catalyst fallback and evidence validation without network
+        run: python impulse_hunter/catalyst.py
       - name: Run bounded observer
         env:
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
           PYTHONUNBUFFERED: "1"
+          IMPULSE_AI_ENABLED: "0"
+          IMPULSE_AI_MAX_ATTEMPTS: "0"
+          IMPULSE_PUBLIC_NEWS_FORWARDING: "0"
+          IMPULSE_TELEGRAM_ENABLED: "0"
         run: python impulse_hunter/observer.py
