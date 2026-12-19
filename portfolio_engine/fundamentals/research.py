@@ -52,18 +52,26 @@ def assess_fundamentals(
         item for item in statements
         if item.instrument == instrument and item.eligible_at(decision_at)
     )
-    available = frozenset(
-        key for statement in eligible for key in statement.metrics
-        if key in REQUIRED_METRICS
+    best_statement = max(
+        eligible,
+        key=lambda item: (
+            len(REQUIRED_METRICS.intersection(item.metrics)),
+            item.period_end,
+            item.published_at,
+        ),
+        default=None,
     )
+    available = frozenset(
+        REQUIRED_METRICS.intersection(best_statement.metrics)
+    ) if best_statement else frozenset()
     missing = tuple(sorted(REQUIRED_METRICS - available))
     latest = max((item.published_at for item in eligible), default=None)
     reasons: list[str] = []
     if not eligible:
         reasons.append("no_point_in_time_financial_statements")
     if missing:
-        reasons.append("missing_required_financial_metrics")
-    status = "ready_for_fundamental_scoring" if eligible and not missing else "insufficient_fundamental_data"
+        reasons.append("missing_required_financial_metrics_in_single_statement")
+    status = "ready_for_fundamental_scoring" if best_statement and not missing else "insufficient_fundamental_data"
     return FundamentalAssessment(
         instrument=instrument,
         status=status,
