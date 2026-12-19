@@ -23,46 +23,9 @@ from portfolio_engine.fundamentals import issuer_pdf_pilot
 
 ROOT = Path("issuer_pdf_evidence")
 MAX_BYTES = 35 * 1024 * 1024
-SOURCES = {
-    "NVTK": {
-        "url": "https://www.novatek.ru/common/upload/doc/Novatek_FS_12m2025_RUS.pdf",
-        "publication_url": "https://www.novatek.ru/ru/investors/events/?id_4=7574",
-        "published": "2026-02-11",
-        "identity_url": "https://www.moex.com/ru/listing/securities-cards.aspx?code=1-02-00268-E",
-        "inn": "6316031581", "isin": "RU000A0DKVS5",
-    },
-    "HYDR": {
-        "url": "https://storage.yandexcloud.net/storage.rushydro.ru/iblock/585/585b9e66c710007219e59b4db582d559/IFRS%20RusHydro_2512_rus_bp.pdf",
-        "publication_url": "https://e-disclosure.ru/portal/files.aspx?id=8580&type=4",
-        "published": "2026-03-19",
-        "identity_url": "https://www.moex.com/ru/stocks/hydr",
-        "inn": "2460066195", "isin": "RU000A0JPKH7",
-    },
-    "MTSS": {
-        "url": "https://storage.ir.mts.ru/mts-ir/images/documents/statements/MTS%20IFRS%20Cons%20FS%2024-25-rus.pdf",
-        "publication_url": "https://www.e-disclosure.ru/portal/files.aspx?id=236&type=4",
-        "published": "2026-03-18",
-        "identity_url": "https://www.moex.com/ru/listing/securities-cards.aspx?code=RU0007775219",
-        "inn": "7740000076", "isin": "RU0007775219",
-    },
-    "X5": {
-        "url": "https://www.x5.ru/wp-content/uploads/2026/03/auditorskoe-zaklyuchenie-i-finansovaya-otchetnost_pao-kcz-iks-5_2025.pdf",
-        "publication_url": "https://x5.ru/ru/investors/financial-statements/",
-        "published": "2026-03-20",
-    },
-    "ALRS": {
-        "url": "https://www.alrosa.ru/upload/iblock/620/obrrs2cz6mzdxhmrej55992zgbmjklr0/ALROSA%20IFRS%202025%20RUS%20%28%D1%80%D0%B0%D1%81%D0%BA%D1%80%D1%8B%D0%B2%D0%B0%D0%B5%D0%BC%D0%B0%D1%8F%29.pdf",
-        "publication_url": "https://www.alrosa.ru/investors/results-reports/finance/2025/",
-        "published": "2026-02-27",
-    },
-    "NLMK": {
-        "url": "https://www.nlmk.com/upload/iblock/42d/b1yrpmmy7ibgn3x249n41dxjhg3b6vzf/NLMK_IFRS_FS_4Q_2025_RUB_RUS_publichnaya_signed_on_the_original.pdf",
-        "publication_url": "https://www.nlmk.com/ru/about/governance/regulatory-disclosure/financial-statements/",
-        "published": "2026-03-26",
-        "identity_url": "https://www.moex.com/ru/stocks/nlmk",
-        "inn": "4823006703", "isin": "RU0009046452",
-    },
-}
+# Catalog owns the original report URLs.
+from portfolio_engine.fundamentals.issuer_document_collector import collect_catalog, load_catalog
+SOURCES = {issuer["ticker"]: issuer["sources"][0] for issuer in load_catalog() if issuer["ticker"] != "PHOR"}
 # Original table figures (RUB million), including total group profit, not
 # profit attributable to the parent alone. Debt excludes lease liabilities.
 NVTK_REVIEWED = {
@@ -74,27 +37,6 @@ NVTK_REVIEWED = {
 # In the signed Novatek PDF thousands are separated by apostrophes.
 NUMBER = r"(?:\(?-?\d{1,3}(?:['’ʼ\u00a0\u202f ]\d{3})+\)?|\(?-?\d+\)?)"
 
-
-def download(url: str) -> tuple[bytes, datetime]:
-    parsed = urlparse(url)
-    if parsed.scheme != "https" or parsed.hostname not in {
-        "www.novatek.ru", "www.alrosa.ru", "www.nlmk.com",
-        "storage.yandexcloud.net", "storage.ir.mts.ru", "www.x5.ru",
-    }:
-        raise ValueError("Unreviewed source host")
-    if parsed.hostname == "storage.yandexcloud.net" and not parsed.path.startswith("/storage.rushydro.ru/"):
-        raise ValueError("Unreviewed RusHydro storage path")
-    with requests.get(url, timeout=(15, 45), stream=True, allow_redirects=False) as response:
-        if response.status_code != 200:
-            raise RuntimeError(f"HTTP {response.status_code}")
-        data = bytearray()
-        for chunk in response.iter_content(chunk_size=65536):
-            data.extend(chunk)
-            if len(data) > MAX_BYTES:
-                raise ValueError("PDF exceeds size limit")
-    if not data.startswith(b"%PDF-"):
-        raise ValueError("Response is not PDF")
-    return bytes(data), datetime.now(timezone.utc)
 
 
 def number(value: str) -> int:
@@ -290,11 +232,10 @@ def normalized_score(ticker, meta, metrics, digest, retrieved_at):
     return asdict(score_fundamental_quality(ticker, statements, decision_at=retrieved_at))
 
 
-def inspect_one(ticker, meta):
+def inspect_one(ticker, meta, snapshot):
     import pymupdf
-    content, retrieved = download(meta["url"])
-    (ROOT/f"{ticker}_2025.pdf").write_bytes(content)
-    digest = sha256(content).hexdigest()
+    content, retrieved = snapshot.content, snapshot.retrieved_at
+    digest = snapshot.digest
     result = {"ticker":ticker, **meta, "source_sha256":digest,
               "retrieved_at":retrieved.isoformat(), "bytes":len(content)}
     with pymupdf.open(stream=content, filetype="pdf") as doc:
@@ -309,7 +250,9 @@ def inspect_one(ticker, meta):
         result["primary_page_text_chars"] = {
             str(i+1): len(doc[i].get_text().strip()) for i in range(min(12,len(doc)))
         }
-        if ticker == "NVTK":
+        if snapshot.source["url"] != SOURCES[ticker]["url"]:
+            result["status"] = "downloaded_alternate_source_review_required"
+        elif ticker == "NVTK":
             try:
                 result.update(reviewed_nv_snapshot(digest))
             except ValueError as exc:
@@ -375,25 +318,30 @@ def inspect_one(ticker, meta):
 
 def main():
     ROOT.mkdir(exist_ok=True)
+    snapshots, inventory = collect_catalog(ROOT)
     records = []
-    # Keep successful previous issuer as a regression check, not a cached score.
-    try:
-        issuer_pdf_pilot.main()
-        phor = json.loads(Path("phor_2025_pilot.json").read_text())
-        records.append({"ticker":"PHOR", "status":"scored", "quality":phor["quality"],
-                        "source_sha256":phor["source_sha256"]})
-    except Exception as exc:
-        records.append({"ticker":"PHOR","status":"failed","error":str(exc)[:240]})
-    for ticker,meta in SOURCES.items():
+    for item in inventory["records"]:
+        ticker=item["ticker"]
+        snapshot=snapshots.get(ticker)
+        if snapshot is None:
+            records.append({"ticker":ticker,"status":"failed","attempts":item["attempts"]})
+            continue
         try:
-            records.append(inspect_one(ticker,meta))
+            if ticker == "PHOR":
+                issuer_pdf_pilot.main(snapshot=snapshot)
+                phor=json.loads(Path("phor_2025_pilot.json").read_text())
+                records.append({"ticker":ticker,"status":"scored","quality":phor["quality"],
+                                "source_sha256":phor["source_sha256"]})
+            else:
+                records.append(inspect_one(ticker,snapshot.source,snapshot))
         except Exception as exc:
-            records.append({"ticker":ticker,"status":"failed","error":f"{type(exc).__name__}: {exc}"[:240]})
+            records.append({"ticker":ticker,"status":"downloaded_parse_blocked",
+                            "source_sha256":snapshot.digest,"error":str(exc)[:240]})
     ranked = sorted((x for x in records if x["status"]=="scored"),
                     key=lambda x:Decimal(x["quality"]["score"]),reverse=True)
     summary = {"attempted":len(records), "scored":len(ranked),
                "verified_ifrs_sector_model_required":sum(x["status"]=="verified_ifrs_sector_model_required" for x in records),
-               "downloaded":sum("source_sha256" in x for x in records),
+               "downloaded":inventory["downloaded"],
                "ranked":[{"ticker":x["ticker"],"score":x["quality"]["score"]} for x in ranked],
                "records":records,"real_orders_enabled":False,"persist":False}
     output=json.dumps(summary,ensure_ascii=False,indent=2,default=str)

@@ -142,8 +142,13 @@ def fetch_pdf() -> tuple[bytes, datetime]:
     return bytes(data), datetime.now(timezone.utc)
 
 
-def main() -> None:
-    content, retrieved_at = fetch_pdf()
+def main(snapshot=None) -> None:
+    if snapshot is None:
+        content, retrieved_at = fetch_pdf()
+    else:
+        if snapshot.ticker != "PHOR" or snapshot.source["url"] != SOURCE:
+            raise ValueError("PHOR snapshot source mismatch")
+        content, retrieved_at = snapshot.content, snapshot.retrieved_at
     Path("phor_2025_original.pdf").write_bytes(content)
     metrics = parse_pdf(content)
     digest = sha256(content).hexdigest()

@@ -8,6 +8,8 @@ on:
     paths:
       - "portfolio_engine/fundamentals/issuer_pdf_pilot.py"
       - "portfolio_engine/fundamentals/issuer_pdf_batch.py"
+      - "portfolio_engine/fundamentals/issuer_document_collector.py"
+      - "portfolio_engine/fundamentals/issuer_source_catalog.json"
       - ".github/workflows/portfolio-engine-research-dry-run.yml"
 
 permissions:
@@ -170,7 +172,7 @@ jobs:
   issuer-pdf-pilot:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -178,7 +180,7 @@ jobs:
           python-version: "3.12"
       - name: Install pilot dependencies
         run: python -m pip install -r portfolio_engine/requirements.txt "pymupdf>=1.24,<2"
-      - name: Download original issuer PDF and verify actual metrics
+      - name: Collect catalog documents and verify supported financial metrics
         run: python -m portfolio_engine.fundamentals.issuer_pdf_batch
       - name: Archive source and result
         if: always()
@@ -190,4 +192,4 @@ jobs:
             phor_2025_pilot.json
             issuer_pdf_evidence/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 30
