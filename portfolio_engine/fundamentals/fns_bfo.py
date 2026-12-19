@@ -23,10 +23,7 @@ from portfolio_engine.fundamentals.statements import FinancialStatement
 
 MOSCOW = ZoneInfo("Europe/Moscow")
 MAX_PDF_BYTES = 30 * 1024 * 1024
-NUMBER_RE = re.compile(
-    r"(?<![A-Za-zА-Яа-я0-9])(?:\(\s*-?(?:\d{1,3}(?:[ \u00a0]\d{3})+|\d+)(?:[,.]\d+)?\s*\)"
-    r"|-?(?:\d{1,3}(?:[ \u00a0]\d{3})+|\d+)(?:[,.]\d+)?|[-—])"
-)
+
 
 
 @dataclass(frozen=True)
@@ -119,17 +116,24 @@ def _decimal(value: str) -> Decimal | None:
 
 
 def _row_values(section: str, code: str, *, minimum: int = 2) -> tuple[Decimal, ...]:
-    matches = list(re.finditer(rf"(?<!\d){re.escape(code)}(?!\d)", section))
-    for match in matches:
-        tail = section[match.end():match.end() + 700]
+    """Read distinct numeric cells from one PDF table row; fail closed if columns collapse."""
+    for line in section.splitlines():
+        match = re.search(rf"(?<!\\d){re.escape(code)}(?!\\d)", line)
+        if not match:
+            continue
+        tail = line[match.end():].strip()
+        if "|" in tail:
+            cells = tail.split("|")
+        else:
+            cells = re.split(r"\\t+| {2,}", tail)
         values = []
-        for raw in NUMBER_RE.findall(tail):
-            parsed = _decimal(raw)
+        for cell in cells:
+            parsed = _decimal(cell)
             if parsed is not None:
                 values.append(parsed)
-            if len(values) >= minimum:
-                return tuple(values)
-    raise ValueError(f"FNS BFO line {code} is missing or ambiguous")
+        if len(values) >= minimum:
+            return tuple(values)
+    raise ValueError(f"FNS BFO line {code} is missing or PDF columns are ambiguous")
 
 
 def _section(text: str, start: str, end: str) -> str:
