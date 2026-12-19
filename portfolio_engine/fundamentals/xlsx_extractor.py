@@ -13,7 +13,7 @@ ALIASES = {
     "total_assets": ("итого активы", "всего активов", "total assets"),
     "equity": ("итого капитал", "капитал и резервы", "total equity", "total shareholders equity"),
     "total_debt": ("заемные средства", "заёмные средства", "долговые обязательства", "borrowings", "total debt"),
-    "operating_cash_flow": ("денежный поток от операционной деятельности", "net cash from operating activities", "cash flows from operating activities"),
+    "operating_cash_flow": ("денежный поток от операционной деятельности", "сальдо денежных потоков от текущих операций", "денежные потоки от текущих операций", "net cash from operating activities", "cash flows from operating activities"),
 }
 
 @dataclass(frozen=True)
@@ -81,8 +81,14 @@ def extract_xlsx_metrics(content: bytes, *, max_bytes: int = MAX_WORKBOOK_BYTES)
             raise ValueError("workbook has too many sheets")
         for sheet in workbook.worksheets:
             period_by_column = {}
+            sheet_context_parts = [str(sheet.title)]
             for row_number, row in enumerate(sheet.iter_rows(max_row=20000, max_col=200), start=1):
                 cells = list(row)
+                if row_number <= 120:
+                    sheet_context_parts.extend(
+                        str(cell.value) for cell in cells
+                        if isinstance(cell.value, str) and cell.value.strip()
+                    )
                 # Retain period headers for the whole sheet. Financial labels can
                 # be dozens of rows below the year headings in issuer workbooks.
                 for cell in cells:
@@ -105,7 +111,7 @@ def extract_xlsx_metrics(content: bytes, *, max_bytes: int = MAX_WORKBOOK_BYTES)
                         if value is None:
                             continue
                         period_label = period_by_column.get(candidate.column)
-                        context = " ".join((_norm(sheet.title), label, period_label or ""))
+                        context = " ".join((_norm(" ".join(sheet_context_parts)), label, period_label or ""))
                         unit, currency = _hints(context)
                         output.append(MetricCandidate(
                             metric, label, value, sheet.title, candidate.coordinate,
