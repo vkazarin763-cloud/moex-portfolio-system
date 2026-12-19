@@ -68,11 +68,17 @@ jobs:
           MARKET_OUTCOME: ${{ steps.market.outcome }}
           MACRO_OUTCOME: ${{ steps.macro.outcome }}
           NEWS_OUTCOME: ${{ steps.news.outcome }}
+      - name: Evaluate economic research rules
+        run: python -m portfolio_engine.fundamentals.issuer_rule_research --input issuer_information_refresh.json --source-run "$GITHUB_RUN_ID"
       - name: Publish summary
         if: always()
         run: |
           if [ -f issuer_information_refresh.md ]; then
             cat issuer_information_refresh.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f issuer_rule_research.md ]; then
+            printf '\n' >> "$GITHUB_STEP_SUMMARY"
+            cat issuer_rule_research.md >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4
         if: always()
@@ -84,4 +90,6 @@ jobs:
             issuer_market_snapshot.json
             cbr_macro_snapshot.json
             issuer_current_news.json
+            issuer_rule_research.json
+            issuer_rule_research.md
           if-no-files-found: warn
