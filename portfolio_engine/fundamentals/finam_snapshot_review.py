@@ -13,22 +13,32 @@ def main():
     rows=response.json()
     assert len(rows)==77 and len({r['ticker'] for r in rows})==77
     packets=[]
+    diagnostics=[]
     for r in rows:
         t=r['ticker']; m=r['metrics']
         assert r['verification_status']=='unverified' and m['currency']=='RUB'
         facts=[]
+        assert all(type(v) in (int,float) and math.isfinite(v) for k,v in m.items() if k!='currency')
+        diagnostics.append(dict(ticker=t,as_of_date=r['as_of_date'],verification_status='unverified',metrics=m,flags=[k for k in ('net_income','equity','cfo','fcf') if m[k]<0],limitations=['Period and sector unverified; flags are descriptive only, not scores or trade signals.']))
         # Sector identity is not yet verified. No industrial leverage ratios or rankings.
         for k,label in [('net_income','Чистая прибыль'),('equity','Собственный капитал')]:
             v=m[k]
             assert type(v) in (int,float) and math.isfinite(v)
             if v!=0: facts.append(dict(id=t+'_'+k,category='positive' if v>0 else 'negative',metric=k,label=label,value=v,unit='RUB (provider reported)'))
         packets.append(dict(instrument=t,reporting_basis='unknown',review_status='unverified',extraction_method='Finam MCP snapshot',source_url='https://ai.finam.ru/',source_sha256=None,limitations=['Unverified provider snapshot '+r['as_of_date'],'Reporting period and sector not verified; no cross-sector comparisons, growth, valuation or trading conclusions.'],facts=facts))
+    Path('finam_snapshot_review.json').write_text(json.dumps(dict(diagnostics=diagnostics,ai_batches=[]),ensure_ascii=False,indent=2))
+    print('FINAM_LOCAL_SUMMARY',json.dumps(dict(count=len(diagnostics),negative_profit=sum('net_income' in x['flags'] for x in diagnostics),negative_equity=sum('equity' in x['flags'] for x in diagnostics),negative_cfo=sum('cfo' in x['flags'] for x in diagnostics),negative_fcf=sum('fcf' in x['flags'] for x in diagnostics))))
     results=[]
     for i in range(0,len(packets),5):
         result=review_with_fallback(packets[i:i+5])
         results.append(result)
         print('FINAM_AI_BATCH',i,result['status'],result.get('provider'),flush=True)
-        Path('finam_snapshot_review.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+        Path('finam_snapshot_review.json').write_text(json.dumps(dict(diagnostics=diagnostics,ai_batches=results),ensure_ascii=False,indent=2))
+        if result['status']!='reviewed':
+            print('FINAM_AI_DEFERRED',len(packets)-i,flush=True)
+            break
+        import time
+        time.sleep(15)
     print('FINAM_AI_SUMMARY',json.dumps(dict(Counter(x['status'] for x in results))))
-    assert all(x['status']=='reviewed' for x in results)
+    print('FINAM_AI_COVERAGE',sum(len(x.get('reviews',[])) for x in results),len(packets))
 if __name__=='__main__': main()
