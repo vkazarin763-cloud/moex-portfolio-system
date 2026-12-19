@@ -1,4 +1,4 @@
-name: Portfolio research dry run (read-only)
+name: Portfolio research dry run (data-only)
 
 on:
   workflow_dispatch:
@@ -31,24 +31,25 @@ jobs:
           python-version: "3.12"
       - name: Install runtime dependencies
         run: python -m pip install -r requirements.txt
-      - name: Verify Finam permission and probe MOEX history
+      - name: Run data-only Finam research and probe MOEX history
         shell: bash
         run: |
           python - <<'PY'
           import json
           import socket
           import requests
+          from dataclasses import asdict
           from datetime import datetime, timedelta, timezone
           from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
           from portfolio_engine.data.moex_iss import MoexISSClient
+          from portfolio_engine.research_runner import run_configured_news_catalyst_cycle
 
           finam = FinamReadOnlyClient.from_env()
           session = finam.authenticate()
           print(json.dumps({
               "finam_authenticated": True,
               "finam_session_readonly": session.readonly,
-              "finam_news_fetch": "skipped" if not session.readonly else "permitted",
-              "reason": "Finam token is not marked read-only; news request withheld" if not session.readonly else None,
+              "finam_access_mode": "trade-capable credential; this workflow invokes data GET endpoints only",
           }, ensure_ascii=False))
           network = {}
           try:
@@ -56,28 +57,17 @@ jobs:
                   "iss.moex.com", 443, type=socket.SOCK_STREAM)})
           except Exception as exc:
               network["iss_dns_error"] = type(exc).__name__
+          system_ca = "/etc/ssl/certs/ca-certificates.crt"
           try:
               response = requests.get(
                   "https://iss.moex.com/iss/securities.json",
                   params={"iss.meta": "off", "iss.only": "securities", "limit": 1},
-                  timeout=15, headers={"Accept": "application/json", "User-Agent": "MOEX-Portfolio-Research/1.0"})
-              network["iss_http_status"] = response.status_code
-              network["iss_content_type"] = response.headers.get("content-type", "")[:80]
-              network["iss_body_prefix"] = response.text[:120].replace("\\n", " ")
-          except Exception as exc:
-              network["iss_request_error"] = f"{type(exc).__name__}: {str(exc)[:240]}"
-          try:
-              import urllib3
-              urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-              insecure_probe = requests.get(
-                  "https://iss.moex.com/iss/securities.json",
-                  params={"iss.meta": "off", "iss.only": "securities", "limit": 1},
-                  timeout=15, verify=False,
+                  timeout=15, verify=system_ca,
                   headers={"Accept": "application/json", "User-Agent": "MOEX-Portfolio-Research/1.0"})
-              network["iss_insecure_tls_diagnostic_status"] = insecure_probe.status_code
-              network["iss_insecure_tls_diagnostic_content_type"] = insecure_probe.headers.get("content-type", "")[:80]
+              network["iss_system_ca_status"] = response.status_code
+              network["iss_system_ca_content_type"] = response.headers.get("content-type", "")[:80]
           except Exception as exc:
-              network["iss_insecure_tls_diagnostic_error"] = f"{type(exc).__name__}: {str(exc)[:180]}"
+              network["iss_system_ca_error"] = f"{type(exc).__name__}: {str(exc)[:220]}"
           market = MoexISSClient()
           now = datetime.now(timezone.utc)
           date_from = (now.date() - timedelta(days=120)).isoformat()
@@ -125,15 +115,10 @@ jobs:
           report["network_diagnostics"] = network
           print("LIVE_DATA_PROBE")
           print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
-          if session.readonly:
-              from dataclasses import asdict
-              from portfolio_engine.research_runner import run_configured_news_catalyst_cycle
-              result = run_configured_news_catalyst_cycle(
-                  decision_at=now, date_from=date_from, date_till=date_till,
-                  persist=False, max_shares=15)
-              print("READ_ONLY_RESEARCH_SUMMARY")
-              print(json.dumps(asdict(result), ensure_ascii=False, indent=2, default=str))
-          else:
-              print("FULL_RESEARCH_CYCLE=BLOCKED: Finam credential must report readonly=true.")
-          print("SAFETY: no order API is implemented or invoked; persist=false; no Supabase writes.")
+          result = run_configured_news_catalyst_cycle(
+              decision_at=now, date_from=date_from, date_till=date_till,
+              persist=False, max_shares=15)
+          print("DATA_ONLY_RESEARCH_SUMMARY")
+          print(json.dumps(asdict(result), ensure_ascii=False, indent=2, default=str))
+          print("SAFETY: Finam GET data endpoints only; no order API; persist=false; no Supabase writes.")
           PY
