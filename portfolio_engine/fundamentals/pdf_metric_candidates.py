@@ -42,24 +42,101 @@ REQUIRED = ("revenue","net_income","total_assets","equity","total_debt","operati
 def norm(text):
     return " ".join(unicodedata.normalize("NFKC", text).casefold().replace("ё","е").split())
 
-# Require exactly two numeric columns, optionally preceded by a short note.
-# Thousands separators must be consistent. A dash is not silently made zero.
-NUMBER = r"(?:\(-?\d{1,3}(?:[ ,'\u2019]\d{3})+\)|\(-?\d+\)|-?\d{1,3}(?:[ ,'\u2019]\d{3})+|-?\d+)"
+# A number may be ungrouped or use one consistent thousands separator.
+# Never infer that adjacent financial columns form a single number.
+NUMBER = r"(?:-?\d+|-?\d{1,3}(?: \d{3})+|-?\d{1,3}(?:,\d{3})+|-?\d{1,3}(?:['’]\d{3})+)"
+NOTE = r"\d{1,2}(?:[,;]\s*\d{1,2})*"
 
 def parse_number(value):
-    return str(Decimal(value.replace(" ","").replace(",","").replace("'","").replace("’","").replace("(","-").replace(")","")))
+    value=norm(value)
+    negative=value.startswith("(") and value.endswith(")")
+    if negative:
+        value=value[1:-1]
+        if value.startswith("-"):
+            raise ValueError("Double negative")
+    if not re.fullmatch(NUMBER,value):
+        raise ValueError("Unrecognized integer cell")
+    digits=value.replace(" ","").replace(",","").replace("'","").replace("’","")
+    return str(Decimal(("-" if negative else "")+digits))
+
+def label_prefix(raw):
+    row=norm(raw)
+    for metric,labels in ALIASES.items():
+        for label in sorted(labels,key=len,reverse=True):
+            prefix=norm(label)+" "
+            if row.startswith(prefix):
+                return metric,label,row[len(prefix):]
+    return None
 
 def match_row(raw):
-    row=norm(raw)
-    for metric, labels in ALIASES.items():
-        for label in sorted(labels,key=len,reverse=True):
-            # Keep note-number ambiguity explicit instead of selecting a parse.
-            m=re.fullmatch(re.escape(norm(label))+r"\s+(?:(\d{1,2}(?:[,;]\s*\d{1,2})*)\s+)?("+NUMBER+r")\s+("+NUMBER+r")",row)
-            if m:
-                return {"metric":metric,"label":label,"note":m[1],
-                        "values_in_printed_order":[parse_number(m[2]),parse_number(m[3])],
-                        "raw_row":raw[:500]}
-    return None
+    """Flat-text fallback: enumerate all valid splits; refuse ambiguity."""
+    prefix=label_prefix(raw)
+    if prefix is None:
+        return None
+    metric,label,tail=prefix
+    tokens=tail.split()
+    if not 2<=len(tokens)<=12:
+        return None
+    interpretations=set()
+    for note_end in (0,1):
+        note=tokens[0] if note_end else None
+        if note is not None and not re.fullmatch(NOTE,note):
+            continue
+        for split in range(note_end+1,len(tokens)):
+            try:
+                first=parse_number(" ".join(tokens[note_end:split]))
+                second=parse_number(" ".join(tokens[split:]))
+            except ValueError:
+                continue
+            interpretations.add((note,first,second))
+    if len(interpretations)!=1:
+        return None
+    note,first,second=next(iter(interpretations))
+    return {"metric":metric,"label":label,"note":note,
+            "values_in_printed_order":[first,second],"raw_row":raw[:500],
+            "column_method":"unique_flat_split"}
+
+def match_positioned_row(words):
+    """Require two distinct numeric cell clusters; use coordinates, not greed."""
+    if len(words)<3:
+        return None
+    words=sorted(words,key=lambda w:w[0])
+    raw=" ".join(w[4] for w in words)
+    # A gap between financial columns is normally much larger than the
+    # whitespace between thousands groups. Keep bounding boxes as evidence.
+    widths=sorted((w[2]-w[0])/max(1,len(w[4])) for w in words if w[2]>w[0])
+    if not widths:
+        return None
+    gap=max(8.0,2.5*widths[len(widths)//2])
+    chunks=[]
+    for word in words:
+        if not chunks or word[0]-chunks[-1][-1][2]>gap:
+            chunks.append([word])
+        else:
+            chunks[-1].append(word)
+    if len(chunks)<3:
+        return None
+    def cell(items):
+        return " ".join(w[4] for w in items)
+    try:
+        values=[parse_number(cell(items)) for items in chunks[-2:]]
+    except ValueError:
+        return None
+    label_words=chunks[:-2]
+    note=None
+    prefix=norm(" ".join(cell(items) for items in label_words))
+    labels={norm(label):(metric,label) for metric,aliases in ALIASES.items() for label in aliases}
+    if prefix not in labels and len(label_words)>1 and re.fullmatch(NOTE,norm(cell(label_words[-1]))):
+        note=norm(cell(label_words[-1]))
+        prefix=norm(" ".join(cell(items) for items in label_words[:-1]))
+    if prefix not in labels:
+        return None
+    metric,label=labels[prefix]
+    boxes=[[round(min(w[0] for w in items),2),round(min(w[1] for w in items),2),
+            round(max(w[2] for w in items),2),round(max(w[3] for w in items),2)] for items in chunks[-2:]]
+    return {"metric":metric,"label":label,"note":note,
+            "values_in_printed_order":values,"raw_row":raw[:500],
+            "column_method":"separate_pdf_cells","numeric_cell_boxes":boxes}
 
 def page_context(text):
     text=norm(text)
@@ -78,7 +155,7 @@ def page_context(text):
     return {"table_hints":hints,"unit_hints":units,
             "years_present":[y for y in (2025,2024) if re.search(r"\b"+str(y)+r"\b",text)]}
 
-def rows_from_words(words):
+def positioned_rows(words):
     groups=[]
     for word in sorted(words,key=lambda w:((w[1]+w[3])/2,w[0])):
         y=(word[1]+word[3])/2
@@ -86,7 +163,10 @@ def rows_from_words(words):
             groups.append((y,[word]))
         else:
             groups[-1][1].append(word)
-    return [" ".join(w[4] for w in sorted(items,key=lambda w:w[0])) for _,items in groups]
+    return [sorted(items,key=lambda w:w[0]) for _,items in groups]
+
+def rows_from_words(words):
+    return [" ".join(w[4] for w in items) for items in positioned_rows(words)]
 
 def discover_candidates(content, *, source_sha256):
     import pymupdf
@@ -104,8 +184,10 @@ def discover_candidates(content, *, source_sha256):
                 continue
             pages_read+=1
             context=page_context(text)
-            for raw in rows_from_words(page.get_text("words")):
-                match=match_row(raw)
+            for words in positioned_rows(page.get_text("words")):
+                match=match_positioned_row(words)
+                if match is None:
+                    match=match_row(" ".join(w[4] for w in words))
                 if not match: continue
                 metric=match["metric"]
                 counts[metric]+=1
