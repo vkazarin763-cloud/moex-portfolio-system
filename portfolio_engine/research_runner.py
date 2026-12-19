@@ -184,6 +184,9 @@ class FundamentalResearchRunSummary:
     news_history_complete: bool
     news_history_warning: str | None
     assessments: tuple[FundamentalAssessment, ...]
+    disclosure_issuers_attempted: int = 0
+    disclosure_statements_ingested: int = 0
+    disclosure_ingestion_errors: tuple[str, ...] = ()
 
 
 def run_fundamental_research_cycle(
@@ -234,12 +237,21 @@ def run_fundamental_research_cycle(
         raise ValueError("disclosure_client is required when verified issuer mappings are supplied")
     if disclosure_client is not None and not issuer_mappings:
         raise ValueError("verified issuer mappings are required for disclosure ingestion")
+    ingestion_errors: list[str] = []
+    ingested_count = 0
     if issuer_mappings:
-        ingested = ingest_disclosure_statements(
-            issuer_mappings, disclosure_client, decision_at=decision_at,
-        )
-        for statement in ingested:
-            supplied[statement.instrument] = supplied.get(statement.instrument, ()) + (statement,)
+        for mapping in issuer_mappings:
+            try:
+                ingested = ingest_disclosure_statements(
+                    (mapping,), disclosure_client, decision_at=decision_at,
+                )
+                for statement in ingested:
+                    supplied[statement.instrument] = supplied.get(statement.instrument, ()) + (statement,)
+                ingested_count += len(ingested)
+            except Exception as exc:
+                # A portal outage or malformed issuer page must not suppress
+                # independent research for other verified issuers.
+                ingestion_errors.append(f"{mapping.secid}:{type(exc).__name__}")
     assessments = tuple(
         assess_fundamentals(share.secid, supplied.get(share.secid, ()), decision_at=decision_at)
         for share in eligible
@@ -275,4 +287,7 @@ def run_fundamental_research_cycle(
         news_history_complete=news_complete,
         news_history_warning=news_warning,
         assessments=assessments,
+        disclosure_issuers_attempted=len(issuer_mappings),
+        disclosure_statements_ingested=ingested_count,
+        disclosure_ingestion_errors=tuple(ingestion_errors),
     )
