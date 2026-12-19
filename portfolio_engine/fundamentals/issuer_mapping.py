@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
 import json
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 import re
 
 
@@ -87,8 +87,12 @@ class InstrumentIssuerMapping:
             raise ValueError("unsupported fundamental scoring profile")
         if self.disclosure_evidence_url:
             parsed = urlparse(self.disclosure_evidence_url)
-            if parsed.scheme != "https" or parsed.hostname != "www.e-disclosure.ru":
-                raise ValueError("disclosure evidence must use official e-disclosure HTTPS")
+            query = parse_qs(parsed.query)
+            if (parsed.scheme != "https" or parsed.hostname != "www.e-disclosure.ru"
+                    or parsed.path.casefold() != "/portal/files.aspx"
+                    or query.get("id") != [str(self.disclosure_company_id)]
+                    or query.get("type") != ["3"]):
+                raise ValueError("disclosure evidence must be the official Interfax RAS company index")
         if self.disclosure_evidence_excerpt and sha256(self.disclosure_evidence_excerpt.encode("utf-8")).hexdigest() != self.disclosure_evidence_sha256:
             raise ValueError("Interfax disclosure evidence excerpt SHA-256 mismatch")
 
@@ -124,7 +128,7 @@ def load_issuer_registry(
         raise ValueError("issuer registry mappings must be a list")
     result: list[InstrumentIssuerMapping] = []
     seen_secids: set[str] = set()
-    seen_inns: set[str] = set()
+    seen_inns: dict[str, tuple[str, str, str]] = {}
     for index, record in enumerate(records):
         if not isinstance(record, dict):
             raise ValueError(f"issuer registry record {index} must be an object")
@@ -167,8 +171,11 @@ def load_issuer_registry(
             raise ValueError(f"issuer registry record {index} is incomplete: {exc}") from exc
         if mapping.secid in seen_secids:
             raise ValueError(f"duplicate SECID in issuer registry: {mapping.secid}")
-        if issuer.inn in seen_inns:
-            raise ValueError(f"duplicate INN in issuer registry: {issuer.inn}")
+        identity_evidence = (
+            issuer.legal_name, issuer.evidence_url, issuer.evidence_sha256,
+        )
+        if issuer.inn in seen_inns and seen_inns[issuer.inn] != identity_evidence:
+            raise ValueError(f"conflicting issuer identity evidence for INN: {issuer.inn}")
         if issuer.verified_at > as_of:
             raise ValueError(f"future issuer verification timestamp: {mapping.secid}")
         if (mapping.disclosure_company_id is None or not mapping.disclosure_company_title
@@ -179,6 +186,6 @@ def load_issuer_registry(
         if as_of - issuer.verified_at > max_age:
             raise ValueError(f"stale issuer verification evidence: {mapping.secid}")
         seen_secids.add(mapping.secid)
-        seen_inns.add(issuer.inn)
+        seen_inns[issuer.inn] = identity_evidence
         result.append(mapping)
     return tuple(result)
