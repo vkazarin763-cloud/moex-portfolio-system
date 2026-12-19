@@ -148,7 +148,12 @@ class MoexISSClient:
             if not records:
                 break
             page_added = 0
-            for row in records:
+            for raw_row in records:
+                # ISS column labels are commonly uppercase on market-scoped
+                # securities tables (SECID, LISTLEVEL, BOARDID), while the
+                # global search endpoint historically used lowercase labels.
+                # Normalize this adapter's share rows before reading fields.
+                row = {str(name).lower(): value for name, value in raw_row.items()}
                 secid = row.get("secid")
                 if not secid:
                     continue
