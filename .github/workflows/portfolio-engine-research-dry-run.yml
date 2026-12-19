@@ -163,7 +163,7 @@ jobs:
           print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
           result = run_configured_news_catalyst_cycle(
               decision_at=now, date_from=date_from, date_till=date_till,
-              persist=False, max_shares=500, market_client=market, news_client=finam)
+              persist=False, max_shares=500, market_client=market, news_client=finam, shares=tuple(shares))
           print("DATA_ONLY_RESEARCH_SUMMARY")
           print(json.dumps(asdict(result), ensure_ascii=False, indent=2, default=str))
           print("SAFETY: Finam GET data endpoints only; no order API; persist=false; no Supabase writes.")
