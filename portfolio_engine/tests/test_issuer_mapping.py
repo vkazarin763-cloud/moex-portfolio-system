@@ -90,6 +90,14 @@ class IssuerMappingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate SECID"):
                 load_issuer_registry(path, as_of=datetime(2026, 12, 19, tzinfo=timezone.utc))
 
+    def test_committed_registry_evidence_hashes_and_mappings_validate(self):
+        registry = Path(__file__).parents[1] / "fundamentals" / "issuer_registry.json"
+        mappings = load_issuer_registry(
+            registry, as_of=datetime(2026, 12, 19, 12, tzinfo=timezone.utc),
+        )
+        self.assertEqual({item.secid for item in mappings}, {"GAZP", "SBER", "LKOH"})
+        self.assertEqual(len({item.issuer.inn for item in mappings}), 3)
+
     def test_missing_or_ambiguous_mapping_fails_closed(self):
         mapping = InstrumentIssuerMapping("GAZP", "RU0007661625", None, self.identity())
         with self.assertRaises(LookupError):
