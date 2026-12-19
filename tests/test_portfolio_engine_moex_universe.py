@@ -10,7 +10,7 @@ class _Response:
             "securities": {
                 "columns": [
                     "SECID", "SHORTNAME", "ISIN", "REGNUMBER", "EMITENT_ID",
-                    "PRIMARY_BOARDID", "MARKET", "ENGINE", "LOTSIZE",
+                    "BOARDID", "MARKET", "ENGINE", "LOTSIZE",
                     "CURRENCYID", "LISTLEVEL",
                 ],
                 "data": [[
@@ -43,5 +43,6 @@ def test_share_discovery_uses_market_table_with_listing_level():
     assert shares[0].listing_level == 1
     assert shares[0].primary_boardid == "TQBR"
     assert session.url.endswith("/engines/stock/markets/shares/securities.json")
+    assert session.params["primary_board"] == 1
     assert "group_by" not in session.params
     assert session.params["iss.only"] == "securities"
