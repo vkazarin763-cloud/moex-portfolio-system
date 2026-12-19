@@ -1,0 +1,172 @@
+name: Portfolio research dry run (data-only)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feature/autonomous-fundamental-portfolio-engine"
+    paths:
+      - ".github/workflows/portfolio-engine-research-dry-run.yml"
+      - "portfolio_engine/research_runner.py"
+      - "portfolio_engine/fundamentals/**"
+      - "portfolio_engine/data/moex_iss.py"
+      - "portfolio_engine/data/finam_news.py"
+      - "portfolio_engine/execution/finam_readonly.py"
+
+permissions:
+  contents: read
+
+jobs:
+  research-dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+      REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/autonomous-fundamental-portfolio-engine
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install runtime dependencies
+        run: python -m pip install -r requirements.txt -r portfolio_engine/requirements.txt
+      - name: Install Chromium for Interfax public report rendering
+        run: python -m playwright install chromium
+      - name: Install official Russian Trusted CA certificates
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ca-certificates curl openssl
+          mkdir -p "$RUNNER_TEMP/moex-ca" "$RUNNER_TEMP/moex-ca-install"
+          cd "$RUNNER_TEMP/moex-ca"
+          curl --fail --show-error --location --retry 3 https://gu-st.ru/content/downloads/Russian_Trusted_Root_CA.cer -o Russian_Trusted_Root_CA.cer
+          curl --fail --show-error --location --retry 3 https://gu-st.ru/content/downloads/Russian_Trusted_Sub_CA.cer -o Russian_Trusted_Sub_CA.cer
+          curl --fail --show-error --location --retry 3 https://gu-st.ru/content/downloads/Russian_Trusted_Sub_CA_2024.cer -o Russian_Trusted_Sub_CA_2024.cer
+          for cert in Russian_Trusted_Root_CA Russian_Trusted_Sub_CA Russian_Trusted_Sub_CA_2024; do
+            if openssl x509 -in "$cert.cer" -noout >/dev/null 2>&1; then
+              openssl x509 -in "$cert.cer" -out "$RUNNER_TEMP/moex-ca-install/$cert.crt"
+            else
+              openssl x509 -inform DER -in "$cert.cer" -out "$RUNNER_TEMP/moex-ca-install/$cert.crt"
+            fi
+          done
+          sudo cp "$RUNNER_TEMP"/moex-ca-install/*.crt /usr/local/share/ca-certificates/
+          sudo update-ca-certificates
+      - name: Verify MOEX ISS TLS with НУЦ certificate validation enabled
+        run: |
+          python - <<'PY'
+          import requests
+          from requests.adapters import HTTPAdapter
+          from urllib3.util.retry import Retry
+
+          retry = Retry(
+              total=4, connect=4, read=2, backoff_factor=1.5,
+              status_forcelist=(429, 500, 502, 503, 504),
+              allowed_methods=frozenset({"GET"}),
+          )
+          session = requests.Session()
+          session.mount("https://", HTTPAdapter(max_retries=retry))
+          response = session.get(
+              "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json",
+              params={"iss.meta": "off", "iss.only": "securities", "limit": 1},
+              timeout=(30, 45),
+          )
+          response.raise_for_status()
+          print("MOEX ISS TLS verified with Russian Trusted CA; HTTP", response.status_code)
+          print("Returned market-share rows:", len(response.json().get("securities", {}).get("data", [])))
+          PY
+      - name: Run data-only Finam research and probe MOEX history
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import socket
+          import requests
+          from dataclasses import asdict
+          from datetime import datetime, timedelta, timezone
+          from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
+          from portfolio_engine.data.moex_iss import MoexISSClient
+          from portfolio_engine.research_runner import run_configured_news_catalyst_cycle
+
+          finam = FinamReadOnlyClient.from_env()
+          session = finam.authenticate()
+          print(json.dumps({
+              "finam_authenticated": True,
+              "finam_session_readonly": session.readonly,
+              "finam_access_mode": "trade-capable credential; this workflow invokes data GET endpoints only",
+          }, ensure_ascii=False))
+          network = {}
+          try:
+              network["iss_dns"] = sorted({item[4][0] for item in socket.getaddrinfo(
+                  "iss.moex.com", 443, type=socket.SOCK_STREAM)})
+          except Exception as exc:
+              network["iss_dns_error"] = type(exc).__name__
+          try:
+              response = requests.get(
+                  "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json",
+                  params={"iss.meta": "off", "iss.only": "securities", "limit": 1},
+                  timeout=(30, 45),
+              )
+              network["iss_tls_verified_status"] = response.status_code
+              network["iss_content_type"] = response.headers.get("content-type", "")[:80]
+          except Exception as exc:
+              network["iss_request_error"] = f"{type(exc).__name__}: {str(exc)[:220]}"
+          market = MoexISSClient()
+          now = datetime.now(timezone.utc)
+          date_from = (now.date() - timedelta(days=120)).isoformat()
+          date_till = now.date().isoformat()
+          report = {
+              "moex_discovered_shares": "not_tested",
+              "moex_listing_1_3_candidates_in_sample": "not_tested",
+              "share_universe_error": None,
+              "benchmark_history": "not_tested",
+              "sample_share_history": "not_tested",
+              "sample_share_quote": "not_tested",
+          }
+          try:
+              shares = market.search_shares(limit=500)
+              eligible = [s for s in shares if s.listing_level in (1, 2, 3)
+                          and s.lot_size and s.lot_size > 0 and s.primary_boardid]
+              report["moex_discovered_shares"] = len(shares)
+              report["moex_listing_1_3_candidates_in_sample"] = len(eligible)
+          except Exception as exc:
+              shares, eligible = (), []
+              report["share_universe_error"] = str(exc)[:180]
+          try:
+              benchmark = market.get_daily_candles(
+                  "IMOEX", date_from=date_from, date_till=date_till, market="index")
+              report["benchmark_history"] = {"status": "ok", "candles": len(benchmark)}
+          except Exception as exc:
+              report["benchmark_history"] = {"status": "error", "type": type(exc).__name__}
+          if eligible:
+              share = eligible[0]
+              report["sample_secid"] = share.secid
+              try:
+                  candles = market.get_daily_candles(
+                      share.secid, date_from=date_from, date_till=date_till, market="shares")
+                  report["sample_share_history"] = {"status": "ok", "candles": len(candles)}
+              except Exception as exc:
+                  report["sample_share_history"] = {"status": "error", "type": type(exc).__name__}
+              try:
+                  quote = market.get_share_quote(share.secid, share.primary_boardid)
+                  report["sample_share_quote"] = {
+                      "status": "ok", "has_last": quote.last is not None,
+                      "has_bid": quote.bid is not None, "has_offer": quote.offer is not None,
+                  }
+              except Exception as exc:
+                  report["sample_share_quote"] = {"status": "error", "type": type(exc).__name__}
+          report["network_diagnostics"] = network
+          print("LIVE_DATA_PROBE")
+          print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
+          result = run_configured_news_catalyst_cycle(
+              decision_at=now, date_from=date_from, date_till=date_till,
+              persist=False, max_shares=500, market_client=market, news_client=finam, shares=tuple(shares))
+          print("DATA_ONLY_RESEARCH_SUMMARY")
+          print(json.dumps(asdict(result), ensure_ascii=False, indent=2, default=str))
+          print("SAFETY: Finam GET data endpoints only; no order API; persist=false; no Supabase writes.")
+          PY
