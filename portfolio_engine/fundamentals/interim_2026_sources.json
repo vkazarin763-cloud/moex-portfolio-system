@@ -229,15 +229,16 @@
         },
         {
           "metric": "revenue",
-          "value": 446,
-          "yoy_pct_reported": 1,
-          "source_url": "https://rupec.ru/news/57908/",
+          "value": 446.1,
+          "yoy_pct_reported": -1,
+          "source_url": "https://www.interfax.ru/amp/1124667",
           "status": "secondary_only_not_accepted"
         }
       ],
       "limitations": [
         "Primary ZIP located but not extracted or reviewed; secondary metrics excluded from accepted data."
-      ]
+      ],
+      "primary_archive_url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230"
     }
   ],
   "limitations": [
