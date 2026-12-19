@@ -29,6 +29,7 @@ class FinancialStatement:
     source_url: str
     source_hash: str
     revision: int = 1
+    retrieval_url: str | None = None
 
     def __post_init__(self) -> None:
         if not self.issuer_id.strip() or not self.instrument.strip():
@@ -44,6 +45,10 @@ class FinancialStatement:
             raise ValueError("retrieval cannot precede original publication")
         if self.revision < 1:
             raise ValueError("revision must be positive")
+        if self.retrieval_url is not None:
+            retrieval = urlparse(self.retrieval_url)
+            if retrieval.scheme != "https" or not retrieval.hostname:
+                raise ValueError("retrieval_url must be HTTPS when supplied")
         if not self.currency.strip() or not self.unit.strip():
             raise ValueError("currency and measurement unit are required")
         parsed_url = urlparse(self.source_url)
