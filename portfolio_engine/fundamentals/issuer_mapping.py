@@ -7,7 +7,9 @@ A mapping is usable only after its issuer identity and evidence have been review
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import json
 from urllib.parse import urlparse
 import re
 
@@ -74,3 +76,62 @@ def resolve_issuer(
     if len(matches) != 1:
         raise LookupError("issuer mapping is missing or ambiguous; manual verification required")
     return matches[0]
+
+
+
+def load_issuer_registry(
+    path: str | Path,
+    *,
+    as_of: datetime,
+    max_age: timedelta = timedelta(days=365),
+) -> tuple[InstrumentIssuerMapping, ...]:
+    """Load a reviewed JSON registry and reject stale, duplicate or weak evidence."""
+    if as_of.tzinfo is None or as_of.utcoffset() is None:
+        raise ValueError("as_of must be timezone-aware")
+    if max_age <= timedelta(0):
+        raise ValueError("max_age must be positive")
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+        raise ValueError("issuer registry schema_version must be 1")
+    records = payload.get("mappings")
+    if not isinstance(records, list):
+        raise ValueError("issuer registry mappings must be a list")
+    result: list[InstrumentIssuerMapping] = []
+    seen_secids: set[str] = set()
+    seen_inns: set[str] = set()
+    for index, record in enumerate(records):
+        if not isinstance(record, dict):
+            raise ValueError(f"issuer registry record {index} must be an object")
+        issuer_data = record.get("issuer")
+        if not isinstance(issuer_data, dict):
+            raise ValueError(f"issuer registry record {index} has no issuer object")
+        try:
+            verified_at = datetime.fromisoformat(issuer_data["verified_at"].replace("Z", "+00:00"))
+            issuer = IssuerIdentity(
+                inn=str(issuer_data["inn"]),
+                legal_name=str(issuer_data["legal_name"]),
+                evidence_url=str(issuer_data["evidence_url"]),
+                evidence_sha256=str(issuer_data["evidence_sha256"]),
+                verified_at=verified_at,
+                verification_method=str(issuer_data["verification_method"]),
+            )
+            mapping = InstrumentIssuerMapping(
+                secid=str(record["secid"]),
+                isin=str(record.get("isin") or ""),
+                emitent_id=record.get("emitent_id"),
+                issuer=issuer,
+            )
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise ValueError(f"issuer registry record {index} is incomplete: {exc}") from exc
+        if mapping.secid in seen_secids:
+            raise ValueError(f"duplicate SECID in issuer registry: {mapping.secid}")
+        if issuer.inn in seen_inns:
+            raise ValueError(f"duplicate INN in issuer registry: {issuer.inn}")
+        if issuer.verified_at > as_of:
+            raise ValueError(f"future issuer verification timestamp: {mapping.secid}")
+        if as_of - issuer.verified_at > max_age:
+            raise ValueError(f"stale issuer verification evidence: {mapping.secid}")
+        seen_secids.add(mapping.secid)
+        seen_inns.add(issuer.inn)
+        result.append(mapping)
+    return tuple(result)
