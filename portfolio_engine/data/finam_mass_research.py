@@ -22,6 +22,10 @@ def main():
     run=int(os.environ['GITHUB_RUN_ID'])
     fields=set('currency revenue net_income total_assets equity net_debt cfo fcf ebitda roe roa evebitda'.split())
     endpoint='/rest/v1/ls_finam_fundamental_snapshots'
+    prior=request(endpoint+'?as_of_date=eq.'+date+'&select=ticker')
+    done={x['ticker'] for x in prior}
+    ids=[t for t in ids if t not in done]
+    print('FINAM_RESUME',len(done),len(ids),flush=True)
     report=[]
     refresh()
     empty_streak=0
@@ -44,7 +48,12 @@ def main():
                     print('FINAM_DIAGNOSTIC',t,'mcp_error',flush=True)
                     raise ValueError('mcp_error')
                 d=json.loads(x['result']['content'][0]['text'])
-                assert d['security']['slug']=='MOEX:'+t and d['as_of_date']==date
+                if d.get('error') is not None:
+                    print('FINAM_DIAGNOSTIC',t,'provider_data_error',flush=True)
+                    raise ValueError('provider_data_error')
+                if (d.get('security') or {}).get('slug')!='MOEX:'+t or d.get('as_of_date')!=date:
+                    print('FINAM_DIAGNOSTIC',t,'identity_or_date_mismatch',flush=True)
+                    raise ValueError('identity_or_date_mismatch')
                 if d.get('error') is not None or d.get('unknown_metrics'):
                     print('FINAM_DIAGNOSTIC',t,'provider_data_error',flush=True)
                     raise ValueError('provider_data_error')
@@ -54,7 +63,8 @@ def main():
                     raise ValueError('missing_fields_or_currency')
                 assert all(type(v) in (int,float) and math.isfinite(v) for k,v in m.items() if k!='currency')
                 rows.append(dict(ticker=t,as_of_date=date,source_run_id=run,metrics=m))
-            except (AssertionError,KeyError,TypeError,ValueError,IndexError):
+            except (AssertionError,KeyError,TypeError,ValueError,IndexError) as e:
+                print('FINAM_VALIDATION_FAILURE',t,type(e).__name__,flush=True)
                 report.append(dict(ticker=t,status='incomplete'))
         if rows:
             request(endpoint,rows,{'Prefer':'resolution=ignore-duplicates,return=minimal'})
@@ -73,5 +83,5 @@ def main():
     assert sorted(x['ticker'] for x in report)==sorted(ids)
     from collections import Counter
     print('FINAM_MASS_SUMMARY',json.dumps(dict(Counter(x['status'] for x in report))))
-    assert any(x['status']=='saved' for x in report)
+    assert not ids or any(x['status']=='saved' for x in report)
 if __name__=='__main__': main()
