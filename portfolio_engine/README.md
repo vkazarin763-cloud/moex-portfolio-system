@@ -122,3 +122,12 @@ The additive SQL now includes `ls_virtual_short_marks`, with RLS enabled and
 Data API access restricted to the server role. The schema remains unapplied:
 the correct Supabase project must first be identified, backed up and explicitly
 migrated. Keep the service-role secret in a trusted server runtime only.
+
+
+## Independent fundamental research and execution gate
+
+The configured research runner now uses `run_fundamental_research_cycle`: it discovers the bounded listing-level 1-3 share universe, retrieves Finam news, and assesses only verified point-in-time `FinancialStatement` records. It does not request current quotes, daily candles, benchmark history or an open trading session. Missing statements and missing metric coverage are reported as `insufficient_fundamental_data`; no zero-filled metrics or synthetic company scores are produced.
+
+`portfolio_engine.fundamentals.research.assess_fundamentals` is the quote-independent evidence-coverage stage. `execution_gate` is a separate fail-closed check for the latest quote, timestamp freshness, primary board, spread, lot size and market session. The research runner intentionally reports execution as not evaluated; a separate just-in-time execution decision must invoke the gate immediately before any proposed order.
+
+Important current limitation: verified issuer-to-INN mappings are not yet populated, disclosure-document crawling is not yet wired into the runner, and XLSX metric candidates are not yet promoted into approved `FinancialStatement` records. Therefore the configured run currently gathers news and marks companies without supplied verified statements as insufficient, rather than pretending that a complete fundamental rating exists. No real orders or Supabase writes are introduced.
