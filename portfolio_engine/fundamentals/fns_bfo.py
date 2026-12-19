@@ -213,6 +213,7 @@ def parse_fns_bfo_text(
     source_hash: str,
     retrieved_at: datetime,
     decision_at: datetime,
+    retrieval_url: str | None = None,
 ) -> tuple[FinancialStatement, ...]:
     """Normalize annual RAS statements from extracted official FNS BFO text."""
     if decision_at.tzinfo is None or decision_at.utcoffset() is None:
@@ -284,6 +285,7 @@ def parse_fns_bfo_text(
             metrics=metrics,
             source_url=source_url,
             source_hash=source_hash,
+            retrieval_url=retrieval_url,
         ))
     return tuple(output)
 
@@ -295,6 +297,7 @@ def parse_fns_bfo_statements(
     source_url: str,
     retrieved_at: datetime,
     decision_at: datetime,
+    retrieval_url: str | None = None,
 ) -> tuple[FinancialStatement, ...]:
     if content.startswith(b"%PDF"):
         text = _extract_report_text(content)
@@ -309,6 +312,7 @@ def parse_fns_bfo_statements(
         text, mapping, source_url=source_url,
         source_hash=sha256(content).hexdigest(),
         retrieved_at=retrieved_at, decision_at=decision_at,
+        retrieval_url=retrieval_url,
     )
 
 
@@ -326,5 +330,6 @@ def ingest_fns_bfo_statements(
         statements.extend(parse_fns_bfo_statements(
             snapshot.content, mapping, source_url=snapshot.source_url,
             retrieved_at=snapshot.retrieved_at, decision_at=decision_at,
+            retrieval_url=snapshot.retrieval_url,
         ))
     return tuple(statements)
