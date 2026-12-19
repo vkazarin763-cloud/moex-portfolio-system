@@ -68,12 +68,22 @@ class FNSBFOTests(unittest.TestCase):
         self.assertEqual(current.unit, "thousand_RUB")
         self.assertEqual(current.published_at.date().isoformat(), "2026-12-19")
 
-    def test_same_day_export_is_not_used_before_end_of_day(self):
+    def test_same_day_export_uses_exact_first_observed_timestamp(self):
         same_day = datetime(2026, 12, 19, 12, tzinfo=timezone.utc)
-        with self.assertRaisesRegex(ValueError, "defer use until the next day"):
+        statements = parse_fns_bfo_text(
+            TEXT, self.mapping, source_url=self.url, source_hash="b" * 64,
+            retrieved_at=same_day, decision_at=same_day,
+        )
+        self.assertEqual(statements[0].published_at, same_day)
+        self.assertEqual(statements[0].retrieved_at, same_day)
+
+    def test_future_export_date_is_rejected(self):
+        next_day = datetime(2026, 12, 20, 12, tzinfo=timezone.utc)
+        with self.assertRaisesRegex(ValueError, "later than retrieval date"):
             parse_fns_bfo_text(
-                TEXT, self.mapping, source_url=self.url, source_hash="b" * 64,
-                retrieved_at=same_day, decision_at=same_day,
+                TEXT.replace("19.12.2026", "20.12.2026"), self.mapping,
+                source_url=self.url, source_hash="b" * 64,
+                retrieved_at=next_day, decision_at=next_day,
             )
 
     def test_wrong_issuer_in_pdf_is_rejected(self):
