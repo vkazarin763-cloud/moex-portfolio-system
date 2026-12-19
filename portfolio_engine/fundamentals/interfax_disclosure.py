@@ -212,7 +212,15 @@ class InterfaxDisclosureClient:
         self.max_archive_bytes = max_archive_bytes
         if not 1 <= max_archive_bytes <= MAX_ARCHIVE_BYTES:
             raise ValueError("Interfax archive size limit must be between 1 byte and 40 MiB")
-        self.session.headers.setdefault("User-Agent", "MOEX-Portfolio-Research/0.1 (read-only)")
+        self.session.headers.update({
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/131.0.0.0 Safari/537.36"
+            ),
+            "Accept-Language": "ru-RU,ru;q=0.9,en-US;q=0.8",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        })
 
     @staticmethod
     def company_url(company_id: int, reporting_basis: str = "RAS") -> str:
@@ -231,7 +239,10 @@ class InterfaxDisclosureClient:
         reporting_basis: str = "RAS",
     ) -> tuple[InterfaxAnnualDocument, ...]:
         url = self.company_url(company_id, reporting_basis)
-        response = self.session.get(url, timeout=self.timeout)
+        response = self.session.get(
+            url, timeout=self.timeout,
+            headers={"Referer": BASE_URL},
+        )
         response.raise_for_status()
         response.encoding = response.apparent_encoding or response.encoding
         return parse_interfax_annual_index(
