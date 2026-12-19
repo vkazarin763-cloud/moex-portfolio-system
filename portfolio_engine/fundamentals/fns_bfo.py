@@ -184,7 +184,7 @@ def parse_fns_bfo_statements(
     generated_date = datetime.strptime(generated.group(1), "%d.%m.%Y").date()
     observed_at = datetime.combine(generated_date, time(23, 59, 59), MOSCOW)
     if observed_at > decision_at:
-        raise ValueError("FNS BFO report was first observed after the decision timestamp")
+        raise ValueError("FNS BFO report export date is later than the decision date; defer use until the next day")
 
     balance = _section(text, "Бухгалтерский баланс", "Отчет о финансовых результатах")
     income = _section(text, "Отчет о финансовых результатах", "Отчет об изменениях капитала")
