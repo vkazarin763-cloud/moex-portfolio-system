@@ -55,7 +55,11 @@ jobs:
           client.authenticate()
           end=datetime.now(timezone.utc)
           events=client.get_all_news_history(end-timedelta(days=1),end,max_pages=20)
-          from portfolio_engine.data.news_issuer_candidates import headline_candidates
+          from portfolio_engine.data.news_issuer_candidates import headline_candidates, inventory_aliases, inventory_candidates, event_candidates
+          aliases=inventory_aliases(inventory['shares'])
+          expanded=Counter()
+          topics=Counter()
+          expanded_events=0
           inferred=Counter()
           inferred_events=0
           counts=Counter()
@@ -73,10 +77,17 @@ jobs:
               else:
                   counts['untagged']+=1
                   candidates=headline_candidates(e.title,tickers)
+                  extra=inventory_candidates(e.title,aliases)|inventory_candidates(e.text or '',aliases)|headline_candidates(e.text or '',tickers)
+                  combined=candidates|extra
+                  if combined:
+                      expanded_events+=1
+                      expanded.update(combined)
+                      topics.update(event_candidates(e.title+' '+(e.text or '')))
                   if candidates:
                       inferred_events+=1
                       inferred.update(candidates)
           print('FINAM_NEWS_HEADLINE_CANDIDATES',json.dumps(dict(events=inferred_events,by_ticker=dict(inferred),verified=False)))
+          print('FINAM_NEWS_EXPANDED',json.dumps(dict(alias_count=len(aliases),events=expanded_events,by_ticker=dict(expanded),topics=dict(topics),verified=False)))
           assert sum(counts.values())==len(events)
           print('FINAM_MOEX_NEWS_MATCH',json.dumps(dict(universe=len(tickers),events=len(events),counts=dict(counts),covered_tickers=len(coverage),by_ticker=dict(coverage)),ensure_ascii=False))
           PY

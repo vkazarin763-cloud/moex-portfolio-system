@@ -24,3 +24,31 @@ def headline_candidates(title, universe):
             if re.search(r"(?<!\w)"+re.escape(alias)+r"(?!\w)",normalized):
                 found.add(ticker)
     return found
+
+def normalize(value):
+    return " ".join(re.findall(r"[^\W_]+",value.casefold().replace("ё","е")))
+
+def inventory_aliases(shares):
+    """Use unique multiword exchange short names; reject ambiguous labels."""
+    owners={}
+    for row in shares:
+        name=normalize(row.get("shortname") or "")
+        if len(name)<8 or len(name.split())<2: continue
+        if name.split()[-1] in {"ап","ао","пао","п","прив","об"}: continue
+        owners.setdefault(name,set()).add(row["secid"])
+    return {name:next(iter(ids)) for name,ids in owners.items() if len(ids)==1}
+
+def inventory_candidates(text, aliases):
+    normalized=" "+normalize(text)+" "
+    return {ticker for name,ticker in aliases.items() if " "+name+" " in normalized}
+
+EVENT_PATTERNS={
+    "financial_reporting":r"отчетност|финансовые результат|мсфо|рсбу",
+    "dividends":r"дивиденд",
+    "debt":r"долговая нагрузка|дефолт|реструктуризац|погашение долга",
+    "sanctions":r"санкци",
+    "corporate_actions":r"реорганизац|выкуп акци|допэмисси|слияние|поглощение",
+}
+def event_candidates(text):
+    normalized=normalize(text)
+    return {label for label,pattern in EVENT_PATTERNS.items() if re.search(pattern,normalized)}
