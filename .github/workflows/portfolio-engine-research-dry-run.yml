@@ -8,6 +8,7 @@ on:
     paths:
       - "portfolio_engine/fundamentals/issuer_pdf_pilot.py"
       - "portfolio_engine/fundamentals/issuer_pdf_batch.py"
+      - "portfolio_engine/fundamentals/pdf_metric_candidates.py"
       - "portfolio_engine/fundamentals/issuer_document_collector.py"
       - "portfolio_engine/fundamentals/issuer_source_catalog.json"
       - ".github/workflows/portfolio-engine-research-dry-run.yml"

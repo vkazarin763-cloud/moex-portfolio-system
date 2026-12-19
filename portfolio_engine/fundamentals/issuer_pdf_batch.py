@@ -319,13 +319,25 @@ def inspect_one(ticker, meta, snapshot):
 def main():
     ROOT.mkdir(exist_ok=True)
     snapshots, inventory = collect_catalog(ROOT)
+    from portfolio_engine.fundamentals.pdf_metric_candidates import discover_candidates
     records = []
+    candidate_inventory = []
     for item in inventory["records"]:
         ticker=item["ticker"]
         snapshot=snapshots.get(ticker)
         if snapshot is None:
             records.append({"ticker":ticker,"status":"failed","attempts":item["attempts"]})
             continue
+        try:
+            candidate_report=discover_candidates(snapshot.content,source_sha256=snapshot.digest)
+            (ROOT/f"{ticker}_metric_candidates.json").write_text(json.dumps(candidate_report,ensure_ascii=False,indent=2),encoding="utf-8")
+            brief={k:v for k,v in candidate_report.items() if k!="candidates"}
+            candidate_inventory.append({"ticker":ticker,**brief})
+            # Keep log output bounded; show a few original matching rows for review.
+            print("METRIC_CANDIDATES",json.dumps({"ticker":ticker,**brief,
+                "examples":{k:v[:2] for k,v in candidate_report["candidates"].items()}},ensure_ascii=False))
+        except Exception as exc:
+            candidate_inventory.append({"ticker":ticker,"status":"candidate_extraction_failed","error":str(exc)[:240]})
         try:
             if ticker == "PHOR":
                 issuer_pdf_pilot.main(snapshot=snapshot)
@@ -337,6 +349,7 @@ def main():
         except Exception as exc:
             records.append({"ticker":ticker,"status":"downloaded_parse_blocked",
                             "source_sha256":snapshot.digest,"error":str(exc)[:240]})
+    (ROOT/"candidate_inventory.json").write_text(json.dumps(candidate_inventory,ensure_ascii=False,indent=2),encoding="utf-8")
     ranked = sorted((x for x in records if x["status"]=="scored"),
                     key=lambda x:Decimal(x["quality"]["score"]),reverse=True)
     summary = {"attempted":len(records), "scored":len(ranked),
