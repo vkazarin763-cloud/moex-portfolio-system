@@ -1,0 +1,38 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "ticker": "PHOR",
+  "period_start": "2025-01-01",
+  "period_end": "2025-12-31",
+  "retrieved_date": "2026-12-19",
+  "source_url": "https://ar2025.phosagro.ru/perfomance-review/financial-performance/",
+  "source_status": "official_html_table_reviewed_no_byte_hash",
+  "unit": "million RUB",
+  "metrics": {
+    "revenue": 573628,
+    "cost_of_sales": 347259,
+    "profit_for_period": 114243,
+    "ebitda": 176317,
+    "adjusted_ebitda": 199448,
+    "issuer_fcf": 21428,
+    "raw_materials": 113130,
+    "sulfur_and_sulfuric_acid": 41152,
+    "potassium_chloride": 26461,
+    "natural_gas": 22824,
+    "ammonia": 18895,
+    "ammonium_sulfate": 3798
+  },
+  "debt_schedule": {
+    "as_of": "2025-12-31",
+    "unit": "billion RUB",
+    "scheduled_2027_bank_loans": 2.4,
+    "scheduled_2027_bonds": 50.3,
+    "scheduled_2027_total": 52.7,
+    "limitations": "Original year-end 2025 schedule; subsequent debt issuance, repayment and repricing not reconciled, not current 2027 obligations."
+  },
+  "limitations": [
+    "Annual report is a dated reference; it does not verify the interim 2026 PDF or current debt composition.",
+    "Individual input costs are included in raw materials and cost of sales. Do not double count.",
+    "No extrapolation to 2027 without updated volumes, unit prices and scope."
+  ]
+}
