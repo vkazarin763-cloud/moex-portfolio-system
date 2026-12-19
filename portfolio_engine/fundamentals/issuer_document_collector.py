@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urljoin, urldefrag
+from html.parser import HTMLParser
 import json
 import re
 
@@ -19,6 +20,7 @@ ALLOWED_HOSTS = frozenset({
     "ar2025.phosagro.ru", "www.novatek.ru", "www.alrosa.ru", "www.nlmk.com",
     "storage.yandexcloud.net", "ar2025.rushydro.ru", "storage.ir.mts.ru",
     "www.x5.ru", "sustainability.polyus.com",
+    "ir.yandex.ru", "yastatic.net", "www.rusagrogroup.ru", "ir.ozon.com", "ir.ozone.ru",
 })
 
 
@@ -30,6 +32,8 @@ def validate_url(url):
         raise ValueError("Unapproved report URL")
     if p.hostname == "storage.yandexcloud.net" and not p.path.startswith("/storage.rushydro.ru/"):
         raise ValueError("Unapproved shared-storage path")
+    if p.hostname == "yastatic.net" and not p.path.startswith("/s3/ir-docs/"):
+        raise ValueError("Unapproved Yandex storage path")
 
 
 def load_catalog(path=CATALOG):
@@ -51,8 +55,13 @@ def load_catalog(path=CATALOG):
         urls=set()
         for source in sources:
             validate_url(source["url"])
-            if source["url"] in urls or source["kind"] not in {"financial_statements","annual_report"}:
+            if source["url"] in urls or source["kind"] not in {"financial_statements","annual_report","report_index"}:
                 raise ValueError("Duplicate or unknown source")
+            if source["kind"] == "report_index":
+                if not source.get("label") or not source.get("document_hosts"):
+                    raise ValueError("Index requires an exact label and approved document hosts")
+                if not set(source["document_hosts"]).issubset(ALLOWED_HOSTS):
+                    raise ValueError("Unapproved index document host")
             urls.add(source["url"])
     return issuers
 
@@ -108,11 +117,93 @@ def inspect_pdf(content):
         return len(doc),counts,classify_text_counts(counts)
 
 
+
+MAX_HTML_BYTES = 4 * 1024 * 1024
+
+
+class ReportLinks(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links = []
+        self.href = None
+        self.label = []
+        self.base = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "base" and self.base is None:
+            self.base = attrs.get("href")
+        if tag == "a":
+            self.href = attrs.get("href")
+            self.label = []
+
+    def handle_data(self, data):
+        if self.href is not None:
+            self.label.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "a" and self.href is not None:
+            self.links.append((self.href," ".join(self.label)))
+            self.href = None
+            self.label = []
+
+
+def normalized_label(value):
+    return " ".join(value.casefold().replace("ё","е").split())
+
+
+def discover_pdf(html, source):
+    """Match reviewed annual report link text, not a financial statement claim."""
+    parser = ReportLinks()
+    parser.feed(html)
+    base = source["url"]
+    if parser.base:
+        candidate_base = urldefrag(urljoin(base,parser.base))[0]
+        validate_url(candidate_base)
+        if urlparse(candidate_base).hostname != urlparse(base).hostname:
+            raise ValueError("Cross-host base tag")
+        base = candidate_base
+    label = normalized_label(source["label"])
+    matches = set()
+    for href,text in parser.links:
+        if normalized_label(text) != label:
+            continue
+        url = urldefrag(urljoin(base,href))[0]
+        p = urlparse(url)
+        if p.hostname not in source["document_hosts"] or not p.path.lower().endswith(".pdf"):
+            continue
+        validate_url(url)
+        matches.add(url)
+    if len(matches) != 1:
+        raise ValueError(f"Expected one approved annual PDF link, found {len(matches)}")
+    return next(iter(matches))
+
+
+def resolve_index(source):
+    validate_url(source["url"])
+    with requests.get(source["url"],timeout=(12,35),stream=True,allow_redirects=False) as response:
+        if response.status_code != 200:
+            raise RuntimeError(f"Index HTTP {response.status_code}")
+        data=bytearray()
+        for chunk in response.iter_content(chunk_size=65536):
+            data.extend(chunk)
+            if len(data)>MAX_HTML_BYTES:
+                raise ValueError("Index page exceeds size limit")
+        html=bytes(data).decode(response.encoding or "utf-8",errors="replace")
+    resolved=discover_pdf(html,source)
+    return {**source,"url":resolved,"kind":"financial_statements",
+            "discovery_index":source["url"],"index_sha256":sha256(data).hexdigest(),
+            "index_label":source["label"]}
+
+
 def collect_one(issuer, root):
     ticker=issuer["ticker"]
     attempts=[]
     for source in issuer["sources"]:
+        original_url=source["url"]
         try:
+            if source.get("kind") == "report_index":
+                source=resolve_index(source)
             content=fetch_bytes(source["url"])
             at=datetime.now(timezone.utc)
             digest=sha256(content).hexdigest()
@@ -123,7 +214,7 @@ def collect_one(issuer, root):
             attempts.append({"url":source["url"],"status":"downloaded","source_sha256":digest})
             return snapshot,attempts
         except Exception as exc:
-            attempts.append({"url":source["url"],"status":"failed","error":f"{type(exc).__name__}: {exc}"[:240]})
+            attempts.append({"url":original_url,"resolved_url":source["url"],"status":"failed","error":f"{type(exc).__name__}: {exc}"[:240]})
     return None,attempts
 
 

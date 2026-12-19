@@ -108,6 +108,51 @@
           "publication_url": "https://www.polyus.com/ru/investors/results-and-reports/2025/"
         }
       ]
+    },
+    {
+      "ticker": "YDEX",
+      "sources": [
+        {
+          "url": "https://ir.yandex.ru/MKPAO/financials",
+          "kind": "report_index",
+          "label": "Консолидированная финансовая отчётность за 2025 год",
+          "document_hosts": [
+            "yastatic.net"
+          ]
+        },
+        {
+          "url": "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf",
+          "kind": "financial_statements",
+          "publication_url": "https://ir.yandex.ru/MKPAO/financials"
+        }
+      ]
+    },
+    {
+      "ticker": "RAGR",
+      "sources": [
+        {
+          "url": "https://www.rusagrogroup.ru/ru/investoram/otchety-i-publikacii/finansovaja-otchetnost/",
+          "kind": "report_index",
+          "label": "Консолидированная отчетность ПАО \"Группа \"Русагро\" за 2025 год (PDF, 2,4 Мб)",
+          "document_hosts": [
+            "www.rusagrogroup.ru"
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "OZON",
+      "sources": [
+        {
+          "url": "https://ir.ozon.com/corporate-governance",
+          "kind": "report_index",
+          "label": "Консолидированная финансовая отчетность Общества, подготовленная в соответствии с МСФО, за 2025 год",
+          "document_hosts": [
+            "ir.ozon.com",
+            "ir.ozone.ru"
+          ]
+        }
+      ]
     }
   ]
 }

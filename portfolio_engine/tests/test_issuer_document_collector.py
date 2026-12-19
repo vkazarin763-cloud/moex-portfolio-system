@@ -10,7 +10,7 @@ from portfolio_engine.fundamentals import issuer_document_collector as c
 class CollectorTests(unittest.TestCase):
     def test_catalog_and_source_allowlist(self):
         items=c.load_catalog()
-        self.assertEqual(len(items),8)
+        self.assertGreaterEqual(len(items),11)
         self.assertEqual(len(next(x for x in items if x["ticker"]=="HYDR")["sources"]),2)
         for url in ("http://www.novatek.ru/a.pdf","https://example.com/a.pdf",
                     "https://storage.yandexcloud.net/other/a.pdf",
@@ -41,3 +41,19 @@ class CollectorTests(unittest.TestCase):
             p.write_text(json.dumps({"schema_version":1,"reporting_year":2025,"issuers":[row,row]}))
             with self.assertRaises(ValueError):
                 c.load_catalog(p)
+
+    def test_exact_annual_index_match(self):
+        source={"url":"https://ir.yandex.ru/MKPAO/financials",
+                "label":"Консолидированная финансовая отчётность за 2025 год",
+                "document_hosts":["yastatic.net"]}
+        html='<a href="https://yastatic.net/s3/ir-docs/q2.pdf">Промежуточная консолидированная финансовая отчётность за 2025 год</a><a href="https://yastatic.net/s3/ir-docs/fy.pdf">Консолидированная <span>финансовая отчетность</span> за 2025 год</a>'
+        self.assertEqual(c.discover_pdf(html,source),"https://yastatic.net/s3/ir-docs/fy.pdf")
+        with self.assertRaises(ValueError):
+            c.discover_pdf(html+'<a href="https://yastatic.net/s3/ir-docs/other.pdf">Консолидированная финансовая отчётность за 2025 год</a>',source)
+
+    def test_index_rejects_unapproved_link(self):
+        source={"url":"https://ir.yandex.ru/MKPAO/financials",
+                "label":"Годовая отчетность 2025","document_hosts":["yastatic.net"]}
+        for url in ("https://evil.example/report.pdf","https://yastatic.net/other/report.pdf","http://yastatic.net/s3/ir-docs/report.pdf"):
+            with self.assertRaises(ValueError):
+                c.discover_pdf(f'<a href="{url}">Годовая отчетность 2025</a>',source)
