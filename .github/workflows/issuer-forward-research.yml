@@ -1,0 +1,41 @@
+name: Issuer forward research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/issuer-forward-research.yml'
+      - 'portfolio_engine/fundamentals/issuer_forward_research.py'
+      - 'portfolio_engine/fundamentals/issuer_management_guidance_2026_12_19.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-information-refresh
+          run-id: 50531565520
+          github-token: ${{ github.token }}
+      - run: python -m portfolio_engine.fundamentals.issuer_forward_research
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f issuer_forward_research.md ]; then
+            cat issuer_forward_research.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issuer-forward-research
+          path: |
+            issuer_forward_research.json
+            issuer_forward_research.md
+          if-no-files-found: warn
