@@ -61,6 +61,7 @@ def main():
         fragments={str(j):raw[k:k+180] for j,k in enumerate(range(0,len(raw),180))}
         packets.append({"id":str(i),"tickers":x["matched_tickers"],"fragments":fragments})
     failures=[]
+    results=[]
     for provider in ("groq","gigachat"):
         try:
             reviews,model=call(packets,provider)
@@ -68,9 +69,9 @@ def main():
             failures.append({"provider":provider,"error":type(exc).__name__,"stage":str(exc) if type(exc) is ValueError and str(exc) in {"Envelope","Fields","Identity","Labels","Importance","Evidence","Missing review"} else "json_decode" if isinstance(exc,json.JSONDecodeError) else "transport_or_response"})
             continue
         result={"provider":provider,"model":model,"research_only":True,"reviews":[{**x,"source":rows[int(x["id"])]["source"],"news_id":rows[int(x["id"])]["news_id"],"version":rows[int(x["id"])]["version"],"content_sha256":rows[int(x["id"])]["content_sha256"],"url":rows[int(x["id"])]["url"],"tickers":rows[int(x["id"])]["matched_tickers"]} for x in reviews],"failures":failures}
-        Path("news_review.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
+        results.append(result)
         print("FINAM_NEWS_AI_REVIEW",json.dumps({"provider":provider,"model":model,"count":len(reviews),"impacts":[x["impact"] for x in reviews],"failures":failures}))
-        return
-    print("FINAM_NEWS_AI_UNAVAILABLE",json.dumps(failures))
-    raise RuntimeError("No validated review")
+    Path("news_review.json").write_text(json.dumps({"research_only":True,"results":results,"failures":failures},ensure_ascii=False,indent=2))
+    print("FINAM_NEWS_AI_COMPARISON",json.dumps({"successful":[r["provider"] for r in results],"failures":failures}))
+    if len(results)!=2: raise RuntimeError("Both providers must pass the comparison")
 if __name__=="__main__": main()
