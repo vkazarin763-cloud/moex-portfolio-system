@@ -97,12 +97,14 @@ def evaluate(rule, by_metric):
             "evidence_ids":refs,"predicates":tests,"hypothesis":hypothesis if triggered else None,"check":check}
 
 def attach_primary_evidence(packets,evidence):
-    ledger=json.loads(Path(__file__).with_name("focused_primary_evidence_2026_09_30.json").read_text(encoding="utf-8"))
-    if ledger.get("research_only") is not True or ledger.get("trading_enabled") is not False:
+    ledgers=[json.loads(Path(__file__).with_name(name).read_text(encoding="utf-8")) for name in (
+        "focused_primary_evidence_2026_09_30.json","issuer_release_text_evidence_2026_12_19.json")]
+    if any(ledger.get("research_only") is not True or ledger.get("trading_enabled") is not False for ledger in ledgers):
         raise ValueError("Invalid source ledger")
     by_ticker={p["ticker"]:p for p in packets}
     results=[]
-    for doc in ledger["documents"]:
+    documents=[(ledger,doc) for ledger in ledgers for doc in ledger["documents"]]
+    for ledger,doc in documents:
         t=doc["ticker"]
         packet=by_ticker[t]
         by_metric={f["data"].get("metric"):f for f in packet["facts"] if f["type"]=="financial"}
@@ -113,7 +115,8 @@ def attach_primary_evidence(packets,evidence):
         matched=[]; added=[]; unresolved=[]
         for m in doc["metrics"]:
             metric=m["metric"]
-            source={"source_run":ledger["source_run"],"source_job":ledger["source_job"],
+            source={"source_run":ledger.get("source_run"),"source_job":ledger.get("source_job"),
+                    "retrieved_date":ledger.get("retrieved_date"),"source_kind":ledger.get("source_kind","retrieved_document"),
                     "source_url":doc["source_url"],"source_sha256":doc["sha256"],
                     "verification_status":doc["status"],"metric_evidence":m}
             old=by_metric.get(metric)
@@ -134,6 +137,8 @@ def attach_primary_evidence(packets,evidence):
                     else:
                         change=(number(m["value"])/number(m["prior"])-1)*100
                         checks.append(abs(number(d["yoy_pct_reported"])-change)<=Decimal("0.06"))
+                if "quarter_change_pp" in d:
+                    checks.append("quarter_change_pp" in m and number(d["quarter_change_pp"])==number(m["quarter_change_pp"]))
                 ev=evidence[old["id"]]
                 ev["primary_source_comparison"]=source
                 if all(checks):
@@ -213,7 +218,7 @@ def main():
            "Полнота входного сбора: "+str(out["source_collection_complete"]),
            "Ошибки сбора: "+json.dumps(out["source_failures"],ensure_ascii=False),
            "Явные экономические правила; ИИ не вызывался. Условные гипотезы, не торговые сигналы.",
-           "Первичные раскрытия в этом запуске заново не загружались. SBER/GMKN и несверенные показатели X5 остаются предварительными; PHOR и X5 PDF требуют визуальной проверки. МТС: отдельные показатели сверены по ячейкам Databook."]
+           "Первичные раскрытия в этом запуске заново не загружались. Сбер и Норникель: отдельные цифры сверены с индексированным текстом пресс-релизов; полные отчёты ещё не получены. PHOR и X5 PDF требуют визуальной проверки. МТС: отдельные показатели сверены по ячейкам Databook."]
     for p in reviews:
         lines.extend(["","## "+p["ticker"]])
         for h in p["hypotheses"]:
