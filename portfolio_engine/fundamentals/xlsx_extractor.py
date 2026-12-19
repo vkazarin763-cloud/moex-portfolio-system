@@ -7,6 +7,8 @@ import re
 from openpyxl import load_workbook
 
 MAX_WORKBOOK_BYTES = 30 * 1024 * 1024
+FINANCIAL_LINE_CODES = {1300, 1410, 1510, 1600, 2110, 2400, 4100}
+
 ALIASES = {
     "revenue": ("выручка", "revenue", "доходы от реализации"),
     "net_income": ("чистая прибыль", "убыток за период", "net profit", "net income", "loss for the period"),
@@ -124,7 +126,11 @@ def extract_xlsx_metrics(content: bytes, *, max_bytes: int = MAX_WORKBOOK_BYTES)
                         value_start = index + 2
                     if metric is None:
                         continue
-                    for candidate in cells[value_start:]:
+                    for candidate_index, candidate in enumerate(cells[value_start:]):
+                        if candidate_index == 0:
+                            raw_code = str(candidate.value).strip()
+                            if raw_code.isdigit() and int(raw_code) in FINANCIAL_LINE_CODES:
+                                continue
                         value = _decimal(candidate.value)
                         if value is None:
                             continue
