@@ -88,7 +88,7 @@ class QuoteIndependentRunnerTests(unittest.TestCase):
             source_hash="b" * 64,
         )
         previous_financials = FinancialStatement(
-            issuer_id=issuer.inn, instrument="SBER", statement_type="IFRS",
+            issuer_id=issuer.inn, instrument="SBER", statement_type="RAS",
             period_start=datetime(2024, 1, 1, tzinfo=timezone.utc),
             period_end=datetime(2025, 1, 1, tzinfo=timezone.utc),
             published_at=datetime(2025, 3, 1, tzinfo=timezone.utc),
