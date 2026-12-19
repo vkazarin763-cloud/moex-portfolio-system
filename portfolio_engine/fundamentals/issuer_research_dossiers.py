@@ -73,7 +73,7 @@ def main():
         if d["observed_at"]!=refresh["observed_at"]: raise ValueError("Snapshot date mismatch")
     for d in (rules,valuation):
         if d["source_sha256"]!=h: raise ValueError("Snapshot identity mismatch")
-    if sector.get("source_sha256") not in (None,h): raise ValueError("Sector source mismatch")
+    if sector.get("source_sha256")!=h: raise ValueError("Sector source mismatch")
     baseline=index(refresh["profiles"])
     rmap=index(rules["reviews"]); vmap=index(valuation["profiles"])
     if {r["ticker"] for r in sector["rows"]}!=UNIVERSE: raise ValueError("Sector coverage mismatch")
