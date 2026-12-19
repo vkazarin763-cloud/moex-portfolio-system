@@ -1,0 +1,120 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "as_of": "2026-12-19",
+  "market_run": 50504990286,
+  "market_observed_at": "2026-12-19T15:29:00Z",
+  "method": "Manual source review and arithmetic. Market values use issued listed class counts, not verified current outstanding counts.",
+  "issuers": [
+    {
+      "ticker": "SBER",
+      "capital_source": "https://www.sberbank.com/ru/investor-relations/share-profile",
+      "classes": [
+        {
+          "ticker": "SBER",
+          "issued": 21586948000,
+          "quote": 270.24
+        },
+        {
+          "ticker": "SBERP",
+          "issued": 1000000000,
+          "quote": 270.95
+        }
+      ],
+      "issued_class_value_billion_rub": 6104.60682752,
+      "issued_count_matches": true,
+      "ttm": {
+        "period_end": "2026-09-30",
+        "metric": "IFRS group net income",
+        "unit": "billion RUB",
+        "fy2025": 1705.9,
+        "prior_ytd": 1307.3,
+        "current_ytd": 1529.9,
+        "value": 1928.5,
+        "ratio": 3.165468927933627,
+        "sources": [
+          "https://www.sberbank.com/ru/investor-relations/groupresults/ifrs_february26_reporting_for_the_4th_quarter",
+          "https://www.sberbank.com/ru/investor-relations/groupresults/msfo/msfo_2026_results_of_work_q3"
+        ]
+      },
+      "limitations": [
+        "Both listed classes counted once. Current treasury and attributable earnings not verified. Regulatory capital not used as book equity."
+      ]
+    },
+    {
+      "ticker": "X5",
+      "capital_source": "https://www.x5.ru/ru/investors/shares/",
+      "classes": [
+        {
+          "ticker": "X5",
+          "issued": 271572872,
+          "quote": 1959.5
+        }
+      ],
+      "issued_class_value_billion_rub": 532.147042684,
+      "issued_count_matches": true,
+      "ttm": {
+        "period_end": "2026-09-30",
+        "unit": "billion RUB",
+        "sources": [
+          "https://www.e-disclosure.ru/portal/event.aspx?EventId=xAcRcbUDkEONXjq-CPOe0GQ-B-B",
+          "https://www.e-disclosure.ru/portal/event.aspx?EventId=QJeiiGvDykiKD7sUoQK6Sg-B-B"
+        ],
+        "metrics": [
+          {
+            "metric": "revenue",
+            "fy2025": 4642.034,
+            "prior_ytd": 3404.069,
+            "current_ytd": 3791.522,
+            "value": 5029.487,
+            "ratio": 0.10580543158457313
+          },
+          {
+            "metric": "net_income_ifrs16",
+            "fy2025": 83.139,
+            "prior_ytd": 65.729,
+            "current_ytd": 51.354,
+            "value": 68.764,
+            "ratio": 7.738744731022047
+          },
+          {
+            "metric": "net_income_pre_ifrs16",
+            "fy2025": 94.803,
+            "prior_ytd": 76.403,
+            "current_ytd": 63.801,
+            "value": 82.201,
+            "ratio": 6.473729549324218
+          }
+        ]
+      },
+      "limitations": [
+        "Pre-IFRS16 profit not IFRS earnings. Current treasury and attributable earnings not verified."
+      ]
+    },
+    {
+      "ticker": "GMKN",
+      "capital_source": "https://nornickel.ru/investors/shareholders/listing/",
+      "classes": [
+        {
+          "ticker": "GMKN",
+          "issued": 15286339700,
+          "quote": 101.98
+        }
+      ],
+      "issued_class_value_billion_rub": 1558.900922606,
+      "issued_count_matches": true,
+      "prior_outstanding": {
+        "date": "2025-12-31",
+        "count": 15286339700,
+        "source": "https://ar2025.nornickel.ru/additional-information/financial-statements/"
+      },
+      "ttm": null,
+      "limitations": [
+        "2025 year-end outstanding count matches issued count but not independently verified at snapshot. USD earnings not combined with RUB market value."
+      ]
+    }
+  ],
+  "limitations": [
+    "Ratios are issued value over financial metric proxies, not validated company P/E or P/S. No target prices, recommendations, trade decisions or backtesting."
+  ]
+}
