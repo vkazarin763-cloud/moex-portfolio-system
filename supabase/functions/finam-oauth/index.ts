@@ -230,6 +230,14 @@ async function researchSchema(req:Request) {
     }
     return json({results});
   }
+  if(new URL(req.url).pathname.endsWith('/research-catalog')) {
+    const results=[];
+    for(const [name,args] of [['list_metric_history_dates',{start_date:'2024-07-01'}],['list_screener_metrics',{search:'revenue'}],['list_screener_metrics',{search:'net_income'}],['list_screener_metrics',{search:'ebitda'}],['list_screener_metrics',{search:'fcf'}]] as [string,Record<string,string>][]) {
+      const a=await rpc('tools/call',{name,arguments:args},token,init.sid,protocol);
+      results.push({name,args,result:a.result});
+    }
+    return json({results});
+  }
   return json({schemas});
 }
 
@@ -271,7 +279,7 @@ async function refreshResearch(req:Request) {
 Deno.serve(async(req:Request)=>{
   try{
     const url=new URL(req.url);
-    if(req.method==="POST"&&(url.pathname.endsWith("/finam-oauth/research-schema")||url.pathname.endsWith("/finam-oauth/research-pilot"))) return await researchSchema(req);
+    if(req.method==="POST"&&(url.pathname.endsWith("/finam-oauth/research-schema")||url.pathname.endsWith("/finam-oauth/research-pilot")||url.pathname.endsWith("/finam-oauth/research-catalog"))) return await researchSchema(req);
     if(req.method==="POST"&&url.pathname.endsWith("/finam-oauth/refresh-research")) return await refreshResearch(req);
     if(req.method==="POST"&&url.pathname.endsWith("/finam-oauth/prepare")) return await prepare(req);
     if(req.method==="GET"&&url.pathname.endsWith("/finam-oauth/start")) return await start(url);
