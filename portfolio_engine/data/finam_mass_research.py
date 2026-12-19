@@ -24,6 +24,7 @@ def main():
     endpoint='/rest/v1/ls_finam_fundamental_snapshots'
     report=[]
     refresh()
+    empty_streak=0
     for start in range(0,len(ids),10):
         group=ids[start:start+10]
         rows=[]
@@ -36,12 +37,21 @@ def main():
         for x in batch['results']:
             t=x['identifier']
             try:
-                assert not x['result'].get('isError')
+                if 'result' not in x:
+                    print('FINAM_DIAGNOSTIC',t,'provider_call_failed',flush=True)
+                    raise ValueError('provider_call_failed')
+                if x['result'].get('isError'):
+                    print('FINAM_DIAGNOSTIC',t,'mcp_error',flush=True)
+                    raise ValueError('mcp_error')
                 d=json.loads(x['result']['content'][0]['text'])
                 assert d['security']['slug']=='MOEX:'+t and d['as_of_date']==date
-                assert d['error'] is None and not d['unknown_metrics']
+                if d.get('error') is not None or d.get('unknown_metrics'):
+                    print('FINAM_DIAGNOSTIC',t,'provider_data_error',flush=True)
+                    raise ValueError('provider_data_error')
                 m=d['metrics']
-                assert set(m)==fields and m['currency']=='RUB'
+                if set(m)!=fields or m.get('currency')!='RUB':
+                    print('FINAM_DIAGNOSTIC',t,'missing_fields_or_currency',flush=True)
+                    raise ValueError('missing_fields_or_currency')
                 assert all(type(v) in (int,float) and math.isfinite(v) for k,v in m.items() if k!='currency')
                 rows.append(dict(ticker=t,as_of_date=date,source_run_id=run,metrics=m))
             except (AssertionError,KeyError,TypeError,ValueError,IndexError):
@@ -53,7 +63,13 @@ def main():
             report.extend(dict(ticker=x['ticker'],status='saved') for x in rows)
         print('FINAM_MASS_PROGRESS',start+len(group),len(ids),len(rows),flush=True)
         Path('finam_mass_report.json').write_text(json.dumps(report,indent=2))
-        time.sleep(1)
+        empty_streak=0 if rows else empty_streak+1
+        if empty_streak>=2:
+            report.extend(dict(ticker=t,status='deferred') for t in ids[start+len(group):])
+            Path('finam_mass_report.json').write_text(json.dumps(report,indent=2))
+            print('FINAM_CIRCUIT_BREAKER',flush=True)
+            break
+        time.sleep(3)
     assert sorted(x['ticker'] for x in report)==sorted(ids)
     from collections import Counter
     print('FINAM_MASS_SUMMARY',json.dumps(dict(Counter(x['status'] for x in report))))
