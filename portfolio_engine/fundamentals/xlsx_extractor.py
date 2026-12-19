@@ -104,9 +104,15 @@ def extract_xlsx_metrics(content: bytes, *, max_bytes: int = MAX_WORKBOOK_BYTES)
                         continue
                     label = _norm(cell.value)
                     metric = _metric(label)
+                    value_start = index + 1
+                    if (metric is None and label in {"баланс", "баланс (актив)", "баланс актив"}
+                            and index + 1 < len(cells)
+                            and str(cells[index + 1].value).strip() == "1600"):
+                        metric = "total_assets"
+                        value_start = index + 2
                     if metric is None:
                         continue
-                    for candidate in cells[index + 1:]:
+                    for candidate in cells[value_start:]:
                         value = _decimal(candidate.value)
                         if value is None:
                             continue
