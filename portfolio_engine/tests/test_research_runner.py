@@ -4,7 +4,10 @@ from decimal import Decimal as D
 
 from portfolio_engine.data.finam_news import FinamNewsEvent
 from portfolio_engine.data.moex_iss import MoexDailyCandle, MoexQuote, MoexShare
-from portfolio_engine.research_runner import run_news_catalyst_downside_cycle
+from portfolio_engine.research_runner import (
+    run_fundamental_research_cycle, run_news_catalyst_downside_cycle,
+)
+from portfolio_engine.fundamentals.issuer_mapping import InstrumentIssuerMapping, IssuerIdentity
 
 
 NOW = datetime(2026, 12, 18, 12, tzinfo=timezone.utc)
@@ -77,6 +80,28 @@ class ResearchRunnerTests(unittest.TestCase):
         self.assertEqual(result.persisted_trades, 1)
         self.assertEqual(len(store.saved), 1)
         self.assertEqual(store.saved[0][0].instrument, "SBER")
+
+    def test_disclosure_failure_is_reported_without_aborting_fundamental_scan(self):
+        class BrokenDisclosure:
+            def list_documents(self, inn):
+                raise ValueError("disclosure portal unavailable")
+
+        issuer = IssuerIdentity(
+            inn="7736050003", legal_name="ПАО Газпром",
+            evidence_url="https://bo.nalog.gov.ru/organizations-card/6622458",
+            evidence_sha256="a" * 64,
+            verified_at=NOW,
+            verification_method="official_registry",
+        )
+        mapping = InstrumentIssuerMapping("GAZP", "RU0007661625", None, issuer)
+        result = run_fundamental_research_cycle(
+            FakeMarket(), FakeNews(), decision_at=NOW,
+            issuer_mappings=(mapping,), disclosure_client=BrokenDisclosure(),
+        )
+        self.assertEqual(result.disclosure_issuers_attempted, 1)
+        self.assertEqual(result.disclosure_statements_ingested, 0)
+        self.assertEqual(result.disclosure_ingestion_errors, ("GAZP:ValueError",))
+        self.assertEqual(result.fundamental_assessed, 1)
 
     def test_persist_true_without_store_is_rejected(self):
         with self.assertRaises(ValueError):
