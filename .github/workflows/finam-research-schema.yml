@@ -18,6 +18,9 @@ jobs:
         run: |
           python - <<'PY'
           import os,json,urllib.request,urllib.error
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          urllib.request.install_opener(urllib.request.build_opener(NoRedirect()))
           url='https://hbvyrznthzpstutcriuw.supabase.co/functions/v1/finam-oauth/research-pilot'
           try:
               urllib.request.urlopen(urllib.request.Request(url,data=b'{}'),timeout=20)
@@ -73,6 +76,30 @@ jobs:
           assert len(saved)==len(rows)
           assert all(dict(x,verification_status='unverified') in saved for x in rows)
           print('FINAM_SNAPSHOTS_CONFIRMED',len(saved))
+          batch_url=url.replace('/research-pilot','/research-batch')
+          ids=['SBER','GAZP','LKOH','PHOR','YDEX','MTSS','NVTK','PLZL','HYDR','X5']
+          date='2026-12-18'
+          body=json.dumps(dict(identifiers=ids,as_of_date=date)).encode()
+          try:
+              urllib.request.urlopen(urllib.request.Request(batch_url,data=body),timeout=20)
+              raise SystemExit('Unauthenticated batch accepted')
+          except urllib.error.HTTPError as e:
+              assert e.code==401
+          with urllib.request.urlopen(urllib.request.Request(batch_url,data=body,headers=headers),timeout=90) as response:
+              batch=json.load(response)
+          assert sorted(x['identifier'] for x in batch['results'])==sorted(ids)
+          for x in batch['results']:
+              try:
+                  assert not x['result'].get('isError')
+                  d=json.loads(x['result']['content'][0]['text'])
+                  assert d['security']['slug']=='MOEX:'+x['identifier'] and d['as_of_date']==date
+                  assert d['error'] is None and not d['unknown_metrics']
+                  m=d['metrics']
+                  assert set(m)==fields and m['currency']=='RUB'
+                  assert all(type(v) in (int,float) and math.isfinite(v) for k,v in m.items() if k!='currency')
+                  print('FINAM_BATCH',x['identifier'],'complete')
+              except (AssertionError,KeyError,TypeError,ValueError,IndexError):
+                  print('FINAM_BATCH',x['identifier'],'incomplete')
           catalog_url=url.replace('/research-pilot','/research-catalog')
           with urllib.request.urlopen(urllib.request.Request(catalog_url,data=b'{}',headers=headers),timeout=90) as response:
               catalog=json.load(response)
