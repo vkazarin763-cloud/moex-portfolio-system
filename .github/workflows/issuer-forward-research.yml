@@ -7,6 +7,8 @@ on:
       - '.github/workflows/issuer-forward-research.yml'
       - 'portfolio_engine/fundamentals/issuer_forward_research.py'
       - 'portfolio_engine/fundamentals/issuer_management_guidance_2026_12_19.json'
+      - 'portfolio_engine/fundamentals/issuer_forward_drivers.py'
+      - 'portfolio_engine/fundamentals/x5_confirmed_bond_terms_2026_12_19.json'
 permissions:
   contents: read
   actions: read
@@ -22,9 +24,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: issuer-information-refresh
-          run-id: 50531565520
+          run-id: 50532559603
           github-token: ${{ github.token }}
-      - run: python -m portfolio_engine.fundamentals.issuer_forward_research
+      - run: |
+          python -m portfolio_engine.fundamentals.issuer_forward_research
+          python -m portfolio_engine.fundamentals.issuer_forward_drivers
       - name: Publish summary
         if: always()
         run: |
@@ -38,4 +42,6 @@ jobs:
           path: |
             issuer_forward_research.json
             issuer_forward_research.md
+            issuer_forward_drivers.json
+            issuer_forward_drivers.md
           if-no-files-found: warn
