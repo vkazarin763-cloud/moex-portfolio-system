@@ -28,6 +28,26 @@ def main():
     print('FINAM_RESUME',len(done),len(ids),flush=True)
     report=[]
     refresh()
+    # Bounded diagnostic: compare a previously successful ticker with a missing one.
+    for probe_date in (date,'2026-06-30'):
+        probe=request('/functions/v1/finam-oauth/research-batch',dict(identifiers=['SBER','BSPB'],as_of_date=probe_date))
+        for x in probe['results']:
+            try:
+                d=json.loads(x['result']['content'][0]['text'])
+                err=d.get('error')
+                # Only classify known public error concepts; never log raw provider text.
+                s=json.dumps(err,ensure_ascii=False).lower()
+                tags=[tag for tag,words in {
+                    'quota':['quota','limit','лимит','429','too many','rate'],
+                    'access':['access','permission','доступ','403','401','subscription','тариф'],
+                    'not_found':['not found','не найден','404'],
+                    'date':['date','дата','history','истори'],
+                    'server':['500','503','internal','unavailable','недоступ']
+                }.items() if any(w in s for w in words)]
+                print('FINAM_PROBE',x['identifier'],probe_date,'error_present',err is not None,'tags',tags,'error_type',type(err).__name__,flush=True)
+            except (KeyError,TypeError,ValueError,IndexError):
+                print('FINAM_PROBE',x['identifier'],probe_date,'invalid_response',flush=True)
+    return
     empty_streak=0
     for start in range(0,len(ids),10):
         group=ids[start:start+10]
