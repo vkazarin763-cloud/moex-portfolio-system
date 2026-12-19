@@ -205,9 +205,31 @@ async function callback(req:Request,url:URL) {
     return msg("Авторизация не завершена. Вернись в ChatGPT.",400,{"Set-Cookie":clearCookie});
   }
 }
+async function researchSchema(req:Request) {
+  if(!(await admin(req))) return msg("Unauthorized",401);
+  const rows=await db("GET",{id:"eq.2d2f2e16-ca60-4278-931b-63df8a6f470f",phase:"eq.authorized",select:"id,sealed",limit:"1"});
+  if(rows.length!==1) return msg("Authorization unavailable",409);
+  const tokens=await unseal(rows[0].id,"tokens",rows[0].sealed);
+  const token=textField(tokens.access_token,16000);
+  const init=await rpc("initialize",{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"moex-portfolio-research",version:"0.1"}},token);
+  const protocol=init.result.protocolVersion;
+  await rpc("notifications/initialized",undefined,token,init.sid,protocol,true);
+  const allowed=new Set(["search_securities","get_security_metrics","get_fundamental_overview","list_metric_history_dates","list_screener_metrics","get_dividend_history"]);
+  const schemas=[];
+  let cursor;
+  for(let i=0;i<5;i++){
+    const answer=await rpc("tools/list",cursor?{cursor}:{},token,init.sid,protocol);
+    for(const t of answer.result.tools) if(allowed.has(t.name)) schemas.push({name:t.name,inputSchema:t.inputSchema});
+    cursor=answer.result.nextCursor;
+    if(!cursor) break;
+  }
+  return json({schemas});
+}
+
 Deno.serve(async(req:Request)=>{
   try{
     const url=new URL(req.url);
+    if(req.method==="POST"&&url.pathname.endsWith("/finam-oauth/research-schema")) return await researchSchema(req);
     if(req.method==="POST"&&url.pathname.endsWith("/finam-oauth/prepare")) return await prepare(req);
     if(req.method==="GET"&&url.pathname.endsWith("/finam-oauth/start")) return await start(url);
     if(req.method==="GET"&&url.pathname.endsWith("/finam-oauth/callback")) return await callback(req,url);
