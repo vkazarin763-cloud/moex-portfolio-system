@@ -188,9 +188,11 @@ def parse_fns_bfo_text(
     if not generated:
         raise ValueError("FNS BFO PDF has no verifiable registry export date")
     generated_date = datetime.strptime(generated.group(1), "%d.%m.%Y").date()
-    observed_at = datetime.combine(generated_date, time(23, 59, 59), MOSCOW)
-    if observed_at > decision_at:
-        raise ValueError("FNS BFO report export date is later than the decision date; defer use until the next day")
+    if generated_date > retrieved_at.astimezone(MOSCOW).date():
+        raise ValueError("FNS BFO report export date is later than retrieval date")
+    # The PDF gives a date, not a time. Use the exact first-observed retrieval
+    # timestamp as the point-in-time availability boundary, never midnight.
+    observed_at = retrieved_at
 
     balance = _section(text, "Бухгалтерский баланс", "Отчет о финансовых результатах")
     income = _section(text, "Отчет о финансовых результатах", "Отчет об изменениях капитала")
