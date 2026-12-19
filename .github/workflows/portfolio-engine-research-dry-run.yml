@@ -65,7 +65,20 @@ jobs:
               network["iss_content_type"] = response.headers.get("content-type", "")[:80]
               network["iss_body_prefix"] = response.text[:120].replace("\\n", " ")
           except Exception as exc:
-              network["iss_request_error"] = type(exc).__name__
+              network["iss_request_error"] = f"{type(exc).__name__}: {str(exc)[:240]}"
+              if isinstance(exc, requests.exceptions.SSLError) else type(exc).__name__
+          try:
+              import urllib3
+              urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+              insecure_probe = requests.get(
+                  "https://iss.moex.com/iss/securities.json",
+                  params={"iss.meta": "off", "iss.only": "securities", "limit": 1},
+                  timeout=15, verify=False,
+                  headers={"Accept": "application/json", "User-Agent": "MOEX-Portfolio-Research/1.0"})
+              network["iss_insecure_tls_diagnostic_status"] = insecure_probe.status_code
+              network["iss_insecure_tls_diagnostic_content_type"] = insecure_probe.headers.get("content-type", "")[:80]
+          except Exception as exc:
+              network["iss_insecure_tls_diagnostic_error"] = f"{type(exc).__name__}: {str(exc)[:180]}"
           market = MoexISSClient()
           now = datetime.now(timezone.utc)
           date_from = (now.date() - timedelta(days=120)).isoformat()
