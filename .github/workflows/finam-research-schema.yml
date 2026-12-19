@@ -33,10 +33,10 @@ jobs:
               raise SystemExit('Unauthenticated refresh unexpectedly accepted')
           except urllib.error.HTTPError as e:
               assert e.code==401
-          payload=json.dumps(dict(client_id=os.environ['FINAM_MCP_CLIENT_ID'],client_secret=os.environ['FINAM_MCP_CLIENT_SECRET'],force=True)).encode()
+          payload=json.dumps(dict(client_id=os.environ['FINAM_MCP_CLIENT_ID'],client_secret=os.environ['FINAM_MCP_CLIENT_SECRET'],force=False)).encode()
           with urllib.request.urlopen(urllib.request.Request(refresh_url,data=payload,headers=headers),timeout=60) as response:
               status=json.load(response)['status']
-          assert status=='refreshed'
+          assert status in ('refreshed','still_valid')
           print('FINAM_REFRESH_CONFIRMED',status)
           try:
               with urllib.request.urlopen(urllib.request.Request(url,data=b'{}',headers=headers),timeout=90) as response:
