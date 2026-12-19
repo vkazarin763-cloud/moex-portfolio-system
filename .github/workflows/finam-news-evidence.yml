@@ -1,0 +1,67 @@
+name: Finam news evidence audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/finam-news-evidence.yml'
+      - 'portfolio_engine/data/finam_news_evidence.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Attribution regression checks
+        run: |
+          python - <<'PY'
+          from portfolio_engine.data.finam_news_evidence import normalize,mentions,classify,audit_old,evidence_for,digest,build
+          assert normalize('<p>ФосАгро&nbsp;ПАО</p><script>Лукойл</script><p>Дивиденды</p>') == 'ФосАгро ПАО\nДивиденды'
+          assert mentions(normalize('<a href="/MTSS/">ВТБ</a>')) == []
+          body='Полюс опубликовал отчетность.\nЛукойл выплатит дивиденды.'
+          for s in evidence_for(body,'PLZL'):
+              assert body[s['start']:s['end']] == s['text']
+          assert len(evidence_for(body,'PLZL')) == 1
+          assert audit_old({'ticker':'PLZL','review':{'evidence':'Лукойл выплатит дивиденды'}}) == 'missing_issuer_in_citation'
+          assert audit_old({'ticker':'MTSS','review':{'evidence':'МТС, ВТБ и другие компании'}}) == 'missing_event_in_citation'
+          assert classify({'source':'depositary'},'PHOR','ФосАгро - дивиденды','',False)['state'] == 'corporate_notice_candidate'
+          assert classify({'source':'finam'},'NVTK','Обзор дивидендов НОВАТЭК','НОВАТЭК выплатит дивиденды',False)['state'] == 'context_only'
+          assert classify({'source':'finam'},'MTSS','МТС Банк опубликовал отчетность','МТС Банк опубликовал отчетность',False)['state'] == 'context_only'
+          assert classify({'source':'finam'},'YDEX','Яндекс опубликовал отчетность','Яндекс опубликовал отчетность',True)['state'] == 'provider_moderation_deferred'
+          row={'source':'finam','news_id':1,'version':1,'title':'Полюс опубликовал отчетность','body':body,'body_sha256':digest(body),'published_at':'2026-12-01T00:00:00Z','tickers':['PLZL']}
+          raw={'research_only':True,'missing':[],'failed':[],'originals':[row]}
+          report=build(raw,{'research_only':True,'results':[]})
+          assert len(report['links']) == 1
+          assert report['links'][0]['state'] == 'issuer_event_candidate'
+          assert not report['links'][0]['economic_effect_verified']
+          try:
+              build({**raw,'originals':[row,{**row,'body':'changed'}]},{'research_only':True,'results':[]})
+          except ValueError:
+              pass
+          else:
+              raise AssertionError('Bad original accepted')
+          print('ATTRIBUTION_REGRESSION_OK')
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: news-originals
+          run-id: 50492749902
+          github-token: ${{ github.token }}
+          path: originals
+      - uses: actions/download-artifact@v4
+        with:
+          name: finam-issuer-news-review
+          run-id: 50492954056
+          github-token: ${{ github.token }}
+          path: previous
+      - run: python -m portfolio_engine.data.finam_news_evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issuer-news-evidence
+          path: issuer_news_evidence.json
+          if-no-files-found: error
