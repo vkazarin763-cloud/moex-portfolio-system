@@ -46,6 +46,29 @@ class FundamentalQualityScoringTests(unittest.TestCase):
         self.assertEqual(result.status, "insufficient_two_adjacent_annual_statements")
         self.assertIsNone(result.score)
 
+    def test_two_adjacent_quarters_do_not_count_as_two_annual_reports(self):
+        def quarter(start, end, published):
+            return FinancialStatement(
+                issuer_id="7736050003", instrument="GAZP", statement_type="IFRS",
+                period_start=start, period_end=end, published_at=published,
+                retrieved_at=published, currency="RUB", unit="million",
+                metrics={
+                    "revenue": D("100"), "net_income": D("10"),
+                    "total_assets": D("200"), "equity": D("80"),
+                    "total_debt": D("40"), "operating_cash_flow": D("12"),
+                },
+                source_url="https://www.disclosure.ru/quarter.xlsx",
+                source_hash="d" * 64,
+            )
+        first = quarter(datetime(2025, 1, 1, tzinfo=timezone.utc),
+                        datetime(2025, 4, 1, tzinfo=timezone.utc),
+                        datetime(2025, 5, 1, tzinfo=timezone.utc))
+        second = quarter(datetime(2025, 4, 1, tzinfo=timezone.utc),
+                         datetime(2025, 7, 1, tzinfo=timezone.utc),
+                         datetime(2025, 8, 1, tzinfo=timezone.utc))
+        result = score_fundamental_quality("GAZP", [first, second], decision_at=NOW)
+        self.assertEqual(result.status, "insufficient_two_adjacent_annual_statements")
+
     def test_rejects_non_positive_financial_denominators(self):
         previous = annual(2024, revenue="100", income="8", assets="200", equity="80", debt="40", cash="7")
         current = annual(2025, revenue="120", income="18", assets="230", equity="0", debt="35", cash="22")
