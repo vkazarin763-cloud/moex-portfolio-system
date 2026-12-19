@@ -1,0 +1,67 @@
+name: Finam news originals
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/finam-news-originals.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  originals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: news-shortlist
+          run-id: 50492422529
+          github-token: ${{ github.token }}
+      - run: |
+          python - <<'PY'
+          import json,hashlib
+          from datetime import datetime,timedelta,timezone
+          from pathlib import Path
+          from collections import defaultdict
+          from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
+          data=json.loads(Path('news_shortlist.json').read_text())
+          wanted=defaultdict(list)
+          days=set()
+          for ticker,rows in data['candidates'].items():
+              for r in rows:
+                  wanted[(r['source'],r['news_id'],r['version'])].append(ticker)
+                  dt=datetime.fromisoformat(r['published_at'])
+                  if dt.tzinfo is None: raise ValueError('Missing timezone')
+                  days.add(dt.astimezone(timezone.utc).date())
+          client=FinamReadOnlyClient.from_env()
+          client.authenticate()
+          found={}
+          failed=[]
+          for day in sorted(days):
+              start=datetime.combine(day,datetime.min.time(),tzinfo=timezone.utc)
+              try:
+                  events=client.get_all_news_history(start,start+timedelta(days=1),max_pages=20)
+                  for e in events:
+                      key=(e.source,e.news_id,e.version)
+                      if key not in wanted or e.deleted or not e.text: continue
+                      body=e.text
+                      found[key]={'source':e.source,'news_id':e.news_id,'version':e.version,'title':e.title,'body':body,'published_at':str(e.published_at),'body_sha256':hashlib.sha256(body.encode()).hexdigest(),'tickers':sorted(set(wanted[key])),'issuer_effect_verified':False}
+              except Exception as exc:
+                  failed.append({'day':str(day),'error':type(exc).__name__})
+          missing=[list(k) for k in wanted if k not in found]
+          Path('news_originals.json').write_text(json.dumps({'research_only':True,'originals':list(found.values()),'missing':missing,'failed':failed},ensure_ascii=False,indent=2))
+          print('ORIGINALS',len(found),'EXPECTED',len(wanted),'MISSING',len(missing),'FAILED_DAYS',len(failed))
+          if missing or failed: raise RuntimeError('Incomplete original retrieval')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: news-originals
+          path: news_originals.json

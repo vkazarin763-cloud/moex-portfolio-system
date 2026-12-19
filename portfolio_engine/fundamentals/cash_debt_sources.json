@@ -1,0 +1,128 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "as_of": "2026-12-19",
+  "issuers": [
+    {
+      "ticker": "MTSS",
+      "period_end": "2026-09-30",
+      "period_months": 9,
+      "source_url": "https://ir.mts.ru/news_and_events/corporate_releases/details/742458",
+      "net_debt": {
+        "value": "495.3",
+        "unit": "billion RUB",
+        "definition": "issuer net debt"
+      },
+      "leverage": {
+        "value": "1.6",
+        "definition": "issuer net debt / LTM OIBDA"
+      },
+      "limitations": [
+        "Mixed telecom and banking business. Cash flow and dividend coverage not yet verified on a consistent non-bank perimeter."
+      ]
+    },
+    {
+      "ticker": "NVTK",
+      "period_end": "2026-06-30",
+      "period_months": 6,
+      "source_url": "https://www.novatek.ru/ru/press/releases/index.php?from_24=2&id_4=2088&id_4=7822",
+      "net_debt": {
+        "value": "-43.511",
+        "prior": "108.379",
+        "unit": "billion RUB",
+        "definition": "issuer net debt/net cash"
+      },
+      "cash_flow": {
+        "operating": "172.249",
+        "prior_operating": "195.689",
+        "investment_outflow": "91.740",
+        "prior_investment_outflow": "76.439",
+        "unit": "billion RUB",
+        "definition": "operating cash flow minus cash capital expenditures"
+      },
+      "limitations": [
+        "Normalized EBITDA includes joint venture share; no constructed debt/EBITDA or EV/EBITDA. Negative net debt does not establish unrestricted cash availability."
+      ]
+    },
+    {
+      "ticker": "PHOR",
+      "period_end": "2026-09-30",
+      "period_months": 9,
+      "source_url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230",
+      "primary_extraction_run": 50497222471,
+      "secondary_observations": {
+        "source_url": "https://www.finam.ru/publications/item/fosagro-dorogaya-sera-davit-na-pribyl-dividendy-otkladyvayutsya-do-2027-goda-20261029-1020/",
+        "net_debt": "359.1",
+        "leverage": "2.5",
+        "status": "secondary_not_accepted"
+      },
+      "cash_flow": {
+        "investment_outflow": "59.442",
+        "prior_investment_outflow": "47.676",
+        "unit": "billion RUB",
+        "definition": "operating cash flow minus purchases of PPE and intangible assets",
+        "verification": "primary_pdf_text_pending_column_visual_review"
+      },
+      "limitations": [
+        "Extract operating flow and borrowing components from saved PDF text, not secondary estimates. No validated net debt or issuer FCF definition."
+      ]
+    },
+    {
+      "ticker": "PLZL",
+      "period_end": "2026-06-30",
+      "period_months": 6,
+      "source_url": "https://polyus.com/ru/media/press-releases/proizvodstvennye-i-finansovye-rezultaty-za-1-polugodie-2026-goda/?sphrase_id=676706",
+      "leverage": {
+        "value": "1.1",
+        "prior": "1.0",
+        "definition": "net debt including derivatives / adjusted EBITDA"
+      },
+      "cash_flow": {
+        "investment_outflow": "946",
+        "prior_investment_outflow": "932",
+        "unit": "million USD",
+        "definition": "issuer capex; no operating cash flow input"
+      },
+      "limitations": [
+        "Preserve USD. Do not mix derivatives-inclusive net debt ratio with other definitions."
+      ]
+    },
+    {
+      "ticker": "YDEX",
+      "period_end": "2026-09-30",
+      "period_months": 9,
+      "source_url": "https://ir.yandex.ru/financial-releases?report=q3&year=2026",
+      "net_debt": {
+        "value": "1.6",
+        "unit": "billion RUB",
+        "definition": "adjusted debt including specified leases minus cash and short-term deposits",
+        "components": {
+          "debt": "296.4",
+          "specified_leases": "23.4",
+          "cash_and_short_term_deposits": "318.2"
+        }
+      },
+      "leverage": {
+        "value": "0.005",
+        "definition": "adjusted net debt / LTM adjusted EBITDA"
+      },
+      "cash_flow": {
+        "operating": "226.7",
+        "prior_operating": "136.4",
+        "investment_outflow": "114.6",
+        "prior_investment_outflow": "86.9",
+        "unit": "billion RUB",
+        "definition": "operating cash flow minus PPE and intangible purchases"
+      },
+      "dividends_paid": {
+        "value": "83.8",
+        "prior": "30.1",
+        "unit": "billion RUB",
+        "definition": "consolidated cash dividends paid during YTD"
+      },
+      "limitations": [
+        "Unaudited; cash flow includes financial services customer deposit and lending movements. Cash-flow proxy is not distributable free cash flow. Adjusted debt omits some liabilities."
+      ]
+    }
+  ]
+}

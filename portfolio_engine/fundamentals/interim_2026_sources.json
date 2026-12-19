@@ -1,0 +1,301 @@
+{
+  "as_of": "2026-12-19",
+  "research_only": true,
+  "trading_enabled": false,
+  "method": "manual source review; not automatically extracted or audited; period and metric labels preserved",
+  "units_default": "billion RUB",
+  "issuers": [
+    {
+      "ticker": "MTSS",
+      "period_months": 9,
+      "period_end": "2026-09-30",
+      "comparison_end": "2025-09-30",
+      "published_at": "2026-11-20",
+      "source_url": "https://ir.mts.ru/news_and_events/corporate_releases/details/742458",
+      "source_kind": "issuer_financial_release",
+      "status": "reviewed_issuer_release",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 647.2,
+          "yoy_pct_reported": 10.7
+        },
+        {
+          "metric": "oibda",
+          "value": 238,
+          "yoy_pct_reported": 14.5
+        },
+        {
+          "metric": "group_net_income",
+          "value": 85.2,
+          "yoy_multiple_reported": 6.2
+        },
+        {
+          "metric": "net_debt",
+          "value": 495.3,
+          "as_of": "2026-09-30"
+        },
+        {
+          "metric": "net_debt_ltm_oibda",
+          "value": 1.6,
+          "unit": "ratio",
+          "as_of": "2026-09-30"
+        }
+      ],
+      "limitations": [
+        "Profit includes a subsidiary stake disposal; separate recurring earnings. Group includes banking."
+      ]
+    },
+    {
+      "ticker": "NVTK",
+      "period_months": 6,
+      "period_end": "2026-06-30",
+      "comparison_end": "2025-06-30",
+      "published_at": "2026-07-24",
+      "source_url": "https://www.novatek.ru/ru/press/releases/index.php?from_24=2&id_4=2088&id_4=7822",
+      "source_kind": "issuer_financial_release",
+      "status": "reviewed_issuer_release",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 836.336,
+          "prior": 804.32,
+          "yoy_pct_reported": 4
+        },
+        {
+          "metric": "normalized_ebitda_including_jv_share",
+          "value": 430.402,
+          "prior": 471.806,
+          "yoy_pct_reported": -8.8
+        },
+        {
+          "metric": "profit_attributable_to_shareholders",
+          "value": 218.664,
+          "prior": 225.697
+        },
+        {
+          "metric": "normalized_attributable_profit_ex_fx",
+          "value": 216.494,
+          "prior": 237.057,
+          "yoy_pct_reported": -8.7
+        },
+        {
+          "metric": "operating_cash_flow",
+          "value": 172.249,
+          "prior": 195.689
+        },
+        {
+          "metric": "cash_capex",
+          "value": 91.74,
+          "prior": 76.439
+        },
+        {
+          "metric": "net_debt",
+          "value": -43.511,
+          "prior": 108.379,
+          "as_of": "2026-06-30",
+          "prior_as_of": "2025-06-30"
+        }
+      ],
+      "limitations": [
+        "Disclosed condensed consolidated report; normalized metrics are not interchangeable with IFRS metrics."
+      ]
+    },
+    {
+      "ticker": "YDEX",
+      "period_months": 9,
+      "period_end": "2026-09-30",
+      "comparison_end": "2025-09-30",
+      "published_at": "2026-10-29",
+      "source_url": "https://ir.yandex.ru/financial-releases?report=q3&year=2026",
+      "source_kind": "issuer_financial_release",
+      "status": "reviewed_issuer_release",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 1170,
+          "yoy_pct_reported": 16
+        },
+        {
+          "metric": "adjusted_ebitda",
+          "value": 250,
+          "prior": 193,
+          "yoy_pct_reported": 30
+        },
+        {
+          "metric": "net_income",
+          "value": 135.9,
+          "prior": 40.1,
+          "yoy_pct_reported": 239
+        },
+        {
+          "metric": "adjusted_net_income",
+          "value": 128.1,
+          "prior": 87.9,
+          "yoy_pct_reported": 46
+        },
+        {
+          "metric": "adjusted_net_debt",
+          "value": 1.6,
+          "as_of": "2026-09-30"
+        },
+        {
+          "metric": "adjusted_net_debt_ltm_adjusted_ebitda",
+          "value": 0.005,
+          "unit": "ratio",
+          "as_of": "2026-09-30"
+        }
+      ],
+      "limitations": [
+        "Unaudited; disposal of Auto.ru contributes 25.7 bn RUB to adjustments; financial services affect cash flows."
+      ]
+    },
+    {
+      "ticker": "PLZL",
+      "period_months": 6,
+      "period_end": "2026-06-30",
+      "comparison_end": "2025-06-30",
+      "published_at": null,
+      "source_url": "https://polyus.com/upload/iblock/8e1/milxqayi605naflny25bt5veah8hfd7p.pdf",
+      "source_locator": "page 1, consolidated financial indicators table",
+      "source_kind": "issuer_financial_release_pdf",
+      "status": "reviewed_issuer_release",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 4674,
+          "prior": 3688,
+          "unit": "million USD",
+          "yoy_pct_reported": 27
+        },
+        {
+          "metric": "profit_for_period",
+          "value": 829,
+          "prior": 2018,
+          "unit": "million USD",
+          "yoy_pct_reported": -59
+        },
+        {
+          "metric": "capex",
+          "value": 946,
+          "prior": 932,
+          "unit": "million USD"
+        },
+        {
+          "metric": "total_cash_cost_per_ounce",
+          "value": 1069,
+          "prior": 653,
+          "unit": "USD/oz",
+          "yoy_pct_reported": 64
+        },
+        {
+          "metric": "gold_sold",
+          "value": 950,
+          "prior": 1189,
+          "unit": "thousand oz",
+          "yoy_pct_reported": -20
+        },
+        {
+          "metric": "net_debt_incl_derivatives_ltm_adjusted_ebitda",
+          "value": 1.1,
+          "prior": 1,
+          "unit": "ratio",
+          "as_of": "2026-06-30",
+          "prior_as_of": "2025-06-30"
+        }
+      ],
+      "limitations": [
+        "USD values not directly comparable with RUB annual report. Exact release publication date not established."
+      ]
+    },
+    {
+      "ticker": "PHOR",
+      "period_months": 9,
+      "period_end": "2026-09-30",
+      "comparison_end": "2025-09-30",
+      "published_at": "2026-10-23",
+      "source_url": "https://www.e-disclosure.ru/portal/files.aspx?id=573&type=4",
+      "issuer_index_url": "https://www.phosagro.ru/ori/phosagro/godovaya-i-promezhutochnaya-bukhgalterskaya-otchetnost-obshchestva/",
+      "source_kind": "issuer_statement_pdf_in_disclosure_archive",
+      "status": "reviewed_primary_pdf_text",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 446.061,
+          "prior": 441.736,
+          "source_page": 5,
+          "yoy_pct_calculated": 0.98,
+          "unit": "billion RUB"
+        },
+        {
+          "metric": "gross_profit",
+          "value": 133.029,
+          "prior": 182.054,
+          "source_page": 5,
+          "yoy_pct_calculated": -26.93,
+          "unit": "billion RUB"
+        },
+        {
+          "metric": "operating_profit",
+          "value": 77.07,
+          "prior": 115.32,
+          "source_page": 5,
+          "yoy_pct_calculated": -33.17,
+          "unit": "billion RUB"
+        },
+        {
+          "metric": "profit_for_period",
+          "value": 31.302,
+          "prior": 95.692,
+          "source_page": 5,
+          "yoy_pct_calculated": -67.29,
+          "unit": "billion RUB"
+        },
+        {
+          "metric": "profit_attributable_to_shareholders",
+          "value": 31.294,
+          "prior": 95.671,
+          "source_page": 8,
+          "yoy_pct_calculated": -67.29,
+          "unit": "billion RUB"
+        },
+        {
+          "metric": "purchase_of_ppe_and_intangibles",
+          "value": 59.442,
+          "prior": 47.676,
+          "source_page": 7,
+          "yoy_pct_calculated": 24.68,
+          "unit": "billion RUB"
+        }
+      ],
+      "secondary_observations": [
+        {
+          "metric": "profit_attributable_to_shareholders",
+          "value": 31.3,
+          "prior": 95.7,
+          "source_url": "https://www.kommersant.ru/doc/9059412",
+          "status": "superseded_by_primary_text"
+        },
+        {
+          "metric": "revenue",
+          "value": 446.1,
+          "yoy_pct_reported": -1,
+          "source_url": "https://www.interfax.ru/amp/1124667",
+          "status": "superseded_by_primary_text"
+        }
+      ],
+      "limitations": [
+        "Values reviewed against extracted PDF text in GitHub Actions logs; visual column-header validation is still pending. No audit opinion verified.",
+        "Secondary reports conflict with the primary revenue row; do not use secondary figures.",
+        "Profit for period and attributable profit are distinct; PPE/intangible purchases are not total capital expenditure."
+      ],
+      "primary_archive_url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230",
+      "source_locator": "PDF page 5: income statement; page 7: cash flow statement; page 8: changes in equity",
+      "primary_extraction_run": 50497222471,
+      "primary_artifact_id": 17313467673
+    }
+  ],
+  "limitations": [
+    "Mixed six and nine month periods; compare each issuer to identical prior period only. No annualization, ranking, trade decisions or market valuation."
+  ]
+}

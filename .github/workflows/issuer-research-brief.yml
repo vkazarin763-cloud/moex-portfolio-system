@@ -1,0 +1,127 @@
+name: Issuer research brief
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/issuer-research-brief.yml'
+      - 'portfolio_engine/fundamentals/current_event_verification_2026_12_19.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-current-research
+          run-id: 50506219746
+          github-token: ${{ github.token }}
+          path: base
+      - uses: actions/download-artifact@v4
+        with:
+          name: cbr-macro-snapshot
+          run-id: 50506422172
+          github-token: ${{ github.token }}
+          path: macro
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-current-news
+          run-id: 50506726373
+          github-token: ${{ github.token }}
+          path: news
+      - run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from datetime import datetime,date
+          from decimal import Decimal
+          def load(p):
+              d=json.loads(Path(p).read_text())
+              if d.get('research_only') is not True or d.get('trading_enabled') is not False:
+                  raise ValueError('Research only')
+              return d
+          base=load('base/issuer_current_research.json')
+          macro=load('macro/cbr_macro_snapshot.json')
+          news=load('news/issuer_current_news.json')
+          verified=load('portfolio_engine/fundamentals/current_event_verification_2026_12_19.json')
+          if not macro['complete'] or not news['complete'] or macro['errors'] or news['failures']:
+              raise ValueError('Incomplete current inputs')
+          if verified['news_run']!=50506726373 or base['as_of']!=verified['as_of']:
+              raise ValueError('Snapshot identity mismatch')
+          day=date.fromisoformat(base['as_of'])
+          if datetime.fromisoformat(macro['observed_at']).date()!=day or datetime.fromisoformat(news['end']).date()!=day:
+              raise ValueError('Mixed observation dates')
+          candidates=[r for r in news['links'] if r['eligible_for_human_review']]
+          keys={(r['ticker'],tuple(r['identity'])):r for r in candidates}
+          if len(keys)!=len(candidates): raise ValueError('Duplicate news link')
+          seen=set()
+          profiles={r['ticker']:r for r in base['profiles']}
+          if len(profiles)!=8: raise ValueError('Issuer coverage')
+          matches=0
+          additions=0
+          for e in verified['events']:
+              k=(e['ticker'],tuple(e['identity']))
+              if k not in keys or k in seen or e['event_verified'] is not True or e['economic_effect_verified'] is not False:
+                  raise ValueError('Unbound source or duplicate event')
+              seen.add(k)
+              p=profiles[e['ticker']]
+              old=e.get('existing_event_match')
+              if old:
+                  found=[r for r in p['corporate_events'] if all(r.get(a)==b for a,b in old.items())]
+                  if len(found)!=1: raise ValueError('Existing event not unique')
+                  found[0]['current_news_confirmation']=e
+                  matches+=1
+              else:
+                  p['corporate_events'].append(e)
+                  additions+=1
+          excluded=[]
+          unresolved=[]
+          for k,r in keys.items():
+              if k in seen: continue
+              row={a:r[a] for a in ('ticker','identity','title','published_at','state')}
+              if r['ticker']=='SBER' and 'сбербанк киб' in r['title'].casefold():
+                  excluded.append({**row,'reason':'distinct_legal_issuer_not_parent_event'})
+              else:
+                  unresolved.append({**row,'reason':'notice_not_independent_verified_event'})
+          rate=next(Decimal(r['value']) for r in macro['rows'] if r['metric']=='key_rate')
+          x5=[e for e in verified['events'] if e['ticker']=='X5']
+          annual_coupon=sum(Decimal(e['nominal_amount'])*(Decimal(e['coupon_pct']) if e['coupon_type']=='fixed' else rate+Decimal(e['spread_pp']))/100 for e in x5)
+          report={'research_only':True,'trading_enabled':False,'as_of':base['as_of'],
+              'profiles':list(profiles.values()),'macro_official':macro,'previous_macro_context':base['macro'],
+              'news_review':{'source_run':50506726373,'publications_seen':news['unique_publications_seen'],
+                 'documents':len(news['documents']),'candidates':len(candidates),'verified_links':len(seen),
+                 'new_unique_events':additions,'existing_event_confirmations':matches,
+                 'excluded':excluded,'unresolved':unresolved},
+              'conditional_calculations':[{'ticker':'X5','metric':'annual_gross_coupon_on_two_new_issues',
+                 'value_rub':str(annual_coupon),'key_rate_pct':str(rate),
+                 'assumptions':'Full-year outstanding nominal at unchanged key rate; no net interest or net debt inference.'}],
+              'source_runs':[50506219746,50506422172,50506726373],
+              'limitations':['Saved dated inputs; not live or scheduled. No scores, forecasts, trading or backtesting.',
+                'Market and financial limitations from source dossiers retained. Event confirmation does not establish economic impact.']}
+          Path('issuer_research_brief.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          lines=['# Research brief — '+report['as_of'],
+              'Read-only evidence; not a live feed or trading signal.',
+              '| Issuer | Corporate events | New verified events |','|---|---:|---:|']
+          for t,p in sorted(profiles.items()):
+              n=sum(e['ticker']==t and not e.get('existing_event_match') for e in verified['events'])
+              print('BRIEF_PROFILE',t,len(p['corporate_events']),n)
+              lines.append('| '+t+' | '+str(len(p['corporate_events']))+' | '+str(n)+' |')
+          lines+=['','## Official macro observations','| Metric | Value | Unit | Effective date |','|---|---:|---|---|']
+          for r in macro['rows']: lines.append('| '+' | '.join(str(r[k]) for k in ('metric','value','unit','effective_date'))+' |')
+          lines+=['','Verified news links: '+str(len(seen)), 'New unique events: '+str(additions),
+              'Existing event confirmations: '+str(matches),'Excluded legal-issuer mismatch: '+str(len(excluded)),
+              'Unresolved notices: '+str(len(unresolved)), 'X5 conditional annual gross coupon RUB: '+str(annual_coupon)]
+          Path('issuer_research_brief.md').write_text('\n'.join(lines)+'\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('\n'.join(lines)+'\n')
+          print('BRIEF_COVERAGE',len(profiles),len(macro['rows']),len(seen),additions,matches,len(excluded),len(unresolved))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issuer-research-brief
+          path: |
+            issuer_research_brief.json
+            issuer_research_brief.md
+          if-no-files-found: error

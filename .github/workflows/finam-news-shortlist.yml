@@ -1,0 +1,45 @@
+name: Finam news shortlist
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/finam-news-shortlist.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  shortlist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: news-coverage
+          run-id: 50491959492
+          github-token: ${{ github.token }}
+      - run: |
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          data=json.loads(Path('news_coverage.json').read_text())
+          if not data['complete']: raise ValueError('Incomplete history')
+          topics={'reporting':r'отч[её]тност|мсфо|рсбу|выручк|чистая прибыль|чистый убыток|ebitda','dividends':r'дивиденд','debt':r'реструктуризац|долгов|дефолт|кредитн','investment':r'капвложен|инвестпрограмм|строительств|запуск проект','sanctions':r'санкци|лицензи|ограничени','corporate':r'совет директоров|сделк|выкуп|реорганизац|поглощен'}
+          result={}
+          for ticker,rows in data['coverage'].items():
+              selected=[]
+              seen=set()
+              for row in sorted(rows,key=lambda x:x['published_at'],reverse=True):
+                  title=row['title'] or ''
+                  tags=[k for k,p in topics.items() if re.search(p,title,re.I)]
+                  if not tags or not (row['tagged'] or row['headline_candidate']): continue
+                  key=re.sub(r'\W+',' ',title.lower()).strip()
+                  if key in seen: continue
+                  seen.add(key)
+                  selected.append({**row,'topics':tags,'verified':False})
+              result[ticker]=selected
+              print('SHORTLIST',ticker,len(selected),'of',len(rows))
+          Path('news_shortlist.json').write_text(json.dumps({'research_only':True,'source_run':50491959492,'candidates':result},ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: news-shortlist
+          path: news_shortlist.json

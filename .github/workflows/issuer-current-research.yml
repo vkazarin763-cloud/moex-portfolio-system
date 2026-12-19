@@ -1,0 +1,47 @@
+name: Issuer current research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/issuer-current-research.yml'
+      - 'portfolio_engine/fundamentals/issuer_current_research.py'
+      - 'portfolio_engine/fundamentals/expansion_batch_2026_12_19.json'
+      - 'portfolio_engine/fundamentals/expansion_valuation_2026_12_19.json'
+      - 'portfolio_engine/fundamentals/macro_corporate_context_2026_12_19.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-comprehensive-research
+          run-id: 50502890422
+          github-token: ${{ github.token }}
+          path: base
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-market-snapshot
+          run-id: 50504990286
+          github-token: ${{ github.token }}
+          path: market
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-sensitivity-research
+          run-id: 50503485361
+          github-token: ${{ github.token }}
+          path: sensitivity
+      - run: |
+          python -m portfolio_engine.fundamentals.issuer_current_research
+          cat issuer_current_research.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issuer-current-research
+          path: |
+            issuer_current_research.json
+            issuer_current_research.md
+          if-no-files-found: error

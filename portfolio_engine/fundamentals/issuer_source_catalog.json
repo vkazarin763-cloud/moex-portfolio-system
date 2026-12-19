@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "reporting_year": 2025,
+  "issuers": [
+    {
+      "ticker": "PHOR",
+      "sources": [
+        {
+          "url": "https://ar2025.phosagro.ru/pdf-cutted/ru/ar/additional-information/consolidated-financial-statements/page.pdf",
+          "kind": "financial_statements",
+          "published": "2026-07-06",
+          "publication_url": "https://www.e-disclosure.ru/portal/files.aspx?id=573&type=2",
+          "identity_url": "https://www.moex.com/ru/listing/securities-cards.aspx?code=RU000A0JRKT8",
+          "inn": "7736216869",
+          "isin": "RU000A0JRKT8"
+        }
+      ]
+    },
+    {
+      "ticker": "NVTK",
+      "sources": [
+        {
+          "url": "https://www.novatek.ru/common/upload/doc/Novatek_FS_12m2025_RUS.pdf",
+          "publication_url": "https://www.novatek.ru/ru/investors/events/?id_4=7574",
+          "published": "2026-02-11",
+          "identity_url": "https://www.moex.com/ru/listing/securities-cards.aspx?code=1-02-00268-E",
+          "inn": "6316031581",
+          "isin": "RU000A0DKVS5",
+          "kind": "financial_statements"
+        }
+      ]
+    },
+    {
+      "ticker": "HYDR",
+      "sources": [
+        {
+          "url": "https://storage.yandexcloud.net/storage.rushydro.ru/iblock/585/585b9e66c710007219e59b4db582d559/IFRS%20RusHydro_2512_rus_bp.pdf",
+          "publication_url": "https://e-disclosure.ru/portal/files.aspx?id=8580&type=4",
+          "published": "2026-03-19",
+          "identity_url": "https://www.moex.com/ru/stocks/hydr",
+          "inn": "2460066195",
+          "isin": "RU000A0JPKH7",
+          "kind": "financial_statements"
+        },
+        {
+          "url": "https://ar2025.rushydro.ru/downloads/book/App6.pdf",
+          "kind": "financial_statements",
+          "publication_url": "https://ar2025.rushydro.ru/"
+        }
+      ]
+    },
+    {
+      "ticker": "MTSS",
+      "sources": [
+        {
+          "url": "https://storage.ir.mts.ru/mts-ir/images/documents/statements/MTS%20IFRS%20Cons%20FS%2024-25-rus.pdf",
+          "publication_url": "https://www.e-disclosure.ru/portal/files.aspx?id=236&type=4",
+          "published": "2026-03-18",
+          "identity_url": "https://www.moex.com/ru/listing/securities-cards.aspx?code=RU0007775219",
+          "inn": "7740000076",
+          "isin": "RU0007775219",
+          "kind": "financial_statements"
+        }
+      ]
+    },
+    {
+      "ticker": "X5",
+      "sources": [
+        {
+          "url": "https://www.x5.ru/wp-content/uploads/2026/03/auditorskoe-zaklyuchenie-i-finansovaya-otchetnost_pao-kcz-iks-5_2025.pdf",
+          "publication_url": "https://x5.ru/ru/investors/financial-statements/",
+          "published": "2026-03-20",
+          "kind": "financial_statements"
+        }
+      ]
+    },
+    {
+      "ticker": "ALRS",
+      "sources": [
+        {
+          "url": "https://www.alrosa.ru/upload/iblock/620/obrrs2cz6mzdxhmrej55992zgbmjklr0/ALROSA%20IFRS%202025%20RUS%20%28%D1%80%D0%B0%D1%81%D0%BA%D1%80%D1%8B%D0%B2%D0%B0%D0%B5%D0%BC%D0%B0%D1%8F%29.pdf",
+          "publication_url": "https://www.alrosa.ru/investors/results-reports/finance/2025/",
+          "published": "2026-02-27",
+          "kind": "financial_statements"
+        }
+      ]
+    },
+    {
+      "ticker": "NLMK",
+      "sources": [
+        {
+          "url": "https://www.nlmk.com/upload/iblock/42d/b1yrpmmy7ibgn3x249n41dxjhg3b6vzf/NLMK_IFRS_FS_4Q_2025_RUB_RUS_publichnaya_signed_on_the_original.pdf",
+          "publication_url": "https://www.nlmk.com/ru/about/governance/regulatory-disclosure/financial-statements/",
+          "published": "2026-03-26",
+          "identity_url": "https://www.moex.com/ru/stocks/nlmk",
+          "inn": "4823006703",
+          "isin": "RU0009046452",
+          "kind": "financial_statements"
+        }
+      ]
+    },
+    {
+      "ticker": "PLZL",
+      "sources": [
+        {
+          "url": "https://sustainability.polyus.com/upload/iblock/d6b/godovoy_obzor_pao_polyus_za_2025_god.pdf",
+          "kind": "annual_report",
+          "publication_url": "https://www.polyus.com/ru/investors/results-and-reports/2025/"
+        }
+      ]
+    },
+    {
+      "ticker": "YDEX",
+      "sources": [
+        {
+          "url": "https://ir.yandex.ru/MKPAO/financials",
+          "kind": "report_index",
+          "label": "Консолидированная финансовая отчётность за 2025 год",
+          "document_hosts": [
+            "yastatic.net"
+          ]
+        },
+        {
+          "url": "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf",
+          "kind": "financial_statements",
+          "publication_url": "https://ir.yandex.ru/MKPAO/financials"
+        }
+      ]
+    },
+    {
+      "ticker": "RAGR",
+      "sources": [
+        {
+          "url": "https://www.rusagrogroup.ru/ru/investoram/otchety-i-publikacii/finansovaja-otchetnost/",
+          "kind": "report_index",
+          "label": "Консолидированная отчетность ПАО \"Группа \"Русагро\" за 2025 год (PDF, 2,4 Мб)",
+          "document_hosts": [
+            "www.rusagrogroup.ru"
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "OZON",
+      "sources": [
+        {
+          "url": "https://ir.ozon.com/corporate-governance",
+          "kind": "report_index",
+          "label": "Консолидированная финансовая отчетность Общества, подготовленная в соответствии с МСФО, за 2025 год",
+          "document_hosts": [
+            "ir.ozon.com",
+            "ir.ozone.ru"
+          ]
+        }
+      ]
+    }
+  ]
+}

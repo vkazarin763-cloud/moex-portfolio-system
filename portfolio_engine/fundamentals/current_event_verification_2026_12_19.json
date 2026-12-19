@@ -1,0 +1,114 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "as_of": "2026-12-19",
+  "news_run": 50506726373,
+  "method": "Manual review of issuer disclosures and exchange record, matched to exact saved candidate identities.",
+  "events": [
+    {
+      "ticker": "X5",
+      "event_id": "X5-2026-12-15-bond-003P-25",
+      "identity": [
+        "finam",
+        415754,
+        13,
+        "69e81761985d2e568193b8c476fa22f4ea22e24d3883e196fcd1d1215347e4ef"
+      ],
+      "event_date": "2026-12-15",
+      "kind": "bond_placement",
+      "stage": "completed",
+      "legal_issuer": "ООО ИКС 5 ФИНАНС",
+      "series": "003P-25",
+      "nominal_amount": "10000000000",
+      "currency": "RUB",
+      "coupon_type": "floating",
+      "spread_pp": "1.3",
+      "offer_months": 26,
+      "source_url": "https://www.x5.ru/ru/news/x5-razmestila-korporativnye-obligaczii-na-summu-10-mlrd-rub/",
+      "limitations": [
+        "Gross financing; net debt effect not known."
+      ],
+      "event_verified": true,
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "X5",
+      "event_id": "X5-2026-12-16-bond-003P-26",
+      "identity": [
+        "finam",
+        415857,
+        14,
+        "b51480efc7afebc701911435b2e6ee9094acac185dd818f2efb455ff8f49a239"
+      ],
+      "event_date": "2026-12-16",
+      "kind": "bond_placement",
+      "stage": "completed",
+      "legal_issuer": "ООО ИКС 5 ФИНАНС",
+      "series": "003P-26",
+      "nominal_amount": "22000000000",
+      "currency": "RUB",
+      "coupon_type": "fixed",
+      "coupon_pct": "14.9",
+      "offer_months": 14,
+      "source_url": "https://www.x5.ru/ru/news/x5-razmestila-korporativnye-obligaczii-na-summu-22-mlrd-rub-3/",
+      "limitations": [
+        "Gross financing; net debt effect not known."
+      ],
+      "event_verified": true,
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "NVTK",
+      "event_id": "NVTK-2026-12-17-bond-001P-06",
+      "identity": [
+        "finam",
+        415964,
+        13,
+        "822b15696c708382e68ae047acbb69f42d0864a83f82176939f3821ebaff8688"
+      ],
+      "event_date": "2026-12-17",
+      "kind": "bond_placement",
+      "stage": "completed",
+      "legal_issuer": "ПАО НОВАТЭК",
+      "series": "001P-06",
+      "isin": "RU000A10GV19",
+      "nominal_amount": "3000000000",
+      "currency": "CNY",
+      "term_days": 1092,
+      "source_url": "https://www.e-disclosure.ru/portal/event.aspx?eventid=MW-CW6vlDF0mnKQ3YeMPmEQ-B-B",
+      "corroborating_url": "https://www.moex.com/n107293",
+      "limitations": [
+        "Coupon not reviewed. FX and net debt impact depend on use of proceeds and currency exposure."
+      ],
+      "event_verified": true,
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "GMKN",
+      "event_id": "GMKN-2026-12-18-budget",
+      "identity": [
+        "finam",
+        416084,
+        2,
+        "7711a46fe7619ff1999664bed55f227df0a22b40970e4410af40fa5060e66ba0"
+      ],
+      "event_date": "2026-12-18",
+      "kind": "budget",
+      "stage": "board_approved",
+      "source_url": "https://nornickel.ru/news-and-media/press-releases-and-news/sovet-direktorov-nornikelya-utverdil-byudzhet-na-2027-god/",
+      "existing_event_match": {
+        "ticker": "GMKN",
+        "kind": "budget",
+        "event_date": "2026-12-18"
+      },
+      "limitations": [
+        "Only approval confirmed; budget size and targets not verified. Do not count as a new independent event."
+      ],
+      "event_verified": true,
+      "economic_effect_verified": false
+    }
+  ],
+  "limitations": [
+    "No price forecasts or trade decisions."
+  ]
+}

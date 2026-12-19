@@ -1,0 +1,36 @@
+name: Issuer research report
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/issuer-research-report.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-combined-research
+          run-id: 50494038495
+          github-token: ${{ github.token }}
+      - run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          data=json.loads(Path('issuer_combined_research.json').read_text())
+          assert data['research_only'] and not data['trading_enabled']
+          lines=['# Issuer research evidence','Unverified news interpretations; no investment ranking.']
+          for p in data['profiles']:
+              lines.extend(['## '+p['instrument'],'Status: '+p['status'],'### Statement evidence','```json',json.dumps(p['statements'],ensure_ascii=False,indent=2),'```','### News evidence','```json',json.dumps(p['news'],ensure_ascii=False,indent=2),'```'])
+              print('PROFILE_DATA',json.dumps(p,ensure_ascii=False))
+          report='\n\n'.join(lines)
+          Path('issuer_research_report.md').write_text(report)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write(report)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issuer-research-report
+          path: issuer_research_report.md

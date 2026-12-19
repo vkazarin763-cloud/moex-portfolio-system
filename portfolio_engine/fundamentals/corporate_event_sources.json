@@ -1,0 +1,160 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "as_of": "2026-12-19",
+  "method": "Manual issuer-source review; candidate references are proposed links requiring identity validation against saved news evidence.",
+  "events": [
+    {
+      "event_id": "MTSS-2026-11-19-dividend",
+      "ticker": "MTSS",
+      "event_date": "2026-11-19",
+      "kind": "dividend",
+      "stage": "board_recommended",
+      "period": "9M2026",
+      "rub_per_share": "7",
+      "record_date": "2027-01-18",
+      "record_date_status": "proposed",
+      "source_url": "https://ir.mts.ru/news_and_events/corporate_releases/details/742454",
+      "candidate_ids": [
+        {
+          "source": "events",
+          "news_id": 10656,
+          "version": 5
+        }
+      ],
+      "notes": "Shareholder approval pending.",
+      "economic_effect_verified": false,
+      "payment_completion_verified": false,
+      "source_access": "public_disclosure_excerpt"
+    },
+    {
+      "event_id": "MTSS-2026-11-19-buyback",
+      "ticker": "MTSS",
+      "event_date": "2026-11-19",
+      "kind": "buyback_program",
+      "stage": "board_approved_program",
+      "maximum_rub_bn": "21.5",
+      "period": "2027",
+      "source_url": "https://ir.mts.ru/news_and_events/corporate_releases/details/742456",
+      "candidate_ids": [],
+      "notes": "Authorization does not prove execution.",
+      "economic_effect_verified": false,
+      "payment_completion_verified": false,
+      "source_access": "public_disclosure_excerpt"
+    },
+    {
+      "event_id": "NVTK-2026-09-30-dividend",
+      "ticker": "NVTK",
+      "event_date": "2026-09-30",
+      "kind": "dividend",
+      "stage": "shareholders_approved",
+      "period": "H12026",
+      "rub_per_share": "35.50",
+      "source_url": "https://www.novatek.ru/ru/investors/index.php?from_24=13&from_4=1&id_4=340&mode_20=event&mode_5=pdrm&quarter_3=1",
+      "candidate_ids": [],
+      "notes": "Issuer search-index evidence; full page retrieval failed. Payment completion not verified.",
+      "source_access": "indexed_excerpt_only",
+      "economic_effect_verified": false,
+      "payment_completion_verified": false
+    },
+    {
+      "event_id": "PHOR-2026-12-02-dividend",
+      "ticker": "PHOR",
+      "event_date": "2026-12-02",
+      "kind": "dividend",
+      "stage": "shareholders_approved",
+      "period": "9M2026",
+      "rub_per_share": "309",
+      "record_date": "2026-12-13",
+      "record_date_status": "approved",
+      "source_url": "https://www.e-disclosure.ru/portal/event.aspx?EventId=mGwCKrQuHkKzUWSV4WvODQ-B-B",
+      "candidate_ids": [
+        {
+          "source": "events",
+          "news_id": 11001,
+          "version": 2
+        }
+      ],
+      "notes": "Distribution from retained earnings as of 2025-12-31. Record date already passed at market snapshot. Payment completion not verified.",
+      "economic_effect_verified": false,
+      "payment_completion_verified": false,
+      "source_access": "public_disclosure_excerpt"
+    },
+    {
+      "event_id": "PLZL-2026-07-09-dividend-policy",
+      "ticker": "PLZL",
+      "event_date": "2026-07-09",
+      "published_at": "2026-07-13",
+      "kind": "dividend_policy",
+      "stage": "management_recommendation_noted",
+      "source_url": "https://polyus.com/ru/media/press-releases/uvedomlenie-o-resheniyakh-soveta-direktorov/",
+      "candidate_ids": [],
+      "notes": "Board took note of management recommendation to suspend dividends until 2030; not a binding decision for all future distributions.",
+      "economic_effect_verified": false,
+      "payment_completion_verified": false,
+      "source_access": "public_disclosure_excerpt"
+    },
+    {
+      "event_id": "YDEX-2026-09-09-dividend",
+      "ticker": "YDEX",
+      "event_date": "2026-09-09",
+      "kind": "dividend",
+      "stage": "shareholders_approved",
+      "period": "H12026",
+      "rub_per_share": "110",
+      "source_url": "https://ir.yandex.ru/financial-releases?report=q3&year=2026",
+      "candidate_ids": [],
+      "notes": "Historical approval; payment completion not independently verified.",
+      "economic_effect_verified": false,
+      "payment_completion_verified": false,
+      "source_access": "public_disclosure_excerpt"
+    },
+    {
+      "event_id": "YDEX-2026-12-10-dividend-outlook",
+      "ticker": "YDEX",
+      "event_date": "2026-12-10",
+      "kind": "dividend_outlook",
+      "stage": "management_guidance",
+      "period": "FY2026",
+      "minimum_expected_rub_per_share": "110",
+      "source_url": "https://ir.yandex.ru/press-releases?id=10-12-2026-01&year=2026",
+      "candidate_ids": [
+        {
+          "source": "events",
+          "news_id": 11071,
+          "version": 1
+        }
+      ],
+      "notes": "Final proposal pending financial results and corporate approvals.",
+      "economic_effect_verified": false,
+      "payment_completion_verified": false,
+      "source_access": "public_disclosure_excerpt"
+    },
+    {
+      "event_id": "YDEX-2026-12-10-ebitda-outlook",
+      "ticker": "YDEX",
+      "event_date": "2026-12-10",
+      "kind": "earnings_outlook",
+      "stage": "management_guidance",
+      "period": "FY2026",
+      "approx_adjusted_ebitda_rub_bn": "350",
+      "source_url": "https://ir.yandex.ru/press-releases?id=10-12-2026-01&year=2026",
+      "candidate_ids": [
+        {
+          "source": "events",
+          "news_id": 11070,
+          "version": 2
+        }
+      ],
+      "notes": "Approximate forward guidance, not realized financial result.",
+      "economic_effect_verified": false,
+      "payment_completion_verified": false,
+      "source_access": "public_disclosure_excerpt"
+    }
+  ],
+  "limitations": [
+    "No forecast dividend yield or signal; historical and future events remain separate.",
+    "No inference from absence of candidates.",
+    "Do not double count depositary notices or separate headlines for the same corporate decision."
+  ]
+}

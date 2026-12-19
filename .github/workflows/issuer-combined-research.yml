@@ -1,0 +1,49 @@
+name: Issuer combined research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/issuer-combined-research.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  combine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: finam-issuer-news-review
+          run-id: 50492954056
+          github-token: ${{ github.token }}
+      - run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from portfolio_engine.fundamentals.fundamental_review import load_public_rows,build_packets
+          news=json.loads(Path('news_review.json').read_text())
+          if news['research_only'] is not True: raise ValueError('Research only')
+          packets=build_packets(load_public_rows())
+          profiles=[]
+          for ticker in ('MTSS','NVTK','PHOR','PLZL','YDEX'):
+              statements=[p for p in packets if p['instrument']==ticker]
+              reviews=[r for r in news['results'] if r['ticker']==ticker]
+              valid=[r for r in reviews if 'review' in r]
+              profiles.append({'instrument':ticker,'statements':statements,'news':valid,'failed_news':[r for r in reviews if 'review' not in r],'status':'both_sources_unverified' if statements and valid else 'incomplete','issuer_specific_effect_verified':False})
+              print('COMBINED',ticker,'STATEMENTS',len(statements),'NEWS',len(valid))
+          Path('issuer_combined_research.json').write_text(json.dumps({'research_only':True,'trading_enabled':False,'news_run':50492954056,'profiles':profiles},ensure_ascii=False,indent=2))
+          print('COMBINED_COUNT',sum(p['status']=='both_sources_unverified' for p in profiles))
+          PY
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issuer-combined-research
+          path: issuer_combined_research.json
+          if-no-files-found: error

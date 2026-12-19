@@ -1,0 +1,162 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "as_of": "2026-12-19",
+  "method": "Manual current-source review; no backtesting, prediction, scoring or trading.",
+  "macro": [
+    {
+      "metric": "key_rate",
+      "value": 14,
+      "unit": "percent",
+      "event_date": "2026-12-18",
+      "stage": "unchanged",
+      "source_url": "https://www.cbr.ru/press/pr/?file=18122026_133000key.htm",
+      "next_meeting": "2027-02-12",
+      "guidance": "Possible increase depending on inflation and risks; not a decision to increase."
+    },
+    {
+      "metric": "annual_inflation_estimate",
+      "value": 7.8,
+      "unit": "percent",
+      "effective_date": "2026-12-14",
+      "published_at": "2026-12-18",
+      "source_url": "https://www.cbr.ru/press/pr/?file=18122026_133000key.htm"
+    },
+    {
+      "metric": "USD_RUB_official",
+      "value": 83.4458,
+      "unit": "RUB per USD",
+      "effective_date": "2026-12-19",
+      "source_url": "https://www.cbr.ru/currency_base/daily/?UniDbQuery.Posted=True&UniDbQuery.To=19.12.2026",
+      "limitations": "Official reference rate, not executable FX quote."
+    },
+    {
+      "metric": "gold_cbr_reference",
+      "value": 9822.56,
+      "unit": "RUB per gram",
+      "effective_date": "2026-12-19",
+      "source_url": "https://www.cbr.ru/hd_base/metall/metall_base_new/",
+      "limitations": "Accounting price, not spot market or producer realized price."
+    },
+    {
+      "metric": "brent_feb2027_futures",
+      "value": 90.13,
+      "unit": "USD per barrel",
+      "observed_at": "2026-12-18T18:55:00+03:00",
+      "source_url": "https://1prime.ru/20261218/tseny-876173180.html",
+      "source_status": "secondary_timestamped_report",
+      "limitations": "Intraday observation, not settlement, spot, Urals or gas price."
+    }
+  ],
+  "events": [
+    {
+      "ticker": "SBER",
+      "kind": "financial_update",
+      "stage": "reported",
+      "period_end": "2026-11-30",
+      "basis": "standalone Russian accounting standards",
+      "source_url": "https://www.sberbank.com/ru/investor-relations/groupresults/rpbu/december2026_sber_results_11month_for_investors",
+      "source_status": "indexed_issuer_excerpt",
+      "metrics": {
+        "net_income_billion_rub": 1836.6,
+        "net_income_yoy_pct": 17.1,
+        "roe_pct": 22.9,
+        "net_fee_income_billion_rub": 645.9,
+        "net_fee_income_yoy_pct": -1.6
+      },
+      "limitations": "Not consolidated IFRS. Do not mix with IFRS TTM or calculate company valuation from this report."
+    },
+    {
+      "ticker": "X5",
+      "kind": "dividend",
+      "stage": "shareholders_approved",
+      "meeting_date": "2026-11-30",
+      "approval_report_date": "2026-12-02",
+      "record_date": "2026-12-11",
+      "rub_per_share": 204,
+      "total_rub": 50183377800,
+      "source_url": "https://www.x5.ru/en/investors/dividends/",
+      "recommendation_url": "https://www.x5.ru/ru/news/x5-obyavlyaet-o-razmere-rekomenduemyh-dividendov-za-9-mesyaczev-2026-goda/",
+      "corroborating_url": "https://www.finmarket.ru/shares/news/6762280",
+      "source_status": "issuer_indexed_dividend_table_and_secondary_approval_report",
+      "eligible_share_count_implied": 245996950,
+      "issued_share_count_moex": 271572872,
+      "unreconciled_difference": 25575922,
+      "limitations": "Implied eligible count calculated from total/204; no inference that all difference is treasury shares. Record date passed. Payment completion not independently verified."
+    },
+    {
+      "ticker": "GMKN",
+      "kind": "budget",
+      "stage": "board_approved",
+      "event_date": "2026-12-18",
+      "period": "FY2027",
+      "source_url": "https://nornickel.ru/news-and-media/press-releases-and-news/sovet-direktorov-nornikelya-utverdil-byudzhet-na-2027-god/",
+      "source_status": "issuer_headline_and_indexed_excerpt",
+      "limitations": "Budget amount and financial targets not verified."
+    },
+    {
+      "ticker": "GMKN",
+      "kind": "sector_outlook",
+      "stage": "issuer_market_assessment",
+      "event_date": "2026-12-14",
+      "source_url": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-predstavlyaet-novyy-obzor-rynka-metallov-141226/",
+      "source_status": "indexed_issuer_excerpt",
+      "assessment": "Refined copper market surplus; US import and stock accumulation in context of tariff expectations.",
+      "limitations": "Issuer assessment, not independently verified supply-demand balance."
+    }
+  ],
+  "transmission_hypotheses": [
+    {
+      "tickers": [
+        "MTSS",
+        "X5",
+        "PHOR"
+      ],
+      "driver": "key_rate",
+      "mechanism": "Higher refinancing costs may pressure net income; need maturity schedule and floating-rate exposure."
+    },
+    {
+      "tickers": [
+        "SBER"
+      ],
+      "driver": "key_rate",
+      "mechanism": "Effect on NIM depends on asset/liability repricing, funding mix and credit costs; direction not assumed."
+    },
+    {
+      "tickers": [
+        "NVTK",
+        "PLZL",
+        "GMKN",
+        "PHOR"
+      ],
+      "driver": "USD_RUB_official",
+      "mechanism": "Exchange rate may affect export proceeds and import costs; need net FX exposure and realized prices."
+    },
+    {
+      "tickers": [
+        "PLZL"
+      ],
+      "driver": "gold_cbr_reference",
+      "mechanism": "Gold price and exchange rate are context; not realized producer revenue."
+    },
+    {
+      "tickers": [
+        "NVTK"
+      ],
+      "driver": "brent_feb2027_futures",
+      "mechanism": "Oil is contextual only; LNG/gas prices and contract linkage must be verified."
+    },
+    {
+      "tickers": [
+        "YDEX",
+        "X5",
+        "MTSS"
+      ],
+      "driver": "inflation_and_demand",
+      "mechanism": "Demand, payroll, pricing and cost pass-through may interact; no fixed net effect."
+    }
+  ],
+  "limitations": [
+    "Current snapshot only. No automatic macro feed yet. Gas, fertilizer and base-metal benchmark quotes not verified. No economic effect or investment direction inferred."
+  ]
+}

@@ -1,0 +1,88 @@
+name: Issuer TTM research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/issuer-ttm-research.yml'
+      - 'portfolio_engine/fundamentals/ttm_source_inputs.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ttm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-valuation-research
+          run-id: 50499137615
+          github-token: ${{ github.token }}
+      - run: |
+          python - <<'PY'
+          import json,os
+          from decimal import Decimal
+          from pathlib import Path
+          from datetime import date
+          source=json.loads(Path('portfolio_engine/fundamentals/ttm_source_inputs.json').read_text(),parse_float=Decimal)
+          market=json.loads(Path('issuer_valuation_research.json').read_text())
+          for d in (source,market):
+              if d.get('research_only') is not True or d.get('trading_enabled') is not False:
+                  raise ValueError('Research only')
+          def number(v):
+              if isinstance(v,bool): raise ValueError('Invalid number')
+              n=Decimal(str(v))
+              if not n.is_finite(): raise ValueError('Nonfinite number')
+              return n
+          def calc(m):
+              if m['method']=='bridge':
+                  return number(m['fy'])-number(m['prior_ytd'])+number(m['current_ytd'])
+              if m['method']=='disjoint_periods':
+                  return number(m['prior_tail'])+number(m['current_ytd'])
+              raise ValueError('Unknown TTM formula')
+          assert calc({'method':'bridge','fy':100,'prior_ytd':60,'current_ytd':70})==110
+          assert calc({'method':'disjoint_periods','prior_tail':20,'current_ytd':60})==80
+          rows=[]
+          seen=set()
+          for r in source['issuers']:
+              t=r['ticker']
+              if t in seen: raise ValueError('Duplicate issuer')
+              seen.add(t)
+              end=date.fromisoformat(r['period_end'])
+              if end not in (date(2026,6,30),date(2026,9,30)) or r['unit'] not in ('billion RUB','million USD') or not r['sources']:
+                  raise ValueError('Invalid period, currency or source')
+              matching=[p for p in market['rows'] if p['ticker']==t]
+              if len(matching)!=1: raise ValueError('Market row not unique')
+              mkt=matching[0]
+              class_bn=number(mkt['issued_class_value_rub'])/Decimal(1000000000)
+              metrics=[]
+              used=set()
+              for m in r['metrics']:
+                  metric=m['metric']
+                  if metric in used: raise ValueError('Duplicate metric')
+                  used.add(metric)
+                  v=calc(m)
+                  proxy=None
+                  if r['unit']=='billion RUB' and metric in ('revenue','profit_for_period','profit_attributable_to_shareholders','net_income','adjusted_net_income','normalized_attributable_profit_ex_fx') and v>0:
+                      proxy=str((class_bn/v).quantize(Decimal('0.01')))
+                  metrics.append({'metric':metric,'unit':r['unit'],'ttm':str(v),'inputs':{k:str(x) if isinstance(x,Decimal) else x for k,x in m.items()},'verification':m.get('verification','issuer_release_reviewed'),'issued_class_value_over_metric':proxy,'ratio_status':'unvalidated_company_multiple_proxy' if proxy is not None else 'not_calculated'})
+              if 'revenue' not in used: raise ValueError('Missing revenue')
+              row={'ticker':t,'period_end':r['period_end'],'sources':r['sources'],'metrics':metrics,'quote':mkt['quote'],'issued_class_value_rub':mkt['issued_class_value_rub'],'limitations':r['limitations']+['Issued class value is not verified company market capitalization.','Do not mix earnings scopes or currencies.','No EV/EBITDA or trading decision.']}
+              rows.append(row)
+              print('TTM_ROW',json.dumps({'ticker':t,'period_end':r['period_end'],'metrics':[{'metric':m['metric'],'ttm':m['ttm'],'unit':m['unit'],'proxy':m['issued_class_value_over_metric']} for m in metrics]},ensure_ascii=False))
+          if seen!={'MTSS','NVTK','PHOR','PLZL','YDEX'}: raise ValueError('Unexpected universe')
+          report={'research_only':True,'trading_enabled':False,'valuation_run':50499137615,'rows':rows}
+          Path('issuer_ttm_research.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print('TTM_COVERAGE',len(rows),sum(len(r['metrics']) for r in rows))
+          lines=['# TTM research','All ratios are issued-share-class value proxies, not verified company multiples.','| Ticker | Period end | Metric | TTM | Unit | Class value / metric |','|---|---|---|---:|---|---:|']
+          for r in rows:
+              for m in r['metrics']:
+                  lines.append('| '+' | '.join([r['ticker'],r['period_end'],m['metric'],m['ttm'],m['unit'],m['issued_class_value_over_metric'] or 'N/A'])+' |')
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('\n'.join(lines)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issuer-ttm-research
+          path: issuer_ttm_research.json
+          if-no-files-found: error

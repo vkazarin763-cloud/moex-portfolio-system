@@ -1,0 +1,97 @@
+name: Finam news MOEX matching
+on:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: [.github/workflows/finam-news-match.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+      REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - name: Install official Russian Trusted CA certificates
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ca-certificates curl openssl
+          mkdir -p "$RUNNER_TEMP/moex-ca" "$RUNNER_TEMP/moex-ca-install"
+          cd "$RUNNER_TEMP/moex-ca"
+          curl --fail --show-error --location --retry 3 https://gu-st.ru/content/downloads/Russian_Trusted_Root_CA.cer -o Russian_Trusted_Root_CA.cer
+          curl --fail --show-error --location --retry 3 https://gu-st.ru/content/downloads/Russian_Trusted_Sub_CA.cer -o Russian_Trusted_Sub_CA.cer
+          curl --fail --show-error --location --retry 3 https://gu-st.ru/content/downloads/Russian_Trusted_Sub_CA_2024.cer -o Russian_Trusted_Sub_CA_2024.cer
+          for cert in Russian_Trusted_Root_CA Russian_Trusted_Sub_CA Russian_Trusted_Sub_CA_2024; do
+            if openssl x509 -in "$cert.cer" -noout >/dev/null 2>&1; then
+              openssl x509 -in "$cert.cer" -out "$RUNNER_TEMP/moex-ca-install/$cert.crt"
+            else
+              openssl x509 -inform DER -in "$cert.cer" -out "$RUNNER_TEMP/moex-ca-install/$cert.crt"
+            fi
+          done
+          sudo cp "$RUNNER_TEMP"/moex-ca-install/*.crt /usr/local/share/ca-certificates/
+          sudo update-ca-certificates
+      - run: python -m portfolio_engine.data.moex_listing_inventory
+      - run: python -m unittest portfolio_engine.tests.test_news_issuer_candidates -v
+      - name: Match news against current MOEX shares
+        run: |
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from datetime import datetime,timedelta,timezone
+          from pathlib import Path
+          from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
+          inventory=json.loads(Path('moex_listing_inventory.json').read_text())
+          tickers={x['secid'] for x in inventory['shares']}
+          client=FinamReadOnlyClient.from_env()
+          client.authenticate()
+          end=datetime.now(timezone.utc)
+          events=client.get_all_news_history(end-timedelta(days=1),end,max_pages=20)
+          from portfolio_engine.data.news_issuer_candidates import headline_candidates, inventory_aliases, inventory_candidates, event_candidates
+          aliases=inventory_aliases(inventory['shares'])
+          expanded=Counter()
+          topics=Counter()
+          expanded_events=0
+          inferred=Counter()
+          inferred_events=0
+          counts=Counter()
+          coverage=Counter()
+          for e in events:
+              if e.deleted:
+                  counts['deleted']+=1
+                  continue
+              matched={s.split('@')[0] for s in e.symbols if s.endswith('@MISX') and s.split('@')[0] in tickers}
+              if matched:
+                  counts['matched']+=1
+                  coverage.update(matched)
+              elif e.symbols:
+                  counts['tagged_unmatched']+=1
+              else:
+                  counts['untagged']+=1
+                  candidates=headline_candidates(e.title,tickers)
+                  extra=inventory_candidates(e.title,aliases)|inventory_candidates(e.text or '',aliases)|headline_candidates(e.text or '',tickers)
+                  combined=candidates|extra
+                  if combined:
+                      expanded_events+=1
+                      expanded.update(combined)
+                      topics.update(event_candidates(e.title+' '+(e.text or '')))
+                  if candidates:
+                      inferred_events+=1
+                      inferred.update(candidates)
+          print('FINAM_NEWS_HEADLINE_CANDIDATES',json.dumps(dict(events=inferred_events,by_ticker=dict(inferred),verified=False)))
+          print('FINAM_NEWS_EXPANDED',json.dumps(dict(alias_count=len(aliases),events=expanded_events,by_ticker=dict(expanded),topics=dict(topics),verified=False)))
+          assert sum(counts.values())==len(events)
+          print('FINAM_MOEX_NEWS_MATCH',json.dumps(dict(universe=len(tickers),events=len(events),counts=dict(counts),covered_tickers=len(coverage),by_ticker=dict(coverage)),ensure_ascii=False))
+          from portfolio_engine.storage.finam_news_observations import save_observations
+          save_observations(events,inventory['shares'],end-timedelta(days=1),end)
+          PY

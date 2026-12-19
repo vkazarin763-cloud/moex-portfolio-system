@@ -1,0 +1,35 @@
+name: Issuer sensitivity research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/issuer-sensitivity-research.yml'
+      - 'portfolio_engine/fundamentals/issuer_sensitivity.py'
+      - 'portfolio_engine/fundamentals/interim_2026_sources.json'
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python -m portfolio_engine.fundamentals.issuer_sensitivity > issuer_sensitivity.json
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          d=json.loads(Path('issuer_sensitivity.json').read_text())
+          assert d['research_only'] and not d['trading_enabled']
+          lines=['# Operating sensitivities','Illustrative shocks only; not forecasts, comparative ratings or trading signals.','| Issuer | Metric | Unit | Adverse | Base | Favorable |','|---|---|---|---:|---:|---:|']
+          for r in d['rows']:
+              print('SENSITIVITY_ROW',r['ticker'],r['metric'],r['adverse'],r['base'],r['favorable'])
+              lines.append('| '+' | '.join(str(r[k]) for k in ('ticker','metric','unit','adverse','base','favorable'))+' |')
+          print('SENSITIVITY_COVERAGE',len(d['rows']))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('\n'.join(lines)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issuer-sensitivity-research
+          path: issuer_sensitivity.json
+          if-no-files-found: error
