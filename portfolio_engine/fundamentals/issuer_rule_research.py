@@ -16,7 +16,10 @@ RULES={
   "Проверить сопоставимую OIBDA, выручку и маржу по сегментам в следующем раскрытии."),
  ("debt_service",[("net_debt","value",">",None,"0"),("key_rate","value",">",None,"0")],
   ["net_debt","net_debt_ltm_oibda","key_rate","group_net_income"],"При положительном чистом долге стоимость рефинансирования может ограничивать денежный поток. Рост прибыли сам по себе не доказывает устойчивость, поскольку включает разовую сделку.",
-  "Проверить процентные расходы, сроки погашения долга, долю плавающей ставки и прибыль без разовых эффектов.")],
+  "Проверить процентные расходы, сроки погашения долга, долю плавающей ставки и прибыль без разовых эффектов."),
+ ("cash_conversion",[("operating_cash_flow","value","<","operating_cash_flow","prior"),("databook_net_income","value",">","databook_net_income","prior")],
+  ["operating_cash_flow","databook_net_income"],"Снижение операционного потока при росте чистой прибыли по Databook требует проверки денежной конверсии, разовых статей и влияния банковского бизнеса. Это не оценка свободного денежного потока.",
+  "Сверить состав операционных потоков финансовых сервисов, оборотный капитал и результат без разовых статей.")],
 "NVTK":[
  ("earnings_divergence",[("revenue","value",">","revenue","prior"),("normalized_ebitda_including_jv_share","value","<","normalized_ebitda_including_jv_share","prior")],
   ["revenue","normalized_ebitda_including_jv_share","normalized_attributable_profit_ex_fx"],"Рост выручки при снижении нормализованной EBITDA совместим с ухудшением маржи или изменением вклада совместных предприятий; причина не установлена.",
@@ -93,6 +96,66 @@ def evaluate(rule, by_metric):
     return {"rule_id":rid,"status":"conditional_hypothesis" if triggered else "condition_not_met",
             "evidence_ids":refs,"predicates":tests,"hypothesis":hypothesis if triggered else None,"check":check}
 
+def attach_primary_evidence(packets,evidence):
+    ledger=json.loads(Path(__file__).with_name("focused_primary_evidence_2026_09_30.json").read_text(encoding="utf-8"))
+    if ledger.get("research_only") is not True or ledger.get("trading_enabled") is not False:
+        raise ValueError("Invalid source ledger")
+    by_ticker={p["ticker"]:p for p in packets}
+    results=[]
+    for doc in ledger["documents"]:
+        t=doc["ticker"]
+        packet=by_ticker[t]
+        by_metric={f["data"].get("metric"):f for f in packet["facts"] if f["type"]=="financial"}
+        periods={f["data"].get("period_end") for f in by_metric.values()}
+        if doc["period_end"] not in periods:
+            results.append({"ticker":t,"status":"period_mismatch","metrics":[]})
+            continue
+        matched=[]; added=[]; unresolved=[]
+        for m in doc["metrics"]:
+            metric=m["metric"]
+            source={"source_run":ledger["source_run"],"source_job":ledger["source_job"],
+                    "source_url":doc["source_url"],"source_sha256":doc["sha256"],
+                    "verification_status":doc["status"],"metric_evidence":m}
+            old=by_metric.get(metric)
+            if old:
+                d=old["data"]
+                scale=Decimal("1000") if d["unit"]=="billion RUB" and m["unit"]=="million RUB" else Decimal(1)
+                if d.get("period_end")!=doc["period_end"] or (scale==1 and d["unit"]!=m["unit"]):
+                    unresolved.append({"metric":metric,"reason":"period_or_unit_mismatch"})
+                    continue
+                # MTS baseline was rounded to 0.1 billion RUB. Do not silently overwrite it.
+                tolerance=Decimal("0.05") if scale==1000 else Decimal("0")
+                checks=[abs(number(d["value"])-number(m["value"])/scale)<=tolerance]
+                if "prior" in d:
+                    checks.append("prior" in m and abs(number(d["prior"])-number(m["prior"])/scale)<=tolerance)
+                if "yoy_pct_reported" in d:
+                    if "prior" not in m or number(m["prior"])==0:
+                        checks.append(False)
+                    else:
+                        change=(number(m["value"])/number(m["prior"])-1)*100
+                        checks.append(abs(number(d["yoy_pct_reported"])-change)<=Decimal("0.06"))
+                ev=evidence[old["id"]]
+                ev["primary_source_comparison"]=source
+                if all(checks):
+                    ev["source_quality_override"]=doc["status"]
+                    matched.append(metric)
+                else:
+                    ev["source_quality_override"]="primary_source_comparison_discrepancy"
+                    unresolved.append({"metric":metric,"reason":"numeric_mismatch"})
+            elif t=="MTSS" and metric in {"operating_cash_flow","databook_net_income"}:
+                key=f"{t}:primary:{metric}"
+                item={"id":key,"type":"financial",
+                      "data":{"metric":metric,"value":m["value"],"prior":m["prior"],"unit":m["unit"],
+                              "period_end":doc["period_end"]},"status":doc["status"]}
+                packet["facts"].append(item)
+                evidence[key]={**item,"ticker":t,"source_url":doc["source_url"],
+                               "primary_source_comparison":source,"source_quality_override":doc["status"],
+                               "independent_reverification_in_this_run":False}
+                added.append(metric)
+        results.append({"ticker":t,"status":"reviewed_saved_source_evidence",
+                        "matched_metrics":matched,"additional_metrics":added,"unresolved":unresolved})
+    return results
+
 def main():
     parser=argparse.ArgumentParser(description="Evaluate research rules on the supplied information snapshot")
     parser.add_argument("--input",default="refresh/issuer_information_refresh.json")
@@ -104,6 +167,7 @@ def main():
     packets,evidence=make_packets(refresh,allow_partial=True)
     if {p["ticker"] for p in packets}!=set(RULES): raise ValueError("Issuer coverage")
     reviews=[]
+    # Annotate preliminary baseline before attaching metric-specific evidence.
     for p in packets:
         ticker=p["ticker"]
         # The stored financial values are not automatically re-verified by this module.
@@ -114,6 +178,9 @@ def main():
                 e["source_quality_override"]="preliminary_saved_source_claim_requires_primary_recheck"
             elif item["type"]=="financial" and ticker=="PHOR":
                 e["source_quality_override"]="primary_pdf_text_column_visual_review_pending"
+    primary_comparisons=attach_primary_evidence(packets,evidence)
+    for p in packets:
+        ticker=p["ticker"]
         by_metric={f["data"]["metric"]:f for f in p["facts"] if "metric" in f["data"]}
         hypotheses=[evaluate(r,by_metric) for r in RULES[ticker]]
         reviews.append({"ticker":ticker,"hypotheses":hypotheses,"limitations":p["limitations"],
@@ -124,7 +191,7 @@ def main():
     out={"research_only":True,"trading_enabled":False,"ai_used":False,"source_run":args.source_run,
          "source_sha256":hashlib.sha256(source).hexdigest(),"baseline_as_of":refresh["baseline_as_of"],
          "observed_at":refresh["observed_at"],"source_collection_complete":refresh["collection_complete"],
-         "source_failures":refresh["failures"],"reviews":reviews,"evidence":evidence,"counts":counts,
+         "source_failures":refresh["failures"],"primary_source_comparisons":primary_comparisons,"reviews":reviews,"evidence":evidence,"counts":counts,
          "limitations":["Predicates use saved evidence, not newly verified disclosures. Preliminary source claims require rechecking.",
             "Rule matches are arithmetic conditions, not established economic causality.",
             "No backtesting, ranking, price forecast, recommendation, allocation or orders.",
@@ -134,7 +201,7 @@ def main():
            "Полнота входного сбора: "+str(out["source_collection_complete"]),
            "Ошибки сбора: "+json.dumps(out["source_failures"],ensure_ascii=False),
            "Явные экономические правила; ИИ не вызывался. Условные гипотезы, не торговые сигналы.",
-           "Первичные раскрытия заново не проверялись. SBER/X5/GMKN предварительные, PHOR требует визуальной проверки колонок."]
+           "Первичные раскрытия в этом запуске заново не загружались. SBER/GMKN и несверенные показатели X5 остаются предварительными; PHOR и X5 PDF требуют визуальной проверки. МТС: отдельные показатели сверены по ячейкам Databook."]
     for p in reviews:
         lines.extend(["","## "+p["ticker"]])
         for h in p["hypotheses"]:
@@ -142,9 +209,11 @@ def main():
             if h.get("hypothesis"): lines.extend(["  - "+h["hypothesis"],"  - Проверить: "+h["check"]])
             for eid in h["evidence_ids"]:
                 e=evidence[eid]
-                lines.append("  - "+json.dumps(e["data"],ensure_ascii=False)+" ["+e.get("source_quality_override",e["status"])+"]("+e["source_url"]+")")
+                source_url=e.get("primary_source_comparison",{}).get("source_url",e["source_url"])
+                lines.append("  - "+json.dumps(e["data"],ensure_ascii=False)+" ["+e.get("source_quality_override",e["status"])+"]("+source_url+")")
         print("RULE_PROFILE",p["ticker"],json.dumps([{"rule_id":h["rule_id"],"status":h["status"]} for h in p["hypotheses"]],ensure_ascii=False))
     Path("issuer_rule_research.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+    print("PRIMARY_SOURCE_COMPARISONS",json.dumps(primary_comparisons,ensure_ascii=False))
     print("RULE_COVERAGE",len(reviews),json.dumps(counts))
     print("RULE_INPUT_COMPLETENESS",out["source_collection_complete"],json.dumps(out["source_failures"]))
     if counts.get("insufficient_evidence"): raise SystemExit("Incomplete evidence")
