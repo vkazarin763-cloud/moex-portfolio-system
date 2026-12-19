@@ -12384,7 +12384,7 @@
       "last_closed_h1_at": "2026-12-17T15:00:00+00:00",
       "last_closed_h1": 1015.0,
       "last_processed_h1_at": "2026-12-17T15:00:00+00:00",
-      "last_data_error": "HTTPError: 404 Client Error: Not Found for url: https://api.finam.ru/v1/instruments/SCZ6@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-19T06%3A39%3A45.918247Z&interval.end_tim"
+      "last_data_error": "HTTPError: 404 Client Error: Not Found for url: https://api.finam.ru/v1/instruments/SCZ6@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-19T06%3A41%3A05.317367Z&interval.end_tim"
     },
     {
       "experiment_id": "9ab29ae1a32b2c20efc0dd665bc16cff2469848769a8a10b71bb8bab0b2c3d57",
@@ -13370,7 +13370,7 @@
       "last_closed_h1_at": "2026-12-17T15:00:00+00:00",
       "last_closed_h1": 1015.0,
       "last_processed_h1_at": "2026-12-17T15:00:00+00:00",
-      "last_data_error": "HTTPError: 404 Client Error: Not Found for url: https://api.finam.ru/v1/instruments/SCZ6@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-19T06%3A39%3A45.918247Z&interval.end_tim"
+      "last_data_error": "HTTPError: 404 Client Error: Not Found for url: https://api.finam.ru/v1/instruments/SCZ6@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-19T06%3A41%3A05.317367Z&interval.end_tim"
     },
     {
       "experiment_id": "1f00cc032aba7829c5872265a907b690f7c585af90c76c2258bfcc54189c83c4",
@@ -14740,7 +14740,7 @@
       "last_closed_h1_at": "2026-12-17T15:00:00+00:00",
       "last_closed_h1": 1015.0,
       "last_processed_h1_at": "2026-12-17T15:00:00+00:00",
-      "last_data_error": "HTTPError: 404 Client Error: Not Found for url: https://api.finam.ru/v1/instruments/SCZ6@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-19T06%3A39%3A45.918247Z&interval.end_tim"
+      "last_data_error": "HTTPError: 404 Client Error: Not Found for url: https://api.finam.ru/v1/instruments/SCZ6@RTSX/bars?timeframe=TIME_FRAME_H1&interval.start_time=2026-11-19T06%3A41%3A05.317367Z&interval.end_tim"
     },
     {
       "experiment_id": "6e749e44db93b33cf62e38890417e564aebda1c4cfe095d7fffb18bc4e2d625f",
@@ -25387,8 +25387,8 @@
       "last_closed_h1": 52.88
     }
   ],
-  "updated_at": "2026-12-19T06:39:45.918247+00:00",
-  "last_run_id": "50454702128",
+  "updated_at": "2026-12-19T06:41:05.317367+00:00",
+  "last_run_id": "50455139384",
   "summary": {
     "baseline_tp3": {
       "trades": 286,
