@@ -160,25 +160,27 @@ def _extract_report_text(content: bytes) -> str:
     return text
 
 
-def parse_fns_bfo_statements(
-    content: bytes,
+def parse_fns_bfo_text(
+    text: str,
     mapping: InstrumentIssuerMapping,
     *,
     source_url: str,
+    source_hash: str,
     retrieved_at: datetime,
     decision_at: datetime,
 ) -> tuple[FinancialStatement, ...]:
-    """Normalize 2025/2024 annual RAS statements from a verified FNS BFO export."""
+    """Normalize annual RAS statements from extracted official FNS BFO text."""
     if decision_at.tzinfo is None or decision_at.utcoffset() is None:
         raise ValueError("decision_at must be timezone-aware")
     if retrieved_at.tzinfo is None or retrieved_at.utcoffset() is None:
         raise ValueError("retrieved_at must be timezone-aware")
-    text = _extract_report_text(content)
-    if not re.search(rf"(?<!\d){re.escape(mapping.issuer.inn)}(?!\d)", text):
+    if not re.fullmatch(r"[0-9a-f]{64}", source_hash):
+        raise ValueError("source_hash must be a SHA-256 digest")
+    if not re.search(rf"(?<!\\d){re.escape(mapping.issuer.inn)}(?!\\d)", text):
         raise ValueError("FNS BFO PDF INN does not match verified issuer mapping")
     if _normalize(mapping.issuer.legal_name) not in _normalize(text):
         raise ValueError("FNS BFO PDF legal name does not match verified issuer mapping")
-    generated = re.search(r"Дата формирования информации\s*([0-3]\d\.[01]\d\.\d{4})", text, re.IGNORECASE)
+    generated = re.search(r"Дата формирования информации\\s*([0-3]\\d\\.[01]\\d\\.\\d{4})", text, re.IGNORECASE)
     if not generated:
         raise ValueError("FNS BFO PDF has no verifiable registry export date")
     generated_date = datetime.strptime(generated.group(1), "%d.%m.%Y").date()
@@ -189,9 +191,9 @@ def parse_fns_bfo_statements(
     balance = _section(text, "Бухгалтерский баланс", "Отчет о финансовых результатах")
     income = _section(text, "Отчет о финансовых результатах", "Отчет об изменениях капитала")
     cashflow = _section(text, "Отчет о движении денежных средств", "Аудиторское заключение")
-    year_match = re.search(r"На 31 декабря\s+((?:19|20)\d{2})\s*г", balance)
+    year_match = re.search(r"На 31 декабря\\s+((?:19|20)\\d{2})\\s*г", balance)
     if not year_match:
-        year_match = re.search(r"За\s+((?:19|20)\d{2})\s*г", income)
+        year_match = re.search(r"За\\s+((?:19|20)\\d{2})\\s*г", income)
     if not year_match:
         raise ValueError("FNS BFO annual reporting year could not be identified")
     latest_year = int(year_match.group(1))
@@ -234,9 +236,25 @@ def parse_fns_bfo_statements(
             unit="thousand_RUB",
             metrics=metrics,
             source_url=source_url,
-            source_hash=sha256(content).hexdigest(),
+            source_hash=source_hash,
         ))
     return tuple(output)
+
+
+def parse_fns_bfo_statements(
+    content: bytes,
+    mapping: InstrumentIssuerMapping,
+    *,
+    source_url: str,
+    retrieved_at: datetime,
+    decision_at: datetime,
+) -> tuple[FinancialStatement, ...]:
+    text = _extract_report_text(content)
+    return parse_fns_bfo_text(
+        text, mapping, source_url=source_url,
+        source_hash=sha256(content).hexdigest(),
+        retrieved_at=retrieved_at, decision_at=decision_at,
+    )
 
 
 def ingest_fns_bfo_statements(
