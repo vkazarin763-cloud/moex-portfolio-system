@@ -143,6 +143,8 @@ def run_configured_news_catalyst_cycle(
     *,
     decision_at: datetime, date_from: str, date_till: str,
     persist: bool = False, max_shares: int = 500,
+    market_client: ShareMarketReader | None = None,
+    news_client: NewsReader | None = None,
 ) -> FundamentalResearchRunSummary:
     """Run quote-independent fundamental discovery using Finam GET news only.
 
@@ -152,9 +154,10 @@ def run_configured_news_catalyst_cycle(
     """
     if persist:
         raise ValueError("Configured research runner is read-only; persistence is disabled")
-    market = MoexISSClient()
-    news = FinamReadOnlyClient.from_env()
-    news.authenticate()
+    market = market_client or MoexISSClient()
+    news = news_client or FinamReadOnlyClient.from_env()
+    if news_client is None:
+        news.authenticate()
     registry_path = Path(__file__).parent / "fundamentals" / "issuer_registry.json"
     issuer_mappings = load_issuer_registry(registry_path, as_of=decision_at)
     interfax_client = InterfaxDisclosureClient() if issuer_mappings else None
