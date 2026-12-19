@@ -86,8 +86,12 @@ jobs:
         if: ${{ !cancelled() && (steps.assemble.outcome == 'success' || steps.assemble.outcome == 'failure') }}
         run: python -m portfolio_engine.fundamentals.issuer_valuation_research
       - name: Build consolidated issuer research dossiers
+        id: dossiers
         if: ${{ !cancelled() && steps.rules.outcome == 'success' && steps.sector.outcome == 'success' && steps.valuation.outcome == 'success' }}
         run: python -m portfolio_engine.fundamentals.issuer_research_dossiers
+      - name: Evaluate static business sensitivities
+        if: ${{ !cancelled() && steps.dossiers.outcome == 'success' }}
+        run: python -m portfolio_engine.fundamentals.issuer_scenario_research
       - name: Publish summary
         if: always()
         run: |
@@ -103,6 +107,9 @@ jobs:
           fi
           if [ -f issuer_research_dossiers.md ]; then
             cat issuer_research_dossiers.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f issuer_scenario_research.md ]; then
+            cat issuer_scenario_research.md >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4
         if: always()
@@ -122,4 +129,6 @@ jobs:
             issuer_valuation_research.md
             issuer_research_dossiers.json
             issuer_research_dossiers.md
+            issuer_scenario_research.json
+            issuer_scenario_research.md
           if-no-files-found: warn
