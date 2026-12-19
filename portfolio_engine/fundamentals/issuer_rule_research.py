@@ -183,6 +183,18 @@ def main():
         ticker=p["ticker"]
         by_metric={f["data"]["metric"]:f for f in p["facts"] if "metric" in f["data"]}
         hypotheses=[evaluate(r,by_metric) for r in RULES[ticker]]
+        for h in hypotheses:
+            qualities={eid:evidence[eid].get("source_quality_override",evidence[eid]["status"]) for eid in h["evidence_ids"]}
+            pending=[eid for eid,q in qualities.items() if any(token in q.lower() for token in ("pending","preliminary","discrepancy","unverified"))]
+            h["evidence_quality"]=qualities
+            h["primary_verification_pending_ids"]=pending
+            h["economic_effect_verified"]=False
+            if h["status"]=="conditional_hypothesis" and pending:
+                h["evidence_readiness"]="arithmetic_match_primary_review_pending"
+            elif h["status"]=="conditional_hypothesis":
+                h["evidence_readiness"]="arithmetic_match_saved_evidence_only"
+            else:
+                h["evidence_readiness"]=h["status"]
         reviews.append({"ticker":ticker,"hypotheses":hypotheses,"limitations":p["limitations"],
                         "method":"explicit_author_defined_rules_not_model_output"})
     counts={}
@@ -205,7 +217,7 @@ def main():
     for p in reviews:
         lines.extend(["","## "+p["ticker"]])
         for h in p["hypotheses"]:
-            lines.append("- "+h["rule_id"]+": "+h["status"])
+            lines.append("- "+h["rule_id"]+": "+h["status"]+"; "+h["evidence_readiness"])
             if h.get("hypothesis"): lines.extend(["  - "+h["hypothesis"],"  - Проверить: "+h["check"]])
             for eid in h["evidence_ids"]:
                 e=evidence[eid]
