@@ -1,7 +1,11 @@
 import unittest
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal as D
+from unittest.mock import patch
 
 from portfolio_engine.data.moex_iss import MoexShare
+from portfolio_engine.fundamentals.issuer_mapping import IssuerIdentity, InstrumentIssuerMapping
+from portfolio_engine.fundamentals.statements import FinancialStatement
 from portfolio_engine.research_runner import run_fundamental_research_cycle
 
 
@@ -40,6 +44,39 @@ class QuoteIndependentRunnerTests(unittest.TestCase):
         self.assertIn("execution_gate_not_run_in_research_cycle",
                       result.execution_blocked_reasons)
         self.assertEqual(news.interval[0], NOW - timedelta(days=30))
+
+    def test_verified_disclosure_ingestion_is_wired_into_runner(self):
+        issuer = IssuerIdentity(
+            inn="7736050003", legal_name="ПАО Тест",
+            evidence_url="https://www.nalog.gov.ru/example",
+            evidence_sha256="a" * 64, verified_at=NOW,
+            verification_method="official_registry",
+        )
+        mapping = InstrumentIssuerMapping("SBER", "", None, issuer)
+        financials = FinancialStatement(
+            issuer_id=issuer.inn, instrument="SBER", statement_type="IFRS",
+            period_start=datetime(2025, 1, 1, tzinfo=timezone.utc),
+            period_end=datetime(2026, 1, 1, tzinfo=timezone.utc),
+            published_at=datetime(2026, 3, 1, tzinfo=timezone.utc),
+            retrieved_at=datetime(2026, 3, 2, tzinfo=timezone.utc),
+            currency="RUB", unit="million",
+            metrics={
+                "revenue": D("100"), "net_income": D("10"),
+                "total_assets": D("200"), "equity": D("80"),
+                "total_debt": D("40"), "operating_cash_flow": D("12"),
+            },
+            source_url="https://www.disclosure.ru/report.xlsx",
+            source_hash="b" * 64,
+        )
+        with patch("portfolio_engine.research_runner.ingest_disclosure_statements",
+                   return_value=(financials,)) as ingest:
+            result = run_fundamental_research_cycle(
+                MarketWithoutQuoteAPI(), NewsReader(), decision_at=NOW,
+                issuer_mappings=(mapping,), disclosure_client=object(),
+            )
+        ingest.assert_called_once()
+        self.assertEqual(result.fundamental_candidates, 1)
+        self.assertEqual(result.insufficient_fundamental_data, 0)
 
     def test_invalid_max_shares_is_rejected(self):
         with self.assertRaises(ValueError):
