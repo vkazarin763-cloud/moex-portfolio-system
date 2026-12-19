@@ -27,6 +27,10 @@ class IssuerPdfPilotTests(unittest.TestCase):
     def test_exact_reviewed_rows(self):
         self.assertEqual(extract_metrics(self.balance, self.cash, self.revenue, self.equity), REVIEWED)
 
+    def test_navigation_marker_is_not_a_financial_value(self):
+        rows = ["06\u2002 " + self.equity[0], self.equity[1]]
+        self.assertEqual(extract_metrics(self.balance, self.cash, self.revenue, rows), REVIEWED)
+
     def test_rejects_missing_or_revised_data(self):
         with self.assertRaises(ValueError):
             extract_metrics(self.balance, [], self.revenue, self.equity)
