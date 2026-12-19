@@ -4,10 +4,10 @@
     {
       "secid": "GAZP",
       "isin": "RU0007661625",
-      "emitent_id": null,
-      "instrument_evidence_url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json?iss.meta=off&iss.only=securities&securities.columns=SECID,SHORTNAME,ISIN,EMITENT_ID,LISTLEVEL&securities=GAZP,SBER,LKOH",
-      "instrument_evidence_excerpt": "[\"GAZP\", \"ГАЗПРОМ ао\", \"RU0007661625\", 1]",
-      "instrument_evidence_sha256": "5a7f723208cbaaf976863880e7e9f5fd7ed5f1fbc734513dba699cdc0b206d13",
+      "emitent_id": 711,
+      "instrument_evidence_url": "https://iss.moex.com/iss/securities/GAZP.json?iss.meta=off&iss.only=description",
+      "instrument_evidence_excerpt": "[\"SECID\", \"GAZP\"]\n[\"NAME\", \"\\\"Газпром\\\" (ПАО) ао\"]\n[\"ISIN\", \"RU0007661625\"]\n[\"LISTLEVEL\", \"1\"]\n[\"EMITTER_ID\", \"711\"]",
+      "instrument_evidence_sha256": "d7fe4d4c4b8ee65dada1dcf5e31c6fccba109b25f6b70956235de6f212ce9826",
       "issuer": {
         "inn": "7736050003",
         "legal_name": "ПУБЛИЧНОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО \"ГАЗПРОМ\"",
@@ -21,10 +21,10 @@
     {
       "secid": "SBER",
       "isin": "RU0009029540",
-      "emitent_id": null,
-      "instrument_evidence_url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json?iss.meta=off&iss.only=securities&securities.columns=SECID,SHORTNAME,ISIN,EMITENT_ID,LISTLEVEL&securities=GAZP,SBER,LKOH",
-      "instrument_evidence_excerpt": "[\"SBER\", \"Сбербанк\", \"RU0009029540\", 1]",
-      "instrument_evidence_sha256": "37b7ee94b96b4e6f5043ddeccba6e400effba6d4cd33e6e541a14d6c698fbfc2",
+      "emitent_id": 484,
+      "instrument_evidence_url": "https://iss.moex.com/iss/securities/SBER.json?iss.meta=off&iss.only=description",
+      "instrument_evidence_excerpt": "[\"SECID\", \"SBER\"]\n[\"NAME\", \"Сбербанк России ПАО ао\"]\n[\"ISIN\", \"RU0009029540\"]\n[\"LISTLEVEL\", \"1\"]\n[\"EMITTER_ID\", \"484\"]",
+      "instrument_evidence_sha256": "c515909e616ef6a1b8165e6333c461dbe7103d0248c35ebc4208ca963add2edb",
       "issuer": {
         "inn": "7707083893",
         "legal_name": "ПАО Сбербанк",
@@ -38,10 +38,10 @@
     {
       "secid": "LKOH",
       "isin": "RU0009024277",
-      "emitent_id": null,
-      "instrument_evidence_url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json?iss.meta=off&iss.only=securities&securities.columns=SECID,SHORTNAME,ISIN,EMITENT_ID,LISTLEVEL&securities=GAZP,SBER,LKOH",
-      "instrument_evidence_excerpt": "[\"LKOH\", \"ЛУКОЙЛ\", \"RU0009024277\", 1]",
-      "instrument_evidence_sha256": "c9fcdf77283081e529b7f3923e2b812e12cc999ceb34a7f8e5c064ade2619bb1",
+      "emitent_id": 770,
+      "instrument_evidence_url": "https://iss.moex.com/iss/securities/LKOH.json?iss.meta=off&iss.only=description",
+      "instrument_evidence_excerpt": "[\"SECID\", \"LKOH\"]\n[\"NAME\", \"НК ЛУКОЙЛ (ПАО) - ао\"]\n[\"ISIN\", \"RU0009024277\"]\n[\"LISTLEVEL\", \"1\"]\n[\"EMITTER_ID\", \"770\"]",
+      "instrument_evidence_sha256": "f9cb781be0aafa4032cd32c6d45d2563e38d24165c85d659fde1d72be7291e85",
       "issuer": {
         "inn": "7708004767",
         "legal_name": "Публичное акционерное общество \"Нефтяная компания \"ЛУКОЙЛ\"",
@@ -53,5 +53,5 @@
       }
     }
   ],
-  "notes": "Issuer evidence excerpts are normalized text extracted from official FNS pages; SHA-256 is verified by the loader. Instrument excerpts are exact rows returned by the official MOEX ISS securities endpoint; their SHA-256 is also verified. Each issuer record was checked for INN checksum and exact legal identity. Add no record without both source proofs."
+  "notes": "Issuer identity excerpts are normalized from official Federal Tax Service pages; SHA-256 is verified by the loader. Instrument excerpts are normalized from each security's official MOEX ISS description, including full instrument name, ISIN, listing level and EMITTER_ID; SHA-256 is verified by the loader. INNs pass checksum validation. Only records with both government issuer evidence and exchange instrument evidence are admitted."
 }
