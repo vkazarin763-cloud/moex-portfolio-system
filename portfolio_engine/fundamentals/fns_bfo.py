@@ -176,11 +176,11 @@ def parse_fns_bfo_text(
         raise ValueError("retrieved_at must be timezone-aware")
     if not re.fullmatch(r"[0-9a-f]{64}", source_hash):
         raise ValueError("source_hash must be a SHA-256 digest")
-    if not re.search(rf"(?<!\\d){re.escape(mapping.issuer.inn)}(?!\\d)", text):
+    if not re.search(rf"(?<!\d){re.escape(mapping.issuer.inn)}(?!\d)", text):
         raise ValueError("FNS BFO PDF INN does not match verified issuer mapping")
     if _normalize(mapping.issuer.legal_name) not in _normalize(text):
         raise ValueError("FNS BFO PDF legal name does not match verified issuer mapping")
-    generated = re.search(r"Дата формирования информации\\s*([0-3]\\d\\.[01]\\d\\.\\d{4})", text, re.IGNORECASE)
+    generated = re.search(r"Дата формирования информации\s*([0-3]\d\.[01]\d\.\d{4})", text, re.IGNORECASE)
     if not generated:
         raise ValueError("FNS BFO PDF has no verifiable registry export date")
     generated_date = datetime.strptime(generated.group(1), "%d.%m.%Y").date()
@@ -191,9 +191,9 @@ def parse_fns_bfo_text(
     balance = _section(text, "Бухгалтерский баланс", "Отчет о финансовых результатах")
     income = _section(text, "Отчет о финансовых результатах", "Отчет об изменениях капитала")
     cashflow = _section(text, "Отчет о движении денежных средств", "Аудиторское заключение")
-    year_match = re.search(r"На 31 декабря\\s+((?:19|20)\\d{2})\\s*г", balance)
+    year_match = re.search(r"На 31 декабря\s+((?:19|20)\d{2})\s*г", balance)
     if not year_match:
-        year_match = re.search(r"За\\s+((?:19|20)\\d{2})\\s*г", income)
+        year_match = re.search(r"За\s+((?:19|20)\d{2})\s*г", income)
     if not year_match:
         raise ValueError("FNS BFO annual reporting year could not be identified")
     latest_year = int(year_match.group(1))
