@@ -61,6 +61,13 @@ class FundamentalResearchTests(unittest.TestCase):
         self.assertFalse(stale.ready)
         self.assertIn("quote_stale", stale.blocked_reasons)
 
+        wrong_board_quote = MoexQuote(
+            "SBER", "TQTF", D("100"), D("99.9"), D("100.1"), NOW.isoformat(), NOW)
+        wrong_board = execution_gate(
+            "SBER", quote=wrong_board_quote, decision_at=NOW, lot_size=10,
+            primary_boardid="TQBR", market_session_open=True)
+        self.assertIn("quote_board_mismatch", wrong_board.blocked_reasons)
+
     def test_closed_market_blocks_execution_but_not_fundamental_assessment(self):
         fundamental = assess_fundamentals("SBER", [statement()], decision_at=NOW)
         gate = execution_gate(
