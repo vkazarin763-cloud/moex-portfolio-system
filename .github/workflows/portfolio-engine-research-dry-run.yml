@@ -66,7 +66,6 @@ jobs:
               network["iss_body_prefix"] = response.text[:120].replace("\\n", " ")
           except Exception as exc:
               network["iss_request_error"] = f"{type(exc).__name__}: {str(exc)[:240]}"
-              if isinstance(exc, requests.exceptions.SSLError) else type(exc).__name__
           try:
               import urllib3
               urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
