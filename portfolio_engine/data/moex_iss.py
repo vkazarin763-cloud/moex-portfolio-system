@@ -129,8 +129,10 @@ class MoexISSClient:
     def search_shares(self, query: str = "", *, limit: int = 100) -> tuple[MoexShare, ...]:
         if not 1 <= limit <= 500:
             raise ValueError("limit must be between 1 and 500")
+        page_size = min(limit, 100)
         params: dict[str, Any] = {
-            "limit": limit,
+            "limit": page_size,
+            "start": 0,
             "is_trading": 1,
             "group_by": "group",
             "group_by_filter": "stock_shares",
@@ -138,23 +140,38 @@ class MoexISSClient:
         }
         if query.strip():
             params["q"] = query.strip()
-        payload = self._get("securities.json", params)
-        records = _rows(payload, "securities")
-        result = []
-        for row in records:
-            secid = row.get("secid")
-            if not secid:
-                continue
-            result.append(MoexShare(
-                secid=str(secid), shortname=str(row.get("shortname") or ""),
-                isin=str(row.get("isin") or ""), regnumber=str(row.get("regnumber") or ""),
-                emitent_id=_int(row.get("emitent_id")),
-                primary_boardid=str(row.get("primary_boardid") or ""),
-                market=str(row.get("market") or ""), engine=str(row.get("engine") or ""),
-                lot_size=_int(row.get("lotsize")), currencyid=str(row.get("currencyid") or ""),
-                listing_level=_int(row.get("listlevel")),
-            ))
-        return tuple(result)
+        result: dict[str, MoexShare] = {}
+        for _ in range(50):
+            payload = self._get("securities.json", params)
+            records = _rows(payload, "securities")
+            if not records:
+                break
+            page_added = 0
+            for row in records:
+                secid = row.get("secid")
+                if not secid:
+                    continue
+                key = str(secid)
+                if key in result:
+                    continue
+                result[key] = MoexShare(
+                    secid=key, shortname=str(row.get("shortname") or ""),
+                    isin=str(row.get("isin") or ""), regnumber=str(row.get("regnumber") or ""),
+                    emitent_id=_int(row.get("emitent_id")),
+                    primary_boardid=str(row.get("primary_boardid") or ""),
+                    market=str(row.get("market") or ""), engine=str(row.get("engine") or ""),
+                    lot_size=_int(row.get("lotsize")), currencyid=str(row.get("currencyid") or ""),
+                    listing_level=_int(row.get("listlevel")),
+                )
+                page_added += 1
+                if len(result) >= limit:
+                    return tuple(result.values())
+            # Some ISS responses are shorter than the requested page size.
+            # Continue by the actual row count; stop if the server repeats a page.
+            if page_added == 0:
+                break
+            params["start"] += len(records)
+        return tuple(result.values())
 
     def get_share_quote(self, secid: str, boardid: str) -> MoexQuote:
         if not secid.strip() or not boardid.strip():
