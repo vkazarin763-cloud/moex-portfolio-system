@@ -214,7 +214,7 @@ async function researchSchema(req:Request) {
   const init=await rpc("initialize",{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"moex-portfolio-research",version:"0.1"}},token);
   const protocol=init.result.protocolVersion;
   await rpc("notifications/initialized",undefined,token,init.sid,protocol,true);
-  const allowed=new Set(["search_securities","get_security_metrics","get_fundamental_overview","list_metric_history_dates","list_screener_metrics","get_dividend_history"]);
+  const allowed=new Set(["search_securities","get_security_metrics","get_fundamental_overview","list_metric_history_dates","list_screener_metrics","get_dividend_history","get_my_news"]);
   const schemas=[];
   let cursor;
   for(let i=0;i<5;i++){
