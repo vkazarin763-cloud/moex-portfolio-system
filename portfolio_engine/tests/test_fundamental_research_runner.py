@@ -6,6 +6,7 @@ from unittest.mock import patch
 from portfolio_engine.data.moex_iss import MoexShare
 from portfolio_engine.fundamentals.issuer_mapping import IssuerIdentity, InstrumentIssuerMapping
 from portfolio_engine.fundamentals.statements import FinancialStatement
+from portfolio_engine.execution.finam_readonly import FinamNewsPageLimitError
 from portfolio_engine.research_runner import run_fundamental_research_cycle
 
 
@@ -44,6 +45,20 @@ class QuoteIndependentRunnerTests(unittest.TestCase):
         self.assertIn("execution_gate_not_run_in_research_cycle",
                       result.execution_blocked_reasons)
         self.assertEqual(news.interval[0], NOW - timedelta(days=7))
+
+    def test_partial_news_does_not_stop_fundamental_scan_and_is_flagged(self):
+        class PartialNewsReader:
+            def get_all_news_history(self, start, end, **kwargs):
+                raise FinamNewsPageLimitError((object(), object()), 20)
+
+        result = run_fundamental_research_cycle(
+            MarketWithoutQuoteAPI(), PartialNewsReader(), decision_at=NOW,
+        )
+        self.assertEqual(result.news_events_fetched, 2)
+        self.assertFalse(result.news_history_complete)
+        self.assertEqual(result.news_history_warning, "page_limit_reached_after_20_pages")
+        self.assertEqual(result.fundamental_assessed, 1)
+        self.assertEqual(result.insufficient_fundamental_data, 1)
 
     def test_verified_disclosure_ingestion_is_wired_into_runner(self):
         issuer = IssuerIdentity(
