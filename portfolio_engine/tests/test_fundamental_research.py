@@ -45,6 +45,19 @@ class FundamentalResearchTests(unittest.TestCase):
         self.assertEqual(result.statements_considered, 0)
         self.assertEqual(result.status, "insufficient_fundamental_data")
 
+    def test_metrics_from_different_statements_are_not_combined(self):
+        first = statement({
+            "revenue": D("100"), "net_income": D("10"),
+            "total_assets": D("200"),
+        })
+        second = statement({
+            "equity": D("80"), "total_debt": D("40"),
+            "operating_cash_flow": D("12"),
+        }, published=NOW - timedelta(days=2), retrieved=NOW)
+        result = assess_fundamentals("SBER", [first, second], decision_at=NOW)
+        self.assertEqual(result.status, "insufficient_fundamental_data")
+        self.assertEqual(len(result.missing_metrics), 3)
+
     def test_execution_gate_blocks_missing_or_stale_quote_independently(self):
         missing = execution_gate(
             "SBER", quote=None, decision_at=NOW, lot_size=10,
