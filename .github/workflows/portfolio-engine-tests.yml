@@ -1,4 +1,5 @@
 name: Portfolio engine tests
+# Includes quote-independent fundamental research and execution-gate regression tests.
 
 on:
   pull_request:
