@@ -93,26 +93,28 @@ def extract_xlsx_metrics(content: bytes, *, max_bytes: int = MAX_WORKBOOK_BYTES)
                     )
                 # Retain period headers for the whole sheet. Financial labels can
                 # be dozens of rows below the year headings in issuer workbooks.
-                numeric_year_cells = [
-                    cell for cell in cells
-                    if isinstance(cell.value, int) and not isinstance(cell.value, bool)
-                    and 1900 <= cell.value <= 2100
-                ]
                 row_has_metric_label = any(
                     _metric(_norm(cell.value)) is not None
+                    or _norm(cell.value) in {"баланс", "баланс (актив)", "баланс актив"}
                     for cell in cells if isinstance(cell.value, str)
                 )
-                if len(numeric_year_cells) >= 2 and not row_has_metric_label:
-                    for cell in numeric_year_cells:
-                        period_by_column[cell.column] = str(cell.value)
-                for cell in cells:
-                    if isinstance(cell.value, str):
-                        period_match = re.search(
-                            r"\b(?:19|20)\d{2}\b|\b[1-4]\s*(?:квартал|кв\.?|quarter)\b",
-                            _norm(cell.value),
-                        )
-                        if period_match:
-                            period_by_column[cell.column] = period_match.group(0)
+                if not row_has_metric_label:
+                    numeric_year_cells = [
+                        cell for cell in cells
+                        if isinstance(cell.value, int) and not isinstance(cell.value, bool)
+                        and 1900 <= cell.value <= 2100
+                    ]
+                    if len(numeric_year_cells) >= 2:
+                        for cell in numeric_year_cells:
+                            period_by_column[cell.column] = str(cell.value)
+                    for cell in cells:
+                        if isinstance(cell.value, str):
+                            period_match = re.search(
+                                r"\b(?:19|20)\d{2}\b|\b[1-4]\s*(?:квартал|кв\.?|quarter)\b",
+                                _norm(cell.value),
+                            )
+                            if period_match:
+                                period_by_column[cell.column] = period_match.group(0)
                 for index, cell in enumerate(cells):
                     if not isinstance(cell.value, str):
                         continue
