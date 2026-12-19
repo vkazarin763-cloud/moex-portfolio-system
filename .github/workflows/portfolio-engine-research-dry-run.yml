@@ -9,6 +9,7 @@ on:
       - ".github/workflows/portfolio-engine-research-dry-run.yml"
       - "portfolio_engine/research_runner.py"
       - "portfolio_engine/data/moex_iss.py"
+      - "portfolio_engine/data/finam_news.py"
       - "portfolio_engine/execution/finam_readonly.py"
 
 permissions:
@@ -115,7 +116,7 @@ jobs:
               "sample_share_quote": "not_tested",
           }
           try:
-              shares = market.search_shares(limit=15)
+              shares = market.search_shares(limit=500)
               eligible = [s for s in shares if s.listing_level in (1, 2, 3)
                           and s.lot_size and s.lot_size > 0 and s.primary_boardid]
               report["moex_discovered_shares"] = len(shares)
@@ -151,7 +152,7 @@ jobs:
           print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
           result = run_configured_news_catalyst_cycle(
               decision_at=now, date_from=date_from, date_till=date_till,
-              persist=False, max_shares=15)
+              persist=False, max_shares=500)
           print("DATA_ONLY_RESEARCH_SUMMARY")
           print(json.dumps(asdict(result), ensure_ascii=False, indent=2, default=str))
           print("SAFETY: Finam GET data endpoints only; no order API; persist=false; no Supabase writes.")
