@@ -249,11 +249,60 @@ class InterfaxDisclosureClient:
         )
         response.raise_for_status()
         response.encoding = response.apparent_encoding or response.encoding
-        return parse_interfax_annual_index(
-            response.text, url, company_id=company_id,
-            expected_company_title=expected_company_title,
-            reporting_basis=reporting_basis,
-        )
+        try:
+            return parse_interfax_annual_index(
+                response.text, url, company_id=company_id,
+                expected_company_title=expected_company_title,
+                reporting_basis=reporting_basis,
+            )
+        except ValueError as initial_error:
+            # Interfax currently renders the issuer table client-side. A raw
+            # requests response can be only the loading shell; render it in a
+            # real browser before deciding that the issuer mapping is invalid.
+            rendered_html = self._render_issuer_page(url)
+            try:
+                return parse_interfax_annual_index(
+                    rendered_html, url, company_id=company_id,
+                    expected_company_title=expected_company_title,
+                    reporting_basis=reporting_basis,
+                )
+            except ValueError as rendered_error:
+                raise ValueError(
+                    f"Interfax raw and browser-rendered pages failed: {rendered_error}"
+                ) from initial_error
+
+    def _render_issuer_page(self, url: str) -> str:
+        """Render the public issuer index when the server returns a JS shell."""
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError as exc:
+            raise RuntimeError(
+                "Playwright is required to render the Interfax issuer page"
+            ) from exc
+        user_agent = self.session.headers.get("User-Agent", "")
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(
+                headless=True, args=["--no-sandbox", "--disable-blink-features=AutomationControlled"],
+            )
+            try:
+                page = browser.new_page(
+                    locale="ru-RU",
+                    user_agent=user_agent or None,
+                    viewport={"width": 1440, "height": 1000},
+                )
+                page.set_extra_http_headers({
+                    "Accept-Language": "ru-RU,ru;q=0.9,en-US;q=0.8",
+                    "Referer": BASE_URL,
+                })
+                page.goto(url, wait_until="domcontentloaded", timeout=60_000)
+                page.wait_for_selector("table", timeout=30_000)
+                try:
+                    page.wait_for_load_state("networkidle", timeout=8_000)
+                except Exception:
+                    pass
+                return page.content()
+            finally:
+                browser.close()
 
     def download_archive(self, document: InterfaxAnnualDocument) -> InterfaxArchiveSnapshot:
         parsed = urlparse(document.document_url)
