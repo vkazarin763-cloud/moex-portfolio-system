@@ -69,6 +69,9 @@ def extract_metrics(balance: list[str], cashflow: list[str], revenue: list[str],
     debt = [sum(row[-2+i] for row in debt_rows) for i in range(2)]
     cash = _find(cashflow, "Денежные средства от операционной деятельности")[0][-2:]
     rev = _find(revenue, "Выручка")[0][-2:]
+    # The spread navigation marker overlaps the 2024 profit row in the PDF.
+    # Strip only that known layout marker, not arbitrary row prefixes.
+    equity_movement = [re.sub(r"^06\s+(?=Прибыль за отчетный год\s)", "", row) for row in equity_movement]
     profit_rows = _find(equity_movement, "Прибыль за отчетный год", count=2)
     # Equity movement table is chronological: 2024 profit, then 2025 profit.
     profit = [profit_rows[1][-1], profit_rows[0][-1]]
@@ -122,7 +125,6 @@ def parse_pdf(content: bytes) -> dict[int, dict[str, int]]:
         # spread 5, left half. Search both halves with strict row counts.
         revenue = _rows(doc[9], "left") + _rows(doc[9], "right")
         equity_movement = _rows(doc[4], "left", rotated_clockwise=True)
-        print("EQUITY_PROFIT_ROWS:", [row for row in equity_movement if "Прибыль" in row][:8])
         return extract_metrics(balance, cashflow, revenue, equity_movement)
 
 
