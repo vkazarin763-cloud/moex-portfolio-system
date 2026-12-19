@@ -66,14 +66,14 @@ def ingest_disclosure_statements(
     seen: set[tuple[str, str, str]] = set()
     for mapping in mappings:
         documents = client.list_documents(mapping.issuer.inn)
-        for document in documents[:max_documents_per_issuer]:
+        eligible_documents = []
+        for document in documents:
             classified = classify_disclosure(document.title, document.section)
-            if classified.kind != DocumentKind.ANNUAL_REPORT:
-                continue
-            if classified.reporting_basis not in {ReportingBasis.IFRS, ReportingBasis.RAS}:
-                continue
-            if classified.reporting_year is None:
-                continue
+            if (classified.kind == DocumentKind.ANNUAL_REPORT
+                    and classified.reporting_basis in {ReportingBasis.IFRS, ReportingBasis.RAS}
+                    and classified.reporting_year is not None):
+                eligible_documents.append((document, classified))
+        for document, classified in eligible_documents[:max_documents_per_issuer]:
             published_at = document.conservative_published_at
             if published_at > decision_at:
                 continue
