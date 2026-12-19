@@ -1,40 +1,28 @@
-# MOEX External Signal Hub
+# MOEX Long-Term Fundamental Portfolio
 
-A read-only collector and virtual-trading research system for externally published MOEX ideas.
+This is the focused rebuild of the MOEX portfolio project. Research horizon: 12+ months. Initial scope: MOEX equities, listing levels 1–3, dynamic portfolio size and long/short research allocation. Futures, options, intraday scanners and external trade-signal collection are archived.
 
-## Scope
-- Collect public signal posts and ideas; preserve original text, URL, author and publication time.
-- Normalize LONG/SHORT ideas into intraday, short-, medium- and long-term horizons; unknown horizons remain unset.
-- Never discard incomplete ideas: archive them with missing fields and parsing notes.
-- Track virtual trades only from prices observed after publication.
-- Keep source-reported outcomes separate from standardized simulated outcomes.
-- No broker account access, no order placement, no real-money execution.
+## Current phase
 
-## Safety boundary
-This repository must not contain broker order, account, portfolio allocation or live execution code. Data collection is read-only. Virtual prices are evidence for research, not executable quotes.
+- MOEX ISS and Finam data retrieval; no broker order submission.
+- Verified issuer identity, point-in-time financial statements, news evidence and quote-independent fundamental quality research.
+- Fresh prices are required for valuation and executable trade checks, not for basic company-quality research.
+- Supabase is reserved for validated research evidence and virtual portfolio records. Dry runs do not persist data.
+- Real orders are disabled. The research workflows do not place, cancel or modify broker orders.
 
-## MVP commands
+## Run
+
 ```bash
 python -m pip install -r requirements.txt
-python -m signal_hub.cli init
-python -m signal_hub.cli ingest-text --source smart-lab --url https://smart-lab.ru/allsignals/list/ --text "SBER LONG среднесрок"
-python -m signal_hub.cli report
-python -m signal_hub.cli sync-finam  # requires FINAM_API_SECRET
+python -m unittest discover -s portfolio_engine/tests -v
 ```
 
-The system includes public-source adapters, SQLite storage, a virtual-trade ledger and a read-only Finam Trade API market-data adapter. Set the GitHub Actions secret `FINAM_API_SECRET` to enable quote synchronization. This is a Finam Trade API credential, not an AI Screener MCP token. The code only calls session authentication and market-data quote endpoints; it does not call account, order or trading endpoints. If the secret is absent, public collection continues and price synchronization is skipped.
+GitHub Actions: isolated tests on the rebuild branch; manual data-only research and manual Supabase diagnostic. No recurring schedule is enabled during the rebuild. The Supabase lifecycle diagnostic uses disposable synthetic rows and should only be run intentionally.
 
-## Test-only source research\n\nBCS Express public trading recommendations can be collected separately with `python -m signal_hub.cli collect-bcs-research`. This command writes to `data/source_research.sqlite3`, not the main signal ledger. These observations are research-only and are not eligible for scoring, independent-source confirmation, virtual trades or Telegram notifications. It is not part of the scheduled public collector.\n\nHorizon labels are: `intraday` (within the trading day), `short` (a few days), `medium` (weeks), and `long` (months or longer). The parser assigns a horizon only when the author's wording supports it; otherwise it remains unset. Virtual-trade time safeguards remain separate: intraday 8 hours, short 3 days, medium 5 days, long 20 days; unspecified horizons retain the existing 24-hour safety cap.\n\n## Data policy
-- Do not use candles dated before a signal's publication to open or score a virtual trade.
-- A virtual entry requires a price observation at or after publication.
-- Missing entry, stop, target or horizon is allowed; mark it as incomplete.
-- Model-generated exits must be labeled separately from an author's stated exit.
-- Deduplicate copies while retaining all source references.
-- Report source performance only when enough independent, timestamped observations exist.
+## Archive and migration
 
+The complete previous main tree is preserved in [archive/pre-fundamental-reorganization-2026-12-19](https://github.com/vkazarin763-cloud/moex-portfolio-system/tree/archive/pre-fundamental-reorganization-2026-12-19). The original fundamental-engine draft is preserved in [archive/fundamental-engine-before-reorganization-2026-12-19](https://github.com/vkazarin763-cloud/moex-portfolio-system/tree/archive/fundamental-engine-before-reorganization-2026-12-19). Existing historical ledgers and experiments are retained there, not imported into the new portfolio statistics.
 
-## T-Pulse public research (manual, isolated)
+See [engine documentation](portfolio_engine/README.md) and [rollout specification](docs/PORTFOLIO_ENGINE_AUTONOMOUS_EXECUTION.md). Previous documentation describes intended future features, not verified production readiness.
 
-Run `python -m signal_hub.cli collect-tpulse-research --limit 50` to archive the publicly rendered first page of T-Bank Pulse. The collector reads the public server-rendered page only; it does not log in, call hidden/authenticated APIs, or inspect closed-channel content. It stores all readable public posts in `data/tpulse_research.sqlite3`, preserving author, post URL, publication timestamp and original text. Posts with a recognized MOEX instrument and an explicit direction/trading-intent marker are counted as candidates for manual review; this is not a validated signal classification.
-
-The manual GitHub Actions workflow uploads the isolated SQLite archive and collection summary. It is not scheduled and does not connect to the main signal ledger, scoring, independent-source confirmation, virtual trades, or Telegram. The first public feed page can be incomplete when the feed reports additional pages; the summary marks this as `partial_feed`. No claims are made about unseen pages.
+Milestone: obtain actual source-backed financial statements and first defensible fundamental quality scores before portfolio construction or scheduled operation.

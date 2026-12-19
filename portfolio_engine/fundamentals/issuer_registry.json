@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "mappings": [
+    {
+      "secid": "GAZP",
+      "isin": "RU0007661625",
+      "emitent_id": 711,
+      "instrument_evidence_url": "https://iss.moex.com/iss/securities/GAZP.json?iss.meta=off&iss.only=description",
+      "instrument_evidence_excerpt": "[\"SECID\", \"GAZP\"]\n[\"NAME\", \"\\\"Газпром\\\" (ПАО) ао\"]\n[\"ISIN\", \"RU0007661625\"]\n[\"LISTLEVEL\", \"1\"]\n[\"EMITTER_ID\", \"711\"]",
+      "instrument_evidence_sha256": "d7fe4d4c4b8ee65dada1dcf5e31c6fccba109b25f6b70956235de6f212ce9826",
+      "issuer": {
+        "inn": "7736050003",
+        "legal_name": "ПУБЛИЧНОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО \"ГАЗПРОМ\"",
+        "evidence_url": "https://bo.nalog.gov.ru/organizations-card/6622458",
+        "evidence_excerpt": "ПАО \"ГАЗПРОМ\"\nПУБЛИЧНОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО \"ГАЗПРОМ\"\n7736050003\n1027700070518",
+        "evidence_sha256": "c58fd3aa28861494be631a3b9a013f3c5ef22c52784dadcf8c95eb41d88de6d2",
+        "verified_at": "2026-12-19T00:00:00+00:00",
+        "verification_method": "official_registry"
+      },
+      "disclosure_company_id": 934,
+      "disclosure_company_title": "ПАО \"Газпром\"",
+      "disclosure_evidence_url": "https://www.e-disclosure.ru/portal/files.aspx?id=934&type=3",
+      "disclosure_evidence_excerpt": "ПАО \"Газпром\"\nБухгалтерская (финансовая) отчетность\n2025 | Годовая бухгалтерская отчетность (все формы) | 16.03.2026",
+      "disclosure_evidence_sha256": "302aeebfb2de4c47817aa56cc96adff61f6bd31dcbbf35e2adf25bcb44abcfad",
+      "scoring_profile": "industrial"
+    },
+    {
+      "secid": "SBER",
+      "isin": "RU0009029540",
+      "emitent_id": 484,
+      "instrument_evidence_url": "https://iss.moex.com/iss/securities/SBER.json?iss.meta=off&iss.only=description",
+      "instrument_evidence_excerpt": "[\"SECID\", \"SBER\"]\n[\"NAME\", \"Сбербанк России ПАО ао\"]\n[\"ISIN\", \"RU0009029540\"]\n[\"LISTLEVEL\", \"1\"]\n[\"EMITTER_ID\", \"484\"]",
+      "instrument_evidence_sha256": "c515909e616ef6a1b8165e6333c461dbe7103d0248c35ebc4208ca963add2edb",
+      "issuer": {
+        "inn": "7707083893",
+        "legal_name": "ПАО Сбербанк",
+        "evidence_url": "https://ausn.nalog.gov.ru/",
+        "evidence_excerpt": "Реестр уполномоченных кредитных организаций\n7707083893 | 1027700132195 | ПАО Сбербанк",
+        "evidence_sha256": "bc47d8be84066207758b9b10dcec98ad32ec7928ac61a21c3a388fa2d158e8ef",
+        "verified_at": "2026-12-19T00:00:00+00:00",
+        "verification_method": "official_registry"
+      },
+      "disclosure_company_id": 3043,
+      "disclosure_company_title": "ПАО Сбербанк",
+      "disclosure_evidence_url": "https://www.e-disclosure.ru/portal/files.aspx?id=3043&type=3",
+      "disclosure_evidence_excerpt": "ПАО Сбербанк\nБухгалтерская (финансовая) отчетность\n2025 | Годовая бухгалтерская отчетность (все формы) | 16.03.2026",
+      "disclosure_evidence_sha256": "e5432e527ab679004a149c10ae39502a5da085ba0d2398345c5b481827d001e3",
+      "scoring_profile": "bank"
+    },
+    {
+      "secid": "LKOH",
+      "isin": "RU0009024277",
+      "emitent_id": 770,
+      "instrument_evidence_url": "https://iss.moex.com/iss/securities/LKOH.json?iss.meta=off&iss.only=description",
+      "instrument_evidence_excerpt": "[\"SECID\", \"LKOH\"]\n[\"NAME\", \"НК ЛУКОЙЛ (ПАО) - ао\"]\n[\"ISIN\", \"RU0009024277\"]\n[\"LISTLEVEL\", \"1\"]\n[\"EMITTER_ID\", \"770\"]",
+      "instrument_evidence_sha256": "f9cb781be0aafa4032cd32c6d45d2563e38d24165c85d659fde1d72be7291e85",
+      "issuer": {
+        "inn": "7708004767",
+        "legal_name": "Публичное акционерное общество \"Нефтяная компания \"ЛУКОЙЛ\"",
+        "evidence_url": "https://bo.nalog.gov.ru/organizations-card/6681478",
+        "evidence_excerpt": "ПАО \"ЛУКОЙЛ\"\nПУБЛИЧНОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО \"НЕФТЯНАЯ КОМПАНИЯ \"ЛУКОЙЛ\"\n7708004767\n1027700035769",
+        "evidence_sha256": "009e15c502be2dbabd675646e19e87e9e06787d709dc7f149719abfeef2f1456",
+        "verified_at": "2026-12-19T00:00:00+00:00",
+        "verification_method": "official_registry"
+      },
+      "disclosure_company_id": 17,
+      "disclosure_company_title": "ПАО \"ЛУКОЙЛ\"",
+      "disclosure_evidence_url": "https://www.e-disclosure.ru/portal/files.aspx?id=17&type=3",
+      "disclosure_evidence_excerpt": "ПАО \"ЛУКОЙЛ\"\nБухгалтерская (финансовая) отчетность\n2025 | Годовая бухгалтерская отчетность (все формы) | 20.03.2026",
+      "disclosure_evidence_sha256": "b4ac0d854b1c951b777c9d1c8033d39a920e31199461f7d2f08f99bd13cd5bf6",
+      "scoring_profile": "industrial"
+    }
+  ],
+  "notes": "Issuer identity is verified against official FNS evidence; MOEX SECID/ISIN/EMITTER_ID against MOEX ISS; Interfax company IDs are tied to official e-disclosure company pages and SHA-256 evidence excerpts. Annual RAS archives and their publication dates are discovered live from Interfax, not hardcoded."
+}
