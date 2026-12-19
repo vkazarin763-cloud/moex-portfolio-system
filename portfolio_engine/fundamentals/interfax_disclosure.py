@@ -132,7 +132,7 @@ def parse_interfax_annual_index(
         raise ValueError("Interfax company page title does not match the reviewed issuer mapping")
     header_pos = next(
         (i for i, row in enumerate(parser.rows)
-         if any("тип документа" in _norm(cell[0]) for cell in row)),
+         if any(_norm("Тип документа") in _norm(cell[0]) for cell in row)),
         None,
     )
     if header_pos is None:
