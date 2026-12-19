@@ -81,6 +81,69 @@
           "value": 110
         }
       ]
+    },
+    {
+      "ticker": "GMKN",
+      "publication_date": "2026-12-18",
+      "period_start": "2027-01-01",
+      "period_end": "2027-12-31",
+      "source_url": "https://nornickel.ru/news-and-media/press-releases-and-news/sovet-direktorov-nornikelya-utverdil-byudzhet-na-2027-god/",
+      "source_status": "issuer_indexed_text_retrieved",
+      "guidance": [
+        {
+          "metric": "planned_smelter_maintenance_duration",
+          "unit": "days",
+          "kind": "planned_operational_event",
+          "value": 270,
+          "conditions": "Repair is planned to start in the second half of 2027; duration may extend into 2028. No assumption on output loss."
+        }
+      ]
+    },
+    {
+      "ticker": "PLZL",
+      "publication_date": "2026-08-31",
+      "period_start": "2026-01-01",
+      "period_end": "2026-12-31",
+      "source_url": "https://polyus.com/ru/media/press-releases/proizvodstvennye-i-finansovye-rezultaty-za-1-polugodie-2026-goda/?sphrase_id=621055",
+      "source_status": "issuer_indexed_text_retrieved",
+      "guidance": [
+        {
+          "metric": "gold_production",
+          "unit": "million oz",
+          "kind": "range",
+          "low": 2.5,
+          "high": 2.6
+        },
+        {
+          "metric": "capex",
+          "unit": "million USD",
+          "kind": "range",
+          "low": 2200,
+          "high": 2500
+        },
+        {
+          "metric": "total_cash_cost_per_ounce",
+          "unit": "USD/oz",
+          "kind": "conditional_range",
+          "low": 990,
+          "high": 1040,
+          "conditions": {
+            "USD_RUB": 80,
+            "gold_USD_per_oz": 4000
+          }
+        },
+        {
+          "metric": "total_cash_cost_per_ounce",
+          "unit": "USD/oz",
+          "kind": "conditional_range",
+          "low": 1070,
+          "high": 1120,
+          "conditions": {
+            "USD_RUB": 80,
+            "gold_USD_per_oz": 4500
+          }
+        }
+      ]
     }
   ],
   "limitations": [
