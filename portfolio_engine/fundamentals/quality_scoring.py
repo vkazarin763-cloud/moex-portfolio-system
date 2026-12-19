@@ -61,7 +61,10 @@ def score_fundamental_quality(
         for previous in eligible:
             if current is previous:
                 continue
-            if (previous.period_end == current.period_start
+            current_days = (current.period_end - current.period_start).days
+            previous_days = (previous.period_end - previous.period_start).days
+            if (330 <= current_days <= 370 and 330 <= previous_days <= 370
+                    and previous.period_end == current.period_start
                     and previous.statement_type == current.statement_type
                     and previous.currency == current.currency
                     and previous.unit == current.unit):
