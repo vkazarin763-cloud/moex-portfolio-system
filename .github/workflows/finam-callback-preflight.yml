@@ -1,0 +1,30 @@
+name: Finam mobile OAuth callback preflight
+
+on:
+  push:
+    branches:
+      - feature/fundamental-issuer-pdf-pilot
+    paths:
+      - portfolio_engine/data/finam_callback_preflight.py
+      - .github/workflows/finam-callback-preflight.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check-callback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      FINAM_MCP_CLIENT_ID: ${{ secrets.FINAM_MCP_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install runtime dependencies
+        run: python -m pip install -r portfolio_engine/requirements.txt
+      - name: Check proposed HTTPS callback without login or token exchange
+        run: python -m portfolio_engine.data.finam_callback_preflight
