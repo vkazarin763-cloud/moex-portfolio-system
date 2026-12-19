@@ -61,6 +61,10 @@ jobs:
         run: python -m portfolio_engine.data.finam_current_news
         env:
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+      - name: Collect monthly commodity references
+        id: commodity
+        continue-on-error: true
+        run: python -m portfolio_engine.data.worldbank_commodity_snapshot
       - name: Assemble dated refresh
         id: assemble
         run: |
@@ -75,6 +79,9 @@ jobs:
       - name: Map sector context
         if: ${{ !cancelled() && (steps.assemble.outcome == 'success' || steps.assemble.outcome == 'failure') }}
         run: python -m portfolio_engine.fundamentals.issuer_sector_context
+      - name: Calculate descriptive valuation ratios
+        if: ${{ !cancelled() && (steps.assemble.outcome == 'success' || steps.assemble.outcome == 'failure') }}
+        run: python -m portfolio_engine.fundamentals.issuer_valuation_research
       - name: Publish summary
         if: always()
         run: |
@@ -84,6 +91,9 @@ jobs:
           if [ -f issuer_rule_research.md ]; then
             printf '\n' >> "$GITHUB_STEP_SUMMARY"
             cat issuer_rule_research.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f issuer_valuation_research.md ]; then
+            cat issuer_valuation_research.md >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4
         if: always()
@@ -98,4 +108,7 @@ jobs:
             issuer_rule_research.json
             issuer_rule_research.md
             issuer_sector_context.json
+            worldbank_commodity_snapshot.json
+            issuer_valuation_research.json
+            issuer_valuation_research.md
           if-no-files-found: warn
