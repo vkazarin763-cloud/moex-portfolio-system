@@ -1,0 +1,126 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "retrieved_date": "2026-12-19",
+  "source_kind": "issuer_release_indexed_text",
+  "documents": [
+    {
+      "ticker": "SBER",
+      "period_end": "2026-09-30",
+      "source_url": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+      "published_date": "2026-10-28",
+      "status": "primary_release_indexed_text_matched_full_report_pending",
+      "sha256": null,
+      "metrics": [
+        {
+          "metric": "net_income",
+          "value": 1529.9,
+          "prior": 1307.3,
+          "unit": "billion RUB"
+        },
+        {
+          "metric": "roe",
+          "value": 24,
+          "prior": 23.7,
+          "unit": "percent"
+        },
+        {
+          "metric": "net_interest_margin",
+          "value": 6.6,
+          "prior": 6.1,
+          "unit": "percent"
+        },
+        {
+          "metric": "cost_of_risk",
+          "value": 1.1,
+          "prior": 1.5,
+          "unit": "percent"
+        },
+        {
+          "metric": "capital_adequacy_N20_0",
+          "value": 13.7,
+          "quarter_change_pp": -1.4,
+          "unit": "percent"
+        },
+        {
+          "metric": "net_interest_income",
+          "value": 3158.8,
+          "prior": 2567.8,
+          "unit": "billion RUB"
+        },
+        {
+          "metric": "book_value_per_share",
+          "value": 398.5,
+          "unit": "RUB/share",
+          "comparison_date": "2025-12-31",
+          "comparison_value": 369.5
+        }
+      ],
+      "limitations": [
+        "Indexed issuer release text accessible through web search. Direct page and PDF retrieval unavailable; no byte hash or visual verification.",
+        "Bank group N20.0 differs from total capital ratio; book value per share definition requires footnote review."
+      ]
+    },
+    {
+      "ticker": "GMKN",
+      "period_end": "2026-06-30",
+      "source_url": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+      "published_date": "2026-07-31",
+      "status": "primary_release_indexed_text_matched_full_report_pending",
+      "sha256": null,
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 8.3,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "ebitda",
+          "value": 3.9,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "ebitda_margin",
+          "value": 47,
+          "unit": "percent"
+        },
+        {
+          "metric": "issuer_fcf",
+          "value": 1.2,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "adjusted_issuer_fcf",
+          "value": 0.2,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "net_debt_ebitda",
+          "value": 1.3,
+          "unit": "ratio"
+        },
+        {
+          "metric": "net_debt",
+          "value": 9.1,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "capex",
+          "value": 1.4,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "net_working_capital",
+          "value": 3.4,
+          "unit": "billion USD"
+        }
+      ],
+      "limitations": [
+        "Indexed issuer release text accessible, direct page returned only shell. Rounded reported values; no full comparative financial tables or verified document bytes."
+      ]
+    }
+  ],
+  "limitations": [
+    "No invented source hash. Not full financial statement verification."
+  ]
+}
