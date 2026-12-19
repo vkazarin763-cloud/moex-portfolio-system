@@ -42,6 +42,8 @@ jobs:
         run: python impulse_hunter/catalyst.py
       - name: Check hypothetical event ledger without network
         run: python impulse_hunter/paper.py
+      - name: Check report formatting without network
+        run: python impulse_hunter/report.py
       - name: Run bounded observer
         if: inputs.observation_seconds != '0'
         env:
@@ -52,4 +54,11 @@ jobs:
           IMPULSE_AI_MAX_ATTEMPTS: "0"
           IMPULSE_PUBLIC_NEWS_FORWARDING: "0"
           IMPULSE_TELEGRAM_ENABLED: "0"
-        run: python impulse_hunter/observer.py
+        shell: bash
+        run: |
+          set -o pipefail
+          python impulse_hunter/observer.py | tee "$RUNNER_TEMP/impulse-observer.jsonl"
+      - name: Publish observation quality summary
+        if: always() && inputs.observation_seconds != '0'
+        shell: bash
+        run: python impulse_hunter/report.py "$RUNNER_TEMP/impulse-observer.jsonl" >> "$GITHUB_STEP_SUMMARY"
