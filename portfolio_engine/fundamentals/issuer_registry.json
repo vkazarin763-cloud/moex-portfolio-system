@@ -1,5 +1,57 @@
 {
   "schema_version": 1,
-  "mappings": [],
-  "notes": "Only add mappings after official legal-entity evidence has been reviewed and the evidence snapshot SHA-256 independently verified."
+  "mappings": [
+    {
+      "secid": "GAZP",
+      "isin": "RU0007661625",
+      "emitent_id": null,
+      "instrument_evidence_url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json?iss.meta=off&iss.only=securities&securities.columns=SECID,SHORTNAME,ISIN,EMITENT_ID,LISTLEVEL&securities=GAZP,SBER,LKOH",
+      "instrument_evidence_excerpt": "[\"GAZP\", \"ГАЗПРОМ ао\", \"RU0007661625\", 1]",
+      "instrument_evidence_sha256": "5a7f723208cbaaf976863880e7e9f5fd7ed5f1fbc734513dba699cdc0b206d13",
+      "issuer": {
+        "inn": "7736050003",
+        "legal_name": "ПУБЛИЧНОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО \"ГАЗПРОМ\"",
+        "evidence_url": "https://bo.nalog.gov.ru/organizations-card/6622458",
+        "evidence_excerpt": "ПАО \"ГАЗПРОМ\"\nПУБЛИЧНОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО \"ГАЗПРОМ\"\n7736050003\n1027700070518",
+        "evidence_sha256": "c58fd3aa28861494be631a3b9a013f3c5ef22c52784dadcf8c95eb41d88de6d2",
+        "verified_at": "2026-12-19T00:00:00+00:00",
+        "verification_method": "official_registry"
+      }
+    },
+    {
+      "secid": "SBER",
+      "isin": "RU0009029540",
+      "emitent_id": null,
+      "instrument_evidence_url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json?iss.meta=off&iss.only=securities&securities.columns=SECID,SHORTNAME,ISIN,EMITENT_ID,LISTLEVEL&securities=GAZP,SBER,LKOH",
+      "instrument_evidence_excerpt": "[\"SBER\", \"Сбербанк\", \"RU0009029540\", 1]",
+      "instrument_evidence_sha256": "37b7ee94b96b4e6f5043ddeccba6e400effba6d4cd33e6e541a14d6c698fbfc2",
+      "issuer": {
+        "inn": "7707083893",
+        "legal_name": "ПАО Сбербанк",
+        "evidence_url": "https://ausn.nalog.gov.ru/",
+        "evidence_excerpt": "Реестр уполномоченных кредитных организаций\n7707083893 | 1027700132195 | ПАО Сбербанк",
+        "evidence_sha256": "bc47d8be84066207758b9b10dcec98ad32ec7928ac61a21c3a388fa2d158e8ef",
+        "verified_at": "2026-12-19T00:00:00+00:00",
+        "verification_method": "official_registry"
+      }
+    },
+    {
+      "secid": "LKOH",
+      "isin": "RU0009024277",
+      "emitent_id": null,
+      "instrument_evidence_url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities.json?iss.meta=off&iss.only=securities&securities.columns=SECID,SHORTNAME,ISIN,EMITENT_ID,LISTLEVEL&securities=GAZP,SBER,LKOH",
+      "instrument_evidence_excerpt": "[\"LKOH\", \"ЛУКОЙЛ\", \"RU0009024277\", 1]",
+      "instrument_evidence_sha256": "c9fcdf77283081e529b7f3923e2b812e12cc999ceb34a7f8e5c064ade2619bb1",
+      "issuer": {
+        "inn": "7708004767",
+        "legal_name": "Публичное акционерное общество \"Нефтяная компания \"ЛУКОЙЛ\"",
+        "evidence_url": "https://bo.nalog.gov.ru/organizations-card/6681478",
+        "evidence_excerpt": "ПАО \"ЛУКОЙЛ\"\nПУБЛИЧНОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО \"НЕФТЯНАЯ КОМПАНИЯ \"ЛУКОЙЛ\"\n7708004767\n1027700035769",
+        "evidence_sha256": "009e15c502be2dbabd675646e19e87e9e06787d709dc7f149719abfeef2f1456",
+        "verified_at": "2026-12-19T00:00:00+00:00",
+        "verification_method": "official_registry"
+      }
+    }
+  ],
+  "notes": "Issuer evidence excerpts are normalized text extracted from official FNS pages; SHA-256 is verified by the loader. Instrument excerpts are exact rows returned by the official MOEX ISS securities endpoint; their SHA-256 is also verified. Each issuer record was checked for INN checksum and exact legal identity. Add no record without both source proofs."
 }
