@@ -47,11 +47,11 @@ jobs:
               prior=date.fromisoformat(r['comparison_end'])
               if (end.year,prior.year)!=(2026,2025) or (end.month,end.day)!=(prior.month,prior.day) or end.month!=r['period_months']:
                   raise ValueError('Period mismatch')
-              accepted=r['status']=='reviewed_issuer_release'
+              accepted=r['status'] in {'reviewed_issuer_release','reviewed_primary_pdf_text'}
               metrics=[]
               for m in r['metrics'] if accepted else []:
                   if type(m['value']) not in (int,float) or not math.isfinite(m['value']): raise ValueError('Invalid metric')
-                  m={**m,'unit':m.get('unit',source['units_default'])}
+                  m={**m,'unit':m.get('unit',source['units_default']),'verification_status':r['status']}
                   if 'prior' in m and 'yoy_pct_reported' in m and m['prior']>0:
                       calculated=100*(m['value']/m['prior']-1)
                       if abs(calculated-m['yoy_pct_reported'])>1.0: raise ValueError('Reported change mismatch: '+t+' '+m['metric'])
@@ -65,7 +65,7 @@ jobs:
           report={'research_only':True,'trading_enabled':False,'annual_run':50494038495,'news_run':50496469999,'profiles':profiles}
           Path('issuer_interim_research.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
           print('INTERIM_ACCEPTED_ISSUERS',sum(bool(p['interim']['metrics']) for p in profiles))
-          lines=['# Interim research coverage','Separate periods and currencies; no investment ranking.','| Issuer | Period | Metrics | News candidates |','|---|---:|---:|---:|']
+          lines=['# Interim research coverage','Separate periods and currencies; primary PDF text may still require visual validation; no investment ranking.','| Issuer | Period | Metrics | News candidates |','|---|---:|---:|---:|']
           for p in profiles:
               r=p['interim']
               lines.append('| '+p['instrument']+' | '+str(r['period_months'])+'m 2026 | '+str(len(r['metrics']))+' | '+str(len(p['news_candidates']))+' |')
