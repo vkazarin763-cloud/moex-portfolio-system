@@ -19,7 +19,7 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       FINAM_MCP_CLIENT_ID: ${{ secrets.FINAM_MCP_CLIENT_ID }}
       FINAM_MCP_CLIENT_SECRET: ${{ secrets.FINAM_MCP_CLIENT_SECRET }}
-      FINAM_OAUTH_SESSION_ID: "31db9b12-aca7-44e1-be47-191d5f822b88"
+      FINAM_OAUTH_SESSION_ID: "2d2f2e16-ca60-4278-931b-63df8a6f470f"
     steps:
       - uses: actions/checkout@v4
         with:
