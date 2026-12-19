@@ -67,9 +67,13 @@ class QuoteIndependentRunnerTests(unittest.TestCase):
             evidence_sha256="a" * 64, verified_at=NOW,
             verification_method="official_registry",
         )
-        mapping = InstrumentIssuerMapping("SBER", "", None, issuer)
+        mapping = InstrumentIssuerMapping(
+            "SBER", "", None, issuer,
+            disclosure_company_id=3043,
+            disclosure_company_title="ПАО Сбербанк",
+        )
         financials = FinancialStatement(
-            issuer_id=issuer.inn, instrument="SBER", statement_type="IFRS",
+            issuer_id=issuer.inn, instrument="SBER", statement_type="RAS",
             period_start=datetime(2025, 1, 1, tzinfo=timezone.utc),
             period_end=datetime(2026, 1, 1, tzinfo=timezone.utc),
             published_at=datetime(2026, 3, 1, tzinfo=timezone.utc),
@@ -80,7 +84,7 @@ class QuoteIndependentRunnerTests(unittest.TestCase):
                 "total_assets": D("200"), "equity": D("80"),
                 "total_debt": D("40"), "operating_cash_flow": D("12"),
             },
-            source_url="https://www.disclosure.ru/report.xlsx",
+            source_url="https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=123",
             source_hash="b" * 64,
         )
         previous_financials = FinancialStatement(
@@ -95,16 +99,20 @@ class QuoteIndependentRunnerTests(unittest.TestCase):
                 "total_assets": D("180"), "equity": D("70"),
                 "total_debt": D("45"), "operating_cash_flow": D("9"),
             },
-            source_url="https://www.disclosure.ru/report-2024.xlsx",
+            source_url="https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=124",
             source_hash="c" * 64,
         )
-        with patch("portfolio_engine.research_runner.ingest_disclosure_statements",
+        client = object()
+        with patch("portfolio_engine.research_runner.ingest_interfax_statements",
                    return_value=(previous_financials, financials)) as ingest:
             result = run_fundamental_research_cycle(
                 MarketWithoutQuoteAPI(), NewsReader(), decision_at=NOW,
-                issuer_mappings=(mapping,), disclosure_client=object(),
+                issuer_mappings=(mapping,), interfax_client=client,
             )
-        ingest.assert_called_once()
+        ingest.assert_called_once_with(
+            (mapping,), client, decision_at=NOW,
+            reporting_basis="RAS", max_annual_reports=2,
+        )
         self.assertEqual(result.fundamental_evidence_complete, 1)
         self.assertEqual(result.fundamental_scored, 1)
         self.assertEqual(result.fundamental_candidates, 1)
