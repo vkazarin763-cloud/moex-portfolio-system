@@ -89,7 +89,7 @@ def run_news_catalyst_downside_cycle(
     errors: list[str] = []
     news = news_client.get_all_news_history(
         decision_at - timedelta(days=news_lookback_days), decision_at,
-        page_size=100, max_pages=30,
+        page_size=100, max_pages=20,
     )
     benchmark = market.get_daily_candles(
         benchmark_secid, date_from=date_from, date_till=date_till,
