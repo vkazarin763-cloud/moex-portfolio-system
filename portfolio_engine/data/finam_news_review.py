@@ -77,7 +77,12 @@ def main():
         reviews=[]
         for packet in packets:
             try:
-                batch,model=call([packet],provider)
+                try:
+                    batch,model=call([packet],provider)
+                except json.JSONDecodeError as exc:
+                    if exc.doc.strip(): raise
+                    print("AI_EMPTY_RETRY",json.dumps({"provider":provider,"id":packet["id"]}))
+                    batch,model=call([packet],provider)
                 for x in batch:
                     row=rows[int(x["id"])]
                     reviews.append({**x,**{k:row[k] for k in ("source","news_id","version","content_sha256","url")},"tickers":row["matched_tickers"]})
