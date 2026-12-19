@@ -116,6 +116,9 @@ def parse_pdf(content: bytes) -> dict[int, dict[str, int]]:
         # spread 5, left half. Search both halves with strict row counts.
         revenue = _rows(doc[9], "left") + _rows(doc[9], "right")
         equity_movement = _rows(doc[4], "left") + _rows(doc[4], "right")
+        print("EQUITY_MOVEMENT_ROWS:")
+        for row in equity_movement:
+            print(row[:260])
         return extract_metrics(balance, cashflow, revenue, equity_movement)
 
 
