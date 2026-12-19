@@ -35,6 +35,26 @@ def main():
         item['provider_ratios']={k:m[k] for k in ('roe','roa','evebitda')}
         item['sector_status']='unverified'
         item['ranking_eligible']=False
+    # Provisional ticker mapping, not independently verified issuer identity.
+    sectors={
+        'bank':'SBER SBERP VTBR BSPB CBOM SVCB MBNK DOMRF',
+        'financial_mixed':'T SFIN AFKS',
+        'insurance':'RENI',
+        'oil_gas':'GAZP LKOH ROSN NVTK SNGS SNGSP TATN TATNP TRNFP',
+        'metals_mining':'GMKN CHMF NLMK MAGN ALRS PLZL UGLD RUAL RASP VSMO',
+        'power':'HYDR IRAO OGKB TGKN',
+        'technology':'YDEX POSI SOFL VKCO',
+        'telecom_mixed':'MTSS RTKM RTKMP',
+        'retail':'X5 MGNT LENT',
+        'fertilizer':'PHOR AKRN',
+        'transport':'AFLT FLOT',
+    }
+    lookup={t:s for s,ts in sectors.items() for t in ts.split()}
+    for item in diagnostics:
+        item['sector_candidate']=lookup.get(item['ticker'],'unknown')
+        item['sector_status']='provisional' if item['ticker'] in lookup else 'unverified'
+        item['model_candidate']='financial_specific' if item['sector_candidate'] in ('bank','financial_mixed','insurance','telecom_mixed') else 'pending_sector_verification'
+    print('FINAM_SECTOR_CANDIDATES',json.dumps(dict(Counter(x['sector_candidate'] for x in diagnostics)),sort_keys=True),flush=True)
     groups=Counter(len(x['flags']) for x in diagnostics)
     print('FINAM_FLAG_DISTRIBUTION',json.dumps(dict(groups),sort_keys=True),flush=True)
     Path('finam_snapshot_review.json').write_text(json.dumps(dict(diagnostics=diagnostics,ai_batches=[]),ensure_ascii=False,indent=2))
