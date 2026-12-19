@@ -6,6 +6,8 @@ from pathlib import Path
 from hashlib import sha256
 
 CLASSES={"SBER":{"SBER","SBERP"}}
+# Research-only policy: last known trade, bounded to four calendar days.
+MAX_REFERENCE_AGE_SECONDS=96*60*60
 ALLOWED={"revenue","profit_attributable_to_shareholders","normalized_attributable_profit_ex_fx",
          "profit_for_period","net_income","adjusted_net_income","IFRS group net income",
          "net_income_ifrs16","net_income_pre_ifrs16"}
@@ -25,11 +27,16 @@ def issued_value(profile,observed):
     for r in rows:
         try:
             e=r["market_evidence"]; q=e["quote"]; c=e["share_class"]
-            if r["status"]!="recent_at_collection" or e["errors"] or c["finam_isin_confirmed"] is not True:
+            if r["status"] not in {"recent_at_collection","older_last_trade"} or e["errors"] or c["finam_isin_confirmed"] is not True:
                 return None,[],"market_evidence_unavailable_or_old"
             age=(observed-datetime.fromisoformat(q["timestamp"])).total_seconds()
-            if not 0<=age<=300:
-                return None,[],"last_trade_older_than_300_seconds_at_report"
+            if not 0<=age<=MAX_REFERENCE_AGE_SECONDS:
+                return None,[],"last_trade_outside_96h_research_window"
+            if q.get("kind")!="last_trade_not_close" or q.get("is_data_snapshot") is not False:
+                return None,[],"not_confirmed_last_trade"
+            class_age=(observed-datetime.fromisoformat(c["observed_at"])).total_seconds()
+            if not 0<=class_age<=3600 or e.get("share_class_status")!="verified_at_collection":
+                return None,[],"share_class_observation_unavailable_or_old"
             if c["SECID"]!=r["ticker"] or c["CURRENCYID"]!="SUR" or c["BOARDID"]!="TQBR":
                 return None,[],"share_class_identity_or_currency_mismatch"
             n=num(c["ISSUESIZE"]); price=num(q["last"])
@@ -40,10 +47,16 @@ def issued_value(profile,observed):
                 return None,[],"issued_value_mismatch"
             result.append({"ticker":r["ticker"],"last_trade_rub":str(price),"issued_shares":str(n),
                 "issued_value_rub":str(value),"timestamp":q["timestamp"],"age_seconds_at_report":int(age),
-                "share_class_source_url":c.get("source_url"),"isin":c.get("ISIN")})
+                "share_class_source_url":c.get("source_url"),"share_class_observed_at":c["observed_at"],
+                "price_reference_status":"recent_last_trade" if age<=300 else "dated_last_trade_not_live",
+                "isin":c.get("ISIN")})
         except (KeyError,TypeError,ValueError,InvalidOperation):
             return None,[],"invalid_market_evidence"
-    return sum((num(r["issued_value_rub"]) for r in result),Decimal(0)),result,"issued_value_only"
+    timestamps=[datetime.fromisoformat(r["timestamp"]) for r in result]
+    if (max(timestamps)-min(timestamps)).total_seconds()>300:
+        return None,[],"share_class_last_trade_times_not_comparable"
+    status="dated_last_trade_issued_value_only" if any(r["age_seconds_at_report"]>300 for r in result) else "recent_last_trade_issued_value_only"
+    return sum((num(r["issued_value_rub"]) for r in result),Decimal(0)),result,status
 
 def denominator(p,m):
     t=p["ticker"]; f=p["financial_evidence"]; name=m["metric"]
@@ -110,7 +123,9 @@ def main():
                     item.update(status="descriptive_preliminary_issued_value_ratio",
                         ratio=str((value/(d*Decimal(1000000000))).quantize(Decimal("0.001"))),
                         numerator_definition="last_trade_price_times_issued_shares_all_listed_classes",
-                        source_quality=quality)
+                        source_quality=quality,price_reference_status=market_status,
+                        price_timestamps=[r["timestamp"] for r in classes],
+                        oldest_price_age_seconds=max(r["age_seconds_at_report"] for r in classes))
             except (KeyError,ValueError,TypeError,InvalidOperation) as e:
                 item["reason"]=type(e).__name__
             ratios.append(item)
@@ -123,6 +138,8 @@ def main():
             "source_sha256":sha256(raw).hexdigest(),"baseline_as_of":refresh["baseline_as_of"],
             "source_collection_complete":refresh["collection_complete"],"profiles":profiles,
             "limitations":["Issued shares may include treasury shares; numerator is not verified capitalization.",
+             "Last trades older than five minutes but no older than 96 hours at the dated snapshot are descriptive references only, not live/executable prices or official closes.",
+             "96 hours is an explicit research availability convention, not a calibrated trading threshold.",
              "Ratios are descriptive preliminary comparisons, not P/E, P/S or fair value estimates.",
              "TTM arithmetic is recomputed from saved inputs; original disclosure validity is not re-established.",
              "Different profit scopes and accounting bases are deliberately not ranked against each other.",
@@ -133,7 +150,7 @@ def main():
     for p in profiles:
         if not p["ratios"]: lines.append("| "+p["ticker"]+" | No TTM | — | withheld |")
         for r in p["ratios"]:
-            lines.append("| "+p["ticker"]+" | "+r["metric"]+" | "+str(r["ratio"] or "—")+" | "+r.get("reason",r["status"])+" |")
+            lines.append("| "+p["ticker"]+" | "+r["metric"]+" | "+str(r["ratio"] or "—")+" | "+r.get("reason",r["status"]+"; "+r.get("price_reference_status","")+"; age seconds: "+str(r.get("oldest_price_age_seconds","—")))+" |")
     lines+=["","## Limitations"]+["- "+s for s in result["limitations"]]
     Path("issuer_valuation_research.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     print("VALUATION_COVERAGE",len(profiles),sum(p["issued_value_rub"] is not None for p in profiles),
