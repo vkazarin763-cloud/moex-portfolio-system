@@ -244,7 +244,7 @@ def run_fundamental_research_cycle(
             try:
                 ingested = ingest_interfax_statements(
                     (mapping,), interfax_client, decision_at=decision_at,
-                    reporting_basis="RAS", max_annual_reports=3,
+                    reporting_basis="RAS", max_annual_reports=2,
                 )
                 for statement in ingested:
                     supplied[statement.instrument] = supplied.get(statement.instrument, ()) + (statement,)
