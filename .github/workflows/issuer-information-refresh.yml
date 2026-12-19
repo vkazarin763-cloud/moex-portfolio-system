@@ -62,6 +62,7 @@ jobs:
         env:
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
       - name: Assemble dated refresh
+        id: assemble
         run: |
           python -m portfolio_engine.data.issuer_information_refresh
         env:
@@ -69,6 +70,7 @@ jobs:
           MACRO_OUTCOME: ${{ steps.macro.outcome }}
           NEWS_OUTCOME: ${{ steps.news.outcome }}
       - name: Evaluate economic research rules
+        if: ${{ !cancelled() && (steps.assemble.outcome == 'success' || steps.assemble.outcome == 'failure') }}
         run: python -m portfolio_engine.fundamentals.issuer_rule_research --input issuer_information_refresh.json --source-run "$GITHUB_RUN_ID"
       - name: Publish summary
         if: always()
