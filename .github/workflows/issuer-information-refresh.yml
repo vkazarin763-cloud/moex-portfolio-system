@@ -1,0 +1,93 @@
+name: Issuer information refresh
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/issuer-information-refresh.yml'
+      - 'portfolio_engine/data/issuer_information_refresh.py'
+      - 'portfolio_engine/data/issuer_market_snapshot.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: issuer-information-refresh-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-research-brief
+          run-id: 50507016995
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: finam-issuer-news-review
+          run-id: 50492954056
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Install official Russian Trusted CA certificates
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/moex-ca"
+          for cert in Russian_Trusted_Root_CA Russian_Trusted_Sub_CA Russian_Trusted_Sub_CA_2024; do
+            curl --fail --show-error --location --retry 2 --max-time 60 "https://gu-st.ru/content/downloads/$cert.cer" -o "$RUNNER_TEMP/moex-ca/$cert.cer"
+            if ! openssl x509 -in "$RUNNER_TEMP/moex-ca/$cert.cer" -out "$RUNNER_TEMP/moex-ca/$cert.crt" 2>/dev/null; then
+              openssl x509 -inform DER -in "$RUNNER_TEMP/moex-ca/$cert.cer" -out "$RUNNER_TEMP/moex-ca/$cert.crt"
+            fi
+          done
+          sudo cp "$RUNNER_TEMP"/moex-ca/*.crt /usr/local/share/ca-certificates/
+          sudo update-ca-certificates
+      - name: Collect market
+        id: market
+        continue-on-error: true
+        run: python -m portfolio_engine.data.issuer_market_snapshot
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+          FINAM_ACCOUNT_ID: ${{ secrets.FINAM_ACCOUNT_ID }}
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      - name: Collect official macro
+        id: macro
+        continue-on-error: true
+        run: python -m portfolio_engine.data.cbr_macro_snapshot
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      - name: Collect current news
+        id: news
+        continue-on-error: true
+        run: python -m portfolio_engine.data.finam_current_news
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+      - name: Assemble dated refresh
+        run: |
+          python -m portfolio_engine.data.issuer_information_refresh
+        env:
+          MARKET_OUTCOME: ${{ steps.market.outcome }}
+          MACRO_OUTCOME: ${{ steps.macro.outcome }}
+          NEWS_OUTCOME: ${{ steps.news.outcome }}
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f issuer_information_refresh.md ]; then
+            cat issuer_information_refresh.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issuer-information-refresh
+          path: |
+            issuer_information_refresh.json
+            issuer_information_refresh.md
+            issuer_market_snapshot.json
+            cbr_macro_snapshot.json
+            issuer_current_news.json
+          if-no-files-found: warn
