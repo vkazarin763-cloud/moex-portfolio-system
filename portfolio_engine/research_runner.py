@@ -5,6 +5,8 @@ The configured runner rejects persistence and uses only Finam authentication and
 """
 from __future__ import annotations
 
+# Data-only probe rerun: Finam timestamp parser now accepts RFC3339 payloads.
+
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
