@@ -16,6 +16,9 @@ from portfolio_engine.data.market_features import MarketFeatureError, build_down
 from portfolio_engine.data.moex_iss import MoexISSClient, MoexISSError, MoexShare
 from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
 from portfolio_engine.fundamentals.research import FundamentalAssessment, assess_fundamentals
+from portfolio_engine.fundamentals.disclosure_ingestion import ingest_disclosure_statements
+from portfolio_engine.fundamentals.disclosure_ru import DisclosureRuClient
+from portfolio_engine.fundamentals.issuer_mapping import InstrumentIssuerMapping
 from portfolio_engine.fundamentals.statements import FinancialStatement
 from portfolio_engine.research_cycle import evaluate_and_record_virtual_short
 from portfolio_engine.storage.supabase_short_trade_store import SupabaseShortTradeStore
@@ -176,6 +179,8 @@ def run_fundamental_research_cycle(
     *,
     decision_at: datetime,
     statements_by_instrument: Mapping[str, tuple[FinancialStatement, ...]] | None = None,
+    issuer_mappings: tuple[InstrumentIssuerMapping, ...] = (),
+    disclosure_client: DisclosureRuClient | None = None,
     news_lookback_days: int = 30,
     max_shares: int = 500,
 ) -> FundamentalResearchRunSummary:
@@ -201,7 +206,17 @@ def run_fundamental_research_cycle(
         decision_at - timedelta(days=news_lookback_days), decision_at,
         page_size=100, max_pages=20,
     )
-    supplied = statements_by_instrument or {}
+    supplied = dict(statements_by_instrument or {})
+    if issuer_mappings and disclosure_client is None:
+        raise ValueError("disclosure_client is required when verified issuer mappings are supplied")
+    if disclosure_client is not None and not issuer_mappings:
+        raise ValueError("verified issuer mappings are required for disclosure ingestion")
+    if issuer_mappings:
+        ingested = ingest_disclosure_statements(
+            issuer_mappings, disclosure_client, decision_at=decision_at,
+        )
+        for statement in ingested:
+            supplied[statement.instrument] = supplied.get(statement.instrument, ()) + (statement,)
     assessments = tuple(
         assess_fundamentals(share.secid, supplied.get(share.secid, ()), decision_at=decision_at)
         for share in eligible
