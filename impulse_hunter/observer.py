@@ -7,6 +7,7 @@ import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from detector import ImpulseDetector
 
 SYMBOLS = ("VKCO@MISX", "SBER@MISX", "YDEX@MISX")
 MAX_AGE = 30.0
@@ -109,6 +110,12 @@ def main():
             quote_counts = {s: Counter() for s in SYMBOLS}
             last_seen = {}
             age_ranges = {}
+            detector = ImpulseDetector()
+            impulses = Counter()
+
+            def quote_request():
+                detector.reset()  # do not span stream reconnects
+                return SubscribeQuoteRequest(symbols=SYMBOLS)
 
             def news_request():
                 request = SubscribeNewsRequest()
@@ -178,6 +185,10 @@ def main():
                         bounds = age_ranges.setdefault(symbol, [age, age])
                         bounds[0] = min(bounds[0], age)
                         bounds[1] = max(bounds[1], age)
+                    if stamp is not None:
+                        for candidate in detector.update(symbol, stamp.timestamp(), observed.timestamp(), price, snapshot):
+                            impulses[symbol] += 1
+                            emit("impulse_candidate", **candidate)
                     if counts["quotes"] <= 3:
                         emit("quote_sample", symbol=symbol, at=iso(stamp), observed_at=iso(observed),
                              age_seconds=age, snapshot=snapshot, last=price,
@@ -188,12 +199,13 @@ def main():
                 nf = pool.submit(observe_stream, "news", client.news.SubscribeNews,
                                  news_request, news_handler, deadline)
                 qf = pool.submit(observe_stream, "quotes", client.market_data.SubscribeQuote,
-                                 lambda: SubscribeQuoteRequest(symbols=SYMBOLS), quote_handler, deadline)
+                                 quote_request, quote_handler, deadline)
                 news_stream, quote_stream = nf.result(), qf.result()
             emit("observer_summary", started_at=iso(started), ended_at=iso(now()),
                  news_stream=news_stream, quote_stream=quote_stream,
                  news=dict(news_counts), sources=dict(sources),
                  quotes={s: dict(c) for s, c in quote_counts.items()},
+                 impulse_candidates=dict(impulses),
                  quote_age_min_max_seconds=age_ranges,
                  quote_latest_timestamp={s: iso(t) for s, t in last_seen.items()},
                  safety="read-only; no orders, LLM, database or scheduled runs")
