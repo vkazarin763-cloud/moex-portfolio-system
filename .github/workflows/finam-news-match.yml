@@ -40,6 +40,7 @@ jobs:
           sudo cp "$RUNNER_TEMP"/moex-ca-install/*.crt /usr/local/share/ca-certificates/
           sudo update-ca-certificates
       - run: python -m portfolio_engine.data.moex_listing_inventory
+      - run: python -m unittest portfolio_engine.tests.test_news_issuer_candidates -v
       - name: Match news against current MOEX shares
         run: |
           python - <<'PY'
@@ -54,6 +55,9 @@ jobs:
           client.authenticate()
           end=datetime.now(timezone.utc)
           events=client.get_all_news_history(end-timedelta(days=1),end,max_pages=20)
+          from portfolio_engine.data.news_issuer_candidates import headline_candidates
+          inferred=Counter()
+          inferred_events=0
           counts=Counter()
           coverage=Counter()
           for e in events:
@@ -68,6 +72,11 @@ jobs:
                   counts['tagged_unmatched']+=1
               else:
                   counts['untagged']+=1
+                  candidates=headline_candidates(e.title,tickers)
+                  if candidates:
+                      inferred_events+=1
+                      inferred.update(candidates)
+          print('FINAM_NEWS_HEADLINE_CANDIDATES',json.dumps(dict(events=inferred_events,by_ticker=dict(inferred),verified=False)))
           assert sum(counts.values())==len(events)
           print('FINAM_MOEX_NEWS_MATCH',json.dumps(dict(universe=len(tickers),events=len(events),counts=dict(counts),covered_tickers=len(coverage),by_ticker=dict(coverage)),ensure_ascii=False))
           PY
