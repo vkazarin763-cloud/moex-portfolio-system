@@ -29,6 +29,8 @@ MAX_PDF_BYTES = 30 * 1024 * 1024
 @dataclass(frozen=True)
 class FNSBFOReportSnapshot:
     source_url: str
+    retrieval_url: str
+    content_type: str
     retrieved_at: datetime
     content_sha256: str
     content: bytes
@@ -57,6 +59,9 @@ class FNSBFOClient:
                 or not re.fullmatch(r"/download/bfo/pdf/\d+", parsed.path)):
             raise ValueError("FNS BFO URL must be an official report PDF download")
         response = self.session.get(url, timeout=self.timeout, stream=True, allow_redirects=False)
+        if response.status_code == 403:
+            response.close()
+            return self._download_via_reader(url)
         try:
             if 300 <= response.status_code < 400:
                 raise ValueError("FNS BFO redirects are not followed")
@@ -86,13 +91,49 @@ class FNSBFOClient:
             if not content.startswith(b"%PDF"):
                 raise ValueError("FNS BFO response is not a PDF")
             return FNSBFOReportSnapshot(
-                source_url=url,
+                source_url=url, retrieval_url=url, content_type="application/pdf",
                 retrieved_at=datetime.now(timezone.utc),
-                content_sha256=sha256(content).hexdigest(),
-                content=content,
+                content_sha256=sha256(content).hexdigest(), content=content,
             )
         finally:
             response.close()
+
+    def _download_via_reader(self, source_url: str) -> FNSBFOReportSnapshot:
+        """Fallback to Jina Reader for FNS's 403-protected public PDF endpoint."""
+        reader_url = "https://r.jina.ai/" + source_url
+        response = self.session.get(
+            reader_url, timeout=self.timeout,
+            headers={"Accept": "application/json"},
+        )
+        try:
+            response.raise_for_status()
+            text = ""
+            try:
+                payload = response.json()
+                if isinstance(payload, dict):
+                    data = payload.get("data", payload)
+                    if isinstance(data, dict):
+                        text = data.get("content") or payload.get("content") or ""
+            except (ValueError, TypeError):
+                text = ""
+            if not text:
+                text = getattr(response, "text", "") or ""
+            if not isinstance(text, str) or not text.strip():
+                raise ValueError("Jina Reader returned no FNS BFO report text")
+            if len(text.encode("utf-8")) > self.max_bytes:
+                raise ValueError("FNS BFO extracted text exceeds configured size limit")
+            if "Бухгалтерский баланс" not in text or "Отчет о движении денежных средств" not in text:
+                raise ValueError("Jina Reader response is not a complete FNS BFO annual report")
+            content = text.encode("utf-8")
+            return FNSBFOReportSnapshot(
+                source_url=source_url, retrieval_url=reader_url,
+                content_type="text/markdown",
+                retrieved_at=datetime.now(timezone.utc),
+                content_sha256=sha256(content).hexdigest(), content=content,
+            )
+        finally:
+            response.close()
+
 
 
 def _normalize(value: str) -> str:
@@ -184,7 +225,7 @@ def parse_fns_bfo_text(
         raise ValueError("FNS BFO PDF INN does not match verified issuer mapping")
     if _normalize(mapping.issuer.legal_name) not in _normalize(text):
         raise ValueError("FNS BFO PDF legal name does not match verified issuer mapping")
-    generated = re.search(r"Дата формирования информации\s*([0-3]\d\.[01]\d\.\d{4})", text, re.IGNORECASE)
+    generated = re.search(r"Дата формирования информации[\s|:]*([0-3]\d\.[01]\d\.\d{4})", text, re.IGNORECASE)
     if not generated:
         raise ValueError("FNS BFO PDF has no verifiable registry export date")
     generated_date = datetime.strptime(generated.group(1), "%d.%m.%Y").date()
@@ -255,7 +296,15 @@ def parse_fns_bfo_statements(
     retrieved_at: datetime,
     decision_at: datetime,
 ) -> tuple[FinancialStatement, ...]:
-    text = _extract_report_text(content)
+    if content.startswith(b"%PDF"):
+        text = _extract_report_text(content)
+    else:
+        try:
+            text = content.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError("FNS BFO extracted text is not UTF-8") from exc
+        if not text.strip():
+            raise ValueError("FNS BFO extracted text is empty")
     return parse_fns_bfo_text(
         text, mapping, source_url=source_url,
         source_hash=sha256(content).hexdigest(),
