@@ -1,0 +1,202 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "as_of": "2026-12-19",
+  "method": "Manual review of current issuer disclosures; no historical strategy testing or model calibration. Prior-year period comparisons are descriptive financial reporting only.",
+  "issuers": [
+    {
+      "ticker": "SBER",
+      "sector": "banking",
+      "period_end": "2026-09-30",
+      "published_at": "2026-10-28",
+      "basis": "IFRS condensed consolidated",
+      "source_url": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+      "source_status": "issuer_indexed_excerpt_full_page_unavailable",
+      "metrics": [
+        {
+          "metric": "net_income",
+          "value": 1529.9,
+          "unit": "billion RUB",
+          "yoy_pct_reported": 17
+        },
+        {
+          "metric": "roe",
+          "value": 24,
+          "unit": "percent"
+        }
+      ],
+      "required_next": [
+        "net_interest_margin",
+        "capital_adequacy",
+        "cost_of_risk",
+        "equity_attributable",
+        "share_classes_and_outstanding"
+      ],
+      "limitations": [
+        "Bank-specific metrics; do not apply industrial debt/EBITDA or operating cash flow comparison. SBER and SBERP represent same issuer; avoid double counting. Indexed issuer text only; full release retrieval failed."
+      ]
+    },
+    {
+      "ticker": "X5",
+      "sector": "food_retail",
+      "period_end": "2026-09-30",
+      "published_at": "2026-10-29",
+      "basis": "Issuer pre-IFRS16 adjusted financial indicators from unaudited condensed IFRS release",
+      "source_url": "https://www.e-disclosure.ru/portal/event.aspx?EventId=QJeiiGvDykiKD7sUoQK6Sg-B-B",
+      "issuer_url": "https://www.x5.ru/ru/news/x5-obyavlyaet-o-roste-vyruchki-na-130-v-3-kv-2026-g-rentabelnost-skorr-ebitda-do-primeneniya-msfo-ifrs-16-sostavila-67/",
+      "source_status": "primary_disclosure_table_reviewed",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 3791522,
+          "prior": 3404069,
+          "yoy_pct_reported": 11.4,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "gross_profit_pre_ifrs16",
+          "value": 914642,
+          "prior": 801681,
+          "yoy_pct_reported": 14.1,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "adjusted_ebitda_pre_ifrs16",
+          "value": 228771,
+          "prior": 204220,
+          "yoy_pct_reported": 12,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "operating_profit_pre_ifrs16",
+          "value": 131075,
+          "prior": 117554,
+          "yoy_pct_reported": 11.5,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "net_income_pre_ifrs16",
+          "value": 63801,
+          "prior": 76403,
+          "yoy_pct_reported": -16.5,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "adjusted_ebitda_margin_pre_ifrs16",
+          "value": 6,
+          "prior": 6,
+          "unit": "percent"
+        },
+        {
+          "metric": "net_debt_ebitda_pre_ifrs16",
+          "value": 1.2,
+          "unit": "ratio",
+          "as_of": "2026-09-30"
+        },
+        {
+          "metric": "lfl_sales_growth",
+          "value": 5.9,
+          "unit": "percent"
+        },
+        {
+          "metric": "lfl_traffic_growth",
+          "value": 0.7,
+          "unit": "percent"
+        }
+      ],
+      "required_next": [
+        "post_ifrs16_statement_metrics",
+        "cash_flow_and_lease_payments",
+        "capital_structure",
+        "market_snapshot",
+        "corporate_events"
+      ],
+      "limitations": [
+        "Pre-IFRS16 basis must remain separate from reported IFRS values, including net income and EBITDA. LFL growth not consolidated revenue growth."
+      ]
+    },
+    {
+      "ticker": "GMKN",
+      "sector": "diversified_metals",
+      "period_end": "2026-06-30",
+      "published_at": "2026-07-31",
+      "basis": "issuer condensed consolidated IFRS financial release",
+      "source_url": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+      "source_status": "issuer_release_indexed_text",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 8.3,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "ebitda",
+          "value": 3.9,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "cash_operating_expenses",
+          "value": 3.2,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "net_working_capital",
+          "value": 3.4,
+          "unit": "billion USD",
+          "as_of": "2026-06-30"
+        },
+        {
+          "metric": "capex",
+          "value": 1.4,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "issuer_fcf",
+          "value": 1.2,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "adjusted_issuer_fcf",
+          "value": 0.2,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "net_debt",
+          "value": 9.1,
+          "unit": "billion USD",
+          "as_of": "2026-06-30"
+        },
+        {
+          "metric": "ebitda_margin",
+          "value": 47,
+          "unit": "percent"
+        },
+        {
+          "metric": "net_debt_ebitda",
+          "value": 1.3,
+          "unit": "ratio",
+          "as_of": "2026-06-30"
+        },
+        {
+          "metric": "interest_payments_yoy_change",
+          "value": -37,
+          "unit": "percent"
+        }
+      ],
+      "required_next": [
+        "exact_comparative_financial_tables",
+        "metal_sales_volumes_and_realized_prices",
+        "currency_consistent_valuation",
+        "capital_structure",
+        "market_snapshot",
+        "corporate_events"
+      ],
+      "limitations": [
+        "Rounded USD figures from issuer release; no mixed-currency ratios. FCF and adjusted FCF are issuer-defined and not interchangeable. Exact prior-period values absent."
+      ]
+    }
+  ],
+  "limitations": [
+    "Three preliminary dossiers only, not equivalent to existing five integrated dossiers. No additional Supabase writes or trading. No automatic ranking."
+  ]
+}
