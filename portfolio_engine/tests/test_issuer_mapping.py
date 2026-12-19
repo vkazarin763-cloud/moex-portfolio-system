@@ -98,6 +98,10 @@ class IssuerMappingTests(unittest.TestCase):
         self.assertEqual({item.secid for item in mappings}, {"GAZP", "SBER", "LKOH"})
         self.assertEqual(len({item.issuer.inn for item in mappings}), 3)
         self.assertEqual({item.secid: item.emitent_id for item in mappings}, {"GAZP": 711, "SBER": 484, "LKOH": 770})
+        reports = {item.secid: item.financial_report_url for item in mappings}
+        self.assertIn("/download/bfo/pdf/", reports["GAZP"])
+        self.assertIn("/download/bfo/pdf/", reports["LKOH"])
+        self.assertEqual(reports["SBER"], "")
 
     def test_missing_or_ambiguous_mapping_fails_closed(self):
         mapping = InstrumentIssuerMapping("GAZP", "RU0007661625", None, self.identity())
