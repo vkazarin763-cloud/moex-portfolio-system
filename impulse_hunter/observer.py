@@ -9,10 +9,13 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from detector import ImpulseDetector
 from catalyst import CatalystWorker
+from paper import PaperStudy
 
 SYMBOLS = ("VKCO@MISX", "SBER@MISX", "YDEX@MISX")
 MAX_AGE = 30.0
-DURATION = 120
+DURATION = int(os.environ.get("IMPULSE_OBSERVE_SECONDS", "120"))
+if DURATION not in (120, 600, 1200):
+    raise ValueError("unsupported observation duration")
 LOCK = threading.Lock()
 
 
@@ -114,9 +117,11 @@ def main():
             detector = ImpulseDetector()
             impulses = Counter()
             catalyst = CatalystWorker(emit)
+            paper = PaperStudy(emit)
 
             def quote_request():
                 detector.reset()  # do not span stream reconnects
+                paper.reset()
                 return SubscribeQuoteRequest(symbols=SYMBOLS)
 
             def news_request():
@@ -189,10 +194,12 @@ def main():
                         bounds[0] = min(bounds[0], age)
                         bounds[1] = max(bounds[1], age)
                     if stamp is not None:
+                        paper.quote(symbol, stamp.timestamp(), observed.timestamp(), number(quote.bid), number(quote.ask), snapshot)
                         for candidate in detector.update(symbol, stamp.timestamp(), observed.timestamp(), price, snapshot):
                             impulses[symbol] += 1
                             emit("impulse_candidate", **candidate)
                             catalyst.price(candidate, observed)
+                            paper.signal(candidate)
                     if counts["quotes"] <= 3:
                         emit("quote_sample", symbol=symbol, at=iso(stamp), observed_at=iso(observed),
                              age_seconds=age, snapshot=snapshot, last=price,
@@ -205,12 +212,13 @@ def main():
                 qf = pool.submit(observe_stream, "quotes", client.market_data.SubscribeQuote,
                                  quote_request, quote_handler, deadline)
                 news_stream, quote_stream = nf.result(), qf.result()
+            paper_summary = paper.close()
             catalyst_summary = catalyst.close()
             emit("observer_summary", started_at=iso(started), ended_at=iso(now()),
                  news_stream=news_stream, quote_stream=quote_stream,
                  news=dict(news_counts), sources=dict(sources),
                  quotes={s: dict(c) for s, c in quote_counts.items()},
-                 impulse_candidates=dict(impulses), catalyst=catalyst_summary,
+                 impulse_candidates=dict(impulses), catalyst=catalyst_summary, paper=paper_summary,
                  quote_age_min_max_seconds=age_ranges,
                  quote_latest_timestamp={s: iso(t) for s, t in last_seen.items()},
                  safety="no orders, no database, no scheduled runs; external analysis disabled by default")
