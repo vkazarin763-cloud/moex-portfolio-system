@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
       REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
     steps:
@@ -90,4 +92,6 @@ jobs:
           print('FINAM_NEWS_EXPANDED',json.dumps(dict(alias_count=len(aliases),events=expanded_events,by_ticker=dict(expanded),topics=dict(topics),verified=False)))
           assert sum(counts.values())==len(events)
           print('FINAM_MOEX_NEWS_MATCH',json.dumps(dict(universe=len(tickers),events=len(events),counts=dict(counts),covered_tickers=len(coverage),by_ticker=dict(coverage)),ensure_ascii=False))
+          from portfolio_engine.storage.finam_news_observations import save_observations
+          save_observations(events,inventory['shares'],end-timedelta(days=1),end)
           PY
