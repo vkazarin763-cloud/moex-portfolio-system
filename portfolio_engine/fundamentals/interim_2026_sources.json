@@ -216,29 +216,83 @@
       "published_at": "2026-10-23",
       "source_url": "https://www.e-disclosure.ru/portal/files.aspx?id=573&type=4",
       "issuer_index_url": "https://www.phosagro.ru/ori/phosagro/godovaya-i-promezhutochnaya-bukhgalterskaya-otchetnost-obshchestva/",
-      "source_kind": "disclosure_index",
-      "status": "statement_located_pending_primary_extraction",
-      "metrics": [],
+      "source_kind": "issuer_statement_pdf_in_disclosure_archive",
+      "status": "reviewed_primary_pdf_text",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 446.061,
+          "prior": 441.736,
+          "source_page": 5,
+          "yoy_pct_calculated": 0.98,
+          "unit": "billion RUB"
+        },
+        {
+          "metric": "gross_profit",
+          "value": 133.029,
+          "prior": 182.054,
+          "source_page": 5,
+          "yoy_pct_calculated": -26.93,
+          "unit": "billion RUB"
+        },
+        {
+          "metric": "operating_profit",
+          "value": 77.07,
+          "prior": 115.32,
+          "source_page": 5,
+          "yoy_pct_calculated": -33.17,
+          "unit": "billion RUB"
+        },
+        {
+          "metric": "profit_for_period",
+          "value": 31.302,
+          "prior": 95.692,
+          "source_page": 5,
+          "yoy_pct_calculated": -67.29,
+          "unit": "billion RUB"
+        },
+        {
+          "metric": "profit_attributable_to_shareholders",
+          "value": 31.294,
+          "prior": 95.671,
+          "source_page": 8,
+          "yoy_pct_calculated": -67.29,
+          "unit": "billion RUB"
+        },
+        {
+          "metric": "purchase_of_ppe_and_intangibles",
+          "value": 59.442,
+          "prior": 47.676,
+          "source_page": 7,
+          "yoy_pct_calculated": 24.68,
+          "unit": "billion RUB"
+        }
+      ],
       "secondary_observations": [
         {
           "metric": "profit_attributable_to_shareholders",
           "value": 31.3,
           "prior": 95.7,
           "source_url": "https://www.kommersant.ru/doc/9059412",
-          "status": "secondary_only_not_accepted"
+          "status": "superseded_by_primary_text"
         },
         {
           "metric": "revenue",
           "value": 446.1,
           "yoy_pct_reported": -1,
           "source_url": "https://www.interfax.ru/amp/1124667",
-          "status": "secondary_only_not_accepted"
+          "status": "superseded_by_primary_text"
         }
       ],
       "limitations": [
-        "Primary ZIP located but not extracted or reviewed; secondary metrics excluded from accepted data."
+        "Values reviewed against extracted PDF text in GitHub Actions logs; visual column-header validation is still pending. No audit opinion verified.",
+        "Secondary reports conflict with the primary revenue row; do not use secondary figures.",
+        "Profit for period and attributable profit are distinct; PPE/intangible purchases are not total capital expenditure."
       ],
-      "primary_archive_url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230"
+      "primary_archive_url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230",
+      "source_locator": "PDF page 5: income statement; page 7: cash flow statement; page 8: changes in equity",
+      "primary_extraction_run": 50497222471,
+      "primary_artifact_id": 17313467673
     }
   ],
   "limitations": [
