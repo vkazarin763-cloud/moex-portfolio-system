@@ -45,7 +45,7 @@ jobs:
           rows=[]
           from urllib.parse import quote as urlquote
           from portfolio_engine.data.moex_iss import MoexISSClient,_rows
-          tickers=('MTSS','NVTK','PHOR','PLZL','YDEX')
+          tickers=('MTSS','NVTK','PHOR','PLZL','YDEX','SBER','SBERP','X5','GMKN')
           wanted={t+'@MISX' for t in tickers}
           account=os.getenv('FINAM_ACCOUNT_ID','').strip()
           if account not in session.account_ids:
@@ -99,9 +99,9 @@ jobs:
               d=Decimal(str(v))
               if not d.is_finite() or d<=0: raise ValueError('Nonpositive value')
               return str(d)
-          for ticker in ('MTSS','NVTK','PHOR','PLZL','YDEX'):
+          for ticker in tickers:
               symbol=ticker+'@MISX'
-              row={'ticker':ticker,'symbol':symbol,'errors':[]}
+              row={'ticker':ticker,'issuer':'SBER' if ticker=='SBERP' else ticker,'symbol':symbol,'errors':[]}
               try:
                   q=client._request('GET','/v1/instruments/'+symbol+'/quotes/latest',token=session.access_token)
                   quote=q['quote']
@@ -139,6 +139,8 @@ jobs:
                   row['share_class'].update(ISSUESIZE=size,source_url=url,observed_at=datetime.now(timezone.utc).isoformat(),meaning='issued shares of listed class, not verified total outstanding shares')
                   row['share_class']['finam_isin_confirmed']=bool(row.get('asset',{}).get('isin')==m['ISIN'])
                   if not row['share_class']['finam_isin_confirmed']: raise ValueError('Cross-source ISIN not verified')
+                  expected_type='2' if ticker=='SBERP' else '1'
+                  if str(m.get('SECTYPE'))!=expected_type or row['asset'].get('quote_currency')!='RUB' or m.get('CURRENCYID') not in ('SUR','RUB') or row['asset'].get('type')!='EQUITIES' or row['asset'].get('board')!=m.get('BOARDID'): raise ValueError('Class or currency mismatch')
               except Exception as exc:
                   row['errors'].append({'stage':'moex_share_class','type':type(exc).__name__})
               rows.append(row)
