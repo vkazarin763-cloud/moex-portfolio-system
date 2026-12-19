@@ -233,10 +233,46 @@ async function researchSchema(req:Request) {
   return json({schemas});
 }
 
+async function refreshResearch(req:Request) {
+  if(!(await admin(req))) return msg("Unauthorized",401);
+  const raw=await req.text();
+  if(raw.length>16000) return msg("Bad request",400);
+  const input=JSON.parse(raw);
+  const secret=textField(input.client_secret);
+  const id="2d2f2e16-ca60-4278-931b-63df8a6f470f";
+  const rows=await db("GET",{id:"eq."+id,phase:"eq.authorized",select:"id,sealed,updated_at",limit:"1"});
+  if(rows.length!==1) return msg("Authorization unavailable",409);
+  const row=rows[0], old=await unseal(id,"tokens",row.sealed);
+  if(!(await equal(textField(input.client_id),textField(old.client_id)))) return msg("Client mismatch",400);
+  const endpoint=trusted(textField(old.token_endpoint));
+  const refresh=textField(old.refresh_token,16000);
+  const expiry=Date.parse(old.obtained_at)+Number(old.expires_in)*1000;
+  if(input.force!==true && typeof old.expires_in==="number" && Number.isFinite(expiry) && expiry>Date.now()+120000)
+    return json({status:"still_valid"});
+  const claim=await db("PATCH",{id:"eq."+id,phase:"eq.authorized",updated_at:"eq."+row.updated_at},{phase:"exchanging",updated_at:new Date().toISOString(),error_kind:"refresh_in_progress"});
+  if(claim.length!==1) return msg("Refresh already claimed",409);
+  try {
+    const response=await fetch(endpoint,{method:"POST",redirect:"error",signal:AbortSignal.timeout(25000),headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"},body:new URLSearchParams({grant_type:"refresh_token",refresh_token:refresh,client_id:old.client_id,client_secret:secret,resource:MCP})});
+    if(response.status!==200) throw Error("refresh_rejected");
+    const t=await response.json();
+    const access=textField(t.access_token,16000);
+    if(t.token_type && String(t.token_type).toLowerCase()!=="bearer") throw Error("invalid_token_type");
+    const next=await seal(id,"tokens",{...old,access_token:access,refresh_token:t.refresh_token===undefined?refresh:textField(t.refresh_token,16000),obtained_at:new Date().toISOString(),expires_in:typeof t.expires_in==="number"&&t.expires_in>0?t.expires_in:null});
+    const saved=await setPhase(id,"exchanging",{phase:"authorized",sealed:next,error_kind:null},false);
+    if(saved.length!==1) throw Error("refresh_storage_failed");
+    return json({status:"refreshed"});
+  } catch {
+    // Do not retry an ambiguous rotation or erase the previous encrypted token.
+    try { await setPhase(id,"exchanging",{error_kind:"refresh_outcome_unconfirmed"},false); } catch {}
+    return json({status:"refresh_outcome_unconfirmed"},502);
+  }
+}
+
 Deno.serve(async(req:Request)=>{
   try{
     const url=new URL(req.url);
     if(req.method==="POST"&&(url.pathname.endsWith("/finam-oauth/research-schema")||url.pathname.endsWith("/finam-oauth/research-pilot"))) return await researchSchema(req);
+    if(req.method==="POST"&&url.pathname.endsWith("/finam-oauth/refresh-research")) return await refreshResearch(req);
     if(req.method==="POST"&&url.pathname.endsWith("/finam-oauth/prepare")) return await prepare(req);
     if(req.method==="GET"&&url.pathname.endsWith("/finam-oauth/start")) return await start(url);
     if(req.method==="GET"&&url.pathname.endsWith("/finam-oauth/callback")) return await callback(req,url);
