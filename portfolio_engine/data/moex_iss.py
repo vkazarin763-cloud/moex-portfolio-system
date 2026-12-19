@@ -130,19 +130,20 @@ class MoexISSClient:
         if not 1 <= limit <= 500:
             raise ValueError("limit must be between 1 and 500")
         page_size = min(limit, 100)
+        # Use the stock-shares market instrument table, not the global
+        # securities directory. The market-scoped table carries LISTLEVEL
+        # and the primary trading-board metadata required by the portfolio
+        # universe filter; the global directory can omit those market fields.
         params: dict[str, Any] = {
             "limit": page_size,
             "start": 0,
-            "is_trading": 1,
-            "group_by": "group",
-            "group_by_filter": "stock_shares",
             "iss.only": "securities",
         }
         if query.strip():
             params["q"] = query.strip()
         result: dict[str, MoexShare] = {}
         for _ in range(50):
-            payload = self._get("securities.json", params)
+            payload = self._get("engines/stock/markets/shares/securities.json", params)
             records = _rows(payload, "securities")
             if not records:
                 break
