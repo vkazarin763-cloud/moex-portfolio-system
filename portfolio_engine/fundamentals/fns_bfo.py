@@ -24,8 +24,8 @@ from portfolio_engine.fundamentals.statements import FinancialStatement
 MOSCOW = ZoneInfo("Europe/Moscow")
 MAX_PDF_BYTES = 30 * 1024 * 1024
 NUMBER_RE = re.compile(
-    r"(?<![A-Za-zА-Яа-я0-9])(?:\(\s*-?\d{1,3}(?:[ \u00a0]\d{3})*(?:[,.]\d+)?\s*\)"
-    r"|-?\d{1,3}(?:[ \u00a0]\d{3})*(?:[,.]\d+)?|[-—])"
+    r"(?<![A-Za-zА-Яа-я0-9])(?:\(\s*-?(?:\d{1,3}(?:[ \u00a0]\d{3})+|\d+)(?:[,.]\d+)?\s*\)"
+    r"|-?(?:\d{1,3}(?:[ \u00a0]\d{3})+|\d+)(?:[,.]\d+)?|[-—])"
 )
 
 
