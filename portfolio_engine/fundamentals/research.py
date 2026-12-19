@@ -89,6 +89,8 @@ def execution_gate(
     """Fail closed for execution while leaving the fundamental assessment untouched."""
     if decision_at.tzinfo is None or decision_at.utcoffset() is None:
         raise ValueError("decision_at must be timezone-aware")
+    if max_quote_age_seconds <= 0 or max_spread_pct < 0:
+        raise ValueError("execution quote limits must be positive/non-negative")
     blocked: list[str] = []
     if lot_size is None or lot_size <= 0:
         blocked.append("invalid_or_missing_lot_size")
@@ -101,10 +103,14 @@ def execution_gate(
     else:
         if quote.secid != instrument:
             blocked.append("quote_instrument_mismatch")
+        if primary_boardid and quote.boardid != primary_boardid:
+            blocked.append("quote_board_mismatch")
         if quote.last is None or quote.last <= 0:
             blocked.append("last_price_missing")
         if quote.observed_at is None:
             blocked.append("quote_timestamp_missing")
+        elif quote.observed_at.tzinfo is None or quote.observed_at.utcoffset() is None:
+            blocked.append("quote_timestamp_not_timezone_aware")
         else:
             age = (decision_at - quote.observed_at).total_seconds()
             if age < 0:
