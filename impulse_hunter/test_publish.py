@@ -16,7 +16,7 @@ class PublicationTest(unittest.TestCase):
         self.assertNotIn("private", json.dumps(record))
         self.assertEqual(record["run_key"], "1-2")
         self.assertIn("не измерено", message(record))
-        with patch.dict(os.environ, TELEGRAM_BOT_TOKEN="fake", IMPULSE_TELEGRAM_CHAT_ID="1"), \
+        with patch.dict(os.environ, HUNTER_SEND="approved", TELEGRAM_BOT_TOKEN="fake", IMPULSE_TELEGRAM_CHAT_ID="1"), \
                 patch("publish.urlopen") as post:
             post.return_value.__enter__.return_value.read.return_value = b'{"ok":true}'
             self.assertTrue(telegram(record))

@@ -68,6 +68,12 @@ def message(record):
 def telegram(record):
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
     chat = os.environ.get("IMPULSE_TELEGRAM_CHAT_ID")
+    if token and os.environ.get("HUNTER_SEND") != "approved":
+        with urlopen(f"https://api.telegram.org/bot{token}/getMe", timeout=10) as response:
+            if not json.load(response).get("ok"):
+                raise ValueError("telegram")
+        print("Telegram getMe verified, delivery disabled, dedicated chat configured:", bool(chat))
+        return False
     if not token or not chat:
         print("::warning::Hunter Telegram missing " + ("dedicated chat" if token else "bot token"))
         return False
