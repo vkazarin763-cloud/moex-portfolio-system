@@ -79,8 +79,15 @@ jobs:
         run: python -m portfolio_engine.fundamentals.integrated_issuer_research
       - name: Unified official report discovery
         run: python -m portfolio_engine.data.unified_report_discovery
+      - name: Install PDF extraction utility
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          command -v pdftotext
       - name: Extract public financial evidence candidates
         run: python -m portfolio_engine.data.unified_report_extraction
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
       - name: Portfolio research diagnostics
         run: python -m portfolio_engine.fundamentals.portfolio_research_engine
       - name: Publish coverage
