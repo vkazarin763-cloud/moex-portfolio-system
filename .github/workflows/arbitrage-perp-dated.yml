@@ -1,0 +1,28 @@
+name: Arbitrage perpetual versus quarterly research
+on:
+  push:
+    branches: [feature/arbitrage-bot]
+    paths: ['.github/workflows/arbitrage-perp-dated.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s arbitrage/tests -v
+      - name: Read-only perpetual-quarterly comparisons
+        env:
+          FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: python -m arbitrage.perp_dated
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: perp-dated-research
+          path: perp-dated-research.json
+          retention-days: 7
