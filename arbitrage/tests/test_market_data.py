@@ -102,3 +102,26 @@ class BookTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ambiguous snapshot level"):
             self.book.apply(message(self.bid, self.bid, self.ask, snapshot=True))
         self.assertIsNone(self.book.best())
+
+    def test_independent_level_timestamps(self):
+        self.book.apply(message(self.bid,
+                                row("sell_size", "101", "40", stamp="2026-12-20T10:00:05Z"),
+                                snapshot=True))
+        self.book.apply(message(row("buy_size", "100", "20", "ACTION_UPDATE",
+                                    "2026-12-20T10:00:01Z")))
+        self.assertEqual(self.book.best().bid_lots, 2)
+        self.book.apply(message(row("buy_size", "100", "0", "ACTION_REMOVE",
+                                    "2026-12-20T10:00:02Z")))
+        self.assertIsNone(self.book.best())
+        self.book.apply(message(row("buy_size", "99", "50", "ACTION_ADD",
+                                    "2026-12-20T10:00:03Z")))
+        self.assertEqual(self.book.best().bid, D("99"))
+
+    def test_older_same_level_still_invalidates(self):
+        self.snapshot()
+        self.book.apply(message(row("buy_size", "100", "20", "ACTION_UPDATE",
+                                    "2026-12-20T10:00:02Z")))
+        with self.assertRaisesRegex(ValueError, "out-of-order"):
+            self.book.apply(message(row("buy_size", "100", "30", "ACTION_UPDATE",
+                                        "2026-12-20T10:00:01Z")))
+        self.assertIsNone(self.book.best())
