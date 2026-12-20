@@ -92,3 +92,6 @@ Manual workflow .github/workflows/impulse-finam-usage.yml added: one REST auth a
 
 ## 2026-12-20 — Finam quota diagnostic passed
 Run 50628012156 success at 12:56:53 UTC. subscribeOrderBook, subscribeQuote, subscribeNews, subscribeLatestTrades each limit 200 remaining 200; getUsageMetrics 200/199. Method call quotas are sufficient for initial 10-stock subscriptions, but concurrent gRPC stream limit and billing terms not established by this endpoint. Next bounded 120s expanded run only within existing free entitlement; stop on provider errors, no tariff changes. Instant.
+
+## 2026-12-20 — ten-stock live validation
+Run 50628209802 success 12:58:55–13:00:55 UTC. All 12 streams one connection each, 302 quote messages, 565 paper-eligible book frames across all ten symbols. OZON two receive-gap resets and two unseeded updates; ROSN one reconstruction disagreement and 40 unseeded updates; fail-closed guards worked. No news, impulse candidates or paper entries; no measured returns. Next investigate bounded per-symbol resnapshot/reconnect recovery before further universe expansion; high reasoning for recovery architecture, then Instant for tests. No AI, real orders or new purchases.
