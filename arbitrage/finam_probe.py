@@ -30,7 +30,7 @@ def request(path, *, token=None, secret=None):
         data = json.dumps({"secret": secret}).encode()
         headers = {"Content-Type": "application/json"}
     else:
-        if not token or not (path == "/v1/assets/all?only_active=true" or
+        if not token or not (re.fullmatch(r"/v1/assets/all\?only_active=true(?:&cursor=[0-9]+)?", path) or
                              path.startswith("/v1/instruments/") and path.endswith("/orderbook")):
             raise ValueError("endpoint is not allowed")
         data = None
@@ -51,11 +51,41 @@ def probe(symbols, secret):
     print(json.dumps({"auth": "OK", "auth_ms": auth_ms}))
     failed = False
     try:
-        catalog, catalog_ms = request("/v1/assets/all?only_active=true", token=token)
-        assets = catalog["assets"]
-        if not isinstance(assets, list):
-            raise ValueError("unexpected asset list")
-        print(json.dumps({"catalog_count": len(assets), "catalog_ms": catalog_ms}))
+        from collections import Counter
+        cursor = 0
+        seen = set()
+        assets_by_symbol = {}
+        for page in range(1, 31):
+            path = "/v1/assets/all?only_active=true"
+            if cursor:
+                path += "&cursor=" + str(cursor)
+            catalog, catalog_ms = request(path, token=token)
+            assets = catalog["assets"]
+            if not isinstance(assets, list):
+                raise ValueError("unexpected asset list")
+            for asset in assets:
+                symbol = asset.get("symbol")
+                if isinstance(symbol, str):
+                    assets_by_symbol[symbol] = asset
+            cursor = int(catalog.get("next_cursor", catalog.get("nextCursor", 0)))
+            print(json.dumps({"catalog_page": page, "catalog_count": len(assets),
+                              "catalog_ms": catalog_ms, "has_next": bool(cursor)}))
+            if not cursor:
+                break
+            if cursor < 0 or cursor in seen:
+                raise ValueError("invalid catalog cursor")
+            seen.add(cursor)
+        else:
+            raise ValueError("catalog page limit reached")
+        types = Counter((str(a.get("mic", "")), str(a.get("type", "")))
+                        for a in assets_by_symbol.values())
+        print(json.dumps({"catalog_total": len(assets_by_symbol),
+                          "types": [[m, t, n] for (m,t),n in sorted(types.items())]}))
+        candidates = [a for a in assets_by_symbol.values()
+                      if a.get("mic") in ("MISX", "RTSX") and
+                      re.search(r"future|фьючерс", str(a.get("type", "")), re.I)]
+        print(json.dumps({"futures_count": len(candidates),
+                          "sample_symbols": sorted(a["symbol"] for a in candidates)[:20]}))
     except (HTTPError, URLError, ValueError, KeyError, TypeError, OSError) as exc:
         print(json.dumps({"stage": "catalog", "error": type(exc).__name__,
                           "http_status": getattr(exc, "code", None)}))
