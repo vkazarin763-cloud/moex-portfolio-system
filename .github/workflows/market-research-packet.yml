@@ -1,0 +1,70 @@
+name: Market research packet
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/market-research-packet.yml'
+      - 'portfolio_engine/fundamentals/market_research_packet.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: unified-fundamental-coverage
+          run-id: 50587930171
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: mass-sector-research
+          run-id: 50588148424
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: multi-agent-research
+          run-id: 50588817013
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: research-evidence-gate
+          run-id: 50588967900
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: mass-ras-cashflow-research
+          run-id: 50605738019
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: shared-cashflow-research
+          run-id: 50605643845
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: x5-and-conditional-equity-summary
+          run-id: 50584545814
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: mtss-conditional-equity-research
+          run-id: 50584537571
+          github-token: ${{ github.token }}
+      - run: python -m portfolio_engine.fundamentals.market_research_packet
+      - name: Publish research summary
+        run: cat market_research_packet.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: market-research-packet
+          path: |
+            market_research_packet.json
+            market_research_packet.md
+          if-no-files-found: error
