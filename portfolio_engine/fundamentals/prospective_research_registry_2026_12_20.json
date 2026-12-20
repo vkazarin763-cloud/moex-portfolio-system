@@ -1,0 +1,151 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "registered_on": "2026-12-20",
+  "reference_run": 50532559603,
+  "reference_rules_blob_sha": "7dc6e537a93971e8b10b8c11d623b78610e7d812",
+  "registration_kind": "prospective_followup_questions_not_predictions",
+  "entries": [
+    {
+      "ticker": "MTSS",
+      "rule_id": "operating_margin",
+      "reference_period_end": "2026-09-30",
+      "review_question": "Сопоставимая OIBDA и выручка; проверить устойчивость маржи по сегментам.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "MTSS",
+      "rule_id": "debt_service",
+      "reference_period_end": "2026-09-30",
+      "review_question": "Процентные расходы, погашения, плавающая ставка и прибыль без разовых эффектов.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "MTSS",
+      "rule_id": "cash_conversion",
+      "reference_period_end": "2026-09-30",
+      "review_question": "Состав операционного денежного потока, финансовые сервисы и оборотный капитал.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "NVTK",
+      "rule_id": "earnings_divergence",
+      "reference_period_end": "2026-06-30",
+      "review_question": "Реализованные цены, объёмы, себестоимость и вклад совместных предприятий.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "NVTK",
+      "rule_id": "cash_conversion",
+      "reference_period_end": "2026-06-30",
+      "review_question": "Операционный поток минус денежный CAPEX, чистый долг и валютная структура.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "PHOR",
+      "rule_id": "cost_pressure",
+      "reference_period_end": "2026-09-30",
+      "review_question": "Валовая маржа, себестоимость, продуктовый состав и реализованные цены.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "PHOR",
+      "rule_id": "cash_coverage",
+      "reference_period_end": "2026-09-30",
+      "review_question": "Операционный поток, покупки основных средств и НМА, оборотный капитал и финансирование.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "PLZL",
+      "rule_id": "unit_economics",
+      "reference_period_end": "2026-06-30",
+      "review_question": "Проданные унции, реализованная цена золота, денежные затраты на унцию.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "PLZL",
+      "rule_id": "capital_intensity",
+      "reference_period_end": "2026-06-30",
+      "review_question": "CAPEX, денежный поток, долговой коэффициент и разовые статьи прибыли.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "YDEX",
+      "rule_id": "operating_margin",
+      "reference_period_end": "2026-09-30",
+      "review_question": "Скорректированная EBITDA и выручка по сегментам; сверка корректировок.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "YDEX",
+      "rule_id": "cash_and_capital",
+      "reference_period_end": "2026-09-30",
+      "review_question": "Денежный поток финтеха, методика долга и актуальное число акций.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "SBER",
+      "rule_id": "bank_earnings",
+      "reference_period_end": "2026-09-30",
+      "review_question": "Процентная маржа, чистый процентный доход, стоимость риска и средние работающие активы.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "SBER",
+      "rule_id": "capital_buffer",
+      "reference_period_end": "2026-09-30",
+      "review_question": "Н20.0, применимые требования, риск-взвешенные активы и капитал.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "X5",
+      "rule_id": "financing_drag",
+      "reference_period_end": "2026-09-30",
+      "review_question": "Операционная и чистая прибыль, финансовые расходы по IFRS16, остальные статьи.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "X5",
+      "rule_id": "refinancing",
+      "reference_period_end": "2026-09-30",
+      "review_question": "Погашения, ставки, денежный поток и сверка обязательств по аренде.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "GMKN",
+      "rule_id": "commodity_exposure",
+      "reference_period_end": "2026-06-30",
+      "review_question": "Сопоставимые цены, объёмы, себестоимость и маржа по металлам.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    },
+    {
+      "ticker": "GMKN",
+      "rule_id": "cash_quality",
+      "reference_period_end": "2026-06-30",
+      "review_question": "Сверка заявленного и скорректированного FCF, оборотный капитал и CAPEX.",
+      "initial_status": "awaiting_new_primary_disclosure",
+      "economic_effect_verified": false
+    }
+  ],
+  "limitations": [
+    "Fixed registration of the 17 existing research questions, not prospective price predictions or a backtest.",
+    "A later reporting date or predicate change is a review trigger, not confirmation/refutation of an economic mechanism.",
+    "Original questions stay frozen; a new registration is required for changed rule definitions."
+  ]
+}
