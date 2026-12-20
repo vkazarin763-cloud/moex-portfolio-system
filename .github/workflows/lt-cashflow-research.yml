@@ -56,3 +56,7 @@ jobs:
           name: gir-observations
           path: fresh.json
           retention-days: 30
+      - if: contains(github.event.head_commit.message, '[unit-schema]')
+        run: |
+          bash portfolio_engine/paper/public_ca.sh
+          REQUESTS_CA_BUNDLE="$RUNNER_TEMP/portfolio-public.pem" python -m portfolio_engine.cashflows.unit_probe
