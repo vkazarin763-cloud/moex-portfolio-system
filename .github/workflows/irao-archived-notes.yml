@@ -1,0 +1,35 @@
+name: IRAO archived notes
+on:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/irao-archived-notes.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: irao-primary-evidence
+          run-id: 50663724955
+          github-token: ${{ github.token }}
+          path: evidence
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          mkdir -p review
+          for p in evidence/*.pdf; do
+            sha256sum "$p"
+            pdftotext -layout -f 28 -l 34 "$p" review/notes.txt
+            cat review/notes.txt
+            pdftoppm -f 8 -l 9 -r 150 -png "$p" review/cashflow
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: irao-notes-review
+          path: review/
+          if-no-files-found: error
