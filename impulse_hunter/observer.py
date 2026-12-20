@@ -11,6 +11,7 @@ from detector import ImpulseDetector
 from catalyst import CatalystWorker
 from paper import PaperStudy
 from market_state import MarketState
+from book_probe import BookProbe
 
 SYMBOLS = ("VKCO@MISX", "SBER@MISX", "YDEX@MISX")
 MAX_AGE = 30.0
@@ -94,7 +95,7 @@ def observe_stream(label, rpc, make_request, handle, deadline):
 def main():
     from finam_trade_api import FinamClient
     from finam_trade_api.news import SubscribeNewsRequest
-    from finam_trade_api.market_data import SubscribeQuoteRequest
+    from finam_trade_api.market_data import SubscribeQuoteRequest, SubscribeOrderBookRequest
 
     secret = os.environ.get("FINAM_API_SECRET")
     if not secret:
@@ -122,6 +123,15 @@ def main():
             paper = PaperStudy(emit)
             market = MarketState()
             volume_coverage = Counter()
+            book_symbol = "SBER@MISX"
+            book_probe = BookProbe()
+
+            def book_request():
+                book_probe.reset()
+                return SubscribeOrderBookRequest(symbol=book_symbol)
+
+            def book_handler(response, observed):
+                book_probe.response(response, observed, book_symbol)
 
             def quote_request():
                 detector.reset()  # do not span stream reconnects
@@ -240,16 +250,20 @@ def main():
                              bid=number(quote.bid), ask=number(quote.ask),
                              volume=number(quote.volume), present_fields=sorted(present))
 
-            with ThreadPoolExecutor(max_workers=2) as pool:
+            with ThreadPoolExecutor(max_workers=3) as pool:
                 nf = pool.submit(observe_stream, "news", client.news.SubscribeNews,
                                  news_request, news_handler, deadline)
                 qf = pool.submit(observe_stream, "quotes", client.market_data.SubscribeQuote,
                                  quote_request, quote_handler, deadline)
-                news_stream, quote_stream = nf.result(), qf.result()
+                bf = pool.submit(observe_stream, "order_book_probe", client.market_data.SubscribeOrderBook,
+                                 book_request, book_handler, deadline)
+                news_stream, quote_stream, book_stream = nf.result(), qf.result(), bf.result()
             paper_summary = paper.close()
             catalyst_summary = catalyst.close()
             emit("observer_summary", started_at=iso(started), ended_at=iso(now()),
                  news_stream=news_stream, quote_stream=quote_stream,
+                 order_book_probe={"symbol": book_symbol, "stream": book_stream,
+                                   "counts": book_probe.summary(), "paper_enabled": False},
                  news=dict(news_counts), sources=dict(sources),
                  quotes={s: dict(c) for s, c in quote_counts.items()},
                  impulse_candidates=dict(impulses), catalyst=catalyst_summary, paper=paper_summary,
@@ -260,6 +274,7 @@ def main():
             # No messages on a quiet session is inconclusive, not proof of failure.
             return int(bool(news_stream.get("fatal_errors") or quote_stream.get("fatal_errors")
                             or news_stream.get("retry_limit") or quote_stream.get("retry_limit")
+                            or book_stream.get("fatal_errors") or book_stream.get("retry_limit")
                             or catalyst_summary.get("worker_alive") or catalyst_summary.get("worker_errors")))
     except Exception as exc:
         emit("error", code=error_code(exc))
