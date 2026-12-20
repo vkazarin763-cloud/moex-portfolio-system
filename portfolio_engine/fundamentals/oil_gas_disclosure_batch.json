@@ -1,0 +1,96 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "unit": "billion RUB",
+  "rows": [
+    {
+      "ticker": "ROSN",
+      "status": "official_release",
+      "source": "https://www.rosneft.ru/press/releases/item/225093/",
+      "periods": [
+        "2025-09-30",
+        "2026-09-30"
+      ],
+      "metrics": {
+        "revenue_including_associates": [
+          6288,
+          6724
+        ],
+        "ebitda": [
+          1641,
+          2264
+        ],
+        "parent_profit": [
+          277,
+          473
+        ],
+        "capex": [
+          1118,
+          1276
+        ],
+        "adjusted_reported_fcf": [
+          591,
+          733
+        ]
+      },
+      "net_debt_ebitda": 1.5,
+      "interim": {
+        "source": "https://rosneft.ru/press/releases/item/224606/",
+        "periods": [
+          "2025-06-30",
+          "2026-06-30"
+        ],
+        "revenue_including_associates": [
+          4263,
+          4289
+        ],
+        "ebitda": [
+          1054,
+          1296
+        ],
+        "parent_profit": [
+          245,
+          200
+        ],
+        "capex": [
+          769,
+          858
+        ],
+        "reported_fcf": [
+          173,
+          194
+        ]
+      },
+      "ocf": null
+    },
+    {
+      "ticker": "SIBN",
+      "status": "secondary_unverified",
+      "source": "https://mec-analytics.ru/media/news/gazprom-neft-opublikovala-rezultaty-po-msfo-za-tretiy-kvartal-2026",
+      "period": "2026-Q3",
+      "ocf": 411,
+      "capex_including_construction_liabilities": 243,
+      "residual": 168
+    },
+    {
+      "ticker": "GAZP",
+      "status": "issuer_channel_release",
+      "source": "https://t.me/s/gazprom?before=2620",
+      "period_end": "2026-09-30",
+      "revenue": 7878
+    },
+    {
+      "ticker": "LKOH",
+      "status": "pending"
+    },
+    {
+      "ticker": "TATN",
+      "status": "pending",
+      "tickers": [
+        "TATN",
+        "TATNP"
+      ]
+    }
+  ],
+  "fair_value": null
+}
