@@ -63,13 +63,13 @@ def reconcile(data, parts):
             if sum(x["period"] == p["period"] for x in issuer["reports"]) != 1:
                 continue
             published = p["publication_date"]
-            if published and not date(year,12,31) < date.fromisoformat(published) <= date.fromisoformat(issuer["observed_at"][:10]):
+            if published and not date(year,12,31) < date.fromisoformat(published) <= date.fromisoformat((issuer.get("observed_at") or data["observed_at"])[:10]):
                 published = None
             rf = parts[year]["rows"].get(key,{})
             checks = {code:compare(rf,p,code) for code in CODES}
             records.append(dict(issuer_key=key, year=year, published_correction_date=published,
                                 organization_id=issuer["organization_id"], correction_id=p["correction_id"],
-                                observed_at=issuer["observed_at"], reports_sha256=issuer["reports_sha256"],
+                                observed_at=issuer.get("observed_at"), snapshot_at=data["observed_at"], reports_sha256=issuer["reports_sha256"],
                                 checks=checks))
     return sorted(records,key=lambda r:(r["year"],r["issuer_key"]))
 
