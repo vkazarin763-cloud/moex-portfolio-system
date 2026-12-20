@@ -68,12 +68,26 @@ def main():
     a=p["interim"]
     if p["ticker"]!="PHOR" or a["period_end"]!="2026-09-30": raise ValueError("PHOR scope mismatch")
     add("PHOR",a["period_end"],"million RUB","OCF less purchases of PPE and intangibles; column review pending",(a["ocf_million_rub"],a["capex_million_rub"]),(a["prior_ocf_million_rub"],a["prior_capex_million_rub"]),a["status"],[a["url"]],ph,False)
+    m,mh=read("mts_cashflow_evidence_2026_12_20.json")
+    if (m["ticker"],m["period_end"],m["prior_period_end"],m["unit"])!=("MTSS","2026-09-30","2025-09-30","million RUB"): raise ValueError("MTS scope mismatch")
+    v=m["metrics"]
+    def mts_pair(k):
+        a,b=number(v["ppe"][k]),number(v["intangibles_ex_4g"][k])
+        if a>0 or b>0: raise ValueError("Unexpected MTS purchase sign")
+        return cash_pair(v["ocf"][k],-a-b)
+    cur,prev=mts_pair("current"),mts_pair("prior")
+    r=add("MTSS",m["period_end"],m["unit"],"consolidated OCF less PPE and intangible purchases excluding 4G licenses",cur,prev,m["source_status"],[m["source_url"]],mh)
+    if number(v["lease_principal"]["current"])>0: raise ValueError("Unexpected lease sign")
+    r["lease_principal_after_residual"]=fmt(cur[0]-cur[1]+number(v["lease_principal"]["current"]))
+    r["single_bank_loan_line_removed_residual"]=fmt(cur[0]-cur[1]-number(v["bank_loans_change"]["current"]))
+    r["scope_limitations"]=m["limitations"]
+    print("SHARED_CASH_SCOPE","MTSS",r["single_bank_loan_line_removed_residual"],r["lease_principal_after_residual"],flush=True)
     # Keep fundamentally different models separate.
-    for t,reason in (("SBER","bank capital and distributions, not industrial OCF-capex"),("MTSS","cash scope and comparable current/prior inputs not reconciled"),("PLZL","comparable OCF inputs unavailable in selected ledger"),("GMKN","issuer FCF definitions not reconciled to OCF and capex")):
+    for t,reason in (("SBER","bank capital and distributions, not industrial OCF-capex"),("PLZL","comparable OCF inputs unavailable in selected ledger"),("GMKN","issuer FCF definitions not reconciled to OCF and capex")):
         rows.append({"ticker":t,"status":"withheld","reason":reason,"fair_value":None,"distributable_cash":None})
     out={"research_only":True,"trading_enabled":False,"observed_at":datetime.now(timezone.utc).isoformat(),"rows":rows,
       "limitations":["Mechanical cash residuals, not comparable cross-issuer rankings or FCFE. No annualization of interim figures.",
-      "Only NVTK/YDEX sensitivity enabled; X5/PHOR preliminary arithmetic without forward scenarios.",
+      "Only NVTK/YDEX/MTSS sensitivity enabled; X5/PHOR preliminary arithmetic without forward scenarios.",
       "Different currencies, periods and accounting definitions must remain distinct. All ledgers are dated prior research, not new source retrieval."]}
     Path("shared_cashflow_research.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
     print("SHARED_CASH_COVERAGE",len(rows),sum("current_residual" in r for r in rows),sum(bool(r.get("sensitivity")) for r in rows),flush=True)
