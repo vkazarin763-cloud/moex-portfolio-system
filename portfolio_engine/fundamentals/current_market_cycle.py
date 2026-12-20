@@ -75,8 +75,16 @@ def attempt(fn):
     except Exception as e: return {"status":"unavailable","error_type":type(e).__name__}
 
 def main():
-    packet,ph=load("market_research_packet.json")
-    identity,ih=load("issuer_identity_candidates.json")
+    path=Path("portfolio_engine/data/public_research_checkpoint_2026_12_20.json")
+    raw=path.read_bytes()
+    if sha256(raw.rstrip(b"\n")).hexdigest()!="4e3033d28c8ad06be66028036422803c6e86f8183f12d615abf18411e0dead01":
+        raise ValueError("Versioned checkpoint digest mismatch")
+    checkpoint=json.loads(raw)
+    if checkpoint.get("schema_version")!=1 or checkpoint.get("research_only") is not True or checkpoint.get("trading_enabled") is not False:
+        raise ValueError("Invalid checkpoint")
+    packet=checkpoint["packet"]; identity=checkpoint["identity"]
+    ph=checkpoint["source_sha256"]["market_packet"]; ih=checkpoint["source_sha256"]["identity"]
+    ch=sha256(raw).hexdigest()
     baseline,bh=load("portfolio_engine/data/research_baseline_2026_12_19.json")
     if len(packet["rows"])!=len(identity["issuer_groups"]) or not identity["directory_complete"]: raise ValueError("Identity scope")
     groups={g["issuer_key"]:g["tickers"] for g in identity["issuer_groups"]}
@@ -100,10 +108,10 @@ def main():
     complete=all(x["status"]=="complete" for x in sources.values())
     out={"research_only":True,"trading_enabled":False,"observed_at":datetime.now(timezone.utc).isoformat(),
       "status":"complete_within_limited_source_scope" if complete else "partial",
-      "source_sha256":{"market_packet":ph,"identity":ih,"baseline":bh},"sources":sources,"rows":rows,
+      "source_sha256":{"market_packet":ph,"identity":ih,"baseline":bh,"versioned_checkpoint":ch},"sources":sources,"rows":rows,
       "baseline_counts":packet["counts"],"financial_baseline_updated":False,
       "limitations":["No new financial statement metrics promoted. Current news and disclosure observations are candidates only.",
-       "No live price, liquidity, portfolio allocation or order functionality. Pinned packet and identity artifacts are temporary research inputs.",
+       "No live price, liquidity, portfolio allocation or order functionality. Versioned public checkpoint preserves only model availability, original financial dates and research routing; it is not a new financial snapshot.",
        "No new paid services or AI calls. Public output contains aggregate Finam counts only."]}
     Path("current_market_cycle.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
     lines=["# Текущий исследовательский цикл","Время наблюдения: "+out["observed_at"],"Статус: "+out["status"],"Финансовая база не заменена.","","| Источник | Статус |","|---|---|"]
