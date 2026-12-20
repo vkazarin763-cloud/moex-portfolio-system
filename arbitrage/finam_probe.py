@@ -55,7 +55,7 @@ def probe(symbols, secret):
         cursor = 0
         seen = set()
         assets_by_symbol = {}
-        for page in range(1, 31):
+        for page in range(1, 101):
             path = "/v1/assets/all?only_active=true"
             if cursor:
                 path += "&cursor=" + str(cursor)
@@ -76,7 +76,8 @@ def probe(symbols, secret):
                 raise ValueError("invalid catalog cursor")
             seen.add(cursor)
         else:
-            raise ValueError("catalog page limit reached")
+            print(json.dumps({"catalog_truncated": True}))
+            failed = True
         types = Counter((str(a.get("mic", "")), str(a.get("type", "")))
                         for a in assets_by_symbol.values())
         print(json.dumps({"catalog_total": len(assets_by_symbol),
