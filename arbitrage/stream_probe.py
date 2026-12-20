@@ -71,14 +71,16 @@ async def observe(symbols, seconds, token):
                 continue
             # The documented gRPC message shape; WS shape must be validated live.
             shapes.add(tuple(sorted(k for k in payload if isinstance(k, str))))
-            books = payload.get("order_book", [])
+            books = payload.get("order_book", payload.get("orderBook", []))
+            if isinstance(books, dict):
+                books = [books]
             if not isinstance(books, list):
                 continue
             for book in books:
                 if not isinstance(book, dict) or book.get("symbol") not in symbols:
                     continue
                 seen.add(book["symbol"])
-                if book.get("is_data_snapshot") is True:
+                if book.get("is_data_snapshot", book.get("isDataSnapshot")) is True:
                     counts["snapshots"] += 1
                     snapshot_symbols.add(book["symbol"])
                 else:
