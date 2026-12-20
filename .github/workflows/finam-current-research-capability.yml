@@ -1,0 +1,79 @@
+name: Finam current research capability
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: [.github/workflows/finam-current-research-capability.yml]
+permissions:
+  contents: read
+concurrency:
+  group: finam-mass-research
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      FINAM_MCP_CLIENT_ID: ${{ secrets.FINAM_MCP_CLIENT_ID }}
+      FINAM_MCP_CLIENT_SECRET: ${{ secrets.FINAM_MCP_CLIENT_SECRET }}
+    steps:
+      - name: Discover current MCP schema and sample current metrics
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request,urllib.error,math
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from pathlib import Path
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          urllib.request.install_opener(urllib.request.build_opener(NoRedirect()))
+          base='https://hbvyrznthzpstutcriuw.supabase.co/functions/v1/finam-oauth/'
+          key=os.environ['SUPABASE_SERVICE_ROLE_KEY']
+          headers={'apikey':key,'Content-Type':'application/json'}
+          if not key.startswith('sb_secret_'): headers['Authorization']='Bearer '+key
+          def call(route,payload):
+              request=urllib.request.Request(base+route,data=json.dumps(payload).encode(),headers=headers)
+              with urllib.request.urlopen(request,timeout=90) as r:
+                  raw=r.read(2000001)
+                  if len(raw)>2000000: raise ValueError('Response limit')
+                  return json.loads(raw)
+          status=call('refresh-research',dict(client_id=os.environ['FINAM_MCP_CLIENT_ID'],client_secret=os.environ['FINAM_MCP_CLIENT_SECRET'],force=False))['status']
+          if status not in ('refreshed','still_valid'): raise SystemExit('Authorization unavailable')
+          print('FINAM_REFRESH_CONFIRMED',status,flush=True)
+          s=call('research-schema',{})
+          allowed={'get_fundamental_overview','get_security_metrics','search_securities','list_metric_history_dates','list_screener_metrics','get_dividend_history','get_my_news'}
+          schemas=[x for x in s['schemas'] if x.get('name') in allowed]
+          for x in schemas:
+              # Schema only; never output tokens, account data or provider response bodies.
+              print('FINAM_TOOL_SCHEMA',x['name'],json.dumps(x['inputSchema'],ensure_ascii=False)[:12000],flush=True)
+          date=datetime.now(ZoneInfo('Europe/Moscow')).date().isoformat()
+          ids=['SBER','BSPB','ALRS']
+          rows=[]
+          b=call('research-batch',dict(identifiers=ids,as_of_date=date))
+          if sorted(x['identifier'] for x in b['results'])!=sorted(ids): raise ValueError('Batch identity mismatch')
+          for x in b['results']:
+              row={'ticker':x['identifier'],'status':'unavailable','as_of_date':date}
+              try:
+                  result=x['result']
+                  if result.get('isError'): raise ValueError('MCP tool error')
+                  d=json.loads(result['content'][0]['text'])
+                  if d.get('error') is not None:
+                      row['status']='provider_data_error'
+                  elif (d.get('security') or {}).get('slug')=='MOEX:'+row['ticker'] and d.get('as_of_date')==date:
+                      metrics=d.get('metrics') or {}
+                      allowed_metrics={'currency','revenue','net_income','total_assets','equity','net_debt','cfo','fcf','ebitda','roe','roa','evebitda'}
+                      row['metrics']={k:v for k,v in metrics.items() if k in allowed_metrics and (k=='currency' and v=='RUB' or type(v) in (int,float) and math.isfinite(v))}
+                      row['status']='unverified_provider_metrics' if any(k!='currency' for k in row['metrics']) else 'empty_metrics'
+              except (ValueError,TypeError,KeyError,IndexError): pass
+              rows.append(row)
+              print('FINAM_CURRENT_SAMPLE',row['ticker'],row['status'],len(row.get('metrics',{})),flush=True)
+          Path('finam_current_research_capability.json').write_text(json.dumps({'research_only':True,'trading_enabled':False,'schemas':schemas,'as_of_date':date,'rows':rows,'limitations':['Existing gateway exposes schemas and fixed metric requests only. Overview tool is not invoked. Provider metrics not verified against primary reports.']},ensure_ascii=False,indent=2))
+          print('FINAM_CAPABILITY',len(schemas),sum(r['status']=='unverified_provider_metrics' for r in rows),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: finam-current-research-capability
+          path: finam_current_research_capability.json
+          if-no-files-found: warn
