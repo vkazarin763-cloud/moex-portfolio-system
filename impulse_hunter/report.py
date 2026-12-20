@@ -66,11 +66,11 @@ def make_report(lines):
         out.append(f"| {s} | {state.get(s, {}).get('usable_books', 0)} | {coverage.get(s, 0)} | {quotes.get(s, {}).get('volume_acceleration_samples', 0)} |")
     out.extend(["", "Объём: отношение скоростей прироста дневного счётчика в двух соседних окнах около 60 с; x2 — исследовательский признак, не фильтр входа. Пропуски не заполняются."])
     if dedicated:
-        out.extend(["", "## Отдельные потоки стаканов", "| Инструмент | Кадров | Свежих пригодных кадров | Снимков | Ошибок/неоднозначностей |", "|---|---:|---:|---:|---:|"])
+        out.extend(["", "## Отдельные потоки стаканов", "| Инструмент | Кадров | Пригодных | Снимков | Ошибок/неоднозначностей | Запросов восстановления | Восстановлено |", "|---|---:|---:|---:|---:|---:|---:|"])
         for symbol, data in dedicated.items():
             b = data.get("counts", {})
             invalid = sum(b.get(k, 0) for k in ("invalid_frames", "invalid_snapshot", "delta_ambiguous_or_inconsistent", "hypotheses_disagree", "delta_time_rejected", "provider_errors"))
-            out.append(f"| {symbol} | {b.get('frames', 0)} | {b.get('paper_eligible_frames', 0)} | {b.get('snapshots', 0)} | {invalid} |")
+            out.append(f"| {symbol} | {b.get('frames', 0)} | {b.get('paper_eligible_frames', 0)} | {b.get('snapshots', 0)} | {invalid} | {data.get('stream', {}).get('resync_requests', 0)} | {b.get('resync_recovered', 0)} |")
         out.append("Виртуальные цены только из отдельных потоков; снимки не используются для входа. Пропуски не заменяются старыми ценами.")
     if book is not None:
         b = book.get("counts", {})
