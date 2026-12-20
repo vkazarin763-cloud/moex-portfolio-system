@@ -1,0 +1,61 @@
+name: Finam cashflow coverage
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: [.github/workflows/finam-cashflow-coverage.yml]
+permissions:
+  contents: read
+concurrency:
+  group: finam-mass-research
+  cancel-in-progress: false
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      FINAM_MCP_CLIENT_ID: ${{ secrets.FINAM_MCP_CLIENT_ID }}
+      FINAM_MCP_CLIENT_SECRET: ${{ secrets.FINAM_MCP_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cashflow availability only
+        run: |
+          python - <<'PY'
+          import json,os,math,urllib.request,urllib.error
+          from collections import Counter
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from portfolio_engine.data.finam_overview_coverage import call,extract,NoRedirect
+          urllib.request.install_opener(urllib.request.build_opener(NoRedirect()))
+          try:
+              status=call("refresh-research",dict(client_id=os.environ["FINAM_MCP_CLIENT_ID"],client_secret=os.environ["FINAM_MCP_CLIENT_SECRET"],force=False))["status"]
+              if status not in ("refreshed","still_valid"): raise ValueError("Authorization unavailable")
+              date=datetime.now(ZoneInfo("Europe/Moscow")).date().isoformat()
+              counts=Counter()
+              for ids in (["X5","RTKM","NVTK"],["PLZL","MTSS","PHOR"],["YDEX","RUAL","GMKN"]):
+                  batch=call("research-batch",dict(identifiers=ids,as_of_date=date))
+                  if sorted(x["identifier"] for x in batch["results"])!=sorted(ids): raise ValueError("Batch identity mismatch")
+                  for x in batch["results"]:
+                      d=extract(x)
+                      if not isinstance(d,dict) or d.get("error") is not None:
+                          counts["unavailable"]+=1
+                          continue
+                      if (d.get("security") or {}).get("slug")!="MOEX:"+x["identifier"] or d.get("as_of_date")!=date:
+                          counts["identity_or_date_mismatch"]+=1
+                          continue
+                      m=d.get("metrics") or {}
+                      present=lambda k:type(m.get(k)) in (int,float) and math.isfinite(m[k])
+                      counts["identity_matched"]+=1
+                      for k in ("cfo","fcf","capex"):
+                          counts[k+"_present"]+=int(present(k))
+                      counts["cfo_and_fcf_present"]+=int(present("cfo") and present("fcf"))
+                      counts["report_period_metadata_present"]+=int(any(d.get(k) is not None for k in ("period_end","report_date","report_period","financial_period_end")))
+              print("FINAM_CASHFLOW_COVERAGE",json.dumps(dict(counts)),flush=True)
+          except urllib.error.HTTPError as e:
+              print("FINAM_CASHFLOW_HTTP",e.code,flush=True)
+              raise SystemExit(1)
+          except Exception as e:
+              print("FINAM_CASHFLOW_ERROR",type(e).__name__,flush=True)
+              raise SystemExit(1)
+          PY
