@@ -53,6 +53,12 @@ def make_report(lines):
     for s in SYMBOLS:
         q = quotes.get(s, {})
         out.append(f"| {s} | {q.get('quotes', 0)} | {q.get('fresh_updates', 0)} | {q.get('stale', 0)} |")
+    state = summary.get("market_state", {})
+    coverage = summary.get("volume_feature_coverage", {})
+    out.extend(["", "| Инструмент | Свежие восстановленные книги | Доступен показатель объёма | Ускорение объёма x2 |", "|---|---:|---:|---:|"])
+    for s in SYMBOLS:
+        out.append(f"| {s} | {state.get(s, {}).get('usable_books', 0)} | {coverage.get(s, 0)} | {quotes.get(s, {}).get('volume_acceleration_samples', 0)} |")
+    out.extend(["", "Объём: отношение скоростей прироста дневного счётчика в двух соседних окнах около 60 с; x2 — исследовательский признак, не фильтр входа. Пропуски не заполняются."])
     out.extend(["", f"Новые публикации с измеренной задержкой: {len(news_delays)}.",
                 f"Медиана задержки новых публикаций: {median(news_delays):.3f} с." if news_delays else "Задержка новых публикаций не измерена.",
                 f"Ценовые кандидаты: {sum(summary.get('impulse_candidates', {}).values())}; независимые эпизоды: {counts.get('episodes', 0)}; виртуальные входы: {counts.get('entered', 0)}.",
