@@ -66,6 +66,25 @@ def main():
     a=x["actual"]
     if (x["ticker"],a["period_end"],a["unit"])!=("X5","2026-09-30","million RUB"): raise ValueError("X5 scope mismatch")
     add("X5",a["period_end"],a["unit"],"pre-IFRS16 adjusted OCF less adjusted investment outflow, not capex",(a["pre_ifrs16_adjusted_ocf"],a["pre_ifrs16_adjusted_investment_outflow"]),(a["prior_pre_ifrs16_adjusted_ocf"],a["prior_pre_ifrs16_adjusted_investment_outflow"]),a["status"],[a["url"]],xh,False)
+    # Separate accounting basis and period; never substitute for the 9M adjusted series.
+    raw=Path(__file__).with_name("x5_consolidated_cashflow_2026_06_30.json").read_bytes()
+    q=json.loads(raw)
+    if (q["ticker"],q["basis"],q["unit"],q["eligible_for_valuation"])!=("X5","consolidated IFRS including IFRS16","million RUB",False): raise ValueError("X5 consolidated scope mismatch")
+    if q["fields"]!=["operating_cash_flow","ppe_and_initial_direct_rou_costs","intangible_purchases","lease_principal"]: raise ValueError("X5 fields mismatch")
+    def x5_pair(k):
+        a,b,c,d=map(number,q["rows"][k])
+        if min(b,c,d)<0: raise ValueError("X5 outflow sign")
+        if a-b-c-d!=number(q["residual"][k]): raise ValueError("X5 residual mismatch")
+        return cash_pair(a,b+c+d)
+    cur,prev,annual=map(x5_pair,("H12026","H12025","FY2025"))
+    bridge=ttm(annual,cur,prev)
+    if bridge[0]-bridge[1]!=number(q["residual"]["TTM"]): raise ValueError("X5 TTM mismatch")
+    r=add("X5","2026-06-30",q["unit"],"IFRS16 OCF less PPE including initial direct ROU costs, intangibles and lease principal",cur,prev,q["status"],[v["url"] for v in q["sources"].values()],sha256(raw).hexdigest(),False)
+    r["ttm_residual"]=fmt(bridge[0]-bridge[1])
+    r["ttm_mechanical_sensitivity"]=residual_sensitivity(*bridge)
+    r["scope_limitations"]=q["limitations"]
+    r["eligible_for_valuation"]=False
+    print("SHARED_CASH_TTM","X5",json.dumps(r["ttm_mechanical_sensitivity"]),flush=True)
     a=p["interim"]
     if p["ticker"]!="PHOR" or a["period_end"]!="2026-09-30": raise ValueError("PHOR scope mismatch")
     add("PHOR",a["period_end"],"million RUB","OCF less purchases of PPE and intangibles; column review pending",(a["ocf_million_rub"],a["capex_million_rub"]),(a["prior_ocf_million_rub"],a["prior_capex_million_rub"]),a["status"],[a["url"]],ph,False)
@@ -88,7 +107,7 @@ def main():
         rows.append({"ticker":t,"status":"withheld","reason":reason,"fair_value":None,"distributable_cash":None})
     out={"research_only":True,"trading_enabled":False,"observed_at":datetime.now(timezone.utc).isoformat(),"rows":rows,
       "limitations":["Mechanical cash residuals, not comparable cross-issuer rankings or FCFE. No annualization of interim figures.",
-      "Only NVTK/YDEX/MTSS sensitivity enabled; X5/PHOR preliminary arithmetic without forward scenarios.",
+      "X5 consolidated TTM mechanical sensitivity is provisional; X5 pre-IFRS16 and PHOR remain arithmetic only.",
       "Different currencies, periods and accounting definitions must remain distinct. All ledgers are dated prior research, not new source retrieval."]}
     Path("shared_cashflow_research.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
     print("SHARED_CASH_COVERAGE",len(rows),sum("current_residual" in r for r in rows),sum(bool(r.get("sensitivity")) for r in rows),flush=True)
