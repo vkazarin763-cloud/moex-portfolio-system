@@ -105,6 +105,14 @@ jobs:
         id: sber
         if: ${{ !cancelled() && steps.rules.outcome == 'success' }}
         run: python -m portfolio_engine.fundamentals.sber_interest_income_research
+      - name: Reconcile Yandex capital
+        id: ydex_capital
+        if: ${{ !cancelled() && steps.dossiers.outcome == 'success' }}
+        run: python -m portfolio_engine.fundamentals.ydex_capital_research
+      - name: Calculate Yandex conditional forward operating results
+        id: ydex_forward
+        if: ${{ !cancelled() && steps.ydex_capital.outcome == 'success' }}
+        run: python -m portfolio_engine.fundamentals.ydex_forward_operating_research
       - name: Consolidate portfolio universe research
         id: universe
         if: ${{ !cancelled() && steps.dossiers.outcome == 'success' && steps.scenarios.outcome == 'success' && steps.drivers.outcome == 'success' && steps.sber.outcome == 'success' }}
@@ -131,7 +139,7 @@ jobs:
           if [ -f issuer_scenario_research.md ]; then
             cat issuer_scenario_research.md >> "$GITHUB_STEP_SUMMARY"
           fi
-          for file in issuer_forward_research.md issuer_forward_drivers.md sber_interest_income_research.md portfolio_universe_research.md prospective_research_followup.md; do
+          for file in issuer_forward_research.md issuer_forward_drivers.md sber_interest_income_research.md ydex_forward_operating_research.md portfolio_universe_research.md prospective_research_followup.md; do
             if [ -f "$file" ]; then cat "$file" >> "$GITHUB_STEP_SUMMARY"; fi
           done
       - uses: actions/upload-artifact@v4
@@ -160,6 +168,9 @@ jobs:
             issuer_forward_drivers.md
             sber_interest_income_research.json
             sber_interest_income_research.md
+            ydex_capital_research.json
+            ydex_forward_operating_research.json
+            ydex_forward_operating_research.md
             portfolio_universe_research.json
             portfolio_universe_research.md
             prospective_research_followup.json
