@@ -49,3 +49,36 @@ class Study(unittest.TestCase):
         self.d["SBERF"] = self.d["SBER"]
         rows = sample(self.d, set())["short_SBERF"]
         self.assertEqual(report(rows, 5)[2], -110.25)
+
+    def test_opening(self):
+        from .opening import opening
+
+        t = self.t - H
+        for a in self.d.values():
+            a[t - 17 * H] = (100, 200000)
+            a[t + 5 * H] = (102, 200000)
+            a[t + 6 * H] = (103, 200000)
+        self.d["SBER"][t] = (98, 200000)
+        rows = opening(self.d, set())
+        self.d["SBER"][t] = (102, 200000)
+        self.assertEqual(
+            opening(self.d, set())["gap_short"], [(t, "SBER", 12240, 12120)]
+        )
+        self.assertEqual(rows["gap_down"], [(t, "SBER", 12120, 12240)])
+        self.assertEqual(rows["reclaim"], [(t + H, "SBER", 12240, 12360)])
+
+    def test_forward(self):
+        from .forward import observe
+        from io import StringIO
+        from contextlib import redirect_stdout
+
+        data = {
+            s: {t + timedelta(days=3): v for t, v in a.items()}
+            for s, a in self.d.items()
+        }
+        data["GAZPF"] = data["SBER"]
+        stream = StringIO()
+        with redirect_stdout(stream):
+            observe(data, self.t + timedelta(days=3, hours=6))
+        self.assertIn("simulated fade 2026-12-21", stream.getvalue())
+        self.assertIn("simulated short_GAZPF", stream.getvalue())

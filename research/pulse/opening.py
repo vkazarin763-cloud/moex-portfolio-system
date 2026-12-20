@@ -89,6 +89,7 @@ def opening(data, news):
                 logs[m].append(
                     (signal, s, y, x) if m == "reject" else (signal, s, x, y)
                 )
+    logs["gap_short"] = [(t, s, y, x) for t, s, x, y in logs["gap_up"]]
     return logs
 
 
@@ -98,5 +99,5 @@ if __name__ == "__main__":
     for end in (now, datetime(2026, 11, 22, 17, tzinfo=timezone.utc)):
         data, _ = load(end, include_news=False)
         for m, rows in opening(data, news).items():
-            cost = 12 if m == "reject" else 10
+            cost = 12 if m in ("reject", "gap_short") else 10
             print("RESULT", end.date(), m, report(rows, cost), report(rows, 2 * cost))
