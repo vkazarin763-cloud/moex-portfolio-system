@@ -46,6 +46,8 @@ jobs:
         run: python impulse_hunter/catalyst.py
       - name: Check hypothetical event ledger without network
         run: python impulse_hunter/paper.py
+      - name: Check detector-book-paper integration without network
+        run: python impulse_hunter/paper_coordinator.py
       - name: Check report formatting without network
         run: python impulse_hunter/report.py
       - name: Run bounded observer
