@@ -1,0 +1,48 @@
+name: Finam overview metadata coverage
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/finam-overview-coverage.yml'
+      - 'portfolio_engine/data/finam_overview_coverage.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: finam-mass-research
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: finam-fundamental-overview-pilot
+          run-id: 50587366830
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-identity-discovery
+          run-id: 50584866898
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ifrs-source-queue
+          run-id: 50586608307
+          github-token: ${{ github.token }}
+      - run: python -m portfolio_engine.data.finam_overview_coverage
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FINAM_MCP_CLIENT_ID: ${{ secrets.FINAM_MCP_CLIENT_ID }}
+          FINAM_MCP_CLIENT_SECRET: ${{ secrets.FINAM_MCP_CLIENT_SECRET }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: finam-overview-coverage
+          path: finam_overview_coverage.json
+          if-no-files-found: error
