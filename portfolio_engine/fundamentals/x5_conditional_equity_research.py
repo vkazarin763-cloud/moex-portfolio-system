@@ -5,6 +5,7 @@ from decimal import Decimal as D
 from pathlib import Path
 from hashlib import sha256
 from portfolio_engine.fundamentals.issuer_valuation_research import issued_value
+from portfolio_engine.fundamentals.distribution_model import distribution_pv
 
 def load(path):
     d=json.loads(Path(path).read_text(encoding="utf-8"))
@@ -67,7 +68,8 @@ def main():
             raise ValueError("Invalid assumptions")
         pv=None
         if residual>0:
-            pv=sum(residual/(1+discount)**j for j in (1,2,3))+residual*(1+growth)/(discount-growth)/(1+discount)**3
+            finite,terminal=distribution_pv([residual]*3,discount,growth)
+            pv=finite+terminal
         rows.append({"scenario":s,"discount_rate_pct":fmt(discount*100),
                      "conditional_2027_revenue_billion_rub":fmt(rev/1000),
                      "conditional_ocf_before_wc_billion_rub":fmt(before_wc/1000),
