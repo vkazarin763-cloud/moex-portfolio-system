@@ -5,6 +5,7 @@ import time
 import requests
 from portfolio_engine.fundamentals.sector_model_engine import load
 from portfolio_engine.fundamentals import issuer_analyst_research as ai
+from portfolio_engine.fundamentals import multi_agent_research as critic
 
 def main():
     q,qh=load("valuation_analyst_queue.json")
@@ -28,7 +29,7 @@ def main():
                     if last is not None: time.sleep(max(0,22-(time.monotonic()-last)))
                     last=time.monotonic()
                 reviews,model=ai.call([p],provider)
-                results.append({"ticker":t,"provider":provider,"model":model,"review":reviews[0],"facts":r["facts"],"status":"unverified_hypotheses_only","promotion_allowed":False})
+                results.append({"ticker":t,"provider":provider,"model":model,"review":reviews[0],"evidence":p,"facts":r["facts"],"status":"unverified_hypotheses_only","promotion_allowed":False})
                 break
             except ai.ProviderModeration:
                 failures.append({"ticker":t,"provider":provider,"stage":"moderation_deferred"}); break
@@ -36,7 +37,16 @@ def main():
                 limited.add(provider); failures.append({"ticker":t,"provider":provider,"stage":"rate_limit"})
             except (ValueError,TypeError,KeyError,IndexError,AttributeError,requests.RequestException,ai.ProviderFailure) as e:
                 failures.append({"ticker":t,"provider":provider,"stage":type(e).__name__})
-    out={"research_only":True,"trading_enabled":False,"queue_sha256":qh,"results":results,"failures":failures,"new_assumptions":[],"fair_value":None,"investment_signal":None}
+    items=critic.critique_input([r for r in results if r["provider"]=="groq"])
+    critiques=[]; critic_status="not_available"
+    if items:
+        try:
+            critic.SYSTEM += "\nНе путай денежную выручку с физическим объемом реализации, EBITDA со свободным денежным потоком, обязательства с чистым долгом."
+            critiques,critic_status=critic.critic(items)
+        except (ValueError,TypeError,KeyError,IndexError,AttributeError,requests.RequestException) as e:
+            critic_status="failed_"+type(e).__name__
+    print("VALUATION_CRITIC",json.dumps({"status":critic_status,"expected":len(items),"reviews":critiques},ensure_ascii=False),flush=True)
+    out={"critic_status":critic_status,"critiques":critiques,"research_only":True,"trading_enabled":False,"queue_sha256":qh,"results":results,"failures":failures,"new_assumptions":[],"fair_value":None,"investment_signal":None}
     Path("valuation_analyst_review.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
     for result in results:
         print("VALUATION_HYPOTHESES",json.dumps({"ticker":result["ticker"],"review":result["review"],"status":result["status"]},ensure_ascii=False),flush=True)
