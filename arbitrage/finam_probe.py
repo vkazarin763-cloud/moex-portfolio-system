@@ -31,6 +31,7 @@ def request(path, *, token=None, secret=None):
         headers = {"Content-Type": "application/json"}
     else:
         if not token or not (re.fullmatch(r"/v1/assets/all\?only_active=true(?:&cursor=[0-9]+)?", path) or
+                             re.fullmatch(r"/v1/assets/[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+", path) or
                              path.startswith("/v1/instruments/") and path.endswith("/orderbook")):
             raise ValueError("endpoint is not allowed")
         data = None
@@ -94,6 +95,20 @@ def probe(symbols, secret):
         print(json.dumps({"stage": "catalog", "error": type(exc).__name__,
                           "http_status": getattr(exc, "code", None)}))
         failed = True
+    for symbol in ("SBER@MISX", "GAZP@MISX", "LKOH@MISX", "ROSN@MISX",
+                   "SBERF@RTSX", "GAZPF@RTSX", "LKH7@RTSX", "LKM7@RTSX",
+                   "RNH7@RTSX", "RNM7@RTSX"):
+        try:
+            spec, elapsed = request("/v1/assets/" + quote(symbol, safe="@"), token=token)
+            fields = ("ticker", "mic", "type", "lot_size", "lotSize", "min_step", "minStep",
+                      "decimals", "price_cost", "priceCost", "quote_currency", "quoteCurrency",
+                      "future_details", "futureDetails", "expiration_date", "expirationDate")
+            print(json.dumps({"spec_symbol": symbol, "request_ms": elapsed,
+                              "spec": {k: spec[k] for k in fields if k in spec}}))
+        except (HTTPError, URLError, ValueError, KeyError, TypeError, OSError) as exc:
+            print(json.dumps({"spec_symbol": symbol, "error": type(exc).__name__,
+                              "http_status": getattr(exc, "code", None)}))
+            failed = True
     for symbol in symbols:
         try:
             payload, elapsed = request(
