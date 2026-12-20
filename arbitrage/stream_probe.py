@@ -16,6 +16,7 @@ from decimal import Decimal
 from arbitrage.finam_wire import normalize_book
 from arbitrage.market_data import OrderBookState, timestamp_ms
 from arbitrage.live_basis import PAIRS, observe_basis
+from arbitrage.rest_verify import fingerprint, rest_fingerprint, compare
 
 from arbitrage.finam_probe import SYMBOL, request
 
@@ -45,6 +46,29 @@ async def observe(symbols, seconds, token):
     basis_counts = {p.name: Counter() for p in pairs}
     basis_last = {}
     basis_bounds = {}
+    revisions = Counter()
+    checks = {s: Counter() for s in symbols}
+    rtts = {s: [] for s in symbols}
+
+    async def verify():
+        await asyncio.sleep(4)
+        for _ in range(2):
+            for symbol in symbols:
+                before = fingerprint(states[symbol])
+                rev = revisions[symbol]
+                try:
+                    payload, elapsed = await asyncio.to_thread(
+                        request, "/v1/instruments/" + symbol + "/orderbook", token=token)
+                    rest = rest_fingerprint(symbol, payload)
+                    status = compare(before, fingerprint(states[symbol]), rest,
+                                     revision_before=rev, revision_after=revisions[symbol],
+                                     elapsed_ms=elapsed, max_rtt_ms=1000)
+                    rtts[symbol].append(elapsed)
+                    checks[symbol][status] += 1
+                except Exception as exc:
+                    checks[symbol]["error_" + type(exc).__name__] += 1
+                await asyncio.sleep(.2)
+            await asyncio.sleep(4)
     started = time.monotonic()
     async with connect(URL, open_timeout=10, close_timeout=3,
                        max_size=8_000_000) as socket:
@@ -60,6 +84,7 @@ async def observe(symbols, seconds, token):
             await socket.send(json.dumps({"action": "SUBSCRIBE", "type": "ORDER_BOOK",
                                           "data": {"symbol": symbol}, "token": token}))
             await asyncio.sleep(.2)
+        verification = asyncio.create_task(verify())
         deadline = time.monotonic() + seconds
         while time.monotonic() < deadline:
             try:
@@ -101,6 +126,7 @@ async def observe(symbols, seconds, token):
                     continue
                 seen.add(book["symbol"])
                 touched.add(book["symbol"])
+                revisions[book["symbol"]] += 1
                 if book.get("is_data_snapshot", book.get("isDataSnapshot")) is True:
                     counts["snapshots"] += 1
                     snapshot_symbols.add(book["symbol"])
@@ -164,6 +190,11 @@ async def observe(symbols, seconds, token):
                         mid = Decimal(report["mid_basis_rub_per_share"])
                         lo, hi = basis_bounds.get(pair.name, (mid, mid))
                         basis_bounds[pair.name] = (min(lo, mid), max(hi, mid))
+        verification.cancel()
+        await asyncio.gather(verification, return_exceptions=True)
+    for symbol in symbols:
+        print(json.dumps({"rest_ws_check": symbol, "counts": checks[symbol],
+                          "rest_rtt_ms": rtts[symbol], "freshness_promoted": False}))
     for pair in pairs:
         bounds = basis_bounds.get(pair.name)
         print(json.dumps({"basis_monitor": pair.name, "counts": basis_counts[pair.name],
