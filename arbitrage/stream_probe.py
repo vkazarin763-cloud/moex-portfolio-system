@@ -24,7 +24,7 @@ URL = "wss://api.finam.ru/ws"
 
 
 async def observe(symbols, seconds, token, paper=None, confirmed_file=None, *,
-                  pair_set=None, strict_file=None):
+                  pair_set=None, strict_file=None, telemetry=None):
     from websockets.asyncio.client import connect
 
     counts = {"data": 0, "events": 0, "errors": 0, "snapshots": 0,
@@ -46,6 +46,8 @@ async def observe(symbols, seconds, token, paper=None, confirmed_file=None, *,
     pairs = [p for p in (PAIRS if pair_set is None else pair_set)
              if p.left in states and p.right in states]
     strict_last = {}
+    generations = Counter()
+    skews = {p.name: [] for p in pairs}
     experiments = {}
     if paper is not None:
         from arbitrage.live_paper import Experiment
@@ -156,16 +158,19 @@ async def observe(symbols, seconds, token, paper=None, confirmed_file=None, *,
                     payload = json.loads(payload)
                 except ValueError:
                     counts["errors"] += 1
-                    continue
+                    break
             if not isinstance(payload, dict):
-                continue
+                counts["errors"] += 1
+                break
             # The documented gRPC message shape; WS shape must be validated live.
             shapes.add(tuple(sorted(k for k in payload if isinstance(k, str))))
             books = payload.get("order_book", payload.get("orderBook", []))
             if isinstance(books, dict):
                 books = [books]
-            if not isinstance(books, list):
-                continue
+            if (not isinstance(books, list) or not books or any(
+                    not isinstance(b, dict) or b.get("symbol") not in states for b in books)):
+                counts["errors"] += 1
+                break
             touched = set()
             for book in books:
                 if not isinstance(book, dict) or book.get("symbol") not in symbols:
@@ -212,6 +217,7 @@ async def observe(symbols, seconds, token, paper=None, confirmed_file=None, *,
                                                 "ask_raw_floor": best.ask_lots}
                 except Exception as exc:
                     states[symbol].clear()
+                    generations[symbol] += 1
                     stats[symbol]["rejected"] += 1
                     # Only locally defined failure categories; no payload text.
                     reason = str(exc) if type(exc) is ValueError else ""
@@ -234,6 +240,11 @@ async def observe(symbols, seconds, token, paper=None, confirmed_file=None, *,
                     report = observe_basis(pair, available, now_ms=now_ms,
                                            max_age_ms=2000, max_skew_ms=1000)
                     basis_counts[pair.name][report["status"]] += 1
+                    a, b = available[pair.left], available[pair.right]
+                    if a and b and len(skews[pair.name]) < 10000:
+                        skews[pair.name].append(abs(a.timestamp_ms-b.timestamp_ms))
+                    if report["status"] != "observed":
+                        generations[pair.name] += 1
                     if pair.name in experiments:
                         experiments[pair.name].observe(available, now_ms)
                     if report["status"] == "observed":
@@ -247,6 +258,8 @@ async def observe(symbols, seconds, token, paper=None, confirmed_file=None, *,
                                 strict_file.write(json.dumps(dict(status="strict_source_filter",pair=pair.name,
                                     observed_at_ms=now_ms,source_book_ms=[l.timestamp_ms,r.timestamp_ms],
                                     left_bid=str(q[0]),left_ask=str(q[1]),right_bid=str(q[2]),right_ask=str(q[3]),
+                                    depth=[l.bid_lots,l.ask_lots,r.bid_lots,r.ask_lots],
+                                    epoch=[generations[x] for x in (pair.name,pair.left,pair.right)],
                                     quantity_verified=False,exchange_freshness_verified=False))+"\n")
                                 strict_file.flush()
                         basis_last[pair.name] = report
@@ -283,6 +296,12 @@ async def observe(symbols, seconds, token, paper=None, confirmed_file=None, *,
                 "p50": ordered[(len(ordered)-1)//2],
                 "p95": ordered[((len(ordered)-1)*95)//100], "max": ordered[-1]}
 
+    if telemetry is not None:
+        telemetry.update(messages=counts, gates=basis_counts,
+                         skew_ms={k: age_stats(v) for k,v in skews.items()},
+                         books={s: dict(rtt_ms=age_stats(rtts[s]), checks=checks[s],
+                            best_age_ms=age_stats(best_ages[s]), row_age_ms=age_stats(ages[s]),
+                            stats=stats[s], failures=failures[s]) for s in symbols})
     for symbol in symbols:
         print(json.dumps({"book_diagnostic": symbol, "stats": stats[symbol],
                           "row_keys": sorted(row_shapes[symbol]),

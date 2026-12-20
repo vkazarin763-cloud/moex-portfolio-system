@@ -1,0 +1,37 @@
+name: Arbitrage forward paper
+on:
+  push:
+    branches: [feature/arbitrage-forward]
+    paths: ['.github/workflows/arbitrage-forward.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '17 8,12,15 * * 1-5'
+permissions:
+  contents: read
+concurrency:
+  group: arbitrage-forward
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'websockets>=14,<17' 'psycopg[binary]==3.2.13'
+      - run: python -m unittest discover -s arbitrage/tests
+      - name: Finam market window
+        env:
+          FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
+          WINDOW_SECONDS: ${{ github.event_name == 'schedule' && '300' || '60' }}
+        run: python -m arbitrage.forward
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: arbitrage-forward-${{ github.run_attempt }}
+          path: forward/
+          retention-days: 30
