@@ -81,3 +81,24 @@ class BookTests(unittest.TestCase):
         self.book.apply(message(self.bid, self.ask,
                                 row("buy_size", "100", "15", mpid="X"), snapshot=True))
         self.assertEqual(self.book.best().bid_lots, 4)
+
+    def test_snapshot_accepts_update_as_full_level(self):
+        self.book.apply(message(row("buy_size", "100", "30", "ACTION_UPDATE"),
+                                row("sell_size", "101", "40", "ACTION_UPDATE"),
+                                snapshot=True))
+        self.assertEqual(self.book.best().bid_lots, 3)
+        self.book.apply(message(row("buy_size", "98", "20", "ACTION_UPDATE"),
+                                self.ask, snapshot=True))
+        self.assertEqual(self.book.best().bid, D("98"))
+
+    def test_snapshot_remove_rejected(self):
+        self.snapshot()
+        with self.assertRaisesRegex(ValueError, "unexpected snapshot action"):
+            self.book.apply(message(row("buy_size", "100", "0", "ACTION_REMOVE"),
+                                    self.ask, snapshot=True))
+        self.assertIsNone(self.book.best())
+
+    def test_snapshot_duplicate_rejected(self):
+        with self.assertRaisesRegex(ValueError, "ambiguous snapshot level"):
+            self.book.apply(message(self.bid, self.bid, self.ask, snapshot=True))
+        self.assertIsNone(self.book.best())
