@@ -5,6 +5,7 @@ from decimal import Decimal as D
 from pathlib import Path
 from hashlib import sha256
 from portfolio_engine.fundamentals.issuer_valuation_research import issued_value
+from portfolio_engine.fundamentals.distribution_model import distribution_pv
 
 def load(path):
     x=json.loads(Path(path).read_text(encoding="utf-8"))
@@ -50,8 +51,7 @@ def main():
         rate=(n(r["yield_10y_pct"])+n(s["premium_pp"]))/100
         g=n(s["terminal_growth_pct"])/100
         if not (d1>0 and d2>0 and 0<=g<rate<1): raise ValueError("Scenario domain")
-        finite=d1/(1+rate)+d2/(1+rate)**2
-        terminal=d2*(1+g)/(rate-g)/(1+rate)**2
+        finite,terminal=distribution_pv([d1,d2],rate,g)
         per=lambda x: fmt(x*D(10)**9/shares)
         rows.append({"scenario":s,"discount_rate_pct":fmt(rate*100),
                      "hypothetical_dividend_2027_rub_per_issued_share":per(d1),
