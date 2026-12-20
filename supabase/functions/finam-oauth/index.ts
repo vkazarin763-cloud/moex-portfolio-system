@@ -227,6 +227,22 @@ async function researchSchema(req:Request) {
     const a=await rpc('tools/call',{name:'get_my_news',arguments:{limit:10}},token,init.sid,protocol);
     return json({result:a.result});
   }
+  if(new URL(req.url).pathname.endsWith('/research-overview')) {
+    const raw=await req.text();
+    if(raw.length>1024) return msg("Bad request",400);
+    const input=JSON.parse(raw);
+    const ids=input.identifiers;
+    if(!Array.isArray(ids)||ids.length<1||ids.length>3||new Set(ids).size!==ids.length||ids.some(x=>typeof x!=="string"||!/^[A-Z0-9]{1,16}$/.test(x))) return msg("Bad request",400);
+    if(!schemas.some(s=>s.name==="get_fundamental_overview")) return msg("Overview unavailable",503);
+    const results=[];
+    for(const identifier of ids) {
+      try {
+        const a=await rpc("tools/call",{name:"get_fundamental_overview",arguments:{identifier:"MOEX:"+identifier}},token,init.sid,protocol);
+        results.push({identifier,result:a.result});
+      } catch { results.push({identifier,error:"provider_call_failed"}); }
+    }
+    return json({results});
+  }
   if(new URL(req.url).pathname.endsWith('/research-batch')) {
     const raw=await req.text();
     if(raw.length>2048) return msg("Bad request",400);
@@ -298,7 +314,7 @@ async function refreshResearch(req:Request) {
 Deno.serve(async(req:Request)=>{
   try{
     const url=new URL(req.url);
-    if(req.method==="POST"&&(url.pathname.endsWith("/finam-oauth/research-schema")||url.pathname.endsWith("/finam-oauth/research-pilot")||url.pathname.endsWith("/finam-oauth/research-catalog")||url.pathname.endsWith("/finam-oauth/research-batch")||url.pathname.endsWith("/finam-oauth/research-news"))) return await researchSchema(req);
+    if(req.method==="POST"&&(url.pathname.endsWith("/finam-oauth/research-schema")||url.pathname.endsWith("/finam-oauth/research-pilot")||url.pathname.endsWith("/finam-oauth/research-catalog")||url.pathname.endsWith("/finam-oauth/research-batch")||url.pathname.endsWith("/finam-oauth/research-news")||url.pathname.endsWith("/finam-oauth/research-overview"))) return await researchSchema(req);
     if(req.method==="POST"&&url.pathname.endsWith("/finam-oauth/refresh-research")) return await refreshResearch(req);
     if(req.method==="POST"&&url.pathname.endsWith("/finam-oauth/prepare")) return await prepare(req);
     if(req.method==="GET"&&url.pathname.endsWith("/finam-oauth/start")) return await start(url);
