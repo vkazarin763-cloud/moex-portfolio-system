@@ -24,7 +24,7 @@ def build(packet,identity):
             "cash_research":{} if r["cash_research"] is not None else None,
             "conditional_equity_research":{} if r["conditional_equity_research"] is not None else None})
     for x in identity["instruments"]:
-        if not re.fullmatch(r"[A-Z0-9]{1,16}",x["secid"]) or not re.fullmatch(r"[A-Z0-9]{1,12}",x["boardid"]) or x["listlevel"] not in (1,2,3): raise ValueError("Instrument shape")
+        if not isinstance(x["secid"],str) or not re.fullmatch(r"[A-Za-zА-Яа-яЁё0-9_.-]{1,32}",x["secid"]) or not isinstance(x["boardid"],str) or not re.fullmatch(r"[A-Z0-9]{1,12}",x["boardid"]) or x["listlevel"] not in (1,2,3): raise ValueError("Instrument shape: "+repr({k:x[k] for k in ("secid","boardid","listlevel")}))
         if x["isin"] is not None and not re.fullmatch(r"[A-Z0-9]{12}",x["isin"]): raise ValueError("ISIN format")
         instruments.append({k:x[k] for k in ("secid","isin","boardid","listlevel")})
     if len({x["secid"] for x in instruments})!=len(instruments): raise ValueError("Duplicate security")
