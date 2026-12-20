@@ -51,6 +51,24 @@ def packet(refresh):
         "Use words only in hypothesis and check: no digits, including network generation labels, dates, quarter numbers or evidence IDs. IDs belong exclusively in evidence_ids.",
         "PPE purchases are investing cash flows and lease principal is financing cash flow; neither directly explains a decline in operating cash flow. Negative selected residual alone does not establish a liquidity deficit."]}
 
+def deterministic_review(p):
+    facts={f["id"]:f["data"] for f in p["facts"]}
+    a,b,c,d,e,f=(facts[k] for k in "ABCDEF")
+    for side in ("current","prior"):
+        if number(a[side])-number(b[side])!=number(c[side]):
+            raise ValueError("Cash residual identity failed")
+    delta=number(c["current"])-number(c["prior"])
+    bank=number(d["current"])-number(d["prior"])
+    if delta!=number(e["total_change"]) or bank!=number(e["bank_loan_line_change"]) or delta-bank!=number(e["other_net_change"]):
+        raise ValueError("Cash bridge identity failed")
+    return {"status":"arithmetic_reconciled_not_economic_verification",
+            "unit":a["unit"],"ocf_change":str(number(a["current"])-number(a["prior"])),
+            "purchase_outflow_change":str(number(b["current"])-number(b["prior"])),
+            "residual_change":str(delta),"bank_loan_line_change":str(bank),
+            "other_net_change":str(delta-bank),
+            "lease_principal_excluded_from_residual":True,
+            "economic_effect_verified":False}
+
 def main():
     refresh=primary.build()
     out={"research_only":True,"trading_enabled":False,"observed_at":datetime.now(timezone.utc).isoformat(),
@@ -61,6 +79,8 @@ def main():
     try:
         p=packet(refresh)
         out["evidence"]=p
+        out["deterministic_review"]=deterministic_review(p)
+        print("PRIMARY_ARITHMETIC_REVIEW",json.dumps(out["deterministic_review"]),flush=True)
         for provider in ("groq","gigachat"):
             try:
                 hypotheses,model=author.call([p],provider)
