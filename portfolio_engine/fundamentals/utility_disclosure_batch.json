@@ -1,0 +1,49 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "rows": [
+    {
+      "ticker": "MSNG",
+      "period_end": "2026-09-30",
+      "prior_period_end": "2025-09-30",
+      "source": "https://www.mosenergo.ru/press/news/2026/11/813/",
+      "pdf": "https://www.mosenergo.ru/d/textpage/ce/206/fs_me_2609ru.pdf",
+      "index": "https://www.mosenergo.ru/investors/reports/msfo/",
+      "basis": "consolidated IFRS unaudited official release",
+      "unit": "million RUB",
+      "metrics": {
+        "revenue": [
+          193386,
+          225224
+        ],
+        "ebitda": [
+          21179,
+          16642
+        ],
+        "operating_profit": [
+          7147,
+          3253
+        ],
+        "group_profit": [
+          11945,
+          6179
+        ]
+      },
+      "cashflow": null
+    },
+    {
+      "ticker": "UPRO",
+      "period_end": "2026-06-30",
+      "index": "https://www.unipro.energy/shareholders/reports/finance_reports/",
+      "metrics": null
+    },
+    {
+      "ticker": "ELFV",
+      "period_end": "2026-06-30",
+      "index": "https://www.e-disclosure.ru/portal/files.aspx?id=5732&type=4",
+      "additional_disclosure_period": "2026-09-30",
+      "metrics": null
+    }
+  ],
+  "fair_value": null
+}
