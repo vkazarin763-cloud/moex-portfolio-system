@@ -52,3 +52,28 @@ class Watch(unittest.TestCase):
         state = {}
         self.run_to(state, 1)
         self.assertFalse(state["checked"])
+
+    def test_roundtrip(self):
+        import json, os, tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from contextlib import chdir
+        from .watch import main
+
+        def fake(cut, include_news, received, symbols):
+            received.update(self.seen)
+            return {
+                s: {self.t - i * H: (100, 200000) for i in range(50)} for s in symbols
+            }, set()
+
+        with tempfile.TemporaryDirectory() as d, chdir(d), patch.dict(
+            os.environ, PULSE_TEST="11"
+        ), patch("research.pulse.watch.load", fake):
+            with self.assertRaises(SystemExit):
+                main()
+            Path("snapshot").rename("previous")
+            with self.assertRaises(SystemExit):
+                main()
+            self.assertEqual(
+                len(json.loads(Path("snapshot/state.json").read_text())["history"]), 2
+            )

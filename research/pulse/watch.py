@@ -175,7 +175,9 @@ def main():
     state = (
         json.loads(path.read_text())
         if path.exists()
-        else dict(day=str(day), kind=kind, rules=RULES, history=[])
+        else dict(
+            day=str(day), kind=kind, rules=json.loads(json.dumps(RULES)), history=[]
+        )
     )
     if (
         state["day"] != str(day)
