@@ -24,11 +24,27 @@ def save(db, report):
 if __name__ == "__main__":
     import psycopg
     try:
-        report = json.loads(Path("forward/report.json").read_text())
+        rehearsal = os.environ.get("ARBITRAGE_REHEARSAL") == "1"
         with psycopg.connect(os.environ["SUPABASE_DB_URL"], sslmode="require",
                              connect_timeout=15, prepare_threshold=None) as db:
-            save(db, report)
-        print("Supabase committed", report["run"])
+            if rehearsal:
+                # Exercise the actual FK, JSON round trip and replay, then roll back.
+                fixture = dict(run="fixture-" + os.environ["GITHUB_RUN_ID"], trade_enabled=False,
+                               executable=0, models={"test": {"tickets": [
+                                   dict(opened_ms=1, state="closed"),
+                                   dict(opened_ms=2, state="unresolved")]}})
+                with db.transaction(force_rollback=True):
+                    save(db, fixture)
+                    save(db, fixture)
+                if db.execute("select 1 from moex_arb.windows where run=%s",
+                              (fixture["run"],)).fetchone():
+                    raise ValueError("fixture persisted")
+                print("Verified ticket replay and rollback")
+            else:
+                report = json.loads(Path("forward/report.json").read_text())
+                save(db, report)
+        if not rehearsal:
+            print("Supabase committed", report["run"])
     except Exception as exc:
         print("Storage failure", type(exc).__name__)
         raise SystemExit(1)

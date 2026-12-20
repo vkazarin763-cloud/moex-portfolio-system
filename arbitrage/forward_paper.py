@@ -7,6 +7,13 @@ from pathlib import Path
 from arbitrage.intraday_research import quotes, pnl
 
 
+def orphan_cost(q, units):
+    """Illustrative worse single-leg immediate unwind plus fees and reserve."""
+    lb, la, rb, ra = q
+    return units * max(ask-bid + bid*Decimal(".0008") + ask*Decimal(".001")
+                       for bid, ask in ((lb, la), (rb, ra)))
+
+
 def simulate(rows, units):
     """One independent model per spread. Never impute an unobserved exit."""
     history = deque(maxlen=30)
@@ -50,12 +57,15 @@ def simulate(rows, units):
                 else:
                     position = dict(state="unresolved", reason="window_end", signal_ms=signal,
                                     opened_ms=t, entry=q, units=units, narrow=narrow, target=target,
+                                    orphan_unwind_scenario=orphan_cost(q, units),
                                     entry_depth=depth, entry_source=row["source_book_ms"])
                     tickets.append(position)
             else:
                 position.update(state="closed", reason="delayed_exit", closed_ms=t, exit=q,
                                 exit_depth=depth, exit_source=row["source_book_ms"],
                                 net_before_carry=pnl(position["entry"], q, narrow, units))
+                position["net_after_orphan_stress"] = (position["net_before_carry"]
+                                                       - position["orphan_unwind_scenario"])
                 position = None
         elif position:
             narrow, target = position["narrow"], position["target"]
@@ -67,7 +77,8 @@ def simulate(rows, units):
             if std > 0 and abs(mid-mean) >= 2*std:
                 narrow = mid > mean
                 center, half = (lb+la)/2 + mean, (ra-rb)/2
-                if center > half and pnl(q, (lb, la, center-half, center+half), narrow, units) > 1:
+                if (center > half and pnl(q, (lb, la, center-half, center+half),
+                                          narrow, units) > 1 + orphan_cost(q, units)):
                     pending = t, True, narrow, mean, q
                     stats["signals"] += 1
                 else:

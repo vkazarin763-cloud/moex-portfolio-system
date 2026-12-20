@@ -24,6 +24,11 @@ class Forward(unittest.TestCase):
         self.assertEqual(ticket["state"], "closed")
         self.assertGreater(ticket["net_before_carry"], 0)
 
+    def test_orphan_stress(self):
+        ticket, = simulate(sample(), 100)["tickets"]
+        self.assertLess(ticket["net_after_orphan_stress"], ticket["net_before_carry"])
+        self.assertGreater(ticket["orphan_unwind_scenario"], 1)
+
     def test_lost_depth(self):
         rows = sample()
         rows[11]["depth"][2] = 99

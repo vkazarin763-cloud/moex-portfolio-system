@@ -5,7 +5,7 @@ on:
     paths: ['.github/workflows/arbitrage-forward.yml']
   workflow_dispatch:
   schedule:
-    - cron: '17 8,12,15 * * 1-5'
+    - cron: '47 8,12,15 * * 1-5'
 permissions:
   contents: read
 concurrency:
@@ -24,7 +24,14 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install 'websockets>=14,<17' 'psycopg[binary]==3.2.13'
       - run: python -m unittest discover -s arbitrage/tests
+      - name: Verify ticket replay without committing fixtures
+        if: github.event_name == 'push'
+        env:
+          ARBITRAGE_REHEARSAL: '1'
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: python -m arbitrage.forward_store
       - name: Finam market window
+        if: github.event_name != 'push'
         env:
           FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
           WINDOW_SECONDS: ${{ github.event_name == 'schedule' && '300' || '60' }}
@@ -40,7 +47,7 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: python -m arbitrage.forward_store
       - uses: actions/upload-artifact@v4
-        if: always() && !cancelled()
+        if: always() && !cancelled() && github.event_name != 'push'
         with:
           name: arbitrage-forward-${{ github.run_attempt }}
           path: forward/
