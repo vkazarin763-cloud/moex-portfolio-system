@@ -89,3 +89,6 @@ Run 50627702311 job 156219253522 success; all synthetic tests and syntax checks 
 
 ## Quota diagnostic
 Manual workflow .github/workflows/impulse-finam-usage.yml added: one REST auth and one GET /v1/usage, allowlisted quota fields only, no orders or retries. Official guide https://api.finam.ru/getting-started/limity-i-vosstanovlenie/guide-limits/ says method quotas do not establish simultaneous stream capacity; absent quota is not unlimited. Run manually, Instant. No tariff change.
+
+## 2026-12-20 — Finam quota diagnostic passed
+Run 50628012156 success at 12:56:53 UTC. subscribeOrderBook, subscribeQuote, subscribeNews, subscribeLatestTrades each limit 200 remaining 200; getUsageMetrics 200/199. Method call quotas are sufficient for initial 10-stock subscriptions, but concurrent gRPC stream limit and billing terms not established by this endpoint. Next bounded 120s expanded run only within existing free entitlement; stop on provider errors, no tariff changes. Instant.
