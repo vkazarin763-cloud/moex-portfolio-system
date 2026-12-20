@@ -1,0 +1,27 @@
+import json
+import os
+import unittest
+from unittest.mock import patch
+from publish import collect, message, telegram
+
+
+class PublicationTest(unittest.TestCase):
+    @patch.dict(os.environ, GITHUB_RUN_ID="1", GITHUB_RUN_ATTEMPT="2", HUNTER_SHA="abc")
+    def test_summary(self):
+        summary = dict(event="observer_summary", started_at="today", ended_at="later",
+                       quotes={}, quote_stream={}, news_stream={}, order_books={},
+                       impulse_candidates={}, volume_feature_coverage={},
+                       paper={"strategy": dict(counts={}, closed=0, mean_net_pct=None)})
+        record = collect(['{"event":"news","private":true}', json.dumps(summary)])
+        self.assertNotIn("private", json.dumps(record))
+        self.assertEqual(record["run_key"], "1-2")
+        self.assertIn("не измерено", message(record))
+        with patch.dict(os.environ, TELEGRAM_BOT_TOKEN="fake", IMPULSE_TELEGRAM_CHAT_ID="1"), \
+                patch("publish.urlopen") as post:
+            post.return_value.__enter__.return_value.read.return_value = b'{"ok":true}'
+            self.assertTrue(telegram(record))
+            self.assertEqual(json.loads(post.call_args.args[0].data)["text"], message(record))
+
+    def test_incomplete(self):
+        with self.assertRaises(ValueError):
+            collect([])
