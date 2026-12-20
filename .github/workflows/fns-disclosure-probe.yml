@@ -24,6 +24,12 @@ jobs:
           name: issuer-identity-discovery
           run-id: 50584866898
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fns-disclosure-probe
+          run-id: 50585383553
+          github-token: ${{ github.token }}
+          path: previous
       - run: python -m portfolio_engine.data.fns_disclosure_probe
       - uses: actions/upload-artifact@v4
         if: always()
