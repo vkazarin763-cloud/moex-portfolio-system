@@ -89,6 +89,8 @@ def build(issuer_groups=None):
                     result.update(state="context_only",eligible_for_human_review=False)
             else:
                 result={"ticker":t,"state":"provider_moderation_deferred" if (e.source,e.news_id) in blocked else "tagged_context_only","title_topics":topics(title),"title_mentions":[],"evidence_spans":[],"event_verified":False,"economic_effect_verified":False,"eligible_for_human_review":False}
+            if not (e.source,e.news_id) in blocked and len(group_tags)==1 and len(matched)==1 and result['state']=='tagged_context_only' and not ev.COMMENTARY.search(title) and not ev.HEADLINE_CONTEXT.search(title) and (ev.REPORTED_ACTION.search(title) or ev.GUIDANCE.search(title)):
+                result['state']='tagged_disclosure_watch'
             links.append({"identity":ident,"title":title,"published_at":e.published_at.isoformat(),**result})
             coverage[t]+=1
     return {"research_only":True,"trading_enabled":False,"start":start.isoformat(),"end":end.isoformat(),
