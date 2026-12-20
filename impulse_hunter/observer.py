@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 from detector import ImpulseDetector
 from catalyst import CatalystWorker
 from paper import PaperStudy
+from market_state import MarketState
 
 SYMBOLS = ("VKCO@MISX", "SBER@MISX", "YDEX@MISX")
 MAX_AGE = 30.0
@@ -119,10 +120,13 @@ def main():
             impulses = Counter()
             catalyst = CatalystWorker(emit)
             paper = PaperStudy(emit)
+            market = MarketState()
+            volume_coverage = Counter()
 
             def quote_request():
                 detector.reset()  # do not span stream reconnects
                 paper.reset()
+                market.reset()
                 return SubscribeQuoteRequest(symbols=SYMBOLS)
 
             def news_request():
@@ -208,8 +212,24 @@ def main():
                         bounds[0] = min(bounds[0], age)
                         bounds[1] = max(bounds[1], age)
                     if stamp is not None:
-                        paper.quote(symbol, stamp.timestamp(), observed.timestamp(), number(quote.bid), number(quote.ask), snapshot)
-                        for candidate in detector.update(symbol, stamp.timestamp(), observed.timestamp(), price, snapshot):
+                        fields = {k: number(getattr(quote, k)) for k in ("bid", "ask", "volume") if k in present}
+                        for k in ("bid_time", "ask_time"):
+                            if k in present:
+                                t = ts(getattr(quote, k))
+                                fields[k] = t.timestamp() if t else None
+                        source_t, observed_t = stamp.timestamp(), observed.timestamp()
+                        book = market.update(symbol, source_t, observed_t, fields, snapshot)
+                        if book is not None:
+                            book_time, bid, ask = book
+                            paper.quote(symbol, book_time, observed_t, bid, ask, False)
+                        feature = market.volume_feature(symbol, source_t, observed_t) if not snapshot and price is not None and price > 0 else None
+                        if feature is not None:
+                            volume_coverage[symbol] += 1
+                            if feature["volume_accelerated"]:
+                                counts["volume_acceleration_samples"] += 1
+                        for candidate in detector.update(symbol, source_t, observed_t, price, snapshot):
+                            candidate["volume_feature"] = feature
+                            candidate["volume_confirmed"] = bool(feature and feature["volume_accelerated"])
                             impulses[symbol] += 1
                             emit("impulse_candidate", **candidate)
                             catalyst.price(candidate, observed)
@@ -233,6 +253,7 @@ def main():
                  news=dict(news_counts), sources=dict(sources),
                  quotes={s: dict(c) for s, c in quote_counts.items()},
                  impulse_candidates=dict(impulses), catalyst=catalyst_summary, paper=paper_summary,
+                 market_state=market.summary(), volume_feature_coverage=dict(volume_coverage),
                  quote_age_min_max_seconds=age_ranges,
                  quote_latest_timestamp={s: iso(t) for s, t in last_seen.items()},
                  safety="no orders, no database, no scheduled runs; external analysis disabled by default")
