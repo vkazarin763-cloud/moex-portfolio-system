@@ -30,7 +30,7 @@ def request(path, *, token=None, secret=None):
         data = json.dumps({"secret": secret}).encode()
         headers = {"Content-Type": "application/json"}
     else:
-        if not token or not (path == "/v1/assets" or
+        if not token or not (path == "/v1/assets/all?only_active=true" or
                              path.startswith("/v1/instruments/") and path.endswith("/orderbook")):
             raise ValueError("endpoint is not allowed")
         data = None
@@ -51,7 +51,7 @@ def probe(symbols, secret):
     print(json.dumps({"auth": "OK", "auth_ms": auth_ms}))
     failed = False
     try:
-        catalog, catalog_ms = request("/v1/assets", token=token)
+        catalog, catalog_ms = request("/v1/assets/all?only_active=true", token=token)
         assets = catalog["assets"]
         if not isinstance(assets, list):
             raise ValueError("unexpected asset list")
