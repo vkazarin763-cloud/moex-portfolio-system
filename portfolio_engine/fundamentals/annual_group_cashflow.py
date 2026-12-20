@@ -1,5 +1,5 @@
 """Catalog-bound annual group cashflow extraction, preserving source and table coordinates."""
-import json,re,tempfile
+import argparse,json,re,tempfile
 from collections import Counter
 from decimal import Decimal as D
 from datetime import datetime,timezone
@@ -103,13 +103,21 @@ def inspect(snapshot,root):
     return out
 
 def main():
+    import pymupdf  # Fail explicitly before any network requests if missing.
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--tickers",nargs="+",choices=sorted(TARGETS),default=list(TARGETS))
+    args=parser.parse_args()
     root=Path("annual_group_cashflow_evidence"); root.mkdir(exist_ok=True)
     records=[]
     catalog={x["ticker"]:x for x in load_catalog()}
     with tempfile.TemporaryDirectory() as td:
-        for t in TARGETS:
+        for t in dict.fromkeys(args.tickers):
             try:
-                snapshot,attempts=collect_one(catalog[t],Path(td))
+                issuer=catalog[t]
+                if t=="HYDR":
+                    # The old CDN path returned 404; use the previously downloaded alternative.
+                    issuer={**issuer,"sources":[s for s in issuer["sources"] if s["url"]=="https://ar2025.rushydro.ru/downloads/book/App6.pdf"]}
+                snapshot,attempts=collect_one(issuer,Path(td))
                 if not snapshot: r={"ticker":t,"status":"source_unavailable","attempts":attempts,"fair_value":None}
                 else: r=inspect(snapshot,root)
             except Exception as e: r={"ticker":t,"status":"extraction_unavailable","error_type":type(e).__name__,"fair_value":None}
