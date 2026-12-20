@@ -455,3 +455,5 @@ Metals overlay verified run50668109957 SUCCESS job156345743343 artifact173821641
 Bank batch initialized SVCB and T official group IFRS 9m26 releases, VTBR secondary with conflicting profit growth withheld (+7 Interfax vs -7 Aton). Capital adequacy missing, no valuation promotion. Next BSPB CBOM official group reports and capital metrics, then offline integration with SBER existing model. No Finam calls/main changes.
 
 Bank ledger expanded BSPB official 9m26 and CBOM secondary 9m26; BSPB capital bank regulatory separate from IFRS, CBOM capital definitions pending. Next offline bank overlay on integrated-metals-evidence run50668109957, include existing SBER evidence, no valuation promotion. No Finam calls/main changes.
+
+Bank overlay workflow commit892f44fd7a0469d652186c44d94503abdaf1cf0f attaches five bank batch rows plus two existing SBER ledgers to integrated-metals-evidence run50668109957; exact alias mapping, comparative profit/NII/fee, no capital or valuation promotion. Pending verification. No Finam calls/main changes.
