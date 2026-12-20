@@ -80,6 +80,7 @@ def main():
     out={"research_only":True,"trading_enabled":False,"source_evidence_sha256":sha256(raw).hexdigest(),
       "rows":[r,partial_cash_base(),rual_base()],"verified_forecasts":0,"verified_fair_values":0,"promotion_allowed":False}
     Path("annual_cash_forecast.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
-    print("ANNUAL_CASH_PARTIAL",json.dumps(out["rows"][1],ensure_ascii=False),flush=True)
+    for partial in out["rows"][1:]:
+        print("ANNUAL_CASH_PARTIAL",json.dumps(partial,ensure_ascii=False),flush=True)
     print("ANNUAL_CASH_FORECAST",json.dumps(r,ensure_ascii=False),flush=True)
 if __name__=="__main__": main()
