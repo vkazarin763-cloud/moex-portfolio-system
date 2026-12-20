@@ -1,0 +1,45 @@
+{
+  "ticker": "NVTK",
+  "research_only": true,
+  "trading_enabled": false,
+  "eligible_for_valuation": false,
+  "unit": "million RUB",
+  "source_url": "https://www.novatek.ru/common/upload/doc/Novatek_FS_12m2025_RUS.pdf",
+  "source_sha256": "598acd0a2660bf8c04e0ae5f0c08d8530d5228faad0191ad33eaf57e46219e90",
+  "page": 10,
+  "fields": [
+    "ocf",
+    "investing_signed",
+    "financing_signed",
+    "fx",
+    "cash_change",
+    "opening_cash",
+    "closing_cash"
+  ],
+  "rows": {
+    "FY2025": [
+      503328,
+      -128871,
+      -195920,
+      -19048,
+      159489,
+      178436,
+      337925
+    ],
+    "FY2024": [
+      357142,
+      -260700,
+      -76064,
+      397,
+      20775,
+      157661,
+      178436
+    ]
+  },
+  "limitations": [
+    "Disclosed consolidated statement provides only aggregate investing and financing flows on page 10",
+    "No inference of debt repayments or lease principal from totals",
+    "Text layout verified, visual review pending",
+    "No FCFE or fair value"
+  ]
+}
