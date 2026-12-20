@@ -1,0 +1,33 @@
+name: X5 debt notes
+on:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/x5-debt-notes.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: x5-full-statements
+          run-id: 50660551646
+          github-token: ${{ github.token }}
+          path: evidence
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Locate debt and maturity disclosures
+        run: |
+          set -eu
+          for name in interim annual; do
+            sha256sum "evidence/$name.pdf"
+            pdftotext -layout "evidence/$name.pdf" "evidence/$name-full.txt"
+            python -c 'import sys,re; from pathlib import Path; pages=Path(sys.argv[1]).read_text().split("\f"); matches=[(i,p) for i,p in enumerate(pages,1) if re.search(r"(?im)^\s*(?:15|21)\s*\.?\s+Borrowings\b|contractual maturit|maturity analysis|repayment schedule",p)]; print("MATCHES", [i for i,p in matches]); [print("DEBT_PAGE",i,"\n",p) for i,p in matches[:12]]' "evidence/$name-full.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x5-debt-text
+          path: evidence/*-full.txt
