@@ -36,6 +36,13 @@ def main():
     analysis_at=datetime.fromisoformat(sber["analysis_created_at"])
     if date.fromisoformat(sber["additional_source_retrieved_date"])>analysis_at.date():
         raise ValueError("Additional source retrieval after analysis")
+    ydex=None
+    if Path("ydex_forward_operating_research.json").is_file():
+        ydex=load("ydex_forward_operating_research.json")
+        if ydex["source_sha256"]!=h or ydex["observed_at"]!=refresh["observed_at"] or ydex["ticker"]!="YDEX":
+            raise ValueError("Yandex forward snapshot mismatch")
+        if ydex["capital_report_sha256"]!=sha256(Path("ydex_capital_research.json").read_bytes()).hexdigest():
+            raise ValueError("Yandex capital report mismatch")
     dm=index(dossiers["dossiers"]); sm=index(scenarios["rows"]); fm=index(forward["profiles"])
     factor_map={}
     rows=[]
@@ -66,6 +73,9 @@ def main():
             quantitative["conditional_annual_interest_income"]={k:sber[k] for k in (
                 "status","break_even_average_earning_asset_growth_pct","scenarios","limitations",
                 "additional_source_retrieved_date","analysis_created_at","ledger_sha256","source_evidence")}
+        if t=="YDEX":
+            if ydex is not None: quantitative["conditional_forward_operating_model"]=ydex
+            else: blockers.append("ydex_forward_operating_model_unavailable")
         if t=="X5": quantitative["conditional_gross_coupon"]=fm[t]["confirmed_bond_terms_sensitivity"]
         if t=="PHOR": quantitative["dated_sulfur_cost_sensitivity"]=fm[t]["dated_cost_reference"]
         rows.append({"ticker":t,"period_end":p["financial_period_end"],"hypotheses":p["hypotheses"],
@@ -99,6 +109,9 @@ def main():
             "Individual company models have different metrics, dates, units and assumptions; no summation.",
             "The Sber additional evidence was retrieved after the reference snapshot and is explicitly dated.",
             "No numerical 2027 earnings forecasts, price targets, fitted parameters, rankings, allocations or live orders."]}
+    if ydex is not None:
+        for name in ("ydex_capital_research.json","ydex_forward_operating_research.json"):
+            out["source_report_sha256"][name]=sha256(Path(name).read_bytes()).hexdigest()
     Path("portfolio_universe_research.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
     lines=["# Portfolio universe research","Reference snapshot: "+out["observed_at"],
            "Additional analysis: "+out["analysis_created_at"],"## Common economic dependencies",
