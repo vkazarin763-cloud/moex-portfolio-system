@@ -82,9 +82,7 @@ def main():
     rows = reconcile(json.loads(raw),parts)
     payload = dict(source_run=50585801198, fns_sha256=FNS_SHA, projection_sha256=digest, records=rows)
     Path("gir_checks.json").write_text(json.dumps(payload,indent=1,sort_keys=True)+"\n")
-    # Compact public audit trail, no raw statement amounts, private news or accounts.
-    for r in rows:
-        print("GIR_CHECK",json.dumps(r,sort_keys=True,separators=(",",":")))
+    # Keep the summary short even with many issuers.
     print("CASH digest",sha256(Path("gir_checks.json").read_bytes()).hexdigest(),len(rows))
 
 

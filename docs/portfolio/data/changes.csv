@@ -1,0 +1,87 @@
+issuer,tickers,from_end,to_end,unit,change_cfo,change_proxy,latest_correction_date,method,eligible
+INN:0274018377,BISVP,2024-12-31,2025-12-31,thousand RUB,462646.0,872064.0,2026-06-26,later minus earlier; annual RAS; unverified scale,False
+INN:1215099739,MISB MISBP,2024-12-31,2025-12-31,thousand RUB,-139136.0,-165178.0,2026-03-17,later minus earlier; annual RAS; unverified scale,False
+INN:1326192645,MRSB,2024-12-31,2025-12-31,thousand RUB,168891.0,161430.0,2026-03-31,later minus earlier; annual RAS; unverified scale,False
+INN:1402047184,SELG,2024-12-31,2025-12-31,thousand RUB,-15809763.0,-13160869.0,2026-04-18,later minus earlier; annual RAS; unverified scale,False
+INN:1435028701,YKEN YKENP,2024-12-31,2025-12-31,thousand RUB,-4080953.0,-3091791.0,2026-03-17,later minus earlier; annual RAS; unverified scale,False
+INN:1644003838,TATN TATNP,2024-12-31,2025-12-31,thousand RUB,-84891714.0,-59513456.0,2026-03-17,later minus earlier; annual RAS; unverified scale,False
+INN:1681000024,TTLK,2024-12-31,2025-12-31,thousand RUB,-301903.0,-669021.0,2026-03-11,later minus earlier; annual RAS; unverified scale,False
+INN:2308119595,KBSB,2024-12-31,2025-12-31,thousand RUB,1039342.0,858242.0,2026-03-24,later minus earlier; annual RAS; unverified scale,False
+INN:2309085638,MGNT,2024-12-31,2025-12-31,thousand RUB,-42307974.0,-42307974.0,2026-03-29,later minus earlier; annual RAS; unverified scale,False
+INN:2315004404,NMTP,2024-12-31,2025-12-31,thousand RUB,-1339424.0,-3434672.0,2026-04-02,later minus earlier; annual RAS; unverified scale,False
+INN:2315014748,NKHP,2024-12-31,2025-12-31,thousand RUB,-4580483.0,-4597061.0,2026-03-25,later minus earlier; annual RAS; unverified scale,False
+INN:2320109650,IRAO,2024-12-31,2025-12-31,thousand RUB,-1263117.0,-1292571.0,2026-02-17,later minus earlier; annual RAS; unverified scale,False
+INN:2460069527,MRKS,2024-12-31,2025-12-31,thousand RUB,13022743.0,10702215.0,2026-03-24,later minus earlier; annual RAS; unverified scale,False
+INN:2466132221,KRSB KRSBP,2024-12-31,2025-12-31,thousand RUB,793155.0,291656.0,2026-03-04,later minus earlier; annual RAS; unverified scale,False
+INN:2540047110,FESH,2024-12-31,2025-12-31,thousand RUB,2676746.0,3586622.0,2026-03-17,later minus earlier; annual RAS; unverified scale,False
+INN:2626033550,STSB STSBP,2024-12-31,2025-12-31,thousand RUB,-176724.0,-67675.0,2026-03-28,later minus earlier; annual RAS; unverified scale,False
+INN:2632082033,MRKK,2024-12-31,2025-12-31,thousand RUB,1269035.0,1179824.0,2026-03-28,later minus earlier; annual RAS; unverified scale,False
+INN:2723088770,DVEC,2024-12-31,2025-12-31,thousand RUB,-650895.0,-1278500.0,2026-03-11,later minus earlier; annual RAS; unverified scale,False
+INN:3017041554,ASSB,2024-12-31,2025-12-31,thousand RUB,52466.0,43965.0,2026-03-18,later minus earlier; annual RAS; unverified scale,False
+INN:3663050467,VRSB VRSBP,2024-12-31,2025-12-31,thousand RUB,-888499.0,-1169334.0,2026-03-24,later minus earlier; annual RAS; unverified scale,False
+INN:3900015862,VKCO,2024-12-31,2025-12-31,thousand RUB,937203.0,945759.0,2026-03-24,later minus earlier; annual RAS; unverified scale,False
+INN:3900020125,GEMC,2024-12-31,2025-12-31,thousand RUB,-1835214.0,-1835597.0,2026-04-04,later minus earlier; annual RAS; unverified scale,False
+INN:3900026494,MDMG,2024-12-31,2025-12-31,thousand RUB,-9706946.0,-9731364.0,2026-03-31,later minus earlier; annual RAS; unverified scale,False
+INN:4029030252,KLSB,2024-12-31,2025-12-31,thousand RUB,591819.0,702226.0,2026-03-28,later minus earlier; annual RAS; unverified scale,False
+INN:4100000668,KCHE KCHEP,2024-12-31,2025-12-31,thousand RUB,-2347408.0,-1833761.0,2026-03-16,later minus earlier; annual RAS; unverified scale,False
+INN:4214000608,UKUZ,2024-12-31,2025-12-31,thousand RUB,-29526172.0,-28916234.0,2026-04-18,later minus earlier; annual RAS; unverified scale,False
+INN:4501122913,KGKC KGKCP,2024-12-31,2025-12-31,thousand RUB,461581.0,341269.0,2026-04-18,later minus earlier; annual RAS; unverified scale,False
+INN:4822001244,LPSB,2024-12-31,2025-12-31,thousand RUB,-2664589.0,-2567558.0,2026-03-28,later minus earlier; annual RAS; unverified scale,False
+INN:4823006703,NLMK,2024-12-31,2025-12-31,thousand RUB,-17206085.0,-12569992.0,2026-03-28,later minus earlier; annual RAS; unverified scale,False
+INN:4909047148,MAGE MAGEP,2024-12-31,2025-12-31,thousand RUB,-2396566.0,-694986.0,2026-03-13,later minus earlier; annual RAS; unverified scale,False
+INN:5003077160,RAGR,2024-12-31,2025-12-31,thousand RUB,-2413261.0,-2413261.0,2026-03-23,later minus earlier; annual RAS; unverified scale,False
+INN:5029169023,EUTR,2024-12-31,2025-12-31,thousand RUB,-289742.0,-9334517.0,2026-05-08,later minus earlier; annual RAS; unverified scale,False
+INN:5036065113,MSRS,2024-12-31,2025-12-31,thousand RUB,15651032.0,-5830260.0,2026-03-28,later minus earlier; annual RAS; unverified scale,False
+INN:5260148520,NNSB NNSBP,2024-12-31,2025-12-31,thousand RUB,-3258943.0,-3400454.0,2026-03-26,later minus earlier; annual RAS; unverified scale,False
+INN:5260200603,MRKP,2024-12-31,2025-12-31,thousand RUB,6541980.0,1533482.0,2026-03-28,later minus earlier; annual RAS; unverified scale,False
+INN:5321029508,AKRN,2024-12-31,2025-12-31,thousand RUB,20593084.0,20146400.0,2026-03-29,later minus earlier; annual RAS; unverified scale,False
+INN:5410102823,BLNG,2024-12-31,2025-12-31,thousand RUB,-7647.0,-7647.0,2026-04-02,later minus earlier; annual RAS; unverified scale,False
+INN:5904123809,PMSB PMSBP,2024-12-31,2025-12-31,thousand RUB,1504668.0,1337830.0,2026-03-29,later minus earlier; annual RAS; unverified scale,False
+INN:6163000368,RTGZ,2024-12-31,2025-12-31,thousand RUB,-73537.0,494230.0,2026-03-26,later minus earlier; annual RAS; unverified scale,False
+INN:6164266561,MRKY,2024-12-31,2025-12-31,thousand RUB,17907582.0,15708649.0,2026-03-29,later minus earlier; annual RAS; unverified scale,False
+INN:6168002922,RTSB RTSBP,2024-12-31,2025-12-31,thousand RUB,111809.0,-399087.0,2026-03-27,later minus earlier; annual RAS; unverified scale,False
+INN:6229049014,RZSB,2024-12-31,2025-12-31,thousand RUB,190229.0,12734.0,2026-03-04,later minus earlier; annual RAS; unverified scale,False
+INN:6315222985,SAGO SAGOP,2024-12-31,2025-12-31,thousand RUB,482030.0,426061.0,2026-03-27,later minus earlier; annual RAS; unverified scale,False
+INN:6450014808,SARE SAREP,2024-12-31,2025-12-31,thousand RUB,-296382.0,-458509.0,2026-02-21,later minus earlier; annual RAS; unverified scale,False
+INN:6450925977,MRKV,2024-12-31,2025-12-31,thousand RUB,6797821.0,1720239.0,2026-03-24,later minus earlier; annual RAS; unverified scale,False
+INN:6500000024,SLEN,2024-12-31,2025-12-31,thousand RUB,729116.0,3653201.0,2026-03-17,later minus earlier; annual RAS; unverified scale,False
+INN:6663059899,OMZZP,2024-12-31,2025-12-31,thousand RUB,750988.0,766460.0,2026-03-28,later minus earlier; annual RAS; unverified scale,False
+INN:6671156423,ELFV,2024-12-31,2025-12-31,thousand RUB,4503987.0,3489868.0,2026-04-18,later minus earlier; annual RAS; unverified scale,False
+INN:6671163413,MRKU,2024-12-31,2025-12-31,thousand RUB,3462234.0,4382670.0,2026-03-27,later minus earlier; annual RAS; unverified scale,False
+INN:6829010210,TASB TASBP,2024-12-31,2025-12-31,thousand RUB,-42232.0,-92877.0,2026-05-27,later minus earlier; annual RAS; unverified scale,False
+INN:6901067107,MRKC,2024-12-31,2025-12-31,thousand RUB,7789579.0,6358280.0,2026-03-24,later minus earlier; annual RAS; unverified scale,False
+INN:7017114672,TORS TORSP,2024-12-31,2025-12-31,thousand RUB,70231.0,243994.0,2026-03-18,later minus earlier; annual RAS; unverified scale,False
+INN:7447014976,PRFN,2024-12-31,2025-12-31,thousand RUB,-1763175.0,-1876353.0,2026-04-27,later minus earlier; annual RAS; unverified scale,False
+INN:7606052264,YRSB YRSBP,2024-12-31,2025-12-31,thousand RUB,-263107.0,-252323.0,2026-03-17,later minus earlier; annual RAS; unverified scale,False
+INN:7606053324,TGKB TGKBP,2024-12-31,2025-12-31,thousand RUB,-391665.0,-1337833.0,2026-03-17,later minus earlier; annual RAS; unverified scale,False
+INN:7702508905,ABIO,2024-12-31,2025-12-31,thousand RUB,431217.0,438501.0,2026-04-05,later minus earlier; annual RAS; unverified scale,False
+INN:7703034574,WTCM WTCMP,2024-12-31,2025-12-31,thousand RUB,-1278304.0,-1293990.0,2026-03-26,later minus earlier; annual RAS; unverified scale,False
+INN:7705522866,UWGN,2024-12-31,2025-12-31,thousand RUB,-2582345.0,-2611294.0,2026-04-06,later minus earlier; annual RAS; unverified scale,False
+INN:7705541227,TNSE,2024-12-31,2025-12-31,thousand RUB,-135380.0,-139904.0,2026-03-27,later minus earlier; annual RAS; unverified scale,False
+INN:7705634425,BELU,2024-12-31,2025-12-31,thousand RUB,-5135827.0,-5136023.0,2026-03-31,later minus earlier; annual RAS; unverified scale,False
+INN:7705821841,GAZT,2024-12-31,2025-12-31,thousand RUB,-36779.0,-36876.0,2026-04-04,later minus earlier; annual RAS; unverified scale,False
+INN:7706043263,KROT KROTP,2024-12-31,2025-12-31,thousand RUB,2622617.0,2612732.0,2026-04-06,later minus earlier; annual RAS; unverified scale,False
+INN:7707602010,MVID,2024-12-31,2025-12-31,thousand RUB,-586506.0,-585855.0,2026-05-03,later minus earlier; annual RAS; unverified scale,False
+INN:7708004767,LKOH,2024-12-31,2025-12-31,thousand RUB,-1142774426.0,-1143005122.0,2026-03-24,later minus earlier; annual RAS; unverified scale,False
+INN:7710146208,CNTL CNTLP,2024-12-31,2025-12-31,thousand RUB,76473.0,97666.0,2026-04-06,later minus earlier; annual RAS; unverified scale,False
+INN:7716814300,EELT,2024-12-31,2025-12-31,thousand RUB,229051.0,106272.0,2026-04-04,later minus earlier; annual RAS; unverified scale,False
+INN:7717133960,RNFT,2024-12-31,2025-12-31,thousand RUB,-29123255.0,-28117477.0,2026-02-17,later minus earlier; annual RAS; unverified scale,False
+INN:7718560636,GCHE,2024-12-31,2025-12-31,thousand RUB,-6335015.0,-7117480.0,2026-02-07,later minus earlier; annual RAS; unverified scale,False
+INN:7722266450,APTK,2024-12-31,2025-12-31,thousand RUB,-1190264.0,-1229093.0,2026-03-29,later minus earlier; annual RAS; unverified scale,False
+INN:7725024805,DIOD,2024-12-31,2025-12-31,thousand RUB,-41857.0,-11527.0,2026-03-17,later minus earlier; annual RAS; unverified scale,False
+INN:7725043886,ZILL,2024-12-31,2025-12-31,thousand RUB,3891683.0,3891541.0,2026-03-29,later minus earlier; annual RAS; unverified scale,False
+INN:7729038566,LMBZ,2024-12-31,2025-12-31,thousand RUB,-70597.0,-229495.0,2026-04-18,later minus earlier; annual RAS; unverified scale,False
+INN:7736050003,GAZP,2024-12-31,2025-12-31,thousand RUB,705529491.0,716776872.0,2026-03-17,later minus earlier; annual RAS; unverified scale,False
+INN:7736216869,PHOR,2024-12-31,2025-12-31,thousand RUB,-43707188.0,-43707195.0,2026-03-17,later minus earlier; annual RAS; unverified scale,False
+INN:7736317497,GEMA,2024-12-31,2025-12-31,thousand RUB,-37697.0,-32462.0,2026-03-26,later minus earlier; annual RAS; unverified scale,False
+INN:7740000076,MTSS,2024-12-31,2025-12-31,thousand RUB,-13805075.0,4057976.0,2026-03-29,later minus earlier; annual RAS; unverified scale,False
+INN:7802312751,MRKZ,2024-12-31,2025-12-31,thousand RUB,-5506846.0,-6196871.0,2026-03-24,later minus earlier; annual RAS; unverified scale,False
+INN:7803002209,LSNG LSNGP,2024-12-31,2025-12-31,thousand RUB,9548649.0,-2443847.0,2026-03-25,later minus earlier; annual RAS; unverified scale,False
+INN:7816430057,AQUA,2024-12-31,2025-12-31,thousand RUB,-3856393.0,-3834235.0,2026-04-18,later minus earlier; annual RAS; unverified scale,False
+INN:7838360491,LSRG,2024-12-31,2025-12-31,thousand RUB,-62300924.0,-62645422.0,2026-04-18,later minus earlier; annual RAS; unverified scale,False
+INN:7839462305,LVHK,2024-12-31,2025-12-31,thousand RUB,179327.0,197855.0,2026-04-18,later minus earlier; annual RAS; unverified scale,False
+INN:9703024202,SGZH,2024-12-31,2025-12-31,thousand RUB,3787051.0,3777659.0,2026-04-18,later minus earlier; annual RAS; unverified scale,False
+INN:9704168849,CARM,2024-12-31,2025-12-31,thousand RUB,310354.0,310504.0,2026-04-18,later minus earlier; annual RAS; unverified scale,False
+INN:9718236471,DELI,2024-12-31,2025-12-31,thousand RUB,1291946.0,1189684.0,2026-04-18,later minus earlier; annual RAS; unverified scale,False
+INN:9729387137,GLRX,2024-12-31,2025-12-31,thousand RUB,-1324675.0,-1384838.0,2026-03-19,later minus earlier; annual RAS; unverified scale,False
+INN:9731121416,KLVZ,2024-12-31,2025-12-31,thousand RUB,117678.0,342678.0,2026-05-06,later minus earlier; annual RAS; unverified scale,False

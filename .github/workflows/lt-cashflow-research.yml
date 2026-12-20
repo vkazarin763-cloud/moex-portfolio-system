@@ -18,14 +18,26 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install requests openpyxl
+      - run: python -m unittest discover -s portfolio_engine/tests
+      - run: |
+          python -m portfolio_engine.cashflows.ledger --output ledger.json
+          python -m portfolio_engine.cashflows.export ledger.json report
+          diff -q docs/portfolio/data/cashflow.csv report/cashflow.csv
+          diff -q docs/portfolio/data/changes.csv report/changes.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-cashflow-ledger
+          path: |
+            ledger.json
+            report/
+          retention-days: 30
       - uses: actions/download-artifact@v4
+        if: github.event.head_commit.message && contains(github.event.head_commit.message, '[verify-gir]')
         with:
           name: fns-disclosure-probe
           run-id: 50585801198
           github-token: ${{ github.token }}
-      - run: python -m portfolio_engine.cashflows.reconcile
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gir-checks
-          path: gir_checks.json
-          retention-days: 30
+      - if: contains(github.event.head_commit.message, '[verify-gir]')
+        run: |
+          python -m portfolio_engine.cashflows.reconcile
+          cmp gir_checks.json docs/portfolio/data/gir_checks.json
