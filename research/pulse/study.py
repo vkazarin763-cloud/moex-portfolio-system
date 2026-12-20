@@ -49,7 +49,7 @@ def bars(raw, now):
     return out
 
 
-def load(now):
+def load(now, include_news=True):
     c = FinamReadOnlyClient.from_env()
     token = c.authenticate().access_token
     headers = {"Authorization": "Bearer " + token}
@@ -80,6 +80,9 @@ def load(now):
         except (ValueError, TypeError, KeyError):
             print("unavailable", s, r.status_code)
     news = set()
+    if not include_news:
+        print("coverage", {s: len(a) for s, a in data.items()})
+        return data, news
     for s in LOTS:
         try:
             page = c.get_news_history(

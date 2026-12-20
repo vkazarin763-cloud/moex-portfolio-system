@@ -28,3 +28,24 @@ class Study(unittest.TestCase):
         self.assertFalse(
             bars([dict(timestamp=self.t.isoformat(), close=100, volume=1)], self.t)
         )
+
+    def test_short(self):
+        from .reversal import sample
+
+        rows = sample(self.d, set())["fade"]
+        self.assertEqual(report(rows, 12)[2], -149.52)
+
+    def test_news_delay(self):
+        from .reversal import extra
+
+        self.assertNotIn("headline_up", extra(self.d, {("SBER", self.t + H)}, self.t))
+        self.assertEqual(
+            extra(self.d, {("SBER", self.t)}, self.t)["headline_up"], "SBER"
+        )
+
+    def test_futures(self):
+        from .reversal import sample
+
+        self.d["SBERF"] = self.d["SBER"]
+        rows = sample(self.d, set())["short_SBERF"]
+        self.assertEqual(report(rows, 5)[2], -110.25)
