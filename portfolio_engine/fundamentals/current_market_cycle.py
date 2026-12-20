@@ -43,6 +43,18 @@ def macro(baseline,now):
     return {"status":"complete" if d["complete"] else "partial","observed_at":d["observed_at"],"rows":rows,"errors":d["errors"],
       "limitations":"Reference values and change from fixed baseline, not price forecast or issuer-specific impact."}
 
+# Research dependencies, not forecasts or automatic changes to financial inputs.
+REVIEW_FIELDS={
+ "reporting":["revenue","operating_profit","net_income","operating_cash_flow"],
+ "dividends":["approved_distribution","eligible_shares","cash_coverage"],
+ "debt":["gross_debt","cash","interest_expense","maturity_schedule"],
+ "investment":["capital_expenditure","project_commitments","operating_cash_flow"],
+ "sanctions":["market_access","revenue_exposure","costs","asset_impairment"],
+ "corporate":["share_count","ownership_scope","transaction_terms"],
+ "operations":["production_volume","sales_volume","realized_prices"],
+ "budget":["capital_expenditure","management_guidance"],
+}
+
 def news(groups):
     # Build in memory; do not write raw provider bodies, headlines, identifiers or links to public artifacts/logs.
     d=finam_current_news.build(groups)
@@ -51,6 +63,7 @@ def news(groups):
         rows=[r for r in d["links"] if r["ticker"]==t]
         counts[t]={"linked_publications":len(rows),"review_candidates":sum(r["eligible_for_human_review"] for r in rows),
             "tagged_disclosure_watches":sum(r["state"]=="tagged_disclosure_watch" for r in rows),
+            "review_topics":sorted({topic for r in rows if r["eligible_for_human_review"] or r["state"]=="tagged_disclosure_watch" for topic in r["title_topics"]}),
             "topic_counts":dict(Counter(topic for r in rows if r["state"]!="provider_moderation_deferred" for topic in r["title_topics"])),
             "reporting_or_operations_candidates":sum(r["eligible_for_human_review"] and bool(set(r["title_topics"])&{"reporting","operations"}) for r in rows)}
     return {"status":"complete" if d["complete"] else "partial","start":d["start"],"end":d["end"],"coverage":counts,
@@ -101,10 +114,12 @@ def main():
         days=(now.date()-date.fromisoformat(r["period_end"])).days if r["period_end"] else None
         if days is not None and days<0: raise ValueError("Future financial period")
         watch=[t for t in r["tickers"] if (news_counts.get(t,{}).get("reporting_or_operations_candidates",0)+news_counts.get(t,{}).get("tagged_disclosure_watches",0))>0]
+        review_topics=sorted({topic for t in r["tickers"] for topic in news_counts.get(t,{}).get("review_topics",[])})
+        review_fields=sorted({field for topic in review_topics for field in REVIEW_FIELDS.get(topic,[])})
         links=[t for t in r["tickers"] if indexed.get(t,{}).get("candidate_count",0)>0]
         rows.append({"issuer_key":r["issuer_key"],"tickers":r["tickers"],"financial_period_end":r["period_end"],"financial_period_age_days":days,
-            "financial_update_status":"not_refreshed","news_reporting_watch":watch,"index_document_watch":links,
-            "next_research_action":"review_primary_disclosure_candidate" if watch or links else r["next_research_action"],
+            "financial_update_status":"not_refreshed","news_review_topics":review_topics,"financial_fields_to_verify":review_fields,"financial_inputs_changed":False,"news_reporting_watch":watch,"index_document_watch":links,
+            "next_research_action":"review_primary_disclosure_candidate" if watch or links or review_fields else r["next_research_action"],
             "cash_model_available":r["cash_research"] is not None,"conditional_equity_model_available":r["conditional_equity_research"] is not None,
             "fair_value":None,"investment_signal":None})
     complete=all(x["status"]=="complete" for x in sources.values())
@@ -122,10 +137,13 @@ def main():
     for r in sources["macro"].get("rows",[]): lines.append("| "+" | ".join([r["metric"],r["value"],r["unit"],r["effective_date"],str(r["change_from_dated_baseline"])])+" |")
     lines += ["","## Очередь проверки раскрытий"]
     lines += ["- "+", ".join(r["tickers"])+": проверить первичное раскрытие" for r in rows if r["news_reporting_watch"] or r["index_document_watch"]]
+    lines += ["","## Финансовые показатели для проверки"]
+    lines += ["- "+", ".join(r["tickers"])+": "+", ".join(r["financial_fields_to_verify"]) for r in rows if r["financial_fields_to_verify"]]
     lines += ["","Список акций: "+str(sources["listing"].get("shares","недоступен")),"","## Ограничения"]+["- "+v for v in out["limitations"]]
     Path("current_market_cycle.md").write_text("\n".join(lines)+"\n")
     print("CURRENT_CYCLE",out["status"],len(rows),json.dumps({k:v["status"] for k,v in sources.items()}),flush=True)
     print("CURRENT_CYCLE_NEWS",json.dumps({"covered":len(news_counts),"linked":sources["news"].get("groups_with_linked_publications",0)}),flush=True)
+    print("CURRENT_CYCLE_FINANCIAL_REVIEW",sum(bool(r["financial_fields_to_verify"]) for r in rows),flush=True)
     print("CURRENT_CYCLE_WATCH",sum(bool(r["news_reporting_watch"] or r["index_document_watch"]) for r in rows),flush=True)
     print("CURRENT_CYCLE_LISTING",json.dumps(sources["listing"]),flush=True)
     if not complete: raise SystemExit("Partial current source coverage; inspect research artifact")
