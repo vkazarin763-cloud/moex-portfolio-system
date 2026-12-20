@@ -1,0 +1,88 @@
+name: Integrated issuer research pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/integrated-issuer-research.yml'
+# A schedule is deliberately not enabled on the research branch.
+# GitHub only schedules default-branch workflows; activate a reviewed launcher separately.
+permissions:
+  contents: read
+concurrency:
+  group: integrated-issuer-research
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - name: Load moderation exclusions
+        run: |
+          mkdir -p previous
+          cp portfolio_engine/data/news_moderation_exclusions.json previous/news_review.json
+          printf '%s\n' 'a9193485efea9f96432babae981dde9b7d6242a4f79965b4278077dd64615332  previous/news_review.json' | sha256sum -c -
+      - name: Install official Russian Trusted CA certificates
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/moex-ca"
+          for cert in Russian_Trusted_Root_CA Russian_Trusted_Sub_CA Russian_Trusted_Sub_CA_2024; do
+            curl --fail --show-error --location --retry 2 --max-time 60 "https://gu-st.ru/content/downloads/$cert.cer" -o "$RUNNER_TEMP/moex-ca/$cert.cer"
+            if ! openssl x509 -in "$RUNNER_TEMP/moex-ca/$cert.cer" -out "$RUNNER_TEMP/moex-ca/$cert.crt" 2>/dev/null; then
+              openssl x509 -inform DER -in "$RUNNER_TEMP/moex-ca/$cert.cer" -out "$RUNNER_TEMP/moex-ca/$cert.crt"
+            fi
+          done
+          sudo cp "$RUNNER_TEMP"/moex-ca/*.crt /usr/local/share/ca-certificates/
+          sudo update-ca-certificates
+      - name: Refresh current research sources
+        continue-on-error: true
+        run: python -m portfolio_engine.fundamentals.current_market_cycle
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      - run: python -m portfolio_engine.fundamentals.sector_model_engine
+      - run: python -m portfolio_engine.fundamentals.valuation_engine
+      - run: python -m portfolio_engine.fundamentals.valuation_analyst_queue
+      - name: Collect annual workbook inputs
+        continue-on-error: true
+        run: python -m portfolio_engine.data.supplemental_workbook_evidence
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      - name: Annual cash research
+        continue-on-error: true
+        run: python -m portfolio_engine.fundamentals.annual_cash_forecast
+      - name: Annual coverage
+        run: |
+          if [ -f annual_cash_forecast.json ]; then
+            python -m portfolio_engine.fundamentals.forecast_coverage
+          fi
+      - name: Bounded public financial hypothesis review
+        continue-on-error: true
+        run: python -m portfolio_engine.fundamentals.valuation_analyst_review
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
+          GIGACHAT_SCOPE: ${{ vars.GIGACHAT_SCOPE }}
+          GIGACHAT_MODEL: ${{ vars.GIGACHAT_MODEL }}
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      - name: Assemble evidence cards
+        run: python -m portfolio_engine.fundamentals.integrated_issuer_research
+      - name: Publish coverage
+        run: cat integrated_issuer_research.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-issuer-research
+          path: |
+            integrated_issuer_research.json
+            integrated_issuer_research.md
+          retention-days: 7
+          if-no-files-found: warn
