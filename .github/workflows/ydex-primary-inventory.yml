@@ -1,0 +1,48 @@
+name: Yandex primary table inventory
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/ydex-primary-inventory.yml'
+      - 'portfolio_engine/fundamentals/ydex_primary_inventory.py'
+permissions:
+  contents: read
+concurrency:
+  group: ydex-primary-inventory-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  analyst:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - name: Install official Russian Trusted CA certificates
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/moex-ca"
+          for cert in Russian_Trusted_Root_CA Russian_Trusted_Sub_CA Russian_Trusted_Sub_CA_2024; do
+            curl --fail --show-error --location --retry 2 --max-time 60 "https://gu-st.ru/content/downloads/$cert.cer" -o "$RUNNER_TEMP/moex-ca/$cert.cer"
+            if ! openssl x509 -in "$RUNNER_TEMP/moex-ca/$cert.cer" -out "$RUNNER_TEMP/moex-ca/$cert.crt" 2>/dev/null; then
+              openssl x509 -inform DER -in "$RUNNER_TEMP/moex-ca/$cert.cer" -out "$RUNNER_TEMP/moex-ca/$cert.crt"
+            fi
+          done
+          sudo cp "$RUNNER_TEMP"/moex-ca/*.crt /usr/local/share/ca-certificates/
+          sudo update-ca-certificates
+      - name: Collect public Yandex financial table candidates
+        run: python -m portfolio_engine.fundamentals.ydex_primary_inventory
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ydex-primary-inventory
+          path: ydex_primary_inventory.json
+          retention-days: 7
+          if-no-files-found: warn
