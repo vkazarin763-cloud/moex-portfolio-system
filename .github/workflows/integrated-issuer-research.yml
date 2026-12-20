@@ -7,6 +7,8 @@ on:
       - '.github/workflows/integrated-issuer-research.yml'
       - 'portfolio_engine/fundamentals/integrated_issuer_research.py'
       - 'portfolio_engine/fundamentals/portfolio_research_engine.py'
+      - 'portfolio_engine/data/financial_normalizer.py'
+      - 'portfolio_engine/data/unified_report_extraction.py'
 # A schedule is deliberately not enabled on the research branch.
 # GitHub only schedules default-branch workflows; activate a reviewed launcher separately.
 permissions:
@@ -88,6 +90,8 @@ jobs:
         run: python -m portfolio_engine.data.unified_report_extraction
         env:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      - name: Normalize financial evidence candidates
+        run: python -m portfolio_engine.data.financial_normalizer
       - name: Portfolio research diagnostics
         run: python -m portfolio_engine.fundamentals.portfolio_research_engine
       - name: Publish coverage
@@ -101,6 +105,7 @@ jobs:
             integrated_issuer_research.md
             unified_report_discovery.json
             unified_report_extraction.json
+            normalized_financial_candidates.json
             portfolio_research_engine.json
             portfolio_research_engine.md
           retention-days: 7
