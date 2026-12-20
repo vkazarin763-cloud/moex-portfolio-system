@@ -86,11 +86,25 @@ def main():
     instruments={r["secid"]:r for r in source["instruments"]}
     ordered=sorted(groups,key=lambda g:(min(instruments[t]["listlevel"] for t in g["tickers"]),g["issuer_key"]))
     rows=[]
+    previous=Path("previous/fns_disclosure_probe.json")
+    if previous.exists():
+        prior=json.loads(previous.read_bytes())
+        if (prior.get("research_only") is not True or prior.get("trading_enabled") is not False
+            or prior.get("identity_sha256")!=sha256(raw).hexdigest()):
+            raise ValueError("Prior inventory mismatch")
+        rows=prior["rows"]
+        valid={g["issuer_key"]:g["tickers"] for g in groups}
+        if len({r["issuer_key"] for r in rows})!=len(rows) or any(valid.get(r["issuer_key"])!=r["tickers"] for r in rows):
+            raise ValueError("Prior rows mismatch")
+    done={r["issuer_key"] for r in rows}
+    pending=[g for g in ordered if g["issuer_key"] not in done]
+    previous_count=len(rows)
     now=datetime.now(timezone.utc)
     with requests.Session() as session:
         session.headers.update({"Accept":"application/json","User-Agent":"MOEX-Portfolio-Research/1.0"})
-        for group in ordered[:20]:
+        for group in pending[:40]:
             r=scan(session,group,now)
+            r["observed_at"]=datetime.now(timezone.utc).isoformat()
             rows.append(r)
             print("FNS_PROBE",",".join(r["tickers"]),r["status"],len(r["reports"]),r.get("okved2"),r.get("http_error",""),flush=True)
             for report in r["reports"]:
@@ -98,8 +112,9 @@ def main():
                 print("FNS_METRIC_COVERAGE",",".join(r["tickers"]),report["period"],len(f["raw_values"]),f["balance_check"],flush=True)
             if r.get("http_error") in ("HTTP 401","HTTP 403","HTTP 429"): break
             time.sleep(1)
-    out={"research_only":True,"trading_enabled":False,"observed_at":now.isoformat(),"identity_sha256":sha256(raw).hexdigest(),"issuer_count":len(groups),"rows":rows,"limitations":["Undocumented public frontend endpoints; schema and access must be checked before scale.","RAS legal entity forms only, not group IFRS. No metrics promoted; report dates and units need validation.","No inference from missing records. Raw JSON numbers preserve source units; do not use for valuations or scale to RUB until unit and scope verified."] }
+    out={"research_only":True,"trading_enabled":False,"observed_at":now.isoformat(),"identity_sha256":sha256(raw).hexdigest(),"issuer_count":len(groups),"prior_count":previous_count,"attempted_new":len(rows)-previous_count,"deferred_count":len(groups)-len(rows),"rows":rows,"limitations":["Undocumented public frontend endpoints; schema and access must be checked before scale.","RAS legal entity forms only, not group IFRS. No metrics promoted; report dates and units need validation.","No inference from missing records. Raw JSON numbers preserve source units; do not use for valuations or scale to RUB until unit and scope verified."] }
     Path("fns_disclosure_probe.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+    print("FNS_PROGRESS",len(groups),previous_count,len(rows)-previous_count,len(rows),len(groups)-len(rows),flush=True)
     print("FNS_RAW_METRICS",sum(bool(p["financial_fields"]["raw_values"]) for r in rows for p in r["reports"]),sum(len(p["financial_fields"]["raw_values"]) for r in rows for p in r["reports"]),flush=True)
     print("FNS_COVERAGE",len(rows),sum(bool(r["reports"]) for r in rows),sum(len(r["reports"]) for r in rows),json.dumps(dict(Counter(r["status"] for r in rows))),flush=True)
 if __name__=="__main__": main()
