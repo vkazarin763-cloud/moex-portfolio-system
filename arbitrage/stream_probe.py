@@ -10,6 +10,11 @@ import json
 import os
 import sys
 import time
+from collections import Counter
+from decimal import Decimal
+
+from arbitrage.finam_wire import normalize_book
+from arbitrage.market_data import OrderBookState, timestamp_ms
 
 from arbitrage.finam_probe import SYMBOL, request
 
@@ -26,6 +31,15 @@ async def observe(symbols, seconds, token):
     shapes = set()
     envelopes = set()
     payload_types = set()
+    # Unit 1 here is a diagnostic raw-size divisor, NOT a verified broker lot.
+    states = {s: OrderBookState(s, Decimal("1")) for s in symbols}
+    stats = {s: Counter() for s in symbols}
+    row_shapes = {s: set() for s in symbols}
+    actions = {s: Counter() for s in symbols}
+    failures = {s: Counter() for s in symbols}
+    ages = {s: [] for s in symbols}
+    best_ages = {s: [] for s in symbols}
+    best_samples = {}
     started = time.monotonic()
     async with connect(URL, open_timeout=10, close_timeout=3,
                        max_size=8_000_000) as socket:
@@ -88,11 +102,69 @@ async def observe(symbols, seconds, token):
                 rows = book.get("rows", [])
                 if isinstance(rows, list):
                     counts["rows"] += len(rows)
+                symbol = book["symbol"]
+                received_ms = time.time_ns() // 1_000_000
+                stats[symbol]["messages"] += 1
+                for row in rows if isinstance(rows, list) else ():
+                    if isinstance(row, dict):
+                        row_shapes[symbol].add(tuple(sorted(row)))
+                        action = row.get("action", "omitted")
+                        if type(action) in (str, int):
+                            actions[symbol][str(action)[:64]] += 1
+                try:
+                    normalized = normalize_book(book)
+                    stats[symbol]["decoded"] += 1
+                    # Row times are source times. Old resting quotes are not
+                    # equivalent to network latency.
+                    if normalized["rows"] and len(ages[symbol]) < 10000:
+                        latest = max(timestamp_ms(r["timestamp"])
+                                     for r in normalized["rows"])
+                        ages[symbol].append(received_ms - latest)
+                    states[symbol].apply(normalized)
+                    stats[symbol]["applied"] += 1
+                    best = states[symbol].best()
+                    if best is not None:
+                        stats[symbol]["two_sided"] += 1
+                        if len(best_ages[symbol]) < 10000:
+                            best_ages[symbol].append(received_ms - best.timestamp_ms)
+                        best_samples[symbol] = {"bid": str(best.bid), "ask": str(best.ask),
+                                                "bid_raw_floor": best.bid_lots,
+                                                "ask_raw_floor": best.ask_lots}
+                except Exception as exc:
+                    states[symbol].clear()
+                    stats[symbol]["rejected"] += 1
+                    # Only locally defined failure categories; no payload text.
+                    reason = str(exc) if type(exc) is ValueError else ""
+                    safe_reasons = {"delta before snapshot", "out-of-order delta",
+                                    "remove for unknown level", "inconsistent delta action",
+                                    "unknown delta action", "ambiguous snapshot level",
+                                    "unexpected snapshot action", "ambiguous row side",
+                                    "required field missing", "invalid action",
+                                    "nonpositive delta size", "conflicting field aliases"}
+                    failures[symbol][reason if reason in safe_reasons else type(exc).__name__] += 1
+    def age_stats(values):
+        if not values:
+            return None
+        ordered = sorted(values)
+        return {"n": len(ordered), "min": ordered[0],
+                "p50": ordered[(len(ordered)-1)//2],
+                "p95": ordered[((len(ordered)-1)*95)//100], "max": ordered[-1]}
+
+    for symbol in symbols:
+        print(json.dumps({"book_diagnostic": symbol, "stats": stats[symbol],
+                          "row_keys": sorted(row_shapes[symbol]),
+                          "actions": actions[symbol], "failures": failures[symbol],
+                          "latest_row_age_ms": age_stats(ages[symbol]),
+                          "oldest_best_age_ms": age_stats(best_ages[symbol]),
+                          "last_valid_raw_book": best_samples.get(symbol),
+                          "ready_at_end": states[symbol].ready}))
     print(json.dumps({"handshake": "OK", "elapsed_ms": round((time.monotonic()-started)*1000),
                       "counts": counts, "observed_symbols": sorted(seen),
                       "snapshot_symbols": sorted(snapshot_symbols), "envelope_keys": sorted(envelopes), "payload_types": sorted(payload_types), "payload_keys": sorted(shapes)}))
     return int(bool(counts["errors"]) or not set(symbols).issubset(seen)
-               or not set(symbols).issubset(snapshot_symbols))
+               or not set(symbols).issubset(snapshot_symbols)
+               or any(not stats[s]["two_sided"] or stats[s]["rejected"]
+                      for s in symbols))
 
 
 def main():
