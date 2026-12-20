@@ -43,17 +43,17 @@ def macro(baseline,now):
     return {"status":"complete" if d["complete"] else "partial","observed_at":d["observed_at"],"rows":rows,"errors":d["errors"],
       "limitations":"Reference values and change from fixed baseline, not price forecast or issuer-specific impact."}
 
-def news():
+def news(groups):
     # Build in memory; do not write raw provider bodies, headlines, identifiers or links to public artifacts/logs.
-    d=finam_current_news.build()
+    d=finam_current_news.build(groups)
     counts={}
     for t in sorted(d["coverage"]):
         rows=[r for r in d["links"] if r["ticker"]==t]
         counts[t]={"linked_publications":len(rows),"review_candidates":sum(r["eligible_for_human_review"] for r in rows),
             "reporting_or_operations_candidates":sum(r["eligible_for_human_review"] and bool(set(r["title_topics"])&{"reporting","operations"}) for r in rows)}
     return {"status":"complete" if d["complete"] else "partial","start":d["start"],"end":d["end"],"coverage":counts,
-        "publications_seen":d["unique_publications_seen"],"failures":d["failures"],
-        "limitations":"Eight pilot issuers, counts only; no event verification or deduplication across publications about one event."}
+        "publications_seen":d["unique_publications_seen"],"groups_with_linked_publications":sum(v["linked_publications"]>0 for v in counts.values()),"failures":d["failures"],
+        "limitations":"Mapped issuer groups by exchange tags; eight pilot classifiers, other tagged items context only; counts only; no event verification or deduplication across publications about one event."}
 
 def disclosures(baseline):
     # Only previously reachable indexes; no repeated polling of blocked hosts.
@@ -91,7 +91,7 @@ def main():
     if len(groups)!=len(identity["issuer_groups"]) or groups!={r["issuer_key"]:r["tickers"] for r in packet["rows"]}: raise ValueError("Issuer lineage")
     now=datetime.now(timezone.utc)
     sources={"listing":attempt(lambda:listing(identity)),"macro":attempt(lambda:macro(baseline,now)),
-      "news":attempt(news),"disclosures":attempt(lambda:disclosures(baseline))}
+      "news":attempt(lambda:news(identity["issuer_groups"])),"disclosures":attempt(lambda:disclosures(baseline))}
     news_counts=sources["news"].get("coverage",{})
     indexed={r["ticker"]:r for r in sources["disclosures"].get("rows",[])}
     rows=[]
@@ -123,6 +123,7 @@ def main():
     lines += ["","Список акций: "+str(sources["listing"].get("shares","недоступен")),"","## Ограничения"]+["- "+v for v in out["limitations"]]
     Path("current_market_cycle.md").write_text("\n".join(lines)+"\n")
     print("CURRENT_CYCLE",out["status"],len(rows),json.dumps({k:v["status"] for k,v in sources.items()}),flush=True)
+    print("CURRENT_CYCLE_NEWS",json.dumps({"covered":len(news_counts),"linked":sources["news"].get("groups_with_linked_publications",0)}),flush=True)
     print("CURRENT_CYCLE_WATCH",sum(bool(r["news_reporting_watch"] or r["index_document_watch"]) for r in rows),flush=True)
     print("CURRENT_CYCLE_LISTING",json.dumps(sources["listing"]),flush=True)
     if not complete: raise SystemExit("Partial current source coverage; inspect research artifact")
