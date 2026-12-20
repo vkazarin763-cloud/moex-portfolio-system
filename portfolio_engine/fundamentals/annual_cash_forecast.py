@@ -53,6 +53,21 @@ def build(source):
            "Net debt signed bridge does not reconcile as printed; do not silently invert asset sign. No debt schedule.",
            "Cash and debt inputs are not independently audited by this pipeline."]})
     return result
+def partial_cash_base():
+    from portfolio_engine.fundamentals.shared_cashflow_research import read,ttm,residual_sensitivity
+    d,h=read("issuer_cash_capacity_evidence_2026_12_20.json")
+    n=d["NVTK"]; a=n["annual"]; i=n["interim"]
+    if (n["unit"],a["period_end"],i["period_end"],i["prior_period_end"])!=("million RUB","2025-12-31","2026-06-30","2025-06-30"): raise ValueError("NVTK scope")
+    annual=(a["operating_cash_flow"],a["cash_capex"])
+    current=(i["operating_cash_flow"],i["cash_capex"])
+    prior=(i["prior_operating_cash_flow"],i["prior_cash_capex"])
+    ocf,cap=ttm(annual,current,prior)
+    return {"ticker":"NVTK","unit":n["unit"],"basis_period_end":i["period_end"],
+      "source_urls":[a["source_url"],i["source_url"]],"ledger_sha256":h,"source_status":d["source_quality"],
+      "ttm_cash_sensitivity":residual_sensitivity(ocf,cap),
+      "forecast_status":"withheld_missing_annual_driver_inputs",
+      "missing_inputs":["comparable revenue and operating metric","cash before interest and tax","cash interest and net tax","lease principal and accounting scope"],
+      "promotion_allowed":False,"fair_value":None,"investment_signal":None}
 def main():
     raw=Path("supplemental_workbook_evidence.json").read_bytes()
     obj=json.loads(raw)
@@ -61,7 +76,8 @@ def main():
     if len(sources)!=1: raise ValueError("Issuer scope")
     r=build(sources[0])
     out={"research_only":True,"trading_enabled":False,"source_evidence_sha256":sha256(raw).hexdigest(),
-      "rows":[r],"verified_forecasts":0,"verified_fair_values":0,"promotion_allowed":False}
+      "rows":[r,partial_cash_base()],"verified_forecasts":0,"verified_fair_values":0,"promotion_allowed":False}
     Path("annual_cash_forecast.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+    print("ANNUAL_CASH_PARTIAL",json.dumps(out["rows"][1],ensure_ascii=False),flush=True)
     print("ANNUAL_CASH_FORECAST",json.dumps(r,ensure_ascii=False),flush=True)
 if __name__=="__main__": main()
