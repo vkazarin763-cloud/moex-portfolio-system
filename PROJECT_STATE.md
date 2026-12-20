@@ -443,3 +443,5 @@ Industry cash model run50666794699 SUCCESS job156341643103 artifact17381804508. 
 Metals batch initialized from existing primary evidence RUAL and PLZL; RUAL TTM OCF1188 purchases1422 financing interest790 residual -1024 million USD (FY+H126-H125); PLZL gross loans788271/912930 million RUB Dec25/Jun26. Next CHMF MAGN GMKN official releases, ALRS/NLMK blocked hosts not retried. No Finam calls/main changes.
 
 Metals batch expanded to five issuers GMKN official H126 release plus secondary FCF, CHMF secondary 9m26 and Q3 FCF, MAGN official 9m26 operational PDF p2 only, financial rows pending. Next extract MAGN financial table and integrate metals cards offline; ALRS/NLMK blocked hosts not retried. No Finam calls/main changes.
+
+MAGN H126 release table added to metals batch, H125/H126 million RUB revenue313515/282311 EBITDA41785/24710 profit5614/-19112 capex44710/31214 FCF-4707/2615. Q2 impairment20225. 9m26 IFRS absent in disclosure index; RAS separate, no estimates promoted. Next offline metals overlay using industry-cash-model artifact run50666794699. No Finam screener calls/main changes.
