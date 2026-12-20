@@ -50,10 +50,12 @@ def news(groups):
     for t in sorted(d["coverage"]):
         rows=[r for r in d["links"] if r["ticker"]==t]
         counts[t]={"linked_publications":len(rows),"review_candidates":sum(r["eligible_for_human_review"] for r in rows),
+            "tagged_disclosure_watches":sum(r["state"]=="tagged_disclosure_watch" for r in rows),
+            "topic_counts":dict(Counter(topic for r in rows if r["state"]!="provider_moderation_deferred" for topic in r["title_topics"])),
             "reporting_or_operations_candidates":sum(r["eligible_for_human_review"] and bool(set(r["title_topics"])&{"reporting","operations"}) for r in rows)}
     return {"status":"complete" if d["complete"] else "partial","start":d["start"],"end":d["end"],"coverage":counts,
         "publications_seen":d["unique_publications_seen"],"groups_with_linked_publications":sum(v["linked_publications"]>0 for v in counts.values()),"failures":d["failures"],
-        "limitations":"Mapped issuer groups by exchange tags; eight pilot classifiers, other tagged items context only; counts only; no event verification or deduplication across publications about one event."}
+        "limitations":"Mapped issuer groups by exchange tags; eight pilot classifiers, other tagged items context or unverified disclosure watch; counts only; no event verification or deduplication across publications about one event."}
 
 def disclosures(baseline):
     # Only previously reachable indexes; no repeated polling of blocked hosts.
@@ -98,7 +100,7 @@ def main():
     for r in packet["rows"]:
         days=(now.date()-date.fromisoformat(r["period_end"])).days if r["period_end"] else None
         if days is not None and days<0: raise ValueError("Future financial period")
-        watch=[t for t in r["tickers"] if news_counts.get(t,{}).get("reporting_or_operations_candidates",0)>0]
+        watch=[t for t in r["tickers"] if (news_counts.get(t,{}).get("reporting_or_operations_candidates",0)+news_counts.get(t,{}).get("tagged_disclosure_watches",0))>0]
         links=[t for t in r["tickers"] if indexed.get(t,{}).get("candidate_count",0)>0]
         rows.append({"issuer_key":r["issuer_key"],"tickers":r["tickers"],"financial_period_end":r["period_end"],"financial_period_age_days":days,
             "financial_update_status":"not_refreshed","news_reporting_watch":watch,"index_document_watch":links,
