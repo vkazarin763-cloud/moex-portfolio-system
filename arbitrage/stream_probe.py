@@ -15,6 +15,7 @@ from decimal import Decimal
 
 from arbitrage.finam_wire import normalize_book
 from arbitrage.market_data import OrderBookState, timestamp_ms
+from arbitrage.live_basis import PAIRS, observe_basis
 
 from arbitrage.finam_probe import SYMBOL, request
 
@@ -40,6 +41,10 @@ async def observe(symbols, seconds, token):
     ages = {s: [] for s in symbols}
     best_ages = {s: [] for s in symbols}
     best_samples = {}
+    pairs = [p for p in PAIRS if p.left in states and p.right in states]
+    basis_counts = {p.name: Counter() for p in pairs}
+    basis_last = {}
+    basis_bounds = {}
     started = time.monotonic()
     async with connect(URL, open_timeout=10, close_timeout=3,
                        max_size=8_000_000) as socket:
@@ -90,10 +95,12 @@ async def observe(symbols, seconds, token):
                 books = [books]
             if not isinstance(books, list):
                 continue
+            touched = set()
             for book in books:
                 if not isinstance(book, dict) or book.get("symbol") not in symbols:
                     continue
                 seen.add(book["symbol"])
+                touched.add(book["symbol"])
                 if book.get("is_data_snapshot", book.get("isDataSnapshot")) is True:
                     counts["snapshots"] += 1
                     snapshot_symbols.add(book["symbol"])
@@ -142,6 +149,28 @@ async def observe(symbols, seconds, token):
                                     "required field missing", "invalid action",
                                     "nonpositive delta size", "conflicting field aliases"}
                     failures[symbol][reason if reason in safe_reasons else type(exc).__name__] += 1
+            # Only evaluate after applying the complete received envelope.
+            if touched:
+                now_ms = time.time_ns() // 1_000_000
+                available = {s: state.best() for s, state in states.items()}
+                for pair in pairs:
+                    if not touched.intersection((pair.left, pair.right)):
+                        continue
+                    report = observe_basis(pair, available, now_ms=now_ms,
+                                           max_age_ms=2000, max_skew_ms=1000)
+                    basis_counts[pair.name][report["status"]] += 1
+                    if report["status"] == "observed":
+                        basis_last[pair.name] = report
+                        mid = Decimal(report["mid_basis_rub_per_share"])
+                        lo, hi = basis_bounds.get(pair.name, (mid, mid))
+                        basis_bounds[pair.name] = (min(lo, mid), max(hi, mid))
+    for pair in pairs:
+        bounds = basis_bounds.get(pair.name)
+        print(json.dumps({"basis_monitor": pair.name, "counts": basis_counts[pair.name],
+                          "last_observed": basis_last.get(pair.name),
+                          "mid_range_rub_per_share": [str(x) for x in bounds] if bounds else None,
+                          "quantity_verified": False, "trade_candidates_enabled": False,
+                          "max_age_ms": 2000, "max_skew_ms": 1000}))
     def age_stats(values):
         if not values:
             return None
