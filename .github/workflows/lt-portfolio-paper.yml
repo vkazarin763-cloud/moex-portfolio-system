@@ -1,0 +1,63 @@
+name: Long-term MOEX virtual portfolio
+on:
+  schedule:
+    - cron: '21 8,11,14 * * 1-5'
+    - cron: '36 7,12 * * 1-5'
+    - cron: '19 5 * * 1'
+    - cron: '16 13 * * 2'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [monitor, news, research, rebalance]
+        default: monitor
+permissions:
+  contents: read
+concurrency:
+  group: lt-portfolio-paper-v1
+  cancel-in-progress: false
+jobs:
+  paper:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MODE: ${{ inputs.mode || (github.event.schedule == '36 7,12 * * 1-5' && 'news') || (github.event.schedule == '19 5 * * 1' && 'research') || (github.event.schedule == '16 13 * * 2' && 'rebalance') || 'monitor' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '7c315177f88bd29f465f17ae921afe4d8df85a2a'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl
+      - run: bash portfolio_engine/paper/public_ca.sh
+      - if: env.MODE == 'news'
+        run: python -m portfolio_engine.paper.run news
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
+          GIGACHAT_MODEL: ${{ vars.GIGACHAT_MODEL }}
+          GIGACHAT_SCOPE: ${{ vars.GIGACHAT_SCOPE }}
+          PAPER_GIGA_CA: ${{ runner.temp }}/portfolio-public.pem
+      - if: env.MODE == 'research'
+        run: python -m portfolio_engine.paper.run research
+        env:
+          REQUESTS_CA_BUNDLE: ${{ runner.temp }}/portfolio-public.pem
+      - if: env.MODE == 'research'
+        run: python -m portfolio_engine.paper.run save-research
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      - if: env.MODE == 'monitor' || env.MODE == 'rebalance'
+        run: python -m portfolio_engine.paper.market
+        env:
+          REQUESTS_CA_BUNDLE: ${{ runner.temp }}/portfolio-public.pem
+      - if: env.MODE == 'monitor' || env.MODE == 'rebalance'
+        run: python -m portfolio_engine.paper.run "$MODE"
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
