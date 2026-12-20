@@ -1,0 +1,34 @@
+name: Impulse Hunter - Finam usage
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  usage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read current method quotas
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request, urllib.error
+          def request(path, data=None, token=None):
+              headers = {"Content-Type": "application/json"}
+              if token:
+                  headers["Authorization"] = "Bearer " + token
+              req = urllib.request.Request("https://api.finam.ru"+path, data=data, headers=headers)
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  return json.load(r)
+          try:
+              token = request("/v1/sessions", json.dumps({"secret":os.environ["FINAM_API_SECRET"]}).encode())["token"]
+              quotas = request("/v1/usage", token=token)["quotas"]
+              print(json.dumps([{k:q[k] for k in ("name","limit","remaining","reset_time","resetTime") if k in q} for q in quotas], ensure_ascii=False))
+          except urllib.error.HTTPError as e:
+              print("HTTP status:", e.code)
+              raise SystemExit(1)
+          except Exception as e:
+              print("Diagnostic failed:", type(e).__name__)
+              raise SystemExit(1)
+          PY
