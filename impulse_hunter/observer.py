@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from detector import ImpulseDetector
 from catalyst import CatalystWorker
-from paper import PaperStudy
+from paper_coordinator import PaperCoordinator
 from market_state import MarketState
 from book_probe import BookProbe
 
@@ -57,7 +57,7 @@ def error_code(exc):
         return type(exc).__name__
 
 
-def observe_stream(label, rpc, make_request, handle, deadline):
+def observe_stream(label, rpc, make_request, handle, deadline, on_disconnect=None):
     stats = Counter()
     failures = 0
     while deadline - time.monotonic() > 0.1:
@@ -78,6 +78,8 @@ def observe_stream(label, rpc, make_request, handle, deadline):
         emit("stream_close", stream=label, terminal=terminal, at=iso(closed))
         if deadline - time.monotonic() <= 0.5:
             break
+        if on_disconnect is not None:
+            on_disconnect()
         if terminal not in {"ENDED", "UNAVAILABLE", "DEADLINE_EXCEEDED", "CANCELLED", "INTERNAL"}:
             stats["fatal_errors"] += 1
             break
@@ -120,18 +122,26 @@ def main():
             detector = ImpulseDetector()
             impulses = Counter()
             catalyst = CatalystWorker(emit)
-            paper = PaperStudy(emit)
+            paper = PaperCoordinator(emit)
             market = MarketState()
             volume_coverage = Counter()
-            book_symbol = "SBER@MISX"
-            book_probe = BookProbe()
+            books = {symbol: BookProbe() for symbol in SYMBOLS}
 
-            def book_request():
-                book_probe.reset()
-                return SubscribeOrderBookRequest(symbol=book_symbol)
-
-            def book_handler(response, observed):
-                book_probe.response(response, observed, book_symbol)
+            def book_worker(symbol):
+                probe = books[symbol]
+                def disconnect():
+                    probe.reset()
+                    paper.reset_symbol(symbol)
+                def request():
+                    disconnect()
+                    return SubscribeOrderBookRequest(symbol=symbol)
+                def handle(response, observed):
+                    probe.response(response, observed, symbol,
+                                   lambda result, snapshot, valid: paper.frame(
+                                       symbol, observed.timestamp(), result, snapshot, valid))
+                return observe_stream("order_book:" + symbol,
+                                      client.market_data.SubscribeOrderBook,
+                                      request, handle, deadline, disconnect)
 
             def quote_request():
                 detector.reset()  # do not span stream reconnects
@@ -180,6 +190,7 @@ def main():
             def quote_handler(response, observed):
                 if response.HasField("error") and response.error.code:
                     emit("quote_stream_error", code=int(response.error.code))
+                    raise RuntimeError("quote_provider_error")
                 for quote in response.quote:
                     symbol = quote.symbol
                     if symbol not in quote_counts:
@@ -228,10 +239,7 @@ def main():
                                 t = ts(getattr(quote, k))
                                 fields[k] = t.timestamp() if t else None
                         source_t, observed_t = stamp.timestamp(), observed.timestamp()
-                        book = market.update(symbol, source_t, observed_t, fields, snapshot)
-                        if book is not None:
-                            book_time, bid, ask = book
-                            paper.quote(symbol, book_time, observed_t, bid, ask, False)
+                        market.update(symbol, source_t, observed_t, fields, snapshot)
                         feature = market.volume_feature(symbol, source_t, observed_t) if not snapshot and price is not None and price > 0 else None
                         if feature is not None:
                             volume_coverage[symbol] += 1
@@ -250,20 +258,22 @@ def main():
                              bid=number(quote.bid), ask=number(quote.ask),
                              volume=number(quote.volume), present_fields=sorted(present))
 
-            with ThreadPoolExecutor(max_workers=3) as pool:
+            with ThreadPoolExecutor(max_workers=2 + len(SYMBOLS)) as pool:
                 nf = pool.submit(observe_stream, "news", client.news.SubscribeNews,
                                  news_request, news_handler, deadline)
                 qf = pool.submit(observe_stream, "quotes", client.market_data.SubscribeQuote,
-                                 quote_request, quote_handler, deadline)
-                bf = pool.submit(observe_stream, "order_book_probe", client.market_data.SubscribeOrderBook,
-                                 book_request, book_handler, deadline)
-                news_stream, quote_stream, book_stream = nf.result(), qf.result(), bf.result()
+                                 quote_request, quote_handler, deadline, paper.reset)
+                bfs = {symbol: pool.submit(book_worker, symbol) for symbol in SYMBOLS}
+                news_stream, quote_stream = nf.result(), qf.result()
+                book_streams = {symbol: future.result() for symbol, future in bfs.items()}
             paper_summary = paper.close()
             catalyst_summary = catalyst.close()
             emit("observer_summary", started_at=iso(started), ended_at=iso(now()),
                  news_stream=news_stream, quote_stream=quote_stream,
-                 order_book_probe={"symbol": book_symbol, "stream": book_stream,
-                                   "counts": book_probe.summary(), "paper_enabled": False},
+                 order_books={symbol: {"stream": book_streams[symbol],
+                                      "counts": books[symbol].summary()}
+                              for symbol in SYMBOLS},
+                 paper_book_source="dedicated_snapshot_delta_stream",
                  news=dict(news_counts), sources=dict(sources),
                  quotes={s: dict(c) for s, c in quote_counts.items()},
                  impulse_candidates=dict(impulses), catalyst=catalyst_summary, paper=paper_summary,
@@ -274,7 +284,7 @@ def main():
             # No messages on a quiet session is inconclusive, not proof of failure.
             return int(bool(news_stream.get("fatal_errors") or quote_stream.get("fatal_errors")
                             or news_stream.get("retry_limit") or quote_stream.get("retry_limit")
-                            or book_stream.get("fatal_errors") or book_stream.get("retry_limit")
+                            or any(s.get("fatal_errors") or s.get("retry_limit") for s in book_streams.values())
                             or catalyst_summary.get("worker_alive") or catalyst_summary.get("worker_errors")))
     except Exception as exc:
         emit("error", code=error_code(exc))
