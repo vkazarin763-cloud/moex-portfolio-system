@@ -48,19 +48,19 @@ def probe(symbols, secret):
     token = auth.get("token")
     if not isinstance(token, str) or not token:
         raise ValueError("missing access token")
-    catalog, catalog_ms = request("/v1/assets", token=token)
-    assets = catalog["assets"]
-    if not isinstance(assets, list):
-        raise ValueError("unexpected asset list")
-    available = {a.get("symbol") for a in assets if isinstance(a, dict)}
-    print(json.dumps({"auth": "OK", "auth_ms": auth_ms,
-                      "catalog_count": len(assets), "catalog_ms": catalog_ms}))
+    print(json.dumps({"auth": "OK", "auth_ms": auth_ms}))
     failed = False
+    try:
+        catalog, catalog_ms = request("/v1/assets", token=token)
+        assets = catalog["assets"]
+        if not isinstance(assets, list):
+            raise ValueError("unexpected asset list")
+        print(json.dumps({"catalog_count": len(assets), "catalog_ms": catalog_ms}))
+    except (HTTPError, URLError, ValueError, KeyError, TypeError, OSError) as exc:
+        print(json.dumps({"stage": "catalog", "error": type(exc).__name__,
+                          "http_status": getattr(exc, "code", None)}))
+        failed = True
     for symbol in symbols:
-        if symbol not in available:
-            print(json.dumps({"symbol": symbol, "status": "NOT_IN_CATALOG"}))
-            failed = True
-            continue
         try:
             payload, elapsed = request(
                 "/v1/instruments/" + quote(symbol, safe="@") + "/orderbook",
