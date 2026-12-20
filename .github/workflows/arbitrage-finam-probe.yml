@@ -2,7 +2,7 @@ name: Arbitrage Finam connectivity
 on:
   push:
     branches: [feature/arbitrage-bot]
-    paths: ['.github/workflows/arbitrage-finam-probe.yml', 'arbitrage/stream_probe.py', 'arbitrage/finam_probe.py']
+    paths: ['.github/workflows/arbitrage-finam-probe.yml', 'arbitrage/stream_probe.py', 'arbitrage/finam_probe.py', 'arbitrage/finam_wire.py', 'arbitrage/market_data.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,12 +16,18 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install 'websockets>=14,<17'
-      - name: REST diagnostic
+      - name: REST diagnostic (full catalog, manual only)
+        if: github.event_name == 'workflow_dispatch'
         env:
           FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
         run: python -m arbitrage.finam_probe SBER@MISX GAZP@MISX
-      - name: Stream diagnostic
+      - name: Stream diagnostic SBER and LKOH
         if: always() && !cancelled()
         env:
           FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
-        run: python -m arbitrage.stream_probe SBER@MISX GAZP@MISX --seconds 30
+        run: python -m arbitrage.stream_probe SBER@MISX SBERF@RTSX LKOH@MISX LKH7@RTSX --seconds 30
+      - name: Stream diagnostic GAZP and ROSN
+        if: always() && !cancelled()
+        env:
+          FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: python -m arbitrage.stream_probe GAZP@MISX GAZPF@RTSX ROSN@MISX RNH7@RTSX --seconds 30
