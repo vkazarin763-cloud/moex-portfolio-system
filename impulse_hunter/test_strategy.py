@@ -59,3 +59,41 @@ class StrategyTest(unittest.TestCase):
         self.frame(101)
         self.p.reset()
         self.assertEqual(self.log[0]["status"], "unfilled")
+
+    def test_partial_volume_to_position(self):
+        from market_state import MarketState
+        from detector import ImpulseDetector
+
+        state, detector = MarketState(), ImpulseDetector()
+        for t in range(0, 121, 10):
+            volume = t + 2*max(0, t-60)
+            state.update("S", t, t, {"volume": volume})
+            self.assertFalse(detector.update("S", t, t, None))
+            if t < 120:
+                self.assertFalse(detector.update("S", t, t, 100))
+        self.frame(117)
+        self.frame(119)
+        event, = detector.update("S", 120, 120, 101)
+        volume = state.volume_feature("S", 120, 120)
+        event.update(volume_feature=volume, volume_confirmed=volume["volume_accelerated"])
+        self.p.signal(event)
+        self.frame(121, 101)
+        self.frame(122, 103)
+        self.assertEqual(self.p.close()["strategy"]["closed"], 1)
+        self.assertEqual(self.log[0]["volume"]["volume_rate_ratio"], 3)
+
+    def test_late_signal(self):
+        self.p.strategy.end = 400
+        self.enter()
+        self.assertEqual(self.p.strategy.counts["too_late"], 1)
+        self.assertFalse(self.p.strategy.active)
+
+    def test_snapshot_and_duplicate(self):
+        self.frame(98)
+        self.frame(99)
+        self.p.signal(self.c)
+        self.p.frame("S", 101, (101, 100, 100.1), True, True)
+        self.assertNotIn("entry", self.p.strategy.active["S"])
+        self.frame(102)
+        self.frame(102, 110)
+        self.assertEqual(self.p.close()["strategy"]["counts"]["censored"], 1)

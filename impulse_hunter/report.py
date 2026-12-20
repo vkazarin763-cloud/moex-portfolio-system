@@ -11,6 +11,7 @@ def make_report(lines):
     summary = None
     news_delays = []
     errors = 0
+    codes = []
     for line in lines:
         try:
             event = json.loads(line)
@@ -27,7 +28,11 @@ def make_report(lines):
                 news_delays.append(lag)
         elif kind in {"error", "quote_stream_error", "catalyst_error"}:
             errors += 1
+            if kind == "error" and str(event.get("code", "")).isidentifier():
+                codes.append(event["code"][:64])
     out = ["# MOEX IMPULSE HUNTER — отчёт наблюдения", ""]
+    if codes:
+        out.append("Ошибки наблюдателя " + ", ".join(codes))
     if summary is None:
         return "\n".join(out + ["**Нет итогового отчёта.** Запуск не завершён или остановился до формирования статистики. Прибыльность не оценена.", ""])
     quotes = summary.get("quotes", {})
@@ -99,7 +104,7 @@ def make_report(lines):
         row = paper.get("horizons", {}).get(str(h), {})
         out.append(f"| {h // 60} мин | {row.get('measured', 0)} | {row.get('unmeasured', 0)} | {fmt(row.get('mean_net_pct'))} | {fmt(row.get('positive_rate_pct'))} |")
     out.extend(["", f"Попытки вызова ИИ: {catalyst.get('provider_attempts', 0)}; ошибок событий: {errors}.",
-                "", "Гипотетическая оценка bid/ask с брокерской комиссией 0,28% на продажу. Не учитываются биржевые сборы, размер доступной ликвидности, доступность шорта, налоги и проскальзывание. Нет оценки пропусков по всему рынку. Пустой результат не равен нулевой прибыли.", ""])
+                "", "Контрольные горизонты используют bid/ask с брокерской комиссией 0,28% на продажу. Не учитываются биржевые сборы, размер доступной ликвидности, доступность шорта, налоги и проскальзывание. Нет оценки пропусков по всему рынку. Пустой результат не равен нулевой прибыли.", ""])
     return "\n".join(out)
 
 

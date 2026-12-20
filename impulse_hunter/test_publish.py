@@ -25,3 +25,10 @@ class PublicationTest(unittest.TestCase):
     def test_incomplete(self):
         with self.assertRaises(ValueError):
             collect([])
+
+    def test_read_only_default(self):
+        with patch.dict(os.environ, TELEGRAM_BOT_TOKEN="fake", IMPULSE_TELEGRAM_CHAT_ID="1",
+                        HUNTER_SEND=""), patch("publish.urlopen") as post:
+            post.return_value.__enter__.return_value.read.return_value = b'{"ok":true}'
+            self.assertFalse(telegram({}))
+            self.assertTrue(post.call_args.args[0].endswith("/getMe"))

@@ -89,7 +89,9 @@ def telegram(record):
 def main(path):
     with Path(path).open() as lines:
         record = collect(lines)
-    Path(path).with_name("hunter.json").write_text(json.dumps(record, allow_nan=False))
+    # Public repository artifacts contain aggregate counters only.
+    public = {key: value for key, value in record.items() if key != "trades"}
+    Path(path).with_name("hunter.json").write_text(json.dumps(public, allow_nan=False))
     failed = False
     for name, publish in [("Supabase", save), ("Telegram", telegram)]:
         try:
