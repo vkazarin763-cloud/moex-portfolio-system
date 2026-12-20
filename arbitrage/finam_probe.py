@@ -29,9 +29,12 @@ def request(path, *, token=None, secret=None):
             raise ValueError("invalid auth request")
         data = json.dumps({"secret": secret}).encode()
         headers = {"Content-Type": "application/json"}
+    elif path == "/v1/sessions/details" and token:
+        data = json.dumps({"token": token}).encode()
+        headers = {"Content-Type": "application/json"}
     else:
         if not token or not (re.fullmatch(r"/v1/assets/all\?only_active=true(?:&cursor=[0-9]+)?", path) or
-                             re.fullmatch(r"/v1/assets/[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+", path) or
+                             re.fullmatch(r"/v1/assets/[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+\?account_id=[A-Za-z0-9_.%-]+", path) or
                              path.startswith("/v1/instruments/") and path.endswith("/orderbook")):
             raise ValueError("endpoint is not allowed")
         data = None
@@ -95,11 +98,28 @@ def probe(symbols, secret):
         print(json.dumps({"stage": "catalog", "error": type(exc).__name__,
                           "http_status": getattr(exc, "code", None)}))
         failed = True
+    account_id = None
+    try:
+        details, _ = request("/v1/sessions/details", token=token)
+        ids = details.get("account_ids", details.get("accountIds", []))
+        if not isinstance(ids, list):
+            raise ValueError("unexpected account list")
+        print(json.dumps({"account_count": len(ids)}))
+        if len(ids) == 1 and isinstance(ids[0], str) and ids[0]:
+            account_id = ids[0]
+        else:
+            failed = True
+    except (HTTPError, URLError, ValueError, KeyError, TypeError, OSError) as exc:
+        print(json.dumps({"stage": "session_details", "error": type(exc).__name__,
+                          "http_status": getattr(exc, "code", None)}))
+        failed = True
     for symbol in ("SBER@MISX", "GAZP@MISX", "LKOH@MISX", "ROSN@MISX",
                    "SBERF@RTSX", "GAZPF@RTSX", "LKH7@RTSX", "LKM7@RTSX",
                    "RNH7@RTSX", "RNM7@RTSX"):
         try:
-            spec, elapsed = request("/v1/assets/" + quote(symbol, safe="@"), token=token)
+            if not account_id:
+                break
+            spec, elapsed = request("/v1/assets/" + quote(symbol, safe="@") + "?account_id=" + quote(account_id, safe=""), token=token)
             fields = ("ticker", "mic", "type", "lot_size", "lotSize", "min_step", "minStep",
                       "decimals", "price_cost", "priceCost", "quote_currency", "quoteCurrency",
                       "future_details", "futureDetails", "expiration_date", "expirationDate")
