@@ -453,3 +453,5 @@ Metals overlay verified run50668109957 SUCCESS job156345743343 artifact173821641
 Metals overlay verified run50668109957 SUCCESS job156345743343 artifact17382164174: 217 issuers, 5 attached, zero eligible. Next bank sector: existing SBER IFRS 9m26 ledger NII3158.8 fee632.1 profit1529.9 bn RUB NIM6.6 CoR1.1 CIR28.4 N20.0 13.7%; existing conditional equity model already present, do not rebuild. Need additional banks' group IFRS and capital evidence. No Finam calls/main changes.
 
 Bank batch initialized SVCB and T official group IFRS 9m26 releases, VTBR secondary with conflicting profit growth withheld (+7 Interfax vs -7 Aton). Capital adequacy missing, no valuation promotion. Next BSPB CBOM official group reports and capital metrics, then offline integration with SBER existing model. No Finam calls/main changes.
+
+Bank ledger expanded BSPB official 9m26 and CBOM secondary 9m26; BSPB capital bank regulatory separate from IFRS, CBOM capital definitions pending. Next offline bank overlay on integrated-metals-evidence run50668109957, include existing SBER evidence, no valuation promotion. No Finam calls/main changes.
