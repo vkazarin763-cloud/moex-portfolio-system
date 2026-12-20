@@ -45,7 +45,10 @@ def classify(t, title, body, source, blocked):
             "event_verified":False,"economic_effect_verified":False,
             "eligible_for_human_review":state in {"corporate_notice_candidate","issuer_event_candidate","issuer_guidance_candidate"}}
 
-def build():
+def build(issuer_groups=None):
+    mapping={t:g['issuer_key'] for g in (issuer_groups or []) for t in g['tickers']}
+    representatives={g['issuer_key']:next((t for t in g['tickers'] if t in ALIASES),g['tickers'][0]) for g in (issuer_groups or [])}
+    extra=set(representatives.values())-set(ALIASES)
     previous=json.loads(Path("previous/news_review.json").read_text())
     if previous.get("research_only") is not True: raise ValueError("Invalid moderation reference")
     # Block the publication identity, including later versions, from candidate review.
@@ -72,18 +75,25 @@ def build():
         title=ev.normalize(e.title or ""); body=ev.normalize(e.text or "")
         tagged={t for t in ALIASES if t+"@MISX" in e.symbols or (t=="SBER" and "SBERP@MISX" in e.symbols)}
         matched=set(mentions(title))|tagged
+        group_tags={mapping[s[:-5]] for s in e.symbols if s.endswith('@MISX') and s[:-5] in mapping}
+        matched.update(representatives[k] for k in group_tags)
         # Keep relevant headlines or explicitly tagged items, not broad body-only matches.
         if not matched or not topics(title): continue
         ident=[e.source,e.news_id,e.version,ev.digest(e.text or "")]
         docs.append({"identity":ident,"title":title,"published_at":e.published_at.isoformat(),
                      "normalized_body_sha256":ev.digest(body),"body":body})
         for t in sorted(matched):
-            result=classify(t,title,body,e.source,(e.source,e.news_id) in blocked)
+            if t in ALIASES:
+                result=classify(t,title,body,e.source,(e.source,e.news_id) in blocked)
+                if len(group_tags)>1:
+                    result.update(state="context_only",eligible_for_human_review=False)
+            else:
+                result={"ticker":t,"state":"provider_moderation_deferred" if (e.source,e.news_id) in blocked else "tagged_context_only","title_topics":topics(title),"title_mentions":[],"evidence_spans":[],"event_verified":False,"economic_effect_verified":False,"eligible_for_human_review":False}
             links.append({"identity":ident,"title":title,"published_at":e.published_at.isoformat(),**result})
             coverage[t]+=1
     return {"research_only":True,"trading_enabled":False,"start":start.isoformat(),"end":end.isoformat(),
             "complete":not failures,"failures":failures,"documents":docs,"links":links,
-            "unique_publications_seen":len(latest),"coverage":{t:coverage[t] for t in ALIASES},
+            "unique_publications_seen":len(latest),"coverage":{t:coverage[t] for t in sorted(set(ALIASES)|extra)},
             "limitations":["Seven-day current observation window, not a strategy backtest.",
              "Candidates require primary disclosure confirmation. No AI, economic effect, ranking or trading.",
              "Deduplicated source/id/version; multiple publications may describe one event."]}
