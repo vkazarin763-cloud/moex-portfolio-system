@@ -120,7 +120,7 @@
     },
     {
       "ticker": "MAGN",
-      "status": "official_operating_release_financial_rows_pending",
+      "status": "mixed_official_operating_and_interim_release",
       "period_end": "2026-09-30",
       "unit": "thousand tonnes",
       "source_url": "https://mmk.ru/upload/news_docs/Trading_update_Q3_2026_RUS.pdf",
@@ -142,7 +142,49 @@
           3301
         ]
       },
-      "eligible": false
+      "eligible": false,
+      "interim_financial": {
+        "periods": [
+          "2025-06-30",
+          "2026-06-30"
+        ],
+        "unit": "million RUB",
+        "status": "issuer_release_table_reproduced",
+        "source_url": "https://ai.finam.ru/report/download/p/MOEX%3AMAGN/#page=2",
+        "official_release": "https://mmk.ru/ru/press-center/news/operatsionnye-i-finansovye-rezultaty-gruppy-mmk-za-2-kvartal-i-6-mesyatsev-2026-g/",
+        "metrics": {
+          "revenue": [
+            313515,
+            282311
+          ],
+          "ebitda": [
+            41785,
+            24710
+          ],
+          "profit": [
+            5614,
+            -19112
+          ],
+          "capex": [
+            44710,
+            31214
+          ],
+          "reported_fcf": [
+            -4707,
+            2615
+          ]
+        },
+        "impairment_q2": 20225
+      },
+      "disclosure_index": "https://e-disclosure.ru/portal/files.aspx?id=9&type=4",
+      "ras_separate": {
+        "period_end": "2026-09-30",
+        "unit": "billion RUB",
+        "revenue": 375.68,
+        "profit": 23.364,
+        "source_url": "https://www.finam.ru/publications/item/chistaya-pribyl-mmk-po-rsbu-za-9-mesyatsev-povysilas-na-407-20261022-1018/",
+        "status": "secondary_parent_only"
+      }
     }
   ]
 }
