@@ -39,6 +39,9 @@ class BookProbe:
         self.last_event = None
         self.last_received = None
 
+    def usable(self):
+        return self.levels is not None and top(self.levels) is not None
+
     def frame(self, rows, snapshot, observed):
         """rows are (side, price, size, action, mpid, event_time) tuples."""
         c = self.stats
@@ -168,9 +171,13 @@ class BookProbe:
                              dec(getattr(row, side).value) if side else None,
                              int(row.action), row.mpid, t))
             snapshot = bool(book.is_data_snapshot)
-            result = self.frame(rows, snapshot, observed.timestamp())
+            received = observed.timestamp()
+            if on_frame and self.last_received is not None and received-self.last_received > 30:
+                # Even a new snapshot cannot bridge an observation gap.
+                on_frame(None, False, False)
+            result = self.frame(rows, snapshot, received)
             if on_frame:
-                on_frame(result, snapshot, self.levels is not None and top(self.levels) is not None)
+                on_frame(result, snapshot, self.usable())
 
     def summary(self):
         return dict(self.stats)
