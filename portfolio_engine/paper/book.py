@@ -137,6 +137,7 @@ def cycle(previous, market, inputs, news, now, rebalance=False):
                     continue
             fill(b,t,delta,quotes[t],rows[t],costs,now)
     equity = nav(b, marks)
+    require(equity > 0, "insolvent_after_costs")
     unrealized = sum((marks[t]-D(p["avg"]))*p["qty"] for t,p in b["positions"].items())
     net = D(b["gross_realized"])+sum(map(D,b["dividends"].values()))-sum(D(b[k]) for k in ("broker","exchange","borrow"))
     capital = D(b["initial"])
@@ -157,7 +158,22 @@ def cycle(previous, market, inputs, news, now, rebalance=False):
                     index_return=str(metric(idx,"price")/D(base["price"])-1),
                     portfolio_since_observation=str(equity/D(base["equity"])-1),
                     synchronous=fresh(idx["at"],now))
+    exposures = {t:abs(p["qty"])*marks[t]/equity for t,p in b["positions"].items()}
+    sectors = {}
+    for ticker, weight in exposures.items():
+        sector = b["positions"][ticker]["sector"]
+        sectors[sector] = sectors.get(sector, D(0))+weight
+    b["risk"] = dict(gross=str(sum(exposures.values())),
+                     single_breaches=sorted(t for t,v in exposures.items() if v>D(".10")),
+                     sector_breaches=sorted(t for t,v in sectors.items() if v>D(".25")),
+                     gross_breach=sum(exposures.values())>D(".95"))
     b.update(last=now.isoformat(), equity=str(equity), net_realized=str(net), unrealized=str(unrealized),
              drawdown=str(dd), performance=str(equity/capital-1), turnover_ratio=str(D(b["turnover"])/capital),
              benchmarks=comparisons)
+    # One end-of-observation record per Moscow trading date, no invented gaps.
+    from .market import MOSCOW
+    day = now.astimezone(MOSCOW).date().isoformat()
+    b.setdefault("history", {})[day] = dict(at=b["last"], equity=str(equity),
+        turnover=b["turnover"], drawdown=b["drawdown"], indices={
+            k:market["indices"][k] for k in comparisons})
     return b, decisions

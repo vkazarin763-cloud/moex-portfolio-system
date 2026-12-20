@@ -49,3 +49,20 @@ if __name__ == "__main__":
     except Exception as exc:
         print("PAPER BROKER unavailable", type(exc).__name__)
         raise SystemExit(1)
+
+
+def reconcile(snapshot, expected, cash_rub, tolerance="0.01"):
+    """Read-only discrepancy report for a separate account, in shares and RUB."""
+    from decimal import Decimal
+    if len(snapshot.cash) != 1 or snapshot.cash[0][0] not in ("SUR", "RUB"):
+        raise ValueError("ambiguous cash basis")
+    actual = {}
+    for position in snapshot.positions:
+        if not position.symbol.endswith("@MISX") or position.symbol in actual:
+            raise ValueError("ambiguous position")
+        actual[position.symbol] = position.quantity
+    expected = {t+"@MISX":p["qty"] for t,p in expected.items()}
+    changed = sorted(t for t in actual.keys() | expected.keys()
+                     if actual.get(t,0) != expected.get(t,0))
+    return dict(cash_mismatch=abs(snapshot.cash[0][1]-Decimal(cash_rub)) > Decimal(tolerance),
+                position_mismatches=changed)

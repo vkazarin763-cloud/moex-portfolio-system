@@ -44,26 +44,33 @@ def execute(mode):
         print("PAPER news", data["events"], len(data["watch"]), len(data["reviews"]),data["unavailable"])
         return
     market = json.loads(Path("observation.json").read_text())
-    require(fresh(market["observed"], now, 120), "expired observation")
     rev, book = request("book")
     _, verified = request("verified")
     _, news = request("news")
     report_rev, report = request("research")
     monitor_rev,_ = request("monitor")
+    now = datetime.now(timezone.utc)
+    require(fresh(market["observed"], now, 120), "expired observation")
     usable = any(eligible(q,now) for q in market["quotes"].values())
     active = mode == "rebalance" and usable and fresh(report.get("at"),now,8*86400)
     if active:
         require(report["reports"]["recalculated_count"] > 0, "source_gap")
         # No inference from unrelated successful adapters. Evidence must be
         # reviewed against this exact revision, including source changes.
-        active = verified.get("research_revision") == report_rev
+        active = (verified.get("research_revision") == report_rev and bool(verified.get("rows"))
+                  and report["discovery"].get("status") == "complete"
+                  and not market["errors"] and news.get("complete") is True
+                  and fresh(news.get("at"),now,6*3600))
     result, decisions = cycle(book if rev else initial(Decimal("1000000")), market,
                               verified, news, now, active)
     summary = dict(at=now.isoformat(), mode=mode, quotes=len(market["quotes"]), usable=usable,
                    rebalance_enabled=active, reasons=dict(Counter(d["reason"] for d in decisions.values())),
-                   errors=market["errors"], holdings=len(result["positions"]), book_revision=rev)
+                   errors=market["errors"], holdings=len(result["positions"]), book_revision=rev, risk=result["risk"])
     if usable:
         result["decisions"] = decisions
+        if active:
+            require(request("verified")[1] == verified and request("news")[1] == news
+                    and request("research")[0] == report_rev, "inputs_changed")
         request("book",rev,result)
         summary.update(book_revision=rev+1, benchmarks=result["benchmarks"], equity=result["equity"])
     request("monitor",monitor_rev,summary)

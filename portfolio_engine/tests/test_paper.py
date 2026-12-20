@@ -111,3 +111,22 @@ class Paper(unittest.TestCase):
         self.book["cash"] = "1"
         with self.assertRaisesRegex(ValueError,"reconciliation"):
             self.step(1,False)
+
+    def test_account_reconciliation(self):
+        from portfolio_engine.paper.broker import reconcile
+        from portfolio_engine.execution.finam_readonly import BrokerAccountSnapshot, BrokerPosition
+        pos = BrokerPosition("SBER@MISX",D(10),None,None)
+        snapshot = BrokerAccountSnapshot("fixture","test","active",None,None,(("RUB",D("10")),),(pos,))
+        self.assertEqual(reconcile(snapshot,{"SBER":{"qty":10}},"10"),
+                         {"cash_mismatch":False,"position_mismatches":[]})
+        self.assertTrue(reconcile(snapshot,{},"11")["cash_mismatch"])
+        self.assertEqual(reconcile(snapshot,{},"11")["position_mismatches"],["SBER@MISX"])
+
+    def test_daily_history_and_indices(self):
+        self.book = self.step()
+        self.market["indices"]["IMOEX"]["price"] = 101
+        b = self.step(30,False)
+        self.assertEqual(len(b["history"]),1)
+        self.assertEqual(D(b["benchmarks"]["IMOEX"]["index_return"]),D("0.01"))
+        self.assertNotIn("MCFTR",b["benchmarks"])
+        self.assertFalse(b["risk"]["gross_breach"])
