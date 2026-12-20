@@ -1,0 +1,53 @@
+{
+  "ticker": "RTKM",
+  "research_only": true,
+  "trading_enabled": false,
+  "eligible_for_valuation": false,
+  "unit": "billion RUB",
+  "basis_period_end": "2026-09-30",
+  "source_run": 50625151508,
+  "source_sha256": "bb88a17a232c34f4e62df656f5ee6bc036512dbc30c1f5b256e7f8b3e69eb139",
+  "ttm": {
+    "revenue": 939.199,
+    "oibda": 355.202,
+    "ocf": 184.484,
+    "cash_purchases": 151.661,
+    "lease_principal": 25.912,
+    "residual": 6.911
+  },
+  "forward_period_end": "2027-09-30",
+  "forward_residual": {
+    "downside": -25.826,
+    "base": 7.292,
+    "upside": 11.529
+  },
+  "ocf_decline_break_even_pct": 3.7461243251447276,
+  "purchases_increase_break_even_pct": 4.556873553517384,
+  "mechanical_sensitivity": [
+    {
+      "id": "ocf_down_5pct",
+      "residual": -2.313
+    },
+    {
+      "id": "purchases_up_5pct",
+      "residual": -0.672
+    },
+    {
+      "id": "combined",
+      "residual": -9.896
+    }
+  ],
+  "debt": {
+    "gross": 795.727,
+    "signed_cash": -27.338,
+    "signed_other_assets": 27.874,
+    "reported_net": 740.515,
+    "bridge_difference": 55.748,
+    "status": "withheld_unreconciled"
+  },
+  "limitations": [
+    "Debt period header not verified; no debt forecast",
+    "Mechanical sensitivities chosen by analyst, not probabilities",
+    "Cash residual not FCFE or fair value"
+  ]
+}
