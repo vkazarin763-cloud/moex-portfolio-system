@@ -83,6 +83,6 @@ def observe():
 if __name__ == "__main__":
     result = observe()
     Path("observation.json").write_text(json.dumps(result, allow_nan=False))
-    print("MOEX", len(result.pop("quotes")), result)
+    print("MOEX", len(result["quotes"]), {k:v for k,v in result.items() if k != "quotes"})
     if not result["quotes"] or result["errors"] or not all(k in result["indices"] for k in ("IMOEX", "MCFTR")):
         raise SystemExit(1)
