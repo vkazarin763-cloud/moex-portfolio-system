@@ -1,6 +1,9 @@
 name: Impulse Hunter - Live observer
 
 on:
+  schedule:
+    # Weekdays, 10:07 through 18:07 Moscow, 20-minute windows.
+    - cron: '7 7-15 * * 1-5'
   workflow_dispatch:
     inputs:
       universe:
@@ -29,18 +32,25 @@ concurrency:
 
 jobs:
   observer:
+    if: github.event_name != 'schedule' || vars.IMPULSE_PAUSED != '1'
+    env:
+      IMPULSE_UNIVERSE: ${{ inputs.universe || '10' }}
+      HUNTER_WINDOW: ${{ inputs.observation_seconds || '1200' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
+          # Only this workflow needs to be promoted to main.
+          ref: ${{ github.ref != 'refs/heads/research/impulse-paper-automation' && 'e8820220646bfbc070bc0531dfd0a3a84a07b5cb' || github.sha }}
+          sparse-checkout: impulse_hunter
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install official SDK
-        if: inputs.observation_seconds != '0'
-        run: python -m pip install finam-sdk==2.26.0
+        if: env.HUNTER_WINDOW != '0'
+        run: python -m pip install finam-sdk==2.26.0 "psycopg[binary]==3.2.13"
       - name: Check observer syntax
         run: python -m py_compile impulse_hunter/observer.py
       - name: Check partial market state and volume without network
@@ -59,11 +69,12 @@ jobs:
         run: python impulse_hunter/recovery_test.py
       - name: Check report formatting without network
         run: python impulse_hunter/report.py
+      - name: Verify strategy and publisher
+        run: python -m unittest discover -s impulse_hunter
       - name: Run bounded observer
-        if: inputs.observation_seconds != '0'
+        if: env.HUNTER_WINDOW != '0'
         env:
-          IMPULSE_UNIVERSE: ${{ inputs.universe }}
-          IMPULSE_OBSERVE_SECONDS: ${{ inputs.observation_seconds }}
+          IMPULSE_OBSERVE_SECONDS: ${{ env.HUNTER_WINDOW }}
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
           PYTHONUNBUFFERED: "1"
           IMPULSE_AI_ENABLED: "0"
@@ -73,8 +84,23 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          python impulse_hunter/observer.py | tee "$RUNNER_TEMP/impulse-observer.jsonl"
+          python impulse_hunter/observer.py > "$RUNNER_TEMP/impulse-observer.jsonl"
       - name: Publish observation quality summary
-        if: always() && inputs.observation_seconds != '0'
+        if: always() && env.HUNTER_WINDOW != '0'
         shell: bash
         run: python impulse_hunter/report.py "$RUNNER_TEMP/impulse-observer.jsonl" >> "$GITHUB_STEP_SUMMARY"
+      - name: Persist and notify
+        if: always() && env.HUNTER_WINDOW != '0' && hashFiles('impulse_hunter/publish.py') != ''
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          HUNTER_SEND: ${{ vars.IMPULSE_TELEGRAM_DELIVERY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          IMPULSE_TELEGRAM_CHAT_ID: ${{ secrets.IMPULSE_TELEGRAM_CHAT_ID }}
+        run: HUNTER_SHA=$(git rev-parse HEAD) python impulse_hunter/publish.py "$RUNNER_TEMP/impulse-observer.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always() && env.HUNTER_WINDOW != '0'
+        with:
+          name: hunter-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hunter.json
+          retention-days: 30
+          if-no-files-found: error
