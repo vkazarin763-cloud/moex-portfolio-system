@@ -8,6 +8,8 @@ on:
       - 'portfolio_engine/fundamentals/integrated_issuer_research.py'
       - 'portfolio_engine/fundamentals/portfolio_research_engine.py'
       - 'portfolio_engine/data/financial_normalizer.py'
+      - 'portfolio_engine/fundamentals/cashflow_quality.py'
+      - 'portfolio_engine/fundamentals/normalized_cashflow_quality.py'
       - 'portfolio_engine/data/unified_report_extraction.py'
 # A schedule is deliberately not enabled on the research branch.
 # GitHub only schedules default-branch workflows; activate a reviewed launcher separately.
@@ -94,6 +96,8 @@ jobs:
         run: python -m portfolio_engine.data.financial_normalizer
       - name: Calculate normalized financial dynamics
         run: python -m portfolio_engine.fundamentals.normalized_financial_dynamics
+      - name: Reconcile normalized cash flow candidates
+        run: python -m portfolio_engine.fundamentals.normalized_cashflow_quality
       - name: Portfolio research diagnostics
         run: python -m portfolio_engine.fundamentals.portfolio_research_engine
       - name: Publish coverage
@@ -109,6 +113,7 @@ jobs:
             unified_report_extraction.json
             normalized_financial_candidates.json
             normalized_financial_dynamics.json
+            normalized_cashflow_quality.json
             portfolio_research_engine.json
             portfolio_research_engine.md
           retention-days: 7
