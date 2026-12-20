@@ -1,0 +1,51 @@
+name: Utility primary batch
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/utility-primary-batch.yml']
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          pip install requests beautifulsoup4
+          mkdir -p evidence
+          python - <<'PY'
+          import requests, json, re
+          from bs4 import BeautifulSoup
+          from urllib.parse import urljoin,urlsplit
+          from pathlib import Path
+          for ticker,issuer,period in [('FEES',379,'6 месяцев'),('OGKB',7234,'9 месяцев'),('TGKA',7263,'9 месяцев')]:
+              url=f'https://www.e-disclosure.ru/portal/files.aspx?id={issuer}&type=4'
+              try:
+                  with requests.get(url,timeout=(8,20),allow_redirects=False,stream=True) as r:
+                      r.raise_for_status()
+                      if r.status_code!=200: raise ValueError(f'HTTP {r.status_code}')
+                      raw=b''
+                      for chunk in r.iter_content(65536):
+                          raw+=chunk
+                          if len(raw)>8000000: raise ValueError('size limit')
+                  soup=BeautifulSoup(raw,'html.parser')
+                  rows=[]
+                  for tr in soup.find_all('tr'):
+                      label=' '.join(tr.stripped_strings)
+                      if '2026' not in label or not re.search(r'МСФО|консолидирован',label,re.I): continue
+                      for a in tr.find_all('a',href=True):
+                          link=urljoin(url,a['href'])
+                          p=urlsplit(link)
+                          if p.scheme=='https' and p.hostname in ('www.e-disclosure.ru','e-disclosure.ru') and re.search(r'FileLoad\.ashx',p.path,re.I):
+                              rows.append({'label':label,'url':link})
+                  Path(f'evidence/{ticker}.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+                  print(ticker,json.dumps(rows[:20],ensure_ascii=False))
+              except Exception as e:
+                  print(ticker,type(e).__name__,str(e)[:200])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: utility-primary-index
+          path: evidence/
+          if-no-files-found: warn
