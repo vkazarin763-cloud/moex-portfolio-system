@@ -8,6 +8,10 @@ on:
       - 'portfolio_engine/data/supplemental_workbook_evidence.py'
       - 'portfolio_engine/fundamentals/annual_cash_scenarios.py'
       - 'portfolio_engine/fundamentals/annual_cash_forecast.py'
+      - 'portfolio_engine/fundamentals/forecast_coverage.py'
+      - 'portfolio_engine/fundamentals/valuation_analyst_queue.py'
+      - 'portfolio_engine/fundamentals/valuation_engine.py'
+      - 'portfolio_engine/fundamentals/sector_model_engine.py'
 permissions:
   contents: read
 concurrency:
@@ -43,6 +47,10 @@ jobs:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
       - name: Calculate annual conditional cash forecasts
         run: python -m portfolio_engine.fundamentals.annual_cash_forecast
+      - run: python -m portfolio_engine.fundamentals.sector_model_engine
+      - run: python -m portfolio_engine.fundamentals.valuation_engine
+      - run: python -m portfolio_engine.fundamentals.valuation_analyst_queue
+      - run: python -m portfolio_engine.fundamentals.forecast_coverage
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -50,5 +58,7 @@ jobs:
           path: |
             supplemental_workbook_evidence.json
             annual_cash_forecast.json
+            forecast_coverage.json
+            valuation_analyst_queue.json
           retention-days: 7
           if-no-files-found: warn
