@@ -59,6 +59,10 @@ def error_code(exc):
         return type(exc).__name__
 
 
+class BookResyncNeeded(Exception):
+    pass
+
+
 def observe_stream(label, rpc, make_request, handle, deadline, on_disconnect=None):
     stats = Counter()
     failures = 0
@@ -68,12 +72,25 @@ def observe_stream(label, rpc, make_request, handle, deadline, on_disconnect=Non
         opened = now()
         emit("stream_open", stream=label, attempt=stats["connections"], at=iso(opened))
         terminal = "ENDED"
+        call = None
         try:
-            for response in rpc(make_request(), timeout=remaining):
+            call = rpc(make_request(), timeout=remaining)
+            for response in call:
                 stats["messages"] += 1
                 handle(response, now())
                 if time.monotonic() >= deadline:
                     break
+        except BookResyncNeeded:
+            terminal = "BOOK_RESYNC"
+            stats["resync_requests"] += 1
+            # Never open a replacement if we cannot cancel the old subscription.
+            try:
+                cancel = getattr(call, "cancel", None)
+                done = getattr(call, "done", None)
+                if not callable(cancel) or (not cancel() and not (callable(done) and done())):
+                    terminal = "BOOK_CANCEL_UNVERIFIED"
+            except Exception:
+                terminal = "BOOK_CANCEL_UNVERIFIED"
         except Exception as exc:
             terminal = error_code(exc)
         closed = now()
@@ -82,7 +99,7 @@ def observe_stream(label, rpc, make_request, handle, deadline, on_disconnect=Non
             break
         if on_disconnect is not None:
             on_disconnect()
-        if terminal not in {"ENDED", "UNAVAILABLE", "DEADLINE_EXCEEDED", "CANCELLED", "INTERNAL"}:
+        if terminal not in {"ENDED", "UNAVAILABLE", "DEADLINE_EXCEEDED", "CANCELLED", "INTERNAL", "BOOK_RESYNC"}:
             stats["fatal_errors"] += 1
             break
         failures += 1
@@ -137,10 +154,27 @@ def main():
                 def request():
                     disconnect()
                     return SubscribeOrderBookRequest(symbol=symbol)
+                recovering = False
                 def handle(response, observed):
-                    probe.response(response, observed, symbol,
-                                   lambda result, snapshot, valid: paper.frame(
-                                       symbol, observed.timestamp(), result, snapshot, valid))
+                    nonlocal recovering
+                    had_book = probe.levels is not None
+                    invalid = False
+                    def on_frame(result, snapshot, valid):
+                        nonlocal invalid, recovering
+                        if not valid:
+                            invalid = True
+                        paper.frame(symbol, observed.timestamp(), result, snapshot, valid)
+                        if recovering and result is not None and valid:
+                            probe.stats["resync_recovered"] += 1
+                            recovering = False
+                    probe.response(response, observed, symbol, on_frame)
+                    # Allow a replacement snapshot in the same response, but
+                    # do not continue on a broken reconstruction.
+                    if invalid and (probe.levels is None or not probe.usable()):
+                        recovering = True
+                        emit("book_resync", symbol=symbol, at=iso(observed),
+                             previously_seeded=had_book)
+                        raise BookResyncNeeded()
                 return observe_stream("order_book:" + symbol,
                                       client.market_data.SubscribeOrderBook,
                                       request, handle, deadline, disconnect)
