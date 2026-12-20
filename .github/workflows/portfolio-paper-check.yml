@@ -1,0 +1,27 @@
+name: Portfolio isolated paper check
+on:
+  push:
+    branches: [portfolio/autonomous-paper-v1]
+    paths: ['portfolio_engine/paper/**', '.github/workflows/portfolio-paper-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl
+      - run: python -m unittest discover -s portfolio_engine/tests
+      - run: python -m portfolio_engine.paper.market
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-observation
+          path: observation.json
+          retention-days: 7

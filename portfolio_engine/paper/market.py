@@ -1,0 +1,83 @@
+"""Public observations only. Never infer quote time from HTTP receipt."""
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from hashlib import sha256
+from math import isfinite
+
+from ..data.moex_iss import MoexISSClient, _rows, _parse_moex_time, MOSCOW
+
+
+def checkpoint():
+    data = (Path(__file__).parents[1] / "data/public_research_checkpoint_2026_12_20.json").read_bytes()
+    if sha256(data.rstrip(b"\n")).hexdigest() != "4e3033d28c8ad06be66028036422803c6e86f8183f12d615abf18411e0dead01":
+        raise ValueError("Unreviewed research checkpoint")
+    return json.loads(data)
+
+
+def fresh(stamp, now, seconds=120):
+    if not stamp:
+        return False
+    parsed = datetime.fromisoformat(stamp)
+    return bool(parsed.tzinfo and 0 <= (now - parsed).total_seconds() <= seconds)
+
+
+def timestamp(row):
+    # SYSTIME alone may be fresh for an old quote.
+    system = _parse_moex_time(row.get("SYSTIME"))
+    update = row.get("UPDATETIME")
+    if system and update:
+        day = system.astimezone(MOSCOW).date()
+        observed = _parse_moex_time(f"{day} {update}")
+        if observed <= system:
+            return observed.isoformat()
+
+
+def eligible(q, now):
+    return (q["open"] and fresh(q["at"], now) and q["level"] in (1, 2, 3)
+            and type(q["lot"]) is int and q["lot"] > 0
+            and all(type(q[k]) in (int, float) and isfinite(q[k]) and q[k] > 0
+                    for k in ("bid", "ask", "turnover", "tick"))
+            and q["turnover"] >= 10_000_000 and 1 <= q["ask"]/q["bid"] <= 1.005)
+
+
+def observe():
+    client = MoexISSClient()
+    universe = checkpoint()["identity"]["instruments"]
+    known = {i["secid"]: i for i in universe if i["boardid"] == "TQBR"}
+    result = {"quotes": {}, "indices": {}, "errors": {}, "live": False}
+    for market in ("shares/boards/TQBR", "index"):
+        try:
+            data = client._get(f"engines/stock/markets/{market}/securities.json", {})
+            if market == "index":
+                for row in _rows(data, "marketdata"):
+                    if row["SECID"] in ("IMOEX", "MCFTR"):
+                        result["indices"][row["SECID"]] = dict(price=row.get("CURRENTVALUE"), at=timestamp(row))
+                continue
+            meta = {r["SECID"]: r for r in _rows(data, "securities")}
+            for r in _rows(data, "marketdata"):
+                t = r["SECID"]
+                if t not in known or t not in meta:
+                    continue
+                m = meta[t]
+                if (m.get("ISIN") != known[t]["isin"] or m.get("LISTLEVEL") != known[t]["listlevel"]
+                        or m.get("CURRENCYID") not in ("SUR", "RUB")):
+                    continue
+                result["quotes"][t] = dict(bid=r.get("BID"), ask=r.get("OFFER"), lot=m.get("LOTSIZE"),
+                    tick=m.get("MINSTEP"), at=timestamp(r), level=m["LISTLEVEL"], isin=m["ISIN"],
+                    turnover=r.get("VALTODAY"), open=r.get("TRADINGSTATUS") == "T")
+        except Exception as exc:
+            result["errors"][market] = type(exc).__name__
+            result["indices" if market == "index" else "quotes"].clear()
+    now = datetime.now(timezone.utc)
+    result["observed"] = now.isoformat()
+    result["liquid_fresh"] = sum(eligible(q, now) for q in result["quotes"].values())
+    return result
+
+
+if __name__ == "__main__":
+    result = observe()
+    Path("observation.json").write_text(json.dumps(result, allow_nan=False))
+    print("MOEX", len(result.pop("quotes")), result)
+    if result["errors"] or not all(k in result["indices"] for k in ("IMOEX", "MCFTR")):
+        raise SystemExit(1)
