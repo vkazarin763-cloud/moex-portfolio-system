@@ -22,6 +22,7 @@ async def observe(symbols, seconds, token):
     counts = {"data": 0, "events": 0, "errors": 0, "snapshots": 0,
               "deltas": 0, "rows": 0}
     seen = set()
+    snapshot_symbols = set()
     shapes = set()
     started = time.monotonic()
     async with connect(URL, open_timeout=10, close_timeout=3,
@@ -69,6 +70,7 @@ async def observe(symbols, seconds, token):
                 seen.add(book["symbol"])
                 if book.get("is_data_snapshot") is True:
                     counts["snapshots"] += 1
+                    snapshot_symbols.add(book["symbol"])
                 else:
                     counts["deltas"] += 1
                 rows = book.get("rows", [])
@@ -76,9 +78,9 @@ async def observe(symbols, seconds, token):
                     counts["rows"] += len(rows)
     print(json.dumps({"handshake": "OK", "elapsed_ms": round((time.monotonic()-started)*1000),
                       "counts": counts, "observed_symbols": sorted(seen),
-                      "payload_keys": sorted(shapes)}))
+                      "snapshot_symbols": sorted(snapshot_symbols), "payload_keys": sorted(shapes)}))
     return int(bool(counts["errors"]) or not set(symbols).issubset(seen)
-               or not counts["snapshots"])
+               or not set(symbols).issubset(snapshot_symbols))
 
 
 def main():
