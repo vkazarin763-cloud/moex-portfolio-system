@@ -37,6 +37,9 @@ def main():
         raw=b"".join(chunks); p=Tables(); p.feed(raw.decode("utf-8"))
         out["source_sha256"]=sha256(raw).hexdigest()
         out["table_row_count"]=len(p.rows)
+        start=[i for i,row in enumerate(p.rows) if row and row[0]=="ДВИЖЕНИЕ ДЕНЕЖНЫХ СРЕДСТВ ОТ ОПЕРАЦИОННОЙ ДЕЯТЕЛЬНОСТИ"]
+        if len(start)==1:
+            out["cashflow_scope_rows"]=p.rows[max(0,start[0]-5):start[0]+65]
         terms=("денежн","cash flow","cash flows","финансовых услуг","financial services","основных средств","property and equipment","аренд","lease")
         out["candidate_rows"]=[row[:20] for row in p.rows if any(t in " ".join(row).lower() for t in terms)][:100]
         out["status"]="html_table_candidates_require_scope_review" if out["candidate_rows"] else "html_retrieved_no_matching_tables"
