@@ -22,6 +22,8 @@ jobs:
       - run: |
           python -m portfolio_engine.cashflows.ledger --output ledger.json
           python -m portfolio_engine.cashflows.export ledger.json report
+          python -m portfolio_engine.cashflows.issuers
+          diff -q docs/portfolio/data/issuer_metrics.json issuer_metrics.json
           diff -q docs/portfolio/data/cashflow.csv report/cashflow.csv
           diff -q docs/portfolio/data/changes.csv report/changes.csv
           diff -q docs/portfolio/data/metrics.csv report/metrics.csv

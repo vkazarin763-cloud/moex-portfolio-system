@@ -1,0 +1,1298 @@
+{
+ "limitations": [
+  "Evidence rows can overlap. Do not sum, rank or treat repeated sources as independent.",
+  "Issuer-defined FCF and adjusted FCF are separate observations. No inferred CFO."
+ ],
+ "observations": [
+  {
+   "details": {
+    "basis": "pre_IFRS16",
+    "header_line": 3,
+    "line": 6,
+    "page": 3
+   },
+   "document_sha256": "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:9722079341",
+   "limitations": [
+    "Layout text only; rendered page not visually inspected.",
+    "No confirmation of unlisted metrics, cash flow, valuation, events or outstanding share count."
+   ],
+   "method": "primary_pdf_layout_text_matched_visual_review_pending",
+   "metric": "revenue",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.x5.ru/wp-content/uploads/2026/10/x5_q3_2026_financial_results_rus.pdf",
+   "status": "primary_pdf_layout_text_matched_visual_review_pending",
+   "ticker": "X5",
+   "unit": "million RUB",
+   "value": 3791522
+  },
+  {
+   "details": {
+    "basis": "pre_IFRS16",
+    "header_line": 3,
+    "line": 20,
+    "page": 3
+   },
+   "document_sha256": "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:9722079341",
+   "limitations": [
+    "Layout text only; rendered page not visually inspected.",
+    "No confirmation of unlisted metrics, cash flow, valuation, events or outstanding share count."
+   ],
+   "method": "primary_pdf_layout_text_matched_visual_review_pending",
+   "metric": "adjusted_ebitda_pre_ifrs16",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.x5.ru/wp-content/uploads/2026/10/x5_q3_2026_financial_results_rus.pdf",
+   "status": "primary_pdf_layout_text_matched_visual_review_pending",
+   "ticker": "X5",
+   "unit": "million RUB",
+   "value": 228771
+  },
+  {
+   "details": {
+    "basis": "pre_IFRS16",
+    "header_line": 3,
+    "line": 28,
+    "page": 3
+   },
+   "document_sha256": "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:9722079341",
+   "limitations": [
+    "Layout text only; rendered page not visually inspected.",
+    "No confirmation of unlisted metrics, cash flow, valuation, events or outstanding share count."
+   ],
+   "method": "primary_pdf_layout_text_matched_visual_review_pending",
+   "metric": "operating_profit_pre_ifrs16",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.x5.ru/wp-content/uploads/2026/10/x5_q3_2026_financial_results_rus.pdf",
+   "status": "primary_pdf_layout_text_matched_visual_review_pending",
+   "ticker": "X5",
+   "unit": "million RUB",
+   "value": 131075
+  },
+  {
+   "details": {
+    "basis": "pre_IFRS16",
+    "header_line": 3,
+    "line": 32,
+    "page": 3
+   },
+   "document_sha256": "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:9722079341",
+   "limitations": [
+    "Layout text only; rendered page not visually inspected.",
+    "No confirmation of unlisted metrics, cash flow, valuation, events or outstanding share count."
+   ],
+   "method": "primary_pdf_layout_text_matched_visual_review_pending",
+   "metric": "net_income_pre_ifrs16",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.x5.ru/wp-content/uploads/2026/10/x5_q3_2026_financial_results_rus.pdf",
+   "status": "primary_pdf_layout_text_matched_visual_review_pending",
+   "ticker": "X5",
+   "unit": "million RUB",
+   "value": 63801
+  },
+  {
+   "details": {
+    "basis": "pre_IFRS16",
+    "header_line": 10,
+    "line": 14,
+    "page": 9,
+    "sign_convention": "expense magnitude; parentheses in original"
+   },
+   "document_sha256": "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:9722079341",
+   "limitations": [
+    "Layout text only; rendered page not visually inspected.",
+    "No confirmation of unlisted metrics, cash flow, valuation, events or outstanding share count."
+   ],
+   "method": "primary_pdf_layout_text_matched_visual_review_pending",
+   "metric": "net_finance_expense_pre_ifrs16",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.x5.ru/wp-content/uploads/2026/10/x5_q3_2026_financial_results_rus.pdf",
+   "status": "primary_pdf_layout_text_matched_visual_review_pending",
+   "ticker": "X5",
+   "unit": "million RUB",
+   "value": 42975
+  },
+  {
+   "details": {
+    "basis": "pre_IFRS16",
+    "header_line": 4,
+    "line": 14,
+    "page": 12
+   },
+   "document_sha256": "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:9722079341",
+   "limitations": [
+    "Layout text only; rendered page not visually inspected.",
+    "No confirmation of unlisted metrics, cash flow, valuation, events or outstanding share count."
+   ],
+   "method": "primary_pdf_layout_text_matched_visual_review_pending",
+   "metric": "net_debt_pre_ifrs16",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.x5.ru/wp-content/uploads/2026/10/x5_q3_2026_financial_results_rus.pdf",
+   "status": "primary_pdf_layout_text_matched_visual_review_pending",
+   "ticker": "X5",
+   "unit": "million RUB",
+   "value": 361104
+  },
+  {
+   "details": {
+    "basis": "IFRS16",
+    "header_line": 3,
+    "line": 23,
+    "page": 15
+   },
+   "document_sha256": "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:9722079341",
+   "limitations": [
+    "Layout text only; rendered page not visually inspected.",
+    "No confirmation of unlisted metrics, cash flow, valuation, events or outstanding share count."
+   ],
+   "method": "primary_pdf_layout_text_matched_visual_review_pending",
+   "metric": "ebitda_ifrs16",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.x5.ru/wp-content/uploads/2026/10/x5_q3_2026_financial_results_rus.pdf",
+   "status": "primary_pdf_layout_text_matched_visual_review_pending",
+   "ticker": "X5",
+   "unit": "million RUB",
+   "value": 362144
+  },
+  {
+   "details": {
+    "basis": "IFRS16",
+    "header_line": 3,
+    "line": 27,
+    "page": 15
+   },
+   "document_sha256": "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:9722079341",
+   "limitations": [
+    "Layout text only; rendered page not visually inspected.",
+    "No confirmation of unlisted metrics, cash flow, valuation, events or outstanding share count."
+   ],
+   "method": "primary_pdf_layout_text_matched_visual_review_pending",
+   "metric": "operating_profit_ifrs16",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.x5.ru/wp-content/uploads/2026/10/x5_q3_2026_financial_results_rus.pdf",
+   "status": "primary_pdf_layout_text_matched_visual_review_pending",
+   "ticker": "X5",
+   "unit": "million RUB",
+   "value": 203008
+  },
+  {
+   "details": {
+    "basis": "IFRS16",
+    "header_line": 3,
+    "line": 31,
+    "page": 15
+   },
+   "document_sha256": "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:9722079341",
+   "limitations": [
+    "Layout text only; rendered page not visually inspected.",
+    "No confirmation of unlisted metrics, cash flow, valuation, events or outstanding share count."
+   ],
+   "method": "primary_pdf_layout_text_matched_visual_review_pending",
+   "metric": "net_income_ifrs16",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.x5.ru/wp-content/uploads/2026/10/x5_q3_2026_financial_results_rus.pdf",
+   "status": "primary_pdf_layout_text_matched_visual_review_pending",
+   "ticker": "X5",
+   "unit": "million RUB",
+   "value": 51354
+  },
+  {
+   "details": {
+    "basis": "IFRS16",
+    "header_line": 3,
+    "line": 26,
+    "page": 18,
+    "sign_convention": "expense magnitude; parentheses in original"
+   },
+   "document_sha256": "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:9722079341",
+   "limitations": [
+    "Layout text only; rendered page not visually inspected.",
+    "No confirmation of unlisted metrics, cash flow, valuation, events or outstanding share count."
+   ],
+   "method": "primary_pdf_layout_text_matched_visual_review_pending",
+   "metric": "net_finance_expense_ifrs16",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.x5.ru/wp-content/uploads/2026/10/x5_q3_2026_financial_results_rus.pdf",
+   "status": "primary_pdf_layout_text_matched_visual_review_pending",
+   "ticker": "X5",
+   "unit": "million RUB",
+   "value": 131270
+  },
+  {
+   "details": {
+    "current_cells": [
+     "M7",
+     "N7",
+     "O7"
+    ],
+    "current_values": [
+     201273,
+     213456,
+     232474
+    ],
+    "header_row": 2,
+    "label": "Общая выручка",
+    "label_cell": "B7",
+    "method": "sum_three_quarters",
+    "prior_cells": [
+     "H7",
+     "I7",
+     "J7"
+    ],
+    "prior_values": [
+     175512,
+     195394,
+     213772
+    ],
+    "sheet": "Отчет о прибылях и убытках"
+   },
+   "document_sha256": "f64828308bc02129bc1fd3d7f540df82d71909f7b6a8e30322a5a1f86d1c5d92",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:7740000076",
+   "limitations": [
+    "Unaudited issuer workbook; quarterly sums and cell coordinates, no formula recalculation.",
+    "Profit definitions kept separate; operating cash flow not interpreted as telecom-only cash generation."
+   ],
+   "method": "sum_three_quarters",
+   "metric": "revenue",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://storage.ir.mts.ru/mts-ir/images/documents/results/Финансовые и операционные результаты 3 кв. 2026.xlsx",
+   "status": "primary_workbook_cells_matched",
+   "ticker": "MTSS",
+   "unit": "million RUB",
+   "value": 647203
+  },
+  {
+   "details": {
+    "current_cells": [
+     "M25",
+     "N25",
+     "O25"
+    ],
+    "current_values": [
+     74732,
+     84614,
+     78671
+    ],
+    "header_row": 2,
+    "label": "OIBDA",
+    "label_cell": "B25",
+    "method": "sum_three_quarters",
+    "prior_cells": [
+     "H25",
+     "I25",
+     "J25"
+    ],
+    "prior_values": [
+     63331,
+     72746,
+     71777
+    ],
+    "sheet": "Фин. и опер. данные"
+   },
+   "document_sha256": "f64828308bc02129bc1fd3d7f540df82d71909f7b6a8e30322a5a1f86d1c5d92",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:7740000076",
+   "limitations": [
+    "Unaudited issuer workbook; quarterly sums and cell coordinates, no formula recalculation.",
+    "Profit definitions kept separate; operating cash flow not interpreted as telecom-only cash generation."
+   ],
+   "method": "sum_three_quarters",
+   "metric": "oibda",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://storage.ir.mts.ru/mts-ir/images/documents/results/Финансовые и операционные результаты 3 кв. 2026.xlsx",
+   "status": "primary_workbook_cells_matched",
+   "ticker": "MTSS",
+   "unit": "million RUB",
+   "value": 238017
+  },
+  {
+   "details": {
+    "current_cells": [
+     "M27",
+     "N27",
+     "O27"
+    ],
+    "current_values": [
+     7171,
+     66859,
+     11216
+    ],
+    "header_row": 2,
+    "label": "Чистая прибыль",
+    "label_cell": "B27",
+    "limitation": "Not equated with total profit for period or continuing operations; accounting definition not independently established.",
+    "method": "sum_three_quarters",
+    "prior_cells": [
+     "H27",
+     "I27",
+     "J27"
+    ],
+    "prior_values": [
+     4900,
+     2795,
+     5980
+    ],
+    "sheet": "Фин. и опер. данные"
+   },
+   "document_sha256": "f64828308bc02129bc1fd3d7f540df82d71909f7b6a8e30322a5a1f86d1c5d92",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:7740000076",
+   "limitations": [
+    "Unaudited issuer workbook; quarterly sums and cell coordinates, no formula recalculation.",
+    "Profit definitions kept separate; operating cash flow not interpreted as telecom-only cash generation."
+   ],
+   "method": "sum_three_quarters",
+   "metric": "databook_net_income",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://storage.ir.mts.ru/mts-ir/images/documents/results/Финансовые и операционные результаты 3 кв. 2026.xlsx",
+   "status": "primary_workbook_cells_matched",
+   "ticker": "MTSS",
+   "unit": "million RUB",
+   "value": 85246
+  },
+  {
+   "details": {
+    "current_cells": [
+     "M37"
+    ],
+    "header_cells": [
+     "M2",
+     "I2"
+    ],
+    "label": "Чистый приток / (отток) денежных средств от операционной деятельности",
+    "label_cell": "B37",
+    "limitation": "Includes group financial services; not free or distributable cash flow.",
+    "method": "direct_nine_month_cumulative",
+    "prior_cells": [
+     "I37"
+    ],
+    "sheet": "Отчет о движении ден. средств"
+   },
+   "document_sha256": "f64828308bc02129bc1fd3d7f540df82d71909f7b6a8e30322a5a1f86d1c5d92",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:7740000076",
+   "limitations": [
+    "Unaudited issuer workbook; quarterly sums and cell coordinates, no formula recalculation.",
+    "Profit definitions kept separate; operating cash flow not interpreted as telecom-only cash generation."
+   ],
+   "method": "direct_nine_month_cumulative",
+   "metric": "operating_cash_flow",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://storage.ir.mts.ru/mts-ir/images/documents/results/Финансовые и операционные результаты 3 кв. 2026.xlsx",
+   "status": "primary_workbook_cells_matched",
+   "ticker": "MTSS",
+   "unit": "million RUB",
+   "value": 50123
+  },
+  {
+   "details": {
+    "current_cells": [
+     "M65"
+    ],
+    "header_cells": [
+     "M2"
+    ],
+    "header_serial": 46295,
+    "label": "Чистый долг",
+    "label_cell": "B65",
+    "method": "direct_balance_sheet_date",
+    "sheet": "Отчет о финансовом положении"
+   },
+   "document_sha256": "f64828308bc02129bc1fd3d7f540df82d71909f7b6a8e30322a5a1f86d1c5d92",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:7740000076",
+   "limitations": [
+    "Unaudited issuer workbook; quarterly sums and cell coordinates, no formula recalculation.",
+    "Profit definitions kept separate; operating cash flow not interpreted as telecom-only cash generation."
+   ],
+   "method": "direct_balance_sheet_date",
+   "metric": "net_debt",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://storage.ir.mts.ru/mts-ir/images/documents/results/Финансовые и операционные результаты 3 кв. 2026.xlsx",
+   "status": "primary_workbook_cells_matched",
+   "ticker": "MTSS",
+   "unit": "million RUB",
+   "value": 495339
+  },
+  {
+   "details": {
+    "current_cells": [
+     "M66"
+    ],
+    "header_cells": [
+     "M2"
+    ],
+    "header_serial": 46295,
+    "label": "Чистый долг/LTM OIBDA",
+    "label_cell": "B66",
+    "method": "direct_balance_sheet_date",
+    "sheet": "Отчет о финансовом положении"
+   },
+   "document_sha256": "f64828308bc02129bc1fd3d7f540df82d71909f7b6a8e30322a5a1f86d1c5d92",
+   "eligible": false,
+   "evidence_file": "focused_primary_evidence_2026_09_30.json",
+   "evidence_sha256": "23a96e53c71d73c980017bc1e5f6c20ba56648a0bf3d6e7e08f26479696903b7",
+   "issuer_key": "INN:7740000076",
+   "limitations": [
+    "Unaudited issuer workbook; quarterly sums and cell coordinates, no formula recalculation.",
+    "Profit definitions kept separate; operating cash flow not interpreted as telecom-only cash generation."
+   ],
+   "method": "direct_balance_sheet_date",
+   "metric": "net_debt_ltm_oibda",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://storage.ir.mts.ru/mts-ir/images/documents/results/Финансовые и операционные результаты 3 кв. 2026.xlsx",
+   "status": "primary_workbook_cells_matched",
+   "ticker": "MTSS",
+   "unit": "ratio",
+   "value": 1.6
+  },
+  {
+   "details": {
+    "source_locator": "PDF indexed page 3, income table",
+    "yoy_pct_reported": 17
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Search-index extracts from issuer HTML and issuer PDF; complete direct PDF/HTML retrieval failed, no visual validation and no document hash.",
+    "N20.0 is a regulatory capital ratio, not the IFRS total capital ratio."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "net_income",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "SBER",
+   "unit": "billion RUB",
+   "value": 1529.9
+  },
+  {
+   "details": {
+    "source_locator": "PDF indexed page 3, financial ratios"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Search-index extracts from issuer HTML and issuer PDF; complete direct PDF/HTML retrieval failed, no visual validation and no document hash.",
+    "N20.0 is a regulatory capital ratio, not the IFRS total capital ratio."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "roe",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "SBER",
+   "unit": "percent",
+   "value": 24
+  },
+  {
+   "details": {
+    "source_locator": "PDF indexed page 3, financial ratios"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Search-index extracts from issuer HTML and issuer PDF; complete direct PDF/HTML retrieval failed, no visual validation and no document hash.",
+    "N20.0 is a regulatory capital ratio, not the IFRS total capital ratio."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "net_interest_margin",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "SBER",
+   "unit": "percent",
+   "value": 6.6
+  },
+  {
+   "details": {
+    "source_locator": "PDF indexed page 3, financial ratios"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Search-index extracts from issuer HTML and issuer PDF; complete direct PDF/HTML retrieval failed, no visual validation and no document hash.",
+    "N20.0 is a regulatory capital ratio, not the IFRS total capital ratio."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "cost_of_risk",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "SBER",
+   "unit": "percent",
+   "value": 1.1
+  },
+  {
+   "details": {
+    "quarter_change_pp": -1.4,
+    "source_locator": "Issuer release key results and PDF indexed page 7; bank states dividend payment as explanation"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Search-index extracts from issuer HTML and issuer PDF; complete direct PDF/HTML retrieval failed, no visual validation and no document hash.",
+    "N20.0 is a regulatory capital ratio, not the IFRS total capital ratio."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "capital_adequacy_N20_0",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "SBER",
+   "unit": "percent",
+   "value": 13.7
+  },
+  {
+   "details": {
+    "source_locator": "PDF indexed page 3, financial ratios"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Search-index extracts from issuer HTML and issuer PDF; complete direct PDF/HTML retrieval failed, no visual validation and no document hash.",
+    "N20.0 is a regulatory capital ratio, not the IFRS total capital ratio."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "cost_income_ratio",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "SBER",
+   "unit": "percent",
+   "value": 28.4
+  },
+  {
+   "details": {
+    "source_locator": "Issuer release financial table"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Search-index extracts from issuer HTML and issuer PDF; complete direct PDF/HTML retrieval failed, no visual validation and no document hash.",
+    "N20.0 is a regulatory capital ratio, not the IFRS total capital ratio."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "net_interest_income",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "SBER",
+   "unit": "billion RUB",
+   "value": 3158.8
+  },
+  {
+   "details": {
+    "source_locator": "Issuer release financial table"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Search-index extracts from issuer HTML and issuer PDF; complete direct PDF/HTML retrieval failed, no visual validation and no document hash.",
+    "N20.0 is a regulatory capital ratio, not the IFRS total capital ratio."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "operating_income_before_provisions",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "SBER",
+   "unit": "billion RUB",
+   "value": 3489.6
+  },
+  {
+   "details": {
+    "source_locator": "Issuer release financial table; expense magnitude"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Search-index extracts from issuer HTML and issuer PDF; complete direct PDF/HTML retrieval failed, no visual validation and no document hash.",
+    "N20.0 is a regulatory capital ratio, not the IFRS total capital ratio."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "operating_expense_magnitude",
+   "period_end": "2026-09-30",
+   "published_at": null,
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "SBER",
+   "unit": "billion RUB",
+   "value": 990.6
+  },
+  {
+   "details": {
+    "source_locator": "Issuer release, key facts for H1 2026"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Rounded reported values from indexed issuer press release; direct page returned only navigation, no full tables or document hash.",
+    "Issuer reports higher working capital and capital expenditure as factors in lower FCF; adjusted FCF definition must be checked.",
+    "No comparable prior numeric amounts from this extract."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "revenue",
+   "period_end": "2026-06-30",
+   "published_at": null,
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 8.3
+  },
+  {
+   "details": {
+    "source_locator": "Issuer release, key facts for H1 2026"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Rounded reported values from indexed issuer press release; direct page returned only navigation, no full tables or document hash.",
+    "Issuer reports higher working capital and capital expenditure as factors in lower FCF; adjusted FCF definition must be checked.",
+    "No comparable prior numeric amounts from this extract."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "ebitda",
+   "period_end": "2026-06-30",
+   "published_at": null,
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 3.9
+  },
+  {
+   "details": {
+    "source_locator": "Issuer release, key facts for H1 2026"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Rounded reported values from indexed issuer press release; direct page returned only navigation, no full tables or document hash.",
+    "Issuer reports higher working capital and capital expenditure as factors in lower FCF; adjusted FCF definition must be checked.",
+    "No comparable prior numeric amounts from this extract."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "ebitda_margin",
+   "period_end": "2026-06-30",
+   "published_at": null,
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "GMKN",
+   "unit": "percent",
+   "value": 47
+  },
+  {
+   "details": {
+    "source_locator": "Issuer release, key facts for H1 2026"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Rounded reported values from indexed issuer press release; direct page returned only navigation, no full tables or document hash.",
+    "Issuer reports higher working capital and capital expenditure as factors in lower FCF; adjusted FCF definition must be checked.",
+    "No comparable prior numeric amounts from this extract."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "issuer_fcf",
+   "period_end": "2026-06-30",
+   "published_at": null,
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 1.2
+  },
+  {
+   "details": {
+    "source_locator": "Issuer release, key facts for H1 2026"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Rounded reported values from indexed issuer press release; direct page returned only navigation, no full tables or document hash.",
+    "Issuer reports higher working capital and capital expenditure as factors in lower FCF; adjusted FCF definition must be checked.",
+    "No comparable prior numeric amounts from this extract."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "adjusted_issuer_fcf",
+   "period_end": "2026-06-30",
+   "published_at": null,
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 0.2
+  },
+  {
+   "details": {
+    "source_locator": "Issuer release, key facts for H1 2026"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Rounded reported values from indexed issuer press release; direct page returned only navigation, no full tables or document hash.",
+    "Issuer reports higher working capital and capital expenditure as factors in lower FCF; adjusted FCF definition must be checked.",
+    "No comparable prior numeric amounts from this extract."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "net_debt_ebitda",
+   "period_end": "2026-06-30",
+   "published_at": null,
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "GMKN",
+   "unit": "ratio",
+   "value": 1.3
+  },
+  {
+   "details": {
+    "source_locator": "Issuer release, key facts for H1 2026"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Rounded reported values from indexed issuer press release; direct page returned only navigation, no full tables or document hash.",
+    "Issuer reports higher working capital and capital expenditure as factors in lower FCF; adjusted FCF definition must be checked.",
+    "No comparable prior numeric amounts from this extract."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "net_debt",
+   "period_end": "2026-06-30",
+   "published_at": null,
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 9.1
+  },
+  {
+   "details": {
+    "source_locator": "Issuer release, key facts for H1 2026"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Rounded reported values from indexed issuer press release; direct page returned only navigation, no full tables or document hash.",
+    "Issuer reports higher working capital and capital expenditure as factors in lower FCF; adjusted FCF definition must be checked.",
+    "No comparable prior numeric amounts from this extract."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "cash_operating_expenses",
+   "period_end": "2026-06-30",
+   "published_at": null,
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 3.2
+  },
+  {
+   "details": {
+    "source_locator": "Issuer release, key facts for H1 2026"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Rounded reported values from indexed issuer press release; direct page returned only navigation, no full tables or document hash.",
+    "Issuer reports higher working capital and capital expenditure as factors in lower FCF; adjusted FCF definition must be checked.",
+    "No comparable prior numeric amounts from this extract."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "net_working_capital",
+   "period_end": "2026-06-30",
+   "published_at": null,
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 3.4
+  },
+  {
+   "details": {
+    "source_locator": "Issuer release, key facts for H1 2026"
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_indexed_source_evidence_2026_12_19.json",
+   "evidence_sha256": "b1dc0dc36841d84fac049dbf779d2391401aaadd8cf8133abf055022f15b64a5",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Rounded reported values from indexed issuer press release; direct page returned only navigation, no full tables or document hash.",
+    "Issuer reports higher working capital and capital expenditure as factors in lower FCF; adjusted FCF definition must be checked.",
+    "No comparable prior numeric amounts from this extract."
+   ],
+   "method": "issuer_published_material_search_index_extract",
+   "metric": "capex",
+   "period_end": "2026-06-30",
+   "published_at": null,
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "issuer_indexed_values_matched_full_source_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 1.4
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Indexed issuer release text accessible through web search. Direct page and PDF retrieval unavailable; no byte hash or visual verification.",
+    "Bank group N20.0 differs from total capital ratio; book value per share definition requires footnote review."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "net_income",
+   "period_end": "2026-09-30",
+   "published_at": "2026-10-28",
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "SBER",
+   "unit": "billion RUB",
+   "value": 1529.9
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Indexed issuer release text accessible through web search. Direct page and PDF retrieval unavailable; no byte hash or visual verification.",
+    "Bank group N20.0 differs from total capital ratio; book value per share definition requires footnote review."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "roe",
+   "period_end": "2026-09-30",
+   "published_at": "2026-10-28",
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "SBER",
+   "unit": "percent",
+   "value": 24
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Indexed issuer release text accessible through web search. Direct page and PDF retrieval unavailable; no byte hash or visual verification.",
+    "Bank group N20.0 differs from total capital ratio; book value per share definition requires footnote review."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "net_interest_margin",
+   "period_end": "2026-09-30",
+   "published_at": "2026-10-28",
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "SBER",
+   "unit": "percent",
+   "value": 6.6
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Indexed issuer release text accessible through web search. Direct page and PDF retrieval unavailable; no byte hash or visual verification.",
+    "Bank group N20.0 differs from total capital ratio; book value per share definition requires footnote review."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "cost_of_risk",
+   "period_end": "2026-09-30",
+   "published_at": "2026-10-28",
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "SBER",
+   "unit": "percent",
+   "value": 1.1
+  },
+  {
+   "details": {
+    "quarter_change_pp": -1.4
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Indexed issuer release text accessible through web search. Direct page and PDF retrieval unavailable; no byte hash or visual verification.",
+    "Bank group N20.0 differs from total capital ratio; book value per share definition requires footnote review."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "capital_adequacy_N20_0",
+   "period_end": "2026-09-30",
+   "published_at": "2026-10-28",
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "SBER",
+   "unit": "percent",
+   "value": 13.7
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Indexed issuer release text accessible through web search. Direct page and PDF retrieval unavailable; no byte hash or visual verification.",
+    "Bank group N20.0 differs from total capital ratio; book value per share definition requires footnote review."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "net_interest_income",
+   "period_end": "2026-09-30",
+   "published_at": "2026-10-28",
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "SBER",
+   "unit": "billion RUB",
+   "value": 3158.8
+  },
+  {
+   "details": {
+    "comparison_date": "2025-12-31",
+    "comparison_value": 369.5
+   },
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:7707083893",
+   "limitations": [
+    "Indexed issuer release text accessible through web search. Direct page and PDF retrieval unavailable; no byte hash or visual verification.",
+    "Bank group N20.0 differs from total capital ratio; book value per share definition requires footnote review."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "book_value_per_share",
+   "period_end": "2026-09-30",
+   "published_at": "2026-10-28",
+   "source": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "SBER",
+   "unit": "RUB/share",
+   "value": 398.5
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Indexed issuer release text accessible, direct page returned only shell. Rounded reported values; no full comparative financial tables or verified document bytes."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "revenue",
+   "period_end": "2026-06-30",
+   "published_at": "2026-07-31",
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 8.3
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Indexed issuer release text accessible, direct page returned only shell. Rounded reported values; no full comparative financial tables or verified document bytes."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "ebitda",
+   "period_end": "2026-06-30",
+   "published_at": "2026-07-31",
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 3.9
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Indexed issuer release text accessible, direct page returned only shell. Rounded reported values; no full comparative financial tables or verified document bytes."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "ebitda_margin",
+   "period_end": "2026-06-30",
+   "published_at": "2026-07-31",
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "GMKN",
+   "unit": "percent",
+   "value": 47
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Indexed issuer release text accessible, direct page returned only shell. Rounded reported values; no full comparative financial tables or verified document bytes."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "issuer_fcf",
+   "period_end": "2026-06-30",
+   "published_at": "2026-07-31",
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 1.2
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Indexed issuer release text accessible, direct page returned only shell. Rounded reported values; no full comparative financial tables or verified document bytes."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "adjusted_issuer_fcf",
+   "period_end": "2026-06-30",
+   "published_at": "2026-07-31",
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 0.2
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Indexed issuer release text accessible, direct page returned only shell. Rounded reported values; no full comparative financial tables or verified document bytes."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "net_debt_ebitda",
+   "period_end": "2026-06-30",
+   "published_at": "2026-07-31",
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "GMKN",
+   "unit": "ratio",
+   "value": 1.3
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Indexed issuer release text accessible, direct page returned only shell. Rounded reported values; no full comparative financial tables or verified document bytes."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "net_debt",
+   "period_end": "2026-06-30",
+   "published_at": "2026-07-31",
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 9.1
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Indexed issuer release text accessible, direct page returned only shell. Rounded reported values; no full comparative financial tables or verified document bytes."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "capex",
+   "period_end": "2026-06-30",
+   "published_at": "2026-07-31",
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 1.4
+  },
+  {
+   "details": {},
+   "document_sha256": null,
+   "eligible": false,
+   "evidence_file": "issuer_release_text_evidence_2026_12_19.json",
+   "evidence_sha256": "fd96d0879bad69cc1d9315207bb0314113dc6fa4e0e50a8169091ade193967ba",
+   "issuer_key": "INN:8401005730",
+   "limitations": [
+    "Indexed issuer release text accessible, direct page returned only shell. Rounded reported values; no full comparative financial tables or verified document bytes."
+   ],
+   "method": "issuer_release_indexed_text",
+   "metric": "net_working_capital",
+   "period_end": "2026-06-30",
+   "published_at": "2026-07-31",
+   "source": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+   "status": "primary_release_indexed_text_matched_full_report_pending",
+   "ticker": "GMKN",
+   "unit": "billion USD",
+   "value": 3.4
+  }
+ ],
+ "research_only": true,
+ "trading_enabled": false
+}

@@ -101,3 +101,13 @@ class TestCashflows(unittest.TestCase):
         with self.assertRaises(ValueError):
             discover(client)
         self.assertEqual(client.get.call_count,1)
+
+    def test_issuer_definitions_are_separate(self):
+        from portfolio_engine.cashflows.issuers import collect
+        data = collect(Path("portfolio_engine/fundamentals"))
+        metrics = {r["metric"]:r for r in data["observations"]
+                   if r["ticker"] == "GMKN" and r["published_at"] == "2026-07-31"}
+        self.assertIn("issuer_fcf",metrics)
+        self.assertIn("adjusted_issuer_fcf",metrics)
+        self.assertNotIn("operating_cash_flow",metrics)
+        self.assertFalse(any(r["eligible"] for r in data["observations"]))
