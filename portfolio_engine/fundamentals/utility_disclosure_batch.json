@@ -140,7 +140,8 @@
           -612
         ]
       },
-      "cashflow": null
+      "cashflow": null,
+      "index": "https://www.e-disclosure.ru/portal/files.aspx?id=7234&type=4"
     },
     {
       "ticker": "FEES",
@@ -169,7 +170,37 @@
       },
       "index": "https://www.e-disclosure.ru/portal/files.aspx?id=379&type=4",
       "latest_index_period": "2026-06-30",
-      "cashflow": null
+      "cashflow": null,
+      "secondary_interim": {
+        "period_end": "2026-06-30",
+        "prior_period_end": "2025-06-30",
+        "unit": "billion RUB",
+        "source": "https://finolive.ru/blog/rosseti-001r-28r-razbor-razmeshcheniya",
+        "status": "secondary_unverified",
+        "revenue": [
+          836,
+          981.5
+        ],
+        "profit": [
+          121.3,
+          176
+        ],
+        "ocf": [
+          246,
+          301.3
+        ],
+        "capex": [
+          234.9,
+          279.1
+        ],
+        "residual": [
+          11.1,
+          22.2
+        ],
+        "reported_ttm_residual": -5.9,
+        "advance_receipts": 52.8,
+        "limitations": "Interest reportedly included in OCF; lease and advance classification unverified; not FCFE"
+      }
     },
     {
       "ticker": "TGKA",
@@ -182,7 +213,9 @@
         "ebitda": 18.3,
         "group_profit": 5.3
       },
-      "cashflow": null
+      "cashflow": null,
+      "index": "https://e-disclosure.ru/portal/files.aspx?id=7263&type=4",
+      "issuer_index": "https://www.tgc1.ru/ir/reports/"
     }
   ],
   "fair_value": null
