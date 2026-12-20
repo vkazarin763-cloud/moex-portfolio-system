@@ -77,6 +77,8 @@ jobs:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
       - name: Assemble evidence cards
         run: python -m portfolio_engine.fundamentals.integrated_issuer_research
+      - name: Unified official report discovery
+        run: python -m portfolio_engine.data.unified_report_discovery
       - name: Portfolio research diagnostics
         run: python -m portfolio_engine.fundamentals.portfolio_research_engine
       - name: Publish coverage
@@ -88,6 +90,7 @@ jobs:
           path: |
             integrated_issuer_research.json
             integrated_issuer_research.md
+            unified_report_discovery.json
             portfolio_research_engine.json
             portfolio_research_engine.md
           retention-days: 7
