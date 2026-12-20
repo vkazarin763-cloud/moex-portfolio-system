@@ -3,6 +3,13 @@ name: Impulse Hunter - Live observer
 on:
   workflow_dispatch:
     inputs:
+      universe:
+        description: "3 = validated baseline; 10 = experimental subscription load"
+        type: choice
+        options:
+          - "3"
+          - "10"
+        default: "3"
       observation_seconds:
         description: "0 = offline tests only; 120/600/1200 = live seconds (free quota only)"
         type: choice
@@ -53,6 +60,7 @@ jobs:
       - name: Run bounded observer
         if: inputs.observation_seconds != '0'
         env:
+          IMPULSE_UNIVERSE: ${{ inputs.universe }}
           IMPULSE_OBSERVE_SECONDS: ${{ inputs.observation_seconds }}
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
           PYTHONUNBUFFERED: "1"
