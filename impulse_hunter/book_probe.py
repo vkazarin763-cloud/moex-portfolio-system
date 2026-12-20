@@ -56,6 +56,13 @@ class BookProbe:
             c["max_receive_gap_ms"] = max(c["max_receive_gap_ms"],
                 round(1000 * (observed-self.last_received)))
         self.last_received = observed
+        if snapshot and not rows:
+            # Empty outside trading hours. Invalidate previous depth but keep
+            # listening. A delta without a new seed still requires resync.
+            self.levels = None
+            self.last_event = None
+            c["empty_snapshots"] += 1
+            return
         parsed = []
         stamps = []
         bad = not rows or len(rows) > MAX_ROWS

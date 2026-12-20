@@ -160,6 +160,7 @@ def main():
                     nonlocal recovering
                     had_book = probe.levels is not None
                     eligible = probe.stats["paper_eligible_frames"]
+                    empty_before = probe.stats["empty_snapshots"]
                     invalid = False
                     def on_frame(result, snapshot, valid):
                         nonlocal invalid, recovering
@@ -170,6 +171,12 @@ def main():
                             probe.stats["resync_recovered"] += 1
                             recovering = False
                     probe.response(response, observed, symbol, on_frame)
+                    if (probe.stats["empty_snapshots"] > empty_before
+                            and probe.levels is None and response.order_book
+                            and response.order_book[-1].symbol == symbol
+                            and response.order_book[-1].is_data_snapshot
+                            and not response.order_book[-1].rows):
+                        return False
                     # Allow a replacement snapshot in the same response, but
                     # do not continue on a broken reconstruction.
                     if invalid and (probe.levels is None or not probe.usable()):

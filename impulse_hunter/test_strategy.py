@@ -97,3 +97,18 @@ class StrategyTest(unittest.TestCase):
         self.frame(102)
         self.frame(102, 110)
         self.assertEqual(self.p.close()["strategy"]["counts"]["censored"], 1)
+
+    def test_empty_snapshot_invalidates_without_fill(self):
+        from book_probe import BookProbe, dec
+        probe = BookProbe()
+        rows = [(side, dec(price), dec("1"), 3, "", 101)
+                for side, price in (("buy_size", "100"), ("sell_size", "100.1"))]
+        probe.frame(rows, True, 101)
+        self.assertTrue(probe.usable())
+        self.enter()
+        result = probe.frame([], True, 102)
+        self.p.frame("S", 102, result, True, probe.usable())
+        self.assertEqual(self.log[0]["status"], "censored")
+        self.assertEqual(probe.stats["empty_snapshots"], 1)
+        self.assertIsNone(probe.frame(rows, False, 103))
+        self.assertFalse(probe.usable())
