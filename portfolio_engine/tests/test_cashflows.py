@@ -51,3 +51,53 @@ class TestCashflows(unittest.TestCase):
         self.assertEqual([x["matched_research_proxy"] for x in data["summary"].values()],[100,95])
         with self.assertRaises(ValueError):
             build(parts,checks["records"]*2)
+
+    def test_public_json_refresh(self):
+        from datetime import datetime, timezone
+        from portfolio_engine.cashflows.refresh import extract
+        now = datetime(2026,12,1,tzinfo=timezone.utc)
+        record = {"organizationInfo":{"inn":"0123456789"},"period":"2025",
+                  "publishedCorrectionDate":"2026-03-19","typeCorrections":[{"type":12,
+                  "correction":{"periodType":12,"id":2,"fundsMovement":{"okud":"0710005","current4100":17}}}]}
+        def fetch(rows):
+            return extract(rows,"INN:0123456789",31,"a"*64,{}, {},now)
+        row = fetch([record])[0]
+        self.assertIsNone(row["metrics"]["operating_cash_flow"]["unit"])
+        self.assertFalse(row["eligible"])
+        self.assertEqual(row["published_at"],"2026-03-19")
+        self.assertEqual(row["status"],"new_period")
+        with self.assertRaises(ValueError):
+            fetch([record,record])
+        record["organizationInfo"]["inn"]="1234567890"
+        with self.assertRaises(ValueError):
+            fetch([record])
+
+    def test_stop_on_quota(self):
+        from unittest.mock import patch
+        from portfolio_engine.cashflows.refresh import batch
+        with patch("portfolio_engine.cashflows.refresh.get",side_effect=RuntimeError("HTTP 429")) as http:
+            old={(str(i),2025):dict(organization_id=i) for i in range(1,6)}
+            data=batch(old,{},0,5,None)
+            self.assertEqual(http.call_count,1)
+            self.assertEqual(data["records"],[])
+            self.assertEqual(data["errors"],{"1":"HTTP 429"})
+
+    def test_cache_integrity(self):
+        from tempfile import TemporaryDirectory
+        from portfolio_engine.cashflows.rfsd import verify
+        with TemporaryDirectory() as d:
+            p = Path(d)/"file"
+            p.write_bytes(b"abc")
+            with self.assertRaises(ValueError):
+                verify(p,2025,{2025:(3,"0"*64)})
+
+    def test_dataset_licence_change(self):
+        from unittest.mock import Mock
+        from portfolio_engine.cashflows.rfsd import discover
+        client=Mock()
+        client.get.return_value.status_code=200
+        client.get.return_value.content=b"{}"
+        client.get.return_value.json.return_value={"sha":"a"*40,"cardData":{"license":"unknown"}}
+        with self.assertRaises(ValueError):
+            discover(client)
+        self.assertEqual(client.get.call_count,1)

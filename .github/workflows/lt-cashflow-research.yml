@@ -24,6 +24,7 @@ jobs:
           python -m portfolio_engine.cashflows.export ledger.json report
           diff -q docs/portfolio/data/cashflow.csv report/cashflow.csv
           diff -q docs/portfolio/data/changes.csv report/changes.csv
+          diff -q docs/portfolio/data/metrics.csv report/metrics.csv
       - uses: actions/upload-artifact@v4
         with:
           name: historical-cashflow-ledger

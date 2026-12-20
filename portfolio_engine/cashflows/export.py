@@ -11,6 +11,18 @@ def export(ledger, directory):
     if ledger["trading_enabled"] is not False:
         raise ValueError("Invalid input")
     matched = {}
+    with (directory/"metrics.csv").open("w",newline="",encoding="utf-8") as file:
+        out = csv.writer(file, lineterminator="\n")
+        out.writerow(["issuer","tickers","basis","from","to","metric","value","currency","unit",
+                      "original_scale_verified","method","comparison","published_correction_date",
+                      "source","sha256","filing_url","correction_id","extracted_at","eligible"])
+        for r in ledger["observations"]:
+            filing = r["filing"] or {}
+            for name,m in sorted(r["metrics"].items()):
+                out.writerow([r["issuer_key"]," ".join(r["tickers"]),r["basis"],r["period_start"],
+                              r["period_end"],name,m["value"],r["currency"],r["unit"],False,
+                              m["method"],m["comparison"],m["published_at"],r["source"],r["sha256"],
+                              filing.get("url"),filing.get("correction_id"),r["extracted_at"],False])
     with (directory/"cashflow.csv").open("w",newline="",encoding="utf-8") as file:
         out = csv.writer(file, lineterminator="\n")
         out.writerow(["issuer","tickers","basis","from","to","status","unit","original_scale_verified",
