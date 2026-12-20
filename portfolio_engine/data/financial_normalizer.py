@@ -172,6 +172,8 @@ def main():
             "No conversion between currencies; scale only. Signed cash rows preserve source signs; no net debt or FCFE inference.",
             "All observations require table scope, accounting definition, comparative-period and arithmetic checks before financial model use."]}
     Path("normalized_financial_candidates.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+    for row in rows[:80]:
+        print("NORMALIZED_FACT",json.dumps(row,ensure_ascii=False),flush=True)
     print("FINANCIAL_NORMALIZER",json.dumps(counts),flush=True)
     print("NORMALIZER_GAPS",json.dumps(dict(gaps)),flush=True)
 def selftest():
