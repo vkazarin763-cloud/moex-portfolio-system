@@ -73,6 +73,76 @@
       ],
       "ocf": null,
       "eligible": false
+    },
+    {
+      "ticker": "GMKN",
+      "status": "official_consolidated_release_with_secondary_fcf",
+      "period_end": "2026-06-30",
+      "unit": "billion USD",
+      "source_url": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+      "metrics": {
+        "revenue": 8.3,
+        "ebitda": 3.9,
+        "ebitda_margin_pct": 47,
+        "capex": 1.4,
+        "working_capital": 3.4,
+        "net_debt_ebitda": 1.3
+      },
+      "secondary": {
+        "source_url": "https://www.interfax.ru/business/1106828",
+        "reported_fcf": 1.2,
+        "adjusted_fcf": 0.2,
+        "net_debt": 9.1
+      },
+      "eligible": false
+    },
+    {
+      "ticker": "CHMF",
+      "status": "secondary_unverified",
+      "period_end": "2026-09-30",
+      "unit": "billion RUB",
+      "source_url": "https://bf.arsagera.ru/chernaya_metallurgiya_dobycha_uglya_i_zheleznoj_rudy/severstal/itogi-9-mes-2026-g-pik-kapeksa-proiden-no-dividendy-ostaiutsia-pod-voprosom?page=3",
+      "metrics": {
+        "revenue": 488.4,
+        "profit": 19.3,
+        "reported_fcf": -27.6,
+        "investment": 77.2,
+        "working_capital_outflow": 14.5
+      },
+      "quarter": {
+        "source_url": "https://ww1.metalinfo.ru/ru/news/189022",
+        "reported_fcf": 42.618,
+        "investment": 23.183,
+        "ebitda": 39.981,
+        "profit": 15.174
+      },
+      "eligible": false
+    },
+    {
+      "ticker": "MAGN",
+      "status": "official_operating_release_financial_rows_pending",
+      "period_end": "2026-09-30",
+      "unit": "thousand tonnes",
+      "source_url": "https://mmk.ru/upload/news_docs/Trading_update_Q3_2026_RUS.pdf",
+      "periods": [
+        "2025-09-30",
+        "2026-09-30"
+      ],
+      "metrics": {
+        "steel_production": [
+          7616,
+          8181
+        ],
+        "steel_sales": [
+          7396,
+          7880
+        ],
+        "premium_sales": [
+          2972,
+          3301
+        ]
+      },
+      "eligible": false
     }
   ]
 }
