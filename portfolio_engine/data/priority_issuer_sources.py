@@ -6,7 +6,7 @@ from portfolio_engine.data.issuer_disclosure_inventory import scan
 # Candidate investor index routes, not verified report URLs.
 SOURCES={
  "OZON":("https://ir.ozon.com/financials/",{"ir.ozon.com"}),
- "MOEX":("https://www.moex.com/s1346",{"www.moex.com","moex.com"}),
+ "MOEX":("https://www.moex.com/s1347",{"www.moex.com","moex.com"}),
  "KMAZ":("https://kamaz.ru/investors-and-shareholders/",{"kamaz.ru","www.kamaz.ru"}),
  "RENI":("https://www.renins.ru/investors/",{"renins.ru","www.renins.ru"}),
  "ASTR":("https://astra.ru/investors/",{"astra.ru","www.astra.ru"}),
