@@ -97,13 +97,15 @@ def main():
                 "same_period_cash_recalculation":market["cash_research_recalculated"] if market and market["financial_period_end"]==x["period_end"] else None,
                 "financial_baseline_changed":False,"macro_impact":"not_quantified"},
             "analyst":{"status":analyst["status"],"provider":analyst["provider"],"model":analyst["model"],
-                "review":analyst["review"],"disclosure_tasks":tasks.get(t,[])} if analyst else None,
+                "review":analyst["review"],"disclosure_tasks":tasks.get(t,[]),
+                "reused_from_run":analyst.get("reused_from_run"),"reviewed_at":analyst.get("reviewed_at")} if analyst else None,
             "research_actions":list(dict.fromkeys(actions)),"score":None,"fair_value":None,"investment_signal":None,"portfolio_allocation":None})
     counts={"issuers":len(rows),"sector_research":sum(bool(r["sector"]) for r in rows),
         "annual_scenarios":sum(bool((r["annual_cash_research"] or {}).get("scenarios")) for r in rows),
         "annual_partial":sum(bool(r["annual_cash_research"]) and not (r["annual_cash_research"] or {}).get("scenarios") for r in rows),
         "conditional_valuation":sum(bool(r["valuation"]["scenarios"]) for r in rows),
         "analyst_hypotheses":sum(bool(r["analyst"]) for r in rows),
+        "historical_analyst_reviews":sum(bool((r["analyst"] or {}).get("reused_from_run")) for r in rows),
         "news_review":sum(bool(r["current_context"]["review_topics"]) for r in rows),
         "verified_fair_values":0}
     out={"research_only":True,"trading_enabled":False,"observed_at":datetime.now(timezone.utc).isoformat(),
