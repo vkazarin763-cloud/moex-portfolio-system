@@ -77,7 +77,8 @@ def observe_stream(label, rpc, make_request, handle, deadline, on_disconnect=Non
             call = rpc(make_request(), timeout=remaining)
             for response in call:
                 stats["messages"] += 1
-                handle(response, now())
+                if handle(response, now()) is True:
+                    failures = 0  # verified fresh book after recovery
                 if time.monotonic() >= deadline:
                     break
         except BookResyncNeeded:
@@ -104,7 +105,7 @@ def observe_stream(label, rpc, make_request, handle, deadline, on_disconnect=Non
             break
         failures += 1
         stats["early_ends"] += 1
-        if failures >= 3:
+        if failures >= 3 or stats["connections"] >= 8:
             stats["retry_limit"] += 1
             break
         pause = min(2 ** (failures - 1), max(0, deadline - time.monotonic()))
@@ -158,6 +159,7 @@ def main():
                 def handle(response, observed):
                     nonlocal recovering
                     had_book = probe.levels is not None
+                    eligible = probe.stats["paper_eligible_frames"]
                     invalid = False
                     def on_frame(result, snapshot, valid):
                         nonlocal invalid, recovering
@@ -175,6 +177,7 @@ def main():
                         emit("book_resync", symbol=symbol, at=iso(observed),
                              previously_seeded=had_book)
                         raise BookResyncNeeded()
+                    return probe.stats["paper_eligible_frames"] > eligible and probe.usable()
                 return observe_stream("order_book:" + symbol,
                                       client.market_data.SubscribeOrderBook,
                                       request, handle, deadline, disconnect)

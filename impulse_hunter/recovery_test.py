@@ -39,6 +39,18 @@ def self_test():
     calls, resets, stats = run(True, False)
     assert len(calls) == 3 and all(c.cancelled for c in calls)
     assert stats["retry_limit"] == 1 and stats["resync_requests"] == 3
+    # Recovered streams get a fresh consecutive failure budget, with a hard cap.
+    def healthy_then_gap(response, observed):
+        if not response:
+            raise BookResyncNeeded()
+        return True
+    class Recovered(Call):
+        def __iter__(self):
+            return iter([True, False])
+    with patch("observer.time.sleep"), patch("observer.emit"):
+        stats = observe_stream("test", lambda request, timeout: Recovered(),
+                               lambda: None, healthy_then_gap, time.monotonic()+60)
+    assert stats["connections"] == 8 and stats["retry_limit"] == 1
     print("bounded book recovery self-test OK")
 
 if __name__ == "__main__":
