@@ -23,10 +23,10 @@ def main():
     selected=[]
     for i,page in enumerate(pages):
         lower=page.lower()
-        if i<2 or ("денежных средств" in lower and "операционной деятельности" in lower and "инвестиционной деятельности" in lower):
+        if i<2 or 5<=i<=12 or ("денежных средств" in lower and "операционной деятельности" in lower and "инвестиционной деятельности" in lower):
             selected.append({"page":i+1,"text":page[:14000]})
-    out={"research_only":True,"trading_enabled":False,"ticker":"PLZL","source_url":URL,"source_sha256":EXPECTED,"status":"candidate_text_requires_review","pages":selected,"financial_inputs_changed":False}
+    out={"research_only":True,"trading_enabled":False,"ticker":"PLZL","source_url":URL,"source_sha256":EXPECTED,"status":"income_balance_notes_candidates_cashflow_statement_not_located","pages":selected,"financial_inputs_changed":False}
     Path("polyus_cashflow_candidates.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
     print("POLYUS_CASHFLOW_CANDIDATES",json.dumps(out,ensure_ascii=False),flush=True)
-    if len(selected)<3: raise SystemExit("Cashflow page not located")
+    if len(selected)<3: raise SystemExit("Financial statement pages not located")
 if __name__=="__main__": main()
