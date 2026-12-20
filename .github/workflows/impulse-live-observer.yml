@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # Only this workflow needs to be promoted to main.
-          ref: ${{ github.ref != 'refs/heads/research/impulse-paper-automation' && '27561520f6299bc3551ab8ed9a29221d156210b4' || github.sha }}
+          ref: ${{ github.ref != 'refs/heads/research/impulse-paper-automation' && 'e8820220646bfbc070bc0531dfd0a3a84a07b5cb' || github.sha }}
           sparse-checkout: impulse_hunter
           persist-credentials: false
       - uses: actions/setup-python@v5
