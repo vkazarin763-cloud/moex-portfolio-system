@@ -3,6 +3,7 @@
 Two interpretations are deliberately measured separately. Never feed an
 unverified reconstruction into PaperStudy. Row timestamps are event times,
 not proof that an unchanged level is stale. No raw depth or mpid is logged.
+Only consistent, fresh reconstructed deltas may be emitted for paper research.
 """
 from collections import Counter
 from decimal import Decimal, InvalidOperation
@@ -44,6 +45,10 @@ class BookProbe:
         c["frames"] += 1
         c["snapshots" if snapshot else "updates"] += 1
         c["rows"] += len(rows)
+        if self.last_received is not None and observed-self.last_received > 30:
+            self.levels = None
+            self.last_event = None
+            c["receive_gap_reset"] += 1
         if self.last_received is not None:
             c["max_receive_gap_ms"] = max(c["max_receive_gap_ms"],
                 round(1000 * (observed-self.last_received)))
@@ -55,6 +60,7 @@ class BookProbe:
             c["action_" + str(action)] += 1
             if stamp is None or not isfinite(stamp):
                 c["rows_without_time"] += 1
+                bad = True
             elif stamp > observed:
                 c["rows_future_time"] += 1
                 bad = True
@@ -128,12 +134,30 @@ class BookProbe:
             c["fresh_reconstructed_hypothesis"] += 1
             if full is not None:
                 c["hypotheses_agree" if reconstructed == full else "hypotheses_disagree"] += 1
+                if reconstructed != full:
+                    self.levels = None
+                    return None
+            bid, ask = reconstructed
+            # Positive size at top is already required; units/lot remain unverified.
+            b, a = float(bid), float(ask)
+            if isfinite(b) and isfinite(a) and b > 0 and a > b:
+                c["paper_eligible_frames"] += 1
+                return latest, b, a
+        return None
 
-    def response(self, response, observed, symbol):
+    def response(self, response, observed, symbol, on_frame=None):
+        if 'error' in response.DESCRIPTOR.fields_by_name and response.HasField('error') and response.error.code:
+            self.stats['provider_errors'] += 1
+            self.reset()
+            if on_frame:
+                on_frame(None, False, False)
+            raise RuntimeError('order_book_provider_error')
         for book in response.order_book:
             if book.symbol != symbol:
                 self.stats["unexpected_symbol"] += 1
                 self.reset()
+                if on_frame:
+                    on_frame(None, False, False)
                 continue
             rows = []
             for row in book.rows:
@@ -143,7 +167,10 @@ class BookProbe:
                 rows.append((side, dec(row.price.value),
                              dec(getattr(row, side).value) if side else None,
                              int(row.action), row.mpid, t))
-            self.frame(rows, bool(book.is_data_snapshot), observed.timestamp())
+            snapshot = bool(book.is_data_snapshot)
+            result = self.frame(rows, snapshot, observed.timestamp())
+            if on_frame:
+                on_frame(result, snapshot, self.levels is not None and top(self.levels) is not None)
 
     def summary(self):
         return dict(self.stats)
