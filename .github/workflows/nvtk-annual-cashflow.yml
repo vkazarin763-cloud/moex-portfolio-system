@@ -1,0 +1,26 @@
+name: NVTK annual cashflow
+on:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/nvtk-annual-cashflow.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: |
+          set -eu
+          mkdir evidence
+          curl --fail --silent --show-error --proto '=https' --max-time 90 --max-filesize 30000000 'https://www.novatek.ru/common/upload/doc/Novatek_FS_12m2025_RUS.pdf' -o evidence/annual.pdf
+          sha256sum evidence/annual.pdf
+          pdftotext -layout evidence/annual.pdf evidence/annual.txt
+          python -c 'from pathlib import Path; pages=Path("evidence/annual.txt").read_text().split("\f"); matches=[(i,p) for i,p in enumerate(pages,1) if "503 328" in p or "503,328" in p or "503328" in p]; print("MATCHES", [i for i,p in matches]); [print("PAGE",i,p) for i,p in matches]; assert matches'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nvtk-annual-evidence
+          path: evidence/
