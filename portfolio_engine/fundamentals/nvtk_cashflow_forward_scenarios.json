@@ -1,0 +1,47 @@
+{
+  "ticker": "NVTK",
+  "research_only": true,
+  "trading_enabled": false,
+  "eligible_for_valuation": false,
+  "unit": "million RUB",
+  "source_ledger": "issuer_cash_capacity_evidence_2026_12_20.json",
+  "base_period_end": "2026-06-30",
+  "scenario_period_end": "2027-06-30",
+  "base": {
+    "ocf": 479888,
+    "capex": 165554,
+    "residual": 314334,
+    "reported_net_debt": -43511
+  },
+  "rows": [
+    {
+      "id": "stress",
+      "ocf_multiplier": 0.9,
+      "capex_multiplier": 1.1,
+      "ocf": 431899.2,
+      "capex": 182109.4,
+      "residual": 249789.8
+    },
+    {
+      "id": "reference",
+      "ocf_multiplier": 1,
+      "capex_multiplier": 1,
+      "ocf": 479888,
+      "capex": 165554,
+      "residual": 314334
+    },
+    {
+      "id": "recovery",
+      "ocf_multiplier": 1.1,
+      "capex_multiplier": 1.05,
+      "ocf": 527876.8,
+      "capex": 173831.7,
+      "residual": 354045.1
+    }
+  ],
+  "limitations": [
+    "Analyst-selected mechanical shocks, not management forecasts",
+    "Net debt definition not independently reconciled; no financing bridge",
+    "Cash capex residual excludes other investment and financing flows; not FCFE or fair value"
+  ]
+}
