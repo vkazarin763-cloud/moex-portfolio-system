@@ -26,11 +26,13 @@ def extract(raw):
             p=Path(td)/"report.pdf";p.write_bytes(raw)
             s=subprocess.run(["pdftotext","-layout","-f","1","-l","40",str(p),"-"],capture_output=True,timeout=25,check=True).stdout.decode("utf-8")
         hits=[]
-        for i,page in enumerate(s.split("\f"),1):
+        pages=s.split("\f")
+        document_header=pages[0].splitlines()[:35]
+        for i,page in enumerate(pages,1):
             lines=page.splitlines()
             for j,line in enumerate(lines):
                 if PATTERN.search(line):
-                    hits.append({"page":i,"line":j+1,"text":line[:500],"context":lines[max(0,j-2):j+2]})
+                    hits.append({"page":i,"line":j+1,"text":line[:500],"context":lines[max(0,j-2):j+2],"page_header":lines[:min(j,25)],"preceding":lines[max(0,j-12):j],"document_header":document_header})
                     if len(hits)>=100:return "pdf",hits
         return "pdf",hits
     if raw.startswith(b"PK"):
