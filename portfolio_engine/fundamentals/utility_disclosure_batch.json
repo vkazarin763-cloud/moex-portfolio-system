@@ -114,6 +114,75 @@
         "Consolidation perimeter changed",
         "FCF definition not verified"
       ]
+    },
+    {
+      "ticker": "OGKB",
+      "period_end": "2026-09-30",
+      "prior_period_end": "2025-09-30",
+      "unit": "million RUB",
+      "status": "official_consolidated_IFRS_release",
+      "source": "https://www.ogk2.ru/press-tsentr/novosti/vyruchka-pao-ogk-2-po-msfo-za-9-mesyatsev-2026-goda-uvelichilas-na-6-8/",
+      "metrics": {
+        "revenue": [
+          125603,
+          134184
+        ],
+        "ebitda": [
+          8996,
+          11510
+        ],
+        "operating_profit": [
+          -972,
+          2465
+        ],
+        "group_profit": [
+          -48,
+          -612
+        ]
+      },
+      "cashflow": null
+    },
+    {
+      "ticker": "FEES",
+      "period_end": "2025-12-31",
+      "prior_period_end": "2024-12-31",
+      "unit": "billion RUB",
+      "status": "official_consolidated_IFRS_release",
+      "source": "https://www.rosseti.ru/press-center/news/pao-rosseti-obyavlyaet-finansovye-rezultaty-za-2025-god-po-msfo-i-rsbu/",
+      "metrics": {
+        "revenue": [
+          1505.7,
+          1834
+        ],
+        "adjusted_ebitda": [
+          422,
+          555.7
+        ],
+        "group_profit": [
+          -116.9,
+          203.4
+        ],
+        "reported_debt": [
+          741.8,
+          829.7
+        ]
+      },
+      "index": "https://www.e-disclosure.ru/portal/files.aspx?id=379&type=4",
+      "latest_index_period": "2026-06-30",
+      "cashflow": null
+    },
+    {
+      "ticker": "TGKA",
+      "period_end": "2026-09-30",
+      "unit": "billion RUB",
+      "status": "secondary_unverified",
+      "source": "https://itek.ru/news/tri-energokompanii-rossii-podveli-itogi-razbros-ot-ubytka-do-rosta-v-2-3-raza/",
+      "metrics": {
+        "revenue": 96.8,
+        "ebitda": 18.3,
+        "group_profit": 5.3
+      },
+      "cashflow": null
     }
   ],
   "fair_value": null
