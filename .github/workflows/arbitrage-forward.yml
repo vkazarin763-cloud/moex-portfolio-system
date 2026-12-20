@@ -1,0 +1,62 @@
+name: Arbitrage forward paper
+on:
+  push:
+    branches: [feature/arbitrage-schedule]
+    paths: ['.github/workflows/arbitrage-forward.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '47 8,12,15 * * 1-5'
+permissions:
+  contents: read
+concurrency:
+  group: arbitrage-forward
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5c77541bc5fd73bc2dcb5c4491f198f24a926468
+          sparse-checkout: arbitrage
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'websockets>=14,<17' 'psycopg[binary]==3.2.13'
+      - run: python -m unittest discover -s arbitrage/tests
+      - name: Verify frozen paper entry and exit without network credentials
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PYTHON'
+          from arbitrage.tests.test_forward import sample
+          from arbitrage.forward_paper import evaluate, summary
+          rows = [dict(row, pair='test') for row in sample()]
+          report = evaluate(dict(status='ok', run='fixture', units={'test':100}), rows)
+          ticket, = report['models']['test']['tickets']
+          assert ticket['state'] == 'closed' and ticket['net_after_orphan_stress'] > 0
+          print("Synthetic test only", summary(report))
+          PYTHON
+      - name: Finam market window
+        if: github.ref == 'refs/heads/main' && github.event_name != 'push'
+        env:
+          FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
+          WINDOW_SECONDS: ${{ github.event_name == 'schedule' && '300' || '60' }}
+        run: python -m arbitrage.forward
+      - name: Evaluate paper and prepare Telegram preview
+        if: always() && !cancelled() && github.ref == 'refs/heads/main' && hashFiles('forward/capture.json') != ''
+        run: |
+          python -m arbitrage.forward_paper
+          cat forward/telegram.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Archive in Supabase
+        if: always() && !cancelled() && github.ref == 'refs/heads/main' && hashFiles('forward/report.json') != ''
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: python -m arbitrage.forward_store
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled() && github.event_name != 'push'
+        with:
+          name: arbitrage-forward-${{ github.run_attempt }}
+          path: forward/
+          retention-days: 30
