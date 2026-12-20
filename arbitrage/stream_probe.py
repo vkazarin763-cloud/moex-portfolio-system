@@ -61,6 +61,12 @@ async def observe(symbols, seconds, token):
             envelopes.add(tuple(sorted(k for k in message if isinstance(k, str))))
             payload_types.add(type(message.get("payload")).__name__)
             payload = message.get("payload")
+            if isinstance(payload, str):
+                try:
+                    payload = json.loads(payload)
+                except ValueError:
+                    counts["errors"] += 1
+                    continue
             if not isinstance(payload, dict):
                 continue
             # The documented gRPC message shape; WS shape must be validated live.
