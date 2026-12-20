@@ -1,0 +1,78 @@
+"""Bounded public GIR BO probe. RAS only; no consolidated metric promotion."""
+import json,re,time
+from collections import Counter
+from datetime import datetime,timezone
+from hashlib import sha256
+from pathlib import Path
+import requests
+
+BASE="https://bo.nalog.gov.ru"
+MAX_BYTES=12_000_000
+
+def get(session,path,params=None):
+    with session.get(BASE+path,params=params,timeout=(8,20),stream=True,allow_redirects=False) as r:
+        if r.status_code!=200: raise RuntimeError("HTTP "+str(r.status_code))
+        if "json" not in r.headers.get("Content-Type","").lower(): raise ValueError("not_json")
+        raw=bytearray()
+        for chunk in r.iter_content(65536):
+            raw.extend(chunk)
+            if len(raw)>MAX_BYTES: raise ValueError("response_too_large")
+        return json.loads(raw),sha256(raw).hexdigest()
+
+def clean_inn(v):
+    return re.sub(r"</?strong>","",str(v or ""),flags=re.I).strip()
+
+def scan(session,group,now):
+    inn=group["issuer_key"].split(":",1)[1]
+    row={"issuer_key":group["issuer_key"],"tickers":group["tickers"],"status":"unavailable","reports":[]}
+    try:
+        search,h=get(session,"/advanced-search/organizations/search",{"query":inn,"page":0,"size":20})
+        row["search_sha256"]=h
+        if not isinstance(search,dict) or not isinstance(search.get("content"),list): raise ValueError("search_schema")
+        matches=[x for x in search["content"] if clean_inn(x.get("inn"))==inn]
+        if len(matches)!=1:
+            row["status"]="no_exact_match" if not matches else "ambiguous_match"
+            return row
+        x=matches[0]
+        oid=x["id"]
+        if type(oid) is not int or oid<=0: raise ValueError("invalid_organization_id")
+        row.update(organization_id=oid,ogrn=x.get("ogrn"),okved2=x.get("okved2"),name=x.get("shortName"),registry_status=x.get("statusCode"))
+        reports,h=get(session,f"/nbo/organizations/{oid}/bfo/")
+        row["reports_sha256"]=h
+        if not isinstance(reports,list): raise ValueError("reports_schema")
+        for p in reports:
+            if clean_inn((p.get("organizationInfo") or {}).get("inn"))!=inn: continue
+            period=str(p.get("period",""))
+            if not re.fullmatch(r"20\d{2}",period) or not now.year-2<=int(period)<=now.year: continue
+            for item in p.get("typeCorrections") or []:
+                c=item.get("correction") or {}
+                if item.get("type")!=12 or c.get("periodType")!=12 or type(c.get("id")) is not int or c["id"]<=0: continue
+                forms={k:c[k].get("okud") for k in ("balance","financialResult","fundsMovement") if isinstance(c.get(k),dict)}
+                row["reports"].append({"period":period,"correction_id":c["id"],"publication_date":p.get("publishedCorrectionDate"),"correction_number":p.get("publishedCorrectionNumber"),"forms":forms,"basis":"RAS_legal_entity","pdf_url":f"{BASE}/download/bfo/pdf/{oid}?period={period}&detailId={c['id']}"})
+        row["status"]="reports_found" if row["reports"] else "no_recent_annual_forms"
+    except Exception as e:
+        row["error_type"]=type(e).__name__
+        if isinstance(e,RuntimeError) and re.fullmatch(r"HTTP \d{3}",str(e)): row["http_error"]=str(e)
+    return row
+
+def main():
+    raw=Path("issuer_identity_candidates.json").read_bytes()
+    source=json.loads(raw)
+    if source.get("research_only") is not True or source.get("trading_enabled") is not False or source.get("directory_complete") is not True: raise ValueError("Invalid inventory")
+    groups=source["issuer_groups"]
+    instruments={r["secid"]:r for r in source["instruments"]}
+    ordered=sorted(groups,key=lambda g:(min(instruments[t]["listlevel"] for t in g["tickers"]),g["issuer_key"]))
+    rows=[]
+    now=datetime.now(timezone.utc)
+    with requests.Session() as session:
+        session.headers.update({"Accept":"application/json","User-Agent":"MOEX-Portfolio-Research/1.0"})
+        for group in ordered[:10]:
+            r=scan(session,group,now)
+            rows.append(r)
+            print("FNS_PROBE",",".join(r["tickers"]),r["status"],len(r["reports"]),r.get("okved2"),r.get("http_error",""),flush=True)
+            if r.get("http_error") in ("HTTP 401","HTTP 403","HTTP 429"): break
+            time.sleep(1)
+    out={"research_only":True,"trading_enabled":False,"observed_at":now.isoformat(),"identity_sha256":sha256(raw).hexdigest(),"issuer_count":len(groups),"rows":rows,"limitations":["Undocumented public frontend endpoints; schema and access must be checked before scale.","RAS legal entity forms only, not group IFRS. No metrics promoted; report dates and units need validation.","No inference from missing records."] }
+    Path("fns_disclosure_probe.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+    print("FNS_COVERAGE",len(rows),sum(bool(r["reports"]) for r in rows),sum(len(r["reports"]) for r in rows),json.dumps(dict(Counter(r["status"] for r in rows))),flush=True)
+if __name__=="__main__": main()
