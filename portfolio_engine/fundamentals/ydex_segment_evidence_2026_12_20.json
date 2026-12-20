@@ -1,0 +1,87 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "ticker": "YDEX",
+  "retrieved_date": "2026-12-20",
+  "source_url": "https://ir.yandex.ru/financial-releases?report=q3&year=2026",
+  "source_status": "official_unaudited_html_table_reviewed_no_byte_hash",
+  "period_start": "2026-01-01",
+  "period_end": "2026-09-30",
+  "comparison_period_end": "2025-09-30",
+  "unit": "billion RUB",
+  "segments": [
+    {
+      "name": "search_ai",
+      "revenue": 404.7,
+      "prior_revenue": 388.3,
+      "adjusted_ebitda": 183.9,
+      "prior_adjusted_ebitda": 176.3
+    },
+    {
+      "name": "urban_services",
+      "revenue": 648.8,
+      "prior_revenue": 561.2,
+      "adjusted_ebitda": 84.9,
+      "prior_adjusted_ebitda": 40
+    },
+    {
+      "name": "personal_services",
+      "revenue": 202.3,
+      "prior_revenue": 152,
+      "adjusted_ebitda": 5.2,
+      "prior_adjusted_ebitda": 4.4
+    },
+    {
+      "name": "b2b_tech",
+      "revenue": 45.3,
+      "prior_revenue": 34.2,
+      "adjusted_ebitda": 11.6,
+      "prior_adjusted_ebitda": 6.5
+    },
+    {
+      "name": "autonomous_tech",
+      "revenue": 0.4,
+      "prior_revenue": 0.3,
+      "adjusted_ebitda": -18.6,
+      "prior_adjusted_ebitda": -10.5
+    },
+    {
+      "name": "other_services",
+      "revenue": 10,
+      "prior_revenue": 8.9,
+      "adjusted_ebitda": -18.8,
+      "prior_adjusted_ebitda": -22.3
+    }
+  ],
+  "consolidation": {
+    "segment_ebitda_subtotal": 248,
+    "prior_segment_ebitda_subtotal": 194.4,
+    "intersegment_ebitda_effect": 2,
+    "prior_intersegment_ebitda_effect": -1.4,
+    "group_ebitda": 250,
+    "prior_group_ebitda": 193,
+    "group_revenue": 1169.6,
+    "prior_group_revenue": 1005.1
+  },
+  "cash": {
+    "ocf": 226.7,
+    "prior_ocf": 136.4,
+    "ppe_and_intangible_purchase": 114.6,
+    "prior_ppe_and_intangible_purchase": 86.9
+  },
+  "guidance_recheck": {
+    "source_url": "https://ir.yandex.ru/press-releases?id=10-12-2026-01&year=2026",
+    "published_date": "2026-12-10",
+    "fy2026_adjusted_ebitda_approx": 350,
+    "capex_pct_revenue_range_next_few_years": [
+      10,
+      12
+    ],
+    "revenue_forecast_reinstated": false
+  },
+  "limitations": [
+    "Segment and group tables are rounded to 0.1 billion RUB. Reconcile residual explicitly, never force a segment contribution.",
+    "December release restores only adjusted EBITDA guidance, not the previously withdrawn revenue forecast.",
+    "The source is an unaudited issuer release; no full-year 2026 actuals or 2027 management revenue forecast."
+  ]
+}
