@@ -13,9 +13,6 @@ on:
         description: Paper snapshot or isolated rehearsal for 18 December
         options: [paper, test11, test12, test13, test14, test15, test18]
         default: paper
-  push:
-    branches: [main]
-    paths: [.github/workflows/moex-watch.yml]
 permissions:
   contents: read
   actions: read
@@ -31,7 +28,7 @@ jobs:
       - name: Gate window before accessing Finam
         id: gate
         env:
-          MODE: ${{ github.event_name == 'push' && 'test11' || inputs.mode || 'paper' }}
+          MODE: ${{ inputs.mode || 'paper' }}
         run: |
           set -eu
           day=$(TZ=Europe/Moscow date +%F)
@@ -55,7 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY/actions"
-          id=$(gh api "$api/artifacts?name=$ARCHIVE&per_page=100" --jq '[.artifacts[] | select(.expired==false and .workflow_run.head_branch=="main")] | max_by(.id).id // empty')
+          id=$(gh api "$api/artifacts?name=$ARCHIVE&per_page=100" --jq '[.artifacts[] | select(.expired==false and .workflow_run.head_branch=="main")] | max_by(.created_at).id // empty')
           if [[ -n "$id" ]]; then
             gh api "$api/artifacts/$id/zip" > "$RUNNER_TEMP/prev.zip"
             mkdir previous
