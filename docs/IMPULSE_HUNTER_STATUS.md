@@ -83,3 +83,6 @@ Run https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/5062
 
 ## 2026-12-20 — selectable universe
 Added manual universe 3 (default) or 10 (experimental: VKCO SBER YDEX GAZP LKOH T OZON VTBR GMKN ROSN), report uses actual quote keys. Twelve concurrent streams in expanded mode; provider subscription limit and symbol availability not verified. Do not run expanded mode until free quota and concurrent subscription allowance confirmed. No new schedule, no AI, no orders, no purchases. Instant for review. New configuration not yet tested.
+
+## 2026-12-20 — offline validation
+Run 50627702311 job 156219253522 success; all synthetic tests and syntax checks passed, SDK and live observer skipped. This does not verify expanded subscription capacity or live symbol coverage. Next confirm Finam limits before expanded live run. Instant. No API calls or purchases.
