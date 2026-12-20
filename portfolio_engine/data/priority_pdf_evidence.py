@@ -4,6 +4,7 @@ from pathlib import Path
 from hashlib import sha256
 import requests
 SOURCES={
+"MOEX":"https://www.moex.com/media/msfo/summary-micex-rts-fs-3q2026-rus-final.pdf",
 "RUAL":"https://rusal.ru/upload/iblock/c58/1gwd96z0mqgs97uvn21ape5kdb8s9p90/RUSAL-Consolidated-Interim-Condensed-Financial-Statements-for-the-six_month-period-ended-30-June-2026-RUS.pdf",
 "RTKM":"https://www.company.rt.ru/upload/protected/iblock/0d5/c07uajoht0z1dolmq87qzlynu4k0t1p0/RTC_IFRS_Press-release_3q2026_RUS.pdf"}
 def extract(t,url):
@@ -20,7 +21,7 @@ def extract(t,url):
     pages=[]
     for i,p in enumerate(s.split("\f")):
         l=p.lower()
-        if i<2 or (("выручка" in l or "денежных средств" in l) and ("2026" in l and "2025" in l)):
+        if i<2 or (("выручка" in l or "денежных средств" in l or "комиссионные" in l or "процентные доходы" in l) and ("2026" in l and "2025" in l)):
             pages.append({"page":i+1,"text":p[:12000]})
     return {"ticker":t,"url":url,"sha256":sha256(raw).hexdigest(),"status":"candidate_text_review_required","pages":pages[:12]}
 def main():
