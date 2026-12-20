@@ -23,7 +23,7 @@ from arbitrage.finam_probe import SYMBOL, request
 URL = "wss://api.finam.ru/ws"
 
 
-async def observe(symbols, seconds, token, paper=None):
+async def observe(symbols, seconds, token, paper=None, confirmed_file=None):
     from websockets.asyncio.client import connect
 
     counts = {"data": 0, "events": 0, "errors": 0, "snapshots": 0,
@@ -51,6 +51,8 @@ async def observe(symbols, seconds, token, paper=None):
     basis_last = {}
     basis_bounds = {}
     revisions = Counter()
+    top_revisions = Counter()
+    confirmation_counts = {p.name: Counter() for p in pairs}
     checks = {s: Counter() for s in symbols}
     rtts = {s: [] for s in symbols}
 
@@ -73,6 +75,43 @@ async def observe(symbols, seconds, token, paper=None):
                     checks[symbol]["error_" + type(exc).__name__] += 1
                 await asyncio.sleep(.2)
             await asyncio.sleep(4)
+    async def confirm_pairs():
+        from arbitrage.confirmed_basis import confirmed_basis
+
+        async def sample(symbol):
+            start = time.time_ns() // 1_000_000
+            payload, _ = await asyncio.to_thread(request,
+                "/v1/instruments/" + symbol + "/orderbook", token=token)
+            end = time.time_ns() // 1_000_000
+            return rest_fingerprint(symbol, payload), (start, end)
+
+        await asyncio.sleep(4)
+        while pairs:
+            for pair in pairs:
+                syms = (pair.left, pair.right)
+                before = tuple(fingerprint(states[s]) for s in syms)
+                rev = tuple(top_revisions[s] for s in syms)
+                source = tuple(b.timestamp_ms if b else None
+                               for b in (states[s].best() for s in syms))
+                try:
+                    samples = await asyncio.gather(*(sample(s) for s in syms),
+                                                   return_exceptions=True)
+                    if any(isinstance(x, BaseException) for x in samples):
+                        report = {"status": "rest_error"}
+                    else:
+                        report = confirmed_basis(pair, before,
+                            tuple(fingerprint(states[s]) for s in syms),
+                            tuple(x[0] for x in samples), rev,
+                            tuple(top_revisions[s] for s in syms),
+                            tuple(x[1] for x in samples), source)
+                    confirmation_counts[pair.name][report["status"]] += 1
+                    if report["status"] == "consistent_only":
+                        confirmed_file.write(json.dumps(report) + "\n")
+                        confirmed_file.flush()
+                except Exception as exc:
+                    confirmation_counts[pair.name]["error_" + type(exc).__name__] += 1
+                await asyncio.sleep(5)
+
     started = time.monotonic()
     async with connect(URL, open_timeout=10, close_timeout=3,
                        max_size=8_000_000) as socket:
@@ -88,7 +127,7 @@ async def observe(symbols, seconds, token, paper=None):
             await socket.send(json.dumps({"action": "SUBSCRIBE", "type": "ORDER_BOOK",
                                           "data": {"symbol": symbol}, "token": token}))
             await asyncio.sleep(.2)
-        verification = asyncio.create_task(verify())
+        verification = asyncio.create_task(confirm_pairs() if confirmed_file is not None else verify())
         deadline = time.monotonic() + seconds
         while time.monotonic() < deadline:
             try:
@@ -140,6 +179,7 @@ async def observe(symbols, seconds, token, paper=None):
                 if isinstance(rows, list):
                     counts["rows"] += len(rows)
                 symbol = book["symbol"]
+                old_top = fingerprint(states[symbol])
                 received_ms = time.time_ns() // 1_000_000
                 stats[symbol]["messages"] += 1
                 for row in rows if isinstance(rows, list) else ():
@@ -179,6 +219,8 @@ async def observe(symbols, seconds, token, paper=None):
                                     "required field missing", "invalid action",
                                     "nonpositive delta size", "conflicting field aliases"}
                     failures[symbol][reason if reason in safe_reasons else type(exc).__name__] += 1
+                if fingerprint(states[symbol]) != old_top or not states[symbol].ready:
+                    top_revisions[symbol] += 1
             # Only evaluate after applying the complete received envelope.
             if touched:
                 now_ms = time.time_ns() // 1_000_000
@@ -198,6 +240,10 @@ async def observe(symbols, seconds, token, paper=None):
                         basis_bounds[pair.name] = (min(lo, mid), max(hi, mid))
         verification.cancel()
         await asyncio.gather(verification, return_exceptions=True)
+    for name, counters in confirmation_counts.items():
+        if confirmed_file is not None:
+            print(json.dumps({"confirmed_basis": name, "counts": counters,
+                              "exchange_freshness_verified": False}))
     for name, experiment in experiments.items():
         print(json.dumps({"paper_experiment": name, "counts": experiment.counts,
                           "mode": "indicative_only", "open_at_end": experiment.position is not None}))
@@ -244,10 +290,11 @@ def main():
     parser.add_argument("symbols", nargs="+")
     parser.add_argument("--seconds", type=int, default=30)
     parser.add_argument("--paper-db", help="New SQLite file for bounded indicative experiment")
+    parser.add_argument("--confirmed-jsonl", help="New file for REST-bracketed research observations")
     args = parser.parse_args()
     if (len(args.symbols) > 5 or any(not SYMBOL.fullmatch(s) for s in args.symbols)
-            or not 1 <= args.seconds <= 120):
-        parser.error("provide 1–5 ticker@mic symbols and 1–120 seconds")
+            or not 1 <= args.seconds <= 300):
+        parser.error("provide 1–5 ticker@mic symbols and 1–300 seconds")
     secret = os.environ.get("FINAM_SECRET")
     if not secret:
         print("FINAM_SECRET is not configured", file=sys.stderr)
@@ -257,17 +304,18 @@ def main():
         token = auth["token"]
         if not isinstance(token, str) or not token:
             raise ValueError("invalid access token")
-        if args.paper_db:
-            from pathlib import Path
-            from arbitrage.paper_journal import PaperJournal
-            if Path(args.paper_db).exists():
-                raise ValueError("use a new paper database per session")
-            paper = PaperJournal(args.paper_db)
-            try:
-                return asyncio.run(observe(list(dict.fromkeys(args.symbols)), args.seconds, token, paper))
-            finally:
-                paper.close()
-        return asyncio.run(observe(list(dict.fromkeys(args.symbols)), args.seconds, token))
+        from contextlib import ExitStack
+        with ExitStack() as stack:
+            confirmed = stack.enter_context(open(args.confirmed_jsonl, "x", encoding="utf-8")) if args.confirmed_jsonl else None
+            paper = None
+            if args.paper_db:
+                from pathlib import Path
+                from arbitrage.paper_journal import PaperJournal
+                if Path(args.paper_db).exists():
+                    raise ValueError("use a new paper database per session")
+                paper = PaperJournal(args.paper_db)
+                stack.callback(paper.close)
+            return asyncio.run(observe(list(dict.fromkeys(args.symbols)), args.seconds, token, paper, confirmed))
     except Exception as exc:
         # Never print exception text, URLs, headers, or payloads.
         print(json.dumps({"error": type(exc).__name__}), file=sys.stderr)
