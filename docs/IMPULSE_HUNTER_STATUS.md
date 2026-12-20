@@ -86,3 +86,6 @@ Added manual universe 3 (default) or 10 (experimental: VKCO SBER YDEX GAZP LKOH 
 
 ## 2026-12-20 — offline validation
 Run 50627702311 job 156219253522 success; all synthetic tests and syntax checks passed, SDK and live observer skipped. This does not verify expanded subscription capacity or live symbol coverage. Next confirm Finam limits before expanded live run. Instant. No API calls or purchases.
+
+## Quota diagnostic
+Manual workflow .github/workflows/impulse-finam-usage.yml added: one REST auth and one GET /v1/usage, allowlisted quota fields only, no orders or retries. Official guide https://api.finam.ru/getting-started/limity-i-vosstanovlenie/guide-limits/ says method quotas do not establish simultaneous stream capacity; absent quota is not unlimited. Run manually, Instant. No tariff change.
