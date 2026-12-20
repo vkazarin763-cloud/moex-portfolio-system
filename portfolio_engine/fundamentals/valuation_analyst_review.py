@@ -11,6 +11,7 @@ def main():
     s,sh=load("sector_model_engine.json")
     v,vh=load("valuation_engine.json")
     if q["source_sha256"]!={"sector":sh,"valuation":vh}: raise ValueError("Queue lineage")
+    ai.SYSTEM += "\nВыручка от реализации не является физическим объемом продаж. Без данных об объемах и ценах не утверждай их изменение. Запрещены утверждения причинности: используй условные объяснения. Валовые обязательства не равны чистому долгу. Отдельно указывай, какие данные отсутствуют."
     results=[]; failures=[]; limited=set(); last=None
     targets=("RUAL","RTKM","PLZL")
     for t in targets:
@@ -19,7 +20,7 @@ def main():
         r=rows[0]
         if r["promotion_allowed"] is not False or r["route"] not in {"collect_missing_financial_inputs","review_existing_assumptions"}: raise ValueError("Route scope")
         facts=[{"id":f["id"],"type":"financial","data":{**f["data"],"period_end":f["period_end"]},"status":f["source_status"]} for f in r["facts"]]
-        p={"ticker":t,"facts":facts,"limitations":["Public consolidated dated PDF text, visual review pending. Preserve metric definitions and currencies. Do not infer cash flow from EBITDA or OIBDA. Missing valuation inputs: "+json.dumps(r["missing_inputs"],ensure_ascii=False)]}
+        p={"ticker":t,"facts":facts,"limitations":["Public consolidated dated PDF text, visual review pending. Preserve metric definitions and currencies. Do not infer cash flow from EBITDA or OIBDA. Revenue growth does not establish physical sales volume growth. A revenue line is not a volume measure. Never assert causal mechanisms; distinguish observed changes from conditional explanations. Do not infer net debt or interest coverage from gross liabilities. Missing valuation inputs: "+json.dumps(r["missing_inputs"],ensure_ascii=False)]}
         for provider in ("groq","gigachat"):
             if provider in limited: continue
             try:
