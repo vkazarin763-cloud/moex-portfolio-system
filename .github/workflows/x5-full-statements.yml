@@ -1,0 +1,37 @@
+name: X5 full statements
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/x5-full-statements.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Retrieve official statements and extract cash flow pages
+        run: |
+          set -eu
+          mkdir -p evidence
+          fetch() {
+            name="$1"
+            url="$2"
+            page="$3"
+            curl --fail --silent --show-error --proto '=https' --max-time 90 --max-filesize 30000000 "$url" -o "evidence/$name.pdf"
+            sha256sum "evidence/$name.pdf"
+            pdftotext -layout -f "$page" -l "$page" "evidence/$name.pdf" "evidence/$name.txt"
+            echo "X5_STATEMENT $name PAGE $page"
+            cat "evidence/$name.txt"
+          }
+          status=0
+          fetch interim 'https://www.x5.ru/wp-content/uploads/2026/09/consolidated-financial-statements-of-pjsc-x5-corporate-center-for-h1-2026.pdf' 7 || status=1
+          fetch annual 'https://www.x5.ru/wp-content/uploads/2026/05/auditorskoe-zaklyuchenie-i-finansovaya-otchetnost_pao-kcz-iks-5_2025_format_dop_no-links_eng.pdf' 11 || status=1
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: x5-full-statements
+          path: evidence/
