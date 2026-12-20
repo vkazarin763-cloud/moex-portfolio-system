@@ -1,0 +1,42 @@
+{
+  "ticker": "X5",
+  "research_only": true,
+  "trading_enabled": false,
+  "eligible_for_valuation": false,
+  "base_ledger": "x5_financing_bridge_2026_06_30.json",
+  "base_cash_million_rub": 54001,
+  "share_count_proxy": 245996950,
+  "share_count_basis": "Implied by prior ledger dividend total 50183377800 / 204; not verified issued or entitled shares",
+  "discount_basis": "Prior saved 10y yield 17.56% plus illustrative 7/5/3 pp; not independently refreshed",
+  "formula": "next annual hypothetical distributable cash / (discount rate - growth) / share count proxy",
+  "rows": [
+    {
+      "id": "stress",
+      "cash": 43200.8,
+      "r": 24.56,
+      "g": 4,
+      "conditional_rub_per_share": 854.16
+    },
+    {
+      "id": "reference",
+      "cash": 54001,
+      "r": 22.56,
+      "g": 6,
+      "conditional_rub_per_share": 1325.6
+    },
+    {
+      "id": "recovery",
+      "cash": 64801.2,
+      "r": 20.56,
+      "g": 8,
+      "conditional_rub_per_share": 2097.32
+    }
+  ],
+  "limitations": [
+    "Assumes entire hypothetical cash residual is sustainable and distributable, not established FCFE",
+    "Cash shocks -20/0/+20 percent and growth 4/6/8 percent analyst-selected",
+    "No net debt subtraction from equity cash proxy; refinancing risks separate",
+    "No current fair value, price comparison or trade signal",
+    "Static ledger; visual source review pending"
+  ]
+}
