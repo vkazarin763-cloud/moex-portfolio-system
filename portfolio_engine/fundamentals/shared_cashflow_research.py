@@ -23,11 +23,12 @@ def residual_sensitivity(ocf,outflow):
     # Mechanical shocks, not predicted events or fitted parameters.
     for name,shock,spend in (("reference",0,0),("ocf_down_10pct",-.1,0),
                             ("outflow_up_10pct",0,.1),("combined_stress",-.1,.1)):
-        x=a*(1+number(shock)); y=b*(1+number(spend))
+        x=a+abs(a)*number(shock); y=b*(1+number(spend))
         rows.append({"scenario":name,"ocf":fmt(x),"outflow":fmt(y),"residual":fmt(x-y)})
     return {"ocf":fmt(a),"outflow":fmt(b),"residual":fmt(a-b),
             "coverage_ratio":fmt(a/b) if b>0 else None,
-            "ocf_decline_to_break_even_pct":fmt((a-b)/a*100) if a>0 else None,
+            "ocf_decline_to_break_even_pct":fmt((a-b)/a*100) if a>0 and a>=b else None,
+            "ocf_increase_to_break_even_pct":fmt((b-a)/a*100) if a>0 and a<b else None,
             "scenarios":rows}
 
 def read(name):
