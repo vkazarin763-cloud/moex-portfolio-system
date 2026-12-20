@@ -13,7 +13,9 @@ from paper_coordinator import PaperCoordinator
 from market_state import MarketState
 from book_probe import BookProbe
 
-SYMBOLS = ("VKCO@MISX", "SBER@MISX", "YDEX@MISX")
+BASE_SYMBOLS = ("VKCO@MISX", "SBER@MISX", "YDEX@MISX")
+UNIVERSES = {"3": BASE_SYMBOLS, "10": BASE_SYMBOLS + tuple(s + "@MISX" for s in ("GAZP", "LKOH", "T", "OZON", "VTBR", "GMKN", "ROSN"))}
+SYMBOLS = UNIVERSES[os.environ.get("IMPULSE_UNIVERSE", "3")]
 MAX_AGE = 30.0
 DURATION = int(os.environ.get("IMPULSE_OBSERVE_SECONDS", "120"))
 if DURATION not in (120, 600, 1200):
