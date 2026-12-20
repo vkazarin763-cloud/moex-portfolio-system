@@ -33,6 +33,16 @@ def make_report(lines):
     quotes = summary.get("quotes", {})
     symbols = tuple(quotes) or SYMBOLS
     paper = summary.get("paper", {})
+    trades = paper.get("strategy", {})
+    if trades:
+        totals = trades["counts"]
+        avg = trades["mean_net_pct"]
+        out.extend(["## Виртуальная стратегия с подтверждением объёмом",
+                    f"Входов {totals.get('entered',0)}, закрыто {trades['closed']}, "
+                    f"с положительным результатом {trades['positive']}, без оценки {totals.get('censored',0)}.",
+                    f"Среднее после затрат {avg:.3f}%" if avg is not None else "Среднее пока не измерено.",
+                    "Комиссия 0,28% на продажу, проскальзывание 0,05% на сторону.",
+                    "", "## Контрольное исследование по горизонтам"])
     counts = paper.get("counts", {})
     catalyst = summary.get("catalyst", {})
     streams = [summary.get(name, {}) for name in ("news_stream", "quote_stream")]

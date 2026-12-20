@@ -1,38 +1,45 @@
 """Serialize independent quote and book callbacks for hypothetical episodes."""
 from threading import RLock
+from strategy import Strategy
 from paper import PaperStudy
 
 
 class PaperCoordinator:
-    def __init__(self, emit):
+    def __init__(self, emit, end=float("inf")):
+        self.strategy = Strategy(emit, end)
         self.lock = RLock()
         self.study = PaperStudy(emit)
 
     def signal(self, candidate):
         with self.lock:
+            self.strategy.signal(candidate)
             self.study.signal(candidate)
 
     def frame(self, symbol, observed, result, snapshot, valid):
         with self.lock:
             if not valid:
+                self.strategy.reset("book_invalidated", symbol)
                 self.study.reset_symbol(symbol, "book_invalidated")
                 return
             if result is None or snapshot:
                 return
             source, bid, ask = result
+            self.strategy.quote(symbol, source, observed, bid, ask)
             self.study.quote(symbol, source, observed, bid, ask, False)
 
     def reset_symbol(self, symbol):
         with self.lock:
+            self.strategy.reset("book_stream_reset", symbol)
             self.study.reset_symbol(symbol)
 
     def reset(self):
         with self.lock:
+            self.strategy.reset("stream_reset")
             self.study.reset()
 
     def close(self):
         with self.lock:
-            return self.study.close()
+            return dict(self.study.close(), strategy=self.strategy.close())
 
 
 def self_test():

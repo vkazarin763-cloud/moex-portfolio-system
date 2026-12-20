@@ -142,7 +142,7 @@ def main():
             detector = ImpulseDetector()
             impulses = Counter()
             catalyst = CatalystWorker(emit)
-            paper = PaperCoordinator(emit)
+            paper = PaperCoordinator(emit, started.timestamp() + DURATION)
             market = MarketState()
             volume_coverage = Counter()
             books = {symbol: BookProbe() for symbol in SYMBOLS}
@@ -319,7 +319,7 @@ def main():
                  market_state=market.summary(), volume_feature_coverage=dict(volume_coverage),
                  quote_age_min_max_seconds=age_ranges,
                  quote_latest_timestamp={s: iso(t) for s, t in last_seen.items()},
-                 safety="no orders, no database, no scheduled runs; external analysis disabled by default")
+                 safety="paper only, no orders")
             # No messages on a quiet session is inconclusive, not proof of failure.
             return int(bool(news_stream.get("fatal_errors") or quote_stream.get("fatal_errors")
                             or news_stream.get("retry_limit") or quote_stream.get("retry_limit")
