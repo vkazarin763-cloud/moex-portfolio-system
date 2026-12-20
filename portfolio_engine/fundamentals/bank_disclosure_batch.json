@@ -1,0 +1,110 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "periods": [
+    "2025-09-30",
+    "2026-09-30"
+  ],
+  "unit": "billion RUB",
+  "rows": [
+    {
+      "ticker": "SVCB",
+      "status": "official_group_IFRS_release",
+      "source_url": "https://sovcombank.ru/articles/novosti-kompanii/chistaya-pribil-sovkombanka-za-devyat-mesyatsev-2026-goda-virosla-vdvoe-do-72-mlrd-rublei",
+      "metrics": {
+        "profit": [
+          35.4,
+          71.9
+        ],
+        "regular_profit": [
+          34,
+          81.2
+        ],
+        "roe_pct": [
+          12.2,
+          21.9
+        ],
+        "nim_pct": [
+          4.9,
+          7.5
+        ],
+        "cor_pct": [
+          3,
+          2.5
+        ],
+        "cir_pct": [
+          58.9,
+          45.5
+        ]
+      },
+      "capital_adequacy": null,
+      "eligible": false
+    },
+    {
+      "ticker": "T",
+      "status": "official_group_IFRS_release",
+      "source_url": "https://www.tbank.ru/about/news/10112026-t-technologies-announces-ifrs-financial-results-for-3q-and-9m-2026/",
+      "metrics": {
+        "profit": [
+          120.4,
+          137.9
+        ],
+        "attributable_profit": [
+          115.9,
+          145.2
+        ],
+        "operating_profit_adjusted": [
+          120.1,
+          162.2
+        ],
+        "nii": [
+          359.1,
+          468.3
+        ],
+        "fee": [
+          121,
+          142.8
+        ],
+        "adjusted_roe_pct": [
+          27.5,
+          29.1
+        ],
+        "nim_pct": [
+          10.3,
+          11.5
+        ],
+        "cor_pct": [
+          6,
+          5
+        ],
+        "cir_pct": [
+          46.6,
+          46.5
+        ]
+      },
+      "capital_adequacy": null,
+      "eligible": false
+    },
+    {
+      "ticker": "VTBR",
+      "status": "secondary_unverified_conflicting_profit_growth",
+      "source_url": "https://www.interfax.ru/business/1126019",
+      "secondary_url": "https://www.aton.ru/upload/iblock/8d0/qfej0sl8b1ujtpnr1wigb1vn02du6105/ezhenedelnyy-obzor-dolgovykh-rynkov-0911.pdf",
+      "metrics": {
+        "profit": 407.5,
+        "roe_pct": [
+          18.6,
+          19.1
+        ],
+        "nii": 625.4,
+        "fee": 278.2,
+        "nim_pct": 2.6,
+        "cor_pct": 1,
+        "cir_pct": 38.2
+      },
+      "profit_growth_pct": null,
+      "capital_adequacy": null,
+      "eligible": false
+    }
+  ]
+}
