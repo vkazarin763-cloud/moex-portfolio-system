@@ -1,0 +1,81 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "ticker": "MTSS",
+  "review_date": "2026-12-20",
+  "actual": {
+    "period_end": "2026-09-30",
+    "unit": "billion RUB",
+    "revenue": 647.2,
+    "oibda": 238,
+    "net_income": 85.2,
+    "net_debt": 495.3,
+    "net_debt_ltm_oibda": 1.6,
+    "profit_includes_disposal": true,
+    "source": "https://ir.mts.ru/news_and_events/corporate_releases/details/742458",
+    "publication_date": "2026-11-20"
+  },
+  "policy": {
+    "years": [
+      2027,
+      2028
+    ],
+    "annual_total_target_bn": 70,
+    "dividend_fraction": 0.7,
+    "buyback_fraction": 0.3,
+    "oibda_fraction_ceiling": 0.2,
+    "source": "https://ir.mts.ru/news_and_events/corporate_releases/details/742443",
+    "publication_date": "2026-09-16"
+  },
+  "buyback": {
+    "year": 2027,
+    "ceiling_bn": 21.5,
+    "market_ceiling_bn": 12.5,
+    "direct_ceiling_bn": 9,
+    "source": "https://ir.mts.ru/news_and_events/corporate_releases/details/742456",
+    "publication_date": "2026-11-20",
+    "status": "approved_ceiling_not_executed"
+  },
+  "recommendation": {
+    "rub_per_share": 7,
+    "meeting": "2026-12-29",
+    "proposed_record": "2027-01-18",
+    "status": "recommended_not_approved_as_of_review",
+    "source": "https://ir.mts.ru/news_and_events/corporate_releases/details/742454"
+  },
+  "rate": {
+    "effective_date": "2026-12-18",
+    "yield_10y_pct": 17.56,
+    "source": "https://cbr.ru/hd_base/zcyc_params/zcyc/?DateTo=18.12.2026"
+  },
+  "scenarios": [
+    {
+      "id": "stress",
+      "total_return_2027_bn": 50,
+      "total_return_2028_bn": 50,
+      "premium_pp": 7,
+      "terminal_growth_pct": 0
+    },
+    {
+      "id": "policy_target",
+      "total_return_2027_bn": 70,
+      "total_return_2028_bn": 70,
+      "premium_pp": 5,
+      "terminal_growth_pct": 4
+    },
+    {
+      "id": "higher_distributions",
+      "total_return_2027_bn": 90,
+      "total_return_2028_bn": 100,
+      "premium_pp": 3,
+      "terminal_growth_pct": 6
+    }
+  ],
+  "limitations": [
+    "Scenario budgets and post-2028 continuation are author assumptions, not issuer guidance or forecasts. Stress assumes target missed.",
+    "Only 70% hypothetical dividend allocation is valued. Buyback is not a dividend; no cancellation or share-count decline assumed. Recommended 7 RUB is included conceptually in 2027 budget, never added separately.",
+    "Annual payments discounted at year end for simplicity; issued shares are not verified outstanding dividend-entitled shares.",
+    "No cash flow coverage, refinancing, capex, lease, bank capital or post-2028 policy validation; group net income includes a disposal.",
+    "Terminal continuation is hypothetical, not current fair value, a forecast or investment signal."
+  ]
+}
