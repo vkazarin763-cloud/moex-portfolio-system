@@ -30,13 +30,16 @@ def main():
     periods={p["ticker"]:p["report_period_end"] for p in baseline["profiles"]}
     rows=[]
     known={"6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09"}
+    checkpoint=json.loads(Path("portfolio_engine/data/primary_document_checkpoint_2026_12_20.json").read_text())
+    previous={(r["ticker"],r["url"]):r["sha256"] for r in checkpoint["rows"] if r.get("sha256")}
     seen=set()
     for ticker in ("NVTK","PLZL","X5","MTSS","YDEX"):
         index=scan(ticker,SOURCES[ticker],periods[ticker])
-        candidates=[c for c in index["candidates"] if c["kind"]=="document_link" and urlsplit(c["url"]).path.lower().endswith(".pdf") and c["year_tokens"] and max(c["year_tokens"])>=periods[ticker][:4]]
+        candidates=[c for c in index["candidates"] if c["kind"]=="document_link" and urlsplit(c["url"]).path.lower().endswith(".pdf") and not any(t in c["label"].lower() for t in ("транскрипт","презентация","краткий обзор")) and c["year_tokens"] and max(c["year_tokens"])>=periods[ticker][:4]]
         for c in candidates[:3]:
             d=inspect(ticker,c["url"]); digest=d.get("sha256")
             rows.append({"ticker":ticker,"url":c["url"],"label":c["label"],**d,
+                "comparison_to_checkpoint":("unavailable" if not digest else "unchanged" if previous.get((ticker,c["url"]))==digest else "changed_bytes" if (ticker,c["url"]) in previous else "not_in_checkpoint"),
                 "known_reviewed_bytes":digest in known,"duplicate_bytes_in_run":digest in seen,
                 "verified_period_end":None,"verified_new_report":False})
             if digest: seen.add(digest)
