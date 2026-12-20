@@ -47,6 +47,15 @@ def main():
             critic_status="failed_"+type(e).__name__
     print("VALUATION_CRITIC",json.dumps({"status":critic_status,"expected":len(items),"reviews":critiques},ensure_ascii=False),flush=True)
     out={"critic_status":critic_status,"critiques":critiques,"research_only":True,"trading_enabled":False,"queue_sha256":qh,"results":results,"failures":failures,"new_assumptions":[],"fair_value":None,"investment_signal":None}
+    by_id={x["id"]:x for x in critiques}
+    tasks=[]
+    for result in results:
+        for idx,h in enumerate(result["review"]["hypotheses"],1):
+            key=result["ticker"]+":"+str(idx)
+            review=by_id.get(key)
+            tasks.append({"id":key,"ticker":result["ticker"],"evidence_ids":h["evidence_ids"],"author_check":h["check"],"critic_verdict":review["verdict"] if review else "not_reviewed","required_disclosure":review["required_evidence"] if review else h["check"],"status":"source_collection_required","forecast_promotion_allowed":False})
+    out["disclosure_tasks"]=tasks
+    print("VALUATION_DISCLOSURE_TASKS",json.dumps(tasks,ensure_ascii=False),flush=True)
     Path("valuation_analyst_review.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
     for result in results:
         print("VALUATION_HYPOTHESES",json.dumps({"ticker":result["ticker"],"review":result["review"],"status":result["status"]},ensure_ascii=False),flush=True)
