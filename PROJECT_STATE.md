@@ -445,3 +445,5 @@ Metals batch initialized from existing primary evidence RUAL and PLZL; RUAL TTM 
 Metals batch expanded to five issuers GMKN official H126 release plus secondary FCF, CHMF secondary 9m26 and Q3 FCF, MAGN official 9m26 operational PDF p2 only, financial rows pending. Next extract MAGN financial table and integrate metals cards offline; ALRS/NLMK blocked hosts not retried. No Finam calls/main changes.
 
 MAGN H126 release table added to metals batch, H125/H126 million RUB revenue313515/282311 EBITDA41785/24710 profit5614/-19112 capex44710/31214 FCF-4707/2615. Q2 impairment20225. 9m26 IFRS absent in disclosure index; RAS separate, no estimates promoted. Next offline metals overlay using industry-cash-model artifact run50666794699. No Finam screener calls/main changes.
+
+Metals offline overlay workflow commit6b1b82bc2a912763657e260efb8857cc9d980d6b uses industry-cash-model run50666794699, attaches five metals records and comparative financial changes, retains source/currency/period, no promotion. Pending verification. No Finam calls/main changes. Instant sufficient for integration; High for common valuation architecture.
