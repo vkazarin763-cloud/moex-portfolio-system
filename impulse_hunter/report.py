@@ -38,6 +38,8 @@ def make_report(lines):
     book = summary.get("order_book_probe")
     if book is not None:
         streams.append(book.get("stream", {}))
+    dedicated = summary.get("order_books", {})
+    streams.extend(b.get("stream", {}) for b in dedicated.values())
     bad = errors or any(s.get("fatal_errors") or s.get("retry_limit") for s in streams) or catalyst.get("worker_errors") or catalyst.get("worker_alive")
     fresh_symbols = sum(quotes.get(s, {}).get("fresh_updates", 0) > 0 for s in SYMBOLS)
     measured = sum(h.get("measured", 0) for h in paper.get("horizons", {}).values())
@@ -62,6 +64,13 @@ def make_report(lines):
     for s in SYMBOLS:
         out.append(f"| {s} | {state.get(s, {}).get('usable_books', 0)} | {coverage.get(s, 0)} | {quotes.get(s, {}).get('volume_acceleration_samples', 0)} |")
     out.extend(["", "Объём: отношение скоростей прироста дневного счётчика в двух соседних окнах около 60 с; x2 — исследовательский признак, не фильтр входа. Пропуски не заполняются."])
+    if dedicated:
+        out.extend(["", "## Отдельные потоки стаканов", "| Инструмент | Кадров | Свежих пригодных кадров | Снимков | Ошибок/неоднозначностей |", "|---|---:|---:|---:|---:|"])
+        for symbol, data in dedicated.items():
+            b = data.get("counts", {})
+            invalid = sum(b.get(k, 0) for k in ("invalid_frames", "invalid_snapshot", "delta_ambiguous_or_inconsistent", "hypotheses_disagree", "delta_time_rejected", "provider_errors"))
+            out.append(f"| {symbol} | {b.get('frames', 0)} | {b.get('paper_eligible_frames', 0)} | {b.get('snapshots', 0)} | {invalid} |")
+        out.append("Виртуальные цены только из отдельных потоков; снимки не используются для входа. Пропуски не заменяются старыми ценами.")
     if book is not None:
         b = book.get("counts", {})
         out.extend(["", "## Независимый поток стакана (диагностика, не источник виртуальных цен)",
