@@ -16,3 +16,10 @@ class SharedCashflowTests(unittest.TestCase):
         with self.assertRaises(ValueError): cash_pair(10,-1)
     def test_nonfinite(self):
         with self.assertRaises(ValueError): cash_pair("NaN",1)
+    def test_negative_ocf_stress(self):
+        r=residual_sensitivity(-100,50)
+        self.assertEqual(r["scenarios"][-1]["residual"],"-165.00")
+    def test_recovery_threshold(self):
+        r=residual_sensitivity(50,100)
+        self.assertIsNone(r["ocf_decline_to_break_even_pct"])
+        self.assertEqual(r["ocf_increase_to_break_even_pct"],"100.00")
