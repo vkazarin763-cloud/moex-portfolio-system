@@ -31,6 +31,7 @@ def make_report(lines):
     if summary is None:
         return "\n".join(out + ["**Нет итогового отчёта.** Запуск не завершён или остановился до формирования статистики. Прибыльность не оценена.", ""])
     quotes = summary.get("quotes", {})
+    symbols = tuple(quotes) or SYMBOLS
     paper = summary.get("paper", {})
     counts = paper.get("counts", {})
     catalyst = summary.get("catalyst", {})
@@ -41,13 +42,13 @@ def make_report(lines):
     dedicated = summary.get("order_books", {})
     streams.extend(b.get("stream", {}) for b in dedicated.values())
     bad = errors or any(s.get("fatal_errors") or s.get("retry_limit") for s in streams) or catalyst.get("worker_errors") or catalyst.get("worker_alive")
-    fresh_symbols = sum(quotes.get(s, {}).get("fresh_updates", 0) > 0 for s in SYMBOLS)
+    fresh_symbols = sum(quotes.get(s, {}).get("fresh_updates", 0) > 0 for s in symbols)
     measured = sum(h.get("measured", 0) for h in paper.get("horizons", {}).values())
     if bad:
         status = "Ошибки или незавершённая обработка; выводы ограничены."
     elif fresh_symbols == 0:
         status = "Свежих обновлений нет; пригодность потока в активные торги не подтверждена."
-    elif fresh_symbols < len(SYMBOLS):
+    elif fresh_symbols < len(symbols):
         status = "Свежие обновления только по части инструментов."
     elif measured == 0:
         status = "Свежие обновления есть; завершённых измерений доходности нет."
@@ -55,13 +56,13 @@ def make_report(lines):
         status = "Есть завершённые гипотетические измерения; это не подтверждение прибыльности стратегии."
     out.extend(["**" + status + "**", "", "| Инструмент | Получено | Свежие обновления | Устаревшие |",
                 "|---|---:|---:|---:|"])
-    for s in SYMBOLS:
+    for s in symbols:
         q = quotes.get(s, {})
         out.append(f"| {s} | {q.get('quotes', 0)} | {q.get('fresh_updates', 0)} | {q.get('stale', 0)} |")
     state = summary.get("market_state", {})
     coverage = summary.get("volume_feature_coverage", {})
     out.extend(["", "| Инструмент | Свежие восстановленные книги | Доступен показатель объёма | Ускорение объёма x2 |", "|---|---:|---:|---:|"])
-    for s in SYMBOLS:
+    for s in symbols:
         out.append(f"| {s} | {state.get(s, {}).get('usable_books', 0)} | {coverage.get(s, 0)} | {quotes.get(s, {}).get('volume_acceleration_samples', 0)} |")
     out.extend(["", "Объём: отношение скоростей прироста дневного счётчика в двух соседних окнах около 60 с; x2 — исследовательский признак, не фильтр входа. Пропуски не заполняются."])
     if dedicated:
