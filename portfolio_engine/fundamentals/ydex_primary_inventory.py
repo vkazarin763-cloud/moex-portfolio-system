@@ -54,7 +54,7 @@ def reconcile(rows):
         result[side]={"residual":fmt(residual),"two_financial_lines_removed":fmt(residual-v["customer_loans_change"]-v["customer_deposits_and_other_financial_liabilities_change"]),"after_lease_principal":fmt(residual-v["lease_principal_paid"])}
     return {"period_end":ledger["period_end"],"unit":ledger["unit"],"unit_independently_reverified":False,"values":result,"fair_value":None}
 
-def main():
+def build():
     out={"research_only":True,"trading_enabled":False,"ticker":"YDEX","source_url":URL,
          "checked_at":datetime.now(timezone.utc).isoformat(),"status":"unavailable","financial_inputs_changed":False,"new_reporting_period":False}
     try:
@@ -77,6 +77,10 @@ def main():
         out["model"]=reconcile(out["cashflow_scope_rows"])
         out["status"]="same_period_rows_reconciled_unit_review_pending"
     except Exception as e: out["error_type"]=type(e).__name__
+    return out
+
+def main():
+    out=build()
     Path("ydex_primary_inventory.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
     print("YDEX_PRIMARY_INVENTORY",json.dumps(out,ensure_ascii=False),flush=True)
     if not out.get("model"): raise SystemExit("No table evidence")
