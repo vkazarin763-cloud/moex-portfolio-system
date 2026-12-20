@@ -29,6 +29,16 @@ jobs:
           FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
           WINDOW_SECONDS: ${{ github.event_name == 'schedule' && '300' || '60' }}
         run: python -m arbitrage.forward
+      - name: Evaluate paper and prepare Telegram preview
+        if: always() && !cancelled() && hashFiles('forward/capture.json') != ''
+        run: |
+          python -m arbitrage.forward_paper
+          cat forward/telegram.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Archive in Supabase
+        if: always() && !cancelled() && hashFiles('forward/report.json') != ''
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: python -m arbitrage.forward_store
       - uses: actions/upload-artifact@v4
         if: always() && !cancelled()
         with:

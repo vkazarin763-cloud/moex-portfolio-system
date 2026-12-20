@@ -59,11 +59,19 @@ def main():
     try:
         rc = capture(folder, report, int(os.environ.get("WINDOW_SECONDS", "60")))
         report["status"] = "degraded" if rc else "ok"
+        metrics = report["telemetry"]
+        books = metrics["books"]
+        if (rc and not metrics["messages"]["errors"]
+                and metrics["messages"]["snapshots"] >= len(books)
+                and all(b["stats"].get("applied") and not b["stats"].get("rejected")
+                        for b in books.values())
+                and any(b["stats"].get("two_sided") for b in books.values())):
+            report["status"] = "empty_books"
     except Exception as exc:
         report["error"] = type(exc).__name__
     (folder / "capture.json").write_text(json.dumps(report, default=str))
     print(json.dumps({k: report.get(k) for k in ("run", "status", "error", "started")}))
-    return int(report["status"] != "ok")
+    return int(report["status"] not in ("ok", "empty_books"))
 
 
 if __name__ == "__main__":
