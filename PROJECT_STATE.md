@@ -361,3 +361,5 @@ Smartlab offline regression tests added in tests/test_smartlab_financial_source.
 Smartlab offline pilot run 50659134182 completed successfully. Public access terms for automated financial-table collection remain unconfirmed; robots.txt unavailable via web tool. Premium offer is not evidence of terms for public tables. Keep network collection disabled, use official issuer sources for next cash-flow reconciliation; no new Finam calls. No new verified valuations.
 
 X5 archived cashflow workflow added c5f1e3243fbdd2e8c70ce821e65b3573a3cfb345. Uses pinned artifact 50513201692, exact PDF hash, layout extraction and candidate page logging, no external issuer or Finam requests. Push trigger; result not verified yet. Next inspect X5_CASH_PAGE logs, validate scope/period/units, extract actual rows if present. No valuation promotion or main changes.
+
+X5 archived cashflow run 50659757798 failed: artifact download and PDF SHA256 verified, pdftotext missing (exit127). Fixed workflow dependency poppler-utils and explicit python3 in commit d4940529937c2fc31f26f8396406656de4a7ef17. New push run not yet verified. No new financial rows, Finam calls or main changes.
