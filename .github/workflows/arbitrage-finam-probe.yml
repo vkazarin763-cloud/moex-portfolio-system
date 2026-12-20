@@ -2,7 +2,7 @@ name: Arbitrage Finam connectivity
 on:
   push:
     branches: [feature/arbitrage-bot]
-    paths: ['.github/workflows/arbitrage-finam-probe.yml', 'arbitrage/stream_probe.py', 'arbitrage/finam_probe.py', 'arbitrage/finam_wire.py', 'arbitrage/market_data.py', 'arbitrage/live_basis.py', 'arbitrage/rest_verify.py']
+    paths: ['.github/workflows/arbitrage-finam-probe.yml', 'arbitrage/stream_probe.py', 'arbitrage/finam_probe.py', 'arbitrage/finam_wire.py', 'arbitrage/market_data.py', 'arbitrage/live_basis.py', 'arbitrage/rest_verify.py', 'arbitrage/live_paper.py', 'arbitrage/paper_journal.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,9 +25,17 @@ jobs:
         if: always() && !cancelled()
         env:
           FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
-        run: python -m arbitrage.stream_probe SBER@MISX SBERF@RTSX LKOH@MISX LKH7@RTSX LKM7@RTSX --seconds 60
+        run: python -m arbitrage.stream_probe SBER@MISX SBERF@RTSX LKOH@MISX LKH7@RTSX LKM7@RTSX --seconds 60 --paper-db paper-sber-lkoh.sqlite
       - name: Stream diagnostic GAZP and ROSN
         if: always() && !cancelled()
         env:
           FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
-        run: python -m arbitrage.stream_probe GAZP@MISX GAZPF@RTSX ROSN@MISX RNH7@RTSX RNM7@RTSX --seconds 60
+        run: python -m arbitrage.stream_probe GAZP@MISX GAZPF@RTSX ROSN@MISX RNH7@RTSX RNM7@RTSX --seconds 60 --paper-db paper-gazp-rosn.sqlite
+      - name: Save indicative paper journals
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: indicative-paper-journals
+          path: paper-*.sqlite
+          if-no-files-found: warn
+          retention-days: 7
