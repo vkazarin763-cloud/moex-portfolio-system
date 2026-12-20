@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/integrated-issuer-research.yml'
       - 'portfolio_engine/fundamentals/integrated_issuer_research.py'
+      - 'portfolio_engine/fundamentals/portfolio_research_engine.py'
 # A schedule is deliberately not enabled on the research branch.
 # GitHub only schedules default-branch workflows; activate a reviewed launcher separately.
 permissions:
@@ -76,8 +77,10 @@ jobs:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
       - name: Assemble evidence cards
         run: python -m portfolio_engine.fundamentals.integrated_issuer_research
+      - name: Portfolio research diagnostics
+        run: python -m portfolio_engine.fundamentals.portfolio_research_engine
       - name: Publish coverage
-        run: cat integrated_issuer_research.md >> "$GITHUB_STEP_SUMMARY"
+        run: cat integrated_issuer_research.md portfolio_research_engine.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -85,5 +88,7 @@ jobs:
           path: |
             integrated_issuer_research.json
             integrated_issuer_research.md
+            portfolio_research_engine.json
+            portfolio_research_engine.md
           retention-days: 7
           if-no-files-found: warn
