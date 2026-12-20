@@ -108,11 +108,36 @@
     },
     {
       "ticker": "TATN",
-      "status": "pending",
+      "status": "mixed_primary_document_text_and_secondary",
       "tickers": [
         "TATN",
         "TATNP"
-      ]
+      ],
+      "period_end": "2026-06-30",
+      "prior_period_end": "2025-06-30",
+      "primary_pdf": "https://disclosure.skrin.ru/disclosure_docs/1644003838/57fa3a15e27549fba7ccc314e9751f98/Tatneft_IFRS_FS_06m2026_ENG.pdf",
+      "primary_cashflow_page": 9,
+      "primary_cashflow_million": {
+        "ppe": [
+          65617,
+          59753
+        ],
+        "intangibles": [
+          2162,
+          2700
+        ],
+        "total": [
+          67779,
+          62453
+        ]
+      },
+      "secondary_source": "https://www.finam.ru/publications/item/kapzatraty-tatnefti-v-1-polugodii-snizilis-na-8-svobodnyy-denezhnyy-potok-vyros-v-4-raza-20260925-1351/",
+      "reported_fcf": 145.455,
+      "reported_net_debt": -133.401,
+      "reported_ebitda": 263.012,
+      "revenue_ex_financial_services": 881.649,
+      "parent_profit": 165.231,
+      "limitations": "Group includes financial services; primary OCF not yet verified; no FCFE; PDF visual review pending"
     }
   ],
   "fair_value": null
