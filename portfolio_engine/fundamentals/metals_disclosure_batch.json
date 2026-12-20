@@ -1,0 +1,78 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "rows": [
+    {
+      "ticker": "RUAL",
+      "status": "archived_primary_text_visual_pending",
+      "period_end": "2026-06-30",
+      "unit": "million USD",
+      "source": "rual_annual_cash_base.py",
+      "source_run": 50625776201,
+      "periods": [
+        "2025-06-30",
+        "2026-06-30"
+      ],
+      "metrics": {
+        "revenue": [
+          7520,
+          8338
+        ],
+        "adjusted_ebitda": [
+          748,
+          1230
+        ],
+        "ocf": [
+          888,
+          400
+        ],
+        "cash_purchases": [
+          707,
+          652
+        ],
+        "financing_interest": [
+          472,
+          407
+        ],
+        "residual": [
+          -291,
+          -659
+        ]
+      },
+      "ttm": {
+        "ocf": 1188,
+        "cash_purchases": 1422,
+        "financing_interest": 790,
+        "residual": -1024
+      },
+      "eligible": false
+    },
+    {
+      "ticker": "PLZL",
+      "status": "archived_primary_text_visual_pending",
+      "source": "polyus_rub_evidence_2026_12_20.json",
+      "period_end": "2026-06-30",
+      "unit": "million RUB",
+      "metrics": {
+        "revenue": [
+          309794,
+          352667
+        ],
+        "profit": [
+          172489,
+          61234
+        ]
+      },
+      "debt_dates": [
+        "2025-12-31",
+        "2026-06-30"
+      ],
+      "gross_loans": [
+        788271,
+        912930
+      ],
+      "ocf": null,
+      "eligible": false
+    }
+  ]
+}
