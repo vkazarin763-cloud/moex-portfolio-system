@@ -85,6 +85,29 @@ def main():
     r["scope_limitations"]=q["limitations"]
     r["eligible_for_valuation"]=False
     print("SHARED_CASH_TTM","X5",json.dumps(r["ttm_mechanical_sensitivity"]),flush=True)
+    f,fh=read("x5_financing_bridge_2026_06_30.json")
+    debt,dh=read("x5_debt_research_2026_06_30.json")
+    val,vh=read("x5_normalized_cash_valuation_research.json")
+    for ledger in (f,debt,val):
+        if ledger["ticker"]!="X5" or ledger["eligible_for_valuation"] is not False: raise ValueError("X5 research gate")
+    for k in ("H12025","FY2025","H12026","TTM"):
+        o,i,pay_in,pay_out,b,rep,lease,other,nci,div,buy,sale,fx,change=map(number,f["rows"][k])
+        broad=o+i+b-rep-lease-other
+        if broad-nci-div-buy+sale+fx!=change: raise ValueError("X5 cash bridge mismatch")
+        if k=="TTM":
+            normalized=broad-pay_in+pay_out-b+rep
+    if normalized!=number(val["base_cash_million_rub"]) or normalized!=number(debt["normalized_cash_reference"]): raise ValueError("X5 normalized cash mismatch")
+    d=debt["current"]
+    if number(d["short"])+number(d["long"])!=number(d["total"]): raise ValueError("X5 debt mismatch")
+    scenarios=[]
+    for s in val["rows"]:
+        rate,g=number(s["r"]),number(s["g"])
+        if rate<=g or number(val["share_count_proxy"])<=0: raise ValueError("X5 capitalization assumptions")
+        value=number(s["cash"])*D(100000000)/(rate-g)/number(val["share_count_proxy"])
+        if abs(value-number(s["conditional_rub_per_share"]))>D("0.01"): raise ValueError("X5 conditional value mismatch")
+        scenarios.append({"id":s["id"],"conditional_rub_per_share":fmt(value),"cash_million_rub":s["cash"],"discount_pct":s["r"],"growth_pct":s["g"]})
+    r["normalized_cash_research"]={"cash_million_rub":fmt(normalized),"debt_as_of":d["date"],"refinancing_sensitivity":debt["rows"],"conditional_capitalization":scenarios,"ledger_hashes":[fh,dh,vh],"limitations":f["limitations"]+debt["limitations"]+val["limitations"],"eligible_for_valuation":False,"fair_value":None}
+    print("X5_NORMALIZED_RESEARCH",json.dumps(r["normalized_cash_research"],ensure_ascii=False),flush=True)
     a=p["interim"]
     if p["ticker"]!="PHOR" or a["period_end"]!="2026-09-30": raise ValueError("PHOR scope mismatch")
     add("PHOR",a["period_end"],"million RUB","OCF less purchases of PPE and intangibles; column review pending",(a["ocf_million_rub"],a["capex_million_rub"]),(a["prior_ocf_million_rub"],a["prior_capex_million_rub"]),a["status"],[a["url"]],ph,False)
