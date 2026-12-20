@@ -85,6 +85,9 @@ def probe(symbols, secret):
         candidates = [a for a in assets_by_symbol.values()
                       if a.get("mic") in ("MISX", "RTSX") and
                       re.search(r"future|фьючерс", str(a.get("type", "")), re.I)]
+        print(json.dumps({"spread_count": sum(a.get("mic") == "RTSX" and a.get("type") == "SPREADS" for a in assets_by_symbol.values())}))
+        selected = [a for a in candidates if re.search(r"сбер|газпром|лукойл|роснефт|sber|gazp|lkoh|rosn", str(a.get("name", "")), re.I)]
+        print(json.dumps({"candidate_contracts": [{"symbol": a["symbol"], "name": a.get("name")} for a in selected[:80]]}, ensure_ascii=False))
         print(json.dumps({"futures_count": len(candidates),
                           "sample_symbols": sorted(a["symbol"] for a in candidates)[:20]}))
     except (HTTPError, URLError, ValueError, KeyError, TypeError, OSError) as exc:
