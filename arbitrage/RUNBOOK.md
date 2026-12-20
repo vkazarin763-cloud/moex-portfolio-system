@@ -14,3 +14,14 @@ select run,pair,opened_ms,ticket->>'state',ticket->>'net_before_carry'
 from moex_arb.paper order by opened_ms desc limit 20;
 ```
 - empty_books означает пустые подписки при наличии других двусторонних книг. Проверить telemetry.books, gates, skew_ms и время сессии. degraded/error блокируют оценку. При обрыве использовать следующее независимое окно. При длительном сбое отключить только Arbitrage forward paper в Actions. Не ослаблять пороги.
+
+### Проверка работающего расписания
+На main запущен только .github/workflows/arbitrage-forward.yml из 38519e2f. Для диагностики использовать gh run list -w arbitrage-forward.yml --branch main и сверять идентификатор с run в БД. Cron не гарантирует точное время. Не повторять миграции forward.sql и forward_statistics.sql. Ниже только чтение.
+```sql
+select * from moex_arb.arbitrage_summary order by recorded_at desc limit 10;
+select * from moex_arb.arbitrage_latency order by recorded_at desc limit 8;
+select run,pair,passed,evaluated,round(100.0*passed/nullif(evaluated,0),2) as passed_pct,
+       gates,skew_ms,model_counts from moex_arb.arbitrage_freshness order by recorded_at desc limit 8;
+select * from moex_arb.arbitrage_profit order by opened_ms desc limit 20;
+```
+Отсутствие окна сопоставить с журналом Actions. При ошибке архива восстановить отчёт из артефакта по инструкции выше. Сырые strict.jsonl хранятся в Actions 30 дней. В БД остаются результаты, диагностические агрегаты и билеты.
