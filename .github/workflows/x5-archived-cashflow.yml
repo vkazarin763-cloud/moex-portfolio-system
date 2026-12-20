@@ -10,7 +10,7 @@ permissions:
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -18,6 +18,8 @@ jobs:
           run-id: 50513201692
           github-token: ${{ github.token }}
           path: previous
+      - name: Install PDF extraction dependency
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - name: Extract archived cash flow tables
         run: |
           set -eu
@@ -25,7 +27,7 @@ jobs:
           echo "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09  $p" | sha256sum -c
           mkdir -p evidence
           pdftotext -layout "$p" evidence/layout.txt
-          python - <<'PY'
+          python3 - <<'PY'
           import re
           from pathlib import Path
           pattern = re.compile(r'cash flows? from operating|cash flows? used in investing|purchase of|lease liabilities|денежн.*операционн|приобретени.*(?:основн|нематериальн)|погашени.*аренд|денежн.*инвестиционн', re.I)
