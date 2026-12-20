@@ -1,0 +1,109 @@
+"""Bounded read-only REST diagnostic. Never prints tokens or account data.
+
+Run: FINAM_SECRET=... python -m arbitrage.finam_probe SBER@MISX
+Set secrets through the environment/secret manager, not the command history.
+This probe deliberately reports raw units, not normalized trading lots.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import time
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+
+BASE = "https://api.finam.ru"
+SYMBOL = re.compile(r"[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+\Z")
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def request(path, *, token=None, secret=None):
+    if secret is not None:
+        if path != "/v1/sessions" or token is not None:
+            raise ValueError("invalid auth request")
+        data = json.dumps({"secret": secret}).encode()
+        headers = {"Content-Type": "application/json"}
+    else:
+        if not token or not (path == "/v1/assets" or
+                             path.startswith("/v1/instruments/") and path.endswith("/orderbook")):
+            raise ValueError("endpoint is not allowed")
+        data = None
+        headers = {"Authorization": "Bearer " + token}
+    req = Request(BASE + path, data=data, headers=headers,
+                  method="POST" if data is not None else "GET")
+    started = time.monotonic()
+    with build_opener(NoRedirect()).open(req, timeout=15) as response:
+        payload = json.loads(response.read(20_000_001))
+    return payload, round((time.monotonic() - started) * 1000)
+
+
+def probe(symbols, secret):
+    auth, auth_ms = request("/v1/sessions", secret=secret)
+    token = auth.get("token")
+    if not isinstance(token, str) or not token:
+        raise ValueError("missing access token")
+    catalog, catalog_ms = request("/v1/assets", token=token)
+    assets = catalog["assets"]
+    if not isinstance(assets, list):
+        raise ValueError("unexpected asset list")
+    available = {a.get("symbol") for a in assets if isinstance(a, dict)}
+    print(json.dumps({"auth": "OK", "auth_ms": auth_ms,
+                      "catalog_count": len(assets), "catalog_ms": catalog_ms}))
+    failed = False
+    for symbol in symbols:
+        if symbol not in available:
+            print(json.dumps({"symbol": symbol, "status": "NOT_IN_CATALOG"}))
+            failed = True
+            continue
+        try:
+            payload, elapsed = request(
+                "/v1/instruments/" + quote(symbol, safe="@") + "/orderbook",
+                token=token)
+            if payload["symbol"] != symbol:
+                raise ValueError("symbol mismatch")
+            rows = payload["orderbook"]["rows"]
+            if not isinstance(rows, list):
+                raise ValueError("unexpected rows")
+            bids = [r for r in rows if "buy_size" in r]
+            asks = [r for r in rows if "sell_size" in r]
+            stamps = [r.get("timestamp") for r in rows if r.get("timestamp")]
+            print(json.dumps({"symbol": symbol, "request_ms": elapsed,
+                              "rows": len(rows), "bid_rows": len(bids),
+                              "ask_rows": len(asks),
+                              "rows_with_timestamp": len(stamps),
+                              "status": "TWO_SIDED" if bids and asks else "NOT_TWO_SIDED"}))
+            failed |= not bool(bids and asks)
+        except (HTTPError, URLError, ValueError, KeyError, TypeError, OSError) as exc:
+            print(json.dumps({"symbol": symbol, "error": type(exc).__name__,
+                              "http_status": getattr(exc, "code", None)}))
+            failed = True
+    return int(failed)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("symbols", nargs="+")
+    args = parser.parse_args()
+    if len(args.symbols) > 10 or any(not SYMBOL.fullmatch(s) for s in args.symbols):
+        parser.error("provide 1–10 ticker@mic symbols")
+    secret = os.environ.get("FINAM_SECRET")
+    if not secret:
+        print("FINAM_SECRET is not configured", file=sys.stderr)
+        return 2
+    try:
+        return probe(list(dict.fromkeys(args.symbols)), secret)
+    except (HTTPError, URLError, ValueError, KeyError, TypeError, OSError) as exc:
+        # Never output the exception body, request headers, or response data.
+        print(json.dumps({"error": type(exc).__name__,
+                          "http_status": getattr(exc, "code", None)}), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
