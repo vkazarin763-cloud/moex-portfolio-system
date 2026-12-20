@@ -13,6 +13,8 @@
 
 GitHub Actions, cron `7 7-15 * * 1-5`, по будням 10:07–18:07 МСК, 9 окон по 1200 секунд. 10 инструментов, тайм-аут 25 минут. Telegram выключен, выполняется только проверка getMe. Реальные заявки отсутствуют. Частота и продолжительность не менялись. [Расчёт затрат и пересечений](RESEARCH_LOG.md).
 
+[Контроль из main](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/50662332669) прошёл. В Supabase подтверждена сессия 50662332669-1, в журнале подтверждено отключение доставки Telegram. Вне торгов свежих обновлений и сделок не было.
+
 ## Следующий шаг
 
 Проверить [первый запуск schedule](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/workflows/impulse-live-observer.yml?query=event%3Aschedule) после 21 декабря 2026 10:07 МСК. Возможна задержка GitHub. Workflow имеет статус active. API переменных вернул 403, значение IMPULSE_PAUSED независимо не прочитано. При пропуске job проверить этот флаг. Не считать ручной dispatch подтверждением cron.
