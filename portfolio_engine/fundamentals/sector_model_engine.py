@@ -108,6 +108,8 @@ def main():
     baseline,bh=load(ROOT/"data/research_baseline_2026_12_19.json")
     checkpoint,ch=load(ROOT/"data/public_research_checkpoint_2026_12_20.json")
     polyus,ph=load(ROOT/"fundamentals/polyus_rub_evidence_2026_12_20.json")
+    extra,eh=load(ROOT/"fundamentals/priority_sector_evidence_2026_12_20.json")
+    additional={p["ticker"]:p for p in extra["rows"]}
     profiles={p["ticker"]:p for p in baseline["profiles"]}
     groups={r["issuer_key"]:r["tickers"] for r in checkpoint["identity"]["issuer_groups"]}
     packet=checkpoint["packet"]["rows"]
@@ -117,7 +119,14 @@ def main():
     for r in packet:
         known=[t for t in r["tickers"] if t in PILOT]
         row={"issuer_key":r["issuer_key"],"tickers":r["tickers"],"period_end":r["period_end"],"fair_value":None,"investment_signal":None,"portfolio_allocation":None}
-        if len(known)!=1:
+        new=[t for t in r["tickers"] if t in additional]
+        if not known and len(new)==1:
+            t=new[0]; i=additional[t]; sector=i["sector"]
+            if date.fromisoformat(i["period_end"])>datetime.now(timezone.utc).date(): raise ValueError("Future period")
+            keys=["revenue","adjusted_ebitda" if t=="RUAL" else "oibda"]
+            result=margin_model(metric_map(i["metrics"]),keys)
+            row.update(ticker=t,sector=sector,period_end=i["period_end"],classification="primary_group_release_candidate",source_url=i["source_url"],source_status=extra["source_status"],source_ledger_sha256=eh,source_document_sha256=i["source_sha256"],accounting_basis=i["basis"],metrics_used=i["metrics"],model_method="margin",valuation_method=TEMPLATES[sector]["valuation"],valuation_requirements=TEMPLATES[sector]["missing_for_valuation"],valuation_status="withheld_missing_verified_inputs",status="conditional_scenario_calculated",result=result)
+        elif len(known)!=1:
             row.update(status="group_sector_and_source_required",sector=None,next_research_action=r["next_research_action"])
         else:
             t=known[0]; p=profiles[t]; sector=PILOT[t]
@@ -134,14 +143,14 @@ def main():
                 valuation_requirements=TEMPLATES[sector]["missing_for_valuation"],drivers=TEMPLATES[sector]["drivers"],
                 valuation_status="withheld_missing_verified_inputs",**evaluate(sector,i["metrics"]))
         rows.append(row)
-    out={"research_only":True,"trading_enabled":False,"observed_at":datetime.now(timezone.utc).isoformat(),"source_sha256":{"baseline":bh,"checkpoint":ch,"polyus":ph},
+    out={"research_only":True,"trading_enabled":False,"observed_at":datetime.now(timezone.utc).isoformat(),"source_sha256":{"baseline":bh,"checkpoint":ch,"polyus":ph,"priority":eh},
          "rows":rows,"templates":TEMPLATES,"counts":dict(Counter(r["status"] for r in rows)),
          "limitations":["Dated evidence, not live financial refresh. All scenarios are illustrative mechanical shocks, not calibrated forecasts.",
-          "Unknown group sectors are not inferred from legal entity codes. Eight pilot mappings only.",
+          "Unknown group sectors are not inferred from legal entity codes. Eight original pilot mappings and two additional primary-text candidates.",
           "No verified fair value, trading decision or portfolio allocation; source grades preserved; no AI calls."]}
     Path("sector_model_engine.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
     print("SECTOR_ENGINE_COVERAGE",len(rows),json.dumps(out["counts"]),flush=True)
     for r in rows:
         if r.get("sector"): print("SECTOR_ENGINE_PILOT",r["ticker"],r["sector"],r["status"],json.dumps(r.get("result"),ensure_ascii=False),flush=True)
-    if len(rows)!=217 or sum(bool(r.get("sector")) for r in rows)!=8 or any(r["status"]=="insufficient_evidence" for r in rows): raise SystemExit("Unexpected pilot coverage")
+    if len(rows)!=217 or sum(bool(r.get("sector")) for r in rows)!=10 or any(r["status"]=="insufficient_evidence" for r in rows): raise SystemExit("Unexpected pilot coverage")
 if __name__=="__main__": main()
