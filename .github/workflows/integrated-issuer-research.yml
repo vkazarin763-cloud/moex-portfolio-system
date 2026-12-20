@@ -79,6 +79,8 @@ jobs:
         run: python -m portfolio_engine.fundamentals.integrated_issuer_research
       - name: Unified official report discovery
         run: python -m portfolio_engine.data.unified_report_discovery
+      - name: Extract public financial evidence candidates
+        run: python -m portfolio_engine.data.unified_report_extraction
       - name: Portfolio research diagnostics
         run: python -m portfolio_engine.fundamentals.portfolio_research_engine
       - name: Publish coverage
@@ -91,6 +93,7 @@ jobs:
             integrated_issuer_research.json
             integrated_issuer_research.md
             unified_report_discovery.json
+            unified_report_extraction.json
             portfolio_research_engine.json
             portfolio_research_engine.md
           retention-days: 7
