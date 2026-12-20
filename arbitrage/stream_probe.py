@@ -24,6 +24,8 @@ async def observe(symbols, seconds, token):
     seen = set()
     snapshot_symbols = set()
     shapes = set()
+    envelopes = set()
+    payload_types = set()
     started = time.monotonic()
     async with connect(URL, open_timeout=10, close_timeout=3,
                        max_size=8_000_000) as socket:
@@ -56,6 +58,8 @@ async def observe(symbols, seconds, token):
             if kind != "DATA" or message.get("subscription_type") != "ORDER_BOOK":
                 continue
             counts["data"] += 1
+            envelopes.add(tuple(sorted(k for k in message if isinstance(k, str))))
+            payload_types.add(type(message.get("payload")).__name__)
             payload = message.get("payload")
             if not isinstance(payload, dict):
                 continue
@@ -78,7 +82,7 @@ async def observe(symbols, seconds, token):
                     counts["rows"] += len(rows)
     print(json.dumps({"handshake": "OK", "elapsed_ms": round((time.monotonic()-started)*1000),
                       "counts": counts, "observed_symbols": sorted(seen),
-                      "snapshot_symbols": sorted(snapshot_symbols), "payload_keys": sorted(shapes)}))
+                      "snapshot_symbols": sorted(snapshot_symbols), "envelope_keys": sorted(envelopes), "payload_types": sorted(payload_types), "payload_keys": sorted(shapes)}))
     return int(bool(counts["errors"]) or not set(symbols).issubset(seen)
                or not set(symbols).issubset(snapshot_symbols))
 
