@@ -1,0 +1,39 @@
+name: Integrated cash evidence overlay
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/cash-evidence-overlay.yml'
+      - 'portfolio_engine/fundamentals/cash_evidence_overlay.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: integrated-issuer-research
+          run-id: 50637654268
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: shared-cashflow-research
+          run-id: 50661073572
+          github-token: ${{ github.token }}
+      - run: python3 -m portfolio_engine.fundamentals.cash_evidence_overlay
+      - run: python3 -m portfolio_engine.fundamentals.portfolio_research_engine
+      - uses: actions/upload-artifact@v4
+        with:
+          name: integrated-cash-evidence
+          path: |
+            integrated_issuer_research.json
+            portfolio_research_engine.json
+            portfolio_research_engine.md
+          if-no-files-found: error
