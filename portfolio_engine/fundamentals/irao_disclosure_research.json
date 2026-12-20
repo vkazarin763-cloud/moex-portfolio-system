@@ -1,0 +1,32 @@
+{
+  "ticker": "IRAO",
+  "research_only": true,
+  "trading_enabled": false,
+  "eligible_for_valuation": false,
+  "period_end": "2026-09-30",
+  "disclosure_date": "2026-11-27",
+  "primary_index": "https://www.e-disclosure.ru/portal/files.aspx?id=12213&type=4",
+  "primary_document_verified": false,
+  "secondary_sources": [
+    "https://www.finam.ru/publications/item/aktsii-inter-rao-postavleny-na-peresmotr-20261130-1451/",
+    "https://1prime.ru/20261127/pribyl-875622549.html"
+  ],
+  "unit": "billion RUB",
+  "secondary_unverified": {
+    "revenue": 1345.6,
+    "ebitda": 112.1,
+    "net_income": 64.5,
+    "capex_reported": 171.3,
+    "net_cash_reported": 178
+  },
+  "derived": {
+    "ebitda_margin_pct": 8.330856123662308,
+    "capex_to_ebitda_pct": 152.80999107939343
+  },
+  "required": [
+    "primary cash flow statement",
+    "cash purchases definition",
+    "debt and deposits reconciliation"
+  ],
+  "fair_value": null
+}
