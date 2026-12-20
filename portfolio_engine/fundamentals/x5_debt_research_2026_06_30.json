@@ -1,0 +1,63 @@
+{
+  "ticker": "X5",
+  "research_only": true,
+  "trading_enabled": false,
+  "eligible_for_valuation": false,
+  "source_run": 50660756784,
+  "source_page": 20,
+  "source_sha256": "1de0bb1f65f96fdb6c213e8660ce14efbaaf7f0b66fef7d8c40ea6ce6be378a1",
+  "unit": "million RUB",
+  "current": {
+    "date": "2026-06-30",
+    "short": 126822,
+    "long": 307887,
+    "total": 434709,
+    "cash": 125210,
+    "effective_rate_pct": 16.54
+  },
+  "prior": {
+    "date": "2025-12-31",
+    "short": 120450,
+    "long": 284978,
+    "total": 405428,
+    "cash": 178454,
+    "effective_rate_fy_pct": 19.92
+  },
+  "prior_h1_effective_rate_pct": 20.72,
+  "debt_change_bridge": {
+    "net_borrowing": 28208,
+    "acquisitions": 813,
+    "other_noncash": 91,
+    "amortization": 169,
+    "total": 29281
+  },
+  "normalized_cash_reference": 54001,
+  "rows": [
+    {
+      "refinancing_pct": 100,
+      "unrefinanced_principal_million_rub": 0,
+      "residual_after_principal_million_rub": 54001
+    },
+    {
+      "refinancing_pct": 75,
+      "unrefinanced_principal_million_rub": 31705.5,
+      "residual_after_principal_million_rub": 22295.5
+    },
+    {
+      "refinancing_pct": 50,
+      "unrefinanced_principal_million_rub": 63411,
+      "residual_after_principal_million_rub": -9410
+    },
+    {
+      "refinancing_pct": 0,
+      "unrefinanced_principal_million_rub": 126822,
+      "residual_after_principal_million_rub": -72821
+    }
+  ],
+  "limitations": [
+    "Illustrative refinancing shares of June short-term carrying amount, not contractual cash maturity forecast",
+    "Interest already in OCF; no duplicate subtraction",
+    "No cash balance drawdown assumed; no current December debt claim",
+    "Visual review pending; not sustainable FCFE or fair value"
+  ]
+}
