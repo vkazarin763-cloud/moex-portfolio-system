@@ -147,11 +147,16 @@ def cycle(previous, market, inputs, news, now, rebalance=False):
     comparisons = {}
     for symbol in ("IMOEX","MCFTR"):
         idx = market["indices"].get(symbol,{})
-        if fresh(idx.get("at"),now) and metric(idx,"price") > 0:
-            if not b["last"]:
-                b["base"][symbol] = str(idx["price"])
+        if (fresh(idx.get("at"), now, 4*86400 if symbol == "MCFTR" else 120)
+                and idx.get("price") is not None and metric(idx,"price") > 0):
+            if symbol not in b["base"]:
+                b["base"][symbol] = dict(price=str(idx["price"]), at=idx["at"], equity=str(equity))
             if symbol in b["base"]:
-                comparisons[symbol] = str(metric(idx,"price")/D(b["base"][symbol])-1)
+                base = b["base"][symbol]
+                comparisons[symbol] = dict(start=base["at"], end=idx["at"],
+                    index_return=str(metric(idx,"price")/D(base["price"])-1),
+                    portfolio_since_observation=str(equity/D(base["equity"])-1),
+                    synchronous=fresh(idx["at"],now))
     b.update(last=now.isoformat(), equity=str(equity), net_realized=str(net), unrealized=str(unrealized),
              drawdown=str(dd), performance=str(equity/capital-1), turnover_ratio=str(D(b["turnover"])/capital),
              benchmarks=comparisons)

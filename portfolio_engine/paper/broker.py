@@ -15,8 +15,11 @@ def probe(ticker="SBER"):
         raise ValueError("outside universe")
     report = dict(authenticated=True, readonly=session.readonly, account_checked=False, asset_checked=False)
     try:
-        row = client._request("GET", f"/v1/instruments/{symbol}/quotes/latest",
-                              token=session.access_token)["quote"]
+        response = client._request("GET", f"/v1/instruments/{symbol}/quotes/latest",
+                              token=session.access_token)
+        if response["symbol"] != symbol:
+            raise ValueError("quote identity")
+        row = response["quote"]
         value = _decimal(row["last"])
         if value is None or not value.is_finite() or value <= 0 or row.get("symbol",symbol) != symbol:
             raise ValueError("invalid quote")
@@ -31,7 +34,10 @@ def probe(ticker="SBER"):
             report["account_checked"] = snapshot.equity is not None
             asset = client._request("GET", f"/v1/assets/{quote(symbol,safe='')}?account_id={quote(selected,safe='')}",
                                     token=session.access_token)
-            report["asset_checked"] = asset.get("symbol") == symbol and bool(asset.get("lot_size"))
+            report["asset_checked"] = (asset.get("ticker") == ticker and asset.get("mic") == "MISX"
+                                       and bool(asset.get("lot_size")) and asset.get("isin") == next(
+                                           i["isin"] for i in checkpoint()["identity"]["instruments"]
+                                           if i["secid"] == ticker))
         except Exception as exc:
             report["account_error"] = type(exc).__name__
     return report
