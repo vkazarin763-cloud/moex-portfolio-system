@@ -5,6 +5,7 @@ on:
     branches: [feature/fundamental-issuer-pdf-pilot]
     paths:
       - '.github/workflows/integrated-issuer-research.yml'
+      - 'portfolio_engine/fundamentals/integrated_issuer_research.py'
 # A schedule is deliberately not enabled on the research branch.
 # GitHub only schedules default-branch workflows; activate a reviewed launcher separately.
 permissions:
