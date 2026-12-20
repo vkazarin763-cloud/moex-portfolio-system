@@ -1,0 +1,22 @@
+name: Arbitrage Finam account read diagnostic
+on:
+  push:
+    branches: [feature/arbitrage-bot]
+    paths: ['.github/workflows/arbitrage-account-read.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s arbitrage/tests -v
+      - name: Read account and orders without submitting orders
+        env:
+          FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: python -m arbitrage.finam_account_read
