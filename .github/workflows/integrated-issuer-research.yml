@@ -92,6 +92,8 @@ jobs:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
       - name: Normalize financial evidence candidates
         run: python -m portfolio_engine.data.financial_normalizer
+      - name: Calculate normalized financial dynamics
+        run: python -m portfolio_engine.fundamentals.normalized_financial_dynamics
       - name: Portfolio research diagnostics
         run: python -m portfolio_engine.fundamentals.portfolio_research_engine
       - name: Publish coverage
@@ -106,6 +108,7 @@ jobs:
             unified_report_discovery.json
             unified_report_extraction.json
             normalized_financial_candidates.json
+            normalized_financial_dynamics.json
             portfolio_research_engine.json
             portfolio_research_engine.md
           retention-days: 7
