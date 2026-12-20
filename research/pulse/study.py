@@ -1,8 +1,8 @@
 """Finite read-only Finam sample. Only derived statistics leave the runner."""
 
 from datetime import datetime, timedelta, timezone
-from statistics import median, mean
-import math, json, requests
+from statistics import median
+import math, requests
 from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
 from portfolio_engine.data.finam_news import normalize_news_item
 
@@ -106,7 +106,7 @@ def change(a, t):
 def picks(data, news, t):
     candidates = {m: [] for m in MODES}
     ret = {s: change(a, t) for s, a in data.items()}
-    active = [s for s in LOTS if ret.get(s) != None]
+    active = [s for s in LOTS if ret.get(s) is not None]
     if len(active) < 8:
         return {}
     market = median(ret[s] for s in active)
@@ -142,7 +142,7 @@ def picks(data, news, t):
                 if (ret.get(f) or 0) > 0.002:
                     add(m, ret[f] - ret[s])
         f = s + "F"
-        if ret.get(f) != None and ret[f] - ret[s] > 0.002:
+        if ret.get(f) is not None and ret[f] - ret[s] > 0.002:
             add("basis", ret[f] - ret[s])
     return {m: max(v)[1] for m, v in candidates.items() if v}
 
