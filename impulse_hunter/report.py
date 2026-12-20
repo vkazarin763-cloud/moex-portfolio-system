@@ -35,6 +35,9 @@ def make_report(lines):
     counts = paper.get("counts", {})
     catalyst = summary.get("catalyst", {})
     streams = [summary.get(name, {}) for name in ("news_stream", "quote_stream")]
+    book = summary.get("order_book_probe")
+    if book is not None:
+        streams.append(book.get("stream", {}))
     bad = errors or any(s.get("fatal_errors") or s.get("retry_limit") for s in streams) or catalyst.get("worker_errors") or catalyst.get("worker_alive")
     fresh_symbols = sum(quotes.get(s, {}).get("fresh_updates", 0) > 0 for s in SYMBOLS)
     measured = sum(h.get("measured", 0) for h in paper.get("horizons", {}).values())
@@ -59,6 +62,12 @@ def make_report(lines):
     for s in SYMBOLS:
         out.append(f"| {s} | {state.get(s, {}).get('usable_books', 0)} | {coverage.get(s, 0)} | {quotes.get(s, {}).get('volume_acceleration_samples', 0)} |")
     out.extend(["", "Объём: отношение скоростей прироста дневного счётчика в двух соседних окнах около 60 с; x2 — исследовательский признак, не фильтр входа. Пропуски не заполняются."])
+    if book is not None:
+        b = book.get("counts", {})
+        out.extend(["", "## Независимый поток стакана (диагностика, не источник виртуальных цен)",
+                    f"Инструмент: {book.get('symbol', '—')}; сообщений: {book.get('stream', {}).get('messages', 0)}; кадров: {b.get('frames', 0)}; снимков: {b.get('snapshots', 0)}.",
+                    f"Свежих двусторонних кадров (гипотеза полного кадра): {b.get('fresh_two_sided_frame_hypothesis', 0)}; свежих восстановлений (гипотеза снимок+дельты): {b.get('fresh_reconstructed_hypothesis', 0)}.",
+                    f"Неоднозначных дельт: {b.get('delta_ambiguous_or_inconsistent', 0)}; некорректных кадров: {b.get('invalid_frames', 0)}. Формат и пригодность для исполнения ещё не подтверждены."])
     out.extend(["", f"Новые публикации с измеренной задержкой: {len(news_delays)}.",
                 f"Медиана задержки новых публикаций: {median(news_delays):.3f} с." if news_delays else "Задержка новых публикаций не измерена.",
                 f"Ценовые кандидаты: {sum(summary.get('impulse_candidates', {}).values())}; независимые эпизоды: {counts.get('episodes', 0)}; виртуальные входы: {counts.get('entered', 0)}.",
