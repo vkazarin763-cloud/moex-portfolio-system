@@ -75,5 +75,61 @@
       "debt": 29,
       "commitments": 34
     }
+  },
+  "primary_notes": {
+    "source_run": 50663870574,
+    "pdf_sha256": "003189b9855cb1f470746fef9a000f9007adbc9803d61b489491eb8c187ff1f8",
+    "unit": "million RUB",
+    "periods": [
+      "2025-12-31",
+      "2026-09-30"
+    ],
+    "cash_equivalents": [
+      266511,
+      210567
+    ],
+    "current_debt_instrument_assets": [
+      146689,
+      80574
+    ],
+    "deposits_3_to_12_months": [
+      34213,
+      494
+    ],
+    "restricted_cash": [
+      4152,
+      5190
+    ],
+    "long_debt": [
+      2073,
+      9951
+    ],
+    "short_debt": [
+      3486,
+      14279
+    ],
+    "cash_less_borrowings_ex_lease": [
+      260952,
+      186337
+    ],
+    "capex_commitments": 66268,
+    "commitment_components": [
+      47692,
+      11237,
+      1389,
+      5950
+    ],
+    "notes": [
+      11,
+      12,
+      14,
+      23
+    ],
+    "status": "primary_text_extracted_visual_review_pending",
+    "limitations": [
+      "Not reported net cash definition; excludes lease liabilities and other assets",
+      "Commitments are not a dated cash forecast",
+      "Secondary cash flow remains unverified"
+    ]
   }
 }
