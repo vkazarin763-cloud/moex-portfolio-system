@@ -23,7 +23,7 @@ from arbitrage.finam_probe import SYMBOL, request
 URL = "wss://api.finam.ru/ws"
 
 
-async def observe(symbols, seconds, token):
+async def observe(symbols, seconds, token, paper=None):
     from websockets.asyncio.client import connect
 
     counts = {"data": 0, "events": 0, "errors": 0, "snapshots": 0,
@@ -43,6 +43,10 @@ async def observe(symbols, seconds, token):
     best_ages = {s: [] for s in symbols}
     best_samples = {}
     pairs = [p for p in PAIRS if p.left in states and p.right in states]
+    experiments = {}
+    if paper is not None:
+        from arbitrage.live_paper import Experiment
+        experiments = {p.name: Experiment(p, paper) for p in pairs}
     basis_counts = {p.name: Counter() for p in pairs}
     basis_last = {}
     basis_bounds = {}
@@ -185,6 +189,8 @@ async def observe(symbols, seconds, token):
                     report = observe_basis(pair, available, now_ms=now_ms,
                                            max_age_ms=2000, max_skew_ms=1000)
                     basis_counts[pair.name][report["status"]] += 1
+                    if pair.name in experiments:
+                        experiments[pair.name].observe(available, now_ms)
                     if report["status"] == "observed":
                         basis_last[pair.name] = report
                         mid = Decimal(report["mid_basis_rub_per_share"])
@@ -192,6 +198,12 @@ async def observe(symbols, seconds, token):
                         basis_bounds[pair.name] = (min(lo, mid), max(hi, mid))
         verification.cancel()
         await asyncio.gather(verification, return_exceptions=True)
+    for name, experiment in experiments.items():
+        print(json.dumps({"paper_experiment": name, "counts": experiment.counts,
+                          "mode": "indicative_only", "open_at_end": experiment.position is not None}))
+    if paper is not None:
+        print(json.dumps({"paper_summary": [dict(strategy=k[0], mode=k[1], currency=k[2], **v)
+                                            for k,v in paper.summary().items()]}, default=str))
     for symbol in symbols:
         print(json.dumps({"rest_ws_check": symbol, "counts": checks[symbol],
                           "rest_rtt_ms": rtts[symbol], "freshness_promoted": False}))
@@ -231,6 +243,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("symbols", nargs="+")
     parser.add_argument("--seconds", type=int, default=30)
+    parser.add_argument("--paper-db", help="New SQLite file for bounded indicative experiment")
     args = parser.parse_args()
     if (len(args.symbols) > 5 or any(not SYMBOL.fullmatch(s) for s in args.symbols)
             or not 1 <= args.seconds <= 120):
@@ -244,6 +257,16 @@ def main():
         token = auth["token"]
         if not isinstance(token, str) or not token:
             raise ValueError("invalid access token")
+        if args.paper_db:
+            from pathlib import Path
+            from arbitrage.paper_journal import PaperJournal
+            if Path(args.paper_db).exists():
+                raise ValueError("use a new paper database per session")
+            paper = PaperJournal(args.paper_db)
+            try:
+                return asyncio.run(observe(list(dict.fromkeys(args.symbols)), args.seconds, token, paper))
+            finally:
+                paper.close()
         return asyncio.run(observe(list(dict.fromkeys(args.symbols)), args.seconds, token))
     except Exception as exc:
         # Never print exception text, URLs, headers, or payloads.
