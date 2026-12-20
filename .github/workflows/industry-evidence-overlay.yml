@@ -1,0 +1,65 @@
+name: Industry evidence overlay
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/industry-evidence-overlay.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: integrated-cash-evidence
+          run-id: 50662082593
+          github-token: ${{ github.token }}
+      - run: |
+          python3 - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          from portfolio_engine.fundamentals.integrated_issuer_research import index
+          def load(p):
+              raw=Path(p).read_bytes()
+              d=json.loads(raw)
+              if d['research_only'] is not True or d['trading_enabled'] is not False:
+                  raise ValueError('Invalid scope')
+              return d,hashlib.sha256(raw).hexdigest()
+          cards,h=load('integrated_issuer_research.json')
+          ci=index(cards['rows'])
+          mapping={t:k for k,r in ci.items() for t in r['tickers']}
+          assert len(mapping)==sum(len(r['tickers']) for r in ci.values())
+          attached=set()
+          unmatched=[]
+          hashes={'integrated_cards':h}
+          for name in ['utility_disclosure_batch.json','oil_gas_disclosure_batch.json']:
+              ledger,lh=load(Path('portfolio_engine/fundamentals')/name)
+              hashes[name]=lh
+              for row in ledger['rows']:
+                  t=row['ticker']
+                  if t not in mapping:
+                      unmatched.append(t)
+                      continue
+                  k=mapping[t]
+                  if any(mapping.get(alias)!=k for alias in row.get('tickers',[t])):
+                      raise ValueError('Alias mismatch '+t)
+                  if k in attached: raise ValueError('Duplicate issuer '+t)
+                  attached.add(k)
+                  ci[k]['industry_disclosure_evidence']={'ledger':name,'sha256':lh,'default_unit':ledger.get('unit'),'data':row,'eligible_for_valuation':False}
+                  ci[k]['research_actions']=list(dict.fromkeys(ci[k]['research_actions']+['review_industry_disclosure_scope']))
+          cards['industry_evidence_lineage']=hashes
+          cards['industry_evidence_counts']={'issuers':len(ci),'attached':len(attached),'unmatched':unmatched,'validated_portfolio_eligible':0}
+          cards['limitations'].append('Industry evidence is research only; mixed primary and secondary bases preserved; no automatic valuation promotion.')
+          cards['market_context_usable']=False
+          Path('integrated_issuer_research.json').write_text(json.dumps(cards,ensure_ascii=False,indent=2))
+          print('INDUSTRY_EVIDENCE',json.dumps(cards['industry_evidence_counts']))
+          if not attached: raise ValueError('No attached evidence')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: integrated-industry-evidence
+          path: integrated_issuer_research.json
+          if-no-files-found: error
