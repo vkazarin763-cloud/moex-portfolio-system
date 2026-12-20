@@ -105,6 +105,82 @@
       "profit_growth_pct": null,
       "capital_adequacy": null,
       "eligible": false
+    },
+    {
+      "ticker": "BSPB",
+      "status": "official_IFRS_release",
+      "source_url": "https://www.bspb.ru/news/2026/261120",
+      "metrics": {
+        "profit": [
+          33.4,
+          24.1
+        ],
+        "nii": [
+          59.1,
+          55.7
+        ],
+        "fee": [
+          8.5,
+          9.3
+        ],
+        "roe_pct": [
+          21.1,
+          14.6
+        ],
+        "nim_pct": [
+          7.2,
+          6.4
+        ],
+        "cor_pct": [
+          1.9,
+          1.8
+        ],
+        "cir_pct": [
+          26,
+          32.8
+        ]
+      },
+      "book_per_ordinary_share_rub": 525,
+      "book_after_dividend_rub": 506,
+      "capital": {
+        "dates": [
+          "2026-01-01",
+          "2026-10-01"
+        ],
+        "core_pct": [
+          19.7,
+          17.7
+        ],
+        "total_pct": [
+          20.9,
+          20.3
+        ],
+        "scope": "bank regulatory; unaudited interim profit excluded from core"
+      },
+      "eligible": false
+    },
+    {
+      "ticker": "CBOM",
+      "status": "secondary_unverified",
+      "source_url": "https://www.finmarket.ru/news/6759823",
+      "metrics": {
+        "profit": [
+          28.9,
+          22.2
+        ],
+        "provision_expense": [
+          199,
+          21.8
+        ]
+      },
+      "capital": {
+        "source_url": "https://bf.arsagera.ru/moskovskij_kreditnyj_bank_cbom/itogi-9-mes-2026-g-nalog-perevesil-rost-pribyli",
+        "tier1_pct": 13,
+        "total_pct": 14.4,
+        "equity": 409.3,
+        "scope": "secondary reported; definition pending"
+      },
+      "eligible": false
     }
   ]
 }
