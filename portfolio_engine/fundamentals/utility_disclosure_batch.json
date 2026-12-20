@@ -141,7 +141,13 @@
         ]
       },
       "cashflow": null,
-      "index": "https://www.e-disclosure.ru/portal/files.aspx?id=7234&type=4"
+      "index": "https://www.e-disclosure.ru/portal/files.aspx?id=7234&type=4",
+      "primary_index_attempt": {
+        "run_id": 50665154009,
+        "http_status": 403,
+        "artifact_created": false,
+        "retry": false
+      }
     },
     {
       "ticker": "FEES",
@@ -200,6 +206,12 @@
         "reported_ttm_residual": -5.9,
         "advance_receipts": 52.8,
         "limitations": "Interest reportedly included in OCF; lease and advance classification unverified; not FCFE"
+      },
+      "primary_index_attempt": {
+        "run_id": 50665154009,
+        "http_status": 403,
+        "artifact_created": false,
+        "retry": false
       }
     },
     {
@@ -215,7 +227,13 @@
       },
       "cashflow": null,
       "index": "https://e-disclosure.ru/portal/files.aspx?id=7263&type=4",
-      "issuer_index": "https://www.tgc1.ru/ir/reports/"
+      "issuer_index": "https://www.tgc1.ru/ir/reports/",
+      "primary_index_attempt": {
+        "run_id": 50665154009,
+        "http_status": 403,
+        "artifact_created": false,
+        "retry": false
+      }
     }
   ],
   "fair_value": null
