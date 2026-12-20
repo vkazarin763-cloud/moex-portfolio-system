@@ -35,7 +35,7 @@ jobs:
     if: github.event_name != 'schedule' || vars.IMPULSE_PAUSED != '1'
     env:
       IMPULSE_UNIVERSE: ${{ inputs.universe || '10' }}
-      IMPULSE_OBSERVE_SECONDS: ${{ inputs.observation_seconds || '1200' }}
+      HUNTER_WINDOW: ${{ inputs.observation_seconds || '1200' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -49,7 +49,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install official SDK
-        if: env.IMPULSE_OBSERVE_SECONDS != '0'
+        if: env.HUNTER_WINDOW != '0'
         run: python -m pip install finam-sdk==2.26.0 "psycopg[binary]==3.2.13"
       - name: Check observer syntax
         run: python -m py_compile impulse_hunter/observer.py
@@ -72,8 +72,9 @@ jobs:
       - name: Verify strategy and publisher
         run: python -m unittest discover -s impulse_hunter
       - name: Run bounded observer
-        if: env.IMPULSE_OBSERVE_SECONDS != '0'
+        if: env.HUNTER_WINDOW != '0'
         env:
+          IMPULSE_OBSERVE_SECONDS: ${{ env.HUNTER_WINDOW }}
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
           PYTHONUNBUFFERED: "1"
           IMPULSE_AI_ENABLED: "0"
@@ -85,11 +86,11 @@ jobs:
           set -o pipefail
           python impulse_hunter/observer.py > "$RUNNER_TEMP/impulse-observer.jsonl"
       - name: Publish observation quality summary
-        if: always() && env.IMPULSE_OBSERVE_SECONDS != '0'
+        if: always() && env.HUNTER_WINDOW != '0'
         shell: bash
         run: python impulse_hunter/report.py "$RUNNER_TEMP/impulse-observer.jsonl" >> "$GITHUB_STEP_SUMMARY"
       - name: Persist and notify
-        if: always() && env.IMPULSE_OBSERVE_SECONDS != '0' && hashFiles('impulse_hunter/publish.py') != ''
+        if: always() && env.HUNTER_WINDOW != '0' && hashFiles('impulse_hunter/publish.py') != ''
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           HUNTER_SEND: ${{ vars.IMPULSE_TELEGRAM_DELIVERY }}
@@ -97,7 +98,7 @@ jobs:
           IMPULSE_TELEGRAM_CHAT_ID: ${{ secrets.IMPULSE_TELEGRAM_CHAT_ID }}
         run: HUNTER_SHA=$(git rev-parse HEAD) python impulse_hunter/publish.py "$RUNNER_TEMP/impulse-observer.jsonl"
       - uses: actions/upload-artifact@v4
-        if: always() && env.IMPULSE_OBSERVE_SECONDS != '0'
+        if: always() && env.HUNTER_WINDOW != '0'
         with:
           name: hunter-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/hunter.json
