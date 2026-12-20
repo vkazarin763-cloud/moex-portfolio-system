@@ -2,14 +2,14 @@ name: Arbitrage Finam connectivity
 on:
   push:
     branches: [feature/arbitrage-bot]
-    paths: ['.github/workflows/arbitrage-finam-probe.yml', 'arbitrage/stream_probe.py', 'arbitrage/finam_probe.py', 'arbitrage/finam_wire.py', 'arbitrage/market_data.py', 'arbitrage/live_basis.py', 'arbitrage/rest_verify.py', 'arbitrage/live_paper.py', 'arbitrage/paper_journal.py']
+    paths: ['.github/workflows/arbitrage-finam-probe.yml', 'arbitrage/stream_probe.py', 'arbitrage/finam_probe.py', 'arbitrage/finam_wire.py', 'arbitrage/market_data.py', 'arbitrage/live_basis.py', 'arbitrage/rest_verify.py', 'arbitrage/live_paper.py', 'arbitrage/paper_journal.py', 'arbitrage/confirmed_basis.py']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 13
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,17 +25,19 @@ jobs:
         if: always() && !cancelled()
         env:
           FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
-        run: python -m arbitrage.stream_probe SBER@MISX SBERF@RTSX LKOH@MISX LKH7@RTSX LKM7@RTSX --seconds 60 --paper-db paper-sber-lkoh.sqlite
+        run: python -m arbitrage.stream_probe SBER@MISX SBERF@RTSX LKOH@MISX LKH7@RTSX LKM7@RTSX --seconds 300 --paper-db paper-sber-lkoh.sqlite --confirmed-jsonl confirmed-sber-lkoh.jsonl
       - name: Stream diagnostic GAZP and ROSN
         if: always() && !cancelled()
         env:
           FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
-        run: python -m arbitrage.stream_probe GAZP@MISX GAZPF@RTSX ROSN@MISX RNH7@RTSX RNM7@RTSX --seconds 60 --paper-db paper-gazp-rosn.sqlite
+        run: python -m arbitrage.stream_probe GAZP@MISX GAZPF@RTSX ROSN@MISX RNH7@RTSX RNM7@RTSX --seconds 300 --paper-db paper-gazp-rosn.sqlite --confirmed-jsonl confirmed-gazp-rosn.jsonl
       - name: Save indicative paper journals
         if: always() && !cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: indicative-paper-journals
-          path: paper-*.sqlite
+          path: |
+            paper-*.sqlite
+            confirmed-*.jsonl
           if-no-files-found: warn
           retention-days: 7
