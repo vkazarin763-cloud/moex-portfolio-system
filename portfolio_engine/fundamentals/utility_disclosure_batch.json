@@ -29,20 +29,91 @@
           6179
         ]
       },
-      "cashflow": null
+      "cashflow": {
+        "status": "primary_pdf_text_visual_pending",
+        "page": 5,
+        "periods": [
+          "2025-09-30",
+          "2026-09-30"
+        ],
+        "unit": "million RUB",
+        "ocf": [
+          18736,
+          15952
+        ],
+        "capex": [
+          11355,
+          15796
+        ],
+        "lease_principal": [
+          333,
+          225
+        ],
+        "residual": [
+          7048,
+          -69
+        ],
+        "interest_received_investing": [
+          4937,
+          2660
+        ],
+        "investing_signed": [
+          -18402,
+          -13637
+        ],
+        "financing_signed": [
+          -333,
+          -2314
+        ],
+        "cash_change": [
+          1,
+          1
+        ]
+      }
     },
     {
       "ticker": "UPRO",
       "period_end": "2026-06-30",
       "index": "https://www.unipro.energy/shareholders/reports/finance_reports/",
-      "metrics": null
+      "metrics": null,
+      "status": "restricted_disclosure_numeric_data_not_verified",
+      "secondary_notice": "https://www.finam.ru/publications/item/yunipro-ne-stala-raskryvat-finrezultaty-po-msfo-za-1-polugodie-2026-goda-20260810-1643/"
     },
     {
       "ticker": "ELFV",
       "period_end": "2026-06-30",
       "index": "https://www.e-disclosure.ru/portal/files.aspx?id=5732&type=4",
       "additional_disclosure_period": "2026-09-30",
-      "metrics": null
+      "metrics": {
+        "revenue": [
+          37757,
+          56717
+        ],
+        "ebitda": [
+          8891,
+          8755
+        ],
+        "ebit": [
+          6558,
+          4487
+        ],
+        "profit": [
+          3186,
+          1651
+        ],
+        "reported_fcf": [
+          6156,
+          7478
+        ]
+      },
+      "unit": "million RUB",
+      "status": "secondary_release_reprint_unverified",
+      "source": "https://ebs.publicnow.com/view/5126D0BE11B7FD26C505A35A9FCF10256D1A01E3",
+      "net_debt": 29300,
+      "limitations": [
+        "Consolidation perimeter changed",
+        "FCF definition not verified"
+      ]
     }
   ],
   "fair_value": null
