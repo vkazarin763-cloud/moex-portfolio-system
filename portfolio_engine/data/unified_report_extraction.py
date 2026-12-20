@@ -9,6 +9,7 @@ import openpyxl
 from portfolio_engine.data.issuer_disclosure_inventory import SOURCES as CORE,safe_url
 from portfolio_engine.data.priority_issuer_sources import SOURCES as PRIORITY
 from portfolio_engine.fundamentals.integrated_issuer_research import load
+from portfolio_engine.data.financial_normalizer import LABEL,clean
 PATTERN=re.compile(r"выручка|revenue|ebitda|oibda|операционн.{0,30}прибыл|operating profit|денежн.{0,50}операцион|cash.{0,40}operating|капитальн.{0,20}затрат|capital expenditure|borrowings|заемн|заёмн|чист.{0,15}долг|net debt",re.I)
 def fetch(url,hosts):
     if not safe_url(url,hosts): raise ValueError("Host scope")
@@ -47,9 +48,9 @@ def extract(raw):
                 for i,row in enumerate(ws.iter_rows(max_row=min(ws.max_row or 300,300),max_col=min(ws.max_column or 80,80),values_only=True),1):
                     vals=[str(x)[:300] if x is not None else None for x in row]
                     if i<=8:headers.append(vals)
-                    if any(PATTERN.search(x) for x in vals if x):
+                    if any(clean(x) in LABEL for x in vals if x):
                         hits.append({"sheet":ws.title,"row":i,"cells":vals,"headers":headers.copy()})
-                        if len(hits)>=100:return "xlsx",hits
+                        if len(hits)>=400:return "xlsx",hits
             return "xlsx",hits
         finally:wb.close()
     raise ValueError("Unsupported document")
