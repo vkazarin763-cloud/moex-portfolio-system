@@ -12,11 +12,12 @@ def main():
     v,vh=load("valuation_engine.json")
     if q["source_sha256"]!={"sector":sh,"valuation":vh}: raise ValueError("Queue lineage")
     results=[]; failures=[]; limited=set(); last=None
-    for t in ("RUAL","RTKM"):
+    targets=("RUAL","RTKM","PLZL")
+    for t in targets:
         rows=[r for r in q["rows"] if r["ticker"]==t]
         if len(rows)!=1: raise ValueError("Issuer scope")
         r=rows[0]
-        if r["promotion_allowed"] is not False or r["route"]!="collect_missing_financial_inputs": raise ValueError("Route scope")
+        if r["promotion_allowed"] is not False or r["route"] not in {"collect_missing_financial_inputs","review_existing_assumptions"}: raise ValueError("Route scope")
         facts=[{"id":f["id"],"type":"financial","data":{**f["data"],"period_end":f["period_end"]},"status":f["source_status"]} for f in r["facts"]]
         p={"ticker":t,"facts":facts,"limitations":["Public consolidated dated PDF text, visual review pending. Preserve metric definitions and currencies. Do not infer cash flow from EBITDA or OIBDA. Missing valuation inputs: "+json.dumps(r["missing_inputs"],ensure_ascii=False)]}
         for provider in ("groq","gigachat"):
@@ -36,6 +37,8 @@ def main():
                 failures.append({"ticker":t,"provider":provider,"stage":type(e).__name__})
     out={"research_only":True,"trading_enabled":False,"queue_sha256":qh,"results":results,"failures":failures,"new_assumptions":[],"fair_value":None,"investment_signal":None}
     Path("valuation_analyst_review.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+    for result in results:
+        print("VALUATION_HYPOTHESES",json.dumps({"ticker":result["ticker"],"review":result["review"],"status":result["status"]},ensure_ascii=False),flush=True)
     print("VALUATION_ANALYST_REVIEW",json.dumps({"completed":[r["ticker"] for r in results],"failures":failures}),flush=True)
-    if len(results)!=2: raise SystemExit("Partial hypothesis coverage")
+    if len(results)!=len(targets): raise SystemExit("Partial hypothesis coverage")
 if __name__=="__main__": main()
