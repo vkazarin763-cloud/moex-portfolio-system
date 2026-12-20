@@ -80,3 +80,6 @@ BookProbe cba57a9: returns fresh consistent snapshot+delta top only, rejects mis
 
 ## 2026-12-20 — комплексная интеграция проверена
 Run https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/50623493226 job 156206173562 all steps success including synthetic detector-book-paper integration. 12:12:34–12:14:34 UTC. Five streams one connection each, expected deadline. Dedicated books VKCO 24 frames/21 eligible, SBER 65/62, YDEX 27/24; total 116/107, 4645 rows, no invalid/ambiguous frames recorded. 83 fresh quote updates, no new news, no candidates or paper entries; actual live returns remain unmeasured. Next: expand universe cautiously in bounded batches within verified subscription/free quotas; retain thresholds and no real orders; Instant for configuration and review, high if architecture needs redesign. AI/Telegram disabled, no purchases.
+
+## 2026-12-20 — selectable universe
+Added manual universe 3 (default) or 10 (experimental: VKCO SBER YDEX GAZP LKOH T OZON VTBR GMKN ROSN), report uses actual quote keys. Twelve concurrent streams in expanded mode; provider subscription limit and symbol availability not verified. Do not run expanded mode until free quota and concurrent subscription allowance confirmed. No new schedule, no AI, no orders, no purchases. Instant for review. New configuration not yet tested.
