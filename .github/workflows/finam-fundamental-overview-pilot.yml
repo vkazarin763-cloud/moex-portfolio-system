@@ -1,0 +1,89 @@
+name: Finam fundamental overview pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: [.github/workflows/finam-fundamental-overview-pilot.yml]
+permissions:
+  contents: read
+concurrency:
+  group: finam-mass-research
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      FINAM_MCP_CLIENT_ID: ${{ secrets.FINAM_MCP_CLIENT_ID }}
+      FINAM_MCP_CLIENT_SECRET: ${{ secrets.FINAM_MCP_CLIENT_SECRET }}
+    steps:
+      - name: Fetch current fundamental overviews
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request,urllib.error,re
+          from datetime import datetime,timezone
+          from pathlib import Path
+          from hashlib import sha256
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          urllib.request.install_opener(urllib.request.build_opener(NoRedirect()))
+          base='https://hbvyrznthzpstutcriuw.supabase.co/functions/v1/finam-oauth/'
+          key=os.environ['SUPABASE_SERVICE_ROLE_KEY']
+          headers={'apikey':key,'Content-Type':'application/json'}
+          if not key.startswith('sb_secret_'): headers['Authorization']='Bearer '+key
+          def call(route,payload,auth=True):
+              request=urllib.request.Request(base+route,data=json.dumps(payload).encode(),headers=headers if auth else {'Content-Type':'application/json'})
+              with urllib.request.urlopen(request,timeout=100) as r:
+                  raw=r.read(5000001)
+                  if len(raw)>5000000: raise ValueError('Response limit')
+                  return json.loads(raw)
+          try:
+              call('research-overview',{'identifiers':['SBER']},False)
+              raise SystemExit('Unauthenticated request accepted')
+          except urllib.error.HTTPError as e:
+              if e.code!=401: raise
+          print('FINAM_OVERVIEW_AUTH_GUARD',401,flush=True)
+          status=call('refresh-research',dict(client_id=os.environ['FINAM_MCP_CLIENT_ID'],client_secret=os.environ['FINAM_MCP_CLIENT_SECRET'],force=False))['status']
+          if status not in ('refreshed','still_valid'): raise SystemExit('Authorization unavailable')
+          ids=['SBER','BSPB','ALRS']
+          b=call('research-overview',{'identifiers':ids})
+          if sorted(x['identifier'] for x in b['results'])!=sorted(ids): raise ValueError('Identity mismatch')
+          rows=[]
+          for x in b['results']:
+              row={'ticker':x['identifier'],'status':'unavailable'}
+              try:
+                  result=x['result']
+                  if result.get('isError'): raise ValueError('MCP tool error')
+                  parts=result.get('content',[])
+                  texts=[p['text'] for p in parts if p.get('type')=='text' and isinstance(p.get('text'),str)]
+                  if not texts: raise ValueError('Missing text content')
+                  raw='\n'.join(texts)
+                  if len(raw)>500000: raise ValueError('Overview too large')
+                  row['response_sha256']=sha256(raw.encode()).hexdigest()
+                  try: d=json.loads(raw)
+                  except ValueError: d=None
+                  if isinstance(d,dict) and d.get('error') is not None:
+                      row['status']='provider_data_error'
+                  elif not raw.strip(): row['status']='empty'
+                  else:
+                      # Retain provider content only in restricted repository artifact,
+                      # not in logs; do not treat it as verified financial evidence.
+                      row['status']='unverified_overview'
+                      row['overview']=d if d is not None else raw
+                      row['url_count']=len(set(re.findall(r'https?://[^\s"<>]+',raw)))
+                      if isinstance(d,dict):
+                          row['top_level_keys']=[k for k in d if re.fullmatch(r'[A-Za-z0-9_]{1,60}',k)][:50]
+              except (ValueError,TypeError,KeyError,IndexError): pass
+              rows.append(row)
+              print('FINAM_OVERVIEW',row['ticker'],row['status'],row.get('url_count',0),json.dumps(row.get('top_level_keys',[])),flush=True)
+          Path('finam_fundamental_overview_pilot.json').write_text(json.dumps({'research_only':True,'trading_enabled':False,'observed_at':datetime.now(timezone.utc).isoformat(),'rows':rows,'limitations':['Provider content is unverified. No document fetching, valuation, or trade actions.']},ensure_ascii=False,indent=2))
+          print('FINAM_OVERVIEW_COVERAGE',len(rows),sum(r['status']=='unverified_overview' for r in rows),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: finam-fundamental-overview-pilot
+          path: finam_fundamental_overview_pilot.json
+          retention-days: 7
+          if-no-files-found: warn
