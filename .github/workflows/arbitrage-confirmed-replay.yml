@@ -1,0 +1,31 @@
+name: Arbitrage recorded observations replay
+on:
+  push:
+    branches: [feature/arbitrage-bot]
+    paths: ['.github/workflows/arbitrage-confirmed-replay.yml', 'arbitrage/confirmed_replay.py', 'arbitrage/tests/test_confirmed_replay.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s arbitrage/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: indicative-paper-journals
+          run-id: 50635199018
+          github-token: ${{ github.token }}
+          path: observations
+      - run: python -m arbitrage.confirmed_replay observations/confirmed-*.jsonl --output indicative-replay.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: indicative-replay
+          path: indicative-replay.json
+          retention-days: 7
