@@ -1,0 +1,61 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "retrieved_date": "2026-12-20",
+  "ticker": "SBER",
+  "actual": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-09-30",
+    "publication_date": "2026-10-28",
+    "basis": "group IFRS",
+    "source_url": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+    "source_status": "indexed_issuer_release_full_table_retrieved_no_document_hash",
+    "unit": "billion RUB",
+    "net_interest_income": 3158.8,
+    "net_fee_income": 632.1,
+    "operating_income_before_provisions": 3489.6,
+    "credit_quality_provisions_and_revaluation_expense": 442.5,
+    "operating_expenses": 990.6,
+    "profit_before_tax": 2036,
+    "net_income": 1529.9,
+    "nim_pct": 6.6,
+    "cor_pct": 1.1,
+    "cir_pct": 28.4,
+    "capital_adequacy_N20_0_pct": 13.7
+  },
+  "guidance": {
+    "publication_date": "2026-11-12",
+    "period_start": "2027-01-01",
+    "period_end": "2027-12-31",
+    "source_url": "https://www.sberbank.com/ru/news-and-media/press-releases/article?blockID=7&lang=ru&newsID=c36443a2-8ec2-4e24-b559-920bae9177e9&regionID=77&type=NEWS",
+    "source_status": "indexed_issuer_release_text_retrieved_no_document_hash",
+    "annual_average_nim_pct_approx": 6,
+    "cor_pct_approx": 1.4,
+    "cir_pct_range": [
+      30,
+      33
+    ],
+    "net_fee_income_growth_pct_approx": 0,
+    "banking_sector_corporate_lending_growth_pct_range": [
+      10,
+      12
+    ],
+    "banking_sector_retail_lending_growth_pct_range": [
+      7,
+      9
+    ],
+    "banking_sector_corporate_deposit_growth_pct_range": [
+      5,
+      7
+    ],
+    "banking_sector_retail_deposit_growth_pct_range": [
+      11,
+      13
+    ],
+    "group_N20_0_target_pct": 13.3
+  },
+  "limitations": [
+    "Full report PDF inaccessible. No independently verified average interest-earning asset denominator. Source dates before snapshot, retrieval date after snapshot: this is a separately dated analysis, not a reconstruction of what was known at collection.",
+    "Management lending targets are not growth rates for average interest-earning assets. No conversion between RAS and IFRS."
+  ]
+}
