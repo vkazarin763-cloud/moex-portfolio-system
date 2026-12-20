@@ -68,6 +68,8 @@ def partial_cash_base():
       "forecast_status":"withheld_missing_annual_driver_inputs",
       "missing_inputs":["comparable revenue and operating metric","cash before interest and tax","cash interest and net tax","lease principal and accounting scope"],
       "promotion_allowed":False,"fair_value":None,"investment_signal":None}
+from portfolio_engine.fundamentals.rual_annual_cash_base import build as rual_base
+
 def main():
     raw=Path("supplemental_workbook_evidence.json").read_bytes()
     obj=json.loads(raw)
@@ -76,7 +78,7 @@ def main():
     if len(sources)!=1: raise ValueError("Issuer scope")
     r=build(sources[0])
     out={"research_only":True,"trading_enabled":False,"source_evidence_sha256":sha256(raw).hexdigest(),
-      "rows":[r,partial_cash_base()],"verified_forecasts":0,"verified_fair_values":0,"promotion_allowed":False}
+      "rows":[r,partial_cash_base(),rual_base()],"verified_forecasts":0,"verified_fair_values":0,"promotion_allowed":False}
     Path("annual_cash_forecast.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
     print("ANNUAL_CASH_PARTIAL",json.dumps(out["rows"][1],ensure_ascii=False),flush=True)
     print("ANNUAL_CASH_FORECAST",json.dumps(r,ensure_ascii=False),flush=True)
