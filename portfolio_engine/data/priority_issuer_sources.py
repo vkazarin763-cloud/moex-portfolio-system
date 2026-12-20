@@ -5,9 +5,13 @@ from pathlib import Path
 from portfolio_engine.data.issuer_disclosure_inventory import scan
 # Candidate investor index routes, not verified report URLs.
 SOURCES={
+ "OZON":("https://ir.ozon.com/financials/",{"ir.ozon.com"}),
+ "MOEX":("https://www.moex.com/s1346",{"www.moex.com","moex.com"}),
+ "KMAZ":("https://kamaz.ru/investors-and-shareholders/",{"kamaz.ru","www.kamaz.ru"}),
+ "RENI":("https://www.renins.ru/investors/",{"renins.ru","www.renins.ru"}),
  "ASTR":("https://astra.ru/investors/",{"astra.ru","www.astra.ru"}),
  "IVAT":("https://iva.ru/investors/",{"iva.ru","www.iva.ru"}),
- "ALRS":("https://www.alrosa.ru/investors/",{"alrosa.ru","www.alrosa.ru"}),
+ "ALRS":("https://www.alrosa.ru/investors/results-reports/finance/",{"alrosa.ru","www.alrosa.ru"}),
  "HYDR":("https://www.rushydro.ru/investors/",{"rushydro.ru","www.rushydro.ru"}),
  "CHMF":("https://severstal.com/rus/ir/results_reports/financial_results/",{"severstal.com","www.severstal.com"}),
  "NLMK":("https://nlmk.com/ru/ir/results/",{"nlmk.com","www.nlmk.com"}),
