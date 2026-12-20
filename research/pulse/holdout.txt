@@ -1,0 +1,3 @@
+coverage {'SBER': 160, 'GAZP': 160, 'LKOH': 160, 'ROSN': 160, 'TATN': 160, 'NVTK': 160, 'GMKN': 160, 'CHMF': 160, 'ALRS': 160, 'MOEX': 160, 'YDEX': 160, 'VTBR': 160, 'SBERF': 160, 'GAZPF': 160, 'SRH7': 160, 'GZH7': 160, 'IMOEXF': 160, 'CNYRUBF': 160, 'BRF7': 160}
+RESULT gap_short [17, 7, -694.49, 1.721, -839.07] [17, 2, -1178.27, 2.451, -1293.41]
+audit {'rows': 100, 'deleted': 0, 'tagged': 40, 'pub_inside': 100, 'recv_outside': 100}
