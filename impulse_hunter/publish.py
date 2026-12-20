@@ -3,6 +3,8 @@ import json
 import os
 from pathlib import Path
 import sys
+import time
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
@@ -69,10 +71,22 @@ def telegram(record):
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
     chat = os.environ.get("IMPULSE_TELEGRAM_CHAT_ID")
     if token and os.environ.get("HUNTER_SEND") != "approved":
-        with urlopen(f"https://api.telegram.org/bot{token}/getMe", timeout=10) as response:
-            if not json.load(response).get("ok"):
-                raise ValueError("telegram")
-        print("Telegram getMe verified, delivery disabled, dedicated chat configured:", bool(chat))
+        for attempt in range(3):
+            try:
+                with urlopen(f"https://api.telegram.org/bot{token}/getMe", timeout=10) as response:
+                    if not json.load(response).get("ok"):
+                        raise ValueError("telegram")
+                print("Telegram getMe verified, delivery disabled, dedicated chat configured:", bool(chat))
+                break
+            except HTTPError as exc:
+                print(f"::warning::Telegram getMe HTTP {exc.code}, delivery disabled")
+                break
+            except (URLError, TimeoutError) as exc:
+                reason = type(getattr(exc, "reason", exc)).__name__
+                if attempt == 2:
+                    print(f"::warning::Telegram getMe unavailable ({reason}), delivery disabled")
+                else:
+                    time.sleep(2**attempt)
         return False
     if not token or not chat:
         print("::warning::Hunter Telegram missing " + ("dedicated chat" if token else "bot token"))

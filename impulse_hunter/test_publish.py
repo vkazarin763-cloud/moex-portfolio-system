@@ -1,6 +1,7 @@
 import json
 import os
 import unittest
+from urllib.error import URLError
 from unittest.mock import patch
 from publish import collect, message, telegram
 
@@ -30,5 +31,16 @@ class PublicationTest(unittest.TestCase):
         with patch.dict(os.environ, TELEGRAM_BOT_TOKEN="fake", IMPULSE_TELEGRAM_CHAT_ID="1",
                         HUNTER_SEND=""), patch("publish.urlopen") as post:
             post.return_value.__enter__.return_value.read.return_value = b'{"ok":true}'
-            self.assertFalse(telegram({}))
+            with patch("builtins.print"):
+                self.assertFalse(telegram({}))
             self.assertTrue(post.call_args.args[0].endswith("/getMe"))
+
+    @patch.dict(os.environ, TELEGRAM_BOT_TOKEN="fake", HUNTER_SEND="")
+    @patch("publish.time.sleep")
+    @patch("publish.urlopen", side_effect=URLError("offline"))
+    def test_bounded_probe(self, post, sleep):
+        with patch("builtins.print") as log:
+            self.assertFalse(telegram({}))
+        self.assertIn("::warning::", log.call_args.args[0])
+        self.assertEqual(post.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
