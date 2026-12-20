@@ -49,7 +49,7 @@ def bars(raw, now):
     return out
 
 
-def load(now, include_news=True):
+def load(now, include_news=True, *, received=None, symbols=None):
     c = FinamReadOnlyClient.from_env()
     token = c.authenticate().access_token
     headers = {"Authorization": "Bearer " + token}
@@ -61,7 +61,7 @@ def load(now, include_news=True):
     ):
         raise RuntimeError("quota")
     data = {}
-    for s in list(LOTS) + FUT:
+    for s in symbols or list(LOTS) + FUT:
         code = s + ("@MISX" if s in LOTS else "@RTSX")
         r = requests.get(
             base + "instruments/" + code + "/bars",
@@ -73,6 +73,8 @@ def load(now, include_news=True):
                 "interval.end_time": now.isoformat(),
             },
         )
+        if received is not None:
+            received[s] = datetime.now(MSK).isoformat()
         if r.status_code == 429:
             raise RuntimeError("quota")
         try:

@@ -43,42 +43,49 @@ def events(now):
     return news
 
 
+def opening_signals(data, news, t):
+    gaps = {}
+    for s in LOTS:
+        a = data.get(s, {})
+        prev = max((u for u in a if u < t and u.hour == 17), default=None)
+        if not prev or t - prev > 4 * timedelta(days=1) or t not in a:
+            continue
+        p, v = a[t]
+        if p * v >= 12500000 and LOTS[s] * p <= 12500:
+            gaps[s] = p / a[prev][0] - 1
+    if len(gaps) < 8:
+        return {}
+    market = median(gaps.values())
+    out = {}
+    for m in ("gap_up", "gap_down", "reclaim", "reject", "tagged"):
+        scores = {}
+        for s, g in gaps.items():
+            a = data[s]
+            gap = g - market
+            if m == "gap_up" and gap > 0.005:
+                scores[s] = gap
+            if m == "gap_down" and gap < -0.005:
+                scores[s] = -gap
+            if t + H not in a:
+                continue
+            rebound = a[t + H][0] / a[t][0] - 1
+            if m == "reclaim" and gap < -0.005 and rebound > 0:
+                scores[s] = -gap
+            if m == "reject" and gap > 0.005 and rebound < 0:
+                scores[s] = gap
+            if m == "tagged" and ((s, t) in news or (s, t + H) in news):
+                scores[s] = rebound
+        if not scores:
+            continue
+        s = max(scores, key=scores.get)
+        out[m] = s
+    return out
+
+
 def opening(data, news):
     logs = {m: [] for m in ("gap_up", "gap_down", "reclaim", "reject", "tagged")}
     for t in sorted({t for s in LOTS for t in data.get(s, {}) if t.hour == 10}):
-        gaps = {}
-        for s in LOTS:
-            a = data.get(s, {})
-            prev = max((u for u in a if u < t and u.hour == 17), default=None)
-            if not prev or t - prev > 4 * timedelta(days=1) or t not in a:
-                continue
-            p, v = a[t]
-            if p * v >= 12500000 and LOTS[s] * p <= 12500:
-                gaps[s] = p / a[prev][0] - 1
-        if len(gaps) < 8:
-            continue
-        market = median(gaps.values())
-        for m in logs:
-            scores = {}
-            for s, g in gaps.items():
-                a = data[s]
-                gap = g - market
-                if m == "gap_up" and gap > 0.005:
-                    scores[s] = gap
-                if m == "gap_down" and gap < -0.005:
-                    scores[s] = -gap
-                if t + H not in a:
-                    continue
-                rebound = a[t + H][0] / a[t][0] - 1
-                if m == "reclaim" and gap < -0.005 and rebound > 0:
-                    scores[s] = -gap
-                if m == "reject" and gap > 0.005 and rebound < 0:
-                    scores[s] = gap
-                if m == "tagged" and ((s, t) in news or (s, t + H) in news):
-                    scores[s] = rebound
-            if not scores:
-                continue
-            s = max(scores, key=scores.get)
+        for m, s in opening_signals(data, news, t).items():
             a = data[s]
             signal = t if m.startswith("gap") else t + H
             if any(signal + i * H not in a for i in range(1, 6)):
