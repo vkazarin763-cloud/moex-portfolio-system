@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.gate.outputs.archive
         with:
-          ref: d469a957f2791f0a0aaf65c6aec763b1c26300e1
+          ref: 88b5a9490efaecde58b9b5acbdc64f9ea5f61fbf
           persist-credentials: false
       - name: Restore latest same-day snapshot
         if: steps.gate.outputs.archive
