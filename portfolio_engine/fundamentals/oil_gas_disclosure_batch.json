@@ -74,14 +74,37 @@
     },
     {
       "ticker": "GAZP",
-      "status": "issuer_channel_release",
+      "status": "issuer_statement_reproduced_secondary",
       "source": "https://t.me/s/gazprom?before=2620",
       "period_end": "2026-09-30",
-      "revenue": 7878
+      "revenue": 7878,
+      "index": "https://www.e-disclosure.ru/portal/files.aspx?attempt=1&id=934&type=4",
+      "sources": [
+        "https://www.interfax.ru/business/1131917",
+        "https://05k.ru/news/gazprom-chistaya-pribyl-za-iii-kvartal-po-msfo-5468"
+      ],
+      "ebitda": 2926,
+      "adjusted_ocf": 2308,
+      "cash_capex": 1372,
+      "reported_fcf": 936,
+      "adjusted_net_debt": 6455,
+      "net_debt_ebitda": 1.76
     },
     {
       "ticker": "LKOH",
-      "status": "pending"
+      "status": "secondary_unverified",
+      "period_end": "2026-06-30",
+      "index": "https://www.e-disclosure.ru/portal/files.aspx?id=17&type=4",
+      "source": "https://www.investtools.pro/novosti/razbor-lukoil-1p2026.html",
+      "ocf": 789.989,
+      "capex": 239.137,
+      "interest_paid": 16.46,
+      "lease_principal": 10.651,
+      "residual": 523.741,
+      "dividends": 432.491,
+      "buyback": 4.515,
+      "post_owner_residual": 86.735,
+      "limitations": "Classification and consolidation comparability not independently verified; not FCFE"
     },
     {
       "ticker": "TATN",
