@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/supplemental-workbook-evidence.yml'
       - 'portfolio_engine/data/supplemental_workbook_evidence.py'
+      - 'portfolio_engine/fundamentals/annual_cash_scenarios.py'
+      - 'portfolio_engine/fundamentals/annual_cash_forecast.py'
 permissions:
   contents: read
 concurrency:
@@ -39,10 +41,14 @@ jobs:
         run: python -m portfolio_engine.data.supplemental_workbook_evidence
         env:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      - name: Calculate annual conditional cash forecasts
+        run: python -m portfolio_engine.fundamentals.annual_cash_forecast
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: supplemental-workbook-evidence
-          path: supplemental_workbook_evidence.json
+          path: |
+            supplemental_workbook_evidence.json
+            annual_cash_forecast.json
           retention-days: 7
           if-no-files-found: warn
