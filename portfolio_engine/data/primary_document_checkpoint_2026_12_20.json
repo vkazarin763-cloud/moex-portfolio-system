@@ -1,0 +1,128 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "observed_at": "2026-12-20T10:24:25.828803+00:00",
+  "rows": [
+    {
+      "ticker": "PLZL",
+      "url": "https://polyus.com/upload/iblock/c46/vcptl3qbrdgg94wot2rwx8rr2hd8q821.pdf",
+      "label": "31 августа 2026 Финансовая отчетность (USD) Скачать .pdf 664.98 КБ",
+      "status": "pdf_candidate_hashed",
+      "sha256": "77df9784120f5fe481747ca69c675a2ada9006ab836f1031635c04663c33e59c",
+      "bytes": 680938,
+      "known_reviewed_bytes": false,
+      "duplicate_bytes_in_run": false,
+      "verified_period_end": null,
+      "verified_new_report": false
+    },
+    {
+      "ticker": "PLZL",
+      "url": "https://polyus.com/upload/iblock/251/00u9arse8c1li0u0hvbq8gvc2anqqkr7.pdf",
+      "label": "31 августа 2026 Финансовая отчетность в российских рублях Скачать .pdf 652.56 КБ",
+      "status": "pdf_candidate_hashed",
+      "sha256": "9f8437351a4091e6813a07d579d5d3d4a4f9fe876b92f4009c65738b41fda261",
+      "bytes": 668217,
+      "known_reviewed_bytes": false,
+      "duplicate_bytes_in_run": false,
+      "verified_period_end": null,
+      "verified_new_report": false
+    },
+    {
+      "ticker": "X5",
+      "url": "https://www.x5.ru/wp-content/uploads/2026/10/x5_q3_2026_financial_results_rus.pdf",
+      "label": "Скачать pdf, 2.6 МБ",
+      "status": "pdf_candidate_hashed",
+      "sha256": "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09",
+      "bytes": 2721246,
+      "known_reviewed_bytes": true,
+      "duplicate_bytes_in_run": false,
+      "verified_period_end": null,
+      "verified_new_report": false
+    },
+    {
+      "ticker": "X5",
+      "url": "https://www.x5.ru/wp-content/uploads/2026/08/x5_q2_2026_financial_results_rus.pdf",
+      "label": "Скачать pdf, 1.0 МБ",
+      "status": "pdf_candidate_hashed",
+      "sha256": "ef20fdc30d9ae6b4ac19513896238b68efe6c245bbbcf574cf53bd5bde137e4f",
+      "bytes": 1059299,
+      "known_reviewed_bytes": false,
+      "duplicate_bytes_in_run": false,
+      "verified_period_end": null,
+      "verified_new_report": false
+    },
+    {
+      "ticker": "X5",
+      "url": "https://www.x5.ru/wp-content/uploads/2026/04/x5_q1_2026_financial_results_rus.pdf",
+      "label": "Скачать pdf, 3.2 МБ",
+      "status": "pdf_candidate_hashed",
+      "sha256": "31cb64fc23385f96f5056b1330148b1c2bc712c4227694e6c6a8b49e378a8642",
+      "bytes": 3310354,
+      "known_reviewed_bytes": false,
+      "duplicate_bytes_in_run": false,
+      "verified_period_end": null,
+      "verified_new_report": false
+    },
+    {
+      "ticker": "MTSS",
+      "url": "https://storage.ir.mts.ru/mts-ir/images/documents/results/МТС 3 кв. 2026 Пресс-релиз.pdf",
+      "label": "Пресс-релиз",
+      "status": "pdf_candidate_hashed",
+      "sha256": "6485c5066ab5b016960ed135a0c8d600d35ab87aae452c821de410ccedf86d41",
+      "bytes": 4455610,
+      "known_reviewed_bytes": false,
+      "duplicate_bytes_in_run": false,
+      "verified_period_end": null,
+      "verified_new_report": false
+    },
+    {
+      "ticker": "MTSS",
+      "url": "https://storage.ir.mts.ru/mts-ir/images/documents/results/Краткий обзор частному инвестору 3 кв. и 9 мес. 2026 года.pdf",
+      "label": "Краткий обзор частному инвестору",
+      "status": "pdf_candidate_hashed",
+      "sha256": "db6a64472ff108f460d89e254d726ba79419c445dde4c2877dce5f85ce5d51ae",
+      "bytes": 536773,
+      "known_reviewed_bytes": false,
+      "duplicate_bytes_in_run": false,
+      "verified_period_end": null,
+      "verified_new_report": false
+    },
+    {
+      "ticker": "MTSS",
+      "url": "https://storage.ir.mts.ru/mts-ir/images/documents/results/MTS_1Q_2026_Press_release_RUS.pdf",
+      "label": "Пресс-релиз",
+      "status": "pdf_candidate_hashed",
+      "sha256": "5402aa225a350904fe973b365b4dacff0bf43d5f83f12d26c1157be9f6643bc9",
+      "bytes": 627670,
+      "known_reviewed_bytes": false,
+      "duplicate_bytes_in_run": false,
+      "verified_period_end": null,
+      "verified_new_report": false
+    },
+    {
+      "ticker": "YDEX",
+      "url": "https://yastatic.net/s3/ir-docs//docs/2026/q3/d3dd71aa5f4609f32b9129af61e0f135/Финансовые_результаты_Яндекса_за_3_квартал_2026_года_транскрипт_звонка_RUS.pdf",
+      "label": "Транскрипт",
+      "status": "pdf_candidate_hashed",
+      "sha256": "8b8836ff8da0da9ae05f5abd04c89ae9f50520751c3603775a965e75a5f89bd9",
+      "bytes": 259635,
+      "known_reviewed_bytes": false,
+      "duplicate_bytes_in_run": false,
+      "verified_period_end": null,
+      "verified_new_report": false
+    },
+    {
+      "ticker": "YDEX",
+      "url": "https://yastatic.net/s3/ir-docs/docs/2026/847f189a3b090d07d2c9125d942f2de2/Финансовые_результаты_Яндекса_за_1_квартал_2026_года_транскрипт_звонка_RUS.pdf",
+      "label": "Транскрипт",
+      "status": "pdf_candidate_hashed",
+      "sha256": "6277f58a60c94dade1a7cf04c6108033b5220435e47d19b0db68e82d60471cd3",
+      "bytes": 248863,
+      "known_reviewed_bytes": false,
+      "duplicate_bytes_in_run": false,
+      "verified_period_end": null,
+      "verified_new_report": false
+    }
+  ],
+  "financial_inputs_changed": false
+}
