@@ -10,6 +10,8 @@ def request(slot, revision=None, payload=None):
         raise ValueError("Unknown slot")
     key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
     headers = {"Authorization": "Bearer " + key, "apikey": key, "Prefer": "return=representation"}
+    if key.startswith("sb_secret_"):
+        headers.pop("Authorization")
     params = {"slot": "eq." + slot, "select": "revision,payload"}
     body = None
     if revision is not None:

@@ -28,6 +28,9 @@ def execute(mode):
         revision, previous = request("research")
         data = json.loads(Path("research.json").read_text())
         require(fresh(data["at"], now, 1800), "old research")
+        from ..fundamentals.fundamental_review import build_packets, load_public_rows
+        data["historical_only"] = build_packets(load_public_rows())
+        print("PAPER historical pairs",len(data["historical_only"]))
         data["changed"] = [t for t,r in data["reports"]["rows"].items()
                            if r != previous.get("reports",{}).get("rows",{}).get(t)]
         request("research", revision, data)
@@ -45,12 +48,15 @@ def execute(mode):
     rev, book = request("book")
     _, verified = request("verified")
     _, news = request("news")
-    _, report = request("research")
+    report_rev, report = request("research")
     monitor_rev,_ = request("monitor")
     usable = any(eligible(q,now) for q in market["quotes"].values())
     active = mode == "rebalance" and usable and fresh(report.get("at"),now,8*86400)
     if active:
         require(report["reports"]["recalculated_count"] > 0, "source_gap")
+        # No inference from unrelated successful adapters. Evidence must be
+        # reviewed against this exact revision, including source changes.
+        active = verified.get("research_revision") == report_rev
     result, decisions = cycle(book if rev else initial(Decimal("1000000")), market,
                               verified, news, now, active)
     summary = dict(at=now.isoformat(), mode=mode, quotes=len(market["quotes"]), usable=usable,

@@ -84,6 +84,8 @@ def plan(quotes, verified, news, now):
                     neutral.add(t)
             except (ValueError, KeyError, TypeError, ArithmeticError) as exc:
                 decisions[t] = dict(reason=str(exc) if isinstance(exc, ValueError) else "invalid_input")
+    for instrument in checkpoint()["identity"]["instruments"]:
+        decisions.setdefault(instrument["secid"], {"reason":"issuer_unresolved"})
     unique = {}
     for a in sorted(candidates, key=lambda a: (-a.score, a.instrument)):
         unique.setdefault(verified[a.instrument]["issuer_key"], a)

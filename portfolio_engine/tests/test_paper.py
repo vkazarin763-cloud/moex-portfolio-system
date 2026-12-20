@@ -71,3 +71,43 @@ class Paper(unittest.TestCase):
         self.book = self.step()
         with self.assertRaisesRegex(ValueError,"unpriced"):
             self.step(121)
+
+    def test_conflict(self):
+        from unittest.mock import patch
+        from portfolio_engine.paper.store import request
+        with patch.dict("os.environ",SUPABASE_SERVICE_ROLE_KEY="fixture"), patch("requests.request") as http:
+            http.return_value.status_code = 200
+            http.return_value.json.return_value = []
+            with self.assertRaises(RuntimeError):
+                request("book",1,{"revision":2})
+            self.assertEqual(http.call_count,1)
+            with self.assertRaises(ValueError):
+                request("verified",0,{})
+
+    def test_ai_fallback(self):
+        from unittest.mock import patch
+        from portfolio_engine.paper.news import review
+        ok = ([dict(impact="neutral", importance=2, horizon="short", evidence_id="0")],"model")
+        with patch("portfolio_engine.paper.news.call",side_effect=[RuntimeError("429"),ok,ok]) as provider:
+            disabled = set()
+            self.assertEqual(review({},disabled)["provider"],"gigachat")
+            review({},disabled)
+            self.assertEqual([x.args[1] for x in provider.call_args_list],["groq","gigachat","gigachat"])
+        with patch("portfolio_engine.paper.news.call",side_effect=ValueError("Provider moderation")) as provider:
+            self.assertTrue(review({},set())["deferred"])
+            self.assertEqual(provider.call_count,1)
+
+    def test_no_verified_evidence(self):
+        b,decisions = cycle(self.book,self.market,{},self.news,self.now,True)
+        self.assertEqual(len(decisions),260)
+        self.assertFalse(b["positions"])
+        self.assertEqual(decisions["VEON-RX"]["reason"],"issuer_unresolved")
+        self.assertEqual(sum(d["reason"] == "missing_verified_report" for d in decisions.values()),259)
+
+    def test_cas_replay_and_cash_tampering(self):
+        self.book = self.step()
+        with self.assertRaisesRegex(ValueError,"out_of_order"):
+            self.step()
+        self.book["cash"] = "1"
+        with self.assertRaisesRegex(ValueError,"reconciliation"):
+            self.step(1,False)

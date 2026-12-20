@@ -1,5 +1,7 @@
 """Private, bounded review. AI can never clear the event veto."""
 import json
+import os
+import re
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from pathlib import Path
@@ -15,12 +17,24 @@ def review(packet, disabled):
         if provider in disabled:
             continue
         try:
-            rows, model = call([packet], provider)
+            # Single-threaded runner. Restore standard trust before database calls.
+            original = os.environ.get("REQUESTS_CA_BUNDLE")
+            try:
+                if provider == "gigachat" and os.getenv("PAPER_GIGA_CA"):
+                    os.environ["REQUESTS_CA_BUNDLE"] = os.environ["PAPER_GIGA_CA"]
+                rows, model = call([packet], provider)
+            finally:
+                if original is None:
+                    os.environ.pop("REQUESTS_CA_BUNDLE", None)
+                else:
+                    os.environ["REQUESTS_CA_BUNDLE"] = original
             return dict(provider=provider, model=model, **{k:rows[0][k] for k in
                         ("impact","importance","horizon","evidence_id")})
         except Exception as exc:
             if str(exc) == "Provider moderation":
                 return {"deferred":True}
+            status = re.fullmatch(r"(?:OAuth|Chat) HTTP [0-9]{3}", str(exc))
+            print("PAPER provider unavailable", provider, status.group() if status else type(exc).__name__)
             disabled.add(provider)
     return None
 
@@ -34,7 +48,7 @@ def refresh(previous):
     excluded = {(x["source"],x["news_id"]) for x in blocked["results"]}
     universe = {i["secid"] for i in checkpoint()["identity"]["instruments"]}
     cache, watch, disabled = {}, set(), set()
-    budget = 2
+    budget = 1
     events = client.get_all_news_history(start,now,max_pages=15,page_size=100)
     for event in events:
         if event.deleted or not event.published_at or not start <= event.published_at <= now:
