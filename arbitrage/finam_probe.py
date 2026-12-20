@@ -34,7 +34,7 @@ def request(path, *, token=None, secret=None):
         headers = {"Content-Type": "application/json"}
     else:
         if not token or not (re.fullmatch(r"/v1/assets/all\?only_active=true(?:&cursor=[0-9]+)?", path) or
-                             re.fullmatch(r"/v1/assets/[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+\?account_id=[A-Za-z0-9_.%-]+", path) or
+                             re.fullmatch(r"/v1/assets/[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+(?:/params)?\?account_id=[A-Za-z0-9_.%-]+", path) or
                              path.startswith("/v1/instruments/") and path.endswith("/orderbook")):
             raise ValueError("endpoint is not allowed")
         data = None
