@@ -14,3 +14,5 @@
 Проверить [последние запуски](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/workflows/impulse-live-observer.yml). В основную торговую сессию проверить первое автоматическое окно либо при отсутствии расписания запустить research/impulse-schedule-only с universe=10, observation_seconds=600. Проверить fresh_updates, paper_eligible_frames, volume_feature_coverage, retry_limit и запись run_id-attempt по [инструкции](RUNBOOK.md). При наличии сделок сверить закрытия с trade_end. Не повторять проверку закрытого рынка ради получения сделок.
 
 До проверки в активные торги неизвестны надёжность восстановления после нескольких разрывов, частота входов и результат стратегии. Нет переноса позиций между окнами. Требуются согласование адресата Telegram, настройка выделенного чата и подтверждение доставки. Реальные заявки отсутствуют.
+
+Итоговый ручной запуск [50661278584](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/50661278584) успешно проверил транспорт и сохранение данных вне торгов. Для активации подготовлена только ветка research/impulse-schedule-only на 4db0645a. Основная ветка не изменена.
