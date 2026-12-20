@@ -75,10 +75,12 @@ class OrderBookState:
             if size < 0:
                 raise ValueError("negative size")
             stamp = timestamp_ms(row["timestamp"])
-            if not snapshot and stamp < self.last_timestamp:
-                raise ValueError("out-of-order delta")
             latest = max(latest, stamp)
             key = (side, price, row.get("mpid", ""))
+            # Source timestamps describe individual levels, not a global
+            # sequence number. Compare only with the same existing level.
+            if not snapshot and key in levels and stamp < levels[key][1]:
+                raise ValueError("out-of-order delta")
             action = row.get("action", "ACTION_UNSPECIFIED")
             if snapshot:
                 # Live Finam snapshots may label full levels ACTION_UPDATE.
