@@ -1,0 +1,39 @@
+name: MTS conditional equity research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/mtss-conditional-equity-research.yml'
+      - 'portfolio_engine/fundamentals/mtss_conditional_equity_research.py'
+      - 'portfolio_engine/fundamentals/mtss_conditional_equity_evidence_2026_12_20.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-information-refresh
+          run-id: 50579186332
+          github-token: ${{ github.token }}
+      - run: python -m portfolio_engine.fundamentals.mtss_conditional_equity_research
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f mtss_conditional_equity_research.md ]; then cat mtss_conditional_equity_research.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mtss-conditional-equity-research
+          path: |
+            mtss_conditional_equity_research.json
+            mtss_conditional_equity_research.md
+          if-no-files-found: warn
