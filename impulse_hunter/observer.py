@@ -110,6 +110,7 @@ def main():
                  fresh_quote_max_age_seconds=MAX_AGE)
             news_counts = Counter()
             seen = set()
+            seen_news_ids = set()
             sources = Counter()
             quote_counts = {s: Counter() for s in SYMBOLS}
             last_seen = {}
@@ -139,6 +140,9 @@ def main():
                         news_counts["duplicates"] += 1
                         continue
                     seen.add(key)
+                    identity = (item.source, item.id)
+                    revision = identity in seen_news_ids or item.version > 1
+                    seen_news_ids.add(identity)
                     published = ts(item.published_at)
                     received = ts(item.received_at)
                     updated = ts(item.updated_at)
@@ -146,6 +150,8 @@ def main():
                     category = ("unknown_time" if published is None else
                                 "future_timestamp" if published > observed else
                                 "new_publication" if published >= started else "older_publication")
+                    if revision:
+                        category = "revision"
                     news_counts[category] += 1
                     if item.deleted:
                         news_counts["deleted"] += 1
@@ -169,7 +175,15 @@ def main():
                     counts["quotes"] += 1
                     stamp = ts(quote.timestamp)
                     age = delay(observed, stamp)
+                    present = {field.name for field, _ in quote.ListFields()}
                     price = number(quote.last)
+                    for field in ("last", "bid", "ask", "volume"):
+                        counts[field + ("_present" if field in present else "_absent")] += 1
+                    if "last" not in present:
+                        counts["partial_without_last"] += 1
+                        price = None
+                    elif price is None or price <= 0:
+                        counts["present_invalid_last"] += 1
                     snapshot = bool(quote.is_data_snapshot)
                     counts["snapshots" if snapshot else "updates"] += 1
                     if age is None:
@@ -204,7 +218,7 @@ def main():
                         emit("quote_sample", symbol=symbol, at=iso(stamp), observed_at=iso(observed),
                              age_seconds=age, snapshot=snapshot, last=price,
                              bid=number(quote.bid), ask=number(quote.ask),
-                             volume=number(quote.volume))
+                             volume=number(quote.volume), present_fields=sorted(present))
 
             with ThreadPoolExecutor(max_workers=2) as pool:
                 nf = pool.submit(observe_stream, "news", client.news.SubscribeNews,
