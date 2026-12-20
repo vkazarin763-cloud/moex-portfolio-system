@@ -1,0 +1,58 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "source_run": 50614751671,
+  "source_status": "hash_bound_pdf_layout_text_visual_pending",
+  "rows": [
+    {
+      "ticker": "RUAL",
+      "period_end": "2026-06-30",
+      "comparison_period_end": "2025-06-30",
+      "sector": "metals",
+      "source_url": "https://rusal.ru/upload/iblock/c58/1gwd96z0mqgs97uvn21ape5kdb8s9p90/RUSAL-Consolidated-Interim-Condensed-Financial-Statements-for-the-six_month-period-ended-30-June-2026-RUS.pdf",
+      "source_sha256": "ed41b6b0443214c2f4f507631cb09e21ae53458d84089f5c7296a51d246ac481",
+      "basis": "consolidated interim IFRS, adjusted EBITDA",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 8338,
+          "prior": 7520,
+          "unit": "million USD",
+          "page": 6
+        },
+        {
+          "metric": "adjusted_ebitda",
+          "value": 1230,
+          "prior": 748,
+          "unit": "million USD",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ticker": "RTKM",
+      "period_end": "2026-09-30",
+      "comparison_period_end": "2025-09-30",
+      "sector": "telecom",
+      "source_url": "https://www.company.rt.ru/upload/protected/iblock/0d5/c07uajoht0z1dolmq87qzlynu4k0t1p0/RTC_IFRS_Press-release_3q2026_RUS.pdf",
+      "source_sha256": "a154cb3198025351809132c667794d4357e65d5711690157a5cabec736b68220",
+      "basis": "consolidated IFRS release; issuer OIBDA non-IFRS",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 668733,
+          "prior": 602324,
+          "unit": "million RUB",
+          "page": 3
+        },
+        {
+          "metric": "oibda",
+          "value": 259936,
+          "prior": 235782,
+          "unit": "million RUB",
+          "page": 3
+        }
+      ]
+    }
+  ]
+}
