@@ -48,6 +48,7 @@ def packet(refresh):
         "One dated unaudited consolidated workbook; no new reporting period. Cash residual is not FCFE or actual shareholder distributions.",
         "A bank-loan line change is a mechanical contribution, not a proven economic cause. Do not equate group results with standalone telecom.",
         "No news or market/account data supplied. Hypotheses must stay conditional.",
+        "Use words only in hypothesis and check: no digits, including network generation labels, dates, quarter numbers or evidence IDs. IDs belong exclusively in evidence_ids.",
         "PPE purchases are investing cash flows and lease principal is financing cash flow; neither directly explains a decline in operating cash flow. Negative selected residual alone does not establish a liquidity deficit."]}
 
 def main():
