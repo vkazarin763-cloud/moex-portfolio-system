@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - run: python -m pip install -r portfolio_engine/requirements.txt 'PyMuPDF>=1.24,<2'
       - name: Install official Russian Trusted CA certificates
         run: |
           set -euo pipefail
@@ -30,7 +30,7 @@ jobs:
           done
           sudo cp "$RUNNER_TEMP"/moex-ca/*.crt /usr/local/share/ca-certificates/
           sudo update-ca-certificates
-      - run: python -m portfolio_engine.fundamentals.annual_group_cashflow
+      - run: python -m portfolio_engine.fundamentals.annual_group_cashflow --tickers HYDR
         env:
           REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
       - uses: actions/upload-artifact@v4
