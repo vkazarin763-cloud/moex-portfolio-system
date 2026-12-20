@@ -70,6 +70,12 @@ class PaperStudy:
                   observed_mfe_net_pct=p["mfe"], observed_mae_net_pct=p["mae"])
         self.active.pop(p["symbol"], None)
 
+    def reset_symbol(self, symbol, reason="book_stream_reset"):
+        p = self.active.get(symbol)
+        if p is not None:
+            self._finish(p, reason)
+        self.last.pop(symbol, None)
+
     def reset(self):
         for p in list(self.active.values()):
             self._finish(p, "stream_reset")
