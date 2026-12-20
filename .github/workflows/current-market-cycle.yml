@@ -6,11 +6,11 @@ on:
     paths:
       - '.github/workflows/current-market-cycle.yml'
       - 'portfolio_engine/fundamentals/current_market_cycle.py'
+      - 'portfolio_engine/data/public_research_checkpoint_2026_12_20.json'
 # A schedule is deliberately not enabled on the research branch.
 # GitHub only schedules default-branch workflows; activate a reviewed launcher separately.
 permissions:
   contents: read
-  actions: read
 concurrency:
   group: current-market-research
   cancel-in-progress: false
@@ -26,16 +26,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r portfolio_engine/requirements.txt
-      - uses: actions/download-artifact@v4
-        with:
-          name: market-research-packet
-          run-id: 50606711355
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: issuer-identity-discovery
-          run-id: 50584866898
-          github-token: ${{ github.token }}
       - name: Load moderation exclusions
         run: |
           mkdir -p previous
