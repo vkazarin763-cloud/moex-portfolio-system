@@ -81,7 +81,8 @@ class OrderBookState:
             key = (side, price, row.get("mpid", ""))
             action = row.get("action", "ACTION_UNSPECIFIED")
             if snapshot:
-                if action not in ("ACTION_UNSPECIFIED", "ACTION_ADD"):
+                # Live Finam snapshots may label full levels ACTION_UPDATE.
+                if action not in ("ACTION_UNSPECIFIED", "ACTION_ADD", "ACTION_UPDATE"):
                     raise ValueError("unexpected snapshot action")
                 if key in levels or size <= 0:
                     raise ValueError("ambiguous snapshot level")
