@@ -23,7 +23,8 @@ from arbitrage.finam_probe import SYMBOL, request
 URL = "wss://api.finam.ru/ws"
 
 
-async def observe(symbols, seconds, token, paper=None, confirmed_file=None):
+async def observe(symbols, seconds, token, paper=None, confirmed_file=None, *,
+                  pair_set=None, strict_file=None):
     from websockets.asyncio.client import connect
 
     counts = {"data": 0, "events": 0, "errors": 0, "snapshots": 0,
@@ -42,7 +43,9 @@ async def observe(symbols, seconds, token, paper=None, confirmed_file=None):
     ages = {s: [] for s in symbols}
     best_ages = {s: [] for s in symbols}
     best_samples = {}
-    pairs = [p for p in PAIRS if p.left in states and p.right in states]
+    pairs = [p for p in (PAIRS if pair_set is None else pair_set)
+             if p.left in states and p.right in states]
+    strict_last = {}
     experiments = {}
     if paper is not None:
         from arbitrage.live_paper import Experiment
@@ -234,6 +237,18 @@ async def observe(symbols, seconds, token, paper=None, confirmed_file=None):
                     if pair.name in experiments:
                         experiments[pair.name].observe(available, now_ms)
                     if report["status"] == "observed":
+                        if strict_file is not None:
+                            l,r = available[pair.left],available[pair.right]
+                            q = (l.bid*pair.left_scale,l.ask*pair.left_scale,
+                                 r.bid*pair.right_scale,r.ask*pair.right_scale)
+                            last = strict_last.get(pair.name)
+                            if last is None or now_ms > last[0] and (q != last[1] or now_ms-last[0]>=1000):
+                                strict_last[pair.name] = (now_ms,q)
+                                strict_file.write(json.dumps(dict(status="strict_source_filter",pair=pair.name,
+                                    observed_at_ms=now_ms,source_book_ms=[l.timestamp_ms,r.timestamp_ms],
+                                    left_bid=str(q[0]),left_ask=str(q[1]),right_bid=str(q[2]),right_ask=str(q[3]),
+                                    quantity_verified=False,exchange_freshness_verified=False))+"\n")
+                                strict_file.flush()
                         basis_last[pair.name] = report
                         mid = Decimal(report["mid_basis_rub_per_share"])
                         lo, hi = basis_bounds.get(pair.name, (mid, mid))
