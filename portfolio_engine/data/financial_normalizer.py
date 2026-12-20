@@ -151,6 +151,7 @@ def main():
                     "currency":currency,"source_scale_power":scale,"source_value":str(value),
                     "value_in_currency_units":str(value*(Decimal(10)**scale)),
                     "scope_status":basis,"source_url":doc["url"],"source_sha256":doc["sha256"],
+                    "accounting_basis":("IFRS 16" if doc["kind"]=="xlsx" and clean(hit["headers"][loc["period_header_row"]-2][col-1])=="ifrs 16" else None) if doc["kind"]=="xlsx" and loc["period_header_row"]>=2 and len(hit["headers"][loc["period_header_row"]-2])>=col else None,
                     "location":{**loc,"column":col},"status":"normalized_candidate_unverified",
                     "promotion_allowed":False})
     # Conflicting same-document candidates remain visible but not eligible for aggregation.
