@@ -69,9 +69,12 @@ def build(issuer_groups=None):
         except Exception as e:
             failures.append({"window":day,"error_type":type(e).__name__})
             break
-    docs=[]; links=[]; coverage=Counter()
+    docs=[]; links=[]; coverage=Counter(); moderation_excluded=0
     for e in latest.values():
         if e.deleted or not e.published_at or not start<=e.published_at<=end: continue
+        if (e.source,e.news_id) in blocked:
+            moderation_excluded+=1
+            continue
         title=ev.normalize(e.title or ""); body=ev.normalize(e.text or "")
         tagged={t for t in ALIASES if t+"@MISX" in e.symbols or (t=="SBER" and "SBERP@MISX" in e.symbols)}
         matched=set(mentions(title))|tagged
@@ -95,7 +98,7 @@ def build(issuer_groups=None):
             coverage[t]+=1
     return {"research_only":True,"trading_enabled":False,"start":start.isoformat(),"end":end.isoformat(),
             "complete":not failures,"failures":failures,"documents":docs,"links":links,
-            "unique_publications_seen":len(latest),"coverage":{t:coverage[t] for t in sorted(set(ALIASES)|extra)},
+            "unique_publications_seen":len(latest),"moderation_excluded":moderation_excluded,"coverage":{t:coverage[t] for t in sorted(set(ALIASES)|extra)},
             "limitations":["Seven-day current observation window, not a strategy backtest.",
              "Candidates require primary disclosure confirmation. No AI, economic effect, ranking or trading.",
              "Deduplicated source/id/version; multiple publications may describe one event."]}
