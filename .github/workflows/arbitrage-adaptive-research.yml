@@ -1,0 +1,36 @@
+name: Arbitrage adaptive research selector
+on:
+  push:
+    branches: [feature/arbitrage-bot]
+    paths: ['.github/workflows/arbitrage-adaptive-research.yml']
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Expanded market research run ID
+        required: true
+        default: '50646569472'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s arbitrage/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: expanded-market-research
+          run-id: ${{ inputs.source_run || '50646569472' }}
+          github-token: ${{ github.token }}
+          path: research-input
+      - run: python -m arbitrage.adaptive_research research-input --output adaptive-research.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-research
+          path: adaptive-research.json
+          retention-days: 30
