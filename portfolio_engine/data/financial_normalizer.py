@@ -118,14 +118,21 @@ def main():
     discovery,dh=load("unified_report_discovery.json")
     if d["source_sha256"]!=dh:raise ValueError("Discovery lineage")
     allowed={(r["source"]["ticker"],x["url"]):r["issuer_key"] for r in discovery["rows"] if r["source"] for x in r["document_candidates"]}
-    rows=[];gaps=Counter();seen=set()
+    rows=[];gaps=Counter();seen=set();samples=Counter()
     for doc in d["rows"]:
         key=(doc["ticker"],doc["url"])
         if key not in allowed or key in seen or doc["promotion_allowed"] is not False:raise ValueError("Document lineage")
         seen.add(key)
         for hit in doc.get("candidates",[]):
             parsed,why=(xlsx(hit) if doc["kind"]=="xlsx" else pdf(hit))
-            if why:gaps[why]+=1;continue
+            if why:
+                gaps[why]+=1
+                key_sample=(doc["ticker"],why)
+                if samples[key_sample]<2:
+                    samples[key_sample]+=1
+                    sample={k:hit[k] for k in ("sheet","row","cells","headers","page","line","text","preceding","page_header") if k in hit}
+                    print("NORMALIZER_SAMPLE",json.dumps({"ticker":doc["ticker"],"reason":why,"sample":sample},ensure_ascii=False),flush=True)
+                continue
             metric,(currency,scale),basis,vals,loc=parsed
             for col,(start,end,months),value in vals:
                 rows.append({"issuer_key":allowed[key],"ticker":doc["ticker"],"metric":metric,
