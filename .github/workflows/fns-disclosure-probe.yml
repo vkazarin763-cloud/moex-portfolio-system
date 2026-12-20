@@ -12,7 +12,7 @@ permissions:
 jobs:
   research:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,10 +27,20 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: fns-disclosure-probe
-          run-id: 50585383553
+          run-id: 50585566411
           github-token: ${{ github.token }}
           path: previous
-      - run: python -m portfolio_engine.data.fns_disclosure_probe
+      - name: Collect remaining issuers in bounded batches
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp previous/fns_disclosure_probe.json fns_disclosure_probe.json
+          for batch in 1 2 3 4; do
+            python -m portfolio_engine.data.fns_disclosure_probe
+            cp fns_disclosure_probe.json previous/fns_disclosure_probe.json
+            decision=$(python -c 'import json; d=json.load(open("fns_disclosure_probe.json")); n=d["attempted_new"]; stop=any(r.get("http_error") in ("HTTP 401","HTTP 403","HTTP 429") for r in d["rows"][-n:]) if n else True; print("stop" if stop or d["deferred_count"]==0 else "continue")')
+            if [ "$decision" = stop ]; then break; fi
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
