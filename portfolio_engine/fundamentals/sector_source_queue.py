@@ -6,6 +6,7 @@ from hashlib import sha256
 from portfolio_engine.fundamentals.sector_model_engine import PILOT,TEMPLATES
 
 HINTS={"oil_gas_extraction":"oil_gas","metals":"metals","chemicals":"chemicals","telecom":"telecom","retail":"retail","technology":"technology","information_services":"technology"}
+BUSINESS_CANDIDATES={"CHMF":"metals","NLMK":"metals","MAGN":"metals","RUAL":"metals","RTKM":"telecom","ASTR":"technology","IVAT":"technology"}
 PRIORITY={"existing_primary_research_update":0,"verify_finam_report_lead":1,"verify_saved_or_index_source":1,"ras_preliminary_find_group_ifrs":2,"discover_primary_source":3}
 def main():
     raw=Path("unified_fundamental_coverage.json").read_bytes()
@@ -20,10 +21,12 @@ def main():
         known=[t for t in r["tickers"] if t in PILOT]
         if len(known)>1: raise ValueError("Ambiguous pilot")
         hint=r["legal_entity_sector_hint"]
-        sector=PILOT[known[0]] if known else HINTS.get(hint)
+        candidates={BUSINESS_CANDIDATES[t] for t in r["tickers"] if t in BUSINESS_CANDIDATES}
+        if len(candidates)>1: raise ValueError("Ambiguous business candidate")
+        sector=PILOT[known[0]] if known else next(iter(candidates)) if candidates else HINTS.get(hint)
         spec=TEMPLATES.get(sector,{})
         rows.append({"issuer_key":r["issuer_key"],"tickers":r["tickers"],"route":r["route"],"priority":PRIORITY[r["route"]],
-            "sector_candidate":sector,"sector_status":"dated_pilot_mapping" if known else "legal_entity_hint_only" if sector else "group_classification_required",
+            "sector_candidate":sector,"sector_status":"dated_pilot_mapping" if known else "business_mapping_candidate_requires_group_source" if candidates else "legal_entity_hint_only" if sector else "group_classification_required",
             "required_fields":spec.get("inputs",[]),"valuation_requirements":spec.get("missing_for_valuation",[]),
             "finam_report_date_candidate":r["finam_report_date"],"ifrs_queue_status":r["ifrs_queue_status"],
             "financial_inputs_changed":False,"fair_value":None,"investment_signal":None})
