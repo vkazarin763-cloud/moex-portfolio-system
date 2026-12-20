@@ -1,0 +1,35 @@
+name: Portfolio cash flow provenance (research only)
+on:
+  push:
+    branches: [portfolio/autonomous-paper-v1]
+    paths: ['portfolio_engine/cashflows/**', 'portfolio_engine/tests/test_cashflows.py', 'docs/portfolio/data/rfsd.json', '.github/workflows/lt-cashflow-research.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl
+      - uses: actions/download-artifact@v4
+        with:
+          name: fns-disclosure-probe
+          run-id: 50585801198
+          github-token: ${{ github.token }}
+      - run: |
+          sha256sum fns_disclosure_probe.json
+          python - <<'PY'
+          import json,collections
+          d=json.load(open('fns_disclosure_probe.json'))
+          reports=[p for r in d['rows'] for p in r['reports']]
+          print("CASH coverage",len(d['rows']),len(reports),collections.Counter((p['period'],len(str(p['publication_date']))) for p in reports))
+          print("CASH date sample",str(reports[0]['publication_date'])[:32])
+          print("CASH signs",collections.Counter((p['period'],v<0) for p in reports if (v:=p['financial_fields']['raw_values'].get('fundsMovement.current4221')) is not None))
+          PY
