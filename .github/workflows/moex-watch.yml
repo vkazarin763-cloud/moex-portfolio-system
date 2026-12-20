@@ -1,0 +1,90 @@
+name: MOEX paper observation 2026-27
+on:
+  schedule:
+    # UTC, Moscow is UTC+3. Weekends excluded by the calendar check.
+    - cron: '12 8-15 21-25,28-30 12 *'
+    - cron: '12 8-15 4-5 1 *'
+    - cron: '37 16 21-31 12 *'
+    - cron: '37 16 1-5 1 *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        description: Paper snapshot or isolated rehearsal for 18 December
+        options: [paper, test11, test12, test13, test14, test15, test18]
+        default: paper
+  push:
+    branches: [main]
+    paths: [.github/workflows/moex-watch.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: moex-paper-frozen-202612
+  cancel-in-progress: false
+jobs:
+  watch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Gate window before accessing Finam
+        id: gate
+        env:
+          MODE: ${{ github.event_name == 'push' && 'test11' || inputs.mode || 'paper' }}
+        run: |
+          set -eu
+          day=$(TZ=Europe/Moscow date +%F)
+          if [[ "$MODE" == test* ]]; then
+            echo "PULSE_TEST=${MODE#test}" >> "$GITHUB_ENV"
+            day=rehearsal-2026-12-18
+          elif [[ "$day" < 2026-12-21 || "$day" > 2027-01-05 ]]; then
+            exit 0
+          fi
+          echo "archive=paper-v1-$day" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.archive
+        with:
+          ref: d469a957f2791f0a0aaf65c6aec763b1c26300e1
+          persist-credentials: false
+      - name: Restore latest same-day snapshot
+        if: steps.gate.outputs.archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ steps.gate.outputs.archive }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/actions"
+          id=$(gh api "$api/artifacts?name=$ARCHIVE&per_page=100" --jq '[.artifacts[] | select(.expired==false and .workflow_run.head_branch=="main")] | max_by(.id).id // empty')
+          if [[ -n "$id" ]]; then
+            gh api "$api/artifacts/$id/zip" > "$RUNNER_TEMP/prev.zip"
+            mkdir previous
+            unzip -p "$RUNNER_TEMP/prev.zip" state.json > previous/state.json
+            echo "Restored $id"
+          fi
+      - name: Verify frozen rules
+        if: steps.gate.outputs.archive
+        run: |
+          python -m pip install requests==2.34.2
+          python -m unittest research.pulse.test_study research.pulse.test_watch
+      - name: Collect hourly market data and mark paper positions
+        if: steps.gate.outputs.archive
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: python -m research.pulse.watch
+      - name: Daily report
+        if: always() && steps.gate.outputs.archive
+        run: |
+          if test -f snapshot/daily.md; then
+            cat snapshot/daily.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Snapshot failed before report creation.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('snapshot/state.json') != ''
+        with:
+          name: ${{ steps.gate.outputs.archive }}
+          path: snapshot/
+          retention-days: 90
+          if-no-files-found: error
