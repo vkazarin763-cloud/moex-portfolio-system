@@ -12,7 +12,7 @@ def export(ledger, directory):
         raise ValueError("Invalid input")
     matched = {}
     with (directory/"cashflow.csv").open("w",newline="",encoding="utf-8") as file:
-        out = csv.writer(file)
+        out = csv.writer(file, lineterminator="\n")
         out.writerow(["issuer","tickers","basis","from","to","status","unit","original_scale_verified",
                       "cfo_4100","signed_4221","fcf_proxy","formula","correction_published",
                       "correction_id","source","filing_url","rf_totals_adjustment","eligible"])
@@ -30,7 +30,7 @@ def export(ledger, directory):
             if proxy:
                 matched.setdefault(r["issuer_key"],[]).append(r)
     with (directory/"changes.csv").open("w",newline="",encoding="utf-8") as file:
-        out = csv.writer(file)
+        out = csv.writer(file, lineterminator="\n")
         out.writerow(["issuer","tickers","from_end","to_end","unit","change_cfo","change_proxy",
                       "latest_correction_date","method","eligible"])
         for key, group in sorted(matched.items()):
