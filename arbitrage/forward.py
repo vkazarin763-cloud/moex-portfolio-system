@@ -1,6 +1,7 @@
 """One bounded market window. No account data in output or trading endpoints."""
 import asyncio
 from datetime import datetime, timezone
+from collections import Counter
 from decimal import Decimal
 import json
 import os
@@ -10,6 +11,18 @@ import time
 from arbitrage.expanded_research import auth, catalog, discover, validated, spec, request
 from arbitrage.live_basis import Pair
 from arbitrage.stream_probe import observe
+
+
+def permission_check(symbol, payload):
+    from arbitrage.trade_spec_probe import parse_params
+    parse_params(symbol, payload)
+    if payload.get("is_tradable", payload.get("isTradable")) is not True:
+        return "blocked"
+    for side in ("longable", "shortable"):
+        field = payload[side]
+        if field["value"] != "AVAILABLE" or field.get("halted_days", field.get("haltedDays", 0)) != 0:
+            return "restricted"
+    return "both_sides_reported"
 
 
 def capture(folder, report, seconds):
@@ -43,6 +56,16 @@ def capture(folder, report, seconds):
                               Decimal(1), Decimal(1)))
     if not units:
         raise ValueError("no futures pairs")
+    checks = Counter()
+    for symbol in symbols:
+        try:
+            payload, _ = request("/v1/assets/" + symbol + "/params?account_id=" + account,
+                                 token=token)
+            checks[permission_check(symbol, payload)] += 1
+        except Exception:
+            checks["unknown"] += 1
+    # Account capabilities are not evidence of investor classification.
+    report["account_checks"] = dict(checks)
     report.update(units=units, sizes=sizes, symbols=symbols, telemetry={},
                   pairs={p.name: [p.left, p.right] for p in pairs})
     with (folder / "strict.jsonl").open("x") as stream:
@@ -57,7 +80,10 @@ def main():
                   started=datetime.now(timezone.utc).isoformat(), trade_enabled=False,
                   eligibility_verified=False, depth_verified=False, executable=0, status="error")
     try:
-        rc = capture(folder, report, int(os.environ.get("WINDOW_SECONDS", "60")))
+        seconds = int(os.environ.get("WINDOW_SECONDS", "60"))
+        if not 1 <= seconds <= 300:
+            raise ValueError("invalid duration")
+        rc = capture(folder, report, seconds)
         report["status"] = "degraded" if rc else "ok"
         metrics = report["telemetry"]
         books = metrics["books"]

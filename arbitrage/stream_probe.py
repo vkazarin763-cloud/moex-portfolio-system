@@ -47,6 +47,8 @@ async def observe(symbols, seconds, token, paper=None, confirmed_file=None, *,
              if p.left in states and p.right in states]
     strict_last = {}
     generations = Counter()
+    last_received = {}
+    live_delta = set()
     skews = {p.name: [] for p in pairs}
     experiments = {}
     if paper is not None:
@@ -205,6 +207,19 @@ async def observe(symbols, seconds, token, paper=None, confirmed_file=None, *,
                         latest = max(timestamp_ms(r["timestamp"])
                                      for r in normalized["rows"])
                         ages[symbol].append(received_ms - latest)
+                    if telemetry is not None:
+                        if not 0 <= received_ms-last_received.get(symbol, received_ms) <= 30000:
+                            states[symbol].clear()
+                            generations[symbol] += 1
+                            stats[symbol]["receive_gap"] += 1
+                        last_received[symbol] = received_ms
+                        if normalized["is_data_snapshot"]:
+                            live_delta.discard(symbol)
+                            generations[symbol] += 1
+                        elif normalized["rows"]:
+                            live_delta.add(symbol)
+                        if any(timestamp_ms(r["timestamp"]) > received_ms for r in normalized["rows"]):
+                            raise ValueError("future row")
                     states[symbol].apply(normalized)
                     stats[symbol]["applied"] += 1
                     best = states[symbol].best()
@@ -239,6 +254,9 @@ async def observe(symbols, seconds, token, paper=None, confirmed_file=None, *,
                         continue
                     report = observe_basis(pair, available, now_ms=now_ms,
                                            max_age_ms=2000, max_skew_ms=1000)
+                    if (telemetry is not None and report["status"] == "observed"
+                            and not {pair.left, pair.right} <= live_delta):
+                        report = {"status": "awaiting_delta"}
                     basis_counts[pair.name][report["status"]] += 1
                     a, b = available[pair.left], available[pair.right]
                     if a and b and len(skews[pair.name]) < 10000:
