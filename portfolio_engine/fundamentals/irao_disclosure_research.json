@@ -28,5 +28,33 @@
     "cash purchases definition",
     "debt and deposits reconciliation"
   ],
-  "fair_value": null
+  "fair_value": null,
+  "secondary_cash_evidence": {
+    "source": "https://investfinik.ru/news/2913/",
+    "period_end": "2026-09-30",
+    "prior_period_end": "2025-09-30",
+    "ocf": 9.33,
+    "prior_ocf": 6.19,
+    "ppe_intangible_purchases": 171.32,
+    "residual": -161.99,
+    "coverage_pct": 5.445949101097361,
+    "status": "secondary_unverified"
+  },
+  "secondary_balance_evidence": {
+    "source": "https://www.bigpowernews.ru/news/document127729.phtml",
+    "cash": 210.57,
+    "prior_cash": 266.51,
+    "short_deposits_3_to_12_months": 0.494,
+    "other_current_debt_instruments": 80.57,
+    "reported_debt": 34.7,
+    "lease_liabilities": 77.8,
+    "interest_income": 40.85,
+    "prior_interest_income": 68.12,
+    "status": "secondary_unverified_definitions_not_reconciled"
+  },
+  "limitations": [
+    "Primary archive not retrieved",
+    "Secondary sources disagree on shareholder profit; withheld",
+    "Cash residual not FCFE; interest classification and other flows unverified"
+  ]
 }
