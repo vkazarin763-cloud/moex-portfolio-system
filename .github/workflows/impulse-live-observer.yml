@@ -38,6 +38,8 @@ jobs:
         run: python -m py_compile impulse_hunter/observer.py
       - name: Check partial market state and volume without network
         run: python impulse_hunter/market_state.py
+      - name: Check independent order book diagnostics without network
+        run: python impulse_hunter/book_probe.py
       - name: Check detector with synthetic inputs
         run: python impulse_hunter/detector.py
       - name: Check catalyst fallback and evidence validation without network
