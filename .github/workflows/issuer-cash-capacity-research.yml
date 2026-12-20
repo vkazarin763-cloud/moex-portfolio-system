@@ -1,0 +1,46 @@
+name: Issuer cash capacity research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/issuer-cash-capacity-research.yml'
+      - 'portfolio_engine/fundamentals/issuer_cash_capacity_research.py'
+      - 'portfolio_engine/fundamentals/issuer_cash_capacity_evidence_2026_12_20.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-information-refresh
+          run-id: 50579186332
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universe-reverse-cash-requirements
+          run-id: 50580407966
+          github-token: ${{ github.token }}
+      - run: python -m portfolio_engine.fundamentals.issuer_cash_capacity_research
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f issuer_cash_capacity_research.md ]; then
+            cat issuer_cash_capacity_research.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issuer-cash-capacity-research
+          path: |
+            issuer_cash_capacity_research.json
+            issuer_cash_capacity_research.md
+          if-no-files-found: warn
