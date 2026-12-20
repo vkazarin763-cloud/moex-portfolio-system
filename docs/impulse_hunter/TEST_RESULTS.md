@@ -13,3 +13,7 @@
 ## Итоговая проверка
 
 [50661278584](https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/50661278584), workflow_dispatch, research/impulse-schedule-only 4db0645a, реализация e8820220. Успешны 8 self-test, 14 unittest, подключение Finam 120 с, Actions Summary, Supabase verified, Telegram getMe verified и загрузка артефакта. Независимый SQL-запрос подтвердил ключ 50661278584-1, версию e8820220, 10 инструментов, 30 сообщений котировок, 0 свежих обновлений и 0 сделок. Вечер воскресенья. Выделенного чата нет, отправка выключена. Плановый trigger schedule и активный рынок не проверены. Runner сообщил предупреждение о принудительном Node 24 для старых версий checkout, setup-python и upload-artifact.
+
+## Активация 20 декабря 2026
+
+GitHub API подтвердил main e65a7e51 и единственный изменённый файл .github/workflows/impulse-live-observer.yml. YAML побайтно совпадает с подготовленным 4db0645a. Проверены cron, тайм-аут, группа параллельности, неизменность расписаний других проектов. Время некоторых запусков moex-watch пересекается с Hunter. Сведения о раздельных методах и общей авторизации приведены в RESEARCH_LOG.
