@@ -2,7 +2,7 @@ name: Arbitrage Finam connectivity
 on:
   push:
     branches: [feature/arbitrage-bot]
-    paths: ['.github/workflows/arbitrage-finam-probe.yml', 'arbitrage/stream_probe.py', 'arbitrage/finam_probe.py', 'arbitrage/finam_wire.py', 'arbitrage/market_data.py', 'arbitrage/live_basis.py']
+    paths: ['.github/workflows/arbitrage-finam-probe.yml', 'arbitrage/stream_probe.py', 'arbitrage/finam_probe.py', 'arbitrage/finam_wire.py', 'arbitrage/market_data.py', 'arbitrage/live_basis.py', 'arbitrage/rest_verify.py']
   workflow_dispatch:
 permissions:
   contents: read
