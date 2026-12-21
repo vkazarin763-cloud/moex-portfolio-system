@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:50:53+00:00",
+  "offset": 90,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjEwMH0:1xfiTF:mfd4JU4U3Sg1hayXsTQaHfwgpLsP_CZWacSWFVl9He8",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 20681,
+        "ticker": "MRKY",
+        "name": "ПАО \"Россети Юг\"",
+        "slug": "MOEX:MRKY",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 47421150112,
+      "pe_ratio": 4.13,
+      "roe": 13.32,
+      "fcf": 2898579000,
+      "price_fcf": 17.26,
+      "net_debt": 33126185000,
+      "netdebt_ebitda": 0.97,
+      "revenue": 181426379000,
+      "net_income": 12111531000
+    },
+    {
+      "asset": {
+        "security_id": 2477992,
+        "ticker": "SGZH",
+        "name": "ПАО \"Сегежа Групп\"",
+        "slug": "MOEX:SGZH",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 46991550000,
+      "pe_ratio": -0.66,
+      "roe": 355.94,
+      "fcf": -20972000000,
+      "price_fcf": -2.49,
+      "net_debt": 94739000000,
+      "netdebt_ebitda": -1.88,
+      "revenue": 82260000000,
+      "net_income": -78531000000
+    },
+    {
+      "asset": {
+        "security_id": 420644,
+        "ticker": "TNSE",
+        "name": "ПАО ГК \"ТНС энерго\"",
+        "slug": "MOEX:TNSE",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 46472012600,
+      "pe_ratio": 2.31,
+      "roe": 40.04,
+      "fcf": 12800922000,
+      "price_fcf": 3.7,
+      "net_debt": -39912072000,
+      "netdebt_ebitda": -1.5,
+      "revenue": 374344958000,
+      "net_income": 22086833000
+    },
+    {
+      "asset": {
+        "security_id": 5213082,
+        "ticker": "MOEK",
+        "name": "ПАО \"МОЭК\"",
+        "slug": "MOEX:MOEK",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 46385108377,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 19632,
+        "ticker": "VTGK",
+        "name": "ПАО \"Т Плюс\"",
+        "slug": "MOEX:VTGK",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 44907577396,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 13855,
+        "ticker": "APTK",
+        "name": "ПАО \"Аптечная сеть 36,6\"",
+        "slug": "MOEX:APTK",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 44424385734,
+      "pe_ratio": 95.86,
+      "roe": -6.97,
+      "fcf": 5302000000,
+      "price_fcf": 8.86,
+      "net_debt": 46318000000,
+      "netdebt_ebitda": 2.77,
+      "revenue": 56070000000,
+      "net_income": 490000000
+    },
+    {
+      "asset": {
+        "security_id": 20346,
+        "ticker": "MRKS",
+        "name": "ПАО \"Россети Сибирь\"",
+        "slug": "MOEX:MRKS",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 42003117319,
+      "pe_ratio": 6.12,
+      "roe": 33.6,
+      "fcf": 735311000,
+      "price_fcf": 57.57,
+      "net_debt": 47866305000,
+      "netdebt_ebitda": 2.18,
+      "revenue": 146393334000,
+      "net_income": 6912411000
+    },
+    {
+      "asset": {
+        "security_id": 5161059,
+        "ticker": "ELMT",
+        "name": "ПАО \"Элемент\"",
+        "slug": "MOEX:ELMT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 39738780602,
+      "pe_ratio": -5.81,
+      "roe": -21.16,
+      "fcf": 1554000000,
+      "price_fcf": 26.81,
+      "net_debt": -2575000000,
+      "netdebt_ebitda": -1.17,
+      "revenue": 38289000000,
+      "net_income": -7241000000
+    },
+    {
+      "asset": {
+        "security_id": 18425,
+        "ticker": "TGKJ",
+        "name": "ПАО \"Форвард Энерго\"",
+        "slug": "MOEX:TGKJ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 38437699825,
+      "pe_ratio": 3.76,
+      "roe": 15.29,
+      "fcf": 19631406000,
+      "price_fcf": 3.18,
+      "net_debt": 87832904000,
+      "netdebt_ebitda": 1.97,
+      "revenue": 90242776000,
+      "net_income": 16593391000
+    },
+    {
+      "asset": {
+        "security_id": 20286,
+        "ticker": "MRKV",
+        "name": "ПАО \"Россети Волга\"",
+        "slug": "MOEX:MRKV",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 38104115449,
+      "pe_ratio": 3.32,
+      "roe": 20.03,
+      "fcf": -1206639000,
+      "price_fcf": -32.34,
+      "net_debt": 4967941000,
+      "netdebt_ebitda": 0.21,
+      "revenue": 132621000000,
+      "net_income": 11744848000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
