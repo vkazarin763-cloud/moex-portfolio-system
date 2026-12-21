@@ -393,6 +393,19 @@ jobs:
                                       "conditional_pv_not_expected_return",
                                       "quote_fresh_at_capture_only",
                                       "withheld_scenarios_not_zero"])
+          # Research classification only, not a return forecast or order.
+          # Require every saved scenario to be available; no arbitrary threshold.
+          for row in out:
+              row["scenario_bias"]="unknown"
+              if row["status"]!="conditional_diagnostic": continue
+              if row["available_scenarios"]!=row["scenario_count"] or row["scenario_count"]<3:
+                  row["bias_reason"]="incomplete_scenario_range"; continue
+              price=Decimal(row["price"])
+              low,high=Decimal(row["scenario_min"]),Decimal(row["scenario_max"])
+              row["scenario_bias"]=("below_all_scenarios" if price<low else
+                                    "above_all_scenarios" if price>high else "within_range")
+          from collections import Counter
+          print("SCENARIO BIAS",dict(Counter(r["scenario_bias"] for r in out)))
           Path("conditional-price-diagnostics.json").write_text(json.dumps(dict(
               research_only=True,trading_enabled=False,rows=out),ensure_ascii=False,allow_nan=False))
           print("PRICE DIAGNOSTICS",len(out),sum(r["status"]=="conditional_diagnostic" for r in out))

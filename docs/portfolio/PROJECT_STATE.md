@@ -147,3 +147,5 @@ User revised experimental virtual starting capital to 100,000 RUB. Existing stri
 CI 50869332570 success: EXPERIMENTAL PAPER 0 100000; WATCH 5, INSUFFICIENT 212; four critics cached, one JSON failure. Restore experimental ledger from latest successful branch artifact; fail closed if absent, invalid or nonempty until accounting enabled. Serialized workflow runs, 30-day artifact retention, no live DB writes. CI pending. Not durable beyond artifact retention.
 
 CI 50869823092 success, restored empty ledger. Add conditional price diagnostic for single-class issuers using archived scenario PV and Finam last fresh at capture only. Withhold multi-class and missing quotes; no expected return, direction or execution. Unverified share basis and withheld scenarios explicit. CI pending.
+
+CI 50870166413 success: PRICE DIAGNOSTICS 6 3; experimental cash 100000, zero positions. Add scenario bias classification only for complete ranges of >=3 scenarios, compare raw decimals, no arbitrary return threshold, no orders. CI pending. Actual selection, fresh execution quotes and accounting pending.
