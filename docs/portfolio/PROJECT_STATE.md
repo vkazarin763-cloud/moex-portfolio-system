@@ -153,3 +153,5 @@ CI 50870166413 success: PRICE DIAGNOSTICS 6 3; experimental cash 100000, zero po
 
 ## 2026-12-21 — Finam screener initial archive
 Research branch only. 31 pages (000–030), 308 returned rows, nine requested metrics per row, stored under `docs/portfolio/data/finam-screener/`. Last page has_more=false. Page 000 was retrieved again after the last page; live pagination is not an atomic snapshot. Reporting dates are missing; duplicates, issuer mapping, nulls and metric consistency still need validation. No verified promotion, allocation or orders. Next: offline universe join and coverage audit, then integrate preliminary metrics. Experimental capital remains RUB 100000. No new paid service.
+
+CI 50876176678 success: offline screener archive 308 unique IDs and tickers, 253 matched instruments, 211/217 issuers, 55 archive tickers outside mapped universe. Reporting period unknown, ticker-only identity, preliminary metrics only. Experimental book empty, RUB 100000. Next integrate sector-aware screening; no new Finam calls needed for archived metrics.
