@@ -310,3 +310,32 @@ def main():
     if counts!={"issuers":217,"sector_pilots":10,"conditional_forward_issuers":6,"conditional_reverse_issuers":8,"withheld_forward_scenarios":2,"verified_fair_values":0}:
         raise SystemExit("Unexpected research coverage")
 if __name__=="__main__": main()
+
+
+def linked_scenarios(card):
+    """Rebuild only a matched, dated issuer model. Reject changes to its assumptions."""
+    t=card.get("ticker")
+    if t not in LEDGERS:
+        return []
+    name,_=LEDGERS[t]
+    ledger,_=load(ROOT/"fundamentals"/(name+"_2026_12_20.json"))
+    base,_=load(ROOT/"data/research_baseline_2026_12_19.json")
+    cp,_=load(ROOT/"data/public_research_checkpoint_2026_12_20.json")
+    rates_data,_=load(ROOT/"fundamentals/ydex_valuation_reference_2026_12_20.json")
+    rate=rates_data["rates"]
+    benchmark=n(rate["zero_coupon_yields"]["10"])
+    p=next(x for x in base["profiles"] if x["ticker"]==t)
+    actual=ledger.get("actual") or ledger.get("interim") or ledger["release"]
+    if (ledger["ticker"]!=t or date.fromisoformat(ledger["review_date"])>AS_OF
+        or actual["period_end"]!=p["report_period_end"] or actual["period_end"]!=card["financial_period_end"]
+        or rate["unit"]!="percent per annum" or not 0<=(AS_OF-date.fromisoformat(rate["effective_date"])).days<=7):
+        raise ValueError("Source mismatch: "+t)
+    if "rate" in ledger:
+        rr=ledger["rate"]
+        if rr["effective_date"]!=rate["effective_date"] or n(rr.get("yield_10y_pct",rr.get("yield_pct")))!=benchmark:
+            raise ValueError("Benchmark mismatch")
+    _,shares=reference_market(p,card["tickers"],{x["secid"]:x for x in cp["identity"]["instruments"]})
+    values=scenarios(t,ledger,p,shares,benchmark)
+    if values!=card["valuation"]["scenarios"]:
+        raise ValueError("Updated model requires a new horizon and sensitivity snapshot: "+t)
+    return values

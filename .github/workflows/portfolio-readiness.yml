@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/portfolio-readiness.yml'
       - 'portfolio_engine/fundamentals/portfolio_readiness.py'
+      - 'portfolio_engine/fundamentals/portfolio_research_engine.py'
+      - 'portfolio_engine/fundamentals/integrated_issuer_research.py'
+      - 'portfolio_engine/tests/test_linked_cycle.py'
 permissions:
   contents: read
   actions: read
@@ -29,49 +32,47 @@ jobs:
           name: portfolio-readiness
           path: portfolio_readiness.json
           if-no-files-found: error
-  archive:
-    if: github.ref == 'refs/heads/portfolio/research-cycle-v1' && contains(github.event.head_commit.message, '[freeze-models]')
+
+  linked:
+    if: github.ref == 'refs/heads/portfolio/research-cycle-v1'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      actions: read
-      contents: write
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
         with:
-          name: integrated-bank-evidence
-          run-id: 50668525830
-          path: ${{ runner.temp }}/evidence
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
+          persist-credentials: false
+      - uses: actions/checkout@v4
         with:
-          name: common-valuation-horizon
-          run-id: 50669189530
-          path: ${{ runner.temp }}/evidence
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
+          ref: portfolio/financial-state-v2
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
         with:
-          name: common-discount-sensitivity
-          run-id: 50669687467
-          path: ${{ runner.temp }}/evidence
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: operating-factor-diagnostics
-          run-id: 50670162522
-          path: ${{ runner.temp }}/evidence
-          github-token: ${{ github.token }}
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl
+      - run: python -m unittest portfolio_engine.tests.test_linked_cycle
+      - id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list -w portfolio-research-scheduled.yml -b main -s success --limit 1 --json databaseId --jq '.[0].databaseId')
+          [[ "$id" =~ ^[0-9]+$ ]]
+          echo "run=$id" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           name: current-market-cycle
-          run-id: 50772123321
-          path: ${{ runner.temp }}/evidence
+          run-id: ${{ steps.latest.outputs.run }}
           github-token: ${{ github.token }}
+          path: market
       - run: |
-          python3 -c 'from portfolio_engine.fundamentals.integrated_issuer_research import freeze_public_inputs;import os;freeze_public_inputs(os.environ["RUNNER_TEMP"]+"/evidence","docs/portfolio/data/public-models.json")'
-          git config user.name github-actions
-          git config user.email github-actions[bot]@users.noreply.github.com
-          git add docs/portfolio/data/public-models.json
-          git commit -m 'Freeze model lineage and public scenario arithmetic without AI text'
-          git push origin HEAD:refs/heads/portfolio/research-cycle-v1
+          cp docs/portfolio/data/readiness.json report.json
+          python -m portfolio_engine.fundamentals.portfolio_readiness --state financial-state/progress.json --market market/current_market_cycle.json --output report.json
+          git -C financial-state rev-parse HEAD > state-sha.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linked-readiness
+          path: |
+            report.json
+            state-sha.txt
+          retention-days: 30
+          if-no-files-found: error

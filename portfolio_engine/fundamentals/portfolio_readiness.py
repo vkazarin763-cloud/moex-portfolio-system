@@ -50,7 +50,7 @@ def main():
     out["source_sha256"]={"cards":h,"portfolio":ph}
     Path("portfolio_readiness.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
     print("PORTFOLIO_READINESS",json.dumps(out["counts"]),flush=True)
-if __name__=="__main__": main()
+
 
 
 def documents(state,groups,now):
@@ -133,7 +133,9 @@ def integrate(card,docs,sector):
             cash=dict(year=d["year"],pdf=d["pdf"],currency=m["cfo"]["currency"],
                       sensitivity=residual_sensitivity(Decimal(m["cfo"]["amount"]),Decimal(m["cash_capex"]["amount"])))
             break
-    return dict(method=approach,drivers=spec.get("drivers",[]),sector_diagnostic=diagnostic,
+    from .annual_cash_forecast import linked_forecast
+    from .valuation_engine import linked_scenarios
+    return dict(method=approach,conditional=linked_scenarios(card),forecast=linked_forecast(card),drivers=spec.get("drivers",[]),sector_diagnostic=diagnostic,
                 missing_model_inputs=spec.get("missing_for_valuation",[]),annual_cash_diagnostic=cash)
 
 
@@ -156,49 +158,77 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
     docs=documents(state,cards,now)
     sectors=sector_map()
     age=(now-datetime.fromisoformat(models["market_observed_at"])).total_seconds()
-    context=0<=age<=86400 and models["listing_reconciled"] and models["statuses"].get("macro")=="complete"
-    usable={d["source"]["sha256"] for items in docs.values() for d in items if d.get("normalized")}
-    valid={k:r for k,r in state["progress"].items() if r.get("source",{}).get("sha256") in usable}
+    context=(0<=age<=86400 and models["listing_reconciled"] and models["statuses"].get("listing")=="complete"
+             and models["statuses"].get("macro")=="complete" and bool(models["macro"])
+             and all(m["effective_date"]<=now.date().isoformat() and m.get("source_sha256") for m in models["macro"]))
+    usable={d["key"] for items in docs.values() for d in items if d.get("normalized")}
+    valid={k:r for k,r in state["progress"].items() if k in usable}
     ttm=list(packets(valid))
+    from ..cashflows.rolling import rolling
+    for archived in json.loads(Path("docs/portfolio/data/interim-2026.json").read_text()):
+        try:
+            rebuilt=rolling(*archived["inputs"],now)
+        except ValueError:
+            continue
+        if archived["ticker"] not in cards[rebuilt["issuer_key"]]["tickers"] or rebuilt["values"]!=archived["values"]:
+            raise ValueError("TTM revision")
+        ttm.append(rebuilt)
     assembled=[]
     reports={}
     old=(previous or {}).get("issuers",{})
+    root=Path(__file__).parent
+    dependencies=sorted(root.glob("*_2026_12_20.json"))+sorted(root.glob("*.py"))
+    engine=sha256(b"".join(sha256(f.read_bytes()).digest() for f in dependencies)).hexdigest()
     reused=0
     for k,c in cards.items():
         tickers=c["tickers"]
         sector=c["sector"] or next((sectors[t] for t in tickers if t in sectors),None)
         evidence=docs.get(k,[])
-        digest=sha256(json.dumps([sector,c,evidence],sort_keys=True).encode()).hexdigest()
+        digest=sha256(json.dumps([engine,sector,c,evidence],sort_keys=True).encode()).hexdigest()
         if old.get(k,{}).get("revision")==digest:
             analysis=old[k]["analysis"]
             reused+=1
         else:
             analysis=integrate(c,evidence,sector)
-        research=dict(c,sector=sector,cash_evidence="cash_evidence" in c["overlays"],
+        forecast=analysis["forecast"]
+        research=dict(c,sector=sector,annual_cash_research=forecast,
+                      valuation=dict(c["valuation"],scenarios=analysis["conditional"]),
+                      cash_evidence="cash_evidence" in c["overlays"],
                       current_context=dict(news_status="unverified",financial_fields_to_verify=c["review_fields"]))
         assembled.append(research)
         instruments={}
         for t in tickers:
             result=research_check(t,k,quotes or {},rows,news or {},now)
+            if not all(rows.get(t,{}).get(flag) is True for flag in ("perimeter_verified","cashflow_verified")):
+                result["blocked"].append("financial_validation")
             if not context:
                 result["blocked"].append("macro_or_listing_stale")
             if c["watch"] or c["review_fields"] or set(tickers).intersection((news or {}).get("watch",[])):
                 result["blocked"].append("issuer_event_review")
-            if not sector or sector!=rows.get(t,{}).get("sector"):
+            if not sector or (t in rows and sector!=rows[t].get("sector")):
                 result["blocked"].append("sector_review")
             if result["blocked"]:
                 result["expected_return"]=None
             instruments[t]=result
         reports[k]=dict(tickers=tickers,sector=sector,revision=digest,analysis=analysis,documents=evidence,
+                        source_period=c["financial_period_end"],valuation_date=c["valuation"]["as_of"],
+                        archived_facts=c["financial_facts"],review_fields=c["review_fields"],
+                        watch=c["watch"],overlays=c["overlays"],
                         ttm=[p for p in ttm if p["issuer_key"]==k],instruments=instruments,
-                        forecast=c["annual_cash_research"],cases=c["conditional_cases"],
+                        cases=c["conditional_cases"],
                         discount=c["sensitivity"],operating=c["factors"],hypothesis=c["ai_hypothesis_present"])
     # Timestamp of this join only. Archived assumptions retain their own origin.
     merged=dict(rows=assembled,observed_at=now.isoformat(),market_context_usable=context)
     p=portfolio(merged,sha256(json.dumps(merged,sort_keys=True).encode()).hexdigest(),now)
     routes=build(merged,p)
     for r in routes["rows"]:
-        reports[r["issuer_key"]]["next_review"]=r["next_research_route"]
+        item=reports[r["issuer_key"]]
+        route=r["next_research_route"]
+        if item["watch"] or item["review_fields"]:
+            route="review_primary_disclosure"
+        elif any(v.get("normalized") for v in item["documents"]):
+            route="verify_consolidation_and_reconcile_revision"
+        item["next_review"]=route
     for r in p["rows"]:
         reports[r["issuer_key"]]["research"]=r
     checks=[v for r in reports.values() for v in r["instruments"].values()]
@@ -208,11 +238,73 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
                 normalized_documents=sum(bool(d.get("normalized")) for ds in docs.values() for d in ds),
                 ttm=len(ttm),sector_routes=sum(bool(r["sector"]) for r in reports.values()),
                 cash_diagnostics=sum(bool(r["analysis"]["annual_cash_diagnostic"]) for r in reports.values()),
-                annual_forecasts=sum(bool((r["forecast"] or {}).get("scenarios")) for r in reports.values()),
+                annual_forecasts=sum(bool((r["analysis"]["forecast"] or {}).get("scenarios")) for r in reports.values()),
                 conditional=sum(any(v.get("shocks") for v in r["discount"]) for r in reports.values()),
                 reviewed_returns=sum(r["expected_return"] is not None for r in checks),cached=reused)
+    counts.update(overlay_issuers=sum(bool(set(c["overlays"])-{"cash_evidence"}) for c in cards.values()),
+                  scenarios=sum(bool(x.get("shocks")) for c in cards.values() for x in c["sensitivity"]),
+                  repricings=sum(len(x.get("shocks") or []) for c in cards.values() for x in c["sensitivity"]),
+                  operating_cases=sum(len((c.get("factors") or {}).get("scenarios",[])) for c in cards.values()),
+                  complete_forecasts=sum(any(x["expected_return"] is not None for x in r["instruments"].values())
+                                         and bool((r["analysis"]["forecast"] or {}).get("scenarios"))
+                                         for r in reports.values()))
     return dict(research_only=True,trading_enabled=False,as_of=now.isoformat(),counts=counts,
                 unmapped=sorted({i["secid"] for i in identity["instruments"]}-{t for c in cards.values() for t in c["tickers"]}),
                 model_as_of=models["observed_at"],market_as_of=models["market_observed_at"],
                 macro=models["macro"] if context else None,source_sha256=models["source_sha256"],
                 blocks=dict(Counter(k for v in checks for k in v["blocked"])),issuers=reports)
+
+
+def run_cycle(state_path,output,now,market_path=None):
+    """Public research pass. No broker, write slots, API tokens or model calls."""
+    from hashlib import sha256
+    from ..cashflows.reprocess import write
+    root=Path("docs/portfolio/data")
+    models,digest=load(str(root/"public-models.json"))
+    if digest!="e96a7d8fd78ae10c1688cef92240c461a6bcde51e7be1fc3240f3ee786e21387":
+        raise ValueError("Unreviewed model snapshot")
+    baseline=Path("portfolio_engine/data/research_baseline_2026_12_19.json")
+    if sha256(baseline.read_bytes()).hexdigest()!=models["baseline"]:
+        raise ValueError("Baseline changed")
+    if market_path:
+        market,mh=load(str(market_path))
+        if (market["source_sha256"]["baseline"]!=models["baseline"] or
+                market["source_sha256"]["versioned_checkpoint"]!=sha256(Path("portfolio_engine/data/public_research_checkpoint_2026_12_20.json").read_bytes()).hexdigest()):
+            raise ValueError("Different market universe")
+        current=index(market["rows"])
+        same(index(models["rows"]),current)
+        for c in models["rows"]:
+            m=current[c["issuer_key"]]
+            c.update(watch=bool(m["news_reporting_watch"]),review_fields=m["financial_fields_to_verify"])
+        sources=market["sources"]
+        models.update(market_observed_at=market["observed_at"],macro=sources["macro"].get("rows",[]),
+                      statuses={k:v["status"] for k,v in sources.items()},
+                      listing_reconciled=sources["listing"].get("universe_requires_reconciliation") is False)
+        models["source_sha256"]["current_market_cycle"]=mh
+    raw=Path(state_path).read_bytes()
+    previous=None
+    if output.exists():
+        try:
+            previous=load(str(output))[0]
+        except (ValueError,TypeError,KeyError,AttributeError):
+            previous=None
+    result=cycle(json.loads(raw),models,now,previous=previous)
+    result["state_sha256"]=sha256(raw).hexdigest()
+    result["models_sha256"]=digest
+    write(output,result)
+    print("READINESS",json.dumps(result["counts"]),result["blocks"])
+
+
+if __name__=="__main__":
+    import sys
+    from datetime import datetime,timezone
+    if len(sys.argv)==1:
+        main()
+    else:
+        import argparse
+        parser=argparse.ArgumentParser()
+        parser.add_argument("--state",required=True,type=Path)
+        parser.add_argument("--market",type=Path)
+        parser.add_argument("--output",required=True,type=Path)
+        a=parser.parse_args()
+        run_cycle(a.state,a.output,datetime.now(timezone.utc),a.market)

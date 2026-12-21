@@ -84,3 +84,21 @@ def main():
         print("ANNUAL_CASH_PARTIAL",json.dumps(partial,ensure_ascii=False),flush=True)
     print("ANNUAL_CASH_FORECAST",json.dumps(r,ensure_ascii=False),flush=True)
 if __name__=="__main__": main()
+
+
+def linked_forecast(card):
+    """Use only the complete reviewed RTKM driver set; preserve partial inputs as gaps."""
+    from .annual_cash_scenarios import FIELDS
+    f=card.get("annual_cash_research")
+    if not f or not f.get("scenarios"):
+        return f
+    if (card["ticker"]!="RTKM" or f["source_sha256"]!=EXPECTED_SHA or
+            f["basis_period_end"]!="2026-09-30" or f["promotion_allowed"] is not False):
+        raise ValueError("Unknown annual driver set")
+    flows=[{k:f["actuals"][period][k] for k in FIELDS}
+           for period in ("annual","prior_interim","current_interim")]
+    result=scenarios(*flows,annual_end="2025-12-31",prior_end="2025-09-30",
+                     current_end=f["basis_period_end"],unit=f["unit"],operating_metric_name=f["operating_metric_name"])
+    if [v["projected"] for v in result["scenarios"]]!=[v["projected"] for v in f["scenarios"]]:
+        raise ValueError("Forecast snapshot mismatch")
+    return dict(f,scenarios=result["scenarios"])

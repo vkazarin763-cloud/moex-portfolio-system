@@ -1,0 +1,60 @@
+"""Research-only contract. Synthetic checks never enter public observations."""
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+import json
+import unittest
+from portfolio_engine.fundamentals.portfolio_readiness import cycle
+from portfolio_engine.paper.strategy import research_check
+from portfolio_engine.tests import test_paper
+
+
+class LinkedCycle(unittest.TestCase):
+    def setUp(self):
+        root=Path("docs/portfolio/data")
+        self.models=json.loads((root/"public-models.json").read_text())
+        self.state=dict(progress=json.loads((root/"reprocessed.json").read_text()),index=[])
+        self.now=datetime.fromisoformat(self.models["market_observed_at"])+timedelta(minutes=1)
+
+    def test_partial_refresh_no_promotion(self):
+        r=cycle(self.state,self.models,self.now)
+        self.assertEqual(r["counts"]["scenarios"],16)
+        self.assertEqual(r["counts"]["repricings"],48)
+        self.assertEqual(r["counts"]["reviewed_returns"],0)
+        self.assertEqual(r["counts"]["annual_forecasts"],1)
+        self.assertEqual(r["unmapped"],["VEON-RX"])
+        first=next(iter(self.state["progress"].values()))
+        first["issues"].append("new conflict")
+        changed=cycle(self.state,self.models,self.now+timedelta(days=2),previous=r)
+        self.assertEqual(changed["counts"]["cached"],216)
+        self.assertIsNone(changed["macro"])
+        self.assertEqual(changed["blocks"]["macro_or_listing_stale"],259)
+
+    def test_reject_cross_issuer_and_approval(self):
+        first=next(iter(self.state["progress"].values()))
+        first["approved"]=True
+        with self.assertRaisesRegex(ValueError,"promotion"):
+            cycle(self.state,self.models,self.now)
+        first.update(approved=False,ticker="INVALID")
+        with self.assertRaisesRegex(ValueError,"identity"):
+            cycle(self.state,self.models,self.now)
+
+    def test_duplicate_and_future(self):
+        docs=self.state["progress"]
+        sample=next(r for r in docs.values() if not r["issues"] and r["observations"])
+        self.state["progress"]={"original":sample,"duplicate":sample}
+        result=cycle(self.state,self.models,self.now)
+        self.assertEqual(result["counts"]["normalized_documents"],1)
+        sample["source"]["retrieved_at"]=(self.now+timedelta(days=1)).isoformat()
+        result=cycle(self.state,self.models,self.now)
+        self.assertEqual(result["counts"]["normalized_documents"],0)
+
+    def test_verified_return_contract(self):
+        f=test_paper.Paper()
+        f.setUp()
+        def check():
+            return research_check("SBER",f.row["issuer_key"],f.market["quotes"],f.inputs["rows"],f.news,f.now)
+        self.assertEqual(check(),dict(blocked=[],expected_return="0.4"))
+        f.row["valuation_verified"]=False
+        self.assertIsNone(check()["expected_return"])
+        f.news["watch"]=["SBER"]
+        self.assertIn("news_review",check()["blocked"])
