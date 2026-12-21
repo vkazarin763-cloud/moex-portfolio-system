@@ -82,6 +82,35 @@ jobs:
               print(f"| {key} | {value} |")
           print("Research only. No allocations or orders.")
           PY
+      - name: Read-only observation context
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          bash portfolio_engine/paper/public_ca.sh
+          python - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from portfolio_engine.paper.market import observe
+          from portfolio_engine.paper.store import request
+          from portfolio_engine.fundamentals.portfolio_readiness import attach_observation_context
+          try:
+              os.environ["REQUESTS_CA_BUNDLE"] = os.environ["RUNNER_TEMP"] + "/portfolio-public.pem"
+              market = observe()
+          except Exception as exc:
+              market = {"errors":{"observation":type(exc).__name__}}
+          finally:
+              os.environ.pop("REQUESTS_CA_BUNDLE", None)
+          try:
+              _, news = request("news")
+              if not isinstance(news,dict): news = {}
+          except Exception:
+              news = {}
+          p = Path("report.json")
+          r = attach_observation_context(json.loads(p.read_text()),market,news,datetime.now(timezone.utc))
+          p.write_text(json.dumps(r,ensure_ascii=False,allow_nan=False))
+          print("OBSERVATION",r["counts"]["observation_live_quotes"],r["counts"]["observation_fresh_news"])
+          PY
       - uses: actions/cache/save@v4
         with:
           path: report.json

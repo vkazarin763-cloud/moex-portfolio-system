@@ -424,6 +424,31 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
                 blocks=dict(Counter(k for v in checks for k in v["blocked"])),issuers=reports)
 
 
+def attach_observation_context(result, market, news, now):
+    """Read-only context; never modifies admission, direction or allocation."""
+    from ..paper.market import fresh, eligible
+    market_ok = fresh(market.get("observed"), now, 120) and not market.get("errors")
+    news_ok = news.get("complete") is True and fresh(news.get("at"), now, 21600)
+    count = 0
+    for key in result["preliminary_observation"]["review_list"]:
+        row = result["issuers"][key]
+        quotes = {}
+        for ticker in row["tickers"]:
+            q = market.get("quotes", {}).get(ticker)
+            if q and market_ok and eligible(q, now):
+                quotes[ticker] = {k:q[k] for k in ("bid","ask","at","turnover","lot","isin")}
+        count += bool(quotes)
+        row["preliminary"]["context"] = dict(quotes=quotes,
+            market_status="fresh_liquid" if quotes else "unavailable_or_stale",
+            news_status=("event_watch" if set(row["tickers"]) & set(news.get("watch",[]))
+                         else "no_watch_in_snapshot") if news_ok else "unavailable_or_stale",
+            news_at=news.get("at"), market_at=market.get("observed"),
+            independent_news_review=False)
+    result["counts"]["observation_live_quotes"] = count
+    result["counts"]["observation_fresh_news"] = len(result["preliminary_observation"]["review_list"]) if news_ok else 0
+    return result
+
+
 def run_cycle(state_path,output,now,market_path=None):
     """Public research pass. No broker, write slots, API tokens or model calls."""
     from hashlib import sha256
