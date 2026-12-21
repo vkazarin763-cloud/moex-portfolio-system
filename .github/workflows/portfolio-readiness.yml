@@ -372,6 +372,10 @@ jobs:
                   a=r["asset"]
                   ids[a["security_id"]]+=1
                   by[a["ticker"]].append((r,d["retrieved_at"]))
+          sector_rows=defaultdict(list)
+          for p in sorted(Path("docs/portfolio/data/finam-screener").glob("sectors-*.json")):
+              for v in json.loads(p.read_text())["rows"]:
+                  sector_rows[(v["security_id"],v["ticker"])].append(v)
           def numeric(v):
               return type(v) in (int,float) and math.isfinite(v)
           rows=[]
@@ -393,12 +397,18 @@ jobs:
                   flags=["reporting_period_unknown","ticker_match_only"]
                   if metrics["fcf"] is not None and metrics["price_fcf"] is not None and metrics["fcf"]*metrics["price_fcf"]<0:
                       flags.append("fcf_multiple_sign_conflict")
-                  instruments.append(dict(ticker=t,status="preliminary",retrieved_at=stamp,metrics=metrics,flags=flags))
-              rows.append(dict(issuer_key=k,sector=r.get("sector"),instruments=instruments,execution_allowed=False))
+                  sv=sector_rows.get((a["security_id"],t),[])
+                  gics=sv[0].get("sector_gics") if len(sv)==1 else None
+                  if gics not in (10,15,20,25,30,35,40,45,50,55,60): gics=None
+                  instruments.append(dict(ticker=t,status="preliminary",retrieved_at=stamp,metrics=metrics,flags=flags,gics=gics))
+              codes={v["gics"] for v in instruments if v["status"]=="preliminary" and v.get("gics") is not None}
+              gics=next(iter(codes)) if len(codes)==1 else None
+              rows.append(dict(issuer_key=k,sector=r.get("sector"),gics=gics,instruments=instruments,execution_allowed=False))
           matched=[v for r in rows for v in r["instruments"] if v["status"]=="preliminary"]
           counts=dict(archive_rows=sum(ids.values()),unique_ids=len(ids),unique_tickers=len(by),matched_instruments=len(matched),matched_issuers=sum(any(v["status"]=="preliminary" for v in r["instruments"]) for r in rows),unmatched_archive_tickers=len(set(by)-universe),metric_coverage={f:sum(v["metrics"][f] is not None for v in matched) for f in fields})
           Path("finam-screener-coverage.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,counts=counts,rows=rows),ensure_ascii=False,allow_nan=False))
           print("SCREENER COVERAGE",json.dumps(counts))
+          print("GICS COVERAGE",sum(r["gics"] is not None for r in rows),dict(Counter(r["gics"] for r in rows)))
           PY
       - name: Preliminary sector-aware metric screening
         run: |
@@ -411,14 +421,14 @@ jobs:
           groups=defaultdict(list)
           for r in data["rows"]:
               valid=[v for v in r["instruments"] if v["status"]=="preliminary"]
-              if r["sector"] and len(valid)==1 and len(r["instruments"])==1:
+              if r["gics"] is not None and len(valid)==1 and len(r["instruments"])==1:
                   m=valid[0]["metrics"]
                   if m["pe_ratio"] is not None and m["pe_ratio"]>0 and m["net_income"]>0:
-                      groups[r["sector"]].append(m["pe_ratio"])
+                      groups[r["gics"]].append(m["pe_ratio"])
           rows=[]
           for r in data["rows"]:
               valid=[v for v in r["instruments"] if v["status"]=="preliminary"]
-              row=dict(issuer_key=r["issuer_key"],sector=r["sector"],state="INSUFFICIENT",direction=None,execution_allowed=False,reasons=[])
+              row=dict(issuer_key=r["issuer_key"],sector=r["sector"],gics=r["gics"],state="INSUFFICIENT",direction=None,execution_allowed=False,reasons=[])
               rows.append(row)
               if not valid:
                   row["reasons"].append("no_metrics"); continue
@@ -429,14 +439,14 @@ jobs:
               row["ticker"]=valid[0]["ticker"]
               row["metrics"]=m
               row["reasons"].extend(valid[0]["flags"])
-              peers=groups.get(r["sector"],[])
+              peers=groups.get(r["gics"],[])
               if len(peers)>=3 and m["pe_ratio"] is not None and m["pe_ratio"]>0 and m["net_income"]>0:
                   row["sector_pe_median"]=median(peers)
                   row["sector_peer_count"]=len(peers)
                   row["relative_pe"]=m["pe_ratio"]/median(peers)
               if m["net_income"] is not None and m["roe"] is not None:
                   row["profitability"]=("positive" if m["net_income"]>0 and m["roe"]>0 else "negative" if m["net_income"]<0 and m["roe"]<0 else "mixed")
-              if r["sector"] and r["sector"]!="bank" and m["fcf"] is not None and "fcf_multiple_sign_conflict" not in row["reasons"]:
+              if r["gics"] is not None and r["gics"]!=40 and r["sector"]!="bank" and m["fcf"] is not None and "fcf_multiple_sign_conflict" not in row["reasons"]:
                   row["cash_flow_sign"]="positive" if m["fcf"]>0 else "negative" if m["fcf"]<0 else "zero"
           Path("finam-preliminary-screen.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,rows=rows),ensure_ascii=False,allow_nan=False))
           print("METRIC SCREEN",dict(Counter(r["state"] for r in rows)), "PE COMPARISONS",sum("relative_pe" in r for r in rows))
