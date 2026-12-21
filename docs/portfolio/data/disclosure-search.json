@@ -1,0 +1,2678 @@
+{
+ "INN:7702508905": {
+  "issuer_key": "INN:7702508905",
+  "tickers": [
+   "ABIO"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7702508905/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:37:55.847079+00:00",
+  "eligible": false
+ },
+ "INN:7727620673": {
+  "issuer_key": "INN:7727620673",
+  "tickers": [
+   "ABRD"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7727620673/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:37:59.839575+00:00",
+  "eligible": false
+ },
+ "INN:7703104630": {
+  "issuer_key": "INN:7703104630",
+  "tickers": [
+   "AFKS"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7703104630/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:03.075472+00:00",
+  "eligible": false
+ },
+ "INN:7712040126": {
+  "issuer_key": "INN:7712040126",
+  "tickers": [
+   "AFLT"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7712040126/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:06.483151+00:00",
+  "eligible": false
+ },
+ "INN:5321029508": {
+  "issuer_key": "INN:5321029508",
+  "tickers": [
+   "AKRN"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5321029508/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:09.413625+00:00",
+  "eligible": false
+ },
+ "INN:1433000147": {
+  "issuer_key": "INN:1433000147",
+  "tickers": [
+   "ALRS"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1433000147/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:12.969895+00:00",
+  "eligible": false
+ },
+ "INN:7401000473": {
+  "issuer_key": "INN:7401000473",
+  "tickers": [
+   "AMEZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7401000473/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:16.407518+00:00",
+  "eligible": false
+ },
+ "INN:7453326003": {
+  "issuer_key": "INN:7453326003",
+  "tickers": [
+   "APRI"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7453326003/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:19.823091+00:00",
+  "eligible": false
+ },
+ "INN:7722266450": {
+  "issuer_key": "INN:7722266450",
+  "tickers": [
+   "APTK"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7722266450/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:22.904271+00:00",
+  "eligible": false
+ },
+ "INN:7816430057": {
+  "issuer_key": "INN:7816430057",
+  "tickers": [
+   "AQUA"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7816430057/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:26.333558+00:00",
+  "eligible": false
+ },
+ "INN:7840303927": {
+  "issuer_key": "INN:7840303927",
+  "tickers": [
+   "ARSA"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7840303927/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:30.094231+00:00",
+  "eligible": false
+ },
+ "INN:3017041554": {
+  "issuer_key": "INN:3017041554",
+  "tickers": [
+   "ASSB"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3017041554/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:33.033475+00:00",
+  "eligible": false
+ },
+ "INN:7726476459": {
+  "issuer_key": "INN:7726476459",
+  "tickers": [
+   "ASTR"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7726476459/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:36.458595+00:00",
+  "eligible": false
+ },
+ "INN:7702021163": {
+  "issuer_key": "INN:7702021163",
+  "tickers": [
+   "AVAN"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7702021163/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:39.420369+00:00",
+  "eligible": false
+ },
+ "INN:0274051582": {
+  "issuer_key": "INN:0274051582",
+  "tickers": [
+   "BANE",
+   "BANEP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/0274051582/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:42.536988+00:00",
+  "eligible": false
+ },
+ "INN:9722103241": {
+  "issuer_key": "INN:9722103241",
+  "tickers": [
+   "BAZA"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9722103241/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:45.458382+00:00",
+  "eligible": false
+ },
+ "INN:7705634425": {
+  "issuer_key": "INN:7705634425",
+  "tickers": [
+   "BELU"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7705634425/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:48.619206+00:00",
+  "eligible": false
+ },
+ "INN:0274018377": {
+  "issuer_key": "INN:0274018377",
+  "tickers": [
+   "BISVP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/0274018377/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:52.027149+00:00",
+  "eligible": false
+ },
+ "INN:5410102823": {
+  "issuer_key": "INN:5410102823",
+  "tickers": [
+   "BLNG"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5410102823/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:38:55.419884+00:00",
+  "eligible": false
+ },
+ "INN:0323027345": {
+  "issuer_key": "INN:0323027345",
+  "tickers": [
+   "BRZL"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/0323027345/",
+  "status": "no_recent_candidates",
+  "documents": [],
+  "index_sha256": "d959e75e720f3d480fe2e6feedfd3d6fe6e34cc23e11b830ac051023d50e457d",
+  "issuer_names": [
+   "Дата опубликования"
+  ],
+  "checked_at": "2026-12-21T03:38:58.318861+00:00",
+  "eligible": false
+ },
+ "INN:7831000027": {
+  "issuer_key": "INN:7831000027",
+  "tickers": [
+   "BSPB",
+   "BSPBP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7831000027/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:02.732618+00:00",
+  "eligible": false
+ },
+ "INN:9718151838": {
+  "issuer_key": "INN:9718151838",
+  "tickers": [
+   "BTBR"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9718151838/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:05.966167+00:00",
+  "eligible": false
+ },
+ "INN:9704168849": {
+  "issuer_key": "INN:9704168849",
+  "tickers": [
+   "CARM"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9704168849/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:09.061673+00:00",
+  "eligible": false
+ },
+ "INN:7734202860": {
+  "issuer_key": "INN:7734202860",
+  "tickers": [
+   "CBOM"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7734202860/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:12.013593+00:00",
+  "eligible": false
+ },
+ "INN:8620003528": {
+  "issuer_key": "INN:8620003528",
+  "tickers": [
+   "CHGZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/8620003528/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:15.221444+00:00",
+  "eligible": false
+ },
+ "INN:7449006184": {
+  "issuer_key": "INN:7449006184",
+  "tickers": [
+   "CHKZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7449006184/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:18.365915+00:00",
+  "eligible": false
+ },
+ "INN:3528000597": {
+  "issuer_key": "INN:3528000597",
+  "tickers": [
+   "CHMF"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3528000597/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:21.613616+00:00",
+  "eligible": false
+ },
+ "INN:7450001007": {
+  "issuer_key": "INN:7450001007",
+  "tickers": [
+   "CHMK"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7450001007/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:24.538139+00:00",
+  "eligible": false
+ },
+ "INN:3900031141": {
+  "issuer_key": "INN:3900031141",
+  "tickers": [
+   "CNRU"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3900031141/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:26.938352+00:00",
+  "eligible": false
+ },
+ "INN:7710146208": {
+  "issuer_key": "INN:7710146208",
+  "tickers": [
+   "CNTL",
+   "CNTLP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7710146208/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:30.736187+00:00",
+  "eligible": false
+ },
+ "INN:9717163245": {
+  "issuer_key": "INN:9717163245",
+  "tickers": [
+   "DATA"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9717163245/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:33.974245+00:00",
+  "eligible": false
+ },
+ "INN:9718236471": {
+  "issuer_key": "INN:9718236471",
+  "tickers": [
+   "DELI"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9718236471/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:37.420647+00:00",
+  "eligible": false
+ },
+ "INN:9715302870": {
+  "issuer_key": "INN:9715302870",
+  "tickers": [
+   "DIAS"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9715302870/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:40.778741+00:00",
+  "eligible": false
+ },
+ "INN:7725024805": {
+  "issuer_key": "INN:7725024805",
+  "tickers": [
+   "DIOD"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7725024805/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:44.418813+00:00",
+  "eligible": false
+ },
+ "INN:7729355614": {
+  "issuer_key": "INN:7729355614",
+  "tickers": [
+   "DOMRF"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7729355614/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:47.720422+00:00",
+  "eligible": false
+ },
+ "INN:2723088770": {
+  "issuer_key": "INN:2723088770",
+  "tickers": [
+   "DVEC"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2723088770/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:51.017740+00:00",
+  "eligible": false
+ },
+ "INN:7114001610": {
+  "issuer_key": "INN:7114001610",
+  "tickers": [
+   "DZRD",
+   "DZRDP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7114001610/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:54.713692+00:00",
+  "eligible": false
+ },
+ "INN:7716814300": {
+  "issuer_key": "INN:7716814300",
+  "tickers": [
+   "EELT"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7716814300/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:39:57.649063+00:00",
+  "eligible": false
+ },
+ "INN:6671156423": {
+  "issuer_key": "INN:6671156423",
+  "tickers": [
+   "ELFV"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6671156423/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:00.885891+00:00",
+  "eligible": false
+ },
+ "INN:9703014282": {
+  "issuer_key": "INN:9703014282",
+  "tickers": [
+   "ELMT"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9703014282/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:03.849706+00:00",
+  "eligible": false
+ },
+ "INN:3906382033": {
+  "issuer_key": "INN:3906382033",
+  "tickers": [
+   "ENPG"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3906382033/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:07.270803+00:00",
+  "eligible": false
+ },
+ "INN:3900042827": {
+  "issuer_key": "INN:3900042827",
+  "tickers": [
+   "ETLN"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3900042827/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:10.196262+00:00",
+  "eligible": false
+ },
+ "INN:5029169023": {
+  "issuer_key": "INN:5029169023",
+  "tickers": [
+   "EUTR"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5029169023/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:13.555203+00:00",
+  "eligible": false
+ },
+ "INN:6623000680": {
+  "issuer_key": "INN:6623000680",
+  "tickers": [
+   "EVRZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6623000680/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:16.962707+00:00",
+  "eligible": false
+ },
+ "INN:4716016979": {
+  "issuer_key": "INN:4716016979",
+  "tickers": [
+   "FEES"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/4716016979/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:20.046449+00:00",
+  "eligible": false
+ },
+ "INN:2540047110": {
+  "issuer_key": "INN:2540047110",
+  "tickers": [
+   "FESH"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2540047110/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:22.492971+00:00",
+  "eligible": false
+ },
+ "INN:7743462664": {
+  "issuer_key": "INN:7743462664",
+  "tickers": [
+   "FIXR"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7743462664/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:25.081765+00:00",
+  "eligible": false
+ },
+ "INN:7702060116": {
+  "issuer_key": "INN:7702060116",
+  "tickers": [
+   "FLOT"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7702060116/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:28.045221+00:00",
+  "eligible": false
+ },
+ "INN:5200000046": {
+  "issuer_key": "INN:5200000046",
+  "tickers": [
+   "GAZA",
+   "GAZAP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5200000046/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:31.614939+00:00",
+  "eligible": false
+ },
+ "INN:7726510759": {
+  "issuer_key": "INN:7726510759",
+  "tickers": [
+   "GAZC"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7726510759/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:34.185886+00:00",
+  "eligible": false
+ },
+ "INN:7736050003": {
+  "issuer_key": "INN:7736050003",
+  "tickers": [
+   "GAZP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7736050003/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:37.229776+00:00",
+  "eligible": false
+ },
+ "INN:7726510741": {
+  "issuer_key": "INN:7726510741",
+  "tickers": [
+   "GAZS"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7726510741/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:40.235784+00:00",
+  "eligible": false
+ },
+ "INN:7705821841": {
+  "issuer_key": "INN:7705821841",
+  "tickers": [
+   "GAZT"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7705821841/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:43.503584+00:00",
+  "eligible": false
+ },
+ "INN:7718560636": {
+  "issuer_key": "INN:7718560636",
+  "tickers": [
+   "GCHE"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7718560636/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:45.924782+00:00",
+  "eligible": false
+ },
+ "INN:9731078633": {
+  "issuer_key": "INN:9731078633",
+  "tickers": [
+   "GECO"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9731078633/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:48.824394+00:00",
+  "eligible": false
+ },
+ "INN:7736317497": {
+  "issuer_key": "INN:7736317497",
+  "tickers": [
+   "GEMA"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7736317497/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:51.434922+00:00",
+  "eligible": false
+ },
+ "INN:3900020125": {
+  "issuer_key": "INN:3900020125",
+  "tickers": [
+   "GEMC"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3900020125/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:54.556425+00:00",
+  "eligible": false
+ },
+ "INN:9729387137": {
+  "issuer_key": "INN:9729387137",
+  "tickers": [
+   "GLRX"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9729387137/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:40:57.538547+00:00",
+  "eligible": false
+ },
+ "INN:8401005730": {
+  "issuer_key": "INN:8401005730",
+  "tickers": [
+   "GMKN"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/8401005730/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:00.655143+00:00",
+  "eligible": false
+ },
+ "INN:9701082537": {
+  "issuer_key": "INN:9701082537",
+  "tickers": [
+   "GTRK"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9701082537/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:02.631002+00:00",
+  "eligible": false
+ },
+ "INN:3900016369": {
+  "issuer_key": "INN:3900016369",
+  "tickers": [
+   "HEAD"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3900016369/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:05.882319+00:00",
+  "eligible": false
+ },
+ "INN:2124009521": {
+  "issuer_key": "INN:2124009521",
+  "tickers": [
+   "HIMCP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2124009521/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:09.038809+00:00",
+  "eligible": false
+ },
+ "INN:5047265516": {
+  "issuer_key": "INN:5047265516",
+  "tickers": [
+   "HNFG"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5047265516/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:11.808127+00:00",
+  "eligible": false
+ },
+ "INN:2460066195": {
+  "issuer_key": "INN:2460066195",
+  "tickers": [
+   "HYDR"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2460066195/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:14.912723+00:00",
+  "eligible": false
+ },
+ "INN:1826000655": {
+  "issuer_key": "INN:1826000655",
+  "tickers": [
+   "IGST",
+   "IGSTP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1826000655/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:18.135198+00:00",
+  "eligible": false
+ },
+ "INN:5948073993": {
+  "issuer_key": "INN:5948073993",
+  "tickers": [
+   "INCB"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5948073993/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:21.028823+00:00",
+  "eligible": false
+ },
+ "INN:2320109650": {
+  "issuer_key": "INN:2320109650",
+  "tickers": [
+   "IRAO"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2320109650/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:24.204084+00:00",
+  "eligible": false
+ },
+ "INN:3807002509": {
+  "issuer_key": "INN:3807002509",
+  "tickers": [
+   "IRKT"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3807002509/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:26.823220+00:00",
+  "eligible": false
+ },
+ "INN:1683020450": {
+  "issuer_key": "INN:1683020450",
+  "tickers": [
+   "IVAT"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1683020450/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:29.123407+00:00",
+  "eligible": false
+ },
+ "INN:7601001107": {
+  "issuer_key": "INN:7601001107",
+  "tickers": [
+   "JNOS",
+   "JNOSP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7601001107/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:32.377800+00:00",
+  "eligible": false
+ },
+ "INN:6320005915": {
+  "issuer_key": "INN:6320005915",
+  "tickers": [
+   "KAZT",
+   "KAZTP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6320005915/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:34.770142+00:00",
+  "eligible": false
+ },
+ "INN:2308119595": {
+  "issuer_key": "INN:2308119595",
+  "tickers": [
+   "KBSB"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2308119595/",
+  "status": "no_recent_candidates",
+  "documents": [],
+  "index_sha256": "fdb962d7a3512d7bbe29e481b3da866523102c02dd2f90d89c658f50af41c318",
+  "issuer_names": [
+   "Дата опубликования"
+  ],
+  "checked_at": "2026-12-21T03:41:38.113197+00:00",
+  "eligible": false
+ },
+ "INN:4100000668": {
+  "issuer_key": "INN:4100000668",
+  "tickers": [
+   "KCHE",
+   "KCHEP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/4100000668/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:42.165512+00:00",
+  "eligible": false
+ },
+ "INN:7702336269": {
+  "issuer_key": "INN:7702336269",
+  "tickers": [
+   "KFBA"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7702336269/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:45.460782+00:00",
+  "eligible": false
+ },
+ "INN:4501122913": {
+  "issuer_key": "INN:4501122913",
+  "tickers": [
+   "KGKC",
+   "KGKCP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/4501122913/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:48.321146+00:00",
+  "eligible": false
+ },
+ "INN:4029030252": {
+  "issuer_key": "INN:4029030252",
+  "tickers": [
+   "KLSB"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/4029030252/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:51.282599+00:00",
+  "eligible": false
+ },
+ "INN:9731121416": {
+  "issuer_key": "INN:9731121416",
+  "tickers": [
+   "KLVZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9731121416/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:53.218671+00:00",
+  "eligible": false
+ },
+ "INN:1650032058": {
+  "issuer_key": "INN:1650032058",
+  "tickers": [
+   "KMAZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1650032058/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:56.303948+00:00",
+  "eligible": false
+ },
+ "INN:3305004397": {
+  "issuer_key": "INN:3305004397",
+  "tickers": [
+   "KMEZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3305004397/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:41:58.923245+00:00",
+  "eligible": false
+ },
+ "INN:3834002314": {
+  "issuer_key": "INN:3834002314",
+  "tickers": [
+   "KOGK"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3834002314/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:01.160694+00:00",
+  "eligible": false
+ },
+ "INN:6451114900": {
+  "issuer_key": "INN:6451114900",
+  "tickers": [
+   "KRKN",
+   "KRKNP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6451114900/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:04.245168+00:00",
+  "eligible": false
+ },
+ "INN:6154023009": {
+  "issuer_key": "INN:6154023009",
+  "tickers": [
+   "KRKOP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6154023009/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:07.268485+00:00",
+  "eligible": false
+ },
+ "INN:7706043263": {
+  "issuer_key": "INN:7706043263",
+  "tickers": [
+   "KROT",
+   "KROTP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7706043263/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:09.713581+00:00",
+  "eligible": false
+ },
+ "INN:2466132221": {
+  "issuer_key": "INN:2466132221",
+  "tickers": [
+   "KRSB",
+   "KRSBP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2466132221/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:12.317189+00:00",
+  "eligible": false
+ },
+ "INN:5836900162": {
+  "issuer_key": "INN:5836900162",
+  "tickers": [
+   "KUZB"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5836900162/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:14.743663+00:00",
+  "eligible": false
+ },
+ "INN:1658008723": {
+  "issuer_key": "INN:1658008723",
+  "tickers": [
+   "KZOS",
+   "KZOSP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1658008723/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:17.383708+00:00",
+  "eligible": false
+ },
+ "INN:9705101614": {
+  "issuer_key": "INN:9705101614",
+  "tickers": [
+   "LEAS"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9705101614/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:19.970042+00:00",
+  "eligible": false
+ },
+ "INN:3906399157": {
+  "issuer_key": "INN:3906399157",
+  "tickers": [
+   "LENT"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3906399157/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:22.727185+00:00",
+  "eligible": false
+ },
+ "INN:7801075160": {
+  "issuer_key": "INN:7801075160",
+  "tickers": [
+   "LIFE"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7801075160/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:25.828221+00:00",
+  "eligible": false
+ },
+ "INN:7708004767": {
+  "issuer_key": "INN:7708004767",
+  "tickers": [
+   "LKOH"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7708004767/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:29.090874+00:00",
+  "eligible": false
+ },
+ "INN:7729038566": {
+  "issuer_key": "INN:7729038566",
+  "tickers": [
+   "LMBZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7729038566/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:32.216478+00:00",
+  "eligible": false
+ },
+ "INN:4822001244": {
+  "issuer_key": "INN:4822001244",
+  "tickers": [
+   "LPSB"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/4822001244/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:34.463369+00:00",
+  "eligible": false
+ },
+ "INN:7803002209": {
+  "issuer_key": "INN:7803002209",
+  "tickers": [
+   "LSNG",
+   "LSNGP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7803002209/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:37.358549+00:00",
+  "eligible": false
+ },
+ "INN:7838360491": {
+  "issuer_key": "INN:7838360491",
+  "tickers": [
+   "LSRG"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7838360491/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:39.779217+00:00",
+  "eligible": false
+ },
+ "INN:7839462305": {
+  "issuer_key": "INN:7839462305",
+  "tickers": [
+   "LVHK"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7839462305/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:43.193006+00:00",
+  "eligible": false
+ },
+ "INN:4909047148": {
+  "issuer_key": "INN:4909047148",
+  "tickers": [
+   "MAGE",
+   "MAGEP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/4909047148/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:45.781859+00:00",
+  "eligible": false
+ },
+ "INN:7414003633": {
+  "issuer_key": "INN:7414003633",
+  "tickers": [
+   "MAGN"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7414003633/",
+  "status": "no_recent_candidates",
+  "documents": [],
+  "index_sha256": "381944e8e3fa2da35945d429e810e695729ffd25c477917fbcfbb00155bf6bc9",
+  "issuer_names": [
+   "Дата опубликования"
+  ],
+  "checked_at": "2026-12-21T03:42:49.019254+00:00",
+  "eligible": false
+ },
+ "INN:7702045051": {
+  "issuer_key": "INN:7702045051",
+  "tickers": [
+   "MBNK"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7702045051/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:53.254520+00:00",
+  "eligible": false
+ },
+ "INN:3900026494": {
+  "issuer_key": "INN:3900026494",
+  "tickers": [
+   "MDMG"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3900026494/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:55.977166+00:00",
+  "eligible": false
+ },
+ "INN:8605003932": {
+  "issuer_key": "INN:8605003932",
+  "tickers": [
+   "MFGS",
+   "MFGSP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/8605003932/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:42:58.662029+00:00",
+  "eligible": false
+ },
+ "INN:7707600245": {
+  "issuer_key": "INN:7707600245",
+  "tickers": [
+   "MGKL"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7707600245/",
+  "status": "unavailable",
+  "documents": [],
+  "index_sha256": "623c43c3d6360256ee7750583ba4d19c76b3654380b2bb52cf3d89d77d286d07",
+  "issuer_names": [
+   "Дата опубликования"
+  ],
+  "error_type": "TypeError",
+  "checked_at": "2026-12-21T03:43:01.665073+00:00",
+  "eligible": false
+ },
+ "INN:2309085638": {
+  "issuer_key": "INN:2309085638",
+  "tickers": [
+   "MGNT"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2309085638/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:05.224784+00:00",
+  "eligible": false
+ },
+ "INN:5919470019": {
+  "issuer_key": "INN:5919470019",
+  "tickers": [
+   "MGNZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5919470019/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:09.134285+00:00",
+  "eligible": false
+ },
+ "INN:7710016640": {
+  "issuer_key": "INN:7710016640",
+  "tickers": [
+   "MGTS",
+   "MGTSP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7710016640/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:11.735544+00:00",
+  "eligible": false
+ },
+ "INN:1215099739": {
+  "issuer_key": "INN:1215099739",
+  "tickers": [
+   "MISB",
+   "MISBP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1215099739/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:15.216229+00:00",
+  "eligible": false
+ },
+ "INN:7702077840": {
+  "issuer_key": "INN:7702077840",
+  "tickers": [
+   "MOEX"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7702077840/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:18.058448+00:00",
+  "eligible": false
+ },
+ "INN:6901067107": {
+  "issuer_key": "INN:6901067107",
+  "tickers": [
+   "MRKC"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6901067107/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:22.299170+00:00",
+  "eligible": false
+ },
+ "INN:2632082033": {
+  "issuer_key": "INN:2632082033",
+  "tickers": [
+   "MRKK"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2632082033/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:24.423313+00:00",
+  "eligible": false
+ },
+ "INN:5260200603": {
+  "issuer_key": "INN:5260200603",
+  "tickers": [
+   "MRKP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5260200603/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:27.766603+00:00",
+  "eligible": false
+ },
+ "INN:2460069527": {
+  "issuer_key": "INN:2460069527",
+  "tickers": [
+   "MRKS"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2460069527/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:30.799546+00:00",
+  "eligible": false
+ },
+ "INN:6671163413": {
+  "issuer_key": "INN:6671163413",
+  "tickers": [
+   "MRKU"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6671163413/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:33.123139+00:00",
+  "eligible": false
+ },
+ "INN:6450925977": {
+  "issuer_key": "INN:6450925977",
+  "tickers": [
+   "MRKV"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6450925977/",
+  "status": "unavailable",
+  "documents": [],
+  "index_sha256": "67dd0cbaf37af593083a826c40fda0c38a350faa16471c76a1a54df0c7d50a9c",
+  "error_type": "ValueError",
+  "checked_at": "2026-12-21T03:43:35.445648+00:00",
+  "eligible": false
+ },
+ "INN:6164266561": {
+  "issuer_key": "INN:6164266561",
+  "tickers": [
+   "MRKY"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6164266561/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:38.367368+00:00",
+  "eligible": false
+ },
+ "INN:7802312751": {
+  "issuer_key": "INN:7802312751",
+  "tickers": [
+   "MRKZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7802312751/",
+  "status": "no_recent_candidates",
+  "documents": [],
+  "index_sha256": "aea1362044929ea23b8fcf6ebc822ff939e93b6c3488be28ad05f50a477e7957",
+  "issuer_names": [
+   "Дата опубликования"
+  ],
+  "checked_at": "2026-12-21T03:43:40.962626+00:00",
+  "eligible": false
+ },
+ "INN:1326192645": {
+  "issuer_key": "INN:1326192645",
+  "tickers": [
+   "MRSB"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1326192645/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:45.013665+00:00",
+  "eligible": false
+ },
+ "INN:7705035012": {
+  "issuer_key": "INN:7705035012",
+  "tickers": [
+   "MSNG"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7705035012/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:48.150249+00:00",
+  "eligible": false
+ },
+ "INN:5036065113": {
+  "issuer_key": "INN:5036065113",
+  "tickers": [
+   "MSRS"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5036065113/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:51.105576+00:00",
+  "eligible": false
+ },
+ "INN:7701045732": {
+  "issuer_key": "INN:7701045732",
+  "tickers": [
+   "MSTT"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7701045732/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:54.218473+00:00",
+  "eligible": false
+ },
+ "INN:7703370008": {
+  "issuer_key": "INN:7703370008",
+  "tickers": [
+   "MTLR",
+   "MTLRP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7703370008/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:43:57.461803+00:00",
+  "eligible": false
+ },
+ "INN:7740000076": {
+  "issuer_key": "INN:7740000076",
+  "tickers": [
+   "MTSS"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7740000076/",
+  "status": "unavailable",
+  "documents": [],
+  "index_sha256": "0267c0a89b3b0fb764afd7937f557e213dc8e299099e29c114bc42c8379ebdb4",
+  "issuer_names": [
+   "Дата опубликования"
+  ],
+  "error_type": "TypeError",
+  "checked_at": "2026-12-21T03:44:00.448096+00:00",
+  "eligible": false
+ },
+ "INN:7707602010": {
+  "issuer_key": "INN:7707602010",
+  "tickers": [
+   "MVID"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7707602010/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:05.060665+00:00",
+  "eligible": false
+ },
+ "INN:7714005350": {
+  "issuer_key": "INN:7714005350",
+  "tickers": [
+   "NAUK"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7714005350/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:07.705613+00:00",
+  "eligible": false
+ },
+ "INN:0264004103": {
+  "issuer_key": "INN:0264004103",
+  "tickers": [
+   "NFAZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/0264004103/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:10.120195+00:00",
+  "eligible": false
+ },
+ "INN:2315014748": {
+  "issuer_key": "INN:2315014748",
+  "tickers": [
+   "NKHP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2315014748/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:12.738243+00:00",
+  "eligible": false
+ },
+ "INN:1651000010": {
+  "issuer_key": "INN:1651000010",
+  "tickers": [
+   "NKNC",
+   "NKNCP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1651000010/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:15.530939+00:00",
+  "eligible": false
+ },
+ "INN:1651000027": {
+  "issuer_key": "INN:1651000027",
+  "tickers": [
+   "NKSH"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1651000027/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:17.771996+00:00",
+  "eligible": false
+ },
+ "INN:4823006703": {
+  "issuer_key": "INN:4823006703",
+  "tickers": [
+   "NLMK"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/4823006703/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:20.886544+00:00",
+  "eligible": false
+ },
+ "INN:2315004404": {
+  "issuer_key": "INN:2315004404",
+  "tickers": [
+   "NMTP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2315004404/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:23.671690+00:00",
+  "eligible": false
+ },
+ "INN:5260148520": {
+  "issuer_key": "INN:5260148520",
+  "tickers": [
+   "NNSB",
+   "NNSBP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5260148520/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:26.265985+00:00",
+  "eligible": false
+ },
+ "INN:7714716995": {
+  "issuer_key": "INN:7714716995",
+  "tickers": [
+   "NSVZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7714716995/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:28.983171+00:00",
+  "eligible": false
+ },
+ "INN:6316031581": {
+  "issuer_key": "INN:6316031581",
+  "tickers": [
+   "NVTK"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6316031581/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:31.875697+00:00",
+  "eligible": false
+ },
+ "INN:2607018122": {
+  "issuer_key": "INN:2607018122",
+  "tickers": [
+   "OGKB"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2607018122/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:34.114227+00:00",
+  "eligible": false
+ },
+ "INN:6663059899": {
+  "issuer_key": "INN:6663059899",
+  "tickers": [
+   "OMZZP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6663059899/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:36.536351+00:00",
+  "eligible": false
+ },
+ "INN:3900045916": {
+  "issuer_key": "INN:3900045916",
+  "tickers": [
+   "OZON"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3900045916/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:39.134527+00:00",
+  "eligible": false
+ },
+ "INN:6320080729": {
+  "issuer_key": "INN:6320080729",
+  "tickers": [
+   "OZPH"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6320080729/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:42.357620+00:00",
+  "eligible": false
+ },
+ "INN:5252000350": {
+  "issuer_key": "INN:5252000350",
+  "tickers": [
+   "PAZA"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5252000350/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:44.768014+00:00",
+  "eligible": false
+ },
+ "INN:7736216869": {
+  "issuer_key": "INN:7736216869",
+  "tickers": [
+   "PHOR"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7736216869/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:47.030887+00:00",
+  "eligible": false
+ },
+ "INN:7713011336": {
+  "issuer_key": "INN:7713011336",
+  "tickers": [
+   "PIKK"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7713011336/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:49.464587+00:00",
+  "eligible": false
+ },
+ "INN:7703389295": {
+  "issuer_key": "INN:7703389295",
+  "tickers": [
+   "PLZL"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7703389295/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:52.257445+00:00",
+  "eligible": false
+ },
+ "INN:5904123809": {
+  "issuer_key": "INN:5904123809",
+  "tickers": [
+   "PMSB",
+   "PMSBP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5904123809/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:55.407194+00:00",
+  "eligible": false
+ },
+ "INN:9718077239": {
+  "issuer_key": "INN:9718077239",
+  "tickers": [
+   "POSI"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9718077239/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:44:58.146160+00:00",
+  "eligible": false
+ },
+ "INN:7447014976": {
+  "issuer_key": "INN:7447014976",
+  "tickers": [
+   "PRFN"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7447014976/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:00.264712+00:00",
+  "eligible": false
+ },
+ "INN:2536020789": {
+  "issuer_key": "INN:2536020789",
+  "tickers": [
+   "PRMB"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2536020789/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:03.354810+00:00",
+  "eligible": false
+ },
+ "INN:9702034818": {
+  "issuer_key": "INN:9702034818",
+  "tickers": [
+   "PRMD"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9702034818/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:05.309235+00:00",
+  "eligible": false
+ },
+ "INN:5003077160": {
+  "issuer_key": "INN:5003077160",
+  "tickers": [
+   "RAGR"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5003077160/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:08.131976+00:00",
+  "eligible": false
+ },
+ "INN:4214002316": {
+  "issuer_key": "INN:4214002316",
+  "tickers": [
+   "RASP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/4214002316/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:10.089923+00:00",
+  "eligible": false
+ },
+ "INN:7728547955": {
+  "issuer_key": "INN:7728547955",
+  "tickers": [
+   "RBCM"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7728547955/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:12.058593+00:00",
+  "eligible": false
+ },
+ "INN:7718011918": {
+  "issuer_key": "INN:7718011918",
+  "tickers": [
+   "RDRB"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7718011918/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:14.822035+00:00",
+  "eligible": false
+ },
+ "INN:7725497022": {
+  "issuer_key": "INN:7725497022",
+  "tickers": [
+   "RENI"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7725497022/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:17.564699+00:00",
+  "eligible": false
+ },
+ "INN:7707067683": {
+  "issuer_key": "INN:7707067683",
+  "tickers": [
+   "RGSS"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7707067683/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:20.197756+00:00",
+  "eligible": false
+ },
+ "INN:5018033937": {
+  "issuer_key": "INN:5018033937",
+  "tickers": [
+   "RKKE"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5018033937/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:23.163333+00:00",
+  "eligible": false
+ },
+ "INN:7717133960": {
+  "issuer_key": "INN:7717133960",
+  "tickers": [
+   "RNFT"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7717133960/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:25.769176+00:00",
+  "eligible": false
+ },
+ "INN:7706774915": {
+  "issuer_key": "INN:7706774915",
+  "tickers": [
+   "ROLO"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7706774915/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:28.081627+00:00",
+  "eligible": false
+ },
+ "INN:7706107510": {
+  "issuer_key": "INN:7706107510",
+  "tickers": [
+   "ROSN"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7706107510/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:30.871461+00:00",
+  "eligible": false
+ },
+ "INN:7722514880": {
+  "issuer_key": "INN:7722514880",
+  "tickers": [
+   "ROST"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7722514880/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:34.117373+00:00",
+  "eligible": false
+ },
+ "INN:6163000368": {
+  "issuer_key": "INN:6163000368",
+  "tickers": [
+   "RTGZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6163000368/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:36.552884+00:00",
+  "eligible": false
+ },
+ "INN:7707049388": {
+  "issuer_key": "INN:7707049388",
+  "tickers": [
+   "RTKM",
+   "RTKMP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7707049388/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:39.979793+00:00",
+  "eligible": false
+ },
+ "INN:6168002922": {
+  "issuer_key": "INN:6168002922",
+  "tickers": [
+   "RTSB",
+   "RTSBP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6168002922/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:42.088458+00:00",
+  "eligible": false
+ },
+ "INN:3906394938": {
+  "issuer_key": "INN:3906394938",
+  "tickers": [
+   "RUAL"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3906394938/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:44.530319+00:00",
+  "eligible": false
+ },
+ "INN:7704081545": {
+  "issuer_key": "INN:7704081545",
+  "tickers": [
+   "RUSI"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7704081545/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:46.464954+00:00",
+  "eligible": false
+ },
+ "INN:6229049014": {
+  "issuer_key": "INN:6229049014",
+  "tickers": [
+   "RZSB"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6229049014/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:49.759769+00:00",
+  "eligible": false
+ },
+ "INN:6315222985": {
+  "issuer_key": "INN:6315222985",
+  "tickers": [
+   "SAGO",
+   "SAGOP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6315222985/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:52.411220+00:00",
+  "eligible": false
+ },
+ "INN:6450014808": {
+  "issuer_key": "INN:6450014808",
+  "tickers": [
+   "SARE",
+   "SAREP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6450014808/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:54.779547+00:00",
+  "eligible": false
+ },
+ "INN:7707083893": {
+  "issuer_key": "INN:7707083893",
+  "tickers": [
+   "SBER",
+   "SBERP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7707083893/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:57.386294+00:00",
+  "eligible": false
+ },
+ "INN:1402047184": {
+  "issuer_key": "INN:1402047184",
+  "tickers": [
+   "SELG"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1402047184/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:45:59.945000+00:00",
+  "eligible": false
+ },
+ "INN:6164077483": {
+  "issuer_key": "INN:6164077483",
+  "tickers": [
+   "SFIN"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6164077483/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:03.191889+00:00",
+  "eligible": false
+ },
+ "INN:9703024202": {
+  "issuer_key": "INN:9703024202",
+  "tickers": [
+   "SGZH"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9703024202/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:06.450571+00:00",
+  "eligible": false
+ },
+ "INN:5504036333": {
+  "issuer_key": "INN:5504036333",
+  "tickers": [
+   "SIBN"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5504036333/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:08.558712+00:00",
+  "eligible": false
+ },
+ "INN:6500000024": {
+  "issuer_key": "INN:6500000024",
+  "tickers": [
+   "SLEN"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6500000024/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:10.648775+00:00",
+  "eligible": false
+ },
+ "INN:9731004688": {
+  "issuer_key": "INN:9731004688",
+  "tickers": [
+   "SMLT"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9731004688/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:13.255335+00:00",
+  "eligible": false
+ },
+ "INN:8602060555": {
+  "issuer_key": "INN:8602060555",
+  "tickers": [
+   "SNGS",
+   "SNGSP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/8602060555/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:15.180503+00:00",
+  "eligible": false
+ },
+ "INN:7736227885": {
+  "issuer_key": "INN:7736227885",
+  "tickers": [
+   "SOFL"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7736227885/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:17.280731+00:00",
+  "eligible": false
+ },
+ "INN:7801268965": {
+  "issuer_key": "INN:7801268965",
+  "tickers": [
+   "SPBE"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7801268965/",
+  "status": "no_recent_candidates",
+  "documents": [],
+  "index_sha256": "074e0a8bf170dd7556b67ca1c5d4e3dc647ea10c83151533d05c2b709d0b4200",
+  "issuer_names": [
+   "Дата опубликования"
+  ],
+  "checked_at": "2026-12-21T03:46:19.227000+00:00",
+  "eligible": false
+ },
+ "INN:2626033550": {
+  "issuer_key": "INN:2626033550",
+  "tickers": [
+   "STSB",
+   "STSBP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2626033550/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:22.879899+00:00",
+  "eligible": false
+ },
+ "INN:3528079131": {
+  "issuer_key": "INN:3528079131",
+  "tickers": [
+   "SVAV"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3528079131/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:25.284207+00:00",
+  "eligible": false
+ },
+ "INN:4401116480": {
+  "issuer_key": "INN:4401116480",
+  "tickers": [
+   "SVCB"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/4401116480/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:27.846324+00:00",
+  "eligible": false
+ },
+ "INN:7814693830": {
+  "issuer_key": "INN:7814693830",
+  "tickers": [
+   "SVET",
+   "SVETP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7814693830/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:29.786264+00:00",
+  "eligible": false
+ },
+ "INN:2540283195": {
+  "issuer_key": "INN:2540283195",
+  "tickers": [
+   "T"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/2540283195/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:32.330755+00:00",
+  "eligible": false
+ },
+ "INN:6829010210": {
+  "issuer_key": "INN:6829010210",
+  "tickers": [
+   "TASB",
+   "TASBP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6829010210/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:34.789526+00:00",
+  "eligible": false
+ },
+ "INN:1644003838": {
+  "issuer_key": "INN:1644003838",
+  "tickers": [
+   "TATN",
+   "TATNP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1644003838/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:37.550364+00:00",
+  "eligible": false
+ },
+ "INN:7841312071": {
+  "issuer_key": "INN:7841312071",
+  "tickers": [
+   "TGKA"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7841312071/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:39.502904+00:00",
+  "eligible": false
+ },
+ "INN:7606053324": {
+  "issuer_key": "INN:7606053324",
+  "tickers": [
+   "TGKB",
+   "TGKBP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7606053324/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:41.430634+00:00",
+  "eligible": false
+ },
+ "INN:7534018889": {
+  "issuer_key": "INN:7534018889",
+  "tickers": [
+   "TGKN"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7534018889/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:43.534464+00:00",
+  "eligible": false
+ },
+ "INN:7705541227": {
+  "issuer_key": "INN:7705541227",
+  "tickers": [
+   "TNSE"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7705541227/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:46.482192+00:00",
+  "eligible": false
+ },
+ "INN:7017114672": {
+  "issuer_key": "INN:7017114672",
+  "tickers": [
+   "TORS",
+   "TORSP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7017114672/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:48.904091+00:00",
+  "eligible": false
+ },
+ "INN:7710373095": {
+  "issuer_key": "INN:7710373095",
+  "tickers": [
+   "TRMK"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7710373095/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:51.531363+00:00",
+  "eligible": false
+ },
+ "INN:7706061801": {
+  "issuer_key": "INN:7706061801",
+  "tickers": [
+   "TRNFP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7706061801/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:53.628052+00:00",
+  "eligible": false
+ },
+ "INN:1681000024": {
+  "issuer_key": "INN:1681000024",
+  "tickers": [
+   "TTLK"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1681000024/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:56.418904+00:00",
+  "eligible": false
+ },
+ "INN:0269008334": {
+  "issuer_key": "INN:0269008334",
+  "tickers": [
+   "TUZA"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/0269008334/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:46:58.680077+00:00",
+  "eligible": false
+ },
+ "INN:7424024375": {
+  "issuer_key": "INN:7424024375",
+  "tickers": [
+   "UGLD"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7424024375/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:00.610380+00:00",
+  "eligible": false
+ },
+ "INN:4214000608": {
+  "issuer_key": "INN:4214000608",
+  "tickers": [
+   "UKUZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/4214000608/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:02.545304+00:00",
+  "eligible": false
+ },
+ "INN:7708619320": {
+  "issuer_key": "INN:7708619320",
+  "tickers": [
+   "UNAC"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7708619320/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:05.207578+00:00",
+  "eligible": false
+ },
+ "INN:5613000143": {
+  "issuer_key": "INN:5613000143",
+  "tickers": [
+   "UNKL"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5613000143/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:08.348105+00:00",
+  "eligible": false
+ },
+ "INN:8602067092": {
+  "issuer_key": "INN:8602067092",
+  "tickers": [
+   "UPRO"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/8602067092/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:10.449375+00:00",
+  "eligible": false
+ },
+ "INN:7420000133": {
+  "issuer_key": "INN:7420000133",
+  "tickers": [
+   "URKZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7420000133/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:13.050018+00:00",
+  "eligible": false
+ },
+ "INN:0274062111": {
+  "issuer_key": "INN:0274062111",
+  "tickers": [
+   "USBN"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/0274062111/",
+  "status": "unavailable",
+  "documents": [],
+  "index_sha256": "6abe2caf4fdabe4a00d852262738cf9cfa2cbad89bbbd38eb32d81ebbdf463f3",
+  "error_type": "ValueError",
+  "checked_at": "2026-12-21T03:47:15.651520+00:00",
+  "eligible": false
+ },
+ "INN:7204002873": {
+  "issuer_key": "INN:7204002873",
+  "tickers": [
+   "UTAR"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7204002873/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:18.268316+00:00",
+  "eligible": false
+ },
+ "INN:7705522866": {
+  "issuer_key": "INN:7705522866",
+  "tickers": [
+   "UWGN"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7705522866/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:21.130177+00:00",
+  "eligible": false
+ },
+ "INN:3445071523": {
+  "issuer_key": "INN:3445071523",
+  "tickers": [
+   "VGSB",
+   "VGSBP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3445071523/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:24.059942+00:00",
+  "eligible": false
+ },
+ "INN:8609000160": {
+  "issuer_key": "INN:8609000160",
+  "tickers": [
+   "VJGZ",
+   "VJGZP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/8609000160/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:26.472777+00:00",
+  "eligible": false
+ },
+ "INN:3900015862": {
+  "issuer_key": "INN:3900015862",
+  "tickers": [
+   "VKCO"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3900015862/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:28.671587+00:00",
+  "eligible": false
+ },
+ "INN:3302000669": {
+  "issuer_key": "INN:3302000669",
+  "tickers": [
+   "VLHZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3302000669/",
+  "status": "unavailable",
+  "documents": [],
+  "index_sha256": "5646b7990b95bb42cae0be7352d8c182b047d0e949946033710c909eef89534b",
+  "issuer_names": [
+   "Дата опубликования"
+  ],
+  "error_type": "TypeError",
+  "checked_at": "2026-12-21T03:47:31.720592+00:00",
+  "eligible": false
+ },
+ "INN:3663050467": {
+  "issuer_key": "INN:3663050467",
+  "tickers": [
+   "VRSB",
+   "VRSBP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3663050467/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:35.025161+00:00",
+  "eligible": false
+ },
+ "INN:3300010559": {
+  "issuer_key": "INN:3300010559",
+  "tickers": [
+   "VSEH"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3300010559/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:38.424267+00:00",
+  "eligible": false
+ },
+ "INN:6607000556": {
+  "issuer_key": "INN:6607000556",
+  "tickers": [
+   "VSMO"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/6607000556/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:40.361589+00:00",
+  "eligible": false
+ },
+ "INN:4704012874": {
+  "issuer_key": "INN:4704012874",
+  "tickers": [
+   "VSYD",
+   "VSYDP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/4704012874/",
+  "status": "unavailable",
+  "documents": [],
+  "index_sha256": "2d2b2b817a161f54e263aeef186290f395e20ff8d3a63fe1088f562dead988d9",
+  "error_type": "ValueError",
+  "checked_at": "2026-12-21T03:47:43.453439+00:00",
+  "eligible": false
+ },
+ "INN:7702070139": {
+  "issuer_key": "INN:7702070139",
+  "tickers": [
+   "VTBR"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7702070139/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:46.044461+00:00",
+  "eligible": false
+ },
+ "INN:7703034574": {
+  "issuer_key": "INN:7703034574",
+  "tickers": [
+   "WTCM",
+   "WTCMP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7703034574/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:48.755437+00:00",
+  "eligible": false
+ },
+ "INN:9703103060": {
+  "issuer_key": "INN:9703103060",
+  "tickers": [
+   "WUSH"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9703103060/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:50.997364+00:00",
+  "eligible": false
+ },
+ "INN:9722079341": {
+  "issuer_key": "INN:9722079341",
+  "tickers": [
+   "X5"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/9722079341/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:53.429752+00:00",
+  "eligible": false
+ },
+ "INN:1435032049": {
+  "issuer_key": "INN:1435032049",
+  "tickers": [
+   "YAKG"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1435032049/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:55.377140+00:00",
+  "eligible": false
+ },
+ "INN:3900019850": {
+  "issuer_key": "INN:3900019850",
+  "tickers": [
+   "YDEX"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/3900019850/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:47:57.850947+00:00",
+  "eligible": false
+ },
+ "INN:1435028701": {
+  "issuer_key": "INN:1435028701",
+  "tickers": [
+   "YKEN",
+   "YKENP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/1435028701/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:48:00.440561+00:00",
+  "eligible": false
+ },
+ "INN:7606052264": {
+  "issuer_key": "INN:7606052264",
+  "tickers": [
+   "YRSB",
+   "YRSBP"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7606052264/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:48:02.586989+00:00",
+  "eligible": false
+ },
+ "INN:5406836941": {
+  "issuer_key": "INN:5406836941",
+  "tickers": [
+   "ZAYM"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/5406836941/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:48:05.508683+00:00",
+  "eligible": false
+ },
+ "INN:7725043886": {
+  "issuer_key": "INN:7725043886",
+  "tickers": [
+   "ZILL"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7725043886/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:48:07.642669+00:00",
+  "eligible": false
+ },
+ "INN:7811038760": {
+  "issuer_key": "INN:7811038760",
+  "tickers": [
+   "ZVEZ"
+  ],
+  "index_url": "https://www.disclosure.ru/issuer/7811038760/",
+  "status": "issuer_not_found",
+  "documents": [],
+  "index_sha256": "1de1ba0c54dd69d55829d4d2e8e67e0cd6e113cbf7af3117440bcaa9a32b8c11",
+  "checked_at": "2026-12-21T03:48:09.582911+00:00",
+  "eligible": false
+ }
+}

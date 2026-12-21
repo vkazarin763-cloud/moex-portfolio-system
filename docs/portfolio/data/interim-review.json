@@ -1,0 +1,2003 @@
+{
+ "interim/1922571": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "северсталь",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:3528000597",
+  "issues": [],
+  "lane": "interim",
+  "months": 3,
+  "observations": {
+   "intangibles": {
+    "currency": "RUB",
+    "label": "приобретения нематериальных активов",
+    "page": 8,
+    "prior": -1710,
+    "scale": 6,
+    "value": -1828
+   },
+   "ppe": {
+    "currency": "RUB",
+    "label": "приобретения основных средств",
+    "page": 8,
+    "prior": -41881,
+    "scale": 6,
+    "value": -26949
+   },
+   "profit": {
+    "currency": "RUB",
+    "label": "прибыль за период",
+    "page": 6,
+    "prior": 21072,
+    "scale": 6,
+    "value": 57
+   }
+  },
+  "pdf_sha256": "16ee79489f62142a3dcaa92d982b59306ab2fbdc990ad343ae66c372fa4bab57",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:48:01.996677+00:00",
+   "sha256": "f80913d2382764c8f12ced665b58e6b2485134dfe36f01a23ace58e5aba2fc95",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922571"
+  },
+  "ticker": "CHMF",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1926983": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "базис",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:9722103241",
+  "issues": [],
+  "lane": "interim",
+  "months": 3,
+  "observations": {
+   "intangibles": {
+    "currency": "RUB",
+    "label": "приобретение нематериальных активов",
+    "page": 8,
+    "prior": -310364,
+    "scale": 3,
+    "value": -470259
+   },
+   "ppe": {
+    "currency": "RUB",
+    "label": "приобретение основных средств",
+    "page": 8,
+    "prior": -1968,
+    "scale": 3,
+    "value": -38633
+   },
+   "profit": {
+    "currency": "RUB",
+    "label": "чистая прибыль за период",
+    "page": 5,
+    "prior": 119634,
+    "scale": 3,
+    "value": 132032
+   },
+   "revenue": {
+    "currency": "RUB",
+    "label": "выручка",
+    "page": 5,
+    "prior": 789813,
+    "scale": 3,
+    "value": 1072758
+   }
+  },
+  "pdf_sha256": "d66e443a134e21029b8d0423e6d478e9e486b7bde7d2e0d3924abb1c4e16aa37",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:02.236247+00:00",
+   "sha256": "1ccb5524be06960d9ce6e3d60688ab5eacf7353c4c28021de7776882aa0d2df7",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1926983"
+  },
+  "ticker": "BAZA",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1927450": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "банк санкт петербург",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7831000027",
+  "issues": [
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 3,
+  "observations": {},
+  "pdf_sha256": "25db2896bfb9efb4f0870cbee0968c9d8be0cc1213211b65a354b88c08e336fa",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:10.165959+00:00",
+   "sha256": "5434748e728e8587958eae3046c95023575638bdcc5568957a9a25c27b30828e",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1927450"
+  },
+  "ticker": "BSPB",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1927472": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "каршеринг руссия",
+   "inn": null
+  },
+  "ifrs_indicator": false,
+  "issuer": "INN:9718236471",
+  "issues": [
+   "standard",
+   "OCR requires independent review",
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 3,
+  "observations": {},
+  "ocr": {
+   "full_pages": [
+    5
+   ],
+   "headers": 20,
+   "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+  },
+  "pdf_sha256": "e7aff258cd2edc59ea4bddd1207b090a2fc176a1629b39c3954f6f9ff42f2b0f",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:48:22.013301+00:00",
+   "sha256": "d7cc2f130e8e8b3ed7e1820810b82d0d0ab06762442c57efb38eae637d334331",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1927472"
+  },
+  "ticker": "DELI",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1927519": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "акрон",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:5321029508",
+  "issues": [
+   "duplicate:profit"
+  ],
+  "lane": "interim",
+  "months": 3,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "итого активы",
+    "page": 3,
+    "scale": 6,
+    "value": 440495
+   },
+   "cash": {
+    "currency": "RUB",
+    "label": "денежные средства и их эквиваленты",
+    "page": 3,
+    "scale": 6,
+    "value": 33509
+   },
+   "combined": {
+    "currency": "RUB",
+    "label": "приобретение основных средств и нематериальных активов",
+    "page": 5,
+    "prior": -11770,
+    "scale": 6,
+    "value": -7943
+   },
+   "debt": {
+    "currency": "RUB",
+    "method": "short + long borrowings, excludes separately listed leases",
+    "scale": 6,
+    "value": 160458
+   },
+   "equity": {
+    "currency": "RUB",
+    "label": "итого капитал",
+    "page": 3,
+    "scale": 6,
+    "value": 220605
+   },
+   "liabilities": {
+    "currency": "RUB",
+    "label": "итого обязательства",
+    "page": 3,
+    "scale": 6,
+    "value": 219890
+   },
+   "long_borrowings": {
+    "currency": "RUB",
+    "label": "долгосрочные кредиты и займы",
+    "page": 3,
+    "scale": 6,
+    "value": 84536
+   },
+   "revenue": {
+    "currency": "RUB",
+    "label": "выручка",
+    "page": 4,
+    "prior": 66908,
+    "scale": 6,
+    "value": 51867
+   },
+   "short_borrowings": {
+    "currency": "RUB",
+    "label": "краткосрочные кредиты и займы",
+    "page": 3,
+    "scale": 6,
+    "value": 75922
+   }
+  },
+  "pdf_sha256": "5b1c182f9fb1c9ad155d8aa850d0214829e8dbaba39fa294c5864808ce7807b6",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:47.308254+00:00",
+   "sha256": "473afe7d5346838d4e910a3c9741487ccb495c69863b99ab8cc41251589832df",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1927519"
+  },
+  "ticker": "AKRN",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1929256": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": null,
+  "ifrs_indicator": true,
+  "issuer": "INN:9704168849",
+  "issues": [
+   "identity",
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 3,
+  "observations": {},
+  "pdf_sha256": "670c7c3255ce231b1102bd11308952287a431534240e0bcbb1ae3d230950d2f7",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:15.851871+00:00",
+   "sha256": "4e1d37c5cd62afaf51734ce6f62cad78d2b9566bf0d8eeebf3d6ba9bdfc22ebe",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1929256"
+  },
+  "ticker": "CARM",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1930415": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "астра",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7726476459",
+  "issues": [
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 3,
+  "observations": {},
+  "pdf_sha256": "deb9bbdb71b8d7bda67cda2c3ef07969c96eabcffcafc78b0f7c9abd5e567bc3",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:58.914820+00:00",
+   "sha256": "af41fca7f865b12c64bc9c240e2bc7c138077f73533d249fc28f9f07c7530daa",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930415"
+  },
+  "ticker": "ASTR",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1930720": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "московский кредитный банк",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7734202860",
+  "issues": [
+   "duplicate:profit"
+  ],
+  "lane": "interim",
+  "months": 3,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "всего активов",
+    "page": 5,
+    "scale": 6,
+    "value": 4738675
+   },
+   "equity": {
+    "currency": "RUB",
+    "label": "всего капитала",
+    "page": 5,
+    "scale": 6,
+    "value": 388615
+   },
+   "liabilities": {
+    "currency": "RUB",
+    "label": "всего обязательств",
+    "page": 5,
+    "scale": 6,
+    "value": 4350060
+   }
+  },
+  "pdf_sha256": "29afd6d3077628dfc8d6002d689d3c1aa65fe576c8a4d27bef42d5eb94446238",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:19.237308+00:00",
+   "sha256": "f88f1ce9fdafcbfdfd15bc0fc85eb7babfdd19b08715f7f2a323ae7242fc3fb5",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930720"
+  },
+  "ticker": "CBOM",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1933515": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "апри",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7453326003",
+  "issues": [],
+  "lane": "interim",
+  "months": 3,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "всего активов",
+    "page": 3,
+    "scale": 3,
+    "value": 77486168
+   },
+   "debt": {
+    "currency": "RUB",
+    "method": "short + long borrowings, excludes separately listed leases",
+    "scale": 3,
+    "value": 48010180
+   },
+   "equity": {
+    "currency": "RUB",
+    "label": "всего собственного капитала",
+    "page": 4,
+    "scale": 3,
+    "value": 9662692
+   },
+   "liabilities": {
+    "currency": "RUB",
+    "label": "всего обязательств",
+    "page": 4,
+    "scale": 3,
+    "value": 67823476
+   },
+   "long_borrowings": {
+    "currency": "RUB",
+    "label": "долгосрочные кредиты и займы",
+    "page": 4,
+    "scale": 3,
+    "value": 25638094
+   },
+   "revenue": {
+    "currency": "RUB",
+    "label": "выручка",
+    "page": 5,
+    "prior": 4915895,
+    "scale": 3,
+    "value": 6564446
+   },
+   "short_borrowings": {
+    "currency": "RUB",
+    "label": "краткосрочные кредиты и займы",
+    "page": 4,
+    "scale": 3,
+    "value": 22372086
+   }
+  },
+  "pdf_sha256": "ba9f6dd60867133b900b9cc94866477f02958b32b95ec7250f8cde5e5a9e9605",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:51.820252+00:00",
+   "sha256": "073a0877f6bd087d154d3803fa228c04859596b34ee3c65957ddf0464649f69e",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1933515"
+  },
+  "ticker": "APRI",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1933905": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "аэрофлот",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7712040126",
+  "issues": [],
+  "lane": "interim",
+  "months": 3,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "итого активы",
+    "page": 7,
+    "scale": 6,
+    "value": 1136768
+   },
+   "cash": {
+    "currency": "RUB",
+    "label": "денежные средства и их эквиваленты",
+    "page": 7,
+    "scale": 6,
+    "value": 64017
+   },
+   "debt": {
+    "currency": "RUB",
+    "method": "short + long borrowings, excludes separately listed leases",
+    "scale": 6,
+    "value": 200285
+   },
+   "equity": {
+    "currency": "RUB",
+    "label": "итого капитал",
+    "page": 7,
+    "scale": 6,
+    "value": 34115
+   },
+   "liabilities": {
+    "currency": "RUB",
+    "label": "итого обязательства",
+    "page": 7,
+    "scale": 6,
+    "value": 1102653
+   },
+   "long_borrowings": {
+    "currency": "RUB",
+    "label": "долгосрочные кредиты и займы",
+    "page": 7,
+    "scale": 6,
+    "value": 150981
+   },
+   "short_borrowings": {
+    "currency": "RUB",
+    "label": "краткосрочные кредиты и займы",
+    "page": 7,
+    "scale": 6,
+    "value": 49304
+   }
+  },
+  "pdf_sha256": "2ed6d44a5ada8c5637fec9c579dd83bd17a34548499edee32a2a73ac27398ae9",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:37.741145+00:00",
+   "sha256": "fa9edc14ccf959150a43df6255bb19f94ca2b60732c66fbf86b8db24fdeb0c6b",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1933905"
+  },
+  "ticker": "AFLT",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1939507": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "северсталь",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:3528000597",
+  "issues": [],
+  "lane": "interim",
+  "months": 6,
+  "observations": {
+   "intangibles": {
+    "currency": "RUB",
+    "label": "приобретения нематериальных активов",
+    "page": 8,
+    "prior": -3583,
+    "scale": 6,
+    "value": -3401
+   },
+   "ppe": {
+    "currency": "RUB",
+    "label": "приобретения основных средств",
+    "page": 8,
+    "prior": -83532,
+    "scale": 6,
+    "value": -50660
+   }
+  },
+  "pdf_sha256": "69b7fa5d942631ecf237c6cbccfc03daa38414bdf9e826ecd89e313ac9086a43",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:23.684999+00:00",
+   "sha256": "f358aa02002090c8ecc825ca1ff344b5968781562db8c81b8f53dcda726df908",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1939507"
+  },
+  "ticker": "CHMF",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1940294": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": null,
+  "ifrs_indicator": true,
+  "issuer": "INN:7729355614",
+  "issues": [
+   "identity"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "итого активы",
+    "page": 7,
+    "scale": 6,
+    "value": 6829357
+   },
+   "cash": {
+    "currency": "RUB",
+    "label": "денежные средства и их эквиваленты",
+    "page": 7,
+    "scale": 6,
+    "value": 380232
+   },
+   "combined": {
+    "currency": "RUB",
+    "label": "приобретение основных средств и нематериальных активов",
+    "page": 8,
+    "prior": -1873,
+    "scale": 6,
+    "value": -8774
+   },
+   "liabilities": {
+    "currency": "RUB",
+    "label": "итого обязательства",
+    "page": 7,
+    "scale": 6,
+    "value": 6348147
+   }
+  },
+  "pdf_sha256": "df3cd667be9d5211f1782ca10ccce22afda593cfc80844120cbdcdedfb089612",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:48:32.808416+00:00",
+   "sha256": "5eefc3a531ec8c4da601901d28095500ab65a9b0e4401864873eff9ab21dbcf9",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1940294"
+  },
+  "ticker": "DOMRF",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1940945": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "базис",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:9722103241",
+  "issues": [],
+  "lane": "interim",
+  "months": 6,
+  "observations": {
+   "intangibles": {
+    "currency": "RUB",
+    "label": "приобретение нематериальных активов",
+    "page": 8,
+    "prior": -623099,
+    "scale": 3,
+    "value": -815553
+   },
+   "ppe": {
+    "currency": "RUB",
+    "label": "приобретение основных средств",
+    "page": 8,
+    "prior": -5244,
+    "scale": 3,
+    "value": -163130
+   }
+  },
+  "pdf_sha256": "a1490da12fbd1184eb0c7525073711bfc29df560869c975949285c35ab332e30",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:01.220162+00:00",
+   "sha256": "8945d7609b46d428d8a47ab0261a893462891cacc3d9627885c53c90993dc36a",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1940945"
+  },
+  "ticker": "BAZA",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1941815": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "каршеринг руссия",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:9718236471",
+  "issues": [],
+  "lane": "interim",
+  "months": 6,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "итого активы",
+    "page": 5,
+    "scale": 6,
+    "value": 39465
+   },
+   "equity": {
+    "currency": "RUB",
+    "label": "итого капитал",
+    "page": 5,
+    "scale": 6,
+    "value": 784
+   },
+   "intangibles": {
+    "currency": "RUB",
+    "label": "приобретение нематериальных активов",
+    "page": 7,
+    "prior": -111,
+    "scale": 6,
+    "value": -111
+   },
+   "liabilities": {
+    "currency": "RUB",
+    "label": "итого обязательства",
+    "page": 5,
+    "scale": 6,
+    "value": 38681
+   },
+   "ppe": {
+    "currency": "RUB",
+    "label": "приобретение основных средств",
+    "page": 7,
+    "prior": -194,
+    "scale": 6,
+    "value": -28
+   }
+  },
+  "pdf_sha256": "36a4f05770db412adc23d288fc05a3f11a641551442f962d25fd2ac13d87db32",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:48:17.265223+00:00",
+   "sha256": "6c693997dfc618af983323a87c01b4f11c7ba4d1cec39643efc31a4f4c068601",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941815"
+  },
+  "ticker": "DELI",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1941895": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": null,
+  "ifrs_indicator": true,
+  "issuer": "INN:3017041554",
+  "issues": [
+   "identity",
+   "OCR requires independent review",
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "ocr": {
+   "full_pages": [
+    8
+   ],
+   "headers": 20,
+   "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+  },
+  "pdf_sha256": "d02095b891a936055186800781aedcc3415109086527dc1f8a836e977f4f5f30",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:55.650730+00:00",
+   "sha256": "49f544e8abe963bc53d28e3bd7116535fec5bff81d966564752e174a1e3ee648",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941895"
+  },
+  "ticker": "ASSB",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1942424": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "циан",
+   "inn": null
+  },
+  "ifrs_indicator": false,
+  "issuer": "INN:3900031141",
+  "issues": [
+   "standard",
+   "OCR requires independent review",
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "ocr": {
+   "full_pages": [
+    7
+   ],
+   "headers": 18,
+   "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+  },
+  "pdf_sha256": "408c96e6b86ed8beb684c4d76423dab19a680dc952d50e46f639e089b69c4b1f",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:48:04.450548+00:00",
+   "sha256": "23fcf041e3293ee98f7ed183d9a4fb2afe9784fb382bac5220d379ee5df92cf3",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942424"
+  },
+  "ticker": "CNRU",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1942665": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "банк санкт петербург",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7831000027",
+  "issues": [
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "pdf_sha256": "89771c1e28a52886e689d7e7559c37592a501de5beda41d5cc95466600162481",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:08.494781+00:00",
+   "sha256": "634fee51d14594f08e663914eaca078a3193bf5fe93e7259ed6c8239495085a5",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942665"
+  },
+  "ticker": "BSPB",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1942680": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "акрон",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:5321029508",
+  "issues": [],
+  "lane": "interim",
+  "months": 6,
+  "observations": {
+   "combined": {
+    "currency": "RUB",
+    "label": "приобретение основных средств и нематериальных активов",
+    "page": 7,
+    "prior": -23420,
+    "scale": 6,
+    "value": -28331
+   }
+  },
+  "pdf_sha256": "c5f7e4a223602c4787fe1d17f417ece309e39e9c4c6fabcc8e9cdcdffb6da8d0",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:46.653467+00:00",
+   "sha256": "53bdafa627fc28720762eca070f15412b3ebf96c3f3a65d46060c8b91510923d",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942680"
+  },
+  "ticker": "AKRN",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1942768": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": null,
+  "ifrs_indicator": true,
+  "issuer": "INN:9704168849",
+  "issues": [
+   "identity",
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "pdf_sha256": "6ba392b6ce9feb2a56a7d3f66a6fc8dd56ac07b6aa0a5ebd629d54be6484dd62",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:14.918156+00:00",
+   "sha256": "8024b8594dc16a25ea3c3e175329bf3a376148bb2549f1c448e4bf3f1ef93dcc",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942768"
+  },
+  "ticker": "CARM",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1942820": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": null,
+  "ifrs_indicator": true,
+  "issuer": "INN:9718151838",
+  "issues": [
+   "identity",
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "pdf_sha256": "449cdbf87c3c152aeb57c7cc6fb2ca407afcde7ab9c21e1446d2f67bf80be4ad",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:10.956775+00:00",
+   "sha256": "42c6cf8e637a1a5c6cf913a1bd826a4a720b382ea6558172caa39248840d75ef",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942820"
+  },
+  "ticker": "BTBR",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1942955": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "астра",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7726476459",
+  "issues": [
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "pdf_sha256": "a473df80acf176e4a0bd50431f68d91a03e8ec0ee66b5479dc27ef83e0370a13",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:57.700947+00:00",
+   "sha256": "c00cfa16ca4687f6c4bd6c3a94b09c0c560e124308491e716f52610d708ae244",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942955"
+  },
+  "ticker": "ASTR",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943063": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "новабев групп",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7705634425",
+  "issues": [
+   "OCR requires independent review",
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "ocr": {
+   "full_pages": [
+    8
+   ],
+   "headers": 20,
+   "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+  },
+  "pdf_sha256": "8216be973feeb421533b1f5d81485ffe473101fd49b8c40faabd11bb42e773ea",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:04.198026+00:00",
+   "sha256": "945c6fd443b908a11617a8bb31769bc05d1d0c33feda02202419e24a56aaa69a",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943063"
+  },
+  "ticker": "BELU",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943141": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "алроса",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:1433000147",
+  "issues": [],
+  "lane": "interim",
+  "months": 6,
+  "observations": {
+   "combined": {
+    "currency": "RUB",
+    "label": "приобретение основных средств и нематериальных активов",
+    "page": 8,
+    "prior": -22282,
+    "scale": 6,
+    "value": -18746
+   }
+  },
+  "pdf_sha256": "afcd1cd84f4e46fd9e89b11704bb38a0b6046382324f4c27416931e8b6c8125e",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:48.646672+00:00",
+   "sha256": "8f13015f483e20874e3d03e40f0b35d9dea11489e903e036b5e2ffec14e1b5e0",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943141"
+  },
+  "ticker": "ALRS",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943219": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "афк система",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7703104630",
+  "issues": [],
+  "lane": "interim",
+  "months": 6,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "итого активы",
+    "page": 7,
+    "scale": 6,
+    "value": 2996862
+   },
+   "cash": {
+    "currency": "RUB",
+    "label": "денежные средства и их эквиваленты",
+    "page": 7,
+    "scale": 6,
+    "value": 98846
+   },
+   "debt": {
+    "currency": "RUB",
+    "method": "short + long borrowings, excludes separately listed leases",
+    "scale": 6,
+    "value": 1517361
+   },
+   "equity": {
+    "currency": "RUB",
+    "label": "итого собственный капитал",
+    "page": 8,
+    "scale": 6,
+    "value": -153720
+   },
+   "intangibles": {
+    "currency": "RUB",
+    "label": "приобретение нематериальных активов",
+    "page": 11,
+    "prior": -36741,
+    "scale": 6,
+    "value": -43976
+   },
+   "long_borrowings": {
+    "currency": "RUB",
+    "label": "долгосрочные кредиты и займы",
+    "page": 8,
+    "scale": 6,
+    "value": 687238
+   },
+   "revenue": {
+    "currency": "RUB",
+    "label": "выручка",
+    "page": 5,
+    "prior": 600748,
+    "scale": 6,
+    "value": 639543
+   },
+   "short_borrowings": {
+    "currency": "RUB",
+    "label": "краткосрочные кредиты и займы",
+    "page": 8,
+    "scale": 6,
+    "value": 830123
+   }
+  },
+  "pdf_sha256": "b0001ecaad01d55e1eed34bf03d3a98109fe5a33255155a2201b9fd180b2ddca",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:36.564989+00:00",
+   "sha256": "df80f5c9864cbb5b8f99783cf26cdc6f8ac564ef8a2991a9c443440b20ef6f5b",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943219"
+  },
+  "ticker": "AFKS",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943243": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "инарктика",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7816430057",
+  "issues": [],
+  "lane": "interim",
+  "months": 6,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "итого активы",
+    "page": 5,
+    "scale": 3,
+    "value": 65667907
+   },
+   "cash": {
+    "currency": "RUB",
+    "label": "денежные средства и их эквиваленты",
+    "page": 5,
+    "scale": 3,
+    "value": 6367052
+   },
+   "cfo": {
+    "currency": "RUB",
+    "label": "чистые денежные средства, полученные от операционной деятельности",
+    "page": 7,
+    "prior": 876295,
+    "scale": 3,
+    "value": -1256448
+   },
+   "debt": {
+    "currency": "RUB",
+    "method": "short + long borrowings, excludes separately listed leases",
+    "scale": 3,
+    "value": 23159954
+   },
+   "liabilities": {
+    "currency": "RUB",
+    "label": "итого обязательства",
+    "page": 5,
+    "scale": 3,
+    "value": 27328683
+   },
+   "long_borrowings": {
+    "currency": "RUB",
+    "label": "долгосрочные кредиты и займы",
+    "page": 5,
+    "scale": 3,
+    "value": 16465737
+   },
+   "ppe": {
+    "currency": "RUB",
+    "label": "приобретение основных средств",
+    "page": 7,
+    "prior": -1966771,
+    "scale": 3,
+    "value": -1319206
+   },
+   "revenue": {
+    "currency": "RUB",
+    "label": "выручка",
+    "page": 6,
+    "prior": 10047449,
+    "scale": 3,
+    "value": 13843440
+   },
+   "short_borrowings": {
+    "currency": "RUB",
+    "label": "краткосрочные кредиты и займы",
+    "page": 5,
+    "scale": 3,
+    "value": 6694217
+   }
+  },
+  "pdf_sha256": "152f868b11e458609bd27aa178ad514dd3480e00d9e2282a3e6d56db9895cc2a",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:54.241365+00:00",
+   "sha256": "95ed487a2f0d6c2e9d7b2bbbc7a0b1eba61816f19a362415457fed4827409051",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943243"
+  },
+  "ticker": "AQUA",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943313": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": null,
+  "ifrs_indicator": false,
+  "issuer": "INN:7449006184",
+  "issues": [
+   "identity",
+   "standard",
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "pdf_sha256": "caa3ef6c3b09cbc67638e74f26cad80d2834d7b0606562936a0bd9b563688f20",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:21.654318+00:00",
+   "sha256": "09b4e4adaa7f0d06640ae06a4e9511fe798a777c7a00119be417c4f48a4d5bbc",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943313"
+  },
+  "ticker": "CHKZ",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943345": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": null,
+  "ifrs_indicator": true,
+  "issuer": "INN:7702508905",
+  "issues": [
+   "identity",
+   "OCR requires independent review",
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "ocr": {
+   "full_pages": [
+    7,
+    8
+   ],
+   "headers": 20,
+   "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+  },
+  "pdf_sha256": "2d9b9073677b232c3797d0db62b2746fdeece9e6d92a348d8ce5cee9d7a7c0ea",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:35.940555+00:00",
+   "sha256": "9da55c346d6484a6c45c8fbc917e765b9ae4ad01eba9d345c3d0779cbba10740",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943345"
+  },
+  "ticker": "ABIO",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943346": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": null,
+  "ifrs_indicator": true,
+  "issuer": "INN:7450001007",
+  "issues": [
+   "identity",
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "pdf_sha256": "e67af0365c6b86c22ec32496d20deb76d874650f32092a8de41ed74cf62f0f11",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:48:03.410785+00:00",
+   "sha256": "14399934974c27b2559af4f92cea926f1fe0b13b4abf97858aa19e305ca654d4",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943346"
+  },
+  "ticker": "CHMK",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943356": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "белон",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:5410102823",
+  "issues": [
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "pdf_sha256": "36b064751321e98de23e02dc4211aab77f6240d848f2542d0a93a4317610f8d2",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:04.964755+00:00",
+   "sha256": "d61a35d0d5f35786cde39a292efaf36774736cb0bbd06f51101ddbe6f70c3d5d",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943356"
+  },
+  "ticker": "BLNG",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943450": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "московский кредитный банк",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7734202860",
+  "issues": [],
+  "lane": "interim",
+  "months": 6,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "всего активов",
+    "page": 7,
+    "scale": 6,
+    "value": 4652571
+   },
+   "equity": {
+    "currency": "RUB",
+    "label": "всего капитала",
+    "page": 7,
+    "scale": 6,
+    "value": 388611
+   },
+   "liabilities": {
+    "currency": "RUB",
+    "label": "всего обязательств",
+    "page": 7,
+    "scale": 6,
+    "value": 4263960
+   }
+  },
+  "pdf_sha256": "e688983859fbdb4b07245b9632b0b1d8030b387074873e977a94f6416f139fe0",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:18.416366+00:00",
+   "sha256": "a4b56e2f0e8d2b38792febcb0a605f57d3f61ac5babcff7645740748d0824779",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943450"
+  },
+  "ticker": "CBOM",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943461": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": null,
+  "ifrs_indicator": true,
+  "issuer": "INN:7453326003",
+  "issues": [
+   "identity",
+   "OCR requires independent review",
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "ocr": {
+   "full_pages": [
+    10,
+    11
+   ],
+   "headers": 20,
+   "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+  },
+  "pdf_sha256": "151209169d75fc165468b5803d769cf02c9122b52a0e3f6526b92e1a0820ebce",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:50.996263+00:00",
+   "sha256": "06f920045f55e2640fdb18f86ccc7f6ab1fcb869ee17ed79403ceed6dcba69c2",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943461"
+  },
+  "ticker": "APRI",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943520": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "аренадата",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:9717163245",
+  "issues": [],
+  "lane": "interim",
+  "months": 6,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "итого активы",
+    "page": 7,
+    "scale": 3,
+    "value": 6211872
+   },
+   "profit": {
+    "currency": "RUB",
+    "label": "убыток за период",
+    "page": 5,
+    "prior": -920044,
+    "scale": 3,
+    "value": -347022
+   }
+  },
+  "pdf_sha256": "6040710921bff7260756d9931c4f5b7ff45014d2a1d219e6181434896cafa704",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:48:14.343290+00:00",
+   "sha256": "4b7844520bb24de50befa56b491691de27097974f14cdf43798507875677aef1",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943520"
+  },
+  "ticker": "DATA",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943529": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "аптечная сеть 36 6",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7722266450",
+  "issues": [],
+  "lane": "interim",
+  "months": 6,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "итого активы",
+    "page": 7,
+    "scale": 6,
+    "value": 67386
+   },
+   "cash": {
+    "currency": "RUB",
+    "label": "денежные средства и их эквиваленты",
+    "page": 7,
+    "scale": 6,
+    "value": 831
+   },
+   "cfo": {
+    "currency": "RUB",
+    "label": "чистые денежные средства, полученные от операционной деятельности",
+    "page": 8,
+    "prior": 576,
+    "scale": 6,
+    "value": 2224
+   },
+   "debt": {
+    "currency": "RUB",
+    "method": "short + long borrowings, excludes separately listed leases",
+    "scale": 6,
+    "value": 23021
+   },
+   "liabilities": {
+    "currency": "RUB",
+    "label": "итого обязательства",
+    "page": 7,
+    "scale": 6,
+    "value": 74420
+   },
+   "long_borrowings": {
+    "currency": "RUB",
+    "label": "долгосрочные кредиты и займы",
+    "page": 7,
+    "scale": 6,
+    "value": 13578
+   },
+   "ppe": {
+    "currency": "RUB",
+    "label": "приобретение основных средств",
+    "page": 8,
+    "prior": -456,
+    "scale": 6,
+    "value": -502
+   },
+   "revenue": {
+    "currency": "RUB",
+    "label": "выручка",
+    "page": 6,
+    "prior": 51135,
+    "scale": 6,
+    "value": 56070
+   },
+   "short_borrowings": {
+    "currency": "RUB",
+    "label": "краткосрочные кредиты и займы",
+    "page": 7,
+    "scale": 6,
+    "value": 9443
+   }
+  },
+  "pdf_sha256": "e75361e68e2b2e5687f962144af2dea93406120feb7117ce94e81ab73415289f",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:53.006920+00:00",
+   "sha256": "4e5ea55a4f5d63467b62319288ac414cfc71075a10df39bdb2cbe3ff417a6d9c",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943529"
+  },
+  "ticker": "APTK",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943600": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "бурятзолото",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:0323027345",
+  "issues": [
+   "OCR requires independent review",
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "ocr": {
+   "full_pages": [
+    9
+   ],
+   "headers": 20,
+   "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+  },
+  "pdf_sha256": "25172dbc1a04048d08726875ce83b01cc87526472ec0f52fb0abdb6032b5770c",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:06.312610+00:00",
+   "sha256": "0b8ff9899471b716f39a5d8a0e39cb85ac5db9b7084e0fd77dc2c75426ce29dc",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943600"
+  },
+  "ticker": "BRZL",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1943601": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": null,
+  "ifrs_indicator": true,
+  "issuer": "INN:7401000473",
+  "issues": [
+   "identity"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {
+   "ppe": {
+    "currency": "RUB",
+    "label": "приобретение объектов основных средств",
+    "page": 8,
+    "prior": -3909868,
+    "scale": 3,
+    "value": -2860556
+   },
+   "revenue": {
+    "currency": "RUB",
+    "label": "выручка",
+    "page": 6,
+    "prior": 15765259,
+    "scale": 3,
+    "value": 13280610
+   }
+  },
+  "pdf_sha256": "272c1c07ba625a4ef526e4c82639941f482a1f6ed97cae566505e80e9251af1f",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:49.479237+00:00",
+   "sha256": "32fb8ca3f87492b5e2c503a2549c7fac2d8175e90c89890e487dd9488a93b684",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943601"
+  },
+  "ticker": "AMEZ",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1947998": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "северсталь",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:3528000597",
+  "issues": [],
+  "lane": "interim",
+  "months": 9,
+  "observations": {
+   "intangibles": {
+    "currency": "RUB",
+    "label": "приобретения нематериальных активов",
+    "page": 8,
+    "prior": -5088,
+    "scale": 6,
+    "value": -4961
+   },
+   "ppe": {
+    "currency": "RUB",
+    "label": "приобретения основных средств",
+    "page": 8,
+    "prior": -122235,
+    "scale": 6,
+    "value": -72283
+   }
+  },
+  "pdf_sha256": "35fe10d92be267cc57b34c60f781731b663f94dc5971987d4bf156ee01323895",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:22.664164+00:00",
+   "sha256": "da5b30d313e14fec0f84e306b6b2af9c7a52fc5cabec5edd8410c7efd33b3d3d",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1947998"
+  },
+  "ticker": "CHMF",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1948604": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": null,
+  "ifrs_indicator": true,
+  "issuer": "INN:7729355614",
+  "issues": [
+   "identity"
+  ],
+  "lane": "interim",
+  "months": 9,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "итого активы",
+    "page": 7,
+    "scale": 6,
+    "value": 7541816
+   },
+   "cash": {
+    "currency": "RUB",
+    "label": "денежные средства и их эквиваленты",
+    "page": 7,
+    "scale": 6,
+    "value": 466888
+   },
+   "combined": {
+    "currency": "RUB",
+    "label": "приобретение основных средств и нематериальных активов",
+    "page": 8,
+    "prior": -3426,
+    "scale": 6,
+    "value": -11038
+   },
+   "liabilities": {
+    "currency": "RUB",
+    "label": "итого обязательства",
+    "page": 7,
+    "scale": 6,
+    "value": 7036293
+   }
+  },
+  "pdf_sha256": "e7180633f4f7f8d78d2e2f66d897d0eb3f69651b00067080c2c98a08322e88ed",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:48:31.521503+00:00",
+   "sha256": "19e2d29ab440f3f9e076675f639f430ee497388ca497ad0f5b2821e56cdba0d9",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948604"
+  },
+  "ticker": "DOMRF",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1949645": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "базис",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:9722103241",
+  "issues": [],
+  "lane": "interim",
+  "months": 9,
+  "observations": {
+   "intangibles": {
+    "currency": "RUB",
+    "label": "приобретение нематериальных активов",
+    "page": 8,
+    "prior": -1032805,
+    "scale": 3,
+    "value": -1168117
+   },
+   "ppe": {
+    "currency": "RUB",
+    "label": "приобретение основных средств",
+    "page": 8,
+    "prior": -7261,
+    "scale": 3,
+    "value": -163344
+   }
+  },
+  "pdf_sha256": "95b5fd1e51f75d4f74c887fd4089f00515eb11807f4f7f3940e0cc3e747c2da2",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:00.076586+00:00",
+   "sha256": "891fe6a184864cd2ad0fb091289000c1cca7842ae1a5e4ec2315d1a033d3fdb4",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949645"
+  },
+  "ticker": "BAZA",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1950933": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "банк санкт петербург",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7831000027",
+  "issues": [
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 9,
+  "observations": {},
+  "pdf_sha256": "2022814014c981ba5c2bfd222bff0a3d18a2d4fdc0abf8848f905149a2f4baef",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:07.774885+00:00",
+   "sha256": "78ce51674cb2f51ec74deb5022726342d25611b3ee24ecfffb7bb2d51bd2fa99",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950933"
+  },
+  "ticker": "BSPB",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1950945": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": null,
+  "ifrs_indicator": true,
+  "issuer": "INN:9704168849",
+  "issues": [
+   "identity",
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 9,
+  "observations": {},
+  "pdf_sha256": "54308e7b11f3913758f84bb5344c644f2eeb37a049ff19a9ea54d4f38a7df900",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:13.943992+00:00",
+   "sha256": "0f622d4adda1e012d178f7f3c98a90f8e56daa4b87220ef6b93bfb60f02e614b",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950945"
+  },
+  "ticker": "CARM",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1951066": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "акрон",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:5321029508",
+  "issues": [],
+  "lane": "interim",
+  "months": 9,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "итого активы",
+    "page": 5,
+    "scale": 6,
+    "value": 476253
+   },
+   "cash": {
+    "currency": "RUB",
+    "label": "денежные средства и их эквиваленты",
+    "page": 5,
+    "scale": 6,
+    "value": 18872
+   },
+   "combined": {
+    "currency": "RUB",
+    "label": "приобретение основных средств и нематериальных активов",
+    "page": 7,
+    "prior": -37955,
+    "scale": 6,
+    "value": -42339
+   },
+   "debt": {
+    "currency": "RUB",
+    "method": "short + long borrowings, excludes separately listed leases",
+    "scale": 6,
+    "value": 163120
+   },
+   "equity": {
+    "currency": "RUB",
+    "label": "итого капитал",
+    "page": 5,
+    "scale": 6,
+    "value": 257188
+   },
+   "liabilities": {
+    "currency": "RUB",
+    "label": "итого обязательства",
+    "page": 5,
+    "scale": 6,
+    "value": 219065
+   },
+   "long_borrowings": {
+    "currency": "RUB",
+    "label": "долгосрочные кредиты и займы",
+    "page": 5,
+    "scale": 6,
+    "value": 75081
+   },
+   "short_borrowings": {
+    "currency": "RUB",
+    "label": "краткосрочные кредиты и займы",
+    "page": 5,
+    "scale": 6,
+    "value": 88039
+   }
+  },
+  "pdf_sha256": "ba0ef36db5bce96d2b7ee07b8ba65ddcdb92309f26b2c4deedac62acc4e12ca0",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:43.995618+00:00",
+   "sha256": "81cff9ced497da7eda10e574ae3bff70934dfbb9aaed1b7836c5073d91032398",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951066"
+  },
+  "ticker": "AKRN",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1951169": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "астра",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7726476459",
+  "issues": [
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 9,
+  "observations": {},
+  "pdf_sha256": "d3271b0d682f6adf6a73055a6ee2048ae755ecb7545e4b2002ca8a78e446c747",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:42:56.667387+00:00",
+   "sha256": "bd63a425bd071acb4149f40ae450241d1a50d4d3c4d85c44f7b9675a0c6c6263",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951169"
+  },
+  "ticker": "ASTR",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1951319": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "диасофт",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:9715302870",
+  "issues": [
+   "no unambiguous rows"
+  ],
+  "lane": "interim",
+  "months": 6,
+  "observations": {},
+  "pdf_sha256": "d8b3c18c4e33f59f1feb78e1c23ee1e45dc2dfc01aa462370304fc8af0718143",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:48:30.293438+00:00",
+   "sha256": "4c0455df22ffd7f24e1b5078666857cd3961c72a170893e45e33d4b2b25a603b",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951319"
+  },
+  "ticker": "DIAS",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1951331": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "каршеринг руссия",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:9718236471",
+  "issues": [],
+  "lane": "interim",
+  "months": 9,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "итого активы",
+    "page": 5,
+    "scale": 6,
+    "value": 38633
+   },
+   "equity": {
+    "currency": "RUB",
+    "label": "итого капитал",
+    "page": 5,
+    "scale": 6,
+    "value": 1
+   },
+   "intangibles": {
+    "currency": "RUB",
+    "label": "приобретение нематериальных активов",
+    "page": 7,
+    "prior": -183,
+    "scale": 6,
+    "value": -153
+   },
+   "liabilities": {
+    "currency": "RUB",
+    "label": "итого обязательства",
+    "page": 5,
+    "scale": 6,
+    "value": 38632
+   },
+   "ppe": {
+    "currency": "RUB",
+    "label": "приобретение основных средств",
+    "page": 7,
+    "prior": -278,
+    "scale": 6,
+    "value": -50
+   }
+  },
+  "pdf_sha256": "99161ad431944c08dd6a7248467336a8e775e3cf3f74078943bd11dee890730d",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:48:16.021558+00:00",
+   "sha256": "9f210eb1748fcbf1f23c7b1558ceef3dc3794cd132e15e7b18ccdf5040053777",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951331"
+  },
+  "ticker": "DELI",
+  "version": 1,
+  "year": 2026
+ },
+ "interim/1951355": {
+  "approved": false,
+  "attempts": 1,
+  "eligible": false,
+  "identity_candidate": {
+   "alias": "московский кредитный банк",
+   "inn": null
+  },
+  "ifrs_indicator": true,
+  "issuer": "INN:7734202860",
+  "issues": [],
+  "lane": "interim",
+  "months": 9,
+  "observations": {
+   "assets": {
+    "currency": "RUB",
+    "label": "всего активов",
+    "page": 5,
+    "scale": 6,
+    "value": 4811295
+   },
+   "equity": {
+    "currency": "RUB",
+    "label": "всего капитала",
+    "page": 5,
+    "scale": 6,
+    "value": 409346
+   },
+   "liabilities": {
+    "currency": "RUB",
+    "label": "всего обязательств",
+    "page": 5,
+    "scale": 6,
+    "value": 4401949
+   }
+  },
+  "pdf_sha256": "7fc9778a512cff0d38fc16dcbb318d2972ee6b010ada1d528e0903efe27430eb",
+  "perimeter_verified": false,
+  "source": {
+   "retrieved_at": "2026-12-21T03:43:17.234719+00:00",
+   "sha256": "b95ea5ddf2f953c209f4752a39c099423c064fe86c339f080fecd11d887ae6e7",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951355"
+  },
+  "ticker": "CBOM",
+  "version": 1,
+  "year": 2026
+ }
+}

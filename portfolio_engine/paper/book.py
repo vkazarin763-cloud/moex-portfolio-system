@@ -71,7 +71,8 @@ def cycle(previous, market, inputs, news, now, rebalance=False):
     b = deepcopy(previous)
     if b["last"]:
         require(datetime.fromisoformat(b["last"]) < now, "out_of_order")
-    quotes, rows = market["quotes"], inputs.get("rows", {})
+    from ..cashflows.feed import reviewed_rows
+    quotes, rows = market["quotes"], reviewed_rows(inputs, now)
     targets, neutral, decisions = plan(quotes, rows, news, now)
     marks = {t:(metric(q,"bid")+metric(q,"ask"))/2 for t,q in quotes.items() if eligible(q, now)}
     for t,p in b["positions"].items():

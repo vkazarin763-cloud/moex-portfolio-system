@@ -1,0 +1,148 @@
+[
+ {
+  "approved": false,
+  "available_by": "2026-12-21T03:42:36.564989+00:00",
+  "currency": "RUB",
+  "eligible": false,
+  "formula": "FY + current YTD - prior YTD",
+  "inputs": [
+   {
+    "currency": "RUB",
+    "end": "2025-12-31",
+    "issuer_key": "INN:7703104630",
+    "method": "выручка",
+    "scale": 6,
+    "scope": "provisional group AFKS",
+    "source": {
+     "retrieved_at": "2026-12-21T03:08:02.571309+00:00",
+     "sha256": "60c88814d6be825143bd379dee1183286aff546d6811de7b23d9044290d2abe2",
+     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921924"
+    },
+    "standard": "IFRS",
+    "start": "2025-01-01",
+    "values": {
+     "revenue": 1332474
+    }
+   },
+   {
+    "currency": "RUB",
+    "end": "2026-06-30",
+    "issuer_key": "INN:7703104630",
+    "method": "выручка",
+    "scale": 6,
+    "scope": "provisional group AFKS",
+    "source": {
+     "retrieved_at": "2026-12-21T03:42:36.564989+00:00",
+     "sha256": "df80f5c9864cbb5b8f99783cf26cdc6f8ac564ef8a2991a9c443440b20ef6f5b",
+     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943219"
+    },
+    "standard": "IFRS",
+    "start": "2026-01-01",
+    "values": {
+     "revenue": 639543
+    }
+   },
+   {
+    "currency": "RUB",
+    "end": "2025-06-30",
+    "issuer_key": "INN:7703104630",
+    "method": "выручка",
+    "scale": 6,
+    "scope": "provisional group AFKS",
+    "source": {
+     "retrieved_at": "2026-12-21T03:42:36.564989+00:00",
+     "sha256": "df80f5c9864cbb5b8f99783cf26cdc6f8ac564ef8a2991a9c443440b20ef6f5b",
+     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943219"
+    },
+    "standard": "IFRS",
+    "start": "2025-01-01",
+    "values": {
+     "revenue": 600748
+    }
+   }
+  ],
+  "issuer_key": "INN:7703104630",
+  "method": "выручка",
+  "period_end": "2026-06-30",
+  "period_start": "2025-07-01",
+  "scale": 6,
+  "scope": "provisional group AFKS",
+  "standard": "IFRS",
+  "values": {
+   "revenue": "1371269"
+  }
+ },
+ {
+  "approved": false,
+  "available_by": "2026-12-21T03:48:01.996677+00:00",
+  "currency": "RUB",
+  "eligible": false,
+  "formula": "FY + current YTD - prior YTD",
+  "inputs": [
+   {
+    "currency": "RUB",
+    "end": "2025-12-31",
+    "issuer_key": "INN:3528000597",
+    "method": "прибыль за период",
+    "scale": 6,
+    "scope": "provisional group CHMF",
+    "source": {
+     "retrieved_at": "2026-12-21T02:34:54.294592+00:00",
+     "sha256": "422604e864cfc3aa7231a8d0922be2db512b91699f8465277850124489f70395",
+     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1910980"
+    },
+    "standard": "IFRS",
+    "start": "2025-01-01",
+    "values": {
+     "profit": 31991
+    }
+   },
+   {
+    "currency": "RUB",
+    "end": "2026-03-31",
+    "issuer_key": "INN:3528000597",
+    "method": "прибыль за период",
+    "scale": 6,
+    "scope": "provisional group CHMF",
+    "source": {
+     "retrieved_at": "2026-12-21T03:48:01.996677+00:00",
+     "sha256": "f80913d2382764c8f12ced665b58e6b2485134dfe36f01a23ace58e5aba2fc95",
+     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922571"
+    },
+    "standard": "IFRS",
+    "start": "2026-01-01",
+    "values": {
+     "profit": 57
+    }
+   },
+   {
+    "currency": "RUB",
+    "end": "2025-03-31",
+    "issuer_key": "INN:3528000597",
+    "method": "прибыль за период",
+    "scale": 6,
+    "scope": "provisional group CHMF",
+    "source": {
+     "retrieved_at": "2026-12-21T03:48:01.996677+00:00",
+     "sha256": "f80913d2382764c8f12ced665b58e6b2485134dfe36f01a23ace58e5aba2fc95",
+     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922571"
+    },
+    "standard": "IFRS",
+    "start": "2025-01-01",
+    "values": {
+     "profit": 21072
+    }
+   }
+  ],
+  "issuer_key": "INN:3528000597",
+  "method": "прибыль за период",
+  "period_end": "2026-03-31",
+  "period_start": "2025-04-01",
+  "scale": 6,
+  "scope": "provisional group CHMF",
+  "standard": "IFRS",
+  "values": {
+   "profit": "10976"
+  }
+ }
+]

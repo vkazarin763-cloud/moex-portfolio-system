@@ -1,9 +1,10 @@
 """Generate stable file tasks. A link alone never confirms the period or perimeter."""
 import json
 import re
-from collections import Counter
-from .queue import DATA
-from .disclosure import FILE
+from pathlib import Path
+DATA=Path(__file__).resolve().parents[2]/"docs/portfolio/data"
+FILE="https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid="
+VERSION=1
 
 
 def annual():
@@ -31,3 +32,10 @@ def interim(index):
             else:
                 candidates[key]=task
     yield from ((k,v) for k,v in candidates.items() if v)
+
+def pending_keys(index,state):
+    for k,t in [*annual(),*interim(index)]:
+        old=state.get(k,{})
+        if old.get("version")==VERSION and not (old.get("retry") and old["attempts"]<3):
+            continue
+        yield k,t

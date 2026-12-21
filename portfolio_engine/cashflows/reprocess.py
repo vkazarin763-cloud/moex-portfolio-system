@@ -12,7 +12,7 @@ from .statements import pdf_pages, unpack_pdf, normalized
 from .statement_rows import extract_rows, variants, identity
 from .tasks import annual, interim
 
-VERSION=1
+from .tasks import pending_keys as jobs, VERSION
 
 
 def aliases(index):
@@ -83,6 +83,9 @@ def examine(task,cache,names,model,ocr_path=None,text_path=None):
         obs=values["cfo"]
         if (obs["currency"],obs["scale"],obs["value"])!=(primary["currency"],primary["scale"],primary["cfo"]):
             issues.append("CFO conflict")
+    if "CFO conflict" in issues:
+        for field in ("cfo","cash_capex","fcf_proxy"):
+            values.pop(field,None)
     if primary:
         src=dict(currency=primary["currency"],scale=primary["scale"],page=primary["page"])
         if "cfo" not in values and "duplicate:cfo" not in issues:
@@ -103,14 +106,6 @@ def write(path,state):
     temp=path.with_suffix(".tmp")
     temp.write_text(json.dumps(state,ensure_ascii=False,sort_keys=True,indent=1)+"\n")
     temp.replace(path)
-
-
-def jobs(index,state):
-    for k,t in [*annual(),*interim(index)]:
-        old=state.get(k,{})
-        if old.get("version")==VERSION and not (old.get("retry") and old["attempts"]<3):
-            continue
-        yield k,t
 
 
 def run(args):

@@ -14,11 +14,13 @@ def groups():
     return list(map(json.loads,(DATA/"inventory-2025.jsonl").read_text().splitlines()))
 
 
-def download(path,limit):
+def download(path,limit,selected=None):
     path.mkdir(exist_ok=True,parents=True)
     with requests.Session() as session:
         for g in groups():
             symbol=g["ticker"]
+            if selected is not None and symbol not in selected:
+                continue
             if not re.fullmatch("[A-Z0-9]+",symbol):
                 raise ValueError("symbol")
             meta=path/(symbol+".json")

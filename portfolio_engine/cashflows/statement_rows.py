@@ -118,7 +118,15 @@ def extract_rows(pages,year,months=12):
                     continue
                 if field in {"ppe","combined","intangibles","capex"} and vals[0]>0:
                     continue
-                found[field].append(dict(value=vals[0],scale=scale,currency=currency,page=page_no,label=label))
+                if field=="cfo":
+                    tail=normalized(" ".join(lines[i+1:i+9]))
+                    before=re.split("инвестиционн|investing activities",tail)[0]
+                    if re.search(r"налог на прибыль|процент.{0,15}уплач|уплач.{0,15}процент|income tax|interest paid",before):
+                        continue
+                item=dict(value=vals[0],scale=scale,currency=currency,page=page_no,label=label)
+                if kind!="balance" and months<12 and n==2:
+                    item["prior"]=vals[1]
+                found[field].append(item)
     unique={k:v[0] for k,v in found.items() if len(v)==1}
     issues=["duplicate:"+k for k,v in found.items() if len(v)>1]
     units={(v["scale"],v["currency"]) for v in unique.values()}

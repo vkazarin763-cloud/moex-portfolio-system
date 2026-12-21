@@ -666,13 +666,6 @@
     "scale": 6,
     "value": 1895
    },
-   "cfo": {
-    "currency": "RUB",
-    "label": "денежные средства от операционной деятельности",
-    "page": 10,
-    "scale": 6,
-    "value": 2931
-   },
    "debt": {
     "currency": "RUB",
     "method": "short + long borrowings, excludes separately listed leases",
@@ -2840,30 +2833,30 @@
   },
   "ifrs_indicator": true,
   "issuer": "INN:3528000597",
-  "issues": [
-   "CFO conflict"
-  ],
+  "issues": [],
   "lane": "additional_fields",
   "months": 12,
   "observations": {
    "cash_capex": {
     "currency": "RUB",
-    "method": "negative sum of intangibles,ppe",
+    "method": "negative sum of signed purchases",
+    "page": 8,
     "scale": 6,
     "value": 173489
    },
    "cfo": {
     "currency": "RUB",
-    "label": "денежные потоки от операционной деятельности",
+    "method": "Net operating cash flow before investing section",
     "page": 8,
     "scale": 6,
-    "value": 159414
+    "value": 124240
    },
    "fcf_proxy": {
     "currency": "RUB",
-    "method": "cfo - cash_capex",
+    "method": "CFO + signed cash purchases of PPE and intangibles",
+    "page": 8,
     "scale": 6,
-    "value": -14075
+    "value": -49249
    },
    "intangibles": {
     "currency": "RUB",
@@ -2914,13 +2907,6 @@
   "lane": "layout",
   "months": 12,
   "observations": {
-   "cfo": {
-    "currency": "RUB",
-    "label": "денежные средства от операционной деятельности",
-    "page": 11,
-    "scale": 6,
-    "value": 1125
-   },
    "ppe": {
     "currency": "RUB",
     "label": "приобретение основных средств",
@@ -3732,31 +3718,12 @@
     "scale": 3,
     "value": 495398367
    },
-   "cash_capex": {
-    "currency": "RUB",
-    "method": "negative sum of intangibles,ppe",
-    "scale": 3,
-    "value": 30401519
-   },
-   "cfo": {
-    "currency": "RUB",
-    "label": "денежный поток от операционной деятельности",
-    "page": 8,
-    "scale": 3,
-    "value": 94814130
-   },
    "equity": {
     "currency": "RUB",
     "label": "итого капитал",
     "page": 6,
     "scale": 3,
     "value": 148987669
-   },
-   "fcf_proxy": {
-    "currency": "RUB",
-    "method": "cfo - cash_capex",
-    "scale": 3,
-    "value": 64412611
    },
    "intangibles": {
     "currency": "RUB",
@@ -3819,31 +3786,12 @@
     "scale": 3,
     "value": 604489624
    },
-   "cash_capex": {
-    "currency": "RUB",
-    "method": "negative sum of intangibles,ppe",
-    "scale": 3,
-    "value": 45735253
-   },
-   "cfo": {
-    "currency": "RUB",
-    "label": "денежный поток от операционной деятельности",
-    "page": 8,
-    "scale": 3,
-    "value": 126572746
-   },
    "equity": {
     "currency": "RUB",
     "label": "итого капитал",
     "page": 6,
     "scale": 3,
     "value": 180051401
-   },
-   "fcf_proxy": {
-    "currency": "RUB",
-    "method": "cfo - cash_capex",
-    "scale": 3,
-    "value": 80837493
    },
    "intangibles": {
     "currency": "RUB",
@@ -8019,30 +7967,30 @@
   },
   "ifrs_indicator": true,
   "issuer": "INN:7534018889",
-  "issues": [
-   "CFO conflict"
-  ],
+  "issues": [],
   "lane": "additional_fields",
   "months": 12,
   "observations": {
    "cash_capex": {
     "currency": "RUB",
-    "method": "negative sum of intangibles,ppe",
+    "method": "negative sum of signed purchases",
+    "page": 10,
     "scale": 3,
     "value": 5079686
    },
    "cfo": {
     "currency": "RUB",
-    "label": "денежные средства, полученные от операционной деятельности",
+    "method": "Net operating cash flow before investing section",
     "page": 10,
     "scale": 3,
-    "value": 4649610
+    "value": 1585495
    },
    "fcf_proxy": {
     "currency": "RUB",
-    "method": "cfo - cash_capex",
+    "method": "CFO + signed cash purchases of PPE and intangibles",
+    "page": 10,
     "scale": 3,
-    "value": -430076
+    "value": -3494191
    },
    "intangibles": {
     "currency": "RUB",
@@ -9871,31 +9819,12 @@
     "scale": 6,
     "value": 22659
    },
-   "cash_capex": {
-    "currency": "RUB",
-    "method": "negative sum of intangibles,ppe",
-    "scale": 6,
-    "value": 8804
-   },
-   "cfo": {
-    "currency": "RUB",
-    "label": "денежные средства, полученные от операционной деятельности",
-    "page": 15,
-    "scale": 6,
-    "value": 36694
-   },
    "equity": {
     "currency": "RUB",
     "label": "итого капитал",
     "page": 12,
     "scale": 6,
     "value": -20354
-   },
-   "fcf_proxy": {
-    "currency": "RUB",
-    "method": "cfo - cash_capex",
-    "scale": 6,
-    "value": 27890
    },
    "intangibles": {
     "currency": "RUB",
@@ -13524,13 +13453,6 @@
     "page": 9,
     "scale": 6,
     "value": 4641
-   },
-   "cfo": {
-    "currency": "RUB",
-    "label": "денежные средства, полученные от операционной деятельности",
-    "page": 11,
-    "scale": 6,
-    "value": 4599
    },
    "debt": {
     "currency": "RUB",
