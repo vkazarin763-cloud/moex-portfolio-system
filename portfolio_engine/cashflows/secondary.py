@@ -26,7 +26,8 @@ def parse_em(html,ticker):
     if len(h)!=1 or not clean(h[0]).endswith("("+ticker+")"):
         raise ValueError("ticker mismatch")
     tables=[t for t in re.findall(r"<table\b[^>]*>(.*?)</table>",html,re.S)
-            if clean(t).startswith("Финансовая отчетность по МСФО (в млн. рублей)")]
+            if clean(t).startswith(("Финансовая отчетность по МСФО (в млн. рублей)",
+                                    "Финансовая отчетность по МСФО (в млн. российских рублей)"))]
     if len(tables)!=1:
         raise ValueError("unverified IFRS header or unit")
     header,*body=table_rows(tables[0])
