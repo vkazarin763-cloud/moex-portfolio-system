@@ -149,3 +149,7 @@ CI 50869332570 success: EXPERIMENTAL PAPER 0 100000; WATCH 5, INSUFFICIENT 212; 
 CI 50869823092 success, restored empty ledger. Add conditional price diagnostic for single-class issuers using archived scenario PV and Finam last fresh at capture only. Withhold multi-class and missing quotes; no expected return, direction or execution. Unverified share basis and withheld scenarios explicit. CI pending.
 
 CI 50870166413 success: PRICE DIAGNOSTICS 6 3; experimental cash 100000, zero positions. Add scenario bias classification only for complete ranges of >=3 scenarios, compare raw decimals, no arbitrary return threshold, no orders. CI pending. Actual selection, fresh execution quotes and accounting pending.
+
+
+## 2026-12-21 — Finam screener initial archive
+Research branch only. 31 pages (000–030), 308 returned rows, nine requested metrics per row, stored under `docs/portfolio/data/finam-screener/`. Last page has_more=false. Page 000 was retrieved again after the last page; live pagination is not an atomic snapshot. Reporting dates are missing; duplicates, issuer mapping, nulls and metric consistency still need validation. No verified promotion, allocation or orders. Next: offline universe join and coverage audit, then integrate preliminary metrics. Experimental capital remains RUB 100000. No new paid service.
