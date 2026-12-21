@@ -36,7 +36,7 @@ jobs:
   linked:
     if: github.ref == 'refs/heads/portfolio/research-cycle-v1'
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -216,7 +216,7 @@ jobs:
           GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
         run: |
           python - <<'PY'
-          import json, hashlib, os
+          import json, hashlib, os, time
           from datetime import datetime, timezone
           from pathlib import Path
           from portfolio_engine.fundamentals import issuer_analyst_research as ai
@@ -231,23 +231,29 @@ jobs:
                           limitations=["Archived comparison; consolidation scope not independently verified. No price or trade conclusion."])
               digest=hashlib.sha256(json.dumps(packet,sort_keys=True).encode()).hexdigest()
               candidates.append((h,packet,digest))
-          # One issuer per run; reuse only exact packet and prompt hashes.
+          # Up to five new issuers; reuse exact packet and prompt hashes.
           prompt_hash=hashlib.sha256(ai.SYSTEM.encode()).hexdigest()
           old={}
           if Path("analyst-cache.json").exists():
               old=json.loads(Path("analyst-cache.json").read_text())
-          attempted=False
+          attempted=0
+          limited=set()
+          last_groq=None
+          started=time.monotonic()
           for h,p,digest in candidates:
               key=prompt_hash+":"+digest
               entry=old.get(key)
               if entry:
                   try: ai.validate({"reviews":[entry["review"]]},[p])
                   except (ValueError,KeyError,TypeError): entry=None
-              if not entry and not attempted:
-                  attempted=True
+              if not entry and attempted<5 and time.monotonic()-started<360:
+                  attempted+=1
                   for provider,secret in (("groq","GROQ_API_KEY"),("gigachat","GIGACHAT_CREDENTIALS")):
-                      if not os.getenv(secret): continue
+                      if provider in limited or not os.getenv(secret): continue
                       try:
+                          if provider=="groq":
+                              if last_groq is not None: time.sleep(max(0,22-(time.monotonic()-last_groq)))
+                              last_groq=time.monotonic()
                           reviews,model=ai.call([p],provider)
                           entry=dict(review=reviews[0],provider=provider,model=model,
                                      reviewed_at=datetime.now(timezone.utc).isoformat())
@@ -255,6 +261,9 @@ jobs:
                           break
                       except ai.ProviderModeration:
                           print("ANALYST deferred moderation"); break
+                      except ai.ProviderRateLimit:
+                          limited.add(provider)
+                          print("ANALYST rate limit",provider)
                       except Exception as exc:
                           print("ANALYST failure",provider,type(exc).__name__)
               if entry:
