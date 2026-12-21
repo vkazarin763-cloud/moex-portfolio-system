@@ -66,3 +66,19 @@ OMP_THREAD_LIMIT=1 python -m portfolio_engine.cashflows.scans --model /tmp --cac
 ```
 
 Первый проход загружает таблицы по одному тикеру на группу. Для документов использовать annual с --year и списком до 40 тикеров. review и scans работают по снимку annual.json с его архивами в кеше. При смене исходных хешей требуется новый снимок. Для OCR нужны Tesseract и rus.traineddata из https://github.com/tesseract-ocr/tessdata_fast с хешем в scans.py. Обрабатываются первые 20 страниц с менее чем 101 символом. Проверять подсказки визуально.
+
+### Очередь и 2026
+Использовать Python 3.12, requests, openpyxl, libarchive-c==5.3 с libarchive, poppler-utils, timeout, unzip с поддержкой Deflate64. Для сверки OCR нужен rus.traineddata из предыдущего раздела. Из корня репозитория выполняются следующие команды при наличии соответствующего кеша.
+
+```bash
+cp docs/portfolio/data/queue.json progress.json
+python -m portfolio_engine.cashflows.queue --offline --cache /tmp/lt-disclosure --state progress.json --limit 10
+python -m portfolio_engine.cashflows.revisions
+python -m portfolio_engine.cashflows.issuer_cache /tmp/lt-ir
+python -m portfolio_engine.cashflows.interim /tmp/lt-ir
+OMP_THREAD_LIMIT=1 python -m portfolio_engine.cashflows.ocr_check /tmp/lt-disclosure /tmp
+```
+
+Не копировать начальный снимок поверх рабочего прогресса. Без --offline разрешены запросы к открытым документам. Записи неизменны до добавления новых ключей или явного retry с attempts ниже трёх. Проверить новую версию таблицы, если изменилась контрольная сумма. Не публиковать raw. Допуск новых данных требует отдельной проверки.
+
+Шаблон hourly-queue.yml вне .github/workflows. После согласования активировать только отдельный файл. На 53-й минуте часа до 10 документов, ограничение 9 минут для процесса. Восстановление по хешу инвентаря из Actions cache, затем исходная точка Git. Артефакты на 30 дней при наличии заданий. Кеш может быть вытеснен. При потере кеша восстановить более свежий progress.json из артефакта перед возвратом к исходной точке. Для нового инвентаря обновлять закреплённый SHA и переносить сохранённые результаты в seed. Пока очередь исчерпана, почасовой запуск не рекомендуется.
