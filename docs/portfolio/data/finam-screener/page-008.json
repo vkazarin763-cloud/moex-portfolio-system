@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:50:49+00:00",
+  "offset": 80,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjkwfQ:1xfiTB:RwC7qgsAcjRezk2wWTXaI3mpq2JxCo1mDEey6q2wxJ4",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 5565687,
+        "ticker": "RAGR",
+        "name": "ПАО \"Группа \"Русагро\"",
+        "slug": "MOEX:RAGR",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 58963100400,
+      "pe_ratio": 5.49,
+      "roe": 5.7,
+      "fcf": -10832963000,
+      "price_fcf": -5.66,
+      "net_debt": 173745678000,
+      "netdebt_ebitda": 3.64,
+      "revenue": 449569000000,
+      "net_income": 14850186000
+    },
+    {
+      "asset": {
+        "security_id": 81941,
+        "ticker": "KAZT",
+        "name": "ПАО \"КуйбышевАзот\"",
+        "slug": "MOEX:KAZT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 57742487310,
+      "pe_ratio": 8.01,
+      "roe": 7.44,
+      "fcf": 11008000000,
+      "price_fcf": 5.47,
+      "net_debt": 577000000,
+      "netdebt_ebitda": 0.03,
+      "revenue": 82193000000,
+      "net_income": 7748000000
+    },
+    {
+      "asset": {
+        "security_id": 18441,
+        "ticker": "TRMK",
+        "name": "ПАО \"ТМК\"",
+        "slug": "MOEX:TRMK",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 57704748937,
+      "pe_ratio": -1.2,
+      "roe": -542.76,
+      "fcf": 37169000000,
+      "price_fcf": 1.6,
+      "net_debt": 316418000000,
+      "netdebt_ebitda": 5.95,
+      "revenue": 316806000000,
+      "net_income": -51345000000
+    },
+    {
+      "asset": {
+        "security_id": 5409978,
+        "ticker": "ZHDY",
+        "name": "АО \"АК \"ЖДЯ\"",
+        "slug": "MOEX:ZHDY",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 57271165808,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 20402,
+        "ticker": "MRKU",
+        "name": "ПАО \"Россети Урал\"",
+        "slug": "MOEX:MRKU",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 53787234809,
+      "pe_ratio": 3.11,
+      "roe": 19.17,
+      "fcf": 10486908000,
+      "price_fcf": 5.15,
+      "net_debt": 15154285000,
+      "netdebt_ebitda": 0.43,
+      "revenue": 139969960000,
+      "net_income": 17575367000
+    },
+    {
+      "asset": {
+        "security_id": 414560,
+        "ticker": "UWGN",
+        "name": "ПАО \"НПК ОВК\"",
+        "slug": "MOEX:UWGN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 51724762683,
+      "pe_ratio": 55.99,
+      "roe": 1.29,
+      "fcf": -19205000000,
+      "price_fcf": -2.79,
+      "net_debt": -11001000000,
+      "netdebt_ebitda": 6.49,
+      "revenue": 20681000000,
+      "net_income": 958000000
+    },
+    {
+      "asset": {
+        "security_id": 5375003,
+        "ticker": "OZPH",
+        "name": "ПАО \"Озон Фармацевтика\"",
+        "slug": "MOEX:OZPH",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 49031326530,
+      "pe_ratio": 6.3,
+      "roe": 21.25,
+      "fcf": 3175000000,
+      "price_fcf": 19.35,
+      "net_debt": 6771000000,
+      "netdebt_ebitda": 0.5,
+      "revenue": 32973000000,
+      "net_income": 7952000000
+    },
+    {
+      "asset": {
+        "security_id": 4271197,
+        "ticker": "NOMP",
+        "name": "ПАО \"Новошип\"",
+        "slug": "MOEX:NOMP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 48039330795,
+      "pe_ratio": -0.65,
+      "roe": -0.6,
+      "fcf": 6083588000,
+      "price_fcf": 0.05,
+      "net_debt": -11785095000,
+      "netdebt_ebitda": -1.99,
+      "revenue": 26789472000,
+      "net_income": -488447000
+    },
+    {
+      "asset": {
+        "security_id": 81953,
+        "ticker": "USBN",
+        "name": "ПАО \"БАНК УРАЛСИБ\"",
+        "slug": "MOEX:USBN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 47969941687,
+      "pe_ratio": 5.98,
+      "roe": 6.64,
+      "fcf": 37164545000,
+      "price_fcf": -1.02,
+      "net_debt": -50078390000,
+      "netdebt_ebitda": null,
+      "revenue": 74119618000,
+      "net_income": 7899900000
+    },
+    {
+      "asset": {
+        "security_id": 6,
+        "ticker": "MSNG",
+        "name": "ПАО \"Мосэнерго\"",
+        "slug": "MOEX:MSNG",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 47480610161,
+      "pe_ratio": 7.61,
+      "roe": 2.04,
+      "fcf": -6374000000,
+      "price_fcf": -7.51,
+      "net_debt": 2877000000,
+      "netdebt_ebitda": 0.11,
+      "revenue": 290691000000,
+      "net_income": 6295000000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
