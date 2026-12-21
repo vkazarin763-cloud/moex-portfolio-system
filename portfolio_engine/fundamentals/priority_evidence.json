@@ -1,0 +1,346 @@
+{
+  "PHOR": {
+    "source": {
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230",
+      "sha256": "bc3e906b574edc289d5a40e1913a0001a783c6fd9e094900def65ebc22e4aaf3"
+    },
+    "pdf": "a1fcc0a6eb361889625ee06785c3044a75db243d4e383d9264e89746dd7a1c1b",
+    "annual_fileid": 1925210,
+    "scope": "PJSC PhosAgro and controlled Russian entities, IAS 34. Qualified review: missing comparative segment disclosures. Acquisition cash flow +274, like-for-like perimeter unconfirmed.",
+    "unit": "million RUB",
+    "periods": [
+      "FY25",
+      "9M25",
+      "9M26"
+    ],
+    "references": "cash flows p.3, P&L p.1, notes 1,11,15,18,19. Positive outflows except signed working capital.",
+    "revenue": [
+      573628,
+      441736,
+      446061
+    ],
+    "ebit": [
+      135605,
+      115320,
+      77070
+    ],
+    "pre_wc": [
+      176519,
+      145782,
+      112322
+    ],
+    "receivables": [
+      -18961,
+      13431,
+      -38352
+    ],
+    "inventory": [
+      -8603,
+      -2696,
+      -4869
+    ],
+    "payables": [
+      1989,
+      -6674,
+      158
+    ],
+    "tax": [
+      34430,
+      22702,
+      4936
+    ],
+    "interest": [
+      23400,
+      18160,
+      19733
+    ],
+    "cfo": [
+      93114,
+      108981,
+      44590
+    ],
+    "purchases": [
+      67296,
+      47676,
+      59442
+    ],
+    "capitalized_interest": [
+      9280,
+      7421,
+      6018
+    ],
+    "lease": [
+      1208,
+      875,
+      1205
+    ],
+    "debt_short": 164217,
+    "debt_long": 200358,
+    "cash": 11174,
+    "lease_debt": [
+      1499,
+      4241
+    ],
+    "tax_rate": 0.25
+  },
+  "X5": {
+    "sources": {
+      "interim": {
+        "url": "https://www.x5.ru/wp-content/uploads/2026/09/consolidated-financial-statements-of-pjsc-x5-corporate-center-for-h1-2026.pdf",
+        "sha256": "1de0bb1f65f96fdb6c213e8660ce14efbaaf7f0b66fef7d8c40ea6ce6be378a1"
+      },
+      "annual": {
+        "url": "https://www.x5.ru/wp-content/uploads/2026/05/auditorskoe-zaklyuchenie-i-finansovaya-otchetnost_pao-kcz-iks-5_2025_format_dop_no-links_eng.pdf",
+        "sha256": "c991a86d1b1165bfb9347650755b84e49ef6a7723912af27d7135b274da8c291"
+      }
+    },
+    "issuer": {
+      "url": "https://www.x5.ru/ru/investors/shares/",
+      "sha256": "d10c42bb5c8e74d1968983807b38a2ab3b5c97dd205c7d5b8d56bbe3304ee696"
+    },
+    "scope": "PJSC X5 Corporate Center consolidated IFRS 16. Note 1 significant subsidiaries incl Agrotorg, Perekrestok, X5 FINANSE. Note 6 regional acquisitions contributed 652 revenue, -8 net income. Both reviews qualified on ultimate control and related parties.",
+    "references": "Interim notes 1,6,17 and group statements. FY25 cash flow p.11, H126 p.7. Positive outflows except signed WC.",
+    "unit": "million RUB",
+    "periods": [
+      "FY25",
+      "H125",
+      "H126"
+    ],
+    "revenue": [
+      4642034,
+      2243992,
+      2480513
+    ],
+    "ebit": [
+      247644,
+      112310,
+      124599
+    ],
+    "pbt": [
+      108788,
+      57099,
+      36408
+    ],
+    "profit": [
+      83139,
+      42380,
+      25710
+    ],
+    "pre_wc": [
+      446088,
+      207274,
+      228314
+    ],
+    "wc": [
+      11621,
+      -25554,
+      16601
+    ],
+    "interest": [
+      164559,
+      80466,
+      89282
+    ],
+    "received": [
+      27684,
+      14014,
+      4249
+    ],
+    "tax": [
+      20265,
+      7974,
+      17742
+    ],
+    "cfo": [
+      300569,
+      107294,
+      142140
+    ],
+    "capital_date": "2026-06-30",
+    "issued": 271572872,
+    "outstanding": 245981180,
+    "own": 25591692,
+    "subsidiaries": 15770,
+    "prior_own": 26452692,
+    "sold": 861000
+  },
+  "RTKM": {
+    "source": {
+      "url": "https://www.company.rt.ru/upload/protected/iblock/53e/nv0w9hjq8mamtpnnzdrka69ust06urfk/Financial_Operational_Data_3Q2026_.xlsx",
+      "sha256": "bb88a17a232c34f4e62df656f5ee6bc036512dbc30c1f5b256e7f8b3e69eb139"
+    },
+    "date": "2026-09-30",
+    "unit": "billion RUB",
+    "scope": "Group workbook. BS AP and Non IFRS BM. Other financial assets deducted per line label. Not necessarily liquid.",
+    "bs": {
+      "BS!26": [
+        27.874
+      ],
+      "BS!28": [
+        27.338
+      ],
+      "BS!43": [
+        317.149
+      ],
+      "BS!44": [
+        148.187
+      ],
+      "BS!55": [
+        301.557
+      ],
+      "BS!56": [
+        28.834
+      ]
+    },
+    "bridge": {
+      "Non IFRS!37": [
+        795.727
+      ],
+      "Non IFRS!38": [
+        -27.338
+      ],
+      "Non IFRS!39": [
+        27.874
+      ],
+      "Non IFRS!40": [
+        740.515
+      ]
+    }
+  },
+  "MTSS": {
+    "source": {
+      "url": "https://storage.ir.mts.ru/mts-ir/images/documents/results/Финансовые и операционные результаты 3 кв. 2026.xlsx",
+      "sha256": "f64828308bc02129bc1fd3d7f540df82d71909f7b6a8e30322a5a1f86d1c5d92"
+    },
+    "date": "2026-09-30",
+    "unit": "million RUB",
+    "scope": "Unaudited group data, K M N O = Q425 Q126 Q226 Q326. Bank individual rows 36,37,39 not additive to group. Sale gain from cash-flow M22. Maturities in billion RUB.",
+    "operating": {
+      "Фин. и опер. данные!5": [
+        222507.4935720244,
+        201272.58664393306,
+        213456.52627158837,
+        232474.36853919263
+      ],
+      "Фин. и опер. данные!6": [
+        137600.15698560217,
+        130080.08094206339,
+        136245.39550773666,
+        136431.77363478133
+      ],
+      "Фин. и опер. данные!13": [
+        47452.39573613798,
+        42031.92157401465,
+        40516.65080375086,
+        42335.68397866969
+      ],
+      "Фин. и опер. данные!25": [
+        71841,
+        74732,
+        84614,
+        78671
+      ],
+      "Фин. и опер. данные!29": [
+        26398,
+        44261,
+        31645,
+        48290
+      ],
+      "Фин. и опер. данные!36": [
+        47446.302751201234,
+        40262.35826759728,
+        39470.279639349326,
+        40481.62711260016
+      ],
+      "Фин. и опер. данные!37": [
+        7296.429908885842,
+        4564.48174858443,
+        5643.641834488571,
+        6353.50406216019
+      ],
+      "Фин. и опер. данные!39": [
+        5638.010808105841,
+        2507.12250216443,
+        4732.703342538571,
+        4903.984733236997
+      ]
+    },
+    "pbt": {
+      "Отчет о прибылях и убытках!23": [
+        27543.96743109303,
+        11171,
+        75072,
+        15524
+      ]
+    },
+    "gain": {
+      "Отчет о движении ден. средств!22": [
+        -53259
+      ]
+    },
+    "debt": {
+      "Расчет финансовых показателей!5": [
+        325145
+      ],
+      "Расчет финансовых показателей!6": [
+        409144
+      ],
+      "Расчет финансовых показателей!7": [
+        734289
+      ],
+      "Расчет финансовых показателей!9": [
+        66521
+      ],
+      "Расчет финансовых показателей!10": [
+        172429
+      ],
+      "Расчет финансовых показателей!14": [
+        495339
+      ]
+    },
+    "maturities": {
+      "График выплаты долга!2": [
+        "4 кв. 26",
+        2027,
+        2028,
+        2029,
+        "Позднее"
+      ],
+      "График выплаты долга!5": [
+        182.86792132520176,
+        201.80404269054966,
+        222.19896560841738,
+        111.43032538391411,
+        15.988
+      ]
+    }
+  },
+  "PLZL": {
+    "source": {
+      "url": "https://polyus.com/upload/iblock/8e1/milxqayi605naflny25bt5veah8hfd7p.pdf",
+      "sha256": "e6534b902330436c30f255b83001949e12407c48379f97422b101ae0bc327c3b"
+    },
+    "scope": "Group release H126 pp.1-2, million USD. Derivatives included in leverage. Stripping shown separately.",
+    "production_koz": 1286.9,
+    "sold_koz": 950,
+    "tcc": 1069,
+    "capex": 946,
+    "stripping": 397,
+    "leverage": 1.1
+  },
+  "NVTK": {
+    "source": {
+      "url": "https://www.novatek.ru/ru/investors/events/?id_4=7822",
+      "sha256": "ef6d864246486de57036a22781636ed0b725d0e06c7ce0c87e032c55a5764649"
+    },
+    "operations": {
+      "url": "https://www.novatek.ru/ru/investors/events/?id_4=7923",
+      "sha256": "f1211bc1e922fd7df5910da9a87f29d5ed7af86f36776408d27d51adbd2c3bb6"
+    },
+    "scope": "H1 2026 group release million RUB. EBITDA includes JV share. Sales are preliminary 9M26.",
+    "ocf": 172249,
+    "capex": 91740,
+    "gas_bcm": 55.2,
+    "liquids_mt": 13.8
+  }
+}
