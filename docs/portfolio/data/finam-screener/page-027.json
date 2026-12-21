@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:54:37+00:00",
+  "offset": 270,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjI4MH0:1xfiWr:Rs9kZEtMEzZfruKdmVqQ9JnHxX41OlozQt_XZAvVKCw",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 4868398,
+        "ticker": "KLVZ",
+        "name": "ПАО \"АГК\"",
+        "slug": "MOEX:KLVZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 714736895,
+      "pe_ratio": -56.67,
+      "roe": -0.59,
+      "fcf": 64992000,
+      "price_fcf": 11.2,
+      "net_debt": 1998583000,
+      "netdebt_ebitda": 3.2,
+      "revenue": 4881000000,
+      "net_income": -12839000
+    },
+    {
+      "asset": {
+        "security_id": 4271200,
+        "ticker": "OBNE",
+        "name": "ПАО \"ОНГГ\"",
+        "slug": "MOEX:OBNE",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 710324310,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": -649813000,
+      "price_fcf": null,
+      "net_debt": 22564878000,
+      "netdebt_ebitda": null,
+      "revenue": 21208911000,
+      "net_income": -3154082000
+    },
+    {
+      "asset": {
+        "security_id": 20716,
+        "ticker": "TUZA",
+        "name": "ПАО \"ТЗА\"",
+        "slug": "MOEX:TUZA",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 678972000,
+      "pe_ratio": -1.29,
+      "roe": -57.98,
+      "fcf": -106410000,
+      "price_fcf": -6.52,
+      "net_debt": 113577000,
+      "netdebt_ebitda": -0.21,
+      "revenue": 3418653000,
+      "net_income": -536913000
+    },
+    {
+      "asset": {
+        "security_id": 74584,
+        "ticker": "LIFE",
+        "name": "ПАО \"Фармсинтез\"",
+        "slug": "MOEX:LIFE",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 640774512,
+      "pe_ratio": -8.19,
+      "roe": -57.89,
+      "fcf": -563557000,
+      "price_fcf": -4.03,
+      "net_debt": 466782000,
+      "netdebt_ebitda": -2.13,
+      "revenue": 379329000,
+      "net_income": -277406000
+    },
+    {
+      "asset": {
+        "security_id": 35363,
+        "ticker": "DIOD",
+        "name": "ПАО \"ДИОД\"",
+        "slug": "MOEX:DIOD",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 613050000,
+      "pe_ratio": -7.3,
+      "roe": -14.2,
+      "fcf": 39397000,
+      "price_fcf": 16.54,
+      "net_debt": -31065000,
+      "netdebt_ebitda": 0.56,
+      "revenue": 505997000,
+      "net_income": -89216000
+    },
+    {
+      "asset": {
+        "security_id": 24,
+        "ticker": "SAREP",
+        "name": "ПАО \"Саратовэнерго\"",
+        "slug": "MOEX:SAREP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 598819716,
+      "pe_ratio": 7.38,
+      "roe": 22.76,
+      "fcf": 332472000,
+      "price_fcf": 13.62,
+      "net_debt": -1567207000,
+      "netdebt_ebitda": -2.1,
+      "revenue": 30205662000,
+      "net_income": 613761000
+    },
+    {
+      "asset": {
+        "security_id": 5409969,
+        "ticker": "CENHP",
+        "name": "ПАО \"Центрэнергохолдинг\"",
+        "slug": "MOEX:CENHP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 591951109,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 17257,
+        "ticker": "VLHZ",
+        "name": "ПАО \"ВХЗ\"",
+        "slug": "MOEX:VLHZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 581651301,
+      "pe_ratio": 24.79,
+      "roe": 3.32,
+      "fcf": -529906000,
+      "price_fcf": -1.15,
+      "net_debt": -69084000,
+      "netdebt_ebitda": -0.85,
+      "revenue": 713207000,
+      "net_income": 24512000
+    },
+    {
+      "asset": {
+        "security_id": 22797,
+        "ticker": "BSPBP",
+        "name": "ПАО \"Банк \"Санкт-Петербург\"",
+        "slug": "MOEX:BSPBP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 571845000,
+      "pe_ratio": 3.73,
+      "roe": 12.65,
+      "fcf": -13753000000,
+      "price_fcf": -1.18,
+      "net_debt": -31732783000,
+      "netdebt_ebitda": null,
+      "revenue": 94947000000,
+      "net_income": 28570000000
+    },
+    {
+      "asset": {
+        "security_id": 83165,
+        "ticker": "KUZB",
+        "name": "ПАО Банк \"Кузнецкий.\"",
+        "slug": "MOEX:KUZB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 561462097,
+      "pe_ratio": 7.95,
+      "roe": 7.24,
+      "fcf": -99733000,
+      "price_fcf": 0.58,
+      "net_debt": -1469000000,
+      "netdebt_ebitda": null,
+      "revenue": 835333000,
+      "net_income": 72534000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
