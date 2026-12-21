@@ -144,6 +144,7 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
     from datetime import datetime
     from hashlib import sha256
     from .portfolio_research_engine import build as portfolio
+    from .operating_factor_diagnostics import translation
     from ..paper.market import checkpoint
     from ..paper.strategy import research_check
     from ..cashflows.feed import reviewed_rows,packets
@@ -161,6 +162,7 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
     context=(0<=age<=86400 and models["listing_reconciled"] and models["statuses"].get("listing")=="complete"
              and models["statuses"].get("macro")=="complete" and bool(models["macro"])
              and all(m["effective_date"]<=now.date().isoformat() and m.get("source_sha256") for m in models["macro"]))
+    rates=[m for m in models["macro"] if m["metric"]=="USD_RUB_official" and m["unit"]=="RUB per USD"]
     usable={d["key"] for items in docs.values() for d in items if d.get("normalized")}
     valid={k:r for k,r in state["progress"].items() if k in usable}
     ttm=list(packets(valid))
@@ -196,11 +198,19 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
                       cash_evidence="cash_evidence" in c["overlays"],
                       current_context=dict(news_status="unverified",financial_fields_to_verify=c["review_fields"]))
         assembled.append(research)
+        fx=None
+        if context and len(rates)==1 and (c["factors"] or {}).get("usd_residual_million") is not None:
+            rate=rates[0]
+            fx=dict(effective_date=rate["effective_date"],reference=rate["value"],
+                    source_sha256=rate["source_sha256"],economic_effect=None,
+                    fixed_flow_translation=translation(c["factors"]["usd_residual_million"],rate["value"]))
         instruments={}
         for t in tickers:
             result=research_check(t,k,quotes or {},rows,news or {},now)
             if not all(rows.get(t,{}).get(flag) is True for flag in ("perimeter_verified","cashflow_verified")):
                 result["blocked"].append("financial_validation")
+            if (news or {}).get("independently_reviewed") is not True:
+                result["blocked"].append("events_not_verified")
             if not context:
                 result["blocked"].append("macro_or_listing_stale")
             if c["watch"] or c["review_fields"] or set(tickers).intersection((news or {}).get("watch",[])):
@@ -216,7 +226,7 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
                         watch=c["watch"],overlays=c["overlays"],
                         ttm=[p for p in ttm if p["issuer_key"]==k],instruments=instruments,
                         cases=c["conditional_cases"],
-                        discount=c["sensitivity"],operating=c["factors"],hypothesis=c["ai_hypothesis_present"])
+                        discount=c["sensitivity"],operating=c["factors"],macro_translation=fx,hypothesis=c["ai_hypothesis_present"])
     # Timestamp of this join only. Archived assumptions retain their own origin.
     merged=dict(rows=assembled,observed_at=now.isoformat(),market_context_usable=context)
     p=portfolio(merged,sha256(json.dumps(merged,sort_keys=True).encode()).hexdigest(),now)
@@ -229,8 +239,12 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
         elif any(v.get("normalized") for v in item["documents"]):
             route="verify_consolidation_and_reconcile_revision"
         item["next_review"]=route
+        item["archive_gates"]=r["gates"]
     for r in p["rows"]:
-        reports[r["issuer_key"]]["research"]=r
+        item=reports[r["issuer_key"]]
+        returns={t:v["expected_return"] for t,v in item["instruments"].items() if v["expected_return"] is not None}
+        r["expected_total_return"]=returns or None
+        item["research"]=r
     checks=[v for r in reports.values() for v in r["instruments"].values()]
     counts=dict(issuers=len(cards),shares=len(identity["instruments"]),mapped=len(checks),
                 documents=len(state["progress"]),quarterly=sum(bool(r.get("quarters")) for r in state["index"]),
@@ -241,7 +255,10 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
                 annual_forecasts=sum(bool((r["analysis"]["forecast"] or {}).get("scenarios")) for r in reports.values()),
                 conditional=sum(any(v.get("shocks") for v in r["discount"]) for r in reports.values()),
                 reviewed_returns=sum(r["expected_return"] is not None for r in checks),cached=reused)
-    counts.update(overlay_issuers=sum(bool(set(c["overlays"])-{"cash_evidence"}) for c in cards.values()),
+    counts.update(macro_translations=sum(r["macro_translation"] is not None for r in reports.values()),
+                  verified_valuations=sum(bool(rows.get(t,{}).get("approved") is True and
+                    rows[t].get("valuation_verified") is True) for c in cards.values() for t in c["tickers"]),
+                  overlay_issuers=sum(bool(set(c["overlays"])-{"cash_evidence"}) for c in cards.values()),
                   scenarios=sum(bool(x.get("shocks")) for c in cards.values() for x in c["sensitivity"]),
                   repricings=sum(len(x.get("shocks") or []) for c in cards.values() for x in c["sensitivity"]),
                   operating_cases=sum(len((c.get("factors") or {}).get("scenarios",[])) for c in cards.values()),
@@ -286,6 +303,8 @@ def run_cycle(state_path,output,now,market_path=None):
     if output.exists():
         try:
             previous=load(str(output))[0]
+            if not isinstance(previous.get("issuers"),dict):
+                previous=None
         except (ValueError,TypeError,KeyError,AttributeError):
             previous=None
     result=cycle(json.loads(raw),models,now,previous=previous)

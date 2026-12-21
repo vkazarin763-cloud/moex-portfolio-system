@@ -21,12 +21,15 @@ class LinkedCycle(unittest.TestCase):
         self.assertEqual(r["counts"]["repricings"],48)
         self.assertEqual(r["counts"]["reviewed_returns"],0)
         self.assertEqual(r["counts"]["annual_forecasts"],1)
+        self.assertEqual(r["counts"]["macro_translations"],2)
+        self.assertEqual(r["counts"]["verified_valuations"],0)
         self.assertEqual(r["unmapped"],["VEON-RX"])
         first=next(iter(self.state["progress"].values()))
         first["issues"].append("new conflict")
         changed=cycle(self.state,self.models,self.now+timedelta(days=2),previous=r)
         self.assertEqual(changed["counts"]["cached"],216)
         self.assertIsNone(changed["macro"])
+        self.assertEqual(changed["counts"]["macro_translations"],0)
         self.assertEqual(changed["blocks"]["macro_or_listing_stale"],259)
 
     def test_reject_cross_issuer_and_approval(self):

@@ -64,10 +64,28 @@ jobs:
           run-id: ${{ steps.latest.outputs.run }}
           github-token: ${{ github.token }}
           path: market
+      - uses: actions/cache/restore@v4
+        with:
+          path: report.json
+          key: portfolio-readiness-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-readiness-v1-
       - run: |
-          cp docs/portfolio/data/readiness.json report.json
+          test -s report.json || cp docs/portfolio/data/readiness.json report.json
           python -m portfolio_engine.fundamentals.portfolio_readiness --state financial-state/progress.json --market market/current_market_cycle.json --output report.json
           git -C financial-state rev-parse HEAD > state-sha.txt
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r=json.load(open("report.json"))
+          print("## Long-term research readiness")
+          print("| Measure | Count |\n|---|---:|")
+          for key,value in r["counts"].items():
+              print(f"| {key} | {value} |")
+          print("Research only. No allocations or orders.")
+          PY
+      - uses: actions/cache/save@v4
+        with:
+          path: report.json
+          key: portfolio-readiness-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         with:
           name: linked-readiness
