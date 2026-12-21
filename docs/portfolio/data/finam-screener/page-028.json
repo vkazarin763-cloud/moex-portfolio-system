@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:54:42+00:00",
+  "offset": 280,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjI5MH0:1xfiWw:vG3No8rcBGCy07qrL36qRXlURaGIGm5gHL7BSMTQeIw",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 4929356,
+        "ticker": "VFLTP",
+        "name": "АО \"Волга - флот\"",
+        "slug": "MOEX:VFLTP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 547591571,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 4701364,
+        "ticker": "SMNFP",
+        "name": "ПАО \"НК \"Роснефть\"-Смоленскнефтепродукт\"",
+        "slug": "MOEX:SMNFP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 527830452,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 152350,
+        "ticker": "KGKCP",
+        "name": "ПАО \"КГК\"",
+        "slug": "MOEX:KGKCP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 492242378,
+      "pe_ratio": -4.97,
+      "roe": -11.87,
+      "fcf": 141164000,
+      "price_fcf": 31.91,
+      "net_debt": 1594579000,
+      "netdebt_ebitda": -5.72,
+      "revenue": 11236350000,
+      "net_income": -906946000
+    },
+    {
+      "asset": {
+        "security_id": 5409971,
+        "ticker": "HYPR",
+        "name": "АО \"Новая Энергия\"",
+        "slug": "MOEX:HYPR",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 474780000,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 17850,
+        "ticker": "PRIM",
+        "name": "ПАО \"ПМП\"",
+        "slug": "MOEX:PRIM",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 458522694,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 16331,
+        "ticker": "MISBP",
+        "name": "ПАО \"ТНС энерго Марий Эл\"",
+        "slug": "MOEX:MISBP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 456980238,
+      "pe_ratio": 5.9,
+      "roe": 19.12,
+      "fcf": 442682000,
+      "price_fcf": 13.96,
+      "net_debt": -2564127000,
+      "netdebt_ebitda": -2.85,
+      "revenue": 11298054000,
+      "net_income": 1048317000
+    },
+    {
+      "asset": {
+        "security_id": 4637662,
+        "ticker": "EUTR",
+        "name": "ПАО \"ЕвроТранс\"",
+        "slug": "MOEX:EUTR",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 421743962,
+      "pe_ratio": -0.12,
+      "roe": -13.99,
+      "fcf": -3533930000,
+      "price_fcf": -0.14,
+      "net_debt": 39564994000,
+      "netdebt_ebitda": 3.83,
+      "revenue": 235213391000,
+      "net_income": -4139883000
+    },
+    {
+      "asset": {
+        "security_id": 81998,
+        "ticker": "GAZAP",
+        "name": "ПАО \"ГАЗ\"",
+        "slug": "MOEX:GAZAP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 392445000,
+      "pe_ratio": 2.48,
+      "roe": 99.44,
+      "fcf": 6531265000,
+      "price_fcf": 1.25,
+      "net_debt": 46356032000,
+      "netdebt_ebitda": 4.15,
+      "revenue": 164640347000,
+      "net_income": 3500692000
+    },
+    {
+      "asset": {
+        "security_id": 35243,
+        "ticker": "BISVP",
+        "name": "ПАО \"Башинформсвязь\"",
+        "slug": "MOEX:BISVP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 381181945,
+      "pe_ratio": 6.38,
+      "roe": 5.54,
+      "fcf": 2105353000,
+      "price_fcf": 4.09,
+      "net_debt": 33645000,
+      "netdebt_ebitda": 0.01,
+      "revenue": 24280129000,
+      "net_income": 1351993000
+    },
+    {
+      "asset": {
+        "security_id": 74744,
+        "ticker": "DZRD",
+        "name": "ПАО \"ДЗРД\"",
+        "slug": "MOEX:DZRD",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 381181770,
+      "pe_ratio": -0.27,
+      "roe": -89.72,
+      "fcf": -530835000,
+      "price_fcf": -0.96,
+      "net_debt": 606885000,
+      "netdebt_ebitda": -0.36,
+      "revenue": 1190607000,
+      "net_income": -1869725000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
