@@ -6,16 +6,76 @@ import subprocess
 from zipfile import ZipFile
 
 
-def pdf_pages(raw):
+def unpack_pdf(raw):
+    fmt=None
+    if raw.startswith(bytes.fromhex("377abcaf271c")):
+        fmt="7zip"
+    elif raw.startswith(b"Rar!\x1a\x07\x01"):
+        fmt="rar5"
+    elif raw.startswith(b"PK"):
+        with ZipFile(BytesIO(raw)) as z:
+            if any(m.compress_type==9 for m in z.infolist()):
+                from tempfile import NamedTemporaryFile
+                if len(z.infolist())!=1 or not z.infolist()[0].filename.lower().endswith(".pdf"):
+                    raise ValueError("ambiguous Deflate64")
+                size=z.infolist()[0].file_size
+                if not 0<size<=45_000_000:
+                    raise ValueError("oversized Deflate64")
+                with NamedTemporaryFile() as tmp:
+                    tmp.write(raw)
+                    tmp.flush()
+                    with subprocess.Popen(["timeout","20","unzip","-p",tmp.name],stdout=subprocess.PIPE,
+                                          stderr=subprocess.DEVNULL) as proc:
+                        raw=proc.stdout.read(size+1)
+                        if len(raw)!=size:
+                            proc.kill()
+                            raise ValueError("Deflate64 size")
+                        if proc.wait(timeout=22):
+                            raise ValueError("Deflate64 CRC")
+    if fmt:
+        try:
+            import libarchive
+            from libarchive.exception import ArchiveError
+        except ImportError as exc:
+            raise RuntimeError("libarchive-c missing") from exc
+        pdf=None
+        try:
+            with libarchive.memory_reader(bytes(raw),format_name=fmt) as archive:
+                for i,entry in enumerate(archive):
+                    if i>=30:
+                        raise ValueError("archive member limit")
+                    name=entry.pathname or ""
+                    if isinstance(name,bytes):
+                        name=name.decode("utf8","replace")
+                    if not name.lower().endswith(".pdf"):
+                        continue
+                    if pdf is not None or not entry.isfile or not 0<entry.size<=45_000_000:
+                        raise ValueError("ambiguous or oversized archive")
+                    pdf=bytearray()
+                    for block in entry.get_blocks():
+                        pdf.extend(block)
+                        if len(pdf)>entry.size:
+                            raise ValueError("archive size mismatch")
+        except ArchiveError as exc:
+            raise ValueError(fmt+" rejected") from exc
+        raw=bytes(pdf or b"")
     if raw.startswith(b"PK"):
         with ZipFile(BytesIO(raw)) as archive:
             members=archive.infolist()
             pdfs=[m for m in members if m.filename.lower().endswith(".pdf")]
+            if len(pdfs)==2:
+                # Select a unique Russian-language copy or exclude an explicit reference appendix.
+                pdfs=[m for m in pdfs if not re.search(r"справочная информация|[-_]eng[-_]|[-_]e\.pdf$",m.filename,re.I)]
             if len(members)>30 or len(pdfs)!=1 or pdfs[0].file_size>45_000_000:
                 raise ValueError("ambiguous or oversized archive")
             raw=archive.read(pdfs[0])
     if not raw.startswith(b"%PDF-") or len(raw)>45_000_000:
         raise ValueError("invalid PDF")
+    return raw
+
+
+def pdf_pages(raw):
+    raw=unpack_pdf(raw)
     out=subprocess.run(["pdftotext","-layout","-f","1","-l","32","-","-"],
                        input=raw,capture_output=True,timeout=25,check=True)
     if len(out.stdout)>5_000_000:

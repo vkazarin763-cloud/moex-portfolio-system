@@ -7,29 +7,27 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 from .disclosure import Cache
-from .statements import pdf_pages, normalized
-from zipfile import ZipFile
-from io import BytesIO
+from .statements import pdf_pages, normalized, unpack_pdf
 
 MODEL="e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
 
 
-def scan(raw,model):
+def scan(raw,model,only=None,psm=6):
     digest,pages=pdf_pages(raw)
     if sha256((model/"rus.traineddata").read_bytes()).hexdigest()!=MODEL:
         raise ValueError("unexpected model")
-    if raw.startswith(b"PK"):
-        with ZipFile(BytesIO(raw)) as z:
-            raw=z.read(next(n for n in z.namelist() if n.lower().endswith(".pdf")))
+    raw=unpack_pdf(raw)
     with TemporaryDirectory() as tmp:
         for i,page in enumerate(pages[:20],1):
+            if only and i not in only:
+                continue
             if len(page.strip())>100 or (i==len(pages) and not page):
                 continue
             prefix=tmp+"/page"
             subprocess.run(["pdftoppm","-scale-to","2100","-gray","-singlefile","-f",str(i),"-l",str(i),"-",prefix],
                            input=raw,timeout=20,check=True,stderr=subprocess.PIPE)
             text=subprocess.check_output(["tesseract",prefix+".pgm","stdout","--tessdata-dir",str(model),
-                                          "-l","rus","--psm","6"],timeout=45,stderr=subprocess.PIPE).decode()
+                                          "-l","rus","--psm",str(psm)],timeout=45,stderr=subprocess.PIPE).decode()
             lines=[normalized(l) for l in text.splitlines()]
             clues=[l[:180] for l in lines if re.search(r"движении денежных|оке[иі]|консолидирован|миллионах|тыс\. руб|операционной деятельности|приобретение основных|\b(4100|4221)\b",l)]
             yield dict(pdf_sha256=digest,page=i,ocr_model=MODEL,clues=clues,eligible=False)

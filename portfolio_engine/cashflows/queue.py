@@ -64,7 +64,7 @@ def process(cache,path,limit):
                 except ERRORS as exc:
                     if cache.offline and str(exc)=="cache miss":
                         continue
-                    row.update(blocked=reason(exc),retry=True)
+                    row.update(blocked=reason(exc),retry=reason(exc)!="HTTP 404")
             attempts+=1
             state[key]=row
             tmp=path.with_suffix(".tmp")

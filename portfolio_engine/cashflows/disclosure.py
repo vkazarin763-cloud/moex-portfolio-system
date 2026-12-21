@@ -125,7 +125,7 @@ class Cache:
                 raw.extend(chunk)
                 if len(raw)>limit:
                     raise ValueError("oversized")
-        if not raw or (url.startswith(FILE) and not raw.startswith((b"PK",b"%PDF-"))):
+        if not raw or (url.startswith(FILE) and not raw.startswith((b"PK",b"%PDF-",bytes.fromhex("377abcaf271c"),b"Rar!\x1a\x07\x01"))):
             raise ValueError("unexpected file type")
         info=dict(url=url,sha256=sha256(raw).hexdigest(),retrieved_at=datetime.now(timezone.utc).isoformat())
         (self.path/key).write_bytes(raw)

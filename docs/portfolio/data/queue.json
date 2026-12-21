@@ -61,6 +61,69 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923437",
   "year": 2025
  },
+ "INN:0269008334/2024/1877444": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:32.647940+00:00",
+   "sha256": "672c62ed16b975c867de4fc445efc4f03f4c54b8816e4014c9be73d7134b2437",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877444"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:32.647940+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Туймаз. завод автобетоновозов",
+  "issuer": "INN:0269008334",
+  "pdf_sha256": "0b6bebb615d4383758128b4246475c7b07f0d45574fab61dd19c6cc12bba0b7f",
+  "published_at": null,
+  "scope_pages": [
+   16,
+   25
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "ticker": "TUZA",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877444",
+  "year": 2024
+ },
+ "INN:0269008334/2025/1923554": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:31.086862+00:00",
+   "sha256": "52f91e95ca401e3708307393204aa4a12c259267f3889ad278236c5f0ea725a2",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923554"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:31.086862+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Туймаз. завод автобетоновозов",
+  "issuer": "INN:0269008334",
+  "pdf_sha256": "a823940355e0c5c75f6db14e2f9d31fd47ef5356fc483157a256844bf15b48e3",
+  "published_at": null,
+  "scope_pages": [
+   15,
+   23
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "ticker": "TUZA",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923554",
+  "year": 2025
+ },
  "INN:0274018377/2024/1871625": {
   "archive": {
    "retrieved_at": "2026-12-21T03:08:20.196530+00:00",
@@ -118,6 +181,72 @@
   "reused": "annual.json",
   "ticker": "BISVP",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923147",
+  "year": 2025
+ },
+ "INN:0274062111/2024/1875141": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:46.416673+00:00",
+   "sha256": "b7f90742a541a72e0b4adc7d492a1c7a4502a85b4666d7bd269650db2168cd4b",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1875141"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:46.416673+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "БАНК УРАЛСИБ",
+  "issuer": "INN:0274062111",
+  "pdf_sha256": "67a46614652dac13a7dd7676b2ce941dfa32f7b735039295ad86aa9a3d7cb455",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   8,
+   10,
+   11,
+   12,
+   13,
+   22
+  ],
+  "sparse_pages": [
+   5,
+   6,
+   7,
+   9
+  ],
+  "ticker": "USBN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1875141",
+  "year": 2024
+ },
+ "INN:0274062111/2025/1921649": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:45.796704+00:00",
+   "sha256": "ae545b127bae67770776724b04cf1564b512f87e73e3257438e1cd35f7f33d1e",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921649"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:45.796704+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "БАНК УРАЛСИБ",
+  "issuer": "INN:0274062111",
+  "pdf_sha256": "62d49430bff5675072d83589117986de014b602a90059a221f4c9e3850831cc5",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   8,
+   12,
+   13,
+   14,
+   15
+  ],
+  "sparse_pages": [
+   5,
+   6,
+   7,
+   9,
+   11
+  ],
+  "ticker": "USBN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921649",
   "year": 2025
  },
  "INN:0323027345/2024/1878672": {
@@ -358,6 +487,113 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917398",
   "year": 2025
  },
+ "INN:1402047184/2024/1874143": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:57.452494+00:00",
+   "sha256": "5e57c3bba4071cf3fe34fc932f4e28af5bb9f4aa88a8c8db91cce9fe9c1a3345",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1874143"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:57.452494+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Селигдар",
+  "issuer": "INN:1402047184",
+  "pdf_sha256": "18368889bb9f36cf7015555f16c3974383d24dd1ba6dcc3b82b625a0d68198c6",
+  "published_at": null,
+  "scope_pages": [
+   1,
+   2,
+   12,
+   14,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ],
+  "sparse_pages": [
+   3,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   13,
+   15
+  ],
+  "ticker": "SELG",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1874143",
+  "year": 2024
+ },
+ "INN:1402047184/2025/1924224": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:56.528077+00:00",
+   "sha256": "21898ac5ca4043502e98611c7a7aa1d4dbdd5491829215d7f0ea2c240364efbc",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924224"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:56.528077+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Селигдар",
+  "issuer": "INN:1402047184",
+  "pdf_sha256": "1174412894bb7d9013ffbedf572888608714b0c5ac20fbaa3167e5fa29c08d31",
+  "published_at": null,
+  "scope_pages": [
+   1,
+   2,
+   7,
+   11,
+   13,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   12,
+   14
+  ],
+  "ticker": "SELG",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924224",
+  "year": 2025
+ },
  "INN:1433000147/2025/1913026": {
   "archive": {
    "retrieved_at": "2026-12-21T02:34:48.184233+00:00",
@@ -374,6 +610,137 @@
   "reused": "annual.json",
   "ticker": "ALRS",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913026",
+  "year": 2025
+ },
+ "INN:1435028701/2024/1874023": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:16.594391+00:00",
+   "sha256": "eb78c518323bddc3fadb6304c8d2a5374ab33a33c86d0aa134be8502e3c1b870",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1874023"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:16.594391+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "АК Якутскэнерго",
+  "issuer": "INN:1435028701",
+  "pdf_sha256": "ebe94becb16020133d61606674fc752ee5aa419dd6145f7538719a90c5e17522",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "YKEN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1874023",
+  "year": 2024
+ },
+ "INN:1435028701/2025/1920703": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:14.993426+00:00",
+   "sha256": "cd1884c3e49fe9dc591b9a6af12075ea9fcce8d41d58cc7827cc460e3ed70334",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920703"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:14.993426+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "АК Якутскэнерго",
+  "issuer": "INN:1435028701",
+  "pdf_sha256": "9419c1d439add64ac287baeec5a5c5f73e316ac3f6db7bf2a91647305db0b026",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   13,
+   14,
+   15,
+   20,
+   27,
+   28,
+   29,
+   30
+  ],
+  "sparse_pages": [
+   9
+  ],
+  "ticker": "YKEN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920703",
+  "year": 2025
+ },
+ "INN:1435032049/2024/1878854": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:13.310958+00:00",
+   "sha256": "8be2b1752708f754c7f0e2e8ce69c5fc04687df303d492c9500b025243abb3af",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878854"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:13.310958+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Якутская топл.-энерг. комп",
+  "issuer": "INN:1435032049",
+  "pdf_sha256": "f15f1525c67f0b92ba60b6f0254ffc04a9dc52ee54460bfc0c30908eb35bb83d",
+  "published_at": null,
+  "scope_pages": [
+   2,
+   3,
+   10,
+   11,
+   13,
+   14,
+   22,
+   25,
+   31,
+   32
+  ],
+  "sparse_pages": [],
+  "ticker": "YAKG",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878854",
+  "year": 2024
+ },
+ "INN:1435032049/2025/1925529": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:10.318295+00:00",
+   "sha256": "82ff54ebe133627605247700eac968e0195f0f26df63eb61b843774a80f97452",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925529"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:10.318295+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Якутская топл.-энерг. комп",
+  "issuer": "INN:1435032049",
+  "pdf_sha256": "ad50564297612cafcf9fc09cf8ea616278f8aafce7e1ff134d5f20bd094d5c40",
+  "published_at": null,
+  "scope_pages": [
+   10,
+   15,
+   23
+  ],
+  "sparse_pages": [
+   2,
+   3
+  ],
+  "ticker": "YAKG",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925529",
   "year": 2025
  },
  "INN:1644003838/2025/1916361": {
@@ -1290,6 +1657,58 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1918779",
   "year": 2025
  },
+ "INN:2536020789/2024/1892797": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:18.457411+00:00",
+   "sha256": "bdaba5df7d1f73c59b6061a9c38c6e2166b403c1c5d5b0e9802abf6e85e0d2f9",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1892797"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:18.457411+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "АКБ Приморье",
+  "issuer": "INN:2536020789",
+  "pdf_sha256": "6ed85a68de91a4c3838458406b21136c5f25c883fa8dc7d1edcfa536aa6208a3",
+  "published_at": null,
+  "scope_pages": [
+   10,
+   15
+  ],
+  "sparse_pages": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "ticker": "PRMB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1892797",
+  "year": 2024
+ },
+ "INN:2536020789/2025/1925537": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:17.635516+00:00",
+   "sha256": "0a78a57e04f6368ed4415a46019701961d9a19d3531458b00986f860118ec9bc",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925537"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:17.635516+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "АКБ Приморье",
+  "issuer": "INN:2536020789",
+  "pdf_sha256": "82b3a75c7ba62e7d804e77b1d1ad30e13d61b7d77af5bd3fda31aece5fb69841",
+  "published_at": null,
+  "scope_pages": [
+   15
+  ],
+  "sparse_pages": [
+   4
+  ],
+  "ticker": "PRMB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925537",
+  "year": 2025
+ },
  "INN:2540047110/2024/1874181": {
   "archive": {
    "retrieved_at": "2026-12-21T03:09:04.142774+00:00",
@@ -1351,6 +1770,34 @@
   ],
   "ticker": "FESH",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920526",
+  "year": 2025
+ },
+ "INN:2540283195/2025/1915341": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:16.082269+00:00",
+   "sha256": "19f53d487bbfd168b5fe57b0da77c245c1da50958072fa77a14753d8f6ad17ec",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915341"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:16.082269+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Т-Технологии",
+  "issuer": "INN:2540283195",
+  "pdf_sha256": "b7f5081af385b43d2ec9ab5d37ea9769464a680fe04a6e814bcb9cf59951009d",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   11,
+   12,
+   13,
+   14,
+   15,
+   23
+  ],
+  "sparse_pages": [],
+  "ticker": "T",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915341",
   "year": 2025
  },
  "INN:2607018122/2024/1930047": {
@@ -1431,6 +1878,88 @@
   ],
   "ticker": "OGKB",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930058",
+  "year": 2025
+ },
+ "INN:2626033550/2024/1878350": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:10.142760+00:00",
+   "sha256": "a3e05b723ddf6ebe3450d2720c50e5b3f882ed1118e69195fa763c0d2f22c1a0",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878350"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:10.142760+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Ставрополэнергосбыт",
+  "issuer": "INN:2626033550",
+  "pdf_sha256": "6e755dba71c6ff1247de74fd0ca44f2fab27a2d11bc41fc0fcdfdaaa15aaa0f6",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "STSB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878350",
+  "year": 2024
+ },
+ "INN:2626033550/2025/1925309": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:09.408230+00:00",
+   "sha256": "7164b7b671a7fbb34edcdc97b93ea803151b76c98163b956bb7b7f5227a65ee3",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925309"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:09.408230+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Ставрополэнергосбыт",
+  "issuer": "INN:2626033550",
+  "pdf_sha256": "d6a34d4e8e7c7957a6ea88812484f197205e9ddf161b5aa027d9e6142e295aab",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "STSB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925309",
   "year": 2025
  },
  "INN:2632082033/2024/1870213": {
@@ -1645,6 +2174,130 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921584",
   "year": 2025
  },
+ "INN:3300010559/2024/1877461": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:05.342376+00:00",
+   "sha256": "581a168c0a50ebf302c4a8163ba25f645b3927d61353118af7f03c132d7f3dcd",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877461"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:05.342376+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "ВИ.ру",
+  "issuer": "INN:3300010559",
+  "pdf_sha256": "0b5700d44c53cb753c167c7cd9a40b29bdac4bce88e7f9a28eaa7d3ea8161158",
+  "published_at": null,
+  "scope_pages": [
+   2,
+   11,
+   19
+  ],
+  "sparse_pages": [
+   6
+  ],
+  "ticker": "VSEH",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877461",
+  "year": 2024
+ },
+ "INN:3300010559/2025/1918031": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:04.470760+00:00",
+   "sha256": "e42d78e3beae041d507d90d45946df9bd24d8b559aac00a51128438283ea1e2d",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1918031"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:04.470760+00:00",
+  "blocked": "IFRS evidence",
+  "eligible": false,
+  "group_name": "ВИ.ру",
+  "issuer": "INN:3300010559",
+  "pdf_sha256": "9d38b933f9005bcf48c9e2f033568eb298876a79b2022924de76cc108cab8c21",
+  "published_at": null,
+  "scope_pages": [
+   11,
+   25
+  ],
+  "sparse_pages": [
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "ticker": "VSEH",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1918031",
+  "year": 2025
+ },
+ "INN:3302000669/2024/1879769": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:01.108710+00:00",
+   "sha256": "9ed3a7eb9f5f75467fdbbec21b8c5502b61150a689e203c4b0a61efe1f3d87c8",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1879769"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:01.108710+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Владимирский химич.з-д",
+  "issuer": "INN:3302000669",
+  "pdf_sha256": "7e909e60b6504cfaaa8a632b487133ae8e8549483807a93b41bb0655c38639a0",
+  "published_at": null,
+  "scope_pages": [
+   2
+  ],
+  "sparse_pages": [
+   1,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "VLHZ",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1879769",
+  "year": 2024
+ },
+ "INN:3302000669/2025/1925818": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:15:54.102264+00:00",
+   "sha256": "e38dcf4bebb0d66e6c1350d10fa62b44633bc3c9c6902cd353b2a2c09813f78f",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925818"
+  },
+  "attempts": 2,
+  "available_by": "2026-12-21T03:15:54.102264+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Владимирский химич.з-д",
+  "issuer": "INN:3302000669",
+  "pdf_sha256": "66c4e62339436c59d0a6eb45297675838c25f1734049325806b27f8c18a2d682",
+  "published_at": null,
+  "scope_pages": [
+   4,
+   13,
+   17,
+   32
+  ],
+  "sparse_pages": [
+   3,
+   9,
+   10,
+   11,
+   12
+  ],
+  "ticker": "VLHZ",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925818",
+  "year": 2025
+ },
  "INN:3305004397/2024/1877343": {
   "archive": {
    "retrieved_at": "2026-12-21T03:10:14.599210+00:00",
@@ -1721,6 +2374,88 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923288",
   "year": 2025
  },
+ "INN:3445071523/2024/1876387": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:52.969365+00:00",
+   "sha256": "f9ce89bec3476d941e8bc9ee229475c7552e1c8f9678fe9e5931ab0ab91c3b61",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1876387"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:52.969365+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Волгоград.энергосбыткомп",
+  "issuer": "INN:3445071523",
+  "pdf_sha256": "fca52ffb7a6bcd286cfef7137eefec7b682f0c45c9bf9068d44a11b318735b07",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "VGSB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1876387",
+  "year": 2024
+ },
+ "INN:3445071523/2025/1923565": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:51.512877+00:00",
+   "sha256": "e3a7d7bdefd377b7ad808a07dc5309acd8d2d5d94ea9977fcbb3378df883d182",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923565"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:51.512877+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Волгоград.энергосбыткомп",
+  "issuer": "INN:3445071523",
+  "pdf_sha256": "9164f57422c619eeb58fcbb5655f959fe916b19bb6c337411960eb991fefc0e3",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "VGSB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923565",
+  "year": 2025
+ },
  "INN:3528000597/2025/1910980": {
   "archive": {
    "retrieved_at": "2026-12-21T02:34:54.294592+00:00",
@@ -1753,6 +2488,128 @@
   "reused": "annual.json",
   "ticker": "CHMF",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1910980",
+  "year": 2025
+ },
+ "INN:3528079131/2024/1876452": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:14.184092+00:00",
+   "sha256": "477dde3b981aceca6c1bf926829806404f76bbb433155d42d0137e8c8f1b1770",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1876452"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:14.184092+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "СОЛЛЕРС",
+  "issuer": "INN:3528079131",
+  "pdf_sha256": "946eb68e4537a30b02f3cef1573b283b98d00e1c2783b253b876a18295416a88",
+  "published_at": null,
+  "scope_pages": [
+   11,
+   14,
+   15,
+   16,
+   23,
+   25,
+   26,
+   32
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "ticker": "SVAV",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1876452",
+  "year": 2024
+ },
+ "INN:3528079131/2025/1922128": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:13.619201+00:00",
+   "sha256": "247f984d6897a90f0a990b465d2f4f8e9d3e2b0f7ee20daf21faec72a168fa23",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922128"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:13.619201+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "СОЛЛЕРС",
+  "issuer": "INN:3528079131",
+  "pdf_sha256": "2666e3ff97713fb6b04a1daa5ffe3a744ac41fd1def643d92c1a596e50a2a6de",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   4,
+   12,
+   13,
+   15,
+   16,
+   17,
+   26,
+   29,
+   31
+  ],
+  "sparse_pages": [
+   8,
+   9,
+   10
+  ],
+  "ticker": "SVAV",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922128",
+  "year": 2025
+ },
+ "INN:3663050467/2024/1878504": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:03.705654+00:00",
+   "sha256": "05b655e53d0ed20463287212862d93d68cdc9317edadfe80d508fc43456550fa",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878504"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:03.705654+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "ТНС энерго Воронеж",
+  "issuer": "INN:3663050467",
+  "pdf_sha256": "3079983a871c2569ebc491cc5862e14ac405a3fa07c205ac8668b2fa389870dd",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   7,
+   8,
+   9,
+   10
+  ],
+  "ticker": "VRSB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878504",
+  "year": 2024
+ },
+ "INN:3663050467/2025/1922257": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:02.615538+00:00",
+   "sha256": "fe96fc5380885308037db81f48678a45f431e340f00927672d4ed44b8778c0f3",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922257"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:02.615538+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "ТНС энерго Воронеж",
+  "issuer": "INN:3663050467",
+  "pdf_sha256": "7df352d8187d15aabf82271b385adec631ff8bce0ebbdc6f0acae6458783b660",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   7,
+   8,
+   9,
+   10
+  ],
+  "ticker": "VRSB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922257",
   "year": 2025
  },
  "INN:3807002509/2024/1877490": {
@@ -1850,6 +2707,127 @@
   "ticker": "KOGK",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920706",
   "year": 2025
+ },
+ "INN:3900015862/2024/1869590": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:57.257311+00:00",
+   "sha256": "4edfb534491558d51cd6b39e47a2f3896d1f01b18b5b67aa09597685a3791f28",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1869590"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:57.257311+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "VK",
+  "issuer": "INN:3900015862",
+  "pdf_sha256": "96cbd80b558492d249ce1ad19ec3787a1daaeca7203d18f3502acb12e672642b",
+  "published_at": null,
+  "scope_pages": [
+   2,
+   9,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   21,
+   25,
+   29,
+   31
+  ],
+  "sparse_pages": [
+   1,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "ticker": "VKCO",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1869590",
+  "year": 2024
+ },
+ "INN:3900015862/2025/1915329": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:55.902030+00:00",
+   "sha256": "5a8369cf1006dde69e306474b75a3ed4005b8cb99e6b0550eddb4a96f49a3c6a",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915329"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:55.902030+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "VK",
+  "issuer": "INN:3900015862",
+  "pdf_sha256": "dbc65c5053556268453b520a4c1002250b738e449a795a4a091b413dc21b3ff3",
+  "published_at": null,
+  "scope_pages": [
+   2,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   21,
+   25,
+   29,
+   31
+  ],
+  "sparse_pages": [
+   1,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "ticker": "VKCO",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915329",
+  "year": 2025
+ },
+ "INN:3900019850/2024/1873932": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:14.639445+00:00",
+   "sha256": "b3c6ef10fafbb42d1a9a901a83005103277a2848280edcce39d25fa8372b6f5f",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1873932"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:14.639445+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "ЯНДЕКС",
+  "issuer": "INN:3900019850",
+  "pdf_sha256": "bcc8734a6f9d381aaa43dec3540e5ee8e14d8b95d0bb0b28464f0f8673d77e31",
+  "published_at": null,
+  "scope_pages": [
+   1,
+   2,
+   3,
+   11,
+   13,
+   14,
+   15,
+   29,
+   31,
+   32
+  ],
+  "sparse_pages": [
+   8,
+   9
+  ],
+  "ticker": "YDEX",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1873932",
+  "year": 2024
  },
  "INN:3900020125/2024/1872365": {
   "archive": {
@@ -2360,6 +3338,92 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1919178",
   "year": 2025
  },
+ "INN:4214000608/2025/1920944": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:35.797910+00:00",
+   "sha256": "363802df87c591157958848b20ddb6782981ddffcc8b16385ae5ce8e80a48045",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920944"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:35.797910+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "Южный Кузбасс",
+  "issuer": "INN:4214000608",
+  "pdf_sha256": "71a8681517d2c1e299d2c7f64707484b37883ceff6c4a5cf8e3d57e326ce6cc1",
+  "primary": {
+   "cfo": 54166956,
+   "currency": "RUB",
+   "disclosure": "abridged",
+   "fcf_proxy": 53085529,
+   "formula": "CFO + signed cash purchases of PPE and intangibles",
+   "label": "чистое поступление денежных средств по операционной деятельности",
+   "last_page": 9,
+   "method": "Net operating cash flow before investing section",
+   "page": 9,
+   "previous_cfo": 42777986,
+   "previous_fcf_proxy": 40575024,
+   "previous_signed_purchases": {
+    "combined": -2202962
+   },
+   "scale": 3,
+   "signed_purchases": {
+    "combined": -1081427
+   },
+   "unit": "тысячах руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   3,
+   8,
+   10,
+   11,
+   12,
+   29
+  ],
+  "sparse_pages": [
+   6
+  ],
+  "ticker": "UKUZ",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920944",
+  "year": 2025
+ },
+ "INN:4214002316/2024/1867041": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:26.488741+00:00",
+   "sha256": "b14551e657c9cb7aa3f66fef0c35a8fa17608ab051126427fd9559557f393658",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1867041"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:26.488741+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Распадская",
+  "issuer": "INN:4214002316",
+  "pdf_sha256": "92bdec40d4c1990423632e266008dd521427115d395872ada5fb1f1816a87d00",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   4,
+   13,
+   17,
+   18,
+   19,
+   20,
+   29,
+   30
+  ],
+  "sparse_pages": [
+   7,
+   9,
+   10,
+   11,
+   12
+  ],
+  "ticker": "RASP",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1867041",
+  "year": 2024
+ },
  "INN:4501122913/2024/1878696": {
   "archive": {
    "retrieved_at": "2026-12-21T03:10:04.678351+00:00",
@@ -2651,6 +3715,146 @@
   ],
   "ticker": "MAGE",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920500",
+  "year": 2025
+ },
+ "INN:5003077160/2024/1869092": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:23.467005+00:00",
+   "sha256": "db340cad76f5a296a09410f7b916412b6cdb7da4bde603aedd204c9476ce4d9c",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1869092"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:23.467005+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Группа Русагро",
+  "issuer": "INN:5003077160",
+  "pdf_sha256": "aa6441801272d39b3673c3881de3621b85fa75c0b01dc35b7b6770effb04fc56",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   4,
+   11,
+   20,
+   26,
+   32
+  ],
+  "sparse_pages": [
+   7
+  ],
+  "ticker": "RAGR",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1869092",
+  "year": 2024
+ },
+ "INN:5003077160/2025/1920950": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:21.710339+00:00",
+   "sha256": "33eaff136daaa8e2ad55ae32bc41b87c346b7cdb9bc122768c3b5b67d166df0c",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920950"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:21.710339+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Группа Русагро",
+  "issuer": "INN:5003077160",
+  "pdf_sha256": "a4eb638bd18a4928fc225a3a9949ac73a35cbf8d30ee97df207c31e5d12e675e",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   4,
+   11,
+   20,
+   21,
+   27
+  ],
+  "sparse_pages": [
+   7
+  ],
+  "ticker": "RAGR",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920950",
+  "year": 2025
+ },
+ "INN:5018033937/2024/1877708": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:33.780079+00:00",
+   "sha256": "e8357977b5e2365dc8b4a80ab2a624f8289f68a0aa9444ea129e2abfb53fe2b7",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877708"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:33.780079+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "РКК Энергия им.С.П.Королева",
+  "issuer": "INN:5018033937",
+  "pdf_sha256": "cedf8f27aec0c6954e000782e46b4c1b56846c3985a2e3b78addd13e154775e3",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "RKKE",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877708",
+  "year": 2024
+ },
+ "INN:5018033937/2025/1924633": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:32.827546+00:00",
+   "sha256": "842d8ed32e6cb5e4d71c379641db0be86faf8eb8002c2a48a64702893820be83",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924633"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:32.827546+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "РКК Энергия им.С.П.Королева",
+  "issuer": "INN:5018033937",
+  "pdf_sha256": "9902ae5331bdd3e373d1599c1772e4b67c5d4f9e81b7824d6a0e929575ae745f",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "RKKE",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924633",
   "year": 2025
  },
  "INN:5029169023/2024/1877640": {
@@ -3100,6 +4304,74 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915889",
   "year": 2025
  },
+ "INN:5406836941/2024/1872488": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:21.879290+00:00",
+   "sha256": "b88a9cf2c56f875421886bf84f3bae6b65a6a77571a15d4fc53014436044c6f7",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1872488"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:21.879290+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "Займер",
+  "issuer": "INN:5406836941",
+  "pdf_sha256": "59c4573cceb402ffaa0aef13058ac143e3cc5d8f1cc74358e1264a38fe1b99fc",
+  "primary": {
+   "cfo": 2988704,
+   "currency": "RUB",
+   "disclosure": "unclassified",
+   "fcf_proxy": 2657504,
+   "formula": "CFO + signed cash purchases of PPE and intangibles",
+   "label": "чистые денежные средства, полученные от операционной деятельности",
+   "last_page": 11,
+   "method": "Net operating cash flow before investing section",
+   "page": 11,
+   "previous_cfo": 6654554,
+   "previous_fcf_proxy": 6502474,
+   "previous_signed_purchases": {
+    "intangibles": -128134,
+    "ppe": -23946
+   },
+   "scale": 3,
+   "signed_purchases": {
+    "intangibles": -219226,
+    "ppe": -111974
+   },
+   "unit": "тысячах руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   12,
+   13,
+   14,
+   15,
+   24,
+   29
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "ticker": "ZAYM",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1872488",
+  "year": 2024
+ },
+ "INN:5406836941/2025/1916324": {
+  "attempts": 1,
+  "blocked": "HTTP 404",
+  "eligible": false,
+  "issuer": "INN:5406836941",
+  "published_at": null,
+  "retry": false,
+  "ticker": "ZAYM",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1916324",
+  "year": 2025
+ },
  "INN:5410102823/2024/1878671": {
   "archive": {
    "retrieved_at": "2026-12-21T03:08:21.012305+00:00",
@@ -3167,6 +4439,47 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925398",
   "year": 2025
  },
+ "INN:5504036333/2024/1865899": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:02.785873+00:00",
+   "sha256": "d9e4e2380e76e3a04b07bce9f0a8d110c454718a349a07c68f655c195eab3c29",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1865899"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:02.785873+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "Газпром нефть",
+  "issuer": "INN:5504036333",
+  "pdf_sha256": "b41bb1f9eca8f98904bcd779fd89b9c9b5e91f9a140caba3ae2e01c57f0b7c0a",
+  "primary": {
+   "cfo": 823777,
+   "currency": "RUB",
+   "disclosure": "abridged",
+   "label": "чистые денежные средства, полученные от операционной деятельности",
+   "last_page": 8,
+   "method": "Net operating cash flow before investing section",
+   "page": 8,
+   "previous_cfo": 922950,
+   "scale": 6,
+   "signed_purchases": {
+    "ppe": -505491
+   },
+   "unit": "миллионах руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   3
+  ],
+  "sparse_pages": [
+   4,
+   5,
+   20
+  ],
+  "ticker": "SIBN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1865899",
+  "year": 2024
+ },
  "INN:5504036333/2025/1920820": {
   "archive": {
    "retrieved_at": "2026-12-21T02:34:51.180204+00:00",
@@ -3196,6 +4509,61 @@
   "reused": "annual.json",
   "ticker": "SIBN",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920820",
+  "year": 2025
+ },
+ "INN:5613000143/2024/1875395": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:40.049111+00:00",
+   "sha256": "44be314622aeb47cb7c32726f96cf54b7a974a053aa368419922dfaf2c79f141",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1875395"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:40.049111+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Южно-Уральский никел. комб",
+  "issuer": "INN:5613000143",
+  "pdf_sha256": "360093a92154c076c871cf6cd51d02856588297ccc6674c3da3f5eecabbc9442",
+  "published_at": null,
+  "scope_pages": [
+   9,
+   10
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5,
+   6
+  ],
+  "ticker": "UNKL",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1875395",
+  "year": 2024
+ },
+ "INN:5613000143/2025/1920718": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:39.056750+00:00",
+   "sha256": "a517bd280949bdd233253f622659ee92d4c926a3aa5f7f1561ff444b1f48f7d7",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920718"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:39.056750+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Южно-Уральский никел. комб",
+  "issuer": "INN:5613000143",
+  "pdf_sha256": "af8f42bfe2e5fc26471016ec9b84d5c20917cd39c920c63d08f6b2c01c685934",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   9,
+   10
+  ],
+  "sparse_pages": [
+   5,
+   6
+  ],
+  "ticker": "UNKL",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920718",
   "year": 2025
  },
  "INN:5836900162/2024/1903597": {
@@ -3278,6 +4646,88 @@
   ],
   "ticker": "KUZB",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924520",
+  "year": 2025
+ },
+ "INN:5904123809/2024/1877903": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:12.498072+00:00",
+   "sha256": "d83cdd8c3b0c1c28a10d15822b3892863e20933a90e4f40ccc39a5630cf3bb82",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877903"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:12.498072+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Пермэнергосбыт",
+  "issuer": "INN:5904123809",
+  "pdf_sha256": "3d399dd4a2a6e7de78eeade208f268695430774c05612f5236677be430f73336",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "PMSB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877903",
+  "year": 2024
+ },
+ "INN:5904123809/2025/1924923": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:10.872223+00:00",
+   "sha256": "dac3937278c275e8b6030bd880083bf418e20e562ad238a593ef8a7cec6a4660",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924923"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:10.872223+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Пермэнергосбыт",
+  "issuer": "INN:5904123809",
+  "pdf_sha256": "f640328a057ae47d1493c108fa281126e96660a0921da1127136f2dec92c06bc",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "PMSB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924923",
   "year": 2025
  },
  "INN:5919470019/2024/1874342": {
@@ -3448,13 +4898,36 @@
    "sha256": "b404e7c0aa3269ea917455dd2b6fa6c018e7ccf7f801106e86fdb259fd9d5077",
    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1873204"
   },
-  "attempts": 1,
+  "attempts": 2,
   "available_by": "2026-12-21T03:10:20.291294+00:00",
-  "blocked": "ambiguous or oversized archive",
+  "blocked": "group name",
   "eligible": false,
   "group_name": "ТКЗ Красный котельщик",
   "issuer": "INN:6154023009",
+  "pdf_sha256": "a25d4ea1885560da15c8955e4962cca32e0f595f4ac017cca6f3c5fbf8cda55d",
   "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
   "ticker": "KRKOP",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1873204",
   "year": 2024
@@ -3500,6 +4973,47 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1916418",
   "year": 2025
  },
+ "INN:6163000368/2024/1876613": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:44.204901+00:00",
+   "sha256": "cff501a4245094c7f6b6931481a952cce89eb656eb126b4d95597ae50b46d543",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1876613"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:44.204901+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Газпром газораспределение Ростов-на-Дону",
+  "issuer": "INN:6163000368",
+  "pdf_sha256": "2c32c52a245e58993745a90b5dfe1585c06bebee87ce2f04638a5709811d3322",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "RTGZ",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1876613",
+  "year": 2024
+ },
  "INN:6163000368/2025/1925885": {
   "archive": {
    "retrieved_at": "2026-12-21T02:44:19.796089+00:00",
@@ -3516,6 +5030,72 @@
   "reused": "annual.json",
   "ticker": "RTGZ",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925885",
+  "year": 2025
+ },
+ "INN:6164077483/2024/1870917": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:00.300367+00:00",
+   "sha256": "a23a97d8016d997fe27589516d99fd7851e581e9f3aba8c00c0f98b00ed68e2f",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1870917"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:00.300367+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "ЭсЭфАй",
+  "issuer": "INN:6164077483",
+  "pdf_sha256": "36b37803f8edd1238be04587adbd2e3eac13bc8de534b0aa4af0548e65fab0e9",
+  "published_at": null,
+  "scope_pages": [
+   1,
+   2,
+   3
+  ],
+  "sparse_pages": [
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "SFIN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1870917",
+  "year": 2024
+ },
+ "INN:6164077483/2025/1916851": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:58.450288+00:00",
+   "sha256": "b52238608b89dd9cb59a9f8cff6789318f1289e516799ddc22aa4b546d3787cb",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1916851"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:58.450288+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "ЭсЭфАй",
+  "issuer": "INN:6164077483",
+  "pdf_sha256": "76bac506600981c2a396e745d25d287dd7d552b1b345ec8f2d924b3077548de7",
+  "published_at": null,
+  "scope_pages": [
+   1,
+   2,
+   3
+  ],
+  "sparse_pages": [
+   8,
+   9,
+   19
+  ],
+  "ticker": "SFIN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1916851",
   "year": 2025
  },
  "INN:6164266561/2024/1869120": {
@@ -3596,6 +5176,45 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917752",
   "year": 2025
  },
+ "INN:6168002922/2024/1878142": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:45.465994+00:00",
+   "sha256": "34d99e4f65f32b7d73c69cfb15e0a91a1d8b79c103481fd2bc562546691da94d",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878142"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:45.465994+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "ТНС энерго Ростов",
+  "issuer": "INN:6168002922",
+  "pdf_sha256": "83b575c4cd40facb4cff2855a20765e6dfa3ee335282d6c5c480bff4bd59e3ac",
+  "published_at": null,
+  "scope_pages": [
+   3
+  ],
+  "sparse_pages": [
+   1,
+   2,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "RTSB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878142",
+  "year": 2024
+ },
  "INN:6168002922/2025/1922259": {
   "archive": {
    "retrieved_at": "2026-12-21T02:44:27.175695+00:00",
@@ -3612,6 +5231,165 @@
   "reused": "annual.json",
   "ticker": "RTSB",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922259",
+  "year": 2025
+ },
+ "INN:6229049014/2024/1873991": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:49.251933+00:00",
+   "sha256": "4145c2d87872360c49f99a5b6f56a0b5afd6518d84ce1d696188f4764bd19708",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1873991"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:49.251933+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Рязанская энергосб.комп",
+  "issuer": "INN:6229049014",
+  "pdf_sha256": "2e6680376bcdc826f9ba7f05a0d0aea56a791ee484f53d825bca6e37305860fe",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "RZSB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1873991",
+  "year": 2024
+ },
+ "INN:6229049014/2025/1917841": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:48.636468+00:00",
+   "sha256": "83b2d6346f0ff515b950e566b875bdedcf86fc28cb8038e770c25d185fd3560f",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917841"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:48.636468+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Рязанская энергосб.комп",
+  "issuer": "INN:6229049014",
+  "pdf_sha256": "3184b5ed8dac6f1a9d7f60e4ba4ffae0493676019960019e8483cdac60e2a357",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "RZSB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917841",
+  "year": 2025
+ },
+ "INN:6315222985/2024/1879774": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:51.914222+00:00",
+   "sha256": "92245648ec52d0a37fdcd6d80d541a5db014c930e32b6cc030b001631c80c963",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1879774"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:51.914222+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Самараэнерго",
+  "issuer": "INN:6315222985",
+  "pdf_sha256": "810c1a51b2c83102de2b9c3c708a93080de3ae9b573a4ebb728f77fbd16d9955",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "SAGO",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1879774",
+  "year": 2024
+ },
+ "INN:6315222985/2025/1925832": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:50.981438+00:00",
+   "sha256": "e846d9a177274212391247fbb7c4bdf8659921759c28ecf226cc23c33a294faf",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925832"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:50.981438+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Самараэнерго",
+  "issuer": "INN:6315222985",
+  "pdf_sha256": "74ebbde43a3726170fb656195ed2d687e0bc2a6069441f49d74a91a919bd202b",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "SAGO",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925832",
   "year": 2025
  },
  "INN:6316031581/2025/1911472": {
@@ -3814,6 +5592,73 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921302",
   "year": 2025
  },
+ "INN:6450014808/2024/1871814": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:54.093616+00:00",
+   "sha256": "be08f71b39cc04092660be262c97b7146b9bbbc81bd78533e26676174b1704b8",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1871814"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:54.093616+00:00",
+  "blocked": "IFRS evidence",
+  "eligible": false,
+  "group_name": "Саратовэнерго",
+  "issuer": "INN:6450014808",
+  "pdf_sha256": "00c339478d11fbfc84cd4b6e5ebf206228f04a3ab88a3d85af1db7055537a0a5",
+  "published_at": null,
+  "scope_pages": [
+   12,
+   22,
+   24
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "ticker": "SARE",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1871814",
+  "year": 2024
+ },
+ "INN:6450014808/2025/1917391": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:52.873239+00:00",
+   "sha256": "4f9f7741054d2f48e896b7cf70ebd3a45aa81030bc02ce77ca6565f356de956d",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917391"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:52.873239+00:00",
+  "blocked": "IFRS evidence",
+  "eligible": false,
+  "group_name": "Саратовэнерго",
+  "issuer": "INN:6450014808",
+  "pdf_sha256": "4429503eb3f035313fc0280a56ed1199f7fa210c4c2b7684365866ec8e699d94",
+  "published_at": null,
+  "scope_pages": [
+   12,
+   23
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "ticker": "SARE",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917391",
+  "year": 2025
+ },
  "INN:6450925977/2024/1869132": {
   "archive": {
    "retrieved_at": "2026-12-21T03:11:20.056157+00:00",
@@ -3887,6 +5732,133 @@
   "ticker": "KRKN",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877443",
   "year": 2024
+ },
+ "INN:6500000024/2024/1874416": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:05.909177+00:00",
+   "sha256": "40a36caba0661f809cb07784d6062897b9c61cbb864011f2d93ed699cf39f014",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1874416"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:05.909177+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Сахалинэнерго",
+  "issuer": "INN:6500000024",
+  "pdf_sha256": "ce380dd349484b08f6d333c02f2632176b65c9f1466b769112a3de5166c88ff3",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "SLEN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1874416",
+  "year": 2024
+ },
+ "INN:6500000024/2025/1920699": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:05.074881+00:00",
+   "sha256": "165ece15fb5ef76d4b6e4114ecb071821960c218c7e605404097d7fcc0d3a7c5",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920699"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:05.074881+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "Сахалинэнерго",
+  "issuer": "INN:6500000024",
+  "pdf_sha256": "48f064a9b6c9b3966e9961af2ceb0b3217debf96ca8d44dbf95ce810fb462ea4",
+  "primary": {
+   "cfo": 8386,
+   "currency": "RUB",
+   "disclosure": "unclassified",
+   "label": "итого поступление денежных средств от операционной деятельности",
+   "last_page": 12,
+   "method": "Net operating cash flow before investing section",
+   "page": 12,
+   "previous_cfo": 7558,
+   "scale": 6,
+   "signed_purchases": {
+    "ppe": -6045
+   },
+   "unit": "млн руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   3,
+   13,
+   14,
+   15,
+   22,
+   26,
+   27,
+   28
+  ],
+  "sparse_pages": [
+   9
+  ],
+  "ticker": "SLEN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920699",
+  "year": 2025
+ },
+ "INN:6607000556/2024/1878480": {
+  "attempts": 1,
+  "blocked": "HTTP 404",
+  "eligible": false,
+  "issuer": "INN:6607000556",
+  "published_at": null,
+  "retry": false,
+  "ticker": "VSMO",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878480",
+  "year": 2024
+ },
+ "INN:6607000556/2025/1925602": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:06.716001+00:00",
+   "sha256": "d064db08eeb032c2553a8b5e123d719b9b85009bb5824adb39b90e3a198cc8af",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925602"
+  },
+  "attempts": 3,
+  "available_by": "2026-12-21T03:14:06.716001+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Корп. ВСМПО-АВИСМА",
+  "issuer": "INN:6607000556",
+  "pdf_sha256": "48a780ed19417bff0e3137cfd1635db4ee9c459d9c2e9599e888dda62b3e3cb0",
+  "published_at": null,
+  "scope_pages": [
+   4,
+   15,
+   16,
+   20,
+   21,
+   23
+  ],
+  "sparse_pages": [
+   3
+  ],
+  "ticker": "VSMO",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925602",
+  "year": 2025
  },
  "INN:6663059899/2024/1904675": {
   "archive": {
@@ -4076,6 +6048,73 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915188",
   "year": 2025
  },
+ "INN:6829010210/2024/1871440": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:18.354623+00:00",
+   "sha256": "c8082f94739c52a7881dd18cc53cc774b2b3f75ff97c0e250f38a147ace8518b",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1871440"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:18.354623+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Тамбов.энергсбыт.комп",
+  "issuer": "INN:6829010210",
+  "pdf_sha256": "8e1600276e55de35ecb21484766ce17c29695aa116b0f710aaee43923ff3677c",
+  "published_at": null,
+  "scope_pages": [
+   12,
+   23,
+   24
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "ticker": "TASB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1871440",
+  "year": 2024
+ },
+ "INN:6829010210/2025/1917292": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:17.703796+00:00",
+   "sha256": "67df21f2739f734dcd3c5a552d005bb6d2671b041467c5987ce2a6644b141108",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917292"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:17.703796+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Тамбов.энергсбыт.комп",
+  "issuer": "INN:6829010210",
+  "pdf_sha256": "4bf83fa566498bb77c46afc585fc6145d44aea6e23e5920b97e7f154ceb2d809",
+  "published_at": null,
+  "scope_pages": [
+   11,
+   22,
+   23
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "ticker": "TASB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917292",
+  "year": 2025
+ },
  "INN:6901067107/2025/1915097": {
   "archive": {
    "retrieved_at": "2026-12-21T03:11:09.483653+00:00",
@@ -4133,6 +6172,47 @@
   ],
   "ticker": "MRKC",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915097",
+  "year": 2025
+ },
+ "INN:7017114672/2025/1915073": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:26.715902+00:00",
+   "sha256": "15863dc506ff76309e4cd236f5f17ca74d80c8f83f47a5b35828e8dd947b2e0d",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915073"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:26.715902+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Россети Томск",
+  "issuer": "INN:7017114672",
+  "pdf_sha256": "af9c6bfe441e6c6ad25359acd4dcc901d91d41084a354eff89aa413fba90a783",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "TORS",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915073",
   "year": 2025
  },
  "INN:7114001610/2024/1878365": {
@@ -4196,6 +6276,84 @@
   ],
   "ticker": "DZRD",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924386",
+  "year": 2025
+ },
+ "INN:7204002873/2024/1878069": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:50.289605+00:00",
+   "sha256": "1a104b48fbe13c4ab0afc4d7e0d6da611a6a98f93ce6e6e825b34823e955921f",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878069"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:50.289605+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Авиакомпания ЮТэйр",
+  "issuer": "INN:7204002873",
+  "pdf_sha256": "9046230a961cbe556bea6c41a0100d4fd0e02456eef3ced680c855334a8369b7",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "UTAR",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878069",
+  "year": 2024
+ },
+ "INN:7204002873/2025/1924933": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:47.978531+00:00",
+   "sha256": "0e8d983989b3268d11824c450a642641964b686bb85c36b687609bc4f77a4b30",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924933"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:47.978531+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Авиакомпания ЮТэйр",
+  "issuer": "INN:7204002873",
+  "pdf_sha256": "2e1148961dac85ae59ba43f5c5044359ba59ce682f3f3a4eb728c41b8d8ba544",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "UTAR",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924933",
   "year": 2025
  },
  "INN:7414003633/2024/1869587": {
@@ -4281,6 +6439,197 @@
   "reused": "annual.json",
   "ticker": "MAGN",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912838",
+  "year": 2025
+ },
+ "INN:7420000133/2024/1874901": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:43.566045+00:00",
+   "sha256": "72a13c2c5275c2a9b0015e049d402e4a852cb2372af32bef52a38a56faf18e33",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1874901"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:43.566045+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Уральская кузница",
+  "issuer": "INN:7420000133",
+  "pdf_sha256": "a0f50bd1cc34966402fcd159daab33549a35d495980a8d54c885c210ac2285e2",
+  "published_at": null,
+  "scope_pages": [
+   9,
+   13,
+   14
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   6
+  ],
+  "ticker": "URKZ",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1874901",
+  "year": 2024
+ },
+ "INN:7420000133/2025/1920716": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:43.185832+00:00",
+   "sha256": "ce47db9cfe5891ba2fb826676d959bccf7af37a326b67711084ef8ac2e715881",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920716"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:43.185832+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Уральская кузница",
+  "issuer": "INN:7420000133",
+  "pdf_sha256": "6055b9ae76c9b2d4597b3b38d3ba8eb154fc2af5dce38fa7cbf5eaba90fb489b",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   9,
+   13,
+   14
+  ],
+  "sparse_pages": [],
+  "ticker": "URKZ",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920716",
+  "year": 2025
+ },
+ "INN:7424024375/2024/1875957": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:34.979367+00:00",
+   "sha256": "2a095d25b782fb9e3d75ed7ec4b03cc8a2f0e8fd469cddb9eb81f2cf817a495b",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1875957"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:34.979367+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Южный горно-обогатительный комбинат",
+  "issuer": "INN:7424024375",
+  "pdf_sha256": "e826167e42849ddbbc115e4db3338328efaec2c4fb04d317db6efe319acd6edf",
+  "published_at": null,
+  "scope_pages": [
+   4,
+   13,
+   14,
+   18,
+   32
+  ],
+  "sparse_pages": [
+   3
+  ],
+  "ticker": "UGLD",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1875957",
+  "year": 2024
+ },
+ "INN:7424024375/2025/1924831": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:33.206380+00:00",
+   "sha256": "d3372b5d00a3e8784f2c9c8b628339ec46cc89ff5dde840eaf8d5b2172bd0a08",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924831"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:33.206380+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Южный горно-обогатительный комбинат",
+  "issuer": "INN:7424024375",
+  "pdf_sha256": "0680c7668537e07f8e063be36bd4440f6ea3e91a01b4350d8da300bd90ea2525",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   4,
+   14,
+   15,
+   16,
+   18,
+   32
+  ],
+  "sparse_pages": [],
+  "ticker": "UGLD",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924831",
+  "year": 2025
+ },
+ "INN:7447014976/2024/1876703": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:16.081684+00:00",
+   "sha256": "3415ec76dc6a48b32e24b97b858bc4261587382b400ba1d5c181c93d5166498a",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1876703"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:16.081684+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "ЧЗПСН-Профнастил",
+  "issuer": "INN:7447014976",
+  "pdf_sha256": "d1b02ae0321bfc5a09b6c7adc31fab9631f52b9121859ade9555e4a515ac974a",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "PRFN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1876703",
+  "year": 2024
+ },
+ "INN:7447014976/2025/1925222": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:14.797990+00:00",
+   "sha256": "a26d1d8cd3252d428b8c5bb34adc68cd2d79b27bc4c25bfdcad9af9de4dcd8d2",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925222"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:14.797990+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "ЧЗПСН-Профнастил",
+  "issuer": "INN:7447014976",
+  "pdf_sha256": "075e9dbdf4ecc321d816f3392455bc243c7ca3288ed4af5a769b7fdd0c9c8165",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "PRFN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925222",
   "year": 2025
  },
  "INN:7449006184/2024/1877230": {
@@ -4488,6 +6837,57 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925551",
   "year": 2025
  },
+ "INN:7534018889/2025/1920934": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:21.809589+00:00",
+   "sha256": "0d9500c7610d6e628dcb1368278b2c8bbf9cb8cec8b8ea203c07642d0722453d",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920934"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:21.809589+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "ТГК-14",
+  "issuer": "INN:7534018889",
+  "pdf_sha256": "f2347ce0cda18af472543fe2029c8cc468139ad58dd2de7e1a96092dc8fbd4f5",
+  "primary": {
+   "cfo": 1585495,
+   "currency": "RUB",
+   "disclosure": "unclassified",
+   "fcf_proxy": -3494191,
+   "formula": "CFO + signed cash purchases of PPE and intangibles",
+   "label": "чистая сумма денежных средств от операционной деятельности",
+   "last_page": 10,
+   "method": "Net operating cash flow before investing section",
+   "page": 10,
+   "previous_cfo": 4222156,
+   "previous_fcf_proxy": 489633,
+   "previous_signed_purchases": {
+    "intangibles": -40479,
+    "ppe": -3692044
+   },
+   "scale": 3,
+   "signed_purchases": {
+    "intangibles": -119195,
+    "ppe": -4960491
+   },
+   "unit": "тысячах руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   3,
+   8,
+   11,
+   13,
+   17
+  ],
+  "sparse_pages": [
+   7
+  ],
+  "ticker": "TGKN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920934",
+  "year": 2025
+ },
  "INN:7601001107/2024/1874742": {
   "archive": {
    "retrieved_at": "2026-12-21T03:09:50.324885+00:00",
@@ -4531,6 +6931,188 @@
   ],
   "ticker": "JNOS",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1874742",
+  "year": 2024
+ },
+ "INN:7606052264/2024/1878090": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:18.763347+00:00",
+   "sha256": "e252572dba978597cba6be5f9e50d8a78164e2f7c5dfb9fb95af80dafc9d7214",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878090"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:18.763347+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "ТНС энерго Ярославль",
+  "issuer": "INN:7606052264",
+  "pdf_sha256": "fbf35ff7a79ec813294f99058b7b56ae0f353b413df41081725e9f8f0cf8a6ad",
+  "published_at": null,
+  "scope_pages": [
+   11
+  ],
+  "sparse_pages": [
+   7,
+   8,
+   9,
+   10
+  ],
+  "ticker": "YRSB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878090",
+  "year": 2024
+ },
+ "INN:7606052264/2025/1922256": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:17.835377+00:00",
+   "sha256": "050bd72199674376d2513eade5308a41053244e6ddb6024d7cb9c1a9c0a56544",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922256"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:17.835377+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "ТНС энерго Ярославль",
+  "issuer": "INN:7606052264",
+  "pdf_sha256": "4efec3af08bd40815d3794c613e480f44ecdba8e9fab04d9c1914687febc1bc7",
+  "published_at": null,
+  "scope_pages": [
+   11
+  ],
+  "sparse_pages": [
+   7,
+   8,
+   9,
+   10
+  ],
+  "ticker": "YRSB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922256",
+  "year": 2025
+ },
+ "INN:7606053324/2024/1871867": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:21.512822+00:00",
+   "sha256": "bc6bb473d6d4228ec46107cdd28cdf7f2c522da3adb3e51a3dbf1463f0fdffbc",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1871867"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:21.512822+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "ТГК-2",
+  "issuer": "INN:7606053324",
+  "pdf_sha256": "adf7bb19983267b5aefaccdf2fecbe502607c9c6b625c9a789040941de60e8f7",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "TGKB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1871867",
+  "year": 2024
+ },
+ "INN:7606053324/2025/1917693": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:19.767122+00:00",
+   "sha256": "aff51a3cd62ecb71093961d7e9adfe477f45cd23d1dec7e72cc163a704d05a17",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917693"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:19.767122+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "ТГК-2",
+  "issuer": "INN:7606053324",
+  "pdf_sha256": "804406b088c0139f24822e774eb573fa87ebca32d1eb02d6a4ce9c476a2cd3dd",
+  "primary": {
+   "cfo": 17031668,
+   "currency": "RUB",
+   "disclosure": "abridged",
+   "fcf_proxy": 13959664,
+   "formula": "CFO + signed cash purchases of PPE and intangibles",
+   "label": "чистые денежные потоки, полученные от операционной деятельности",
+   "last_page": 7,
+   "method": "Net operating cash flow before investing section",
+   "page": 7,
+   "previous_cfo": 12402741,
+   "previous_fcf_proxy": 10409026,
+   "previous_signed_purchases": {
+    "combined": -1993715
+   },
+   "scale": 3,
+   "signed_purchases": {
+    "combined": -3072004
+   },
+   "unit": "тысячах руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   3,
+   9,
+   11,
+   15
+  ],
+  "sparse_pages": [],
+  "ticker": "TGKB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917693",
+  "year": 2025
+ },
+ "INN:7701045732/2024/1878725": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:15:09.033098+00:00",
+   "sha256": "653e494ed26091b403033534e09bac70ad72b57aa2644c090b7e0e93e625db03",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878725"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:15:09.033098+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "МОСТОТРЕСТ",
+  "issuer": "INN:7701045732",
+  "pdf_sha256": "b2c0334a4c13b79e6310e889d09f6926dc91ad5acb59e96488471046a2e08d44",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "MSTT",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878725",
   "year": 2024
  },
  "INN:7701045732/2025/1925124": {
@@ -4753,6 +7335,41 @@
   "ticker": "MOEX",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913577",
   "year": 2025
+ },
+ "INN:7702336269/2024/1878431": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:15:51.999784+00:00",
+   "sha256": "1f7ad8fc40971ba6051087f3c6a70a81ce5731c32d4528319f7fdffb4dd6b031",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878431"
+  },
+  "attempts": 2,
+  "available_by": "2026-12-21T03:15:51.999784+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "ИНГРАД",
+  "issuer": "INN:7702336269",
+  "pdf_sha256": "243b242e2153f71938af51ed5acd28bf25f4438f630648b790b2e757373e7ad8",
+  "published_at": null,
+  "scope_pages": [
+   2,
+   12,
+   13,
+   14,
+   16,
+   17,
+   18,
+   19,
+   22,
+   28,
+   29,
+   32
+  ],
+  "sparse_pages": [
+   9
+  ],
+  "ticker": "KFBA",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878431",
+  "year": 2024
  },
  "INN:7702336269/2025/1925061": {
   "archive": {
@@ -4988,6 +7605,40 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914520",
   "year": 2025
  },
+ "INN:7704081545/2024/1876399": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:46.146049+00:00",
+   "sha256": "39aef37af0a17a28fdc1eaba81987cca111546a1b5b576a11da9869e6acaff74",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1876399"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:46.146049+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "РУСС-ИНВЕСТ ИК",
+  "issuer": "INN:7704081545",
+  "pdf_sha256": "756c26f1661bc0b38ae06872a615fb0e3f9e01a5863b9bbbdf099cec0eb66a8a",
+  "published_at": null,
+  "scope_pages": [
+   12,
+   13,
+   15,
+   16,
+   26
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "ticker": "RUSI",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1876399",
+  "year": 2024
+ },
  "INN:7704081545/2025/1923173": {
   "archive": {
    "retrieved_at": "2026-12-21T02:44:48.888933+00:00",
@@ -5083,6 +7734,77 @@
   "reused": "annual.json",
   "ticker": "MSNG",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1931655",
+  "year": 2025
+ },
+ "INN:7705541227/2024/1878425": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:24.708199+00:00",
+   "sha256": "17ee163e927a3d835fd6c5996a9f13c1e65316d39a18736160b288ab8981c421",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878425"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:24.708199+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "ГК ТНС энерго",
+  "issuer": "INN:7705541227",
+  "pdf_sha256": "dfd6f79b44582d783df60983efb64e2886236d861c9a4de766e3f6a9641edea6",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   15,
+   18,
+   25,
+   30,
+   31,
+   32
+  ],
+  "sparse_pages": [
+   9,
+   10,
+   12,
+   14
+  ],
+  "ticker": "TNSE",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878425",
+  "year": 2024
+ },
+ "INN:7705541227/2025/1922243": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:23.421021+00:00",
+   "sha256": "38844cd14a7f3b2acf99ded148051b58c360708f8f861819f5749c82bb77533a",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922243"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:23.421021+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "ГК ТНС энерго",
+  "issuer": "INN:7705541227",
+  "pdf_sha256": "58fa079a58a58d128739193b08fd241959c15edb37571158a44f2a912aea1f4b",
+  "published_at": null,
+  "scope_pages": [
+   3
+  ],
+  "sparse_pages": [
+   1,
+   2,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "TNSE",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922243",
   "year": 2025
  },
  "INN:7705634425/2025/1922954": {
@@ -5263,6 +7985,319 @@
   ],
   "ticker": "KROT",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924863",
+  "year": 2025
+ },
+ "INN:7706061801/2024/1871667": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:30.467457+00:00",
+   "sha256": "ab6bb0e2a91ee3776ff43a059cee431270399c1f758864b0f0b9cc217afcad1c",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1871667"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:30.467457+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "Транснефть",
+  "issuer": "INN:7706061801",
+  "pdf_sha256": "f87639077b942f09beca710ae75e61594ea162639407ab7a0b63b19cb379d6a5",
+  "primary": {
+   "cfo": 449331,
+   "currency": "RUB",
+   "disclosure": "abridged",
+   "label": "чистая сумма денежных средств, полученных от операционной деятельности",
+   "last_page": 7,
+   "method": "Net operating cash flow before investing section",
+   "page": 7,
+   "previous_cfo": 425058,
+   "scale": 6,
+   "signed_purchases": {},
+   "unit": "миллионах руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   2,
+   9,
+   10,
+   13,
+   19,
+   28,
+   31,
+   32
+  ],
+  "sparse_pages": [
+   3,
+   4
+  ],
+  "ticker": "TRNFP",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1871667",
+  "year": 2024
+ },
+ "INN:7706061801/2025/1917086": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:28.414607+00:00",
+   "sha256": "3a73eda6e5d7805f8b38e2f66c8b915ea767c47a1d5937a4d725342fffe07eb7",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917086"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:28.414607+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Транснефть",
+  "issuer": "INN:7706061801",
+  "pdf_sha256": "5f1888ef178fb68462692bb71c1dfa9dd26976ac0c387bf855247402c8395fab",
+  "published_at": null,
+  "scope_pages": [
+   2,
+   9,
+   10,
+   13,
+   18,
+   28,
+   32
+  ],
+  "sparse_pages": [
+   3,
+   4
+  ],
+  "ticker": "TRNFP",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917086",
+  "year": 2025
+ },
+ "INN:7706107510/2024/1869788": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:39.592698+00:00",
+   "sha256": "9229fc6c4d2a7981179306749b6b89550ecb8c6164a3b48b0f3eed2200fa4991",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1869788"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:39.592698+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Роснефть",
+  "issuer": "INN:7706107510",
+  "pdf_sha256": "9b67d37c718ac132a63e085d70ac0b06326302d811791d701d867b99fb728c5f",
+  "published_at": null,
+  "scope_pages": [
+   8,
+   9,
+   10,
+   11,
+   17,
+   20,
+   23,
+   24,
+   25,
+   28,
+   31
+  ],
+  "sparse_pages": [
+   3,
+   4
+  ],
+  "ticker": "ROSN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1869788",
+  "year": 2024
+ },
+ "INN:7706774915/2024/1874142": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:39.072677+00:00",
+   "sha256": "714658c6a1da0841181251fd2aeb8e829c647d7c5ec818bb0329859a4c28ffb7",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1874142"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:39.072677+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Русолово",
+  "issuer": "INN:7706774915",
+  "pdf_sha256": "a34732a45d6a4b3ce2f20463f2b02e785eacc6349a5190354b4281ace39f214b",
+  "published_at": null,
+  "scope_pages": [
+   1,
+   2,
+   10,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   11,
+   12
+  ],
+  "ticker": "ROLO",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1874142",
+  "year": 2024
+ },
+ "INN:7706774915/2025/1924217": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:36.985385+00:00",
+   "sha256": "ee153f2add8f5a2a641e08ce5fcf9a01b5508318c8a1da4eda6ea4ef1d65748a",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924217"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:36.985385+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Русолово",
+  "issuer": "INN:7706774915",
+  "pdf_sha256": "a62899d3dcced28f8a8bcdc6aebfdae0c4524d939792922148d76efd03b973e0",
+  "published_at": null,
+  "scope_pages": [
+   1,
+   2,
+   9,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   10,
+   11
+  ],
+  "ticker": "ROLO",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924217",
+  "year": 2025
+ },
+ "INN:7707067683/2024/1867007": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:31.301480+00:00",
+   "sha256": "e4ecab1d2001d6e724a08bd63d70f018891a381e0fa3711087217884bae08fb6",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1867007"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:31.301480+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Росгосстрах СК",
+  "issuer": "INN:7707067683",
+  "pdf_sha256": "546c5ec57be500330b0e1e41204338647122f10f5c15712aff3eaed0dc9a8de3",
+  "published_at": null,
+  "scope_pages": [
+   2,
+   3,
+   13,
+   14,
+   15,
+   27
+  ],
+  "sparse_pages": [
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "ticker": "RGSS",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1867007",
+  "year": 2024
+ },
+ "INN:7707067683/2025/1912999": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:15:16.357168+00:00",
+   "sha256": "a33a22049457bf0176b2b7eab3ec7f89312041ce973393b8e8e7ecabe6321c19",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912999"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:15:16.357168+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Росгосстрах СК",
+  "issuer": "INN:7707067683",
+  "pdf_sha256": "0f155034cc3a35eb39173426a9b96877aa4f56220a4ffcafa54688595d2584fd",
+  "published_at": null,
+  "scope_pages": [
+   1,
+   3,
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "sparse_pages": [
+   7,
+   8,
+   9,
+   10
+  ],
+  "ticker": "RGSS",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912999",
+  "year": 2025
+ },
+ "INN:7707083893/2025/1912839": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:55.501803+00:00",
+   "sha256": "031ae7772c01f50c2ae763f89dbe910c610efe2bca1620875e1ecd722839a012",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912839"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:55.501803+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Сбербанк",
+  "issuer": "INN:7707083893",
+  "pdf_sha256": "06ac4bd4164d576e8256c1458730b04e505a5a784868fb93a81041e92e00f91f",
+  "published_at": null,
+  "scope_pages": [
+   1,
+   3,
+   10,
+   11,
+   12
+  ],
+  "sparse_pages": [
+   4
+  ],
+  "ticker": "SBER",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912839",
   "year": 2025
  },
  "INN:7707600245/2024/1877221": {
@@ -5462,6 +8497,72 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915683",
   "year": 2025
  },
+ "INN:7708619320/2024/1877552": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:38.287889+00:00",
+   "sha256": "6bbc7b7a764818d5c3afed10471d9f37c24104ac6609b2a56df73ece6471a65c",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877552"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:38.287889+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Об.авиастр.корп",
+  "issuer": "INN:7708619320",
+  "pdf_sha256": "31e02b3920a0ffab656444f97a559524ee01fcab99b914ff489f3ffd430648b0",
+  "published_at": null,
+  "scope_pages": [
+   2,
+   3,
+   9,
+   10,
+   11,
+   19,
+   20,
+   23,
+   24,
+   32
+  ],
+  "sparse_pages": [],
+  "ticker": "UNAC",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877552",
+  "year": 2024
+ },
+ "INN:7708619320/2025/1925076": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:36.953881+00:00",
+   "sha256": "aedb1e165aa9c3a893edcb0de39d21ce32816ce0328bdd8f7a269c93d03f034e",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925076"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:36.953881+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Об.авиастр.корп",
+  "issuer": "INN:7708619320",
+  "pdf_sha256": "29ff44f50189aff1aee2f846c8bb2bd7c62e365fcd53a560beddfb6a62b004e4",
+  "published_at": null,
+  "scope_pages": [
+   2,
+   3,
+   8,
+   11,
+   12,
+   13,
+   16,
+   22,
+   23,
+   25,
+   26,
+   27,
+   29,
+   30
+  ],
+  "sparse_pages": [],
+  "ticker": "UNAC",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925076",
+  "year": 2025
+ },
  "INN:7710016640/2024/1867768": {
   "archive": {
    "retrieved_at": "2026-12-21T03:11:03.737046+00:00",
@@ -5536,6 +8637,77 @@
   "ticker": "CNTL",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920831",
   "year": 2025
+ },
+ "INN:7710373095/2025/1913464": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:27.220675+00:00",
+   "sha256": "dc11bcdb99905fa6aab91375c9ec2bce8de0b5a4febaa666d9fb4b45d65366ee",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913464"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:27.220675+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "ТМК",
+  "issuer": "INN:7710373095",
+  "pdf_sha256": "4ff6f9baef430d73f176fa17bcfaa79b42028afcec1bafaca0d014302bda1818",
+  "published_at": null,
+  "scope_pages": [
+   7,
+   8,
+   11,
+   15,
+   16,
+   27
+  ],
+  "sparse_pages": [
+   3,
+   4
+  ],
+  "ticker": "TRMK",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913464",
+  "year": 2025
+ },
+ "INN:7714005350/2024/1880410": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:15:11.150600+00:00",
+   "sha256": "a6b3d2289274eb0c987bc9e5a69896a8d0a95813e49f8b81a144c89d02c50dab",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1880410"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:15:11.150600+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "НПО Наука",
+  "issuer": "INN:7714005350",
+  "pdf_sha256": "6bebc418bb533b314b014f42b5e56313ffc134dd5cc5ef5c98fa1255ffd29fc5",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "NAUK",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1880410",
+  "year": 2024
  },
  "INN:7714005350/2025/1926114": {
   "archive": {
@@ -5684,6 +8856,211 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924685",
   "year": 2025
  },
+ "INN:7717133960/2024/1870780": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:35.965428+00:00",
+   "sha256": "44d98fa94bb144f977b48e59bf9a4a04a9efd72bd8f6b74e908a2b04c15c0b20",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1870780"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:35.965428+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "РуссНефть НК",
+  "issuer": "INN:7717133960",
+  "pdf_sha256": "033622a2df3df4697fba944cbc0dfaee7e72b8b1047c957e6d0d75af22095bbf",
+  "published_at": null,
+  "scope_pages": [
+   2,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   23
+  ],
+  "sparse_pages": [
+   1,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "ticker": "RNFT",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1870780",
+  "year": 2024
+ },
+ "INN:7717133960/2025/1917229": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:35.133354+00:00",
+   "sha256": "5dec1dbcd159f03a89c95dc9bc665f110418d996556710a1759192d0bc6521d6",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917229"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:35.133354+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "РуссНефть НК",
+  "issuer": "INN:7717133960",
+  "pdf_sha256": "48fe9e0f500766d0ad3e048b3496b09706fc17780d5caf9dcde326a8b3807926",
+  "published_at": null,
+  "scope_pages": [
+   1,
+   2,
+   3,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   24,
+   31
+  ],
+  "sparse_pages": [
+   7,
+   8
+  ],
+  "ticker": "RNFT",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917229",
+  "year": 2025
+ },
+ "INN:7718011918/2024/1878723": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:29.396047+00:00",
+   "sha256": "e1d9f2c50de1217c0ef93e0cf2d664c58900204be615547321db4ee66911ada4",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878723"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:29.396047+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "РоссийскийДорож Банк",
+  "issuer": "INN:7718011918",
+  "pdf_sha256": "f8a8816756d32675a9939219b4f429c2751a4185918d92716a1d8584afa3a0d8",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "RDRB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878723",
+  "year": 2024
+ },
+ "INN:7718011918/2025/1925591": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:27.118512+00:00",
+   "sha256": "05673da3a9aaa5d7a36d714bddd38fbe593368ac4c90b6b05b627c672acdff6d",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925591"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:27.118512+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "РоссийскийДорож Банк",
+  "issuer": "INN:7718011918",
+  "pdf_sha256": "a0bea38dec65e136c730fd3d133b46132dac8376de2546e75fb4ee121277590d",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "RDRB",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925591",
+  "year": 2025
+ },
+ "INN:7718560636/2024/1865742": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:37.188622+00:00",
+   "sha256": "f2027423df25c981b68ca3594336f69c231794fc1925d6ad580c0afa2babb792",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1865742"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:37.188622+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "Группа Черкизово",
+  "issuer": "INN:7718560636",
+  "pdf_sha256": "43129e966a11790d5e9099894397bd82a8beda4ab249b787a0f46c25addeada8",
+  "primary": {
+   "cfo": 31520,
+   "currency": "RUB",
+   "disclosure": "unclassified",
+   "fcf_proxy": -5364,
+   "formula": "CFO + signed cash purchases of PPE and intangibles",
+   "label": "чистые денежные средства, полученные от операционной деятельности",
+   "last_page": 13,
+   "method": "Net operating cash flow before investing section",
+   "page": 13,
+   "previous_cfo": 34193,
+   "previous_fcf_proxy": 117,
+   "previous_signed_purchases": {
+    "intangibles": -1039,
+    "ppe": -33037
+   },
+   "scale": 6,
+   "signed_purchases": {
+    "intangibles": -1148,
+    "ppe": -35736
+   },
+   "unit": "миллионах руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   3,
+   4,
+   16,
+   22,
+   31
+  ],
+  "sparse_pages": [],
+  "ticker": "GCHE",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1865742",
+  "year": 2024
+ },
  "INN:7718560636/2025/1912712": {
   "archive": {
    "retrieved_at": "2026-12-21T03:09:18.961581+00:00",
@@ -5804,6 +9181,108 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924691",
   "year": 2025
  },
+ "INN:7722514880/2024/1878839": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:42.671509+00:00",
+   "sha256": "4f310759161a40dc3ccbbc2a940ae8c9245e4c5b5acf61ac23b4627f0cef6c74",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878839"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:42.671509+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "РОСИНТЕР РЕСТОРАНТС",
+  "issuer": "INN:7722514880",
+  "pdf_sha256": "6662eae56aefbe2629e4b18cdebe872cdf82ad80d923b706c66bbbfc5999f699",
+  "primary": {
+   "cfo": 982880,
+   "currency": "RUB",
+   "disclosure": "unclassified",
+   "fcf_proxy": 452775,
+   "formula": "CFO + signed cash purchases of PPE and intangibles",
+   "label": "чистый денежный приток от операционной деятельности",
+   "last_page": 14,
+   "method": "Net operating cash flow before investing section",
+   "page": 14,
+   "previous_cfo": 1070067,
+   "previous_fcf_proxy": 860103,
+   "previous_signed_purchases": {
+    "intangibles": -42907,
+    "ppe": -167057
+   },
+   "scale": 3,
+   "signed_purchases": {
+    "intangibles": -10436,
+    "ppe": -519669
+   },
+   "unit": "тысячах руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   3,
+   4,
+   14,
+   17,
+   24,
+   26,
+   28
+  ],
+  "sparse_pages": [],
+  "ticker": "ROST",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878839",
+  "year": 2024
+ },
+ "INN:7722514880/2025/1925630": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:41.512078+00:00",
+   "sha256": "f8ab063d127236338e44b24da591d3ed965fc0e5c4073c246af890cea3fd7d50",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925630"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:41.512078+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "РОСИНТЕР РЕСТОРАНТС",
+  "issuer": "INN:7722514880",
+  "pdf_sha256": "699ca483820f4865e48214252dc69cbdb78ba8a842be8f9d7392078e3de60e0c",
+  "primary": {
+   "cfo": 743056,
+   "currency": "RUB",
+   "disclosure": "unclassified",
+   "fcf_proxy": -50387,
+   "formula": "CFO + signed cash purchases of PPE and intangibles",
+   "label": "чистый денежный приток от операционной деятельности",
+   "last_page": 13,
+   "method": "Net operating cash flow before investing section",
+   "page": 13,
+   "previous_cfo": 982880,
+   "previous_fcf_proxy": 452775,
+   "previous_signed_purchases": {
+    "intangibles": -10436,
+    "ppe": -519669
+   },
+   "scale": 3,
+   "signed_purchases": {
+    "intangibles": -484815,
+    "ppe": -308628
+   },
+   "unit": "тысячах руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   3,
+   4,
+   13,
+   16,
+   19,
+   21,
+   32
+  ],
+  "sparse_pages": [],
+  "ticker": "ROST",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925630",
+  "year": 2025
+ },
  "INN:7725024805/2024/1883428": {
   "archive": {
    "retrieved_at": "2026-12-21T03:08:43.604470+00:00",
@@ -5857,6 +9336,88 @@
   "reused": "annual.json",
   "ticker": "DIOD",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924891",
+  "year": 2025
+ },
+ "INN:7725043886/2024/1878607": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:23.467286+00:00",
+   "sha256": "0c41157c4f89753c6dedd7f362866f4d1b7fcc849f340fc2980c0d4a68260cc0",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878607"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:23.467286+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Завод им. И.А.Лихачева",
+  "issuer": "INN:7725043886",
+  "pdf_sha256": "b2bb35397112818d4c66c805e8582536da944996f510d7060ec0baa5e36693d5",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "ZILL",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878607",
+  "year": 2024
+ },
+ "INN:7725043886/2025/1925167": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:22.827103+00:00",
+   "sha256": "4d28375cb5d9b5d3a2413e90a54396300a5347f2d968dde8d7a6081074d50745",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925167"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:22.827103+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "Завод им. И.А.Лихачева",
+  "issuer": "INN:7725043886",
+  "pdf_sha256": "6e1a2f0b2ffbe0de260d63904939d8bee475d3134952fa0c631be9d8ad76f88d",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "ZILL",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925167",
   "year": 2025
  },
  "INN:7726476459/2024/1873470": {
@@ -6512,6 +10073,86 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925210",
   "year": 2025
  },
+ "INN:7736227885/2024/1871835": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:08.385929+00:00",
+   "sha256": "4c210d56db01546199bbbb04a32536d9618fbd70854bc680faf6d12491faf30a",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1871835"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:08.385929+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "Софтлайн",
+  "issuer": "INN:7736227885",
+  "pdf_sha256": "1f5f8663cf723a5f98c9beb9a05f261e9c1e3d0b1c46189786b35e7b5feceb9f",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "SOFL",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1871835",
+  "year": 2024
+ },
+ "INN:7736227885/2025/1917388": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:07.158845+00:00",
+   "sha256": "050c3c2c8d60b7065dd501dfa743c309a3631a19cc3548fffb05468ac73e0c81",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917388"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:07.158845+00:00",
+  "blocked": "IFRS evidence",
+  "eligible": false,
+  "group_name": "Софтлайн",
+  "issuer": "INN:7736227885",
+  "pdf_sha256": "479adf4c5554c3ff05aa09c17b9ab83623b50299331cd09d23a622aa274715d7",
+  "published_at": null,
+  "scope_pages": [
+   6,
+   10,
+   13,
+   14,
+   24,
+   25,
+   28,
+   29
+  ],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   7,
+   9,
+   11,
+   12
+  ],
+  "ticker": "SOFL",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917388",
+  "year": 2025
+ },
  "INN:7740000076/2025/1915109": {
   "archive": {
    "retrieved_at": "2026-12-21T02:34:39.823739+00:00",
@@ -6749,6 +10390,88 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915654",
   "year": 2025
  },
+ "INN:7811038760/2024/1879779": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:27.735128+00:00",
+   "sha256": "381960084a1f8d75044e0c0c119de9daeef4680c3e86328c0e3378d25bf3fcc5",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1879779"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:27.735128+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "ЗВЕЗДА",
+  "issuer": "INN:7811038760",
+  "pdf_sha256": "29ac5db822e855ea33a624346d7287703ed109fcf048c05e391cf1a661abd6fb",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "ZVEZ",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1879779",
+  "year": 2024
+ },
+ "INN:7811038760/2025/1925845": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:26.237500+00:00",
+   "sha256": "bd67d6d53e7f950127bf9cba8cb5c4a053740f5a08e6b4b1b74b5230e1ce68d4",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925845"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:26.237500+00:00",
+  "blocked": "no text layer",
+  "eligible": false,
+  "group_name": "ЗВЕЗДА",
+  "issuer": "INN:7811038760",
+  "pdf_sha256": "1ed3aaf5d3c71faaa07f59f8679afb65d672f74a92ddc1e60638a49673ab15c0",
+  "published_at": null,
+  "scope_pages": [],
+  "sparse_pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ticker": "ZVEZ",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925845",
+  "year": 2025
+ },
  "INN:7831000027/2024/1867696": {
   "archive": {
    "retrieved_at": "2026-12-21T03:08:25.570423+00:00",
@@ -6912,6 +10635,259 @@
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1918359",
   "year": 2025
  },
+ "INN:8401005730/2024/1865537": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:15:51.327533+00:00",
+   "sha256": "15d53a24d1e1e10c0f6521dffaa66ea5003973e12243eeb96be0b2caf16a810c",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1865537"
+  },
+  "attempts": 2,
+  "available_by": "2026-12-21T03:15:51.327533+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "ГМК Норильский Никель",
+  "issuer": "INN:8401005730",
+  "pdf_sha256": "5bbda58d60eb816c40d3394cf7c4f98988b569fca26fb6eed2b7d11f065cef37",
+  "published_at": null,
+  "scope_pages": [
+   6,
+   9,
+   12,
+   14,
+   15,
+   30,
+   31
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   5
+  ],
+  "ticker": "GMKN",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1865537",
+  "year": 2024
+ },
+ "INN:8602067092/2025/1913013": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:41.034131+00:00",
+   "sha256": "035ef9c3493fd85ad4f5778475b56a21b5ff5a79cde29e3936ee1f0e9b530253",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913013"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:41.034131+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Юнипро",
+  "issuer": "INN:8602067092",
+  "pdf_sha256": "dc41a2b48eee627d240b4f38a5bdaf55fa3f570d57f3ec09596faf7983f64ecb",
+  "published_at": null,
+  "scope_pages": [
+   7,
+   10
+  ],
+  "sparse_pages": [
+   3,
+   4,
+   12
+  ],
+  "ticker": "UPRO",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913013",
+  "year": 2025
+ },
+ "INN:8609000160/2024/1878420": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:54.634215+00:00",
+   "sha256": "55b0d188b8ce5f19d6ca344c30915cc4546929165d21d3ea16636d7abd9ea7c4",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878420"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:54.634215+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "ННК-Варьеганнефтегаз",
+  "issuer": "INN:8609000160",
+  "pdf_sha256": "83db72ac75b580a8943cf542b66767be6b8aeff0fd758bfd4576d5fc1418dd93",
+  "primary": {
+   "cfo": 16395,
+   "currency": "RUB",
+   "disclosure": "abridged",
+   "label": "чистые денежные средства, полученные от операционной деятельности",
+   "last_page": 10,
+   "method": "Net operating cash flow before investing section",
+   "page": 10,
+   "previous_cfo": 22652,
+   "scale": 6,
+   "signed_purchases": {},
+   "unit": "миллионах руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   3,
+   11,
+   13,
+   24
+  ],
+  "sparse_pages": [
+   7
+  ],
+  "ticker": "VJGZ",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1878420",
+  "year": 2024
+ },
+ "INN:8609000160/2025/1925418": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:53.617464+00:00",
+   "sha256": "faa3594af3b95134010f61535d93d93f24808e361ae4e6fc19f30f47415b44ff",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925418"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:13:53.617464+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "ННК-Варьеганнефтегаз",
+  "issuer": "INN:8609000160",
+  "pdf_sha256": "0675466cec8a4236a78ef4cf3c634b65a2898135fa349cbd67faa09981009a4f",
+  "primary": {
+   "cfo": 4368,
+   "currency": "RUB",
+   "disclosure": "abridged",
+   "label": "чистые денежные средства, полученные от операционной деятельности",
+   "last_page": 10,
+   "method": "Net operating cash flow before investing section",
+   "page": 10,
+   "previous_cfo": 16395,
+   "scale": 6,
+   "signed_purchases": {},
+   "unit": "миллионах руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   3,
+   11,
+   13,
+   24,
+   31
+  ],
+  "sparse_pages": [
+   7
+  ],
+  "ticker": "VJGZ",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925418",
+  "year": 2025
+ },
+ "INN:9701082537/2024/1877653": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:15:06.014349+00:00",
+   "sha256": "1ddfae6c400be7bb05cb27388aae2429007e6c5abd0188be29e13f4f6387482a",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877653"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:15:06.014349+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "ГТМ",
+  "issuer": "INN:9701082537",
+  "pdf_sha256": "073c0814f9a6d74e94fa2f1f210fd0bcebe469845aafc6d12901f13fb94b546e",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   13,
+   15,
+   16,
+   18,
+   26,
+   27
+  ],
+  "sparse_pages": [
+   8
+  ],
+  "ticker": "GTRK",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877653",
+  "year": 2024
+ },
+ "INN:9702034818/2024/1876186": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:20.675747+00:00",
+   "sha256": "838a85e661c74d12cfa5d6ba116bf303064105a007a8acb107a7636dbf4eab39",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1876186"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:20.675747+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "ПРОМОМЕД",
+  "issuer": "INN:9702034818",
+  "pdf_sha256": "dcf94188e52c0b49cda41ad9be960f9e49fcb140a1e6104e43f5bc3d06468e9b",
+  "primary": {
+   "cfo": 92984,
+   "currency": "RUB",
+   "disclosure": "unclassified",
+   "label": "чистые денежные средства, полученные от / (использованные в) операционной деятельности",
+   "last_page": 13,
+   "method": "Net operating cash flow before investing section",
+   "page": 13,
+   "previous_cfo": -1191102,
+   "scale": 3,
+   "signed_purchases": {},
+   "unit": "тысячах руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   3,
+   4,
+   12,
+   13,
+   14,
+   16,
+   17,
+   19
+  ],
+  "sparse_pages": [],
+  "ticker": "PRMD",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1876186",
+  "year": 2024
+ },
+ "INN:9702034818/2025/1922285": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:19.680741+00:00",
+   "sha256": "ac0cbd12663ff2d97ad4834c1837a0f7b7e714d8cea9119d6c6877557174c1e4",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922285"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:19.680741+00:00",
+  "cfo_check": "within_rounding",
+  "eligible": false,
+  "group_name": "ПРОМОМЕД",
+  "issuer": "INN:9702034818",
+  "pdf_sha256": "9f66e4f755f5da869a195f84f0ee9e6db9ee917b3377014279e7221711ad80a5",
+  "primary": {
+   "cfo": 267427,
+   "currency": "RUB",
+   "disclosure": "unclassified",
+   "label": "чистые денежные средства, полученные от операционной деятельности",
+   "last_page": 13,
+   "method": "Net operating cash flow before investing section",
+   "page": 13,
+   "previous_cfo": 92984,
+   "scale": 3,
+   "signed_purchases": {},
+   "unit": "тысячах руб"
+  },
+  "published_at": null,
+  "scope_pages": [
+   3,
+   4,
+   12,
+   14,
+   16,
+   17,
+   19
+  ],
+  "sparse_pages": [],
+  "ticker": "PRMD",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922285",
+  "year": 2025
+ },
  "INN:9703014282/2024/1870278": {
   "archive": {
    "retrieved_at": "2026-12-21T03:08:55.758912+00:00",
@@ -6982,6 +10958,88 @@
   ],
   "ticker": "ELMT",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921619",
+  "year": 2025
+ },
+ "INN:9703024202/2024/1877257": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:02.096278+00:00",
+   "sha256": "11ae5c73a29f5be90a878284f6b12251cd9ffbed9cdae2d1b0c621d191a0acaa",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877257"
+  },
+  "attempts": 2,
+  "available_by": "2026-12-21T03:13:02.096278+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Сегежа",
+  "issuer": "INN:9703024202",
+  "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   11,
+   12,
+   13,
+   16,
+   22,
+   25
+  ],
+  "sparse_pages": [],
+  "ticker": "SGZH",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877257",
+  "year": 2024
+ },
+ "INN:9703024202/2025/1921802": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:13:00.698775+00:00",
+   "sha256": "18ec03b9c9500d364afafc8fb1b60705cf2d989087289e33a6f8b9bf2c8bdc76",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921802"
+  },
+  "attempts": 2,
+  "available_by": "2026-12-21T03:13:00.698775+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "Сегежа",
+  "issuer": "INN:9703024202",
+  "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+  "published_at": null,
+  "scope_pages": [
+   3,
+   11,
+   12,
+   15,
+   21,
+   23,
+   24,
+   32
+  ],
+  "sparse_pages": [],
+  "ticker": "SGZH",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921802",
+  "year": 2025
+ },
+ "INN:9703103060/2025/1913770": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:14:09.513576+00:00",
+   "sha256": "62a7508e6222d80caa5cf11ae34a9fd81eec76c6cec8fd5ea27debafbc6c08f9",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913770"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:14:09.513576+00:00",
+  "blocked": "ambiguous or missing IFRS cash flow",
+  "eligible": false,
+  "group_name": "ВУШ Холдинг",
+  "issuer": "INN:9703103060",
+  "pdf_sha256": "9a0bdca40793e0d6b0b9aabbf29ebf9e65048fac798c3e1dae0994bc40695502",
+  "published_at": null,
+  "scope_pages": [
+   2,
+   12,
+   20,
+   31
+  ],
+  "sparse_pages": [],
+  "ticker": "WUSH",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913770",
   "year": 2025
  },
  "INN:9704168849/2024/1878441": {
@@ -7228,6 +11286,38 @@
   ],
   "ticker": "DATA",
   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1916694",
+  "year": 2025
+ },
+ "INN:9718077239/2025/1920292": {
+  "archive": {
+   "retrieved_at": "2026-12-21T03:12:13.050293+00:00",
+   "sha256": "4bc09e3226a1d032118c1c7e23570a7b00de151562037ab5b65f6f2c733dc7b6",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920292"
+  },
+  "attempts": 1,
+  "available_by": "2026-12-21T03:12:13.050293+00:00",
+  "blocked": "group name",
+  "eligible": false,
+  "group_name": "iПозитив",
+  "issuer": "INN:9718077239",
+  "pdf_sha256": "32c10070b9535c898098cede6c88f5603abb2861567670e9e7e34681a296fc68",
+  "published_at": null,
+  "scope_pages": [
+   1,
+   3,
+   11,
+   12,
+   13,
+   14,
+   23,
+   25
+  ],
+  "sparse_pages": [
+   6,
+   8
+  ],
+  "ticker": "POSI",
+  "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920292",
   "year": 2025
  },
  "INN:9718151838/2024/1917743": {

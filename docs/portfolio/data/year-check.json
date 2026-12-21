@@ -1,0 +1,192 @@
+[
+  {
+    "ticker": "FEES",
+    "issuer": "INN:4716016979",
+    "original_pdf": "6ed2d574ef05074082d4f0c8d84df820ec218d662ee41dd5f182047f1ab3891e",
+    "later_pdf": "614dcdd0461c7b6953c40c98547526b6c64d76f112442aa9bc84dcb69c5a10be",
+    "original": [
+      462102,
+      6,
+      "RUB"
+    ],
+    "comparative": [
+      462102,
+      6,
+      "RUB"
+    ],
+    "check": "same",
+    "perimeter_verified": false,
+    "eligible": false
+  },
+  {
+    "ticker": "SIBN",
+    "issuer": "INN:5504036333",
+    "original_pdf": "b41bb1f9eca8f98904bcd779fd89b9c9b5e91f9a140caba3ae2e01c57f0b7c0a",
+    "later_pdf": "7816130b3affacbb8c2afedbf04341a7edb04dace72791f9a1cc41875f3a6209",
+    "original": [
+      823777,
+      6,
+      "RUB"
+    ],
+    "comparative": [
+      823777,
+      6,
+      "RUB"
+    ],
+    "check": "same",
+    "perimeter_verified": false,
+    "eligible": false
+  },
+  {
+    "ticker": "OZPH",
+    "issuer": "INN:6320080729",
+    "original_pdf": "54d70938971c4bce795f226e9da950421a98d61140df1f9279351b996bc93421",
+    "later_pdf": "09ee01abd739a793abc1251043c50b875850321e71b2b389edc2c015f843c3fd",
+    "original": [
+      5829550,
+      3,
+      "RUB"
+    ],
+    "comparative": [
+      5829552,
+      3,
+      "RUB"
+    ],
+    "check": "difference",
+    "perimeter_verified": false,
+    "eligible": false
+  },
+  {
+    "ticker": "MSNG",
+    "issuer": "INN:7705035012",
+    "original_pdf": "bbec55970cf6f914dab840eae34447dd27c00f30c15dc403a75cb7eb04d9fd78",
+    "later_pdf": "366f715ca2fe2d28732e9c9fd9cc51d31fcf5b94342d9fd243ff377ffbce8602",
+    "original": [
+      18050,
+      6,
+      "RUB"
+    ],
+    "comparative": [
+      18050,
+      6,
+      "RUB"
+    ],
+    "check": "same",
+    "perimeter_verified": false,
+    "eligible": false
+  },
+  {
+    "ticker": "GCHE",
+    "issuer": "INN:7718560636",
+    "original_pdf": "43129e966a11790d5e9099894397bd82a8beda4ab249b787a0f46c25addeada8",
+    "later_pdf": "86e4582e21bc4e1994a7ec5255100a15261bdddfc224e145eb5ca76e89b56517",
+    "original": [
+      31520,
+      6,
+      "RUB"
+    ],
+    "comparative": [
+      31520,
+      6,
+      "RUB"
+    ],
+    "check": "same",
+    "perimeter_verified": false,
+    "eligible": false
+  },
+  {
+    "ticker": "APTK",
+    "issuer": "INN:7722266450",
+    "original_pdf": "a6153464b5c8cea5609f5411319120002274337e46ccef92e7fe2ce2b6201d57",
+    "later_pdf": "65b5fc6f132bad289cc7fce5c80b8578bf92acbf2f4150666bf6049450bd9770",
+    "original": [
+      6492,
+      6,
+      "RUB"
+    ],
+    "comparative": [
+      6492,
+      6,
+      "RUB"
+    ],
+    "check": "same",
+    "perimeter_verified": false,
+    "eligible": false
+  },
+  {
+    "ticker": "ROST",
+    "issuer": "INN:7722514880",
+    "original_pdf": "6662eae56aefbe2629e4b18cdebe872cdf82ad80d923b706c66bbbfc5999f699",
+    "later_pdf": "699ca483820f4865e48214252dc69cbdb78ba8a842be8f9d7392078e3de60e0c",
+    "original": [
+      982880,
+      3,
+      "RUB"
+    ],
+    "comparative": [
+      982880,
+      3,
+      "RUB"
+    ],
+    "check": "same",
+    "perimeter_verified": false,
+    "eligible": false
+  },
+  {
+    "ticker": "PHOR",
+    "issuer": "INN:7736216869",
+    "original_pdf": "aa6e0554010e94303bcc234dbe15a5fe1aaea8b945e7b441167710208225b8d9",
+    "later_pdf": "c5600649416af90606706c73d62b4f2741a68e42dbf7216f2b6ee501bfaa09e6",
+    "original": [
+      92717,
+      6,
+      "RUB"
+    ],
+    "comparative": [
+      92717,
+      6,
+      "RUB"
+    ],
+    "check": "same",
+    "perimeter_verified": false,
+    "eligible": false
+  },
+  {
+    "ticker": "VJGZ",
+    "issuer": "INN:8609000160",
+    "original_pdf": "83db72ac75b580a8943cf542b66767be6b8aeff0fd758bfd4576d5fc1418dd93",
+    "later_pdf": "0675466cec8a4236a78ef4cf3c634b65a2898135fa349cbd67faa09981009a4f",
+    "original": [
+      16395,
+      6,
+      "RUB"
+    ],
+    "comparative": [
+      16395,
+      6,
+      "RUB"
+    ],
+    "check": "same",
+    "perimeter_verified": false,
+    "eligible": false
+  },
+  {
+    "ticker": "PRMD",
+    "issuer": "INN:9702034818",
+    "original_pdf": "dcf94188e52c0b49cda41ad9be960f9e49fcb140a1e6104e43f5bc3d06468e9b",
+    "later_pdf": "9f66e4f755f5da869a195f84f0ee9e6db9ee917b3377014279e7221711ad80a5",
+    "original": [
+      92984,
+      3,
+      "RUB"
+    ],
+    "comparative": [
+      92984,
+      3,
+      "RUB"
+    ],
+    "check": "same",
+    "perimeter_verified": false,
+    "eligible": false
+  }
+]
