@@ -94,3 +94,28 @@ def plan(quotes, verified, news, now):
         unique.setdefault(verified[a.instrument]["issuer_key"], a)
     target = construct_target(list(unique.values()), now, max_positions=50)
     return target.positions, neutral, decisions
+
+
+def research_check(ticker,issuer,quotes,rows,news,now):
+    """Apply the paper gates without calling allocation, book or execution."""
+    from ..fundamentals.common_valuation_horizon import hypothetical_total_return
+    blocked=[]
+    q=quotes.get(ticker)
+    r=rows.get(ticker)
+    try:
+        if not q or not eligible(q,now):
+            blocked.append("market")
+        if not r or r.get("approved") is not True:
+            blocked.append("independent_review")
+        if news.get("complete") is not True or not fresh(news.get("at"),now,21600):
+            blocked.append("news_gap")
+        elif ticker in news["watch"]:
+            blocked.append("news_review")
+        if blocked:
+            return dict(blocked=blocked,expected_return=None)
+        evaluate(ticker,issuer,q,r,now)
+        price=(metric(q,"bid")+metric(q,"ask"))/2
+        value=hypothetical_total_return(price,metric(r,"value_12m"),metric(r,"dividend_ps"))
+        return dict(blocked=[],expected_return=str(value))
+    except (ValueError,TypeError,KeyError,ArithmeticError,AttributeError) as exc:
+        return dict(blocked=blocked+[str(exc) if isinstance(exc,ValueError) else "invalid_input"],expected_return=None)

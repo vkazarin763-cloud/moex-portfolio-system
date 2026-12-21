@@ -8,6 +8,8 @@ from portfolio_engine.fundamentals.integrated_issuer_research import load,index
 
 # Qualitative channels to investigate, not measured exposures or signed betas.
 CHANNELS={
+    "utility":("tariffs","capital_investment","refinancing"),
+    "holding":("subsidiary_values","holding_discount","parent_debt"),
     "oil_gas":("commodity_prices","fx","tax_regime","refinancing"),
     "gold_mining":("gold_price","fx","production_costs","refinancing"),
     "metals":("commodity_prices","fx","production_costs","refinancing"),
@@ -41,10 +43,8 @@ def common_shock_pnl(weights,scenario_returns):
     return {"gross_exposure":str(sum(map(abs,w.values()))),"net_exposure":str(sum(w.values())),
         "hypothetical_pnl_fraction_of_nav":str(sum(w[k]*r[k] for k in w))}
 
-def main():
-    d,h=load("integrated_issuer_research.json")
+def build(d,h,now):
     rows=index(d["rows"])
-    now=datetime.now(timezone.utc)
     age=(now-datetime.fromisoformat(d["observed_at"])).total_seconds()
     if not 0<=age<=86400: raise ValueError("Research snapshot stale")
     output=[]; factors={}; all_gaps=Counter()
@@ -92,6 +92,13 @@ def main():
           "Conditional value ranges do not represent verified fair values, expected returns or comparable uncertainty intervals.",
           "No common macro scenario with issuer total returns exists yet. Do not aggregate unrelated company-specific stress cases.",
           "No target position count, long/short ratio, allocation, or orders. Missing market eligibility and validated valuations block assessment."]}
+    return out
+
+
+def main():
+    d,h=load("integrated_issuer_research.json")
+    out=build(d,h,datetime.now(timezone.utc))
+    counts,output,shared=out["counts"],out["rows"],out["common_factor_dependencies"]
     Path("portfolio_research_engine.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
     lines=["# Портфельное исследование","",str(counts),"","| Эмитент | Отрасль | Условный диапазон, руб./акцию |","|---|---|---|"]
     for r in output:
