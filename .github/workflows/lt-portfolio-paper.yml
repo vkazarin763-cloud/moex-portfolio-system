@@ -61,3 +61,29 @@ jobs:
         run: python -m portfolio_engine.paper.run "$MODE"
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+  annual-evidence:
+    if: github.ref == 'refs/heads/main' && (github.event.schedule == '19 5 * * 1' || inputs.mode == 'research')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '5fbc86bbf917c48b3a9ad7552fdeadba05eb9386'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install requests openpyxl
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+      - run: python -m portfolio_engine.cashflows.annual --weekly --cache "$RUNNER_TEMP/annual-cache" --output annual-week.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lt-annual-${{ github.run_id }}-${{ github.run_attempt }}
+          path: annual-week.json
+          if-no-files-found: error
+          retention-days: 30
