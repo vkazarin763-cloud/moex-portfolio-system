@@ -1,0 +1,156 @@
+"""Public annual tables and linked issuer archives. No credentials, no trading state."""
+import argparse
+from datetime import datetime, timezone
+from decimal import Decimal
+from hashlib import sha256
+from html import unescape
+import json
+from pathlib import Path
+import re
+import time
+
+import requests
+
+from ..paper.market import checkpoint
+
+IF = "https://investfuture.ru/financials/"
+FILE = "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid="
+EM = "https://investemika.ru/"
+LABELS = {"Опер.денежный поток":"cfo","CAPEX":"capex","FCF":"reported_fcf","Выручка":"revenue"}
+UNITS = {"млрд руб":("RUB",9),"млн руб":("RUB",6),"млн $":("USD",6),"млрд $":("USD",9)}
+
+
+def roster():
+    return {t:g for g in checkpoint()["identity"]["issuer_groups"] for t in g["tickers"]}
+
+
+def clean(fragment):
+    return " ".join(unescape(re.sub(r"<[^>]*>","",fragment)).split())
+
+
+def table_rows(html):
+    return [re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>",row,re.S)
+            for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>",html,re.S)]
+
+
+def numeric(raw):
+    s = raw.replace(" ","").replace(",",".").replace("−","-")
+    if not re.fullmatch(r"-?\d+(?:\.\d+)?",s):
+        return None
+    return Decimal(s)
+
+
+def parse_if(html, ticker, standard, year):
+    label = {"msfo":"МСФО","rsbu":"РСБУ"}[standard]
+    tables = [t for t in re.findall(r"<table\b[^>]*>(.*?)</table>",html,re.S)
+              if clean(t).startswith(f"{label}: {ticker}, {year} год")]
+    if len(tables)!=1:
+        raise ValueError("annual table identity")
+    header,*body = table_rows(tables[0])
+    if list(map(clean,header))[:4] != ["Показатель","Единицы",f"{year} год",f"{year-1} год"]:
+        raise ValueError("period headers")
+    fields = {}
+    for cells in body:
+        if len(cells)!=len(header):
+            continue
+        name = clean(cells[0]).split(",")[0].strip()
+        if name in (*LABELS,"Финансовый отчет","Дата отчета","Валюта отчета"):
+            if name in fields:
+                raise ValueError("ambiguous row")
+            fields[name]=cells
+    records=[]
+    for col,yr in ((2,year),(3,year-1)):
+        rec=dict(ticker=ticker,year=yr,standard=standard,metrics={},published_at=None,
+                 report_date=None,document=None,eligible=False)
+        if "Дата отчета" in fields:
+            dt=clean(fields["Дата отчета"][col])
+            if re.fullmatch(r"\d{2}\.\d{2}\.\d{4}",dt):
+                rec["report_date"]=datetime.strptime(dt,"%d.%m.%Y").date().isoformat()
+        currency=clean(fields["Валюта отчета"][col]) if "Валюта отчета" in fields else None
+        if "Финансовый отчет" in fields:
+            ids=re.findall('href="'+re.escape(FILE)+r'([0-9]+)"',fields["Финансовый отчет"][col])
+            if len(ids)==1:
+                rec["document"]=FILE+ids[0]
+        for field,key in LABELS.items():
+            if field not in fields:
+                continue
+            cells=fields[field]
+            unit=clean(cells[1])
+            v=numeric(clean(cells[col]))
+            if unit not in UNITS or v is None or currency!=UNITS[unit][0]:
+                continue
+            rec["metrics"][key]=dict(value=str(v),unit=unit,currency=currency,
+                                      scale=UNITS[unit][1],method="InvestFuture / "+field)
+        records.append(rec)
+    return records
+
+
+class Cache:
+    def __init__(self, path):
+        self.path=path
+        self.path.mkdir(exist_ok=True,parents=True)
+        self.disabled=set()
+        self.session=requests.Session()
+        self.last=0
+
+    def read(self,url):
+        if not (re.fullmatch(re.escape(IF)+r"[a-z0-9-]+/reports/(msfo|rsbu)/20\d\d",url)
+                or re.fullmatch(re.escape(FILE)+r"\d+",url)
+                or re.fullmatch(re.escape(EM)+r"[a-z0-9_]*",url)):
+            raise ValueError("unsupported source")
+        key=sha256(url.encode()).hexdigest()
+        meta=self.path/(key+".json")
+        if meta.exists():
+            info=json.loads(meta.read_text())
+            raw=(self.path/key).read_bytes()
+            if info["url"] != url or sha256(raw).hexdigest()!=info["sha256"]:
+                raise ValueError("invalid cache")
+            return raw,info
+        host=url.split("/")[2]
+        if host in self.disabled:
+            raise RuntimeError("deferred")
+        time.sleep(max(0,1.1-time.monotonic()+self.last))
+        self.last=time.monotonic()
+        limit=35_000_000 if url.startswith(FILE) else 3_000_000
+        with self.session.get(url,timeout=(8,25),stream=True,allow_redirects=False) as r:
+            if r.status_code in (401,403,429):
+                self.disabled.add(host)
+            if r.status_code!=200:
+                raise RuntimeError("HTTP "+str(r.status_code))
+            raw=bytearray()
+            for chunk in r.iter_content(65536):
+                raw.extend(chunk)
+                if len(raw)>limit:
+                    raise ValueError("oversized")
+        if not raw or (url.startswith(FILE) and not raw.startswith((b"PK",b"%PDF-"))):
+            raise ValueError("unexpected file type")
+        info=dict(url=url,sha256=sha256(raw).hexdigest(),retrieved_at=datetime.now(timezone.utc).isoformat())
+        (self.path/key).write_bytes(raw)
+        meta.write_text(json.dumps(info))
+        return raw,info
+
+
+def fetch(cache, tickers, year, documents):
+    known=roster()
+    if not 1<=len(tickers)<=30 or len(set(tickers))!=len(tickers) or not set(tickers)<=known.keys():
+        raise ValueError("outside bounded inventory")
+    for standard in ("msfo","rsbu"):
+        for ticker in tickers:
+            try:
+                raw,_=cache.read(IF+f"{ticker.lower()}/reports/{standard}/{year}")
+                record=parse_if(raw.decode(),ticker,standard,year)[0]
+                if documents and record["document"]:
+                    cache.read(record["document"])
+                print(standard,ticker,len(record["metrics"]),bool(record["document"]),flush=True)
+            except (ValueError,RuntimeError,requests.RequestException) as exc:
+                print(standard,ticker,str(exc) if type(exc) is RuntimeError else type(exc).__name__,flush=True)
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--cache",type=Path,required=True)
+    parser.add_argument("--year",type=int,required=True)
+    parser.add_argument("--documents",action="store_true")
+    parser.add_argument("tickers",nargs="+")
+    args=parser.parse_args()
+    fetch(Cache(args.cache),args.tickers,args.year,args.documents)
