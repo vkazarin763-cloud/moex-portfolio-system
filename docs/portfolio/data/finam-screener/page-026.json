@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:53:33+00:00",
+  "offset": 260,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjI3MH0:1xfiVp:JzFqglzD6WYNqjon22zukGyRJDowRE9F-paZSy2Wk4k",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 81952,
+        "ticker": "UFOSP",
+        "name": "ПАО \"Уфаоргсинтез\"",
+        "slug": "MOEX:UFOSP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 776890142,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": 2237748000,
+      "price_fcf": null,
+      "net_debt": -490000,
+      "netdebt_ebitda": null,
+      "revenue": 27975271000,
+      "net_income": 3435162000
+    },
+    {
+      "asset": {
+        "security_id": 16457,
+        "ticker": "VGSBP",
+        "name": "ПАО \"Волгоградэнергосбыт\"",
+        "slug": "MOEX:VGSBP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 776816643,
+      "pe_ratio": 2.22,
+      "roe": 124.12,
+      "fcf": 829976000,
+      "price_fcf": 6.19,
+      "net_debt": -2195849000,
+      "netdebt_ebitda": -0.79,
+      "revenue": 38907188000,
+      "net_income": 2314678000
+    },
+    {
+      "asset": {
+        "security_id": 70,
+        "ticker": "SAGOP",
+        "name": "ПАО \"Самараэнерго\"",
+        "slug": "MOEX:SAGOP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 773627101,
+      "pe_ratio": 3.88,
+      "roe": 19.81,
+      "fcf": 325590000,
+      "price_fcf": 25.66,
+      "net_debt": -5750300000,
+      "netdebt_ebitda": -2.37,
+      "revenue": 55268574000,
+      "net_income": 2154555000
+    },
+    {
+      "asset": {
+        "security_id": 81906,
+        "ticker": "KRKOP",
+        "name": "ПАО ТКЗ \"Красный котельщик\"",
+        "slug": "MOEX:KRKOP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 766307080,
+      "pe_ratio": 2.17,
+      "roe": 35.38,
+      "fcf": 2814648000,
+      "price_fcf": 3.91,
+      "net_debt": -3212272000,
+      "netdebt_ebitda": -0.52,
+      "revenue": 20347953000,
+      "net_income": 5078632000
+    },
+    {
+      "asset": {
+        "security_id": 16284,
+        "ticker": "KTSB",
+        "name": "АО \"Костромская сбытовая компания\", АО \"КСК\"",
+        "slug": "MOEX:KTSB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 761242598,
+      "pe_ratio": 10.31,
+      "roe": 9.81,
+      "fcf": 341639000,
+      "price_fcf": 1.62,
+      "net_debt": -48659000,
+      "netdebt_ebitda": -0.58,
+      "revenue": 9302063000,
+      "net_income": 53756000
+    },
+    {
+      "asset": {
+        "security_id": 511,
+        "ticker": "KROTP",
+        "name": "ПАО \"Красный Октябрь\"",
+        "slug": "MOEX:KROTP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 750545441,
+      "pe_ratio": 6.97,
+      "roe": 16.73,
+      "fcf": 805252000,
+      "price_fcf": 15.76,
+      "net_debt": 3035371000,
+      "netdebt_ebitda": 1.79,
+      "revenue": 26264315000,
+      "net_income": 1823637000
+    },
+    {
+      "asset": {
+        "security_id": 19915,
+        "ticker": "ARSA",
+        "name": "ПАО \"УК \"Арсагера\"",
+        "slug": "MOEX:ARSA",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 747855676,
+      "pe_ratio": -1013.64,
+      "roe": -0.36,
+      "fcf": 21392000,
+      "price_fcf": 36.06,
+      "net_debt": -354000,
+      "netdebt_ebitda": null,
+      "revenue": 76907000,
+      "net_income": -761000
+    },
+    {
+      "asset": {
+        "security_id": 4929336,
+        "ticker": "KLOG",
+        "name": "АО \"Газпром газораспределение Калуга\"",
+        "slug": "MOEX:KLOG",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 747473870,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 81887,
+        "ticker": "IGSTP",
+        "name": "ПАО \"Ижсталь\"",
+        "slug": "MOEX:IGSTP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 725995200,
+      "pe_ratio": -5.5,
+      "roe": -7.59,
+      "fcf": -941732000,
+      "price_fcf": -3.81,
+      "net_debt": 10547485000,
+      "netdebt_ebitda": 22.63,
+      "revenue": 24393648000,
+      "net_income": -653648000
+    },
+    {
+      "asset": {
+        "security_id": 4929346,
+        "ticker": "SEMP",
+        "name": "ОАО СМП",
+        "slug": "MOEX:SEMP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 714798050,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
