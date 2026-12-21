@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:51:58+00:00",
+  "offset": 140,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjE1MH0:1xfiUI:CTcC_t4HhQYiozE85SRfghuguvzZJ2BLMiDoc2wb2l4",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 18382,
+        "ticker": "TGKA",
+        "name": "ПАО \"ТГК-1\"",
+        "slug": "MOEX:TGKA",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 16396368386,
+      "pe_ratio": 10.93,
+      "roe": 1.17,
+      "fcf": -8605000000,
+      "price_fcf": -2,
+      "net_debt": 37208000000,
+      "netdebt_ebitda": 2.28,
+      "revenue": 125006000000,
+      "net_income": 1544000000
+    },
+    {
+      "asset": {
+        "security_id": 19095,
+        "ticker": "WTCM",
+        "name": "ПАО \"ЦМТ\"",
+        "slug": "MOEX:WTCM",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 16136700000,
+      "pe_ratio": 3.59,
+      "roe": 8.27,
+      "fcf": 1517996000,
+      "price_fcf": 12.09,
+      "net_debt": -8287193000,
+      "netdebt_ebitda": -1.92,
+      "revenue": 10105406000,
+      "net_income": 5104318000
+    },
+    {
+      "asset": {
+        "security_id": 16908,
+        "ticker": "PMSB",
+        "name": "ПАО \"Пермэнергосбыт\"",
+        "slug": "MOEX:PMSB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 14984095248,
+      "pe_ratio": 8.62,
+      "roe": 70.43,
+      "fcf": 2067000000,
+      "price_fcf": 9.85,
+      "net_debt": -2393000000,
+      "netdebt_ebitda": -0.88,
+      "revenue": 63611000000,
+      "net_income": 2363000000
+    },
+    {
+      "asset": {
+        "security_id": 5265449,
+        "ticker": "APRI",
+        "name": "ПАО \"АПРИ\"",
+        "slug": "MOEX:APRI",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 14958039899,
+      "pe_ratio": 10.81,
+      "roe": 15.24,
+      "fcf": -15441961000,
+      "price_fcf": -0.95,
+      "net_debt": 54184879000,
+      "netdebt_ebitda": 5.79,
+      "revenue": 27658890000,
+      "net_income": 1389576000
+    },
+    {
+      "asset": {
+        "security_id": 21018,
+        "ticker": "MTLR",
+        "name": "ПАО \"Мечел\"",
+        "slug": "MOEX:MTLR",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 14473733803,
+      "pe_ratio": -0.25,
+      "roe": 37.08,
+      "fcf": 32116000000,
+      "price_fcf": 0.61,
+      "net_debt": 263475000000,
+      "netdebt_ebitda": -65.67,
+      "revenue": 252036000000,
+      "net_income": -82429000000
+    },
+    {
+      "asset": {
+        "security_id": 928412,
+        "ticker": "ETLN",
+        "name": "МКПАО \"Эталон Груп\"",
+        "slug": "MOEX:ETLN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 14065909567,
+      "pe_ratio": -0.58,
+      "roe": -92.02,
+      "fcf": -83483000000,
+      "price_fcf": -0.18,
+      "net_debt": 188810000000,
+      "netdebt_ebitda": 8.03,
+      "revenue": 130657000000,
+      "net_income": -26566000000
+    },
+    {
+      "asset": {
+        "security_id": 81918,
+        "ticker": "ZILL",
+        "name": "АМО ЗИЛ",
+        "slug": "MOEX:ZILL",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 14031299550,
+      "pe_ratio": 3.91,
+      "roe": 8.29,
+      "fcf": -2791403000,
+      "price_fcf": -5.06,
+      "net_debt": -24031421000,
+      "netdebt_ebitda": -4.12,
+      "revenue": 15881620000,
+      "net_income": 3939424000
+    },
+    {
+      "asset": {
+        "security_id": 2135775,
+        "ticker": "SMLT",
+        "name": "ПАО \"ГК \"Самолет\"",
+        "slug": "MOEX:SMLT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 13221088162,
+      "pe_ratio": -0.51,
+      "roe": -114.87,
+      "fcf": -152015000000,
+      "price_fcf": -0.09,
+      "net_debt": 764221000000,
+      "netdebt_ebitda": 0.94,
+      "revenue": 313297000000,
+      "net_income": -26423000000
+    },
+    {
+      "asset": {
+        "security_id": 21007,
+        "ticker": "SUMZ",
+        "name": "АО \"СУМЗ\"",
+        "slug": "MOEX:SUMZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 13159632864,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 20309,
+        "ticker": "MRKZ",
+        "name": "ПАО \"Россети Северо-Запад\"",
+        "slug": "MOEX:MRKZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 12682056223,
+      "pe_ratio": 2.06,
+      "roe": 23.02,
+      "fcf": -4784123000,
+      "price_fcf": -2.69,
+      "net_debt": 5047622000,
+      "netdebt_ebitda": 0.32,
+      "revenue": 81355700000,
+      "net_income": 6250151000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
