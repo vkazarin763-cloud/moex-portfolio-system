@@ -37309,6 +37309,119 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1940604": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "гмк норильский никель",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:8401005730",
+   "issues": [
+    "duplicate:profit"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 8,
+     "scale": 6,
+     "value": 2568418
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 8,
+     "scale": 6,
+     "value": 149031
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of intangibles,ppe",
+     "scale": 6,
+     "value": 106454
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежные средства, полученные от операционной деятельности, нетто",
+     "page": 9,
+     "prior": 218002,
+     "scale": 6,
+     "value": 188239
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 812395
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 6,
+     "value": 81785
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 9,
+     "prior": -1514,
+     "scale": 6,
+     "value": -2783
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 8,
+     "scale": 6,
+     "value": 1392394
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 8,
+     "scale": 6,
+     "value": 462295
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 9,
+     "prior": -94469,
+     "scale": 6,
+     "value": -103671
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "итого выручка",
+     "page": 6,
+     "prior": 561115,
+     "scale": 6,
+     "value": 632669
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 8,
+     "scale": 6,
+     "value": 350100
+    }
+   },
+   "pdf_sha256": "4301079a5aa76b0513d3f229a4591e5f074e2765e0f41d921e461c14b85d4eb6",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T23:50:41.333117+00:00",
+    "sha256": "3aae19a60883b7313dce78ad218d9c7396085abbead589149bb64487c209e1fb",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1940604"
+   },
+   "ticker": "GMKN",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1940945": {
    "approved": false,
    "attempts": 1,
@@ -37480,6 +37593,76 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942424"
    },
    "ticker": "CNRU",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1942595": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "хэдхантер",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:3900016369",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 5,
+     "scale": 3,
+     "value": 29018379
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 5,
+     "scale": 3,
+     "value": 7788118
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 5,
+     "scale": 3,
+     "value": 9867965
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 8,
+     "prior": -196254,
+     "scale": 3,
+     "value": -186222
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 5,
+     "scale": 3,
+     "value": 19150414
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 8,
+     "prior": -112431,
+     "scale": 3,
+     "value": -1107323
+    }
+   },
+   "pdf_sha256": "86fcc91bb36bd438a6039345b67654d16abe3652db8b0e3e57bf59b9a25c3826",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T23:50:43.546486+00:00",
+    "sha256": "0c521c6ccd70451f1aab214dd44b233946363b4db797f43a2dd3e9433e084f3e",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942595"
+   },
+   "ticker": "HEAD",
    "version": 1,
    "year": 2026
   },
@@ -37731,6 +37914,210 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942955"
    },
    "ticker": "ASTR",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1942980": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "хэндерсон фэшн групп",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:5047265516",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 7,
+     "prior": -133614,
+     "scale": 3,
+     "value": -56543
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 7,
+     "prior": -1444331,
+     "scale": 3,
+     "value": -1259913
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 6,
+     "prior": 964311,
+     "scale": 3,
+     "value": 452839
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 6,
+     "prior": 10814084,
+     "scale": 3,
+     "value": 11203599
+    }
+   },
+   "pdf_sha256": "90450b472a7169edf865188a161d4dd4e9eb5b892e4defba2bc67b53e7fcf82a",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T23:50:44.968513+00:00",
+    "sha256": "6aed5b71b44eb80d14a9ab1cfb61f339635dee280ca5b1cc2f96695181ed0917",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942980"
+   },
+   "ticker": "HNFG",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943033": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "черкизово",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7718560636",
+   "issues": [
+    "duplicate:equity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 359426
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 6,
+     "value": 16044
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of intangibles,ppe",
+     "scale": 6,
+     "value": 9218
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства, полученные от операционной деятельности",
+     "page": 10,
+     "prior": 7729,
+     "scale": 6,
+     "value": 19820
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 149225
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 6,
+     "value": 10602
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 10,
+     "prior": -501,
+     "scale": 6,
+     "value": -962
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 8,
+     "scale": 6,
+     "value": 204226
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 8,
+     "scale": 6,
+     "value": 77541
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 10,
+     "prior": -10199,
+     "scale": 6,
+     "value": -8256
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 6,
+     "prior": 136859,
+     "scale": 6,
+     "value": 141597
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 8,
+     "scale": 6,
+     "value": 71684
+    }
+   },
+   "pdf_sha256": "63674636432dec5b24b0ff0576bef5e9be8f7895e260b7def8456172f840c5b6",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T23:50:33.358027+00:00",
+    "sha256": "0aca816ec0b0e9fd575c30e52b5228a8510fdbe5b106c4181dfede904f14c86d",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943033"
+   },
+   "ticker": "GCHE",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943059": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7705821841",
+   "issues": [
+    "identity",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     9
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "ba347e0cc581223731a34bb31107dd21e09591fdb2d40e7da4b1312179d12c0b",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T23:50:27.070980+00:00",
+    "sha256": "4a18d5536c63c3a317efa89c4ff4d8a093258d4921bc5d6fa56d7aaacad682a2",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943059"
+   },
+   "ticker": "GAZT",
    "version": 1,
    "year": 2026
   },
@@ -38255,6 +38642,75 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943303": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "русгидро",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:2460066195",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 4,
+     "scale": 6,
+     "value": 1885179
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 4,
+     "scale": 6,
+     "value": 74933
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 4,
+     "scale": 6,
+     "value": 763079
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 4,
+     "scale": 6,
+     "value": 1122100
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные заемные средства",
+     "page": 4,
+     "scale": 6,
+     "value": 577590
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 7,
+     "prior": -101494,
+     "scale": 6,
+     "value": -122869
+    }
+   },
+   "pdf_sha256": "ae6096cc6adea176d7050d540ff5c9ee058e7f9a7a8a002644618e898db54015",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T23:50:46.839406+00:00",
+    "sha256": "ae5585041e7087d6358338e41045edebde18fd85387f24414921a6b3ee0fee6e",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943303"
+   },
+   "ticker": "HYDR",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943313": {
    "approved": false,
    "attempts": 1,
@@ -38364,6 +38820,34 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943356"
    },
    "ticker": "BLNG",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943390": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "юнайтед медикал груп",
+    "inn": null
+   },
+   "ifrs_indicator": false,
+   "issuer": "INN:3900020125",
+   "issues": [
+    "standard",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "5fa622041181cb0d937e96ab6b7dc8528d92b53f7c53ff505f42e5d30c00c08b",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T23:50:39.506779+00:00",
+    "sha256": "fab6437788222f899c92c048c534c9ee9b29d6c60325f65440a82ce023f67bb3",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943390"
+   },
+   "ticker": "GEMC",
    "version": 1,
    "year": 2026
   },
@@ -38740,6 +39224,40 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943524": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "глоракс",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:9729387137",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за отчетный год",
+     "page": 6,
+     "prior": 2334659,
+     "scale": 3,
+     "value": 1596777
+    }
+   },
+   "pdf_sha256": "d0c8b218fc0d361141e0e4aa4b4eb4594cc754339c05b403f500975064e6c504",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T23:50:40.408959+00:00",
+    "sha256": "fbd3581f9155afd92fd3632d1fa90333c8800f613758d060e9b796193afc024b",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943524"
+   },
+   "ticker": "GLRX",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943529": {
    "approved": false,
    "attempts": 1,
@@ -38954,6 +39472,47 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943601"
    },
    "ticker": "AMEZ",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943705": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:9701082537",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "profit": {
+     "currency": "RUB",
+     "label": "убыток за период",
+     "page": 4,
+     "prior": -1191177,
+     "scale": 3,
+     "value": -639827
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 4,
+     "prior": 2183720,
+     "scale": 3,
+     "value": 1126796
+    }
+   },
+   "pdf_sha256": "31ffc8ba86f25320fd273c5e5fc95390d4c9c4d778a65ee6ef5dcbf440c28e3f",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T23:50:42.427961+00:00",
+    "sha256": "d01d3d85dc8fe719e7f9c59a29c84ff45b50baf145a53673a92434fd2d6504f1",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943705"
+   },
+   "ticker": "GTRK",
    "version": 1,
    "year": 2026
   },
@@ -39459,6 +40018,75 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951331"
    },
    "ticker": "DELI",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1951332": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "русгидро",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:2460066195",
+   "issues": [],
+   "lane": "interim",
+   "months": 9,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 3,
+     "scale": 6,
+     "value": 1986331
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 3,
+     "scale": 6,
+     "value": 92543
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 3,
+     "scale": 6,
+     "value": 782045
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 3,
+     "scale": 6,
+     "value": 1204286
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные заемные средства",
+     "page": 3,
+     "scale": 6,
+     "value": 665261
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 6,
+     "prior": -153575,
+     "scale": 6,
+     "value": -183301
+    }
+   },
+   "pdf_sha256": "b520cb492f2da06a9820059caf8154bab05eab3434b76f9361f6a9c6d2d399cc",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T23:50:45.560910+00:00",
+    "sha256": "874668bf3c94f118cb69091d7337768c075fa96ea493a5e873efcd0a9e1511d5",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951332"
+   },
+   "ticker": "HYDR",
    "version": 1,
    "year": 2026
   },
