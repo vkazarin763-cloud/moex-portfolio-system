@@ -98,3 +98,17 @@ python3 -S -m portfolio_engine.cashflows.preflight ../lt-state/progress.json
 
 ## После активации 369e7bb6
 Проверка очереди из корня пилота с актуальной копией ветки состояния выполняется командой python3 -S -m portfolio_engine.cashflows.preflight ../lt-state/progress.json. При work=false тяжёлая обработка пропускается. Для сокращения пустых запусков после исчерпания исходных заданий подготовлен [16a33c2d](https://github.com/vkazarin763-cloud/moex-portfolio-system/compare/main...portfolio/queue-maintenance-v1). Меняет только cron на 03:53 и 15:53 UTC ежедневно. Два запуска дают до 20 проверок карточек в день при 217 группах и интервале обновления 14 дней. До переноса получить отдельное согласование, сверить актуальный main и отсутствие незавершённых исходных заданий. Автоматического изменения cron в разрешённой версии нет.
+
+## Единый исследовательский цикл
+Рабочая ветка portfolio/research-cycle-v1 от d050781b. Из корня репозитория в окружении Python 3.12 c requests и openpyxl получить актуальную копию ветки состояния. Не смешивать её с рабочим деревом модели.
+
+```bash
+git fetch origin portfolio/financial-state-v2
+git show FETCH_HEAD:progress.json > /tmp/portfolio-progress.json
+git rev-parse FETCH_HEAD
+python -m portfolio_engine.fundamentals.portfolio_readiness --state /tmp/portfolio-progress.json --output /tmp/portfolio-readiness.json
+```
+
+Допустим аргумент --market с путём к current_market_cycle.json из успешного запуска portfolio-research-scheduled.yml. Без аргумента используется датированный снимок. После 24 часов макроконтекст исключается. При несовпадении источника, ИНН или состава групп следует проверить новый снимок до возобновления расчётов. Перед повторным использованием отчёта убедиться в доверенном происхождении файла. Результат записывается атомарно. В нём нет книги, токенов, команд брокеру или сырых новостей.
+
+В GitHub Actions задание linked в portfolio-readiness.yml берёт финансовую ветку и последний успешный рыночный артефакт main. Работает на push соответствующих путей исследовательской ветки. Задержка расписания не меняет момент наблюдения. Кеш аналитики хранится отдельно от первичных данных. Снимок и SHA состояния доступны 30 дней в linked-readiness. При исчезновении артефакта можно провести офлайн-проверку по сохранённым данным. Перенос в main и новое расписание не выполнялись.
