@@ -137,3 +137,5 @@ CI 50866917891 success: 217 unified portfolio inputs, 5 cached analyst reviews, 
 CI 50867389825 success: cached Groq 5/5, GigaChat OAuth and completion HTTP200, empty content (JSON diagnostic length0), no critique. Linked workflow now uses plain text JSON mode of existing critic, retains exact validator, one call only, explicit empty_content status. Default structured mode unchanged for other callers. No trade or portfolio policy changes. CI pending.
 
 CI 50867792289 success: GigaChat OAuth/chat HTTP200, text JSON mode validated 2 critiques for one issuer, Groq 5 cached/0 calls, unified input 217. Increase bounded critic coverage to five issuers per run, retain cache and no promotion. Four issuers pending. Main unchanged. Portfolio selection methodology pending.
+
+CI 50868099089 success: 6 validated critiques across 3 issuers (one cached), two JSON failures, 217 inputs. Add explicit WATCH/INSUFFICIENT states, research reasons and unchanged strict per-instrument blocks. No direction or allocation until selection policy defined. CI pending. Main and live DB unchanged.

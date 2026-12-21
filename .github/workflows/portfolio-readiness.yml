@@ -329,14 +329,25 @@ jobs:
               a=authors.get(k)
               c=critics.get(k)
               if a and a["source"]!=h["comparison_source"]: raise ValueError("Source mismatch")
+              issuer=report["issuers"][k]
+              gates={t:sorted(set(v["blocked"])) for t,v in issuer["instruments"].items()}
+              reasons=set(h["missing"])
+              if not a: reasons.add("analyst_review_missing")
+              if not c or c["status"] not in ("cached","completed"): reasons.add("critic_review_missing")
+              if c and any(v["verdict"] in ("reject","needs_evidence") for v in c["reviews"]):
+                  reasons.add("critic_evidence_gap")
+              reasons.add("experimental_selection_policy_pending")
               rows.append(dict(issuer_key=k,tickers=h["tickers"],fundamental=h,
-                  analyst=a,critic=c,valuation=report["issuers"][k].get("analysis"),
-                  state="observation" if a else "insufficient_data",
+                  analyst=a,critic=c,valuation=issuer.get("analysis"),
+                  state="WATCH" if a else "INSUFFICIENT",
+                  research_reasons=sorted(reasons),strict_instrument_blocks=gates,
                   direction=None,weight=None,execution_allowed=False))
           assert len(rows)==len(report["issuers"])
           Path("portfolio-research-input.json").write_text(json.dumps(dict(
               research_only=True,trading_enabled=False,observed_at=datetime.now(timezone.utc).isoformat(),
               rows=rows,unmapped=report["research_unmapped_instruments"]),ensure_ascii=False,allow_nan=False))
+          from collections import Counter
+          print("PORTFOLIO STATES",dict(Counter(r["state"] for r in rows)))
           print("PORTFOLIO INPUT",len(rows),sum(r["analyst"] is not None for r in rows))
           PY
       - uses: actions/cache/save@v4
