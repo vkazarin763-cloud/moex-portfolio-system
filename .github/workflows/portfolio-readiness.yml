@@ -350,6 +350,26 @@ jobs:
           print("PORTFOLIO STATES",dict(Counter(r["state"] for r in rows)))
           print("PORTFOLIO INPUT",len(rows),sum(r["analyst"] is not None for r in rows))
           PY
+      - name: Isolated paper ledger initialization
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from decimal import Decimal
+          from portfolio_engine.paper.book import initial
+          p=Path("experimental-paper.json")
+          data=json.loads(Path("portfolio-research-input.json").read_text())
+          assert data["research_only"] is True and data["trading_enabled"] is False
+          assert all(r["execution_allowed"] is False for r in data["rows"])
+          book=initial(Decimal("1000000"))
+          book.update(equity=book["initial"],performance="0",drawdown="0",unrealized="0",net_realized="0")
+          p.write_text(json.dumps(dict(research_only=True,trading_enabled=False,
+              status="initialization_only",capital_assumption="1000000 RUB virtual",
+              observed_at=data["observed_at"],book=book,
+              reasons=["experimental_selection_policy_pending"],
+              persistent=False),ensure_ascii=False))
+          print("EXPERIMENTAL PAPER",len(book["positions"]),book["equity"])
+          PY
       - uses: actions/cache/save@v4
         with:
           path: |
@@ -368,5 +388,6 @@ jobs:
             analyst-reviews.json
             critic-reviews.json
             portfolio-research-input.json
+            experimental-paper.json
           retention-days: 30
           if-no-files-found: error

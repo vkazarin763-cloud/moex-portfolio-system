@@ -139,3 +139,5 @@ CI 50867389825 success: cached Groq 5/5, GigaChat OAuth and completion HTTP200, 
 CI 50867792289 success: GigaChat OAuth/chat HTTP200, text JSON mode validated 2 critiques for one issuer, Groq 5 cached/0 calls, unified input 217. Increase bounded critic coverage to five issuers per run, retain cache and no promotion. Four issuers pending. Main unchanged. Portfolio selection methodology pending.
 
 CI 50868099089 success: 6 validated critiques across 3 issuers (one cached), two JSON failures, 217 inputs. Add explicit WATCH/INSUFFICIENT states, research reasons and unchanged strict per-instrument blocks. No direction or allocation until selection policy defined. CI pending. Main and live DB unchanged.
+
+Add isolated experimental-paper.json initialization using existing paper.book.initial. Assumed virtual capital 1m RUB matches existing paper default. Initialization only, explicitly nonpersistent, zero fills, no Supabase writes. Selection and durable ledger still pending; no claim of operational portfolio. CI pending.
