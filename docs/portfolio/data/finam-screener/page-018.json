@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:53:02+00:00",
+  "offset": 180,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjE5MH0:1xfiVK:_o25LzDgMVnx4ZyoF1QEprbFzWtM_DQL0oDRV5AmCWM",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 81891,
+        "ticker": "KRKN",
+        "name": "ПАО \"Саратовский НПЗ\"",
+        "slug": "MOEX:KRKN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 7068713400,
+      "pe_ratio": 169.42,
+      "roe": 0.11,
+      "fcf": 122167000,
+      "price_fcf": 71.15,
+      "net_debt": -350000,
+      "netdebt_ebitda": null,
+      "revenue": 13787893000,
+      "net_income": 51305000
+    },
+    {
+      "asset": {
+        "security_id": 21000,
+        "ticker": "CHKZ",
+        "name": "ПАО \"ЧКПЗ\"",
+        "slug": "MOEX:CHKZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 7022527200,
+      "pe_ratio": 26.64,
+      "roe": 2.91,
+      "fcf": -17958779000,
+      "price_fcf": -0.39,
+      "net_debt": 45587264000,
+      "netdebt_ebitda": 2.47,
+      "revenue": 101073000000,
+      "net_income": 263595000
+    },
+    {
+      "asset": {
+        "security_id": 51,
+        "ticker": "MFGSP",
+        "name": "ПАО \"СН-МНГ\"",
+        "slug": "MOEX:MFGSP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 6561789687,
+      "pe_ratio": -5.82,
+      "roe": -3.47,
+      "fcf": -1900000000,
+      "price_fcf": -17.65,
+      "net_debt": 55821000000,
+      "netdebt_ebitda": -2325.88,
+      "revenue": 213820000000,
+      "net_income": -5761000000
+    },
+    {
+      "asset": {
+        "security_id": 17597,
+        "ticker": "TGKB",
+        "name": "ПАО \"ТГК-2\"",
+        "slug": "MOEX:TGKB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 6293016930,
+      "pe_ratio": 1.68,
+      "roe": 16.66,
+      "fcf": 12482353000,
+      "price_fcf": 0.53,
+      "net_debt": 8342861000,
+      "netdebt_ebitda": 0.89,
+      "revenue": 76220614000,
+      "net_income": 3899690000
+    },
+    {
+      "asset": {
+        "security_id": 2216507,
+        "ticker": "OKEY",
+        "name": "O`Key Group S.A.",
+        "slug": "MOEX:OKEY",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 6228263329,
+      "pe_ratio": 1.1,
+      "roe": 54.03,
+      "fcf": 991395000,
+      "price_fcf": 17.05,
+      "net_debt": -3061378000,
+      "netdebt_ebitda": -1.27,
+      "revenue": 84065809000,
+      "net_income": 15311423000
+    },
+    {
+      "asset": {
+        "security_id": 81955,
+        "ticker": "VJGZP",
+        "name": "ПАО \"ННК-Варьеганнефтегаз\"",
+        "slug": "MOEX:VJGZP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 6094839800,
+      "pe_ratio": 97.77,
+      "roe": 0.52,
+      "fcf": -7915000000,
+      "price_fcf": -5.45,
+      "net_debt": 22564000000,
+      "netdebt_ebitda": 3.11,
+      "revenue": 58400000000,
+      "net_income": 441000000
+    },
+    {
+      "asset": {
+        "security_id": 473000,
+        "ticker": "SLEN",
+        "name": "ПАО \"Сахалинэнерго\"",
+        "slug": "MOEX:SLEN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 6040234187,
+      "pe_ratio": 0.93,
+      "roe": 35.97,
+      "fcf": 2067000000,
+      "price_fcf": 2.94,
+      "net_debt": 19860000000,
+      "netdebt_ebitda": 2,
+      "revenue": 19280000000,
+      "net_income": 6563000000
+    },
+    {
+      "asset": {
+        "security_id": 20710,
+        "ticker": "KOGK",
+        "name": "ПАО \"Коршуновский ГОК\"",
+        "slug": "MOEX:KOGK",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 5852948400,
+      "pe_ratio": -1.17,
+      "roe": -11.4,
+      "fcf": 52513000,
+      "price_fcf": 112.41,
+      "net_debt": 174521000,
+      "netdebt_ebitda": -0.03,
+      "revenue": 8937980000,
+      "net_income": -5026168000
+    },
+    {
+      "asset": {
+        "security_id": 16330,
+        "ticker": "MISB",
+        "name": "ПАО \"ТНС энерго Марий Эл\"",
+        "slug": "MOEX:MISB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 5714660882,
+      "pe_ratio": 5.9,
+      "roe": 19.12,
+      "fcf": 442682000,
+      "price_fcf": 13.96,
+      "net_debt": -2564127000,
+      "netdebt_ebitda": -2.85,
+      "revenue": 11298054000,
+      "net_income": 1048317000
+    },
+    {
+      "asset": {
+        "security_id": 4271199,
+        "ticker": "NTZL",
+        "name": "АО \"НИТЕЛ\"",
+        "slug": "MOEX:NTZL",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 5103292139,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": -588757000,
+      "price_fcf": null,
+      "net_debt": -5212938000,
+      "netdebt_ebitda": null,
+      "revenue": 4270414000,
+      "net_income": 534695000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
