@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:50:34+00:00",
+  "offset": 50,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjYwfQ:1xfiSw:Tn6IHMnB9-M6rpkOrZbB9PS6i2iR1OEtreKQ1t_eEg8",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 4638507,
+        "ticker": "UGLD",
+        "name": "ПАО \"ЮГК\"",
+        "slug": "MOEX:UGLD",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 117760899608,
+      "pe_ratio": 5.43,
+      "roe": 31.91,
+      "fcf": 24269000000,
+      "price_fcf": 5.21,
+      "net_debt": 50940000000,
+      "netdebt_ebitda": 1.13,
+      "revenue": 148753000000,
+      "net_income": 24093000000
+    },
+    {
+      "asset": {
+        "security_id": 12984,
+        "ticker": "MGTS",
+        "name": "ПАО МГТС",
+        "slug": "MOEX:MGTS",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 114142931432,
+      "pe_ratio": 4.5,
+      "roe": 14.12,
+      "fcf": 23781000000,
+      "price_fcf": 5.54,
+      "net_debt": 8713000000,
+      "netdebt_ebitda": 0.3,
+      "revenue": 51835000000,
+      "net_income": 29290000000
+    },
+    {
+      "asset": {
+        "security_id": 5287020,
+        "ticker": "HEAD",
+        "name": "МКПАО \"Хэдхантер\"",
+        "slug": "MOEX:HEAD",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 111403591398,
+      "pe_ratio": 7.75,
+      "roe": 778.79,
+      "fcf": 15925919000,
+      "price_fcf": 7.27,
+      "net_debt": 4815645000,
+      "netdebt_ebitda": 0.22,
+      "revenue": 41078445000,
+      "net_income": 17508265000
+    },
+    {
+      "asset": {
+        "security_id": 20066,
+        "ticker": "BSPB",
+        "name": "ПАО \"Банк \"Санкт-Петербург\"",
+        "slug": "MOEX:BSPB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 101739182461,
+      "pe_ratio": 3.73,
+      "roe": 12.65,
+      "fcf": -13753000000,
+      "price_fcf": -1.18,
+      "net_debt": -31732783000,
+      "netdebt_ebitda": null,
+      "revenue": 94947000000,
+      "net_income": 28570000000
+    },
+    {
+      "asset": {
+        "security_id": 31,
+        "ticker": "LSNG",
+        "name": "ПАО \"Россети Ленэнерго\"",
+        "slug": "MOEX:LSNG",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 99984001803,
+      "pe_ratio": 3.45,
+      "roe": 15.95,
+      "fcf": 4745243000,
+      "price_fcf": 28.38,
+      "net_debt": -16302921000,
+      "netdebt_ebitda": -0.23,
+      "revenue": 155131934000,
+      "net_income": 39041949000
+    },
+    {
+      "asset": {
+        "security_id": 5409972,
+        "ticker": "KZRU",
+        "name": "АО \"УК \"Кузбассразрезуголь\"",
+        "slug": "MOEX:KZRU",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 97821338416,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 5243558,
+        "ticker": "PRMD",
+        "name": "ПАО \"ПРОМОМЕД\"",
+        "slug": "MOEX:PRMD",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 94562500000,
+      "pe_ratio": 11.82,
+      "roe": 28.84,
+      "fcf": -5607079000,
+      "price_fcf": -17.16,
+      "net_debt": 29517595000,
+      "netdebt_ebitda": 1.79,
+      "revenue": 17800000000,
+      "net_income": 8338450000
+    },
+    {
+      "asset": {
+        "security_id": 2152359,
+        "ticker": "MDMG",
+        "name": "МКПАО \"МД Медикал Груп\"",
+        "slug": "MOEX:MDMG",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 91629974697,
+      "pe_ratio": 8.28,
+      "roe": 29.38,
+      "fcf": 9620773000,
+      "price_fcf": 9.47,
+      "net_debt": 6260771000,
+      "netdebt_ebitda": 0.42,
+      "revenue": 48999706000,
+      "net_income": 11293986000
+    },
+    {
+      "asset": {
+        "security_id": 19736,
+        "ticker": "LSRG",
+        "name": "ПАО \"Группа ЛСР\"",
+        "slug": "MOEX:LSRG",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 88997499717,
+      "pe_ratio": -2.11,
+      "roe": -60.68,
+      "fcf": -72322000000,
+      "price_fcf": -1.29,
+      "net_debt": 358199000000,
+      "netdebt_ebitda": 35.35,
+      "revenue": 252786000000,
+      "net_income": -44261000000
+    },
+    {
+      "asset": {
+        "security_id": 20412,
+        "ticker": "MRKK",
+        "name": "ПАО \"Россети Северный Кавказ\"",
+        "slug": "MOEX:MRKK",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 88284667224,
+      "pe_ratio": -1.75,
+      "roe": -470.1,
+      "fcf": -5667364000,
+      "price_fcf": -4.87,
+      "net_debt": 99788000,
+      "netdebt_ebitda": -0.01,
+      "revenue": 72443895000,
+      "net_income": -15774536000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
