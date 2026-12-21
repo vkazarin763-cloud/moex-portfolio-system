@@ -400,6 +400,47 @@ jobs:
           Path("finam-screener-coverage.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,counts=counts,rows=rows),ensure_ascii=False,allow_nan=False))
           print("SCREENER COVERAGE",json.dumps(counts))
           PY
+      - name: Preliminary sector-aware metric screening
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from collections import Counter, defaultdict
+          from statistics import median
+          data=json.loads(Path("finam-screener-coverage.json").read_text())
+          groups=defaultdict(list)
+          for r in data["rows"]:
+              valid=[v for v in r["instruments"] if v["status"]=="preliminary"]
+              if r["sector"] and len(valid)==1 and len(r["instruments"])==1:
+                  m=valid[0]["metrics"]
+                  if m["pe_ratio"] is not None and m["pe_ratio"]>0 and m["net_income"]>0:
+                      groups[r["sector"]].append(m["pe_ratio"])
+          rows=[]
+          for r in data["rows"]:
+              valid=[v for v in r["instruments"] if v["status"]=="preliminary"]
+              row=dict(issuer_key=r["issuer_key"],sector=r["sector"],state="INSUFFICIENT",direction=None,execution_allowed=False,reasons=[])
+              rows.append(row)
+              if not valid:
+                  row["reasons"].append("no_metrics"); continue
+              row["state"]="WATCH"
+              if len(valid)!=1 or len(r["instruments"])!=1:
+                  row["reasons"].append("share_class_basis_unresolved"); continue
+              m=valid[0]["metrics"]
+              row["ticker"]=valid[0]["ticker"]
+              row["metrics"]=m
+              row["reasons"].extend(valid[0]["flags"])
+              peers=groups.get(r["sector"],[])
+              if len(peers)>=3 and m["pe_ratio"] is not None and m["pe_ratio"]>0 and m["net_income"]>0:
+                  row["sector_pe_median"]=median(peers)
+                  row["sector_peer_count"]=len(peers)
+                  row["relative_pe"]=m["pe_ratio"]/median(peers)
+              if m["net_income"] is not None and m["roe"] is not None:
+                  row["profitability"]=("positive" if m["net_income"]>0 and m["roe"]>0 else "negative" if m["net_income"]<0 and m["roe"]<0 else "mixed")
+              if r["sector"] and r["sector"]!="bank" and m["fcf"] is not None and "fcf_multiple_sign_conflict" not in row["reasons"]:
+                  row["cash_flow_sign"]="positive" if m["fcf"]>0 else "negative" if m["fcf"]<0 else "zero"
+          Path("finam-preliminary-screen.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,rows=rows),ensure_ascii=False,allow_nan=False))
+          print("METRIC SCREEN",dict(Counter(r["state"] for r in rows)), "PE COMPARISONS",sum("relative_pe" in r for r in rows))
+          PY
       - name: Conditional price comparison (diagnostic only)
         run: |
           python - <<'PY'
@@ -511,5 +552,6 @@ jobs:
             experimental-paper.json
             conditional-price-diagnostics.json
             finam-screener-coverage.json
+            finam-preliminary-screen.json
           retention-days: 30
           if-no-files-found: error
