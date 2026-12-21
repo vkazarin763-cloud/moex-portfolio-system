@@ -214,6 +214,14 @@ jobs:
           print("FINAM COVERAGE",len(tickers),len(rows),report["counts"]["finam_observed_issuers"],
                 "fresh bid ask",sum(bool(r.get("fresh") and r.get("bid") and r.get("ask")) for r in rows.values()))
           PY
+      - name: Restore previous experimental ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list -w portfolio-readiness.yml -b portfolio/research-cycle-v1 -s success --limit 1 --json databaseId --jq '.[0].databaseId')
+          [[ "$id" =~ ^[0-9]+$ ]]
+          gh run download "$id" -n linked-readiness -D previous-paper
+          test -s previous-paper/experimental-paper.json
       - name: Bounded existing analyst review
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -235,6 +243,15 @@ jobs:
                           limitations=["Archived comparison; consolidation scope not independently verified. No price or trade conclusion."])
               digest=hashlib.sha256(json.dumps(packet,sort_keys=True).encode()).hexdigest()
               candidates.append((h,packet,digest))
+          # Prioritize the previous successful cycle's directional candidates.
+          prior_path=Path("previous-paper/experimental-paper.json")
+          priority=set()
+          if prior_path.exists():
+              prior=json.loads(prior_path.read_text())
+              assert prior["research_only"] is True and prior["trading_enabled"] is False
+              priority={r["issuer_key"] for r in prior.get("pending_research",[])}
+          candidates.sort(key=lambda item:(item[0]["issuer_key"] not in priority,item[0]["issuer_key"]))
+          print("ANALYST PRIORITY",len(priority),sum(h["issuer_key"] in priority for h,_,_ in candidates))
           # Up to five new issuers; reuse exact packet and prompt hashes.
           prompt_hash=hashlib.sha256(ai.SYSTEM.encode()).hexdigest()
           old={}
@@ -605,14 +622,6 @@ jobs:
           Path("experimental-quotes.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,quotes=rows),allow_nan=False))
           print("CANDIDATE QUOTES",len(tickers),sum("timestamp" in r for r in rows.values()),sum(bool(r.get("fresh_two_sided_at_capture")) for r in rows.values()))
           PY
-      - name: Restore previous experimental ledger
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh run list -w portfolio-readiness.yml -b portfolio/research-cycle-v1 -s success --limit 1 --json databaseId --jq '.[0].databaseId')
-          [[ "$id" =~ ^[0-9]+$ ]]
-          gh run download "$id" -n linked-readiness -D previous-paper
-          test -s previous-paper/experimental-paper.json
       - name: Experimental preflight decisions
         run: |
           python - <<'PY'
