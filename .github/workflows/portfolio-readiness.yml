@@ -353,6 +353,53 @@ jobs:
           print("PORTFOLIO STATES",dict(Counter(r["state"] for r in rows)))
           print("PORTFOLIO INPUT",len(rows),sum(r["analyst"] is not None for r in rows))
           PY
+      - name: Offline Finam screener coverage
+        run: |
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          from collections import Counter, defaultdict
+          report=json.loads(Path("report.json").read_text())
+          pages=sorted(Path("docs/portfolio/data/finam-screener").glob("page-*.json"))
+          assert len(pages)==31
+          fields="market_capitalization pe_ratio roe fcf price_fcf net_debt netdebt_ebitda revenue net_income".split()
+          by=defaultdict(list)
+          ids=Counter()
+          for i,p in enumerate(pages):
+              d=json.loads(p.read_text())
+              assert d["offset"]==i*10 and d["market"]==2 and d["asset_class"]=="stock"
+              for r in d["data"]:
+                  a=r["asset"]
+                  ids[a["security_id"]]+=1
+                  by[a["ticker"]].append((r,d["retrieved_at"]))
+          def numeric(v):
+              return type(v) in (int,float) and math.isfinite(v)
+          rows=[]
+          universe=set()
+          for k,r in report["issuers"].items():
+              instruments=[]
+              for t in r["tickers"]:
+                  universe.add(t)
+                  matches=by.get(t,[])
+                  if len(matches)!=1:
+                      instruments.append(dict(ticker=t,status="ambiguous" if matches else "missing"))
+                      continue
+                  v,stamp=matches[0]
+                  a=v["asset"]
+                  if a["currency"]!="RUB" or ids[a["security_id"]]!=1 or a["slug"]!="MOEX:"+t:
+                      instruments.append(dict(ticker=t,status="identity_or_currency_gap"))
+                      continue
+                  metrics={f:v.get(f) if numeric(v.get(f)) else None for f in fields}
+                  flags=["reporting_period_unknown","ticker_match_only"]
+                  if metrics["fcf"] is not None and metrics["price_fcf"] is not None and metrics["fcf"]*metrics["price_fcf"]<0:
+                      flags.append("fcf_multiple_sign_conflict")
+                  instruments.append(dict(ticker=t,status="preliminary",retrieved_at=stamp,metrics=metrics,flags=flags))
+              rows.append(dict(issuer_key=k,sector=r.get("sector"),instruments=instruments,execution_allowed=False))
+          matched=[v for r in rows for v in r["instruments"] if v["status"]=="preliminary"]
+          counts=dict(archive_rows=sum(ids.values()),unique_ids=len(ids),unique_tickers=len(by),matched_instruments=len(matched),matched_issuers=sum(any(v["status"]=="preliminary" for v in r["instruments"]) for r in rows),unmatched_archive_tickers=len(set(by)-universe),metric_coverage={f:sum(v["metrics"][f] is not None for v in matched) for f in fields})
+          Path("finam-screener-coverage.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,counts=counts,rows=rows),ensure_ascii=False,allow_nan=False))
+          print("SCREENER COVERAGE",json.dumps(counts))
+          PY
       - name: Conditional price comparison (diagnostic only)
         run: |
           python - <<'PY'
@@ -463,5 +510,6 @@ jobs:
             portfolio-research-input.json
             experimental-paper.json
             conditional-price-diagnostics.json
+            finam-screener-coverage.json
           retention-days: 30
           if-no-files-found: error
