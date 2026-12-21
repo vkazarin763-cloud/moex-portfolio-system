@@ -309,7 +309,34 @@ jobs:
               out.append(dict(issuer_key=r["issuer_key"],status=status,reviews=entry or [],promotion_allowed=False))
           p.write_text(json.dumps(cache,ensure_ascii=False))
           Path("critic-reviews.json").write_text(json.dumps(out,ensure_ascii=False))
+          print("CRITIC STATUSES",json.dumps([{"issuer_key":x["issuer_key"],"status":x["status"]} for x in out]))
           print("INDEPENDENT CRITIC",len(out),sum(len(x["reviews"]) for x in out),attempted)
+          PY
+      - name: Assemble portfolio research input
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from datetime import datetime, timezone
+          def load(name): return json.loads(Path(name).read_text())
+          report=load("report.json")
+          authors={r["issuer_key"]:r for r in load("analyst-reviews.json")}
+          critics={r["issuer_key"]:r for r in load("critic-reviews.json")}
+          rows=[]
+          for h in report["research_hypotheses"]:
+              k=h["issuer_key"]
+              a=authors.get(k)
+              c=critics.get(k)
+              if a and a["source"]!=h["comparison_source"]: raise ValueError("Source mismatch")
+              rows.append(dict(issuer_key=k,tickers=h["tickers"],fundamental=h,
+                  analyst=a,critic=c,valuation=report["issuers"][k].get("analysis"),
+                  state="observation" if a else "insufficient_data",
+                  direction=None,weight=None,execution_allowed=False))
+          assert len(rows)==len(report["issuers"])
+          Path("portfolio-research-input.json").write_text(json.dumps(dict(
+              research_only=True,trading_enabled=False,observed_at=datetime.now(timezone.utc).isoformat(),
+              rows=rows,unmapped=report["research_unmapped_instruments"]),ensure_ascii=False,allow_nan=False))
+          print("PORTFOLIO INPUT",len(rows),sum(r["analyst"] is not None for r in rows))
           PY
       - uses: actions/cache/save@v4
         with:
@@ -328,5 +355,6 @@ jobs:
             research-hypotheses.json
             analyst-reviews.json
             critic-reviews.json
+            portfolio-research-input.json
           retention-days: 30
           if-no-files-found: error
