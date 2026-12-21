@@ -2,7 +2,7 @@ name: Portfolio readiness
 on:
   workflow_dispatch:
   push:
-    branches: [feature/fundamental-issuer-pdf-pilot]
+    branches: [feature/fundamental-issuer-pdf-pilot, portfolio/research-cycle-v1]
     paths:
       - '.github/workflows/portfolio-readiness.yml'
       - 'portfolio_engine/fundamentals/portfolio_readiness.py'
@@ -11,6 +11,7 @@ permissions:
   actions: read
 jobs:
   readiness:
+    if: github.ref != 'refs/heads/portfolio/research-cycle-v1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -28,3 +29,49 @@ jobs:
           name: portfolio-readiness
           path: portfolio_readiness.json
           if-no-files-found: error
+  archive:
+    if: github.ref == 'refs/heads/portfolio/research-cycle-v1' && contains(github.event.head_commit.message, '[freeze-models]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: integrated-bank-evidence
+          run-id: 50668525830
+          path: ${{ runner.temp }}/evidence
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: common-valuation-horizon
+          run-id: 50669189530
+          path: ${{ runner.temp }}/evidence
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: common-discount-sensitivity
+          run-id: 50669687467
+          path: ${{ runner.temp }}/evidence
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: operating-factor-diagnostics
+          run-id: 50670162522
+          path: ${{ runner.temp }}/evidence
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: current-market-cycle
+          run-id: 50772123321
+          path: ${{ runner.temp }}/evidence
+          github-token: ${{ github.token }}
+      - run: |
+          python3 -c 'from portfolio_engine.fundamentals.integrated_issuer_research import freeze_public_inputs;import os;freeze_public_inputs(os.environ["RUNNER_TEMP"]+"/evidence","docs/portfolio/data/public-models.json")'
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git add docs/portfolio/data/public-models.json
+          git commit -m 'Freeze model lineage and public scenario arithmetic without AI text'
+          git push origin HEAD:refs/heads/portfolio/research-cycle-v1

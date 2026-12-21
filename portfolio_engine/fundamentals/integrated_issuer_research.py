@@ -126,3 +126,43 @@ def main():
     Path("integrated_issuer_research.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     print("INTEGRATED_RESEARCH",json.dumps(counts),flush=True)
 if __name__=="__main__": main()
+
+
+def freeze_public_inputs(folder, destination):
+    """Import public arithmetic once, before the original Actions artifacts expire."""
+    names=("integrated_issuer_research","common_valuation_horizon","common_discount_sensitivity",
+           "operating_factor_diagnostics","current_market_cycle")
+    loaded=[load(str(Path(folder)/(n+".json"))) for n in names]
+    (cards,ch),(horizon,hh),(discount,dh),(factors,fh),(market,mh)=loaded
+    for data,links in ((horizon,{"cards":ch}),(discount,{"cards":ch,"horizon":hh}),
+                       (factors,{"cards":ch,"discount":dh})):
+        if any(data["source_sha256"][k]!=v for k,v in links.items()):
+            raise ValueError("Mixed valuation revisions")
+    for data in (horizon,discount,factors,market):
+        same(index(cards["rows"]),index(data["rows"]))
+    baseline=sha256(Path("portfolio_engine/data/research_baseline_2026_12_19.json").read_bytes()).hexdigest()
+    if any(d["source_sha256"]["baseline"]!=baseline for d in (market,horizon,discount,factors)):
+        raise ValueError("Baseline mismatch")
+    # Keep classifications, public model inputs and results. Exclude free-form AI responses.
+    rows=[]
+    for c,h,d,f,m in zip(*(sorted(data["rows"],key=lambda r:r["issuer_key"])
+                          for data in (cards,horizon,discount,factors,market))):
+        row={k:c.get(k) for k in ("issuer_key","tickers","ticker","sector","financial_period_end",
+            "financial_facts","sector_diagnostic","sector_status","annual_cash_research","forecast_status",
+            "valuation","research_actions")}
+        row["overlays"]=[k for k in ("cash_evidence","industry_disclosure_evidence",
+            "metals_disclosure_evidence","bank_disclosure_evidence") if c.get(k)]
+        row["ai_hypothesis_present"]=bool(c.get("analyst"))
+        row.update(conditional_cases=h["conditional_cases"],sensitivity=d["cases"],
+                   factors=f["factor_diagnostic"],watch=bool(m.get("news_reporting_watch")),
+                   review_fields=m.get("financial_fields_to_verify",[]))
+        rows.append(row)
+    report=dict(research_only=True,trading_enabled=False,rows=rows,
+        source_sha256={k:v[1] for k,v in zip(names,loaded)},baseline=baseline,
+        observed_at=cards["observed_at"],market_observed_at=market["observed_at"],
+        macro=market["sources"]["macro"].get("rows",[]),
+        listing_reconciled=market["sources"]["listing"].get("universe_requires_reconciliation") is False,
+        statuses={k:v["status"] for k,v in market["sources"].items()},
+        coverage={k:v[0].get("counts") for k,v in zip(names,loaded)})
+    Path(destination).write_text(json.dumps(report,ensure_ascii=False,sort_keys=True,allow_nan=False)+"\n")
+    print("IMPORTED",len(rows),discount["counts"],factors["counts"])
