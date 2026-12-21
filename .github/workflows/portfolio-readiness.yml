@@ -663,7 +663,26 @@ jobs:
           assert not book["positions"] and not book["fills"], "Selection and mark accounting not enabled"
           assert Decimal(str(book["cash"]))==Decimal("100000")
           assert Decimal(str(book["equity"]))==Decimal("100000")
+          import hashlib
+          preflight=json.loads(Path("experimental-preflight.json").read_text())
+          assert preflight["research_only"] is True and preflight["trading_enabled"] is False
+          old={r["issuer_key"]:r for r in previous.get("pending_research",[])}
+          pending=[]
+          for r in preflight["rows"]:
+              assert r["execution_allowed"] is False and r["virtual_fill_allowed"] is False
+              key=hashlib.sha256(json.dumps([r["issuer_key"],r["ticker"],r["hypothesis"]],sort_keys=True).encode()).hexdigest()
+              prior=old.get(r["issuer_key"],{})
+              pending.append(dict(id=key,issuer_key=r["issuer_key"],ticker=r["ticker"],
+                  hypothesis=r["hypothesis"],status="research_pending",execution_allowed=False,
+                  first_seen=prior["first_seen"] if prior.get("id")==key else preflight["observed_at"],
+                  last_reviewed=preflight["observed_at"],blocked=r["blocked"]))
+          assert len({r["issuer_key"] for r in pending})==len(pending)
+          current={r["id"] for r in pending}
+          cancelled=[dict(id=r["id"],issuer_key=r["issuer_key"],status="superseded_or_absent",
+              at=preflight["observed_at"]) for r in old.values() if r["id"] not in current]
+          print("PENDING RESEARCH",len(pending),"SUPERSEDED",len(cancelled))
           p.write_text(json.dumps(dict(research_only=True,trading_enabled=False,
+              pending_research=pending,cancelled_this_cycle=cancelled,
               status="restored_empty_ledger",capital_assumption="100000 RUB virtual",
               observed_at=data["observed_at"],book=book,
               reasons=["experimental_selection_policy_pending"],
