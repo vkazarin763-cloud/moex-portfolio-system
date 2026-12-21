@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:52:03+00:00",
+  "offset": 150,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjE2MH0:1xfiUN:LvmVk7OHLYmmXEYNpjLgD-EtKIEpSkGcvs_BNWnLKDE",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 4855913,
+        "ticker": "DIAS",
+        "name": "ПАО \"Диасофт\"",
+        "slug": "MOEX:DIAS",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 12610500000,
+      "pe_ratio": 14.96,
+      "roe": 15.16,
+      "fcf": 3574743000,
+      "price_fcf": 3.5,
+      "net_debt": 146734000,
+      "netdebt_ebitda": 0.06,
+      "revenue": 10881674000,
+      "net_income": 835456000
+    },
+    {
+      "asset": {
+        "security_id": 4962401,
+        "ticker": "ZAYM",
+        "name": "ПАО МКК \"Займер\"",
+        "slug": "MOEX:ZAYM",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 12415000000,
+      "pe_ratio": 4.5,
+      "roe": 19.54,
+      "fcf": 5416729000,
+      "price_fcf": 2.29,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": 21269531000,
+      "net_income": 2746148000
+    },
+    {
+      "asset": {
+        "security_id": 82460,
+        "ticker": "ABRD",
+        "name": "ПАО \"Абрау - Дюрсо\"",
+        "slug": "MOEX:ABRD",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 12217358927,
+      "pe_ratio": 7.41,
+      "roe": 9.9,
+      "fcf": 601533000,
+      "price_fcf": 20.42,
+      "net_debt": 9987611000,
+      "netdebt_ebitda": 2.21,
+      "revenue": 21211139000,
+      "net_income": 1903432000
+    },
+    {
+      "asset": {
+        "security_id": 18371,
+        "ticker": "TTLK",
+        "name": "ПАО \"Таттелеком\"",
+        "slug": "MOEX:TTLK",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 12141616253,
+      "pe_ratio": 4.99,
+      "roe": 15.99,
+      "fcf": 1555247000,
+      "price_fcf": 7.91,
+      "net_debt": -735912000,
+      "netdebt_ebitda": -0.2,
+      "revenue": 13437531000,
+      "net_income": 2477436000
+    },
+    {
+      "asset": {
+        "security_id": 20912,
+        "ticker": "KRSB",
+        "name": "ПАО \"Красноярскэнергосбыт\"",
+        "slug": "MOEX:KRSB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 11324752628,
+      "pe_ratio": 10.33,
+      "roe": 27.55,
+      "fcf": 949000000,
+      "price_fcf": 15.46,
+      "net_debt": -3330000000,
+      "netdebt_ebitda": -1.94,
+      "revenue": 52717000000,
+      "net_income": 1420000000
+    },
+    {
+      "asset": {
+        "security_id": 82611,
+        "ticker": "URKZ",
+        "name": "ПАО \"Уралкуз\"",
+        "slug": "MOEX:URKZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 11141458740,
+      "pe_ratio": 3.69,
+      "roe": 5.09,
+      "fcf": -5491023000,
+      "price_fcf": -2.09,
+      "net_debt": 4660502000,
+      "netdebt_ebitda": 3.47,
+      "revenue": 14949776000,
+      "net_income": 3111708000
+    },
+    {
+      "asset": {
+        "security_id": 4701356,
+        "ticker": "BESK",
+        "name": "АО \"БЭСК\"",
+        "slug": "MOEX:BESK",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 10945923289,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 81896,
+        "ticker": "PAZA",
+        "name": "ПАО \"Павловский автобус\"",
+        "slug": "MOEX:PAZA",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 10849895680,
+      "pe_ratio": 10.33,
+      "roe": 7.84,
+      "fcf": -10158327000,
+      "price_fcf": -1.1,
+      "net_debt": 1208643000,
+      "netdebt_ebitda": 1.39,
+      "revenue": 23964920000,
+      "net_income": 1083941000
+    },
+    {
+      "asset": {
+        "security_id": 510,
+        "ticker": "KROT",
+        "name": "ПАО \"Красный Октябрь\"",
+        "slug": "MOEX:KROT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 10406651207,
+      "pe_ratio": 6.97,
+      "roe": 16.73,
+      "fcf": 805252000,
+      "price_fcf": 15.76,
+      "net_debt": 3035371000,
+      "netdebt_ebitda": 1.79,
+      "revenue": 26264315000,
+      "net_income": 1823637000
+    },
+    {
+      "asset": {
+        "security_id": 5288693,
+        "ticker": "RAES",
+        "name": "АО \"РЭС\"",
+        "slug": "MOEX:RAES",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 10121153910,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
