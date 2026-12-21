@@ -279,6 +279,7 @@ jobs:
         env:
           GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
         run: |
+          export REQUESTS_CA_BUNDLE="$RUNNER_TEMP/portfolio-public.pem"
           python - <<'PY'
           import json, hashlib, os
           from pathlib import Path
