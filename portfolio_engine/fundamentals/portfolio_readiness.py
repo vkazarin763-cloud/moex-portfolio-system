@@ -179,11 +179,12 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
         if archived["ticker"] not in cards[rebuilt["issuer_key"]]["tickers"] or rebuilt["values"]!=archived["values"]:
             raise ValueError("TTM revision")
         ttm.append(rebuilt)
-    from .annual_cash_forecast import projection_inputs, annual_bridge
+    from .annual_cash_forecast import projection_inputs, annual_bridge, economic_bridge
     assembled=[]
     reports={}
     old=(previous or {}).get("issuers",{})
     root=Path(__file__).parent
+    primary=json.loads((root/"priority_evidence.json").read_bytes())
     dependencies=sorted(root.glob("*.py"))+[root/"ydex_valuation_reference_2026_12_20.json",
                                            root.parent/"data/public_research_checkpoint_2026_12_20.json"]
     engine=sha256(b"".join(sha256(f.read_bytes()).digest() for f in dependencies)).hexdigest()
@@ -193,7 +194,8 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
         sector=c["sector"] or next((sectors[t] for t in tickers if t in sectors),None)
         evidence=docs.get(k,[])
         inputs=projection_inputs(c["ticker"])
-        digest=sha256(json.dumps([engine,sector,c,evidence,inputs],sort_keys=True).encode()).hexdigest()
+        facts=primary.get(c["ticker"])
+        digest=sha256(json.dumps([engine,sector,c,evidence,inputs,facts],sort_keys=True).encode()).hexdigest()
         if old.get(k,{}).get("revision")==digest:
             analysis=old[k]["analysis"]
             reused+=1
@@ -201,6 +203,8 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
             analysis=integrate(c,evidence,sector)
             if inputs:
                 analysis["projection"]=annual_bridge(c,evidence,analysis["forecast"],inputs)
+                if facts:
+                    analysis["economics"]=economic_bridge(c["ticker"],analysis["projection"],facts)
         forecast=analysis["forecast"]
         research=dict(c,sector=sector,annual_cash_research=forecast,
                       valuation=dict(c["valuation"],scenarios=analysis["conditional"]),

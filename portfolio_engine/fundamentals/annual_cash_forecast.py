@@ -286,3 +286,121 @@ def annual_bridge(card, documents, forecast, inputs):
                 add(dict(s,pass_through=f, exposure_year=2025), cfo=ocf, capex=cost, residual=ocf-cost,
                     operating_delta=delta)
     return out
+
+
+def economic_bridge(t, p, facts):
+    """Dated, unapproved research overlays. Never substitute for audited statements."""
+    def require(ok):
+        if not ok:
+            raise ValueError("Inconsistent primary evidence: "+t)
+
+    def series(field):
+        fy, prior, current = facts[field]
+        return fy-prior+current
+
+    def cell(sheet, n):
+        return next(v for k,v in facts[sheet].items() if k.endswith("!"+str(n)))
+
+    result = dict(eligible=False, verified_perimeter=False, inputs=facts, cases=[],
+                  unit=facts.get("unit"), end=p["end"], fair_value=None)
+    def add(name, assumptions, **values):
+        result["cases"].append(dict(name=name, assumptions=assumptions,
+                                    projected={k:round(v,5) for k,v in values.items()}))
+
+    if not p["cases"]:
+        result["blocked"]=p["blocker"]
+        return result
+    names = ("stress","reference","recovery")
+    if t in ("PHOR","X5"):
+        require(facts["unit"]=="million RUB" and facts["periods"]==
+                (["FY25","9M25","9M26"] if t=="PHOR" else ["FY25","H125","H126"]))
+        for i in range(3):
+            wc = (sum(facts[k][i] for k in ("receivables","inventory","payables"))
+                  if t=="PHOR" else facts["wc"][i])
+            received = facts["received"][i] if t=="X5" else 0
+            require(facts["pre_wc"][i]+wc-facts["interest"][i]+received-facts["tax"][i]==facts["cfo"][i])
+        result["historical_ttm"] = {k:series(k) for k,v in facts.items()
+                                    if isinstance(v,list) and len(v)==3 and k!="periods"}
+    if t=="PHOR":
+        require(series("cfo")==p["ttm_cash_million_rub"]["cfo"] and
+                series("purchases")==p["ttm_cash_million_rub"]["capex"] and
+                series("revenue")==round(p["ttm"]["revenue"]*1000))
+        wc = sum(series(k) for k in ("receivables","inventory","payables"))
+        annual_wc = sum(facts[k][0] for k in ("receivables","inventory","payables"))
+        result.update(historical_wc=wc, historical_after_financing=series("cfo")-series("purchases")
+                      -series("capitalized_interest")-series("lease"),
+                      opening_net_debt_ex_lease=facts["debt_short"]+facts["debt_long"]-facts["cash"],
+                      limits="No FX gains, financing income or acquisitions modeled. Paid interest proxies expense. No segment disclosure.")
+        for name, old, contribution, shock in zip(names,p["cases"],(wc,annual_wc,0),(2,0,-2),strict=True):
+            delta=old["projected"]["operating_delta"]
+            interest=series("interest")+facts["debt_short"]*shock/100
+            ebit=series("ebit")+delta
+            pretax=ebit-interest
+            tax=max(0,pretax)*facts["tax_rate"]
+            before=series("pre_wc")+delta-old["assumptions"]["other_incremental_cash_drain_million_rub"]
+            cfo=before+contribution-tax-interest
+            capex=old["projected"]["capex"]
+            fixed=capex+series("capitalized_interest")+series("lease")
+            add(name,dict(drivers=old["assumptions"],wc=contribution,wc_anchor="TTM / FY25 / neutral",
+                          refinance_pp=shock,full_year_rollover=True,tax_paid_equals_expense=True),
+                ebit=ebit,profit_proxy=pretax-tax,cfo=cfo,purchases=capex,interest=interest,
+                tax=tax,after_financing=cfo-fixed,wc_break_even=fixed-(cfo-contribution),
+                net_debt_before_distributions=result["opening_net_debt_ex_lease"]-(cfo-fixed))
+    elif t=="X5":
+        require(facts["issued"]==sum(p["issued_by_isin"].values()) and
+                facts["prior_own"]-facts["sold"]==facts["own"] and
+                facts["issued"]-facts["own"]==facts["outstanding"] and
+                facts["outstanding"]+facts["subsidiaries"]==p["dividend_count"] and
+                series("cfo")==p["ttm"]["operating_cash_flow"])
+        debt=json.loads(Path(__file__).with_name("x5_debt_research_2026_06_30.json").read_bytes())["current"]
+        result.update(outstanding_at_period_end=facts["outstanding"],
+                      historical_wc_neutral=p["cases"][1]["projected"]["residual"]-series("wc"),
+                      limits="Dated IFRS 16 perimeter. No new M&A. Constant operating margins and investment intensity. No current share count.")
+        growth=facts["revenue"][2]/facts["revenue"][1]-1
+        tax_rate=1-series("profit")/series("pbt")
+        for name,g,wc,shock in zip(names,(0,growth/2,growth),(-facts["wc"][2],0,facts["wc"][0]),(2,0,-2)):
+            f=1+g
+            extra=debt["short"]*shock/100
+            ebit=series("ebit")*f
+            pbt=series("pbt")+ebit-series("ebit")-extra
+            cash_tax=series("tax")+(pbt-series("pbt"))*tax_rate
+            cfo=series("pre_wc")*f+wc-series("interest")+series("received")-extra-cash_tax
+            purchases=p["cases"][1]["projected"]["purchases"]*f
+            lease=p["ttm"]["lease_principal"]*f
+            add(name,dict(growth=g,wc=wc,wc_anchor="H1 reversal / neutral / FY25",tax_rate=tax_rate,
+                          full_year_short_rollover_pp=shock,constant_nonoperating_except_repricing=True),
+                revenue=series("revenue")*f,ebit=ebit,profit=pbt*(1-tax_rate),cash_tax=cash_tax,
+                cfo=cfo,purchases=purchases,lease=lease,incremental_interest=extra,after_financing=cfo-purchases-lease)
+    elif t=="RTKM":
+        assets,cash,long,long_lease,short,short_lease=[cell("bs",n)[0] for n in (26,28,43,44,55,56)]
+        gross,signed_cash,other,net=[cell("bridge",n)[0] for n in range(37,41)]
+        require(facts["source"]["sha256"]==EXPECTED_SHA and round(short+long+long_lease+short_lease,3)==gross
+                and signed_cash==-cash and other==assets and round(gross-cash-assets,3)==net)
+        result.update(reconciled_net=net,net_ex_lease=round(short+long-cash-assets,3),
+                      cash_only_net=round(gross-cash,3),debt_due_within_year=short,
+                      current_lease_liability=short_lease,limits="Short balance is not a dated maturity schedule. No double deduction of leases.")
+        for name,old,shock in zip(names,p["cases"],(2,0,-2),strict=True):
+            remaining=float(old["projected"]["residual_after_lease"])-short*shock/100
+            add(name,dict(operating_case=old["projected"],full_year_rollover_pp=shock),
+                incremental_interest=short*shock/100,after_financing=remaining,
+                minimum_external_funding_if_no_rollover=max(0,short-cash-float(old["projected"]["residual_after_lease"])))
+    elif t=="MTSS":
+        short,long,gross,cash,invest,net=[cell("debt",n)[0] for n in (5,6,7,9,10,14)]
+        require(short+long==gross and gross-cash-invest==net and abs(sum(cell("maturities",5))*1000-gross)<1)
+        group,telecom,fintech,op,capex,bank,bank_op,bank_profit=[sum(cell("operating",n)) for n in (5,6,13,25,29,36,37,39)]
+        require(all(abs(round(values[0]/1000,1)+round(sum(values[1:])/1000,1)-p["ttm"][metric]) < 1e-8
+                    for metric,values in (("oibda",cell("operating",25)),("revenue",cell("operating",5)))))
+        recurring=sum(cell("pbt",23))+cell("gain",22)[0]
+        result.update(group_revenue=group,telecom_revenue=telecom,fintech_revenue=fintech,
+                      standalone_bank=dict(revenue=bank,oibda=bank_op,profit=bank_profit),
+                      ttm_pbt_ex_sale=round(recurring,3),net_debt=net,
+                      limits="Other segments and eliminations flat. No bank dividend or group cash conversion assumed. PBT excludes BIK gain only.")
+        for name,sign in zip(names,(-1,0,1)):
+            rev=group+sign*.05*(telecom+fintech)
+            projected=rev*(op/group+sign*.01)
+            extra=-sign*short*.02
+            add(name,dict(telecom_and_fintech_growth_pct=sign*5,margin_pp=sign,short_repricing_pp=-sign*2,
+                          fixed_depreciation_and_other_pbt=True,constant_capex=True),
+                oibda=projected,pbt_ex_sale=recurring+projected-op-extra,capex=capex,
+                before_tax_interest_wc_lease=projected-capex,net_debt_to_oibda=net/projected)
+    return result
