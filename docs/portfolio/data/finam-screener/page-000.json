@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:54:55+00:00",
+  "offset": 0,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjEwfQ:1xfiX9:4NEC1t1_ejz0WLJUXKbcp6_qRz_zjT85HGZ8nL-pBFw",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 3,
+        "ticker": "SBER",
+        "name": "ПАО Сбербанк",
+        "slug": "MOEX:SBER",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 5844882040480,
+      "pe_ratio": 3.23,
+      "roe": 21.43,
+      "fcf": 722700000000,
+      "price_fcf": 8.63,
+      "net_debt": -2729500000000,
+      "netdebt_ebitda": -41.58,
+      "revenue": 5440300000000,
+      "net_income": 1928500000000
+    },
+    {
+      "asset": {
+        "security_id": 8,
+        "ticker": "LKOH",
+        "name": "ПАО \"ЛУКОЙЛ\"",
+        "slug": "MOEX:LKOH",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3739742950395,
+      "pe_ratio": -4.03,
+      "roe": -23.42,
+      "fcf": 865887000000,
+      "price_fcf": 4.29,
+      "net_debt": -342691000000,
+      "netdebt_ebitda": -0.32,
+      "revenue": 3919444000000,
+      "net_income": -908369000000
+    },
+    {
+      "asset": {
+        "security_id": 17273,
+        "ticker": "ROSN",
+        "name": "ПАО \"НК \"Роснефть\"",
+        "slug": "MOEX:ROSN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3328357743428,
+      "pe_ratio": 7.01,
+      "roe": 7.07,
+      "fcf": -1265000000000,
+      "price_fcf": 4.92,
+      "net_debt": 4049000000000,
+      "netdebt_ebitda": 0.32,
+      "revenue": 8672000000000,
+      "net_income": 686000000000
+    },
+    {
+      "asset": {
+        "security_id": 17370,
+        "ticker": "NVTK",
+        "name": "ПАО \"НОВАТЭК\"",
+        "slug": "MOEX:NVTK",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 2750589605400,
+      "pe_ratio": 16.49,
+      "roe": 6.15,
+      "fcf": 479888000000,
+      "price_fcf": 6.05,
+      "net_debt": -43511000000,
+      "netdebt_ebitda": -0.05,
+      "revenue": 1477609000000,
+      "net_income": 179755000000
+    },
+    {
+      "asset": {
+        "security_id": 2,
+        "ticker": "SIBN",
+        "name": "ПАО \"Газпром нефть\"",
+        "slug": "MOEX:SIBN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 2326081602893,
+      "pe_ratio": 4.58,
+      "roe": 15.72,
+      "fcf": 246302000000,
+      "price_fcf": 9.44,
+      "net_debt": 1435192000000,
+      "netdebt_ebitda": 0.93,
+      "revenue": 3981908000000,
+      "net_income": 518483000000
+    },
+    {
+      "asset": {
+        "security_id": 16842,
+        "ticker": "GAZP",
+        "name": "ПАО \"Газпром\"",
+        "slug": "MOEX:GAZP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 2130616161000,
+      "pe_ratio": 1.71,
+      "roe": 6.87,
+      "fcf": 940586000000,
+      "price_fcf": 2.36,
+      "net_debt": 6831762000000,
+      "netdebt_ebitda": 1.8,
+      "revenue": 10483407000000,
+      "net_income": 1368424000000
+    },
+    {
+      "asset": {
+        "security_id": 795,
+        "ticker": "GMKN",
+        "name": "ПАО \"ГМК \"Норильский никель\"",
+        "slug": "MOEX:GMKN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 1554926474284,
+      "pe_ratio": 7.19,
+      "roe": 24.17,
+      "fcf": 245254000000,
+      "price_fcf": 6.57,
+      "net_debt": 704134000000,
+      "netdebt_ebitda": 1.28,
+      "revenue": 1218750000000,
+      "net_income": 284196000000
+    },
+    {
+      "asset": {
+        "security_id": 5239179,
+        "ticker": "YDEX",
+        "name": "МКПАО \"ЯНДЕКС\"",
+        "slug": "MOEX:YDEX",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 1260973789983,
+      "pe_ratio": 7.44,
+      "roe": 43.48,
+      "fcf": 199062000000,
+      "price_fcf": 6.56,
+      "net_debt": 66400000000,
+      "netdebt_ebitda": 0.17,
+      "revenue": 1605598000000,
+      "net_income": 175379000000
+    },
+    {
+      "asset": {
+        "security_id": 825,
+        "ticker": "TATN",
+        "name": "ПАО \"Татнефть\" им. В.Д. Шашина",
+        "slug": "MOEX:TATN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 1199369230350,
+      "pe_ratio": 4.64,
+      "roe": 18.67,
+      "fcf": 237163000000,
+      "price_fcf": 5.2,
+      "net_debt": -103401000000,
+      "netdebt_ebitda": -0.24,
+      "revenue": 1821635000000,
+      "net_income": 263301000000
+    },
+    {
+      "asset": {
+        "security_id": 17123,
+        "ticker": "PLZL",
+        "name": "ПАО \"Полюс\"",
+        "slug": "MOEX:PLZL",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 1116313358420,
+      "pe_ratio": 5.93,
+      "roe": 80.21,
+      "fcf": 22776000000,
+      "price_fcf": 14.24,
+      "net_debt": 912930000000,
+      "netdebt_ebitda": 2.67,
+      "revenue": 755646000000,
+      "net_income": 202887000000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
