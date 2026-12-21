@@ -1,0 +1,44 @@
+{
+  "ticker": "X5",
+  "research_only": true,
+  "trading_enabled": false,
+  "eligible_for_valuation": false,
+  "base_ledger": "x5_consolidated_cashflow_2026_06_30.json",
+  "base_period_end": "2026-06-30",
+  "scenario_period_end": "2027-06-30",
+  "basis": "IFRS16 consolidated residual after PPE, intangibles and lease principal",
+  "unit": "million RUB",
+  "assumptions": "Illustrative analyst-selected changes, not management guidance or probabilities",
+  "rows": [
+    {
+      "id": "stress",
+      "ocf_change_pct": -10,
+      "outflow_change_pct": 10,
+      "ocf_million_rub": 301873.5,
+      "outflow_million_rub": 297364.10000000003,
+      "residual_million_rub": 4509.4
+    },
+    {
+      "id": "flat",
+      "ocf_change_pct": 0,
+      "outflow_change_pct": 0,
+      "ocf_million_rub": 335415,
+      "outflow_million_rub": 270331,
+      "residual_million_rub": 65084
+    },
+    {
+      "id": "recovery",
+      "ocf_change_pct": 10,
+      "outflow_change_pct": 5,
+      "ocf_million_rub": 368956.50000000006,
+      "outflow_million_rub": 283847.55,
+      "residual_million_rub": 85108.95
+    }
+  ],
+  "limitations": [
+    "Source visual verification pending",
+    "Net borrowing, other investment flows and distributable cash not reconciled",
+    "Do not mix with pre-IFRS16 model",
+    "No fair value or orders"
+  ]
+}

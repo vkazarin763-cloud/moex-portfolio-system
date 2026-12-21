@@ -1,0 +1,77 @@
+name: Issuer interim research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/issuer-interim-research.yml'
+      - 'portfolio_engine/fundamentals/interim_2026_sources.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-combined-research
+          run-id: 50494038495
+          github-token: ${{ github.token }}
+          path: annual
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-news-evidence
+          run-id: 50496469999
+          github-token: ${{ github.token }}
+          path: news
+      - run: |
+          python - <<'PY'
+          import json,math,os
+          from pathlib import Path
+          from datetime import date
+          source=json.loads(Path('portfolio_engine/fundamentals/interim_2026_sources.json').read_text())
+          annual=json.loads(Path('annual/issuer_combined_research.json').read_text())
+          news=json.loads(Path('news/issuer_news_evidence.json').read_text())
+          for dataset in (source,annual,news):
+              if dataset.get('research_only') is not True or dataset.get('trading_enabled') is not False:
+                  raise ValueError('Research only')
+          profiles=[]
+          tickers=set()
+          for r in source['issuers']:
+              t=r['ticker']
+              if t in tickers: raise ValueError('Duplicate issuer')
+              tickers.add(t)
+              end=date.fromisoformat(r['period_end'])
+              prior=date.fromisoformat(r['comparison_end'])
+              if (end.year,prior.year)!=(2026,2025) or (end.month,end.day)!=(prior.month,prior.day) or end.month!=r['period_months']:
+                  raise ValueError('Period mismatch')
+              accepted=r['status'] in {'reviewed_issuer_release','reviewed_primary_pdf_text'}
+              metrics=[]
+              for m in r['metrics'] if accepted else []:
+                  if type(m['value']) not in (int,float) or not math.isfinite(m['value']): raise ValueError('Invalid metric')
+                  m={**m,'unit':m.get('unit',source['units_default']),'verification_status':r['status']}
+                  if 'prior' in m and 'yoy_pct_reported' in m and m['prior']>0:
+                      calculated=100*(m['value']/m['prior']-1)
+                      if abs(calculated-m['yoy_pct_reported'])>1.0: raise ValueError('Reported change mismatch: '+t+' '+m['metric'])
+                  metrics.append(m)
+              old=[p for p in annual['profiles'] if p['instrument']==t]
+              if len(old)!=1: raise ValueError('Annual data missing')
+              candidates=[{k:n[k] for k in ('identity','title','published_at','state','title_topics','event_verified','economic_effect_verified')} for n in news['links'] if n['ticker']==t and n['eligible_for_human_review']]
+              profiles.append({'instrument':t,'annual_statements':old[0]['statements'],'interim':{**r,'metrics':metrics},'news_candidates':candidates,'limitations':['Annual and interim periods are separate.','News candidates are not independent confirmations.','No automatic economic scoring or trading.']})
+              print('INTERIM_PROFILE',t,'ACCEPTED_METRICS',len(metrics),'NEWS_CANDIDATES',len(candidates))
+          if tickers!={'MTSS','NVTK','PHOR','PLZL','YDEX'}: raise ValueError('Universe mismatch')
+          report={'research_only':True,'trading_enabled':False,'annual_run':50494038495,'news_run':50496469999,'profiles':profiles}
+          Path('issuer_interim_research.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print('INTERIM_ACCEPTED_ISSUERS',sum(bool(p['interim']['metrics']) for p in profiles))
+          lines=['# Interim research coverage','Separate periods and currencies; primary PDF text may still require visual validation; no investment ranking.','| Issuer | Period | Metrics | News candidates |','|---|---:|---:|---:|']
+          for p in profiles:
+              r=p['interim']
+              lines.append('| '+p['instrument']+' | '+str(r['period_months'])+'m 2026 | '+str(len(r['metrics']))+' | '+str(len(p['news_candidates']))+' |')
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('\n'.join(lines)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issuer-interim-research
+          path: issuer_interim_research.json

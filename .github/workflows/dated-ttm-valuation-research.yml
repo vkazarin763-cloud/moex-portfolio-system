@@ -1,0 +1,44 @@
+name: Dated TTM valuation research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/dated-ttm-valuation-research.yml'
+      - 'portfolio_engine/fundamentals/issuer_valuation_research.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  valuation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-information-refresh
+          run-id: 50529509926
+          github-token: ${{ github.token }}
+          path: snapshot
+      - name: Evaluate dated snapshot without new data requests
+        run: |
+          cp snapshot/issuer_information_refresh.json issuer_information_refresh.json
+          python -m portfolio_engine.fundamentals.issuer_valuation_research
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f issuer_valuation_research.md ]; then
+            cat issuer_valuation_research.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dated-ttm-valuation-research
+          path: |
+            issuer_valuation_research.json
+            issuer_valuation_research.md
+          if-no-files-found: warn

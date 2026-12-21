@@ -1,0 +1,20 @@
+name: Smartlab offline pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - 'portfolio_engine/fundamentals/smartlab_financial_source.py'
+      - 'tests/test_smartlab_financial_source.py'
+      - '.github/workflows/smartlab-offline-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m unittest discover -s tests -p test_smartlab_financial_source.py -v

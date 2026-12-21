@@ -1,0 +1,46 @@
+name: MOEX complete listing inventory
+on:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: [.github/workflows/moex-listing-inventory.yml, portfolio_engine/data/moex_listing_inventory.py]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - name: Install official Russian Trusted CA certificates
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ca-certificates curl openssl
+          mkdir -p "$RUNNER_TEMP/moex-ca" "$RUNNER_TEMP/moex-ca-install"
+          cd "$RUNNER_TEMP/moex-ca"
+          curl --fail --show-error --location --retry 3 https://gu-st.ru/content/downloads/Russian_Trusted_Root_CA.cer -o Russian_Trusted_Root_CA.cer
+          curl --fail --show-error --location --retry 3 https://gu-st.ru/content/downloads/Russian_Trusted_Sub_CA.cer -o Russian_Trusted_Sub_CA.cer
+          curl --fail --show-error --location --retry 3 https://gu-st.ru/content/downloads/Russian_Trusted_Sub_CA_2024.cer -o Russian_Trusted_Sub_CA_2024.cer
+          for cert in Russian_Trusted_Root_CA Russian_Trusted_Sub_CA Russian_Trusted_Sub_CA_2024; do
+            if openssl x509 -in "$cert.cer" -noout >/dev/null 2>&1; then
+              openssl x509 -in "$cert.cer" -out "$RUNNER_TEMP/moex-ca-install/$cert.crt"
+            else
+              openssl x509 -inform DER -in "$cert.cer" -out "$RUNNER_TEMP/moex-ca-install/$cert.crt"
+            fi
+          done
+          sudo cp "$RUNNER_TEMP"/moex-ca-install/*.crt /usr/local/share/ca-certificates/
+          sudo update-ca-certificates
+      - run: python -m portfolio_engine.data.moex_listing_inventory
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moex-listing-inventory
+          path: moex_listing_inventory.json
+          if-no-files-found: error

@@ -1,0 +1,31 @@
+name: NVTK annual cashflow
+on:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/nvtk-annual-cashflow.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nvtk-annual-evidence
+          run-id: 50661394019
+          github-token: ${{ github.token }}
+          path: evidence
+      - run: |
+          set -eu
+          echo '598acd0a2660bf8c04e0ae5f0c08d8530d5228faad0191ad33eaf57e46219e90  evidence/annual.pdf' | sha256sum -c
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          pages=Path("evidence/annual.txt").read_text().split("\f")
+          for i,p in enumerate(pages,1):
+              if i<=12 or re.search(r'движени[ея]\s+денежных|финансовой деятельности|503\s*328|cash flows',p,re.I):
+                  print("PAGE",i,p[:14000])
+          PY

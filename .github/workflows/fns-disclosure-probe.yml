@@ -1,0 +1,49 @@
+name: FNS annual disclosure probe
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/fns-disclosure-probe.yml'
+      - 'portfolio_engine/data/fns_disclosure_probe.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-identity-discovery
+          run-id: 50584866898
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fns-disclosure-probe
+          run-id: 50585566411
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Collect remaining issuers in bounded batches
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp previous/fns_disclosure_probe.json fns_disclosure_probe.json
+          for batch in 1 2 3 4; do
+            python -m portfolio_engine.data.fns_disclosure_probe
+            cp fns_disclosure_probe.json previous/fns_disclosure_probe.json
+            decision=$(python -c 'import json; d=json.load(open("fns_disclosure_probe.json")); n=d["attempted_new"]; stop=any(r.get("http_error") in ("HTTP 401","HTTP 403","HTTP 429") for r in d["rows"][-n:]) if n else True; print("stop" if stop or d["deferred_count"]==0 else "continue")')
+            if [ "$decision" = stop ]; then break; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fns-disclosure-probe
+          path: fns_disclosure_probe.json
+          if-no-files-found: warn

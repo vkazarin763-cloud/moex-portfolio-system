@@ -1,0 +1,107 @@
+name: Issuer cash and debt research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/issuer-cash-debt-research.yml'
+      - 'portfolio_engine/fundamentals/cash_debt_sources.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phor-interim-primary
+          run-id: 50497222471
+          github-token: ${{ github.token }}
+          path: phor
+      - run: |
+          python - <<'PY'
+          import json,re,hashlib
+          from decimal import Decimal
+          from pathlib import Path
+          from datetime import date
+          source=json.loads(Path('portfolio_engine/fundamentals/cash_debt_sources.json').read_text())
+          if source.get('research_only') is not True or source.get('trading_enabled') is not False:
+              raise ValueError('Research only')
+          def number(v):
+              if isinstance(v,bool): raise ValueError('Invalid number')
+              n=Decimal(str(v))
+              if not n.is_finite(): raise ValueError('Nonfinite number')
+              return n
+          def subtract(a,b):
+              a,b=number(a),number(b)
+              if b<0: raise ValueError('Investment outflow must be positive')
+              return a-b
+          assert subtract('172.249','91.740')==Decimal('80.509')
+          text_path=Path('phor/document_0.txt')
+          pages=text_path.read_text().split('\f')
+          if len(pages)<7: raise ValueError('PHOR page count')
+          # Verify the exact cash-flow row using both the source label and
+          # numeric columns. Secondary figures are not used as fallback.
+          cash_lines=pages[6].splitlines()
+          found=[]
+          for i,line in enumerate(cash_lines):
+              context=' '.join(cash_lines[max(0,i-2):i+1]).lower()
+              normalized=' '.join(context.split())
+              if not ('операционной' in normalized and 'деятельности' in normalized and ('денежных' in normalized or 'денежные' in normalized)):
+                  continue
+              nums=re.findall(r'(?<!\d)\(?\d{1,3},\d{3}\)?(?!\d)',line)
+              if nums==['44,590','108,981']:
+                  found.append({'line':line.strip(),'context':normalized,'current':'44.590','prior':'108.981'})
+          # A specific known row is accepted only if uniquely supported
+          # by the original text; the columns still need visual review.
+          phor_ocf=found[0] if len(found)==1 else None
+          print('PHOR_OCF_TEXT_MATCHES',len(found))
+          for i,line in enumerate(cash_lines):
+              if ('44,590' in line or '108,981' in line or '59,442' in line or '47,676' in line):
+                  print('PHOR_CASH_EVIDENCE',i+1,line.strip())
+          rows=[]
+          seen=set()
+          for s in source['issuers']:
+              t=s['ticker']
+              if t in seen: raise ValueError('Duplicate issuer')
+              seen.add(t)
+              end=date.fromisoformat(s['period_end'])
+              if end.month!=s['period_months'] or end.year!=2026 or end.day!=30 or not s['source_url'].startswith('https://'):
+                  raise ValueError('Invalid source date')
+              row=dict(s)
+              cf=dict(s.get('cash_flow',{}))
+              if t=='PHOR' and phor_ocf:
+                  cf.update(operating=phor_ocf['current'],prior_operating=phor_ocf['prior'],source_page=7,source_row=phor_ocf['line'],source_text_sha256=hashlib.sha256(text_path.read_bytes()).hexdigest())
+              if 'net_debt' in row:
+                  number(row['net_debt']['value'])
+                  c=row['net_debt'].get('components')
+                  if c and number(c['debt'])+number(c['specified_leases'])-number(c['cash_and_short_term_deposits'])!=number(row['net_debt']['value']):
+                      raise ValueError('Debt reconciliation failed')
+              if 'leverage' in row and number(row['leverage']['value'])<0:
+                  raise ValueError('Invalid reported leverage')
+              if 'operating' in cf and 'investment_outflow' in cf:
+                  cf['cash_flow_proxy']=str(subtract(cf['operating'],cf['investment_outflow']))
+                  if 'prior_operating' in cf and 'prior_investment_outflow' in cf:
+                      cf['prior_cash_flow_proxy']=str(subtract(cf['prior_operating'],cf['prior_investment_outflow']))
+                      cf['proxy_change']=str(number(cf['cash_flow_proxy'])-number(cf['prior_cash_flow_proxy']))
+                  cf['proxy_status']='derived_not_issuer_fcf_or_distributable_cash'
+              else:
+                  cf['cash_flow_proxy']=None
+                  cf['proxy_status']='incomplete_inputs'
+              row['cash_flow']=cf
+              row['ev_ebitda']=None
+              row['dividend_capacity_verified']=False
+              rows.append(row)
+              print('CASH_DEBT_ROW',json.dumps({'ticker':t,'period_end':s['period_end'],'net_debt':row.get('net_debt',{}).get('value'),'leverage':row.get('leverage',{}).get('value'),'cash_flow_proxy':cf.get('cash_flow_proxy'),'prior_proxy':cf.get('prior_cash_flow_proxy'),'unit':cf.get('unit')},ensure_ascii=False))
+          if seen!={'MTSS','NVTK','PHOR','PLZL','YDEX'}: raise ValueError('Universe mismatch')
+          report={'research_only':True,'trading_enabled':False,'rows':rows,'limitations':['Mixed issuer definitions and reporting dates. No ranking, forecast or trade direction.','Cash flow proxy does not establish dividend capacity.','PHOR secondary net debt excluded.']}
+          Path('issuer_cash_debt_research.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print('CASH_DEBT_COVERAGE',len(rows),sum(r['cash_flow']['cash_flow_proxy'] is not None for r in rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issuer-cash-debt-research
+          path: issuer_cash_debt_research.json
+          if-no-files-found: error

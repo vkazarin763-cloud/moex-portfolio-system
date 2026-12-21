@@ -1,0 +1,46 @@
+name: Unified fundamental coverage
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/unified-fundamental-coverage.yml'
+      - 'portfolio_engine/fundamentals/unified_fundamental_coverage.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-identity-discovery
+          run-id: 50584866898
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: mass-fundamental-profiles
+          run-id: 50586355632
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ifrs-source-queue
+          run-id: 50586608307
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: finam-report-source-probe
+          run-id: 50587742754
+          github-token: ${{ github.token }}
+      - run: python -m portfolio_engine.fundamentals.unified_fundamental_coverage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unified-fundamental-coverage
+          path: unified_fundamental_coverage.json
+          if-no-files-found: error

@@ -1,0 +1,53 @@
+name: Finam news schema probe
+on:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: [.github/workflows/finam-news-schema.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      FINAM_MCP_CLIENT_ID: ${{ secrets.FINAM_MCP_CLIENT_ID }}
+      FINAM_MCP_CLIENT_SECRET: ${{ secrets.FINAM_MCP_CLIENT_SECRET }}
+    steps:
+      - name: Discover news schema only
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request,urllib.error
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          urllib.request.install_opener(urllib.request.build_opener(NoRedirect()))
+          url='https://hbvyrznthzpstutcriuw.supabase.co/functions/v1/finam-oauth/research-schema'
+          try:
+              urllib.request.urlopen(urllib.request.Request(url,data=b'{}'),timeout=20)
+              raise SystemExit('Unauthenticated request unexpectedly accepted')
+          except urllib.error.HTTPError as e:
+              assert e.code==401
+          key=os.environ['SUPABASE_SERVICE_ROLE_KEY']
+          headers={'apikey':key,'Content-Type':'application/json'}
+          if not key.startswith('sb_secret_'): headers['Authorization']='Bearer '+key
+          refresh_url=url.replace('/research-schema','/refresh-research')
+          try:
+              urllib.request.urlopen(urllib.request.Request(refresh_url,data=b'{}'),timeout=20)
+              raise SystemExit('Unauthenticated refresh unexpectedly accepted')
+          except urllib.error.HTTPError as e:
+              assert e.code==401
+          payload=json.dumps(dict(client_id=os.environ['FINAM_MCP_CLIENT_ID'],client_secret=os.environ['FINAM_MCP_CLIENT_SECRET'],force=False)).encode()
+          with urllib.request.urlopen(urllib.request.Request(refresh_url,data=payload,headers=headers),timeout=60) as response:
+              status=json.load(response)['status']
+          assert status in ('refreshed','still_valid')
+          print('FINAM_REFRESH_CONFIRMED',status)
+          try:
+              with urllib.request.urlopen(urllib.request.Request(url,data=b'{}',headers=headers),timeout=90) as response:
+                  result=json.load(response)
+          except urllib.error.HTTPError as e:
+              print('SCHEMA_HTTP',e.code)
+              raise SystemExit(1)
+          schemas=[x for x in result['schemas'] if x['name']=='get_my_news']
+          assert len(schemas)==1
+          print('FINAM_NEWS_SCHEMA',json.dumps(schemas[0],ensure_ascii=False))
+          PY

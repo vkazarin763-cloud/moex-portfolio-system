@@ -1,0 +1,66 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "ticker": "MTSS",
+  "period_end": "2026-09-30",
+  "prior_period_end": "2025-09-30",
+  "unit": "million RUB",
+  "source_url": "https://storage.ir.mts.ru/mts-ir/images/documents/results/Финансовые и операционные результаты 3 кв. 2026.xlsx",
+  "source_sha256": "f64828308bc02129bc1fd3d7f540df82d71909f7b6a8e30322a5a1f86d1c5d92",
+  "source_run": 50589439507,
+  "source_job": 156099895103,
+  "source_status": "archived_primary_workbook_exact_hash_and_period_headers_matched",
+  "sheet": "Отчет о движении ден. средств",
+  "headers": {
+    "B2": "(Суммы в млн рублей) ",
+    "I2": "9М 2025",
+    "M2": "9M 2026"
+  },
+  "metrics": {
+    "ocf": {
+      "cells": [
+        "M37",
+        "I37"
+      ],
+      "current": "50123",
+      "prior": "243949.1332827828"
+    },
+    "ppe": {
+      "cells": [
+        "M43",
+        "I43"
+      ],
+      "current": "-66490",
+      "prior": "-49026.541901202596"
+    },
+    "intangibles_ex_4g": {
+      "cells": [
+        "M44",
+        "I44"
+      ],
+      "current": "-57705",
+      "prior": "-45184.684833853404"
+    },
+    "lease_principal": {
+      "cells": [
+        "M64",
+        "I64"
+      ],
+      "current": "-18457",
+      "prior": "-15697.419411451301"
+    },
+    "bank_loans_change": {
+      "cells": [
+        "M27",
+        "I27"
+      ],
+      "current": "-66765",
+      "prior": "-1426.569962482472"
+    }
+  },
+  "limitations": [
+    "Unaudited consolidated workbook, cached values, no formula recalculation.",
+    "Selected purchase rows exclude 4G licenses; not total capex or FCFE.",
+    "Bank loan change removal is mechanical sensitivity, not standalone telecom cash flow. Lease principal is separate."
+  ]
+}

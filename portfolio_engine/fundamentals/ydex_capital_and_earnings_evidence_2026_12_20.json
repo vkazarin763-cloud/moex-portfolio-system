@@ -1,0 +1,58 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "ticker": "YDEX",
+  "retrieved_date": "2026-12-20",
+  "source_status": "official_html_tables_reviewed_no_byte_hash",
+  "capital": {
+    "as_of": "2026-11-23",
+    "url": "https://ir.yandex.ru/shareholder-structure",
+    "all_issued": 407907082,
+    "preferred": 3,
+    "voting_ordinary": 380319797,
+    "incentive_administrator_ordinary_no_vote_no_dividend": 27587282
+  },
+  "interim": {
+    "period_end": "2026-09-30",
+    "url": "https://ir.yandex.ru/financial-releases?report=q3&year=2026",
+    "unit": "billion RUB",
+    "revenue": 1169.6,
+    "prior_revenue": 1005.1,
+    "net_income": 135.9,
+    "prior_net_income": 40.1,
+    "adjusted_net_income": 128.1,
+    "prior_adjusted_net_income": 87.9,
+    "adjusted_ebitda": 250,
+    "prior_adjusted_ebitda": 193,
+    "auto_ru_disposal_gain": 25.7,
+    "weighted_average_basic_shares": 381436684,
+    "weighted_average_diluted_shares": 401209880,
+    "basic_eps_rub": 356.38,
+    "diluted_eps_rub": 338.81
+  },
+  "annual": {
+    "period_end": "2025-12-31",
+    "url": "https://ir.yandex.ru/financial-releases?report=q4&year=2025",
+    "unit": "billion RUB",
+    "revenue": 1441.1,
+    "net_income": 79.6,
+    "adjusted_net_income": 141.4,
+    "adjusted_ebitda": 280.8,
+    "q4_net_income": 39.5
+  },
+  "guidance": {
+    "publication_date": "2026-12-10",
+    "url": "https://ir.yandex.ru/press-releases?id=10-12-2026-01&year=2026",
+    "fy2026_adjusted_ebitda_billion_rub_approx": 350,
+    "capex_pct_revenue_range_next_few_years": [
+      10,
+      12
+    ],
+    "expected_minimum_dividend_rub_per_share": 110,
+    "dividend_approved": false
+  },
+  "limitations": [
+    "Issuer capital snapshot 23 Nov, not a confirmed current outstanding count on quote date. Voting count excludes incentive administrators; these shares can enter economic circulation later. Three special preference shares not valued.",
+    "Group profit and adjusted profit are different scopes; no audited parent-attributable TTM earnings or fair value. No inferred share price or dividend guarantee."
+  ]
+}

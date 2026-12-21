@@ -1,0 +1,130 @@
+{
+  "ticker": "X5",
+  "research_only": true,
+  "trading_enabled": false,
+  "eligible_for_valuation": false,
+  "unit": "million RUB",
+  "source_run": 50660551646,
+  "artifact": 17380150987,
+  "hashes": [
+    "1de0bb1f65f96fdb6c213e8660ce14efbaaf7f0b66fef7d8c40ea6ce6be378a1  evidence/interim.pdf",
+    "c991a86d1b1165bfb9347650755b84e49ef6a7723912af27d7135b274da8c291  evidence/annual.pdf"
+  ],
+  "fields": [
+    "ocf",
+    "investing_signed",
+    "financial_investment_proceeds",
+    "financial_investment_payments",
+    "borrowings",
+    "repayments",
+    "lease_principal",
+    "other_financing_payments",
+    "nci_acquisition",
+    "dividends",
+    "treasury_repurchase",
+    "treasury_sale",
+    "fx",
+    "cash_change"
+  ],
+  "rows": {
+    "H12025": [
+      107294,
+      -60794,
+      42831,
+      0,
+      127000,
+      101618,
+      32418,
+      330,
+      5712,
+      0,
+      45372,
+      0,
+      -43,
+      -11993
+    ],
+    "FY2025": [
+      300569,
+      -31623,
+      191908,
+      0,
+      315591,
+      197180,
+      63877,
+      446,
+      6616,
+      158730,
+      45372,
+      0,
+      -1795,
+      110521
+    ],
+    "H12026": [
+      142140,
+      -96037,
+      0,
+      200,
+      224328,
+      196120,
+      33716,
+      380,
+      23,
+      90152,
+      4638,
+      2010,
+      -656,
+      -53244
+    ],
+    "TTM": [
+      335415,
+      -66866,
+      149077,
+      200,
+      412919,
+      291682,
+      65175,
+      496,
+      927,
+      248882,
+      4638,
+      2010,
+      -2408,
+      69270
+    ]
+  },
+  "calc": {
+    "H12025": {
+      "net_borrowing": 25382,
+      "broad_cash_before_owner_transactions": 39134,
+      "excluding_financial_investment_net": -3697,
+      "reconciled_cash_change": -11993,
+      "reported_cash_change": -11993
+    },
+    "FY2025": {
+      "net_borrowing": 118411,
+      "broad_cash_before_owner_transactions": 323034,
+      "excluding_financial_investment_net": 131126,
+      "reconciled_cash_change": 110521,
+      "reported_cash_change": 110521
+    },
+    "H12026": {
+      "net_borrowing": 28208,
+      "broad_cash_before_owner_transactions": 40215,
+      "excluding_financial_investment_net": 40415,
+      "reconciled_cash_change": -53244,
+      "reported_cash_change": -53244
+    },
+    "TTM": {
+      "net_borrowing": 121237,
+      "broad_cash_before_owner_transactions": 324115,
+      "excluding_financial_investment_net": 175238,
+      "reconciled_cash_change": 69270,
+      "reported_cash_change": 69270
+    }
+  },
+  "limitations": [
+    "Layout text verified, visual review pending",
+    "Broad cash includes financial investment liquidation and borrowing; not sustainable FCFE",
+    "Excluding financial investment net is sensitivity, not verified distributable cash"
+  ]
+}

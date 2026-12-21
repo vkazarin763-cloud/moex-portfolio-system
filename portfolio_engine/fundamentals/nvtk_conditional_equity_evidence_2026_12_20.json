@@ -1,0 +1,91 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "ticker": "NVTK",
+  "review_date": "2026-12-20",
+  "annual": {
+    "url": "https://www.novatek.ru/ru/investors/events/?id_4=7574",
+    "publication_date": "2026-02-11",
+    "period_end": "2025-12-31",
+    "unit": "million RUB",
+    "ocf": 503328,
+    "capex": 150253
+  },
+  "interim": {
+    "url": "https://www.novatek.ru/ru/investors/events/?id_4=7822",
+    "publication_date": "2026-07-24",
+    "period_end": "2026-06-30",
+    "prior_period_end": "2025-06-30",
+    "unit": "million RUB",
+    "ocf": 172249,
+    "prior_ocf": 195689,
+    "capex": 91740,
+    "prior_capex": 76439,
+    "net_debt": -43511
+  },
+  "operations": {
+    "url": "https://www.novatek.ru/ru/investors/events/?id_4=7923",
+    "publication_date": "2026-10-14",
+    "period_end": "2026-09-30",
+    "status": "preliminary",
+    "production_million_boe": 514.4,
+    "prior_production_million_boe": 498.1,
+    "gas_sales_billion_m3": 55.2,
+    "gas_sales_yoy_pct": -1.1,
+    "liquids_sales_million_tonnes": 13.8,
+    "liquids_sales_yoy_pct": 1
+  },
+  "capital": {
+    "url": "https://www.novatek.ru/ru/investors/shares/",
+    "issued_ordinary": 3036306000,
+    "isin": "RU000A0DKVS5",
+    "as_of": "undated_page_reviewed_2026-12-20"
+  },
+  "dividend": {
+    "url": "https://www.novatek.ru/ru/investors/events/?id_4=7904",
+    "decision_date": "2026-09-30",
+    "period_end": "2026-06-30",
+    "approved_rub_per_share": 35.5
+  },
+  "rate": {
+    "url": "https://cbr.ru/hd_base/zcyc_params/zcyc/?DateTo=18.12.2026",
+    "effective_date": "2026-12-18",
+    "yield_10y_pct": 17.56
+  },
+  "source_status": "issuer_html_and_cbr_table_retrieved_this_turn_no_byte_hash; dividend decision indexed issuer text",
+  "scenarios": [
+    {
+      "id": "stress",
+      "ocf_change_pct": -15,
+      "capex_change_pct": 20,
+      "distributable_fraction_pct": 60,
+      "annual_cash_growth_pct": 0,
+      "terminal_growth_pct": 4,
+      "risk_premium_pp": 7
+    },
+    {
+      "id": "reference",
+      "ocf_change_pct": 0,
+      "capex_change_pct": 0,
+      "distributable_fraction_pct": 80,
+      "annual_cash_growth_pct": 5,
+      "terminal_growth_pct": 6,
+      "risk_premium_pp": 5
+    },
+    {
+      "id": "recovery",
+      "ocf_change_pct": 15,
+      "capex_change_pct": -5,
+      "distributable_fraction_pct": 100,
+      "annual_cash_growth_pct": 10,
+      "terminal_growth_pct": 8,
+      "risk_premium_pp": 3
+    }
+  ],
+  "limitations": [
+    "Annual and H1 cash flows independently re-opened in this turn; no downloaded report bytes. Original consolidated OCF/capex residual is not FCFE.",
+    "Hypothetical distributable fraction is an explicit assumption, not measured cash conversion or actual maximum. No implied causal link between output and OCF growth.",
+    "No separately added net cash: potential cash distributions are modeled at equity level; net debt is dated context only. JV transfers, restricted cash, minority claims, export constraints and net borrowing not modeled separately.",
+    "Three hypothetical annual periods and steady-state terminal, anchored to dated TTM, not actual FY2027-29 forecasts. Issued count is not verified outstanding count. No trading decisions."
+  ]
+}

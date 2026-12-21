@@ -1,0 +1,51 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "source_run": 50513201692,
+  "source_job": 155861859838,
+  "ticker": "X5",
+  "period_end": "2026-09-30",
+  "comparison_period_end": "2025-09-30",
+  "basis": "pre_IFRS16",
+  "unit": "million RUB",
+  "source_url": "https://www.x5.ru/wp-content/uploads/2026/10/x5_q3_2026_financial_results_rus.pdf",
+  "source_sha256": "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09",
+  "page": 3,
+  "header_line": 3,
+  "verification_status": "primary_pdf_layout_text_matched_visual_review_pending",
+  "metrics": [
+    {
+      "metric": "revenue",
+      "value": 3791522,
+      "prior": 3404069,
+      "line": 6,
+      "yoy_pct_reported": 11.4
+    },
+    {
+      "metric": "adjusted_ebitda_pre_ifrs16",
+      "value": 228771,
+      "prior": 204220,
+      "line": 20,
+      "yoy_pct_reported": 12
+    },
+    {
+      "metric": "operating_profit_pre_ifrs16",
+      "value": 131075,
+      "prior": 117554,
+      "line": 28,
+      "yoy_pct_reported": 11.5
+    },
+    {
+      "metric": "net_income_pre_ifrs16",
+      "value": 63801,
+      "prior": 76403,
+      "line": 32,
+      "yoy_pct_reported": -16.5
+    }
+  ],
+  "limitations": [
+    "Page 3 layout text and explicit header matched prior baseline values. Page image not independently inspected.",
+    "These matches do not verify IFRS16-inclusive values, debt, financing costs, cash flow, valuation, or events.",
+    "PDF hash identifies exact retrieved bytes; it does not establish accuracy of issuer reporting."
+  ]
+}

@@ -1,0 +1,46 @@
+name: X5 archived cashflow
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/x5-archived-cashflow.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-primary-pdf-review
+          run-id: 50513201692
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Install PDF extraction dependency
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Extract archived cash flow tables
+        run: |
+          set -eu
+          p=previous/primary_documents/x5_q3_release/source.pdf
+          echo "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09  $p" | sha256sum -c
+          mkdir -p evidence
+          pdftotext -layout "$p" evidence/layout.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          pattern = re.compile(r'cash flows? from operating|cash flows? used in investing|purchase of|lease liabilities|денежн.*операционн|приобретени.*(?:основн|нематериальн)|погашени.*аренд|денежн.*инвестиционн', re.I)
+          count = 0
+          for i, page in enumerate(Path('evidence/layout.txt').read_text().split('\f'), 1):
+              if pattern.search(page):
+                  count += 1
+                  print('X5_CASH_PAGE', i, page)
+          print('X5_CASH_CANDIDATE_PAGES', count)
+          print('STATUS: candidate only; period, scope and units require review')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: x5-archived-cashflow
+          path: evidence/

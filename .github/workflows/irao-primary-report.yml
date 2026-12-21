@@ -1,0 +1,42 @@
+name: IRAO primary report
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/irao-primary-report.yml']
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          mkdir -p evidence
+          curl --fail --show-error --max-time 45 --max-filesize 10000000 'https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951312' -o evidence/report.zip
+          sha256sum evidence/report.zip
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+          with zipfile.ZipFile('evidence/report.zip') as z:
+              assert sum(x.file_size for x in z.infolist())<50000000
+              for i,x in enumerate(z.infolist()):
+                  if x.filename.lower().endswith('.pdf'):
+                      p=Path('evidence')/f'report_{i}.pdf'
+                      p.write_bytes(z.read(x))
+                      assert p.read_bytes().startswith(b'%PDF-')
+          assert list(Path('evidence').glob('*.pdf'))
+          PY
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          for p in evidence/*.pdf; do
+            pdftotext -layout -f 1 -l 20 "$p" "$p.txt"
+            head -100 "$p.txt"
+            grep -inE -C 4 'денежн.*поток|операционн.*деятельност|приобретение основных|процент.*получен' "$p.txt" | head -180 || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: irao-primary-evidence
+          path: evidence/
+          if-no-files-found: warn

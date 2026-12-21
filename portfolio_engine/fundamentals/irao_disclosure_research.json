@@ -1,0 +1,135 @@
+{
+  "ticker": "IRAO",
+  "research_only": true,
+  "trading_enabled": false,
+  "eligible_for_valuation": false,
+  "period_end": "2026-09-30",
+  "disclosure_date": "2026-11-27",
+  "primary_index": "https://www.e-disclosure.ru/portal/files.aspx?id=12213&type=4",
+  "primary_document_verified": true,
+  "secondary_sources": [
+    "https://www.finam.ru/publications/item/aktsii-inter-rao-postavleny-na-peresmotr-20261130-1451/",
+    "https://1prime.ru/20261127/pribyl-875622549.html"
+  ],
+  "unit": "billion RUB",
+  "secondary_unverified": {
+    "revenue": 1345.6,
+    "ebitda": 112.1,
+    "net_income": 64.5,
+    "capex_reported": 171.3,
+    "net_cash_reported": 178
+  },
+  "derived": {
+    "ebitda_margin_pct": 8.330856123662308,
+    "capex_to_ebitda_pct": 152.80999107939343
+  },
+  "required": [
+    "primary cash flow statement",
+    "cash purchases definition",
+    "debt and deposits reconciliation"
+  ],
+  "fair_value": null,
+  "secondary_cash_evidence": {
+    "source": "https://investfinik.ru/news/2913/",
+    "period_end": "2026-09-30",
+    "prior_period_end": "2025-09-30",
+    "ocf": 9.33,
+    "prior_ocf": 6.19,
+    "ppe_intangible_purchases": 171.32,
+    "residual": -161.99,
+    "coverage_pct": 5.445949101097361,
+    "status": "secondary_unverified"
+  },
+  "secondary_balance_evidence": {
+    "source": "https://www.bigpowernews.ru/news/document127729.phtml",
+    "cash": 210.57,
+    "prior_cash": 266.51,
+    "short_deposits_3_to_12_months": 0.494,
+    "other_current_debt_instruments": 80.57,
+    "reported_debt": 34.7,
+    "lease_liabilities": 77.8,
+    "interest_income": 40.85,
+    "prior_interest_income": 68.12,
+    "status": "secondary_unverified_definitions_not_reconciled"
+  },
+  "limitations": [
+    "Primary archive retrieved; numeric statement tables not verified",
+    "Secondary sources disagree on shareholder profit; withheld",
+    "Cash residual not FCFE; interest classification and other flows unverified"
+  ],
+  "primary_evidence": {
+    "run": 50663724955,
+    "artifact": 17380768599,
+    "identity_period_confirmed": true,
+    "financial_tables_text_unavailable": true,
+    "notes_text_available": true,
+    "unit": "million RUB",
+    "pages": {
+      "balance": 5,
+      "income": 6,
+      "cashflow": [
+        8,
+        9
+      ],
+      "cash": 28,
+      "debt": 29,
+      "commitments": 34
+    }
+  },
+  "primary_notes": {
+    "source_run": 50663870574,
+    "pdf_sha256": "003189b9855cb1f470746fef9a000f9007adbc9803d61b489491eb8c187ff1f8",
+    "unit": "million RUB",
+    "periods": [
+      "2025-12-31",
+      "2026-09-30"
+    ],
+    "cash_equivalents": [
+      266511,
+      210567
+    ],
+    "current_debt_instrument_assets": [
+      146689,
+      80574
+    ],
+    "deposits_3_to_12_months": [
+      34213,
+      494
+    ],
+    "restricted_cash": [
+      4152,
+      5190
+    ],
+    "long_debt": [
+      2073,
+      9951
+    ],
+    "short_debt": [
+      3486,
+      14279
+    ],
+    "cash_less_borrowings_ex_lease": [
+      260952,
+      186337
+    ],
+    "capex_commitments": 66268,
+    "commitment_components": [
+      47692,
+      11237,
+      1389,
+      5950
+    ],
+    "notes": [
+      11,
+      12,
+      14,
+      23
+    ],
+    "status": "primary_text_extracted_visual_review_pending",
+    "limitations": [
+      "Not reported net cash definition; excludes lease liabilities and other assets",
+      "Commitments are not a dated cash forecast",
+      "Secondary cash flow remains unverified"
+    ]
+  }
+}

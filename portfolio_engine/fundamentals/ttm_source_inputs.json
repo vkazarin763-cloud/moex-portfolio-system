@@ -1,0 +1,220 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "as_of": "2026-12-19",
+  "method": "Manually reviewed issuer releases and saved primary-text extraction. Values retain published metric scope and precision; no annualization.",
+  "issuers": [
+    {
+      "ticker": "MTSS",
+      "period_end": "2026-09-30",
+      "unit": "billion RUB",
+      "sources": [
+        {
+          "period": "2025Q4",
+          "url": "https://ir.mts.ru/news_and_events/corporate_releases/details/742310"
+        },
+        {
+          "period": "2026YTD9",
+          "url": "https://ir.mts.ru/news_and_events/corporate_releases/details/742458"
+        },
+        {
+          "period": "2026YTD9 comparative table",
+          "url": "https://storage.ir.mts.ru/mts-ir/images/documents/results/%D0%9C%D0%A2%D0%A1%203%20%D0%BA%D0%B2.%202026%20%D0%9F%D1%80%D0%B5%D1%81%D1%81-%D1%80%D0%B5%D0%BB%D0%B8%D0%B7.pdf",
+          "locator": "page 4"
+        }
+      ],
+      "metrics": [
+        {
+          "metric": "revenue",
+          "method": "disjoint_periods",
+          "prior_tail": 222.5,
+          "current_ytd": 647.2
+        },
+        {
+          "metric": "oibda",
+          "method": "disjoint_periods",
+          "prior_tail": 71.8,
+          "current_ytd": 238
+        }
+      ],
+      "limitations": [
+        "Annual statement group net income is not proven identical to parent-attributable profit in interim release. Profit TTM withheld pending scope verification. PDF screenshot unavailable; quarterly revenue and OIBDA independently supported by issuer HTML releases."
+      ]
+    },
+    {
+      "ticker": "NVTK",
+      "period_end": "2026-06-30",
+      "unit": "billion RUB",
+      "sources": [
+        {
+          "period": "FY2025",
+          "url": "https://www.novatek.ru/ru/investors/events/?id_4=7574"
+        },
+        {
+          "period": "YTD6 2025 and 2026",
+          "url": "https://www.novatek.ru/ru/press/releases/index.php?from_24=2&id_4=2088&id_4=7822"
+        }
+      ],
+      "metrics": [
+        {
+          "metric": "revenue",
+          "method": "bridge",
+          "fy": 1445.593,
+          "prior_ytd": 804.32,
+          "current_ytd": 836.336
+        },
+        {
+          "metric": "profit_attributable_to_shareholders",
+          "method": "bridge",
+          "fy": 183.027,
+          "prior_ytd": 225.697,
+          "current_ytd": 218.664
+        },
+        {
+          "metric": "normalized_attributable_profit_ex_fx",
+          "method": "bridge",
+          "fy": 206.548,
+          "prior_ytd": 237.057,
+          "current_ytd": 216.494
+        },
+        {
+          "metric": "normalized_ebitda_including_jv_share",
+          "method": "bridge",
+          "fy": 859.306,
+          "prior_ytd": 471.806,
+          "current_ytd": 430.402
+        },
+        {
+          "metric": "operating_cash_flow",
+          "method": "bridge",
+          "fy": 503.328,
+          "prior_ytd": 195.689,
+          "current_ytd": 172.249
+        },
+        {
+          "metric": "cash_capex",
+          "method": "bridge",
+          "fy": 150.253,
+          "prior_ytd": 76.439,
+          "current_ytd": 91.74
+        }
+      ],
+      "limitations": [
+        "Disclosed consolidated non-IFRS statements. Annual total profit 186.033 differs from parent-attributable 183.027. Use the latter only for attributable series. Normalized EBITDA includes JV share; do not combine mechanically with group debt."
+      ]
+    },
+    {
+      "ticker": "PHOR",
+      "period_end": "2026-09-30",
+      "unit": "billion RUB",
+      "sources": [
+        {
+          "period": "FY2025",
+          "url": "https://ar2025.phosagro.ru/perfomance-review/financial-performance/"
+        },
+        {
+          "period": "YTD9 2025 and 2026",
+          "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230",
+          "locator": "PDF page 5; run 50497222471 artifact 17313467673"
+        }
+      ],
+      "metrics": [
+        {
+          "metric": "revenue",
+          "method": "bridge",
+          "fy": 573.628,
+          "prior_ytd": 441.736,
+          "current_ytd": 446.061,
+          "verification": "primary_text_columns_pending_visual_review"
+        },
+        {
+          "metric": "profit_for_period",
+          "method": "bridge",
+          "fy": 114.243,
+          "prior_ytd": 95.692,
+          "current_ytd": 31.302,
+          "verification": "primary_text_columns_pending_visual_review"
+        }
+      ],
+      "limitations": [
+        "Interim PDF row review only; visual column verification remains pending. Total profit differs from profit attributable to owners."
+      ]
+    },
+    {
+      "ticker": "PLZL",
+      "period_end": "2026-06-30",
+      "unit": "million USD",
+      "sources": [
+        {
+          "period": "H2 2025 and H1 2026",
+          "url": "https://polyus.com/ru/media/press-releases/proizvodstvennye-i-finansovye-rezultaty-za-1-polugodie-2026-goda/?sphrase_id=621055"
+        }
+      ],
+      "metrics": [
+        {
+          "metric": "revenue",
+          "method": "disjoint_periods",
+          "prior_tail": 5035,
+          "current_ytd": 4674
+        },
+        {
+          "metric": "profit_for_period",
+          "method": "disjoint_periods",
+          "prior_tail": 1771,
+          "current_ytd": 829
+        }
+      ],
+      "limitations": [
+        "Both half years from same USD release; no mixed-currency bridge. No RUB valuation ratio without verified currency treatment."
+      ]
+    },
+    {
+      "ticker": "YDEX",
+      "period_end": "2026-09-30",
+      "unit": "billion RUB",
+      "sources": [
+        {
+          "period": "FY2025",
+          "url": "https://ir.yandex.ru/financial-releases?report=q4&year=2025"
+        },
+        {
+          "period": "YTD9 2025 and 2026",
+          "url": "https://ir.yandex.ru/financial-releases?report=q3&year=2026"
+        }
+      ],
+      "metrics": [
+        {
+          "metric": "revenue",
+          "method": "bridge",
+          "fy": 1441.1,
+          "prior_ytd": 1005.1,
+          "current_ytd": 1169.6
+        },
+        {
+          "metric": "net_income",
+          "method": "bridge",
+          "fy": 79.6,
+          "prior_ytd": 40.1,
+          "current_ytd": 135.9
+        },
+        {
+          "metric": "adjusted_net_income",
+          "method": "bridge",
+          "fy": 141.4,
+          "prior_ytd": 87.9,
+          "current_ytd": 128.1
+        },
+        {
+          "metric": "adjusted_ebitda",
+          "method": "bridge",
+          "fy": 280.8,
+          "prior_ytd": 193,
+          "current_ytd": 250
+        }
+      ],
+      "limitations": [
+        "Rounded unaudited issuer release numbers. Group net income includes disposal income; adjusted measures separate, not IFRS."
+      ]
+    }
+  ]
+}

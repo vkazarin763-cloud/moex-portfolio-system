@@ -1,0 +1,27 @@
+name: Shared cashflow research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/shared-cashflow-research.yml'
+      - 'portfolio_engine/fundamentals/shared_cashflow_research.py'
+      - 'portfolio_engine/fundamentals/test_shared_cashflow_research.py'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest portfolio_engine.fundamentals.test_shared_cashflow_research
+      - run: python -m portfolio_engine.fundamentals.shared_cashflow_research
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shared-cashflow-research
+          path: shared_cashflow_research.json
+          if-no-files-found: error

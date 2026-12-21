@@ -1,0 +1,41 @@
+name: Dated valuation engine
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/valuation-engine.yml'
+      - 'portfolio_engine/fundamentals/valuation_engine.py'
+      - 'portfolio_engine/fundamentals/valuation_analyst_queue.py'
+      - 'portfolio_engine/fundamentals/sector_model_engine.py'
+      - 'portfolio_engine/fundamentals/distribution_model.py'
+      - 'portfolio_engine/fundamentals/*_evidence_2026_12_20.json'
+      - 'portfolio_engine/fundamentals/ydex_valuation_reference_2026_12_20.json'
+      - 'portfolio_engine/data/research_baseline_2026_12_19.json'
+      - 'portfolio_engine/data/public_research_checkpoint_2026_12_20.json'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m portfolio_engine.fundamentals.sector_model_engine
+      - run: python -m portfolio_engine.fundamentals.valuation_engine
+      - run: python -m portfolio_engine.fundamentals.valuation_analyst_queue
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dated-valuation-engine
+          path: |
+            valuation_engine.json
+            valuation_engine.md
+            valuation_analyst_queue.json
+          retention-days: 7
+          if-no-files-found: warn

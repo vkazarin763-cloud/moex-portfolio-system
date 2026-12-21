@@ -1,0 +1,53 @@
+name: Sector source join
+on:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/sector-source-join.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mass-sector-research
+          run-id: 50588148424
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: integrated-cash-evidence
+          run-id: 50662082593
+          github-token: ${{ github.token }}
+      - run: |
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from collections import Counter
+          def load(p):
+              raw=Path(p).read_bytes()
+              d=json.loads(raw)
+              assert d['research_only'] is True and d['trading_enabled'] is False
+              return d,hashlib.sha256(raw).hexdigest()
+          a,ah=load('mass_sector_research.json')
+          b,bh=load('integrated_issuer_research.json')
+          hints={r['issuer_key']:r for r in a['rows']}
+          assert len(hints)==len(a['rows'])==len(b['rows'])
+          assert set(hints)=={r['issuer_key'] for r in b['rows']}
+          rows=[]
+          for r in b['rows']:
+              h=hints[r['issuer_key']]
+              assert h['tickers']==r['tickers'] and h['group_sector_verified'] is False
+              rows.append(dict(issuer_key=r['issuer_key'],tickers=r['tickers'],existing_sector=r['sector'],legal_entity_hint=h['sector_hint'],template_candidate=h['template_candidate'],required_group_fields=h['required_group_fields'],group_sector_verified=False,source_route=h['route'],eligible=False))
+          counts=dict(Counter(r['template_candidate'] for r in rows if not r['existing_sector']))
+          out=dict(research_only=True,trading_enabled=False,source_sha256={'mass_sector':ah,'integrated':bh},rows=rows,unmapped_template_counts=counts)
+          Path('sector_source_join.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
+          print('SECTOR_SOURCE_JOIN',len(rows),sum(not r['existing_sector'] and r['template_candidate']!='general_review' for r in rows),json.dumps(counts))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sector-source-join
+          path: sector_source_join.json
+          if-no-files-found: error

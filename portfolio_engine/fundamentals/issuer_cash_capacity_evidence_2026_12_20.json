@@ -1,0 +1,63 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "retrieved_date": "2026-12-20",
+  "source_quality": "issuer_html_text_and_tables_reviewed_no_byte_hash",
+  "NVTK": {
+    "unit": "million RUB",
+    "annual": {
+      "period_end": "2025-12-31",
+      "source_url": "https://www.novatek.ru/ru/investors/events/?id_4=7574",
+      "operating_cash_flow": 503328,
+      "cash_capex": 150253
+    },
+    "interim": {
+      "period_end": "2026-06-30",
+      "prior_period_end": "2025-06-30",
+      "published_date": "2026-07-24",
+      "source_url": "https://www.novatek.ru/ru/investors/events/?id_4=7822",
+      "operating_cash_flow": 172249,
+      "prior_operating_cash_flow": 195689,
+      "cash_capex": 91740,
+      "prior_cash_capex": 76439,
+      "net_debt": -43511
+    }
+  },
+  "MTSS": {
+    "policy": {
+      "source_url": "https://ir.mts.ru/news_and_events/corporate_releases/details/742443",
+      "publication_date": "2026-09-16",
+      "start": "2027-01-01",
+      "end": "2028-12-31",
+      "minimum_target_total_capital_return_billion_rub": 70,
+      "target_up_to_oibda_pct": 20,
+      "dividend_share_pct": 70,
+      "buyback_share_pct": 30
+    },
+    "buyback": {
+      "source_url": "https://ir.mts.ru/news_and_events/corporate_releases/details/742456",
+      "publication_date": "2026-11-20",
+      "period_end": "2027-12-31",
+      "approved_maximum_billion_rub": 21.5,
+      "open_market_maximum_billion_rub": 12.5,
+      "direct_contracts_with_sistema_group_maximum_billion_rub": 9,
+      "execution_discretionary": true,
+      "via_subsidiary": "ООО Бастион"
+    },
+    "dividend": {
+      "source_url": "https://ir.mts.ru/news_and_events/corporate_releases/details/742454",
+      "publication_date": "2026-11-20",
+      "recommended_rub_per_share": 7,
+      "recommended_total_billion_rub_approx": 14,
+      "shareholder_meeting": "2026-12-29",
+      "proposed_record_date": "2027-01-18",
+      "status": "board_recommended_shareholder_approval_pending"
+    }
+  },
+  "limitations": [
+    "Source HTML text reviewed 2026-12-20; no downloaded report hash or independent audit.",
+    "Novatek OCF minus cash capex is an arithmetic residual, not sustainable FCFE or shareholder cash. TTM uses comparable annual and H1 cash lines, not historical strategy testing.",
+    "MTS policy is a target, buyback is an authorized ceiling and dividends require approval; no assumption of execution or share cancellation. Buyback via subsidiary is not automatically a reduction of issued capital.",
+    "Do not subtract a historical cash proxy or payout target from the reverse steady-state cash requirement as an estimated valuation gap."
+  ]
+}

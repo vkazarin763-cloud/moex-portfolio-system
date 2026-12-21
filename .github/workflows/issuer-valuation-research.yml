@@ -1,0 +1,86 @@
+name: Issuer valuation research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/issuer-valuation-research.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  valuation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-market-snapshot
+          run-id: 50498848925
+          github-token: ${{ github.token }}
+          path: market
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-interim-research
+          run-id: 50497373798
+          github-token: ${{ github.token }}
+          path: fundamentals
+      - run: |
+          python - <<'PY'
+          import json,os
+          from decimal import Decimal
+          from datetime import datetime
+          from pathlib import Path
+          market=json.loads(Path('market/issuer_market_snapshot.json').read_text())
+          fund=json.loads(Path('fundamentals/issuer_interim_research.json').read_text())
+          for dataset in (market,fund):
+              if dataset.get('research_only') is not True or dataset.get('trading_enabled') is not False:
+                  raise ValueError('Research only')
+          def number(v):
+              d=Decimal(str(v))
+              if not d.is_finite(): raise ValueError('Nonfinite number')
+              return d
+          def rounded(v):
+              return str(v.quantize(Decimal('0.01')))
+          rows=[]
+          seen=set()
+          for r in market['rows']:
+              t=r['ticker']
+              if t in seen: raise ValueError('Duplicate instrument')
+              seen.add(t)
+              a,s,q=r['asset'],r['share_class'],r['quote']
+              if r['errors'] or not s['finam_isin_confirmed'] or a['isin']!=s['ISIN'] or a['ticker']!=t or s['SECID']!=t or a['quote_currency']!='RUB' or s['CURRENCYID'] not in ('SUR','RUB') or a['type']!='EQUITIES' or str(s['SECTYPE'])!='1' or a['board']!=s['BOARDID']:
+                  raise ValueError('Instrument metadata mismatch')
+              price,shares=number(q['last']),number(s['ISSUESIZE'])
+              if price<=0 or shares<=0 or shares%1: raise ValueError('Invalid price or issued count')
+              ts,obs=datetime.fromisoformat(q['timestamp']),datetime.fromisoformat(q['observed_at'])
+              if ts.tzinfo is None or obs.tzinfo is None or not 0<=(obs-ts).total_seconds()<=300: raise ValueError('Quote stale at snapshot')
+              value=price*shares
+              p=[p for p in fund['profiles'] if p['instrument']==t]
+              if len(p)!=1 or len(p[0]['annual_statements'])!=1: raise ValueError('Missing annual statement pair')
+              p=p[0]
+              statement=p['annual_statements'][0]
+              ratios={}
+              for metric in ('revenue','net_income','equity'):
+                  matches=[m for m in statement['facts'] if m['metric']==metric and m['unit']=='million RUB']
+                  if len(matches)==1:
+                      denominator=number(matches[0]['2025'])*Decimal(1000000)
+                      ratios[metric]={'denominator_rub':str(denominator),'ratio':rounded(value/denominator) if denominator>0 else None,'period':'FY2025','status':'historical_class_value_proxy_not_validated_company_multiple'}
+                  else:
+                      ratios[metric]={'ratio':None,'status':'missing_or_ambiguous_denominator'}
+              row={'ticker':t,'isin':a['isin'],'quote':q,'issued_ordinary_shares':str(shares),'issued_class_value_rub':str(value),'issued_class_value_billion_rub':rounded(value/Decimal(1000000000)),'ratios':ratios,'annual_reporting_basis':statement['reporting_basis'],'annual_source_url':statement['source_url'],'annual_source_sha256':statement['source_sha256'],'annual_limitations':statement['limitations'],'interim_period_end':p['interim']['period_end'],'interim_source_status':p['interim']['status'],'interim_metrics':p['interim']['metrics'],'news_candidate_count':len(p['news_candidates']),'company_market_cap':None,'ev_ebitda':None,'ttm_pe':None,'limitations':['Issued ordinary share value is not verified company equity market capitalization.','Treasury shares, other share classes and parent-attributable profit/equity require verification.','Historical FY2025 denominator is not TTM or forecast earnings.','No cross-period annualization, ranking, or investment decision.']}
+              rows.append(row)
+              print('VALUATION_ROW',json.dumps({'ticker':t,'class_value_bn':row['issued_class_value_billion_rub'],'historical_ratios':ratios},ensure_ascii=False))
+          if seen!={'MTSS','NVTK','PHOR','PLZL','YDEX'}: raise ValueError('Unexpected universe')
+          report={'research_only':True,'trading_enabled':False,'market_run':50498848925,'fundamentals_run':50497373798,'rows':rows}
+          Path('issuer_valuation_research.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print('VALUATION_COVERAGE',len(rows))
+          lines=['# Historical class-value proxies','Not confirmed company P/E, P/S or P/B; FY2025 denominators.','| Ticker | Issued class value, RUB bn | Value / revenue | Value / profit | Value / equity |','|---|---:|---:|---:|---:|']
+          for r in rows:
+              v=[r['ratios'][m]['ratio'] or 'N/A' for m in ('revenue','net_income','equity')]
+              lines.append('| '+' | '.join([r['ticker'],r['issued_class_value_billion_rub'],*v])+' |')
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('\n'.join(lines)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issuer-valuation-research
+          path: issuer_valuation_research.json
+          if-no-files-found: error

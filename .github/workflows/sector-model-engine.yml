@@ -1,0 +1,30 @@
+name: Sector model engine
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/sector-model-engine.yml'
+      - 'portfolio_engine/fundamentals/sector_model_engine.py'
+      - 'portfolio_engine/fundamentals/polyus_rub_evidence_2026_12_20.json'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m portfolio_engine.fundamentals.sector_model_engine
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sector-model-engine
+          path: sector_model_engine.json
+          retention-days: 7
+          if-no-files-found: warn

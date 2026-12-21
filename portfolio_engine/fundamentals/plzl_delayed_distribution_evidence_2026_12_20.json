@@ -1,0 +1,109 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "ticker": "PLZL",
+  "review_date": "2026-12-20",
+  "source_status": "issuer_search_index_text_and_tables_retrieved_direct_page_unavailable_no_document_hash",
+  "release": {
+    "url": "https://www.polyus.com/ru/media/press-releases/proizvodstvennye-i-finansovye-rezultaty-za-1-polugodie-2026-goda/",
+    "publication_date": "2026-08-31",
+    "period_end": "2026-06-30",
+    "sales_thousand_oz": 950,
+    "prior_sales_thousand_oz": 1189,
+    "production_thousand_oz": 1286.9,
+    "tcc_usd_oz": 1069,
+    "prior_tcc_usd_oz": 653,
+    "capex_million_usd": 946,
+    "prior_capex_million_usd": 932,
+    "profit_million_usd": 829,
+    "prior_profit_million_usd": 2018,
+    "net_debt_ebitda": 1.1,
+    "mine_life_reference_years": 18,
+    "mine_life_reference_date": "2025-12-31"
+  },
+  "guidance_2026": {
+    "production_million_oz": [
+      2.5,
+      2.6
+    ],
+    "capex_million_usd": [
+      2200,
+      2500
+    ],
+    "conditional_tcc": [
+      {
+        "gold_usd_oz": 4000,
+        "usd_rub": 80,
+        "range": [
+          990,
+          1040
+        ]
+      },
+      {
+        "gold_usd_oz": 4500,
+        "usd_rub": 80,
+        "range": [
+          1070,
+          1120
+        ]
+      }
+    ]
+  },
+  "dividend": {
+    "url": "https://polyus.com/ru/media/press-releases/uvedomlenie-o-resheniyakh-soveta-direktorov/",
+    "publication_date": "2026-07-13",
+    "board_date": "2026-07-09",
+    "status": "board_took_note_of_management_recommendation_to_suspend_dividends_until_2030",
+    "resumption_guaranteed": false
+  },
+  "project": {
+    "url": "https://sustainability.polyus.com/ru/blog/stroim-infrastrukturu-sukhogo-loga-na-desyatiletiya-vpered/",
+    "publication_date": "2026-11-13",
+    "project_completion_reference_year": 2030
+  },
+  "assumptions": {
+    "normalized_start_year": 2027,
+    "first_hypothetical_distribution_year": 2030,
+    "last_hypothetical_distribution_year": 2043,
+    "terminal_value_rub": 0,
+    "nominal_annual_growth_pct": 0,
+    "scenarios": [
+      {
+        "id": "stress",
+        "sales_million_oz": 2,
+        "gold_usd_oz": 4000,
+        "tcc_usd_oz": 1040,
+        "usd_rub": 80,
+        "capex_million_usd": 2500,
+        "hypothetical_distribution_fraction_pct": 50,
+        "premium_pp": 7
+      },
+      {
+        "id": "reference",
+        "sales_million_oz": 2.55,
+        "gold_usd_oz": 4000,
+        "tcc_usd_oz": 1015,
+        "usd_rub": 80,
+        "capex_million_usd": 2350,
+        "hypothetical_distribution_fraction_pct": 65,
+        "premium_pp": 5
+      },
+      {
+        "id": "higher_gold",
+        "sales_million_oz": 2.6,
+        "gold_usd_oz": 4500,
+        "tcc_usd_oz": 1070,
+        "usd_rub": 80,
+        "capex_million_usd": 2200,
+        "hypothetical_distribution_fraction_pct": 80,
+        "premium_pp": 3
+      }
+    ]
+  },
+  "limitations": [
+    "Indexed issuer HTML content retrieved; direct page open failed. No full statement PDF reviewed in this run. Guidance is for 2026 only; sales and all future amounts are hypothetical, production is not sales.",
+    "Gold revenue less TCC and capex is arithmetic, not EBITDA, OCF, FCFE or dividends. Distribution fractions are author-selected, not measured: other operating costs, taxes, financing and working capital require separate models.",
+    "Zero payments 2027–29 and start in 2030 are conditional interpretations of management recommendation, not guaranteed policy execution. 2043 is a chosen modeling endpoint based on 18-year reserve-to-processing reference at end 2025, not a company mine closure forecast. No terminal asset proceeds or closure costs; no explicit project financing or ramp-up.",
+    "Fixed FX80 and nominal annual flat scenario amounts, not forecasts. Discount inputs from previously saved dated CBR reference, not independently fetched during this run. No fair value, price target, or orders."
+  ]
+}

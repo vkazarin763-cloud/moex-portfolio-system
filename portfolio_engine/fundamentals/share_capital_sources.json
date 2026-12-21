@@ -1,0 +1,68 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "reviewed_at": "2026-12-19",
+  "market_run": 50498848925,
+  "issuers": [
+    {
+      "ticker": "MTSS",
+      "issued_ordinary": "1998381575",
+      "preferred": 0,
+      "source_url": "https://ir.mts.ru/investors/shares/shareholder_structure/",
+      "source_as_of": null,
+      "held_by_parent": 76942,
+      "held_by_subsidiaries": 113527558,
+      "limitations": [
+        "Ownership table has no explicit as-of date; Q3 date applies to shareholder count, not necessarily holdings. Do not equate group-held share count with current accounting outstanding shares without reconciliation."
+      ]
+    },
+    {
+      "ticker": "NVTK",
+      "issued_ordinary": "3036306000",
+      "preferred": 0,
+      "source_url": "https://www.novatek.ru/ru/investors/shares/",
+      "source_as_of": null,
+      "limitations": [
+        "Current treasury share count unavailable; buyback program disclosed at https://www.novatek.ru/ru/investors/shares/buyback/"
+      ]
+    },
+    {
+      "ticker": "PHOR",
+      "issued_ordinary": "129500000",
+      "preferred": 0,
+      "source_url": "https://ar2025.phosagro.ru/share-capital/ownership-structure/",
+      "source_as_of": "2025-12-31",
+      "limitations": [
+        "Annual disclosure predates market snapshot; current treasury shares not verified."
+      ]
+    },
+    {
+      "ticker": "PLZL",
+      "issued_ordinary": "1360694001.06",
+      "preferred": 0,
+      "source_url": "https://polyus.com/ru/investors/shares/dividends?sphrase_id=2273",
+      "source_as_of": null,
+      "precision": "issuer web page rounds fractional share count to two decimals",
+      "limitations": [
+        "Fractional share; MOEX integer field loses fraction. Current treasury shares not verified."
+      ]
+    },
+    {
+      "ticker": "YDEX",
+      "issued_ordinary": "407907079",
+      "preferred": 3,
+      "source_url": "https://ir.yandex.ru/shareholder-structure",
+      "source_as_of": "2026-11-23",
+      "voting_ordinary": 380319797,
+      "incentive_nonvoting_nondistributing_ordinary": 27587282,
+      "additional_issue_approved": 11000000,
+      "additional_issue_source": "https://ir.yandex.ru/press-releases?id=29-09-2026-01&year=2026",
+      "limitations": [
+        "Issuer ordinary count exceeds MOEX by 11 million, matching size of approved incentive issuance; exchange inclusion timing not verified. Incentive shares cannot simply be treated as treasury shares. Three preferred classes need rights review."
+      ]
+    }
+  ],
+  "limitations": [
+    "Source dates differ; no current verified company capitalization or outstanding share count. Do not overwrite historical exchange snapshots. No trading decisions."
+  ]
+}

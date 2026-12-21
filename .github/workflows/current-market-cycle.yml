@@ -1,0 +1,63 @@
+name: Current market research cycle
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/current-market-cycle.yml'
+      - 'portfolio_engine/fundamentals/current_market_cycle.py'
+      - 'portfolio_engine/data/public_research_checkpoint_2026_12_20.json'
+# A schedule is deliberately not enabled on the research branch.
+# GitHub only schedules default-branch workflows; activate a reviewed launcher separately.
+permissions:
+  contents: read
+concurrency:
+  group: current-market-research
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - name: Load moderation exclusions
+        run: |
+          mkdir -p previous
+          cp portfolio_engine/data/news_moderation_exclusions.json previous/news_review.json
+          printf '%s\n' 'a9193485efea9f96432babae981dde9b7d6242a4f79965b4278077dd64615332  previous/news_review.json' | sha256sum -c -
+      - name: Install official Russian Trusted CA certificates
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/moex-ca"
+          for cert in Russian_Trusted_Root_CA Russian_Trusted_Sub_CA Russian_Trusted_Sub_CA_2024; do
+            curl --fail --show-error --location --retry 2 --max-time 60 "https://gu-st.ru/content/downloads/$cert.cer" -o "$RUNNER_TEMP/moex-ca/$cert.cer"
+            if ! openssl x509 -in "$RUNNER_TEMP/moex-ca/$cert.cer" -out "$RUNNER_TEMP/moex-ca/$cert.crt" 2>/dev/null; then
+              openssl x509 -inform DER -in "$RUNNER_TEMP/moex-ca/$cert.cer" -out "$RUNNER_TEMP/moex-ca/$cert.crt"
+            fi
+          done
+          sudo cp "$RUNNER_TEMP"/moex-ca/*.crt /usr/local/share/ca-certificates/
+          sudo update-ca-certificates
+      - name: Refresh current research sources
+        run: python -m portfolio_engine.fundamentals.current_market_cycle
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      - name: Publish limited-scope report
+        if: always()
+        run: |
+          if [ -f current_market_cycle.md ]; then cat current_market_cycle.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: current-market-cycle
+          path: |
+            current_market_cycle.json
+            current_market_cycle.md
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,240 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "rows": [
+    {
+      "ticker": "MSNG",
+      "period_end": "2026-09-30",
+      "prior_period_end": "2025-09-30",
+      "source": "https://www.mosenergo.ru/press/news/2026/11/813/",
+      "pdf": "https://www.mosenergo.ru/d/textpage/ce/206/fs_me_2609ru.pdf",
+      "index": "https://www.mosenergo.ru/investors/reports/msfo/",
+      "basis": "consolidated IFRS unaudited official release",
+      "unit": "million RUB",
+      "metrics": {
+        "revenue": [
+          193386,
+          225224
+        ],
+        "ebitda": [
+          21179,
+          16642
+        ],
+        "operating_profit": [
+          7147,
+          3253
+        ],
+        "group_profit": [
+          11945,
+          6179
+        ]
+      },
+      "cashflow": {
+        "status": "primary_pdf_text_visual_pending",
+        "page": 5,
+        "periods": [
+          "2025-09-30",
+          "2026-09-30"
+        ],
+        "unit": "million RUB",
+        "ocf": [
+          18736,
+          15952
+        ],
+        "capex": [
+          11355,
+          15796
+        ],
+        "lease_principal": [
+          333,
+          225
+        ],
+        "residual": [
+          7048,
+          -69
+        ],
+        "interest_received_investing": [
+          4937,
+          2660
+        ],
+        "investing_signed": [
+          -18402,
+          -13637
+        ],
+        "financing_signed": [
+          -333,
+          -2314
+        ],
+        "cash_change": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "ticker": "UPRO",
+      "period_end": "2026-06-30",
+      "index": "https://www.unipro.energy/shareholders/reports/finance_reports/",
+      "metrics": null,
+      "status": "restricted_disclosure_numeric_data_not_verified",
+      "secondary_notice": "https://www.finam.ru/publications/item/yunipro-ne-stala-raskryvat-finrezultaty-po-msfo-za-1-polugodie-2026-goda-20260810-1643/"
+    },
+    {
+      "ticker": "ELFV",
+      "period_end": "2026-06-30",
+      "index": "https://www.e-disclosure.ru/portal/files.aspx?id=5732&type=4",
+      "additional_disclosure_period": "2026-09-30",
+      "metrics": {
+        "revenue": [
+          37757,
+          56717
+        ],
+        "ebitda": [
+          8891,
+          8755
+        ],
+        "ebit": [
+          6558,
+          4487
+        ],
+        "profit": [
+          3186,
+          1651
+        ],
+        "reported_fcf": [
+          6156,
+          7478
+        ]
+      },
+      "unit": "million RUB",
+      "status": "secondary_release_reprint_unverified",
+      "source": "https://ebs.publicnow.com/view/5126D0BE11B7FD26C505A35A9FCF10256D1A01E3",
+      "net_debt": 29300,
+      "limitations": [
+        "Consolidation perimeter changed",
+        "FCF definition not verified"
+      ]
+    },
+    {
+      "ticker": "OGKB",
+      "period_end": "2026-09-30",
+      "prior_period_end": "2025-09-30",
+      "unit": "million RUB",
+      "status": "official_consolidated_IFRS_release",
+      "source": "https://www.ogk2.ru/press-tsentr/novosti/vyruchka-pao-ogk-2-po-msfo-za-9-mesyatsev-2026-goda-uvelichilas-na-6-8/",
+      "metrics": {
+        "revenue": [
+          125603,
+          134184
+        ],
+        "ebitda": [
+          8996,
+          11510
+        ],
+        "operating_profit": [
+          -972,
+          2465
+        ],
+        "group_profit": [
+          -48,
+          -612
+        ]
+      },
+      "cashflow": null,
+      "index": "https://www.e-disclosure.ru/portal/files.aspx?id=7234&type=4",
+      "primary_index_attempt": {
+        "run_id": 50665154009,
+        "http_status": 403,
+        "artifact_created": false,
+        "retry": false
+      }
+    },
+    {
+      "ticker": "FEES",
+      "period_end": "2025-12-31",
+      "prior_period_end": "2024-12-31",
+      "unit": "billion RUB",
+      "status": "official_consolidated_IFRS_release",
+      "source": "https://www.rosseti.ru/press-center/news/pao-rosseti-obyavlyaet-finansovye-rezultaty-za-2025-god-po-msfo-i-rsbu/",
+      "metrics": {
+        "revenue": [
+          1505.7,
+          1834
+        ],
+        "adjusted_ebitda": [
+          422,
+          555.7
+        ],
+        "group_profit": [
+          -116.9,
+          203.4
+        ],
+        "reported_debt": [
+          741.8,
+          829.7
+        ]
+      },
+      "index": "https://www.e-disclosure.ru/portal/files.aspx?id=379&type=4",
+      "latest_index_period": "2026-06-30",
+      "cashflow": null,
+      "secondary_interim": {
+        "period_end": "2026-06-30",
+        "prior_period_end": "2025-06-30",
+        "unit": "billion RUB",
+        "source": "https://finolive.ru/blog/rosseti-001r-28r-razbor-razmeshcheniya",
+        "status": "secondary_unverified",
+        "revenue": [
+          836,
+          981.5
+        ],
+        "profit": [
+          121.3,
+          176
+        ],
+        "ocf": [
+          246,
+          301.3
+        ],
+        "capex": [
+          234.9,
+          279.1
+        ],
+        "residual": [
+          11.1,
+          22.2
+        ],
+        "reported_ttm_residual": -5.9,
+        "advance_receipts": 52.8,
+        "limitations": "Interest reportedly included in OCF; lease and advance classification unverified; not FCFE"
+      },
+      "primary_index_attempt": {
+        "run_id": 50665154009,
+        "http_status": 403,
+        "artifact_created": false,
+        "retry": false
+      }
+    },
+    {
+      "ticker": "TGKA",
+      "period_end": "2026-09-30",
+      "unit": "billion RUB",
+      "status": "secondary_unverified",
+      "source": "https://itek.ru/news/tri-energokompanii-rossii-podveli-itogi-razbros-ot-ubytka-do-rosta-v-2-3-raza/",
+      "metrics": {
+        "revenue": 96.8,
+        "ebitda": 18.3,
+        "group_profit": 5.3
+      },
+      "cashflow": null,
+      "index": "https://e-disclosure.ru/portal/files.aspx?id=7263&type=4",
+      "issuer_index": "https://www.tgc1.ru/ir/reports/",
+      "primary_index_attempt": {
+        "run_id": 50665154009,
+        "http_status": 403,
+        "artifact_created": false,
+        "retry": false
+      }
+    }
+  ],
+  "fair_value": null
+}

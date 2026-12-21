@@ -1,0 +1,65 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "ticker": "SBER",
+  "review_date": "2026-12-20",
+  "actual": {
+    "period_end": "2026-09-30",
+    "publication_date": "2026-10-28",
+    "source_url": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+    "source_status": "indexed_issuer_release_text_rechecked_full_report_unavailable",
+    "book_value_per_share_rub": 398.5,
+    "book_value_definition": "Equity attributable to bank shareholders divided by all outstanding ordinary and preferred shares; issuer footnote 7.",
+    "roe_nine_month_pct": 24,
+    "roe_definition_limitation": "Reported ROE excludes 150 billion RUB subordinated instrument classified as equity; identical denominator with book value is not established.",
+    "N20_0_pct": 13.7
+  },
+  "strategy": {
+    "source_url": "https://www.sberbank.com/ru/news-and-media/press-releases/article?blockID=7&lang=ru&newsID=87a71f56-bb98-4dd1-95ba-c7bf79ac82e7&regionID=77&type=NEWS",
+    "period_start": "2027-01-01",
+    "period_end": "2029-12-31",
+    "annual_roe_target_min_pct": 21,
+    "payout_target_pct": 50,
+    "N20_0_target_pct": 13.3,
+    "status": "management_targets_not_guarantees"
+  },
+  "rate": {
+    "source_url": "https://cbr.ru/hd_base/zcyc_params/zcyc/?DateTo=18.12.2026",
+    "effective_date": "2026-12-18",
+    "maturity_years": 10,
+    "yield_pct": 17.56,
+    "source_status": "official_html_table_rechecked"
+  },
+  "scenarios": [
+    {
+      "id": "stress",
+      "annual_model_roe_pct": 17,
+      "annual_payout_pct": 30,
+      "terminal_model_roe_pct": 15,
+      "terminal_book_growth_pct": 4,
+      "risk_premium_pp": 7
+    },
+    {
+      "id": "strategy_reference",
+      "annual_model_roe_pct": 21,
+      "annual_payout_pct": 50,
+      "terminal_model_roe_pct": 18,
+      "terminal_book_growth_pct": 6,
+      "risk_premium_pp": 5
+    },
+    {
+      "id": "higher_profitability",
+      "annual_model_roe_pct": 24,
+      "annual_payout_pct": 50,
+      "terminal_model_roe_pct": 20,
+      "terminal_book_growth_pct": 8,
+      "risk_premium_pp": 3
+    }
+  ],
+  "limitations": [
+    "Source text independently rechecked in indexed issuer release, but direct full PDF and independent audit unavailable.",
+    "Three normalized annual periods start from a hypothetical opening book value equal to the reported 30 September 2026 figure. No Q4 bridge, actual valuation date or 2027 dividend timing forecast.",
+    "Model ROE is defined on average modeled book equity, not precisely the issuer's reported ROE denominator. Management target provides an anchor, not identical accounting scope.",
+    "Scenario assumptions chosen for sensitivity, no probabilities. Regulatory capital constraints not modeled; cash payout conditional. No class-specific valuation, price target, or orders."
+  ]
+}

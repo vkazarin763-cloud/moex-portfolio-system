@@ -1,0 +1,54 @@
+name: Portfolio universe research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/portfolio-universe-research.yml'
+      - 'portfolio_engine/fundamentals/portfolio_universe_research.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-information-refresh
+          run-id: 50532559603
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-forward-research
+          run-id: 50532899152
+          github-token: ${{ github.token }}
+          path: forward
+      - uses: actions/download-artifact@v4
+        with:
+          name: sber-interest-income-research
+          run-id: 50578176864
+          github-token: ${{ github.token }}
+      - name: Assemble research across the universe
+        run: |
+          cp forward/issuer_forward_drivers.json issuer_forward_drivers.json
+          python -m portfolio_engine.fundamentals.portfolio_universe_research
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f portfolio_universe_research.md ]; then
+            cat portfolio_universe_research.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-universe-research
+          path: |
+            portfolio_universe_research.json
+            portfolio_universe_research.md
+          if-no-files-found: warn

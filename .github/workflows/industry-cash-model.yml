@@ -1,0 +1,73 @@
+name: Industry cash model
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/industry-cash-model.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: integrated-industry-evidence
+          run-id: 50665891817
+          github-token: ${{ github.token }}
+      - run: |
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path('integrated_issuer_research.json')
+          raw=p.read_bytes()
+          d=json.loads(raw)
+          assert d['research_only'] is True and d['trading_enabled'] is False
+          rows=[]
+          for card in d['rows']:
+              e=card.get('industry_disclosure_evidence')
+              if not e: continue
+              r=e['data']
+              t=r['ticker']
+              out=dict(ticker=t,issuer_key=card['issuer_key'],source=e['ledger'],source_sha256=e['sha256'],source_status=r.get('status'),fair_value=None,eligible=False)
+              m=r.get('metrics') or {}
+              for key in ('revenue','ebitda','adjusted_ebitda','operating_profit','group_profit','parent_profit'):
+                  v=m.get(key)
+                  if isinstance(v,list) and len(v)==2 and v[0]>0:
+                      out[key+'_change_pct']=round(100*(v[1]/v[0]-1),3)
+              if isinstance(m.get('revenue'),list) and isinstance(m.get('ebitda'),list):
+                  out['ebitda_margin_pct']=[round(100*b/a,3) for a,b in zip(m['revenue'],m['ebitda'])]
+              cash=None
+              if t=='MSNG':
+                  c=r['cashflow']; cash=(c['ocf'][-1],c['capex'][-1]+c['lease_principal'][-1],'million RUB','2026-09-30','primary_text_pending_visual','OCF less capex and lease')
+              elif t=='FEES':
+                  c=r['secondary_interim']; cash=(c['ocf'][-1],c['capex'][-1],'billion RUB','2026-06-30','secondary_unverified','OCF less capex')
+              elif t=='GAZP':
+                  cash=(r['adjusted_ocf'],r['cash_capex'],'billion RUB','2026-09-30','secondary_issuer_statement','adjusted OCF less cash capex')
+              elif t=='LKOH':
+                  cash=(r['ocf'],r['capex']+r['interest_paid']+r['lease_principal'],'billion RUB','2026-06-30','secondary_unverified','OCF less capex interest lease; classification pending')
+              elif t=='SIBN':
+                  cash=(r['ocf'],r['capex_including_construction_liabilities'],'billion RUB','2026-Q3','secondary_unverified','OCF less capex including construction liabilities')
+              if cash:
+                  a,b,u,period,status,basis=cash
+                  out['cash_sensitivity']=dict(unit=u,period=period,status=status,basis=basis,reference=round(a-b,3),stress=round(.9*a-1.1*b,3),recovery=round(1.1*a-1.05*b,3),annual_forecast=False)
+              if t=='ROSN': out['reported_adjusted_fcf']=m['adjusted_reported_fcf']
+              if t=='TATN': out['reported_fcf']=r['reported_fcf']
+              if t=='ELFV': out['reported_fcf']=m['reported_fcf']
+              out['period_end']=r.get('period_end',r.get('period'))
+              out['metric_unit']=r.get('unit',e.get('default_unit'))
+              card['industry_model_diagnostic']=out
+              rows.append(out)
+          assert len(rows)==11
+          p.write_text(json.dumps(d,ensure_ascii=False,indent=2))
+          Path('industry_cash_model.json').write_text(json.dumps(dict(research_only=True,trading_enabled=False,input_sha256=hashlib.sha256(raw).hexdigest(),rows=rows),ensure_ascii=False,indent=2))
+          print('INDUSTRY_MODEL',json.dumps(rows,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: industry-cash-model
+          path: |
+            industry_cash_model.json
+            integrated_issuer_research.json
+          if-no-files-found: error

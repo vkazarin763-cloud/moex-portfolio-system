@@ -1,0 +1,30 @@
+name: Portfolio readiness
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/portfolio-readiness.yml'
+      - 'portfolio_engine/fundamentals/portfolio_readiness.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: integrated-cash-evidence
+          run-id: 50662082593
+          github-token: ${{ github.token }}
+      - run: python3 -m portfolio_engine.fundamentals.portfolio_readiness
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-readiness
+          path: portfolio_readiness.json
+          if-no-files-found: error

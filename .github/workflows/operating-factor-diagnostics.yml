@@ -1,0 +1,30 @@
+name: Operating factor diagnostics
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/operating-factor-diagnostics.yml','portfolio_engine/fundamentals/operating_factor_diagnostics.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: integrated-bank-evidence
+          run-id: 50668525830
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: common-discount-sensitivity
+          run-id: 50669687467
+          github-token: ${{ github.token }}
+      - run: python3 -m portfolio_engine.fundamentals.operating_factor_diagnostics
+      - uses: actions/upload-artifact@v4
+        with:
+          name: operating-factor-diagnostics
+          path: operating_factor_diagnostics.json
+          if-no-files-found: error

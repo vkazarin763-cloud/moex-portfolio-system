@@ -1,0 +1,42 @@
+name: MOEX disclosure destinations
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/moex-disclosure-destinations.yml'
+      - 'portfolio_engine/data/moex_disclosure_destinations.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-identity-discovery
+          run-id: 50584866898
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: mass-fundamental-profiles
+          run-id: 50586355632
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ifrs-source-queue
+          run-id: 50586608307
+          github-token: ${{ github.token }}
+      - run: python -m portfolio_engine.data.moex_disclosure_destinations
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moex-disclosure-destinations
+          path: moex_disclosure_destinations.json
+          if-no-files-found: error

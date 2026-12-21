@@ -1,0 +1,35 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "retrieved_date": "2026-12-19",
+  "source_status": "issuer_publication_text_retrieved_no_byte_hash",
+  "ticker": "X5",
+  "legal_issuer": "ООО ИКС 5 ФИНАНС",
+  "issues": [
+    {
+      "series": "003P-25",
+      "placed_date": "2026-12-15",
+      "nominal_billion_rub": 10,
+      "coupon_type": "floating",
+      "spread_pp": 1.3,
+      "coupon_period": "monthly",
+      "offer_months": 26,
+      "source_url": "https://www.x5.ru/ru/news/x5-razmestila-korporativnye-obligaczii-na-summu-10-mlrd-rub/"
+    },
+    {
+      "series": "003P-26",
+      "placed_date": "2026-12-16",
+      "nominal_billion_rub": 22,
+      "coupon_type": "fixed",
+      "coupon_pct": 14.9,
+      "coupon_period": "monthly",
+      "offer_months": 14,
+      "source_url": "https://www.x5.ru/ru/news/x5-razmestila-korporativnye-obligaczii-na-summu-22-mlrd-rub-3/"
+    }
+  ],
+  "limitations": [
+    "Issuer publications verify placement amounts and coupon terms, not outstanding principal at a future date.",
+    "Assume full nominal outstanding for calendar 2027, no early redemption, annual average key rate approximates coupon fixing averages. Actual day count and fixing lag not modeled.",
+    "Gross contractual coupon reference on two issues only, not incremental group expense, total finance expense, net debt change or investment recommendation."
+  ]
+}

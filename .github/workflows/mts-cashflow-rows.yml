@@ -1,0 +1,31 @@
+name: MTS cashflow rows
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/mts-cashflow-rows.yml'
+      - 'portfolio_engine/fundamentals/mts_cashflow_rows.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-focused-source-review
+          run-id: 50524209929
+          github-token: ${{ github.token }}
+      - run: python -m portfolio_engine.fundamentals.mts_cashflow_rows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mts-cashflow-rows
+          path: mts_cashflow_rows.json
+          if-no-files-found: error

@@ -1,0 +1,95 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "ticker": "PHOR",
+  "review_date": "2026-12-20",
+  "annual": {
+    "url": "https://ar2025.phosagro.ru/perfomance-review/financial-performance/",
+    "period_end": "2025-12-31",
+    "unit": "million RUB",
+    "source_status": "official_html_tables_retrieved_this_turn_no_byte_hash",
+    "revenue": 573628,
+    "fertilizer_product_revenue": 547893,
+    "other_revenue": 25735,
+    "adjusted_ebitda": 199448,
+    "issuer_fcf": 21428,
+    "cost_of_sales": 347259,
+    "raw_materials": 113130,
+    "sulfur_and_sulfuric_acid": 41152,
+    "other_raw_materials": 71978,
+    "capex_including_capitalized_repairs_rounded": 67300,
+    "net_debt": 320468,
+    "net_debt_adjusted_ebitda": 1.6
+  },
+  "dividend": {
+    "url": "https://e-disclosure.ru/portal/event.aspx?EventId=mGwCKrQuHkKzUWSV4WvODQ-B-B",
+    "status": "approved_issuer_disclosure_indexed_text",
+    "meeting_date": "2026-12-02",
+    "protocol_date": "2026-12-04",
+    "record_date": "2026-12-13",
+    "rub_per_ordinary_share": 309,
+    "funding": "retained earnings as of 2025-12-31",
+    "cash_payment_verified": false
+  },
+  "policy": {
+    "url": "https://www.phosagro.ru/investors/dividends/",
+    "basis": "consolidated free cash flow; shareholder decision required"
+  },
+  "strategy": {
+    "url": "https://ar2025.phosagro.ru/strategic-report/strategy/",
+    "status": "draft_strategy_2030_as_described_in_annual_report",
+    "production_2024_million_tonnes": 11.77,
+    "production_2030_target_million_tonnes": 13.7
+  },
+  "interim": {
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230",
+    "period_end": "2026-09-30",
+    "status": "previously_extracted_layout_text_visual_review_pending_direct_web_open_failed",
+    "ocf_million_rub": 44590,
+    "capex_million_rub": 59442,
+    "prior_ocf_million_rub": 108981,
+    "prior_capex_million_rub": 47676
+  },
+  "assumptions": {
+    "hypothetical_after_tax_cash_pass_through_pct": 75,
+    "scenarios": [
+      {
+        "id": "stress",
+        "fertilizer_revenue_change_pct": -5,
+        "sulfur_cost_change_pct": 30,
+        "other_raw_cost_change_pct": 10,
+        "additional_cash_capex_million_rub": 10000,
+        "other_incremental_cash_drain_million_rub": 10000,
+        "premium_pp": 7,
+        "terminal_growth_pct": 4
+      },
+      {
+        "id": "reference",
+        "fertilizer_revenue_change_pct": 0,
+        "sulfur_cost_change_pct": 0,
+        "other_raw_cost_change_pct": 0,
+        "additional_cash_capex_million_rub": 0,
+        "other_incremental_cash_drain_million_rub": 0,
+        "premium_pp": 5,
+        "terminal_growth_pct": 6
+      },
+      {
+        "id": "recovery",
+        "fertilizer_revenue_change_pct": 10,
+        "sulfur_cost_change_pct": -20,
+        "other_raw_cost_change_pct": -5,
+        "additional_cash_capex_million_rub": 5000,
+        "other_incremental_cash_drain_million_rub": 0,
+        "premium_pp": 3,
+        "terminal_growth_pct": 8
+      }
+    ]
+  },
+  "limitations": [
+    "Annual FY2025 reference is verified from HTML, not a current run rate. Interim PDF was not reopened successfully; previous text extraction is preliminary and not used as a model anchor.",
+    "Revenue shock means price/mix change at fixed quantity, no volume growth. Raw cost shocks are at fixed input quantity; other operating costs held fixed. 75% incremental cash pass-through is an illustrative assumption, not the effective tax rate or measured cash conversion.",
+    "Issuer FCF definition not fully reconciled to sustainable equity cash; treating positive modeled residual as hypothetical entire shareholder distribution is an upper-bound assumption within the stated scenario, not an actual maximum or forecast. No net debt added/subtracted in equity distribution model. Negative residual means withheld valuation, not zero equity value.",
+    "Approved December dividend belongs to holders on the record date, is sourced from retained profits, and is excluded from prospective distributions. No assumed payment execution.",
+    "Three flat annual hypothetical distributions and terminal growth, no calendar-year forecast. Long-term growth and discount premiums author-selected. No fair value or orders."
+  ]
+}

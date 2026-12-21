@@ -1,0 +1,47 @@
+name: Archive research baseline
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/archive-research-baseline.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-research-brief
+          run-id: 50507016995
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: finam-issuer-news-review
+          run-id: 50492954056
+          github-token: ${{ github.token }}
+          path: previous
+      - run: |
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          base=json.loads(Path('baseline/issuer_research_brief.json').read_text())
+          previous=json.loads(Path('previous/news_review.json').read_text())
+          if base.get('research_only') is not True or base.get('trading_enabled') is not False or previous.get('research_only') is not True:
+              raise ValueError('Not research evidence')
+          if len(base['profiles'])!=8 or base['as_of']!='2026-12-19':
+              raise ValueError('Wrong baseline')
+          blocks=sorted({(r['source'],r['news_id']) for r in previous['results'] if any(f.get('stage')=='Provider moderation' for f in r.get('failures',[]))})
+          if not blocks: raise ValueError('Missing moderation history')
+          # Keep only publication IDs, not model responses or blocked body.
+          moderation={'research_only':True,'source_run':50492954056,'results':[{'source':s,'news_id':i,'failures':[{'stage':'Provider moderation'}]} for s,i in blocks]}
+          # Export public source-bound financial evidence. No account data, credentials or provider responses.
+          for name,data in [('baseline',base),('moderation',moderation)]:
+              payload=json.dumps(data,ensure_ascii=True,separators=(',',':'),sort_keys=True)
+              parts=[payload[i:i+2000] for i in range(0,len(payload),2000)]
+              print('ARCHIVE_META',name,len(parts),len(payload),hashlib.sha256(payload.encode()).hexdigest())
+              for i,part in enumerate(parts):
+                  print('ARCHIVE_PART',name,i,part)
+          PY

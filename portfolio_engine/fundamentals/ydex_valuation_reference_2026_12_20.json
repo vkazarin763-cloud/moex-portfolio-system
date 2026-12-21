@@ -1,0 +1,62 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "retrieved_date": "2026-12-20",
+  "ticker": "YDEX",
+  "segment": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-09-30",
+    "comparison_period_end": "2025-09-30",
+    "unit": "billion RUB",
+    "source_url": "https://ir.yandex.ru/financial-releases?report=q3&year=2026",
+    "source_status": "official_unaudited_html_table_reviewed_no_byte_hash",
+    "financial_services": {
+      "revenue": 94.1,
+      "prior_revenue": 59.2,
+      "adjusted_ebitda": 3.7,
+      "prior_adjusted_ebitda": -2
+    },
+    "personal_services": {
+      "revenue": 202.3,
+      "prior_revenue": 152,
+      "adjusted_ebitda": 5.2,
+      "prior_adjusted_ebitda": 4.4
+    },
+    "group": {
+      "revenue": 1169.6,
+      "prior_revenue": 1005.1,
+      "adjusted_ebitda": 250,
+      "prior_adjusted_ebitda": 193
+    }
+  },
+  "rates": {
+    "effective_date": "2026-12-18",
+    "unit": "percent per annum",
+    "source_url": "https://www.cbr.ru/hd_base/zcyc_params/",
+    "source_status": "official_html_table_reviewed_no_byte_hash",
+    "zero_coupon_yields": {
+      "1": 14.52,
+      "3": 16.13,
+      "5": 17.01,
+      "10": 17.56
+    }
+  },
+  "assumptions": {
+    "equity_risk_premium_pp": [
+      3,
+      5,
+      7
+    ],
+    "perpetual_nominal_growth_pct": [
+      4,
+      6,
+      8
+    ],
+    "benchmark_maturity_years": 10
+  },
+  "limitations": [
+    "Financial services are a component of Personal services. Subtracting their EBITDA from consolidated group EBITDA is an arithmetic residual, not independently consolidated nonfinancial EBITDA; allocations and intercompany effects remain unresolved.",
+    "Government zero-coupon yields are nominal RUB reference rates, not guaranteed returns or the company's cost of equity. Equity risk premiums and perpetual growth rates are illustrative author-selected inputs, not estimated or calibrated.",
+    "A reverse Gordon steady-state identity requires sustainable next-year distributable equity cash flow under constant nominal growth. It is not a fair-value model for the actual company, a forecast of dividends or a recommendation."
+  ]
+}

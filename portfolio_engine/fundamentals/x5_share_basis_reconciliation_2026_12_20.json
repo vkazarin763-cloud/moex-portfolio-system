@@ -1,0 +1,54 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "eligible_for_valuation": false,
+  "ticker": "X5",
+  "isin": "RU000A108X38",
+  "review_date": "2026-12-20",
+  "issued": {
+    "count": 271572872,
+    "source": "https://www.x5.ru/ru/investors/shares/",
+    "status": "issuer_html_retrieved_no_document_hash"
+  },
+  "dividends": {
+    "source": "https://www.x5.ru/ru/investors/dividends/",
+    "status": "issuer_html_retrieved_no_document_hash",
+    "rows": [
+      {
+        "record_date": "2026-07-07",
+        "total_rub": 60269252750,
+        "per_share_rub": 245,
+        "implied_count": 245996950
+      },
+      {
+        "record_date": "2026-12-11",
+        "total_rub": 50183377800,
+        "per_share_rub": 204,
+        "implied_count": 245996950
+      }
+    ]
+  },
+  "difference": 25575922,
+  "difference_pct_of_issued": 9.41770133800404,
+  "per_share_denominator_only_change_pct": 10.396845164137192,
+  "corroboration": [
+    {
+      "date": "2026-11-30",
+      "voting_count": 245996950,
+      "source": "https://smart-lab.ru/blog/disclosure/1382322.php?nomobile=1",
+      "status": "secondary_reproduction_of_issuer_disclosure"
+    },
+    {
+      "date": "2026-05-29",
+      "issuer_or_controlled_entity_held_count": 25575922,
+      "source": "https://www.grossqb.ru/5-26/",
+      "original_disclosure_url": "https://www.e-disclosure.ru/portal/event.aspx?EventId=ktfISvAZGU2mbU9tmqWcuA-B-B",
+      "status": "secondary_reproduction_original_not_retrieved"
+    }
+  ],
+  "limitations": [
+    "Issued capital differs from historical voting and dividend calculation bases. Evidence is consistent with issuer/controlled holdings, not proof of exact current outstanding or diluted shares.",
+    "Do not overwrite historical models. Future treasury share disposal, buybacks or rights changes need separate dated evidence.",
+    "No verified fair value, cash flow forecast or market return."
+  ]
+}

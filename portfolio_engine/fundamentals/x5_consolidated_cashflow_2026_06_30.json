@@ -1,0 +1,61 @@
+{
+  "ticker": "X5",
+  "basis": "consolidated IFRS including IFRS16",
+  "unit": "million RUB",
+  "fields": [
+    "operating_cash_flow",
+    "ppe_and_initial_direct_rou_costs",
+    "intangible_purchases",
+    "lease_principal"
+  ],
+  "sources": {
+    "interim": {
+      "url": "https://www.x5.ru/wp-content/uploads/2026/09/consolidated-financial-statements-of-pjsc-x5-corporate-center-for-h1-2026.pdf",
+      "page": 7,
+      "review": "qualified review, not audit"
+    },
+    "annual": {
+      "url": "https://www.x5.ru/wp-content/uploads/2026/05/auditorskoe-zaklyuchenie-i-finansovaya-otchetnost_pao-kcz-iks-5_2025_format_dop_no-links_eng.pdf",
+      "page": 11
+    }
+  },
+  "rows": {
+    "H12025": [
+      107294,
+      89853,
+      11127,
+      32418
+    ],
+    "FY2025": [
+      300569,
+      188151,
+      25870,
+      63877
+    ],
+    "H12026": [
+      142140,
+      75721,
+      16394,
+      33716
+    ]
+  },
+  "ttm": [
+    335415,
+    174019,
+    31137,
+    65175
+  ],
+  "residual": {
+    "H12025": -26104,
+    "FY2025": 22671,
+    "H12026": 16309,
+    "TTM": 65084
+  },
+  "status": "primary_text_reviewed_visual_pending",
+  "eligible_for_valuation": false,
+  "limitations": [
+    "Outflows positive magnitudes",
+    "Residual excludes acquisitions and other investing flows and net borrowing; not FCFE",
+    "No PDF hash or visual verification in this pass"
+  ]
+}

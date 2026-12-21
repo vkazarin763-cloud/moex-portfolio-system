@@ -1,0 +1,112 @@
+name: Finam research schema probe
+on:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: [.github/workflows/finam-research-schema.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      FINAM_MCP_CLIENT_ID: ${{ secrets.FINAM_MCP_CLIENT_ID }}
+      FINAM_MCP_CLIENT_SECRET: ${{ secrets.FINAM_MCP_CLIENT_SECRET }}
+    steps:
+      - name: Fetch structured financial metrics
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request,urllib.error
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          urllib.request.install_opener(urllib.request.build_opener(NoRedirect()))
+          url='https://hbvyrznthzpstutcriuw.supabase.co/functions/v1/finam-oauth/research-pilot'
+          try:
+              urllib.request.urlopen(urllib.request.Request(url,data=b'{}'),timeout=20)
+              raise SystemExit('Unauthenticated request unexpectedly accepted')
+          except urllib.error.HTTPError as e:
+              assert e.code==401
+          key=os.environ['SUPABASE_SERVICE_ROLE_KEY']
+          headers={'apikey':key,'Content-Type':'application/json'}
+          if not key.startswith('sb_secret_'): headers['Authorization']='Bearer '+key
+          refresh_url=url.replace('/research-pilot','/refresh-research')
+          try:
+              urllib.request.urlopen(urllib.request.Request(refresh_url,data=b'{}'),timeout=20)
+              raise SystemExit('Unauthenticated refresh unexpectedly accepted')
+          except urllib.error.HTTPError as e:
+              assert e.code==401
+          payload=json.dumps(dict(client_id=os.environ['FINAM_MCP_CLIENT_ID'],client_secret=os.environ['FINAM_MCP_CLIENT_SECRET'],force=False)).encode()
+          with urllib.request.urlopen(urllib.request.Request(refresh_url,data=payload,headers=headers),timeout=60) as response:
+              status=json.load(response)['status']
+          assert status in ('refreshed','still_valid')
+          print('FINAM_REFRESH_CONFIRMED',status)
+          try:
+              with urllib.request.urlopen(urllib.request.Request(url,data=b'{}',headers=headers),timeout=90) as response:
+                  result=json.load(response)
+          except urllib.error.HTTPError as e:
+              print('SCHEMA_HTTP',e.code)
+              raise SystemExit(1)
+          assert isinstance(result.get('results'),list)
+          assert len(result['results'])==6
+          assert any('result' in x and not x['result'].get('isError') for x in result['results'])
+          import math
+          expected={(t,d) for t in ('PHOR','YDEX') for d in ('2024-12-30','2025-12-30','2026-06-30')}
+          fields=set('currency revenue net_income total_assets equity net_debt cfo fcf ebitda roe roa evebitda'.split())
+          rows=[]
+          for x in result['results']:
+              pair=(x['identifier'],x['date'])
+              assert pair in expected
+              expected.remove(pair)
+              assert not x['result'].get('isError')
+              d=json.loads(x['result']['content'][0]['text'])
+              assert d['security']['slug']=='MOEX:'+pair[0] and d['as_of_date']==pair[1]
+              assert d['error'] is None and not d['unknown_metrics']
+              m=d['metrics']
+              assert set(m)==fields and m['currency']=='RUB'
+              assert all(type(v) in (int,float) and math.isfinite(v) for k,v in m.items() if k!='currency')
+              rows.append(dict(ticker=pair[0],as_of_date=pair[1],source_run_id=int(os.environ['GITHUB_RUN_ID']),metrics=m))
+          assert not expected
+          endpoint='https://hbvyrznthzpstutcriuw.supabase.co/rest/v1/ls_finam_fundamental_snapshots'
+          headers['Prefer']='resolution=ignore-duplicates,return=minimal'
+          with urllib.request.urlopen(urllib.request.Request(endpoint,data=json.dumps(rows).encode(),headers=headers),timeout=30) as response:
+              assert response.status==201
+          with urllib.request.urlopen(urllib.request.Request(endpoint+'?source_run_id=eq.'+os.environ['GITHUB_RUN_ID']+'&select=ticker,as_of_date,source_run_id,metrics,verification_status',headers=headers),timeout=30) as response:
+              saved=json.load(response)
+          assert len(saved)==len(rows)
+          assert all(dict(x,verification_status='unverified') in saved for x in rows)
+          print('FINAM_SNAPSHOTS_CONFIRMED',len(saved))
+          batch_url=url.replace('/research-pilot','/research-batch')
+          ids=['SBER','GAZP','LKOH','PHOR','YDEX','MTSS','NVTK','PLZL','HYDR','X5']
+          date='2026-12-18'
+          body=json.dumps(dict(identifiers=ids,as_of_date=date)).encode()
+          try:
+              urllib.request.urlopen(urllib.request.Request(batch_url,data=body),timeout=20)
+              raise SystemExit('Unauthenticated batch accepted')
+          except urllib.error.HTTPError as e:
+              assert e.code==401
+          with urllib.request.urlopen(urllib.request.Request(batch_url,data=body,headers=headers),timeout=90) as response:
+              batch=json.load(response)
+          assert sorted(x['identifier'] for x in batch['results'])==sorted(ids)
+          for x in batch['results']:
+              try:
+                  assert not x['result'].get('isError')
+                  d=json.loads(x['result']['content'][0]['text'])
+                  assert d['security']['slug']=='MOEX:'+x['identifier'] and d['as_of_date']==date
+                  assert d['error'] is None and not d['unknown_metrics']
+                  m=d['metrics']
+                  assert set(m)==fields and m['currency']=='RUB'
+                  assert all(type(v) in (int,float) and math.isfinite(v) for k,v in m.items() if k!='currency')
+                  print('FINAM_BATCH',x['identifier'],'complete')
+              except (AssertionError,KeyError,TypeError,ValueError,IndexError):
+                  print('FINAM_BATCH',x['identifier'],'incomplete')
+          catalog_url=url.replace('/research-pilot','/research-catalog')
+          with urllib.request.urlopen(urllib.request.Request(catalog_url,data=b'{}',headers=headers),timeout=90) as response:
+              catalog=json.load(response)
+          assert len(catalog['results'])==5
+          for x in catalog['results']:
+              assert not x['result'].get('isError')
+              raw=x['result']['content'][0]['text']
+              assert len(raw)<200000
+              print('FINAM_CATALOG',x['name'],json.dumps(x['args']),raw[:18000])
+          PY

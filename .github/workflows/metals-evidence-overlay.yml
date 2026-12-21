@@ -1,0 +1,63 @@
+name: Metals evidence overlay
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/metals-evidence-overlay.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: industry-cash-model
+          run-id: 50666794699
+          github-token: ${{ github.token }}
+      - run: |
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from portfolio_engine.fundamentals.integrated_issuer_research import index
+          def load(p):
+              raw=Path(p).read_bytes()
+              d=json.loads(raw)
+              assert d['research_only'] is True and d['trading_enabled'] is False
+              return d,hashlib.sha256(raw).hexdigest()
+          cards,h=load('integrated_issuer_research.json')
+          ledger,lh=load('portfolio_engine/fundamentals/metals_disclosure_batch.json')
+          ci=index(cards['rows'])
+          mapping={t:k for k,r in ci.items() for t in r['tickers']}
+          assert len(mapping)==sum(len(r['tickers']) for r in ci.values())
+          attached=set()
+          for r in ledger['rows']:
+              t=r['ticker']
+              k=mapping[t]
+              assert k not in attached and r['eligible'] is False
+              attached.add(k)
+              financial=r.get('interim_financial',r)
+              m=financial.get('metrics',{})
+              changes={}
+              for field in ('revenue','ebitda','adjusted_ebitda','profit'):
+                  v=m.get(field)
+                  if isinstance(v,list) and len(v)==2 and v[0]>0:
+                      changes[field]=round(100*(v[1]/v[0]-1),3)
+              ci[k]['metals_disclosure_evidence']={'ledger_sha256':lh,'data':r,'eligible_for_valuation':False}
+              ci[k]['metals_model_diagnostic']={'financial_periods':financial.get('periods'), 'financial_unit':financial.get('unit'),'source_status':financial.get('status',r['status']),'change_pct':changes,'fair_value':None,'eligible':False}
+              ci[k]['research_actions']=list(dict.fromkeys(ci[k]['research_actions']+['review_metals_cash_and_debt_scope']))
+          assert len(attached)==5
+          cards['metals_overlay_lineage']={'integrated_cards':h,'metals_ledger':lh}
+          cards['metals_overlay_counts']={'issuers':len(ci),'attached':len(attached),'validated_portfolio_eligible':0}
+          cards['market_context_usable']=False
+          cards['limitations'].append('Metals evidence retains currency, source scope and periods; no cross-currency ranking or valuation promotion.')
+          Path('integrated_issuer_research.json').write_text(json.dumps(cards,ensure_ascii=False,indent=2))
+          print('METALS_OVERLAY',json.dumps(cards['metals_overlay_counts']))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: integrated-metals-evidence
+          path: integrated_issuer_research.json
+          if-no-files-found: error

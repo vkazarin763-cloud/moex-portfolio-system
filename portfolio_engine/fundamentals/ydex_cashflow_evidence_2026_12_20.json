@@ -1,0 +1,52 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "ticker": "YDEX",
+  "retrieved_date": "2026-12-20",
+  "source_url": "https://ir.yandex.ru/financial-releases?report=q3&year=2026",
+  "source_status": "official_unaudited_html_table_reviewed_no_byte_hash",
+  "period_start": "2026-01-01",
+  "period_end": "2026-09-30",
+  "comparison_period_end": "2025-09-30",
+  "unit": "billion RUB",
+  "cashflow": {
+    "current": {
+      "ocf": 226.7,
+      "ppe_intangible_purchase": 114.6,
+      "customer_loans_change": -60.4,
+      "customer_deposits_and_other_financial_liabilities_change": 160.6,
+      "lease_principal_paid": 16.1,
+      "dividends_paid": 83.8,
+      "buybacks": 15,
+      "disposal_proceeds_net_of_cash": 34.2
+    },
+    "prior": {
+      "ocf": 136.4,
+      "ppe_intangible_purchase": 86.9,
+      "customer_loans_change": -40.6,
+      "customer_deposits_and_other_financial_liabilities_change": 102.4,
+      "lease_principal_paid": 13.6,
+      "dividends_paid": 30.1,
+      "buybacks": 0,
+      "disposal_proceeds_net_of_cash": 0
+    }
+  },
+  "debt": {
+    "as_of": "2026-09-30",
+    "long_term_debt": 203.8,
+    "short_term_debt": 92.6,
+    "long_term_lease_liabilities": 67,
+    "short_term_lease_liabilities": 21.2,
+    "issuer_adjusted_lease_component": 23.4,
+    "cash_and_equivalents_and_short_term_deposits": 318.2,
+    "issuer_adjusted_net_debt": 1.6,
+    "short_term_customer_deposits_and_other_financial_liabilities": 408.5,
+    "long_term_customer_deposits_and_other_financial_liabilities": 25.2
+  },
+  "limitations": [
+    "Cash-flow statement: nine months 2026 and 2025, issuer HTML tables. Outflows for purchases, lease principal and distributions represented as positive magnitudes; operating asset/liability changes retain signs.",
+    "Removing two operating working-capital lines is a mechanical sensitivity, not ex-fintech cash flow, FCF, FCFE or an estimate of distributable cash.",
+    "Customer deposits and other financial-services liabilities are not corporate borrowing and cannot simply be added to enterprise value; restricted cash and intra-group funds need reconciliation.",
+    "Zero denotes reported dash for buybacks and disposal proceeds, not missing data. No full statement PDF or independent audit."
+  ]
+}

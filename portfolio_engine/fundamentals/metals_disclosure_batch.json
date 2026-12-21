@@ -1,0 +1,190 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "rows": [
+    {
+      "ticker": "RUAL",
+      "status": "archived_primary_text_visual_pending",
+      "period_end": "2026-06-30",
+      "unit": "million USD",
+      "source": "rual_annual_cash_base.py",
+      "source_run": 50625776201,
+      "periods": [
+        "2025-06-30",
+        "2026-06-30"
+      ],
+      "metrics": {
+        "revenue": [
+          7520,
+          8338
+        ],
+        "adjusted_ebitda": [
+          748,
+          1230
+        ],
+        "ocf": [
+          888,
+          400
+        ],
+        "cash_purchases": [
+          707,
+          652
+        ],
+        "financing_interest": [
+          472,
+          407
+        ],
+        "residual": [
+          -291,
+          -659
+        ]
+      },
+      "ttm": {
+        "ocf": 1188,
+        "cash_purchases": 1422,
+        "financing_interest": 790,
+        "residual": -1024
+      },
+      "eligible": false
+    },
+    {
+      "ticker": "PLZL",
+      "status": "archived_primary_text_visual_pending",
+      "source": "polyus_rub_evidence_2026_12_20.json",
+      "period_end": "2026-06-30",
+      "unit": "million RUB",
+      "metrics": {
+        "revenue": [
+          309794,
+          352667
+        ],
+        "profit": [
+          172489,
+          61234
+        ]
+      },
+      "debt_dates": [
+        "2025-12-31",
+        "2026-06-30"
+      ],
+      "gross_loans": [
+        788271,
+        912930
+      ],
+      "ocf": null,
+      "eligible": false
+    },
+    {
+      "ticker": "GMKN",
+      "status": "official_consolidated_release_with_secondary_fcf",
+      "period_end": "2026-06-30",
+      "unit": "billion USD",
+      "source_url": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+      "metrics": {
+        "revenue": 8.3,
+        "ebitda": 3.9,
+        "ebitda_margin_pct": 47,
+        "capex": 1.4,
+        "working_capital": 3.4,
+        "net_debt_ebitda": 1.3
+      },
+      "secondary": {
+        "source_url": "https://www.interfax.ru/business/1106828",
+        "reported_fcf": 1.2,
+        "adjusted_fcf": 0.2,
+        "net_debt": 9.1
+      },
+      "eligible": false
+    },
+    {
+      "ticker": "CHMF",
+      "status": "secondary_unverified",
+      "period_end": "2026-09-30",
+      "unit": "billion RUB",
+      "source_url": "https://bf.arsagera.ru/chernaya_metallurgiya_dobycha_uglya_i_zheleznoj_rudy/severstal/itogi-9-mes-2026-g-pik-kapeksa-proiden-no-dividendy-ostaiutsia-pod-voprosom?page=3",
+      "metrics": {
+        "revenue": 488.4,
+        "profit": 19.3,
+        "reported_fcf": -27.6,
+        "investment": 77.2,
+        "working_capital_outflow": 14.5
+      },
+      "quarter": {
+        "source_url": "https://ww1.metalinfo.ru/ru/news/189022",
+        "reported_fcf": 42.618,
+        "investment": 23.183,
+        "ebitda": 39.981,
+        "profit": 15.174
+      },
+      "eligible": false
+    },
+    {
+      "ticker": "MAGN",
+      "status": "mixed_official_operating_and_interim_release",
+      "period_end": "2026-09-30",
+      "unit": "thousand tonnes",
+      "source_url": "https://mmk.ru/upload/news_docs/Trading_update_Q3_2026_RUS.pdf",
+      "periods": [
+        "2025-09-30",
+        "2026-09-30"
+      ],
+      "metrics": {
+        "steel_production": [
+          7616,
+          8181
+        ],
+        "steel_sales": [
+          7396,
+          7880
+        ],
+        "premium_sales": [
+          2972,
+          3301
+        ]
+      },
+      "eligible": false,
+      "interim_financial": {
+        "periods": [
+          "2025-06-30",
+          "2026-06-30"
+        ],
+        "unit": "million RUB",
+        "status": "issuer_release_table_reproduced",
+        "source_url": "https://ai.finam.ru/report/download/p/MOEX%3AMAGN/#page=2",
+        "official_release": "https://mmk.ru/ru/press-center/news/operatsionnye-i-finansovye-rezultaty-gruppy-mmk-za-2-kvartal-i-6-mesyatsev-2026-g/",
+        "metrics": {
+          "revenue": [
+            313515,
+            282311
+          ],
+          "ebitda": [
+            41785,
+            24710
+          ],
+          "profit": [
+            5614,
+            -19112
+          ],
+          "capex": [
+            44710,
+            31214
+          ],
+          "reported_fcf": [
+            -4707,
+            2615
+          ]
+        },
+        "impairment_q2": 20225
+      },
+      "disclosure_index": "https://e-disclosure.ru/portal/files.aspx?id=9&type=4",
+      "ras_separate": {
+        "period_end": "2026-09-30",
+        "unit": "billion RUB",
+        "revenue": 375.68,
+        "profit": 23.364,
+        "source_url": "https://www.finam.ru/publications/item/chistaya-pribyl-mmk-po-rsbu-za-9-mesyatsev-povysilas-na-407-20261022-1018/",
+        "status": "secondary_parent_only"
+      }
+    }
+  ]
+}

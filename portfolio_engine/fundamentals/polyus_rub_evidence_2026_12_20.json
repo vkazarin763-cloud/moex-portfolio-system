@@ -1,0 +1,101 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "ticker": "PLZL",
+  "period_end": "2026-06-30",
+  "comparison_period_end": "2025-06-30",
+  "balance_comparison_date": "2025-12-31",
+  "unit": "million RUB",
+  "basis": "condensed consolidated disclosure; unaudited",
+  "source_status": "hash_bound_pdf_layout_text_review_visual_pending",
+  "source_url": "https://polyus.com/upload/iblock/251/00u9arse8c1li0u0hvbq8gvc2anqqkr7.pdf",
+  "source_sha256": "9f8437351a4091e6813a07d579d5d3d4a4f9fe876b92f4009c65738b41fda261",
+  "source_run": 50613276387,
+  "metrics": [
+    {
+      "metric": "gold_revenue",
+      "value": 344681,
+      "prior": 300566,
+      "page": 6,
+      "unit": "million RUB"
+    },
+    {
+      "metric": "other_revenue",
+      "value": 7986,
+      "prior": 9228,
+      "page": 6,
+      "unit": "million RUB"
+    },
+    {
+      "metric": "revenue",
+      "value": 352667,
+      "prior": 309794,
+      "page": 6,
+      "unit": "million RUB"
+    },
+    {
+      "metric": "profit_for_period",
+      "value": 61234,
+      "prior": 172489,
+      "page": 6,
+      "unit": "million RUB"
+    },
+    {
+      "metric": "attributable_profit",
+      "value": 61236,
+      "prior": 172536,
+      "page": 6,
+      "unit": "million RUB"
+    },
+    {
+      "metric": "assets",
+      "value": 1385550,
+      "prior": 1250409,
+      "page": 7,
+      "unit": "million RUB",
+      "as_of": "2026-06-30",
+      "prior_as_of": "2025-12-31"
+    },
+    {
+      "metric": "equity",
+      "value": 252831,
+      "prior": 271919,
+      "page": 7,
+      "unit": "million RUB",
+      "as_of": "2026-06-30",
+      "prior_as_of": "2025-12-31"
+    },
+    {
+      "metric": "liabilities",
+      "value": 1132719,
+      "prior": 978490,
+      "page": 7,
+      "unit": "million RUB",
+      "as_of": "2026-06-30",
+      "prior_as_of": "2025-12-31"
+    },
+    {
+      "metric": "long_term_loans",
+      "value": 903838,
+      "prior": 779049,
+      "page": 7,
+      "unit": "million RUB",
+      "as_of": "2026-06-30",
+      "prior_as_of": "2025-12-31"
+    },
+    {
+      "metric": "short_term_loans",
+      "value": 9092,
+      "prior": 9222,
+      "page": 7,
+      "unit": "million RUB",
+      "as_of": "2026-06-30",
+      "prior_as_of": "2025-12-31"
+    }
+  ],
+  "limitations": [
+    "No separate cash flow statement in disclosed contents; no OCF or FCFE inferred.",
+    "Layout text only; independent rendered-page review pending.",
+    "Balance comparison is 31 December 2025, not prior interim period."
+  ]
+}

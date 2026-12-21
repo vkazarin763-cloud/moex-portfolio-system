@@ -1,0 +1,43 @@
+name: Finam Trade news coverage
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: [.github/workflows/finam-trade-news.yml]
+permissions:
+  contents: read
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - name: Inspect recent news coverage
+        run: |
+          python - <<'PY'
+          from datetime import datetime,timedelta,timezone
+          from collections import Counter
+          import json
+          from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient,FinamNewsPageLimitError
+          client=FinamReadOnlyClient.from_env()
+          client.authenticate()
+          end=datetime.now(timezone.utc)
+          start=end-timedelta(hours=24)
+          complete=True
+          try:
+              events=client.get_all_news_history(start,end,page_size=100,max_pages=20)
+          except FinamNewsPageLimitError:
+              print('FINAM_TRADE_NEWS_PAGE_LIMIT')
+              raise SystemExit(1)
+          active=[e for e in events if not e.deleted]
+          dates=[e.published_at for e in active if e.published_at]
+          report=dict(count=len(events),active=len(active),complete=complete,with_symbols=sum(bool(e.symbols) for e in active),with_text=sum(bool(e.text) for e in active),with_url=sum(bool(e.url) for e in active),with_date=len(dates),outside_window=sum(not start<=d<=end for d in dates),unique_symbols=len({s for e in active for s in e.symbols}),symbol_examples=sorted({s for e in active for s in e.symbols})[:30],sources=dict(Counter(e.source for e in active)),latest=max(dates).isoformat() if dates else None)
+          print('FINAM_TRADE_NEWS_COVERAGE',json.dumps(report,ensure_ascii=False))
+          assert active and dates and not report['outside_window']
+          PY

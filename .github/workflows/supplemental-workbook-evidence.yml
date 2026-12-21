@@ -1,0 +1,64 @@
+name: Supplemental workbook evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/supplemental-workbook-evidence.yml'
+      - 'portfolio_engine/data/supplemental_workbook_evidence.py'
+      - 'portfolio_engine/fundamentals/annual_cash_scenarios.py'
+      - 'portfolio_engine/fundamentals/annual_cash_forecast.py'
+      - 'portfolio_engine/fundamentals/forecast_coverage.py'
+      - 'portfolio_engine/fundamentals/valuation_analyst_queue.py'
+      - 'portfolio_engine/fundamentals/valuation_engine.py'
+      - 'portfolio_engine/fundamentals/sector_model_engine.py'
+permissions:
+  contents: read
+concurrency:
+  group: supplemental-workbook-evidence-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  analyst:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r portfolio_engine/requirements.txt
+      - name: Install official Russian Trusted CA certificates
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/moex-ca"
+          for cert in Russian_Trusted_Root_CA Russian_Trusted_Sub_CA Russian_Trusted_Sub_CA_2024; do
+            curl --fail --show-error --location --retry 2 --max-time 60 "https://gu-st.ru/content/downloads/$cert.cer" -o "$RUNNER_TEMP/moex-ca/$cert.cer"
+            if ! openssl x509 -in "$RUNNER_TEMP/moex-ca/$cert.cer" -out "$RUNNER_TEMP/moex-ca/$cert.crt" 2>/dev/null; then
+              openssl x509 -inform DER -in "$RUNNER_TEMP/moex-ca/$cert.cer" -out "$RUNNER_TEMP/moex-ca/$cert.crt"
+            fi
+          done
+          sudo cp "$RUNNER_TEMP"/moex-ca/*.crt /usr/local/share/ca-certificates/
+          sudo update-ca-certificates
+      - name: Extract official workbook candidate rows
+        run: python -m portfolio_engine.data.supplemental_workbook_evidence
+        env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      - name: Calculate annual conditional cash forecasts
+        run: python -m portfolio_engine.fundamentals.annual_cash_forecast
+      - run: python -m portfolio_engine.fundamentals.sector_model_engine
+      - run: python -m portfolio_engine.fundamentals.valuation_engine
+      - run: python -m portfolio_engine.fundamentals.valuation_analyst_queue
+      - run: python -m portfolio_engine.fundamentals.forecast_coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: supplemental-workbook-evidence
+          path: |
+            supplemental_workbook_evidence.json
+            annual_cash_forecast.json
+            forecast_coverage.json
+            valuation_analyst_queue.json
+          retention-days: 7
+          if-no-files-found: warn

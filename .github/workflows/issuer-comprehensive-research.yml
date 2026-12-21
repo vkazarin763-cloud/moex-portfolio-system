@@ -1,0 +1,105 @@
+name: Issuer comprehensive research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/issuer-comprehensive-research.yml'
+      - 'portfolio_engine/fundamentals/corporate_event_sources.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-interim-research
+          run-id: 50497373798
+          github-token: ${{ github.token }}
+          path: interim
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-ttm-research
+          run-id: 50499565476
+          github-token: ${{ github.token }}
+          path: ttm
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-capital-audit
+          run-id: 50500431499
+          github-token: ${{ github.token }}
+          path: capital
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-cash-debt-research
+          run-id: 50500919611
+          github-token: ${{ github.token }}
+          path: cash
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-news-evidence
+          run-id: 50496469999
+          github-token: ${{ github.token }}
+          path: news
+      - run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from datetime import date
+          def load(p):
+              d=json.loads(Path(p).read_text())
+              if d.get('research_only') is not True or d.get('trading_enabled') is not False:
+                  raise ValueError('Research only')
+              return d
+          universe={'MTSS','NVTK','PHOR','PLZL','YDEX'}
+          annual=load('interim/issuer_interim_research.json')['profiles']
+          ttm=load('ttm/issuer_ttm_research.json')['rows']
+          cap=load('capital/issuer_capital_audit.json')['rows']
+          cash=load('cash/issuer_cash_debt_research.json')['rows']
+          news=load('news/issuer_news_evidence.json')['links']
+          events=load('portfolio_engine/fundamentals/corporate_event_sources.json')
+          def index(rows,k):
+              out={r[k]:r for r in rows}
+              if len(out)!=len(rows) or set(out)!=universe: raise ValueError('Coverage or duplicate issuer')
+              return out
+          a,b,c,d=index(annual,'instrument'),index(ttm,'ticker'),index(cap,'ticker'),index(cash,'ticker')
+          seen=set()
+          bound=set()
+          by_ticker={t:[] for t in universe}
+          for e in events['events']:
+              if e['event_id'] in seen or e['ticker'] not in universe or date.fromisoformat(e['event_date'])>date.fromisoformat(events['as_of']) or not e['source_url'].startswith('https://'):
+                  raise ValueError('Invalid event')
+              seen.add(e['event_id'])
+              if e['stage'] not in {'board_recommended','board_approved_program','shareholders_approved','management_recommendation_noted','management_guidance'}:
+                  raise ValueError('Invalid stage')
+              matches=[]
+              for k in e['candidate_ids']:
+                  # Match immutable source/id/version plus ticker; retain hash.
+                  wanted=[k['source'],k['news_id'],k['version']]
+                  found=[n for n in news if n['ticker']==e['ticker'] and list(n['identity'][:3])==wanted and n['eligible_for_human_review']]
+                  if len(found)==1:
+                      identity=found[0]['identity']
+                      bound.add((e['ticker'],tuple(identity)))
+                      matches.append({'identity':identity,'title':found[0]['title'],'status':'identity_matched_manual_event_link'})
+                  else:
+                      matches.append({'requested':k,'status':'unmatched_or_ambiguous'})
+              by_ticker[e['ticker']].append({**e,'candidate_matches':matches})
+          profiles=[]
+          for t in sorted(universe):
+              candidates=[n for n in news if n['ticker']==t and n['eligible_for_human_review']]
+              unresolved=[{'identity':n['identity'],'title':n['title'],'state':n['state']} for n in candidates if (t,tuple(n['identity'])) not in bound]
+              p={'ticker':t,'annual_interim':a[t],'ttm':b[t],'capital':c[t],'cash_debt':d[t],'corporate_events':by_ticker[t],'unresolved_news_candidates':unresolved,'limitations':['No verified full capitalization or company multiples.','No automatic economic interpretation of events.','Dividend approval is not payment confirmation.','No scoring, ranking or trading.']}
+              profiles.append(p)
+              print('COMPREHENSIVE_PROFILE',t,'EVENTS',len(by_ticker[t]),'UNRESOLVED_NEWS',len(unresolved),'CAPITAL',c[t]['status'])
+          report={'research_only':True,'trading_enabled':False,'as_of':events['as_of'],'profiles':profiles,'source_runs':[50497373798,50499565476,50500431499,50500919611,50496469999]}
+          Path('issuer_comprehensive_research.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print('COMPREHENSIVE_COVERAGE',len(profiles),len(seen),len(bound))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issuer-comprehensive-research
+          path: issuer_comprehensive_research.json
+          if-no-files-found: error

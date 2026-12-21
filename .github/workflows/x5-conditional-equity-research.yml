@@ -1,0 +1,65 @@
+name: X5 and conditional equity summary
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/x5-conditional-equity-research.yml'
+      - 'portfolio_engine/fundamentals/x5_conditional_equity_research.py'
+      - 'portfolio_engine/fundamentals/x5_conditional_equity_evidence_2026_12_20.json'
+      - 'portfolio_engine/fundamentals/conditional_equity_summary.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-information-refresh
+          run-id: 50579186332
+          github-token: ${{ github.token }}
+      - run: python -m portfolio_engine.fundamentals.x5_conditional_equity_research
+      - uses: actions/download-artifact@v4
+        with:
+          name: sber-conditional-equity-research
+          run-id: 50581172872
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: nvtk-conditional-equity-research
+          run-id: 50581394528
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: plzl-delayed-distribution-research
+          run-id: 50581652949
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: phor-conditional-equity-research
+          run-id: 50582579349
+          github-token: ${{ github.token }}
+      - run: python -m portfolio_engine.fundamentals.conditional_equity_summary
+      - name: Publish summary
+        if: always()
+        run: |
+          for f in x5_conditional_equity_research.md conditional_equity_summary.md; do
+            if [ -f "$f" ]; then cat "$f" >> "$GITHUB_STEP_SUMMARY"; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: x5-and-conditional-equity-summary
+          path: |
+            x5_conditional_equity_research.json
+            x5_conditional_equity_research.md
+            conditional_equity_summary.json
+            conditional_equity_summary.md
+          if-no-files-found: warn

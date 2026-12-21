@@ -1,0 +1,30 @@
+name: Common discount sensitivity
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths: ['.github/workflows/common-discount-sensitivity.yml','portfolio_engine/fundamentals/common_discount_sensitivity.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: integrated-bank-evidence
+          run-id: 50668525830
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: common-valuation-horizon
+          run-id: 50669189530
+          github-token: ${{ github.token }}
+      - run: python3 -m portfolio_engine.fundamentals.common_discount_sensitivity
+      - uses: actions/upload-artifact@v4
+        with:
+          name: common-discount-sensitivity
+          path: common_discount_sensitivity.json
+          if-no-files-found: error

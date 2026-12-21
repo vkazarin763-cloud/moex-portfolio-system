@@ -1,0 +1,344 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "as_of": "2026-12-19",
+  "method": "Manual review of current issuer disclosures; no historical strategy testing or model calibration. Prior-year period comparisons are descriptive financial reporting only.",
+  "issuers": [
+    {
+      "ticker": "SBER",
+      "sector": "banking",
+      "period_end": "2026-09-30",
+      "published_at": "2026-10-28",
+      "basis": "IFRS condensed consolidated",
+      "source_url": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+      "source_status": "issuer_indexed_excerpt_full_page_unavailable",
+      "metrics": [
+        {
+          "metric": "net_income",
+          "value": 1529.9,
+          "unit": "billion RUB",
+          "yoy_pct_reported": 17,
+          "prior": 1307.3
+        },
+        {
+          "metric": "roe",
+          "value": 24,
+          "unit": "percent"
+        },
+        {
+          "metric": "net_interest_margin",
+          "value": 6.6,
+          "prior": 6.1,
+          "unit": "percent"
+        },
+        {
+          "metric": "cost_of_risk",
+          "value": 1.1,
+          "prior": 1.5,
+          "unit": "percent"
+        },
+        {
+          "metric": "cost_income_ratio",
+          "value": 28.4,
+          "unit": "percent"
+        },
+        {
+          "metric": "capital_adequacy_N20_0",
+          "value": 13.7,
+          "quarter_change_pp": -1.4,
+          "unit": "percent",
+          "as_of": "2026-09-30"
+        },
+        {
+          "metric": "dividends_paid_august_2026",
+          "value": 850.2,
+          "unit": "billion RUB",
+          "period": "2026-08"
+        }
+      ],
+      "required_next": [
+        "equity_attributable",
+        "share_classes_and_outstanding",
+        "market_snapshot",
+        "full_primary_statement"
+      ],
+      "limitations": [
+        "Bank-specific metrics; do not apply industrial debt/EBITDA or operating cash flow comparison. SBER and SBERP represent same issuer; avoid double counting. Indexed issuer text only; full release retrieval failed."
+      ],
+      "additional_sources": [
+        "https://www.sberbank.com/ru/investor-relations/groupresults/msfo/msfo_2026_results_of_work_q3",
+        "https://www.interfax.ru/business/1125404"
+      ]
+    },
+    {
+      "ticker": "X5",
+      "sector": "food_retail",
+      "period_end": "2026-09-30",
+      "published_at": "2026-10-29",
+      "basis": "Issuer pre-IFRS16 adjusted financial indicators from unaudited condensed IFRS release",
+      "source_url": "https://www.e-disclosure.ru/portal/event.aspx?EventId=QJeiiGvDykiKD7sUoQK6Sg-B-B",
+      "issuer_url": "https://www.x5.ru/ru/news/x5-obyavlyaet-o-roste-vyruchki-na-130-v-3-kv-2026-g-rentabelnost-skorr-ebitda-do-primeneniya-msfo-ifrs-16-sostavila-67/",
+      "source_status": "primary_disclosure_table_reviewed",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 3791522,
+          "prior": 3404069,
+          "yoy_pct_reported": 11.4,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "gross_profit_pre_ifrs16",
+          "value": 914642,
+          "prior": 801681,
+          "yoy_pct_reported": 14.1,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "adjusted_ebitda_pre_ifrs16",
+          "value": 228771,
+          "prior": 204220,
+          "yoy_pct_reported": 12,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "operating_profit_pre_ifrs16",
+          "value": 131075,
+          "prior": 117554,
+          "yoy_pct_reported": 11.5,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "net_income_pre_ifrs16",
+          "value": 63801,
+          "prior": 76403,
+          "yoy_pct_reported": -16.5,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "adjusted_ebitda_margin_pre_ifrs16",
+          "value": 6,
+          "prior": 6,
+          "unit": "percent"
+        },
+        {
+          "metric": "net_debt_ebitda_pre_ifrs16",
+          "value": 1.2,
+          "unit": "ratio",
+          "as_of": "2026-09-30"
+        },
+        {
+          "metric": "lfl_sales_growth",
+          "value": 5.9,
+          "unit": "percent"
+        },
+        {
+          "metric": "lfl_traffic_growth",
+          "value": 0.7,
+          "unit": "percent"
+        },
+        {
+          "metric": "ebitda_ifrs16",
+          "value": 362144,
+          "prior": 317928,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "operating_profit_ifrs16",
+          "value": 203008,
+          "prior": 177809,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "net_income_ifrs16",
+          "value": 51354,
+          "prior": 65729,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "net_finance_expense_ifrs16",
+          "value": 131270,
+          "prior": 96712,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "net_finance_expense_pre_ifrs16",
+          "value": 42975,
+          "prior": 21510,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "adjusted_ocf_pre_ifrs16",
+          "value": 161775,
+          "prior": 123689,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "adjusted_investing_outflow_pre_ifrs16",
+          "value": 143520,
+          "prior": 159364,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "adjusted_ocf_ifrs16",
+          "value": 213106,
+          "prior": 171408,
+          "unit": "million RUB"
+        },
+        {
+          "metric": "net_debt_pre_ifrs16",
+          "value": 361104,
+          "prior": 256767,
+          "unit": "million RUB",
+          "as_of": "2026-09-30",
+          "prior_as_of": "2025-09-30"
+        },
+        {
+          "metric": "lease_liabilities",
+          "value": 748394,
+          "prior": 688879,
+          "unit": "million RUB",
+          "as_of": "2026-09-30",
+          "prior_as_of": "2025-09-30"
+        },
+        {
+          "metric": "net_debt_ebitda_ifrs16",
+          "value": 2.29,
+          "prior": 2.31,
+          "unit": "ratio",
+          "as_of": "2026-09-30",
+          "prior_as_of": "2025-09-30"
+        }
+      ],
+      "required_next": [
+        "capital_structure",
+        "market_snapshot",
+        "corporate_events",
+        "exact_cash_capex_and_lease_payment_reconciliation"
+      ],
+      "limitations": [
+        "Pre-IFRS16 basis must remain separate from reported IFRS values, including net income and EBITDA. LFL growth not consolidated revenue growth."
+      ],
+      "derived": [
+        {
+          "metric": "adjusted_ocf_less_adjusted_net_investing_outflow_pre_ifrs16",
+          "value": 18255,
+          "prior": -35675,
+          "unit": "million RUB",
+          "definition": "Net investing outflow is not cash capex; not issuer FCF or distributable cash."
+        }
+      ]
+    },
+    {
+      "ticker": "GMKN",
+      "sector": "diversified_metals",
+      "period_end": "2026-06-30",
+      "published_at": "2026-07-31",
+      "basis": "issuer condensed consolidated IFRS financial release",
+      "source_url": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-promezhutochnye-konsolidirovannye-finansovye-rezultaty-po-msfo-za-pervoe-polugodie-2026-goda/",
+      "source_status": "issuer_release_indexed_text",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 8.3,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "ebitda",
+          "value": 3.9,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "cash_operating_expenses",
+          "value": 3.2,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "net_working_capital",
+          "value": 3.4,
+          "unit": "billion USD",
+          "as_of": "2026-06-30"
+        },
+        {
+          "metric": "capex",
+          "value": 1.4,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "issuer_fcf",
+          "value": 1.2,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "adjusted_issuer_fcf",
+          "value": 0.2,
+          "unit": "billion USD"
+        },
+        {
+          "metric": "net_debt",
+          "value": 9.1,
+          "unit": "billion USD",
+          "as_of": "2026-06-30"
+        },
+        {
+          "metric": "ebitda_margin",
+          "value": 47,
+          "unit": "percent"
+        },
+        {
+          "metric": "net_debt_ebitda",
+          "value": 1.3,
+          "unit": "ratio",
+          "as_of": "2026-06-30"
+        },
+        {
+          "metric": "interest_payments_yoy_change",
+          "value": -37,
+          "unit": "percent"
+        }
+      ],
+      "required_next": [
+        "exact_comparative_financial_tables",
+        "metal_sales_volumes_and_realized_prices",
+        "currency_consistent_valuation",
+        "capital_structure",
+        "market_snapshot",
+        "corporate_events"
+      ],
+      "limitations": [
+        "Rounded USD figures from issuer release; no mixed-currency ratios. FCF and adjusted FCF are issuer-defined and not interchangeable. Exact prior-period values absent."
+      ],
+      "operating_update": {
+        "period_end": "2026-09-30",
+        "published_at": "2026-10-26",
+        "source_url": "https://nornickel.ru/news-and-media/press-releases-and-news/nornikel-obyavlyaet-itogi-proizvodstvennoy-deyatelnosti-za-9m-2026-g/",
+        "disclosure_url": "https://www.e-disclosure.ru/portal/event.aspx?EventId=hmqlpoSxTU-CMABoCSljYRQ-B-B",
+        "status": "preliminary_issuer_release_indexed_text",
+        "metrics": [
+          {
+            "metric": "nickel_production_direction",
+            "value": "increased_yoy"
+          },
+          {
+            "metric": "palladium_production",
+            "value": 1934,
+            "unit": "thousand troy oz",
+            "yoy_pct_reported": -4
+          },
+          {
+            "metric": "platinum_production",
+            "value": 472,
+            "unit": "thousand troy oz",
+            "yoy_pct_reported": -2
+          }
+        ],
+        "limitations": [
+          "Copper series withheld because indexed sources conflict on group scope and reported volume. Production not sales; no revenue sensitivity without realized sales/prices. Operational 9M figures separate from H1 financial figures."
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "Three preliminary dossiers only, not equivalent to existing five integrated dossiers. No additional Supabase writes or trading. No automatic ranking."
+  ]
+}

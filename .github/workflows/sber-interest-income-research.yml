@@ -1,0 +1,41 @@
+name: Sber interest income research
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/fundamental-issuer-pdf-pilot]
+    paths:
+      - '.github/workflows/sber-interest-income-research.yml'
+      - 'portfolio_engine/fundamentals/sber_interest_income_research.py'
+      - 'portfolio_engine/fundamentals/sber_interest_income_evidence_2026_12_20.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: issuer-information-refresh
+          run-id: 50532559603
+          github-token: ${{ github.token }}
+      - run: python -m portfolio_engine.fundamentals.sber_interest_income_research
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f sber_interest_income_research.md ]; then
+            cat sber_interest_income_research.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sber-interest-income-research
+          path: |
+            sber_interest_income_research.json
+            sber_interest_income_research.md
+          if-no-files-found: warn

@@ -1,0 +1,283 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "source_run": 50524209929,
+  "source_job": 155896036292,
+  "documents": [
+    {
+      "ticker": "X5",
+      "period_end": "2026-09-30",
+      "source_url": "https://www.x5.ru/wp-content/uploads/2026/10/x5_q3_2026_financial_results_rus.pdf",
+      "sha256": "6e1e78c616291d7090fae77c3ce176662d87cfa7674a96d7f58d81415c203a09",
+      "status": "primary_pdf_layout_text_matched_visual_review_pending",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 3791522,
+          "prior": 3404069,
+          "unit": "million RUB",
+          "page": 3,
+          "line": 6,
+          "header_line": 3,
+          "basis": "pre_IFRS16"
+        },
+        {
+          "metric": "adjusted_ebitda_pre_ifrs16",
+          "value": 228771,
+          "prior": 204220,
+          "unit": "million RUB",
+          "page": 3,
+          "line": 20,
+          "header_line": 3,
+          "basis": "pre_IFRS16"
+        },
+        {
+          "metric": "operating_profit_pre_ifrs16",
+          "value": 131075,
+          "prior": 117554,
+          "unit": "million RUB",
+          "page": 3,
+          "line": 28,
+          "header_line": 3,
+          "basis": "pre_IFRS16"
+        },
+        {
+          "metric": "net_income_pre_ifrs16",
+          "value": 63801,
+          "prior": 76403,
+          "unit": "million RUB",
+          "page": 3,
+          "line": 32,
+          "header_line": 3,
+          "basis": "pre_IFRS16"
+        },
+        {
+          "metric": "net_finance_expense_pre_ifrs16",
+          "value": 42975,
+          "prior": 21510,
+          "unit": "million RUB",
+          "page": 9,
+          "line": 14,
+          "header_line": 10,
+          "basis": "pre_IFRS16",
+          "sign_convention": "expense magnitude; parentheses in original"
+        },
+        {
+          "metric": "net_debt_pre_ifrs16",
+          "value": 361104,
+          "prior": 256767,
+          "unit": "million RUB",
+          "page": 12,
+          "line": 14,
+          "header_line": 4,
+          "basis": "pre_IFRS16"
+        },
+        {
+          "metric": "ebitda_ifrs16",
+          "value": 362144,
+          "prior": 317928,
+          "unit": "million RUB",
+          "page": 15,
+          "line": 23,
+          "header_line": 3,
+          "basis": "IFRS16"
+        },
+        {
+          "metric": "operating_profit_ifrs16",
+          "value": 203008,
+          "prior": 177809,
+          "unit": "million RUB",
+          "page": 15,
+          "line": 27,
+          "header_line": 3,
+          "basis": "IFRS16"
+        },
+        {
+          "metric": "net_income_ifrs16",
+          "value": 51354,
+          "prior": 65729,
+          "unit": "million RUB",
+          "page": 15,
+          "line": 31,
+          "header_line": 3,
+          "basis": "IFRS16"
+        },
+        {
+          "metric": "net_finance_expense_ifrs16",
+          "value": 131270,
+          "prior": 96712,
+          "unit": "million RUB",
+          "page": 18,
+          "line": 26,
+          "header_line": 3,
+          "basis": "IFRS16",
+          "sign_convention": "expense magnitude; parentheses in original"
+        }
+      ],
+      "limitations": [
+        "Layout text only; rendered page not visually inspected.",
+        "No confirmation of unlisted metrics, cash flow, valuation, events or outstanding share count."
+      ]
+    },
+    {
+      "ticker": "MTSS",
+      "period_end": "2026-09-30",
+      "source_url": "https://storage.ir.mts.ru/mts-ir/images/documents/results/Финансовые и операционные результаты 3 кв. 2026.xlsx",
+      "sha256": "f64828308bc02129bc1fd3d7f540df82d71909f7b6a8e30322a5a1f86d1c5d92",
+      "status": "primary_workbook_cells_matched",
+      "metrics": [
+        {
+          "metric": "revenue",
+          "value": 647203,
+          "prior": 584678,
+          "unit": "million RUB",
+          "sheet": "Отчет о прибылях и убытках",
+          "label_cell": "B7",
+          "label": "Общая выручка",
+          "current_cells": [
+            "M7",
+            "N7",
+            "O7"
+          ],
+          "current_values": [
+            201273,
+            213456,
+            232474
+          ],
+          "prior_cells": [
+            "H7",
+            "I7",
+            "J7"
+          ],
+          "prior_values": [
+            175512,
+            195394,
+            213772
+          ],
+          "method": "sum_three_quarters",
+          "header_row": 2
+        },
+        {
+          "metric": "oibda",
+          "value": 238017,
+          "prior": 207854,
+          "unit": "million RUB",
+          "sheet": "Фин. и опер. данные",
+          "label_cell": "B25",
+          "label": "OIBDA",
+          "current_cells": [
+            "M25",
+            "N25",
+            "O25"
+          ],
+          "current_values": [
+            74732,
+            84614,
+            78671
+          ],
+          "prior_cells": [
+            "H25",
+            "I25",
+            "J25"
+          ],
+          "prior_values": [
+            63331,
+            72746,
+            71777
+          ],
+          "method": "sum_three_quarters",
+          "header_row": 2
+        },
+        {
+          "metric": "databook_net_income",
+          "value": 85246,
+          "prior": 13675,
+          "unit": "million RUB",
+          "sheet": "Фин. и опер. данные",
+          "label_cell": "B27",
+          "label": "Чистая прибыль",
+          "current_cells": [
+            "M27",
+            "N27",
+            "O27"
+          ],
+          "current_values": [
+            7171,
+            66859,
+            11216
+          ],
+          "prior_cells": [
+            "H27",
+            "I27",
+            "J27"
+          ],
+          "prior_values": [
+            4900,
+            2795,
+            5980
+          ],
+          "method": "sum_three_quarters",
+          "header_row": 2,
+          "limitation": "Not equated with total profit for period or continuing operations; accounting definition not independently established."
+        },
+        {
+          "metric": "operating_cash_flow",
+          "value": 50123,
+          "prior": "243949.1332827828",
+          "unit": "million RUB",
+          "sheet": "Отчет о движении ден. средств",
+          "label_cell": "B37",
+          "label": "Чистый приток / (отток) денежных средств от операционной деятельности",
+          "current_cells": [
+            "M37"
+          ],
+          "prior_cells": [
+            "I37"
+          ],
+          "header_cells": [
+            "M2",
+            "I2"
+          ],
+          "method": "direct_nine_month_cumulative",
+          "limitation": "Includes group financial services; not free or distributable cash flow."
+        },
+        {
+          "metric": "net_debt",
+          "value": 495339,
+          "unit": "million RUB",
+          "sheet": "Отчет о финансовом положении",
+          "label_cell": "B65",
+          "label": "Чистый долг",
+          "current_cells": [
+            "M65"
+          ],
+          "header_cells": [
+            "M2"
+          ],
+          "header_serial": 46295,
+          "method": "direct_balance_sheet_date"
+        },
+        {
+          "metric": "net_debt_ltm_oibda",
+          "value": 1.6,
+          "unit": "ratio",
+          "sheet": "Отчет о финансовом положении",
+          "label_cell": "B66",
+          "label": "Чистый долг/LTM OIBDA",
+          "current_cells": [
+            "M66"
+          ],
+          "header_cells": [
+            "M2"
+          ],
+          "header_serial": 46295,
+          "method": "direct_balance_sheet_date"
+        }
+      ],
+      "limitations": [
+        "Unaudited issuer workbook; quarterly sums and cell coordinates, no formula recalculation.",
+        "Profit definitions kept separate; operating cash flow not interpreted as telecom-only cash generation."
+      ]
+    }
+  ]
+}
