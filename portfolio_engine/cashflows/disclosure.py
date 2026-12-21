@@ -86,7 +86,8 @@ def parse_if(html, ticker, standard, year):
 
 
 class Cache:
-    def __init__(self, path):
+    def __init__(self, path, offline=False):
+        self.offline=offline
         self.path=path
         self.path.mkdir(exist_ok=True,parents=True)
         self.disabled=set()
@@ -106,6 +107,8 @@ class Cache:
             if info["url"] != url or sha256(raw).hexdigest()!=info["sha256"]:
                 raise ValueError("invalid cache")
             return raw,info
+        if self.offline:
+            raise RuntimeError("cache miss")
         host=url.split("/")[2]
         if host in self.disabled:
             raise RuntimeError("deferred")

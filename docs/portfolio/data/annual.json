@@ -1,0 +1,5020 @@
+{
+  "year": 2025,
+  "records": [
+    {
+      "ticker": "GAZP",
+      "issuer": "INN:7736050003",
+      "related_tickers": [
+        "GAZP"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/gazprom",
+        "sha256": "104cd73f0d26f3164a4c85023c5930a0d0e20ed7243159edd85fa9fe8a42f5ea",
+        "retrieved_at": "2026-12-20T20:21:09.967410+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "9770671",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "2867018",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-3093553",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-78151",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "272345",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/gazp/reports/msfo/2025",
+        "sha256": "c622bdff769a490a2600d834de250dcb435a43d17a7c4118abd7855f8ed15beb",
+        "retrieved_at": "2026-12-20T20:21:25.223241+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "2867",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "3277",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-536",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "9771",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-30",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925093",
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925093",
+        "sha256": "a1a6d2a154b7a6881bf6987a388c6b6fbb3b2055cb8c7de33d41ca8f5ced57c7",
+        "retrieved_at": "2026-12-20T20:21:53.850924+00:00"
+      },
+      "pdf_sha256": "85d4f7086259d6b32e0fb2ceec1fdbac1dee96d877abe60ee7dead83f6e40f38",
+      "group_name": "Газпром",
+      "blocked": "ambiguous or missing IFRS cash flow"
+    },
+    {
+      "ticker": "GAZP",
+      "issuer": "INN:7736050003",
+      "related_tickers": [
+        "GAZP"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/gazp/reports/rsbu/2025",
+        "sha256": "2b42ab24a078518805a1f44388c4696bfcdf8cd8677d1b889154e40caea660d8",
+        "retrieved_at": "2026-12-20T20:21:27.775213+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "884.4",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "154.5",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "5846",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-16",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914766",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914766",
+        "sha256": "4d1fe2544c0b92d2973e59d6bc3336db639055dc8393ee1309953a97c60673a3",
+        "retrieved_at": "2026-12-20T20:21:52.366941+00:00"
+      },
+      "pdf_sha256": "a68e00d4a781ce8af0c99951f549aca4b413c69f163dfea62e74402554cf9382",
+      "rfsd": "match",
+      "rfsd_status": "matched_research_proxy",
+      "primary": {
+        "page": 17,
+        "unit": "тыс.руб.",
+        "okei": "384",
+        "scale": 3,
+        "currency": "RUB",
+        "inn": "7736050003",
+        "4100": 884442699,
+        "4221": -154476040,
+        "fcf_proxy": 729966659,
+        "method": "0710005: 4100 + signed 4221"
+      }
+    },
+    {
+      "ticker": "MTSS",
+      "issuer": "INN:7740000076",
+      "related_tickers": [
+        "MTSS"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/mts",
+        "sha256": "9184c69d4df9ee8af2fe0e2e0e3dc589789a5b098095270b0c870ee806cb7e60",
+        "retrieved_at": "2026-12-21T02:35:42.975729+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "807186",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "274431",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-321939",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "15927",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "153821",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/mtss/reports/msfo/2025",
+        "sha256": "05877d77d1bf596ac87d4856cce50b8d07e837e50cef279fa5e0e5cd9cad3349",
+        "retrieved_at": "2026-12-21T02:34:37.088283+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "120",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "120.6",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-38",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "807.2",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-18",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915109",
+      "provider_comparison": {
+        "cfo": "conflict",
+        "reported_fcf": "conflict"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915109",
+        "sha256": "8464162bb9e2bd787019016cffbc84df957e8cb001d48a4b61566b2ccba9018a",
+        "retrieved_at": "2026-12-21T02:34:39.823739+00:00"
+      },
+      "pdf_sha256": "b29c1eae526d930a9b2c8ce8da6749bad296cf0cf1ed6744c88139918b1bc357",
+      "group_name": "МТС",
+      "cfo_vs_pdf": {
+        "metrics": "conflict",
+        "em": "within_rounding"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 14,
+        "last_page": 14,
+        "cfo": 274431,
+        "scale": 6,
+        "unit": "миллионах руб",
+        "currency": "RUB",
+        "disclosure": "unclassified",
+        "method": "Net operating cash flow before investing section",
+        "label": "чистый приток денежных средств от операционной деятельности",
+        "signed_purchases": {}
+      }
+    },
+    {
+      "ticker": "MTSS",
+      "issuer": "INN:7740000076",
+      "related_tickers": [
+        "MTSS"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/mtss/reports/rsbu/2025",
+        "sha256": "995fecc70957c11c11f0d003421aec9a0ba1a7d09853d734130ab22db6e025f6",
+        "retrieved_at": "2026-12-21T02:35:28.229555+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "66.2",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "90.6",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "476.8",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-15",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921320",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921320",
+        "sha256": "d9ddc9aa79231513d90970acaf1dcb46f5cbc5c8b650a7434844a52b62cbab29",
+        "retrieved_at": "2026-12-21T02:35:29.918703+00:00"
+      },
+      "pdf_sha256": "be1047c713fe21e3935cb68be5098609d7389f26b4c044adb3ef373cf9860677",
+      "rfsd": "match",
+      "rfsd_status": "matched_research_proxy",
+      "primary": {
+        "page": 12,
+        "unit": "тыс. руб.",
+        "okei": "384",
+        "scale": 3,
+        "currency": "RUB",
+        "inn": "7740000076",
+        "4100": 66160709,
+        "4221": -85259704,
+        "fcf_proxy": -19098995,
+        "method": "0710005: 4100 + signed 4221"
+      }
+    },
+    {
+      "ticker": "NVTK",
+      "issuer": "INN:6316031581",
+      "related_tickers": [
+        "NVTK"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/novatek",
+        "sha256": "1ba86a48e862e64ec2c30a806c821e3ecac835b1689a39b38f5278a6b9abf51a",
+        "retrieved_at": "2026-12-21T02:35:43.699430+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "1445593",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "503328",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-128871",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-195920",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/nvtk/reports/msfo/2025",
+        "sha256": "e3dde5b1a7ce027d5bce894bdcc45ec450290c1a5632bd72964c4422a6e65742",
+        "retrieved_at": "2026-12-21T02:34:41.088748+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "503.3",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "150.1",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "353.2",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "1446",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-11",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1911472",
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1911472",
+        "sha256": "d46183e11c786511ad30b1f6eb45f415b19996c60ba7a94cf5262568a31ca589",
+        "retrieved_at": "2026-12-21T02:34:42.202687+00:00"
+      },
+      "pdf_sha256": "598acd0a2660bf8c04e0ae5f0c08d8530d5228faad0191ad33eaf57e46219e90",
+      "group_name": "Новатэк",
+      "cfo_vs_pdf": {
+        "metrics": "within_rounding",
+        "em": "within_rounding"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 10,
+        "last_page": 10,
+        "cfo": 503328,
+        "scale": 6,
+        "unit": "миллионах руб",
+        "currency": "RUB",
+        "disclosure": "abridged",
+        "method": "Net operating cash flow before investing section",
+        "label": "чистые денежные средства, полученные от операционной деятельности",
+        "signed_purchases": {}
+      }
+    },
+    {
+      "ticker": "NVTK",
+      "issuer": "INN:6316031581",
+      "related_tickers": [
+        "NVTK"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "blocked": "cache miss"
+    },
+    {
+      "ticker": "PHOR",
+      "issuer": "INN:7736216869",
+      "related_tickers": [
+        "PHOR"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/fosagro",
+        "sha256": "b82988cd52ce9b2e40ad3eb9d0cedde0256a19af381879696e368c389bfb578b",
+        "retrieved_at": "2026-12-21T02:35:44.904189+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "573628",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "93114",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-71686",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-13357",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "25818",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/phor/reports/msfo/2025",
+        "sha256": "50230020dae25084ee29ab375aaaedaabf9c004e9bdbe056c6b48505ae503a88",
+        "retrieved_at": "2026-12-21T02:34:43.555771+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "93.1",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "67.3",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "20.7",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "573.6",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-30",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925210",
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925210",
+        "sha256": "707dde5ecc48cd5aa6c0e06c8c9ced40b165ceacfb67bfe800b27d5f0f662325",
+        "retrieved_at": "2026-12-21T02:34:45.215353+00:00"
+      },
+      "pdf_sha256": "c5600649416af90606706c73d62b4f2741a68e42dbf7216f2b6ee501bfaa09e6",
+      "group_name": "ФосАгро",
+      "cfo_vs_pdf": {
+        "metrics": "within_rounding",
+        "em": "within_rounding"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 10,
+        "last_page": 10,
+        "cfo": 93114,
+        "scale": 6,
+        "unit": "млн руб",
+        "currency": "RUB",
+        "disclosure": "unclassified",
+        "method": "Net operating cash flow before investing section",
+        "label": "денежные средства от операционной деятельности",
+        "signed_purchases": {
+          "combined": -67296
+        },
+        "fcf_proxy": 25818,
+        "formula": "CFO + signed cash purchases of PPE and intangibles"
+      }
+    },
+    {
+      "ticker": "PHOR",
+      "issuer": "INN:7736216869",
+      "related_tickers": [
+        "PHOR"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/phor/reports/rsbu/2025",
+        "sha256": "d8580070af950e568bc4a43e344b91fdfc1ea6f4ee0a729ddbe79f012e88ecd5",
+        "retrieved_at": "2026-12-21T02:35:32.962351+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "33.3",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.005",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "66",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-05",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913647",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913647",
+        "sha256": "02077a6521aeffeae5072035c27de8134627f2ff6d6a25b5f7cd9b9fedc3fdb8",
+        "retrieved_at": "2026-12-21T02:35:35.145256+00:00"
+      },
+      "pdf_sha256": "2196412a2ac51c26fd349752a0beaed5433deea937374a995ddc73254af40170",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "ALRS",
+      "issuer": "INN:1433000147",
+      "related_tickers": [
+        "ALRS"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/alrosa",
+        "sha256": "5b9f698ac83a159829163768312c29bb466dfbb476a376d9fb15f240f4e15f69",
+        "retrieved_at": "2026-12-21T02:35:46.735963+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "235089",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "35802",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-79590",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "1206",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "-13617",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/alrs/reports/msfo/2025",
+        "sha256": "e2cb862434148815955164ce3f3b4197b25f14890314179aad7efceaaa9f406a",
+        "retrieved_at": "2026-12-21T02:34:46.821295+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "35.8",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "49.42",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-30.08",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "235.1",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-27",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913026",
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913026",
+        "sha256": "a8b2651f81692bdf73ad2e9943b9ac589b132d1ea0f65ea15f3003f77b05e39b",
+        "retrieved_at": "2026-12-21T02:34:48.184233+00:00"
+      },
+      "pdf_sha256": "bf3a72b627c10887556069f37e7fd39be3f970b2f1462f70887c12bb6e535633",
+      "group_name": "АЛРОСА",
+      "blocked": "group name"
+    },
+    {
+      "ticker": "ALRS",
+      "issuer": "INN:1433000147",
+      "related_tickers": [
+        "ALRS"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/alrs/reports/rsbu/2025",
+        "sha256": "43b08939a17636668e5c55530492714ef9b880cc2db3ddcc3d33fe46ba56ec6a",
+        "retrieved_at": "2026-12-21T02:35:37.644171+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "11.41",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "17.06",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "194",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-27",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913027",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913027",
+        "sha256": "d7f9bf27d014df384179650e8002be258d138d16d3c4908c195eccebba9ce9d7",
+        "retrieved_at": "2026-12-21T02:35:40.035728+00:00"
+      },
+      "pdf_sha256": "231cae32b73c5ecdc6bfe4cb1ad05fdcc79c54cc248fec71a80c812fbbc759af",
+      "blocked": "label 4221"
+    },
+    {
+      "ticker": "SIBN",
+      "issuer": "INN:5504036333",
+      "related_tickers": [
+        "SIBN"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/gazprom_neft",
+        "sha256": "54e5645c0fe53c1450b1604f546521e05245a92ef233e7dd674c60b304f7a840",
+        "retrieved_at": "2026-12-21T02:35:47.596098+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "3607030",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "621150",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-593910",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-51092",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "21827",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/sibn/reports/msfo/2025",
+        "sha256": "b8f1163a7616990e826ede2971d9dbb728d7a6f4c24edeecb9f1cd1cb49fca74",
+        "retrieved_at": "2026-12-21T02:34:49.843249+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "621.2",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "785.3",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-164.2",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "3607",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-10",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920820",
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920820",
+        "sha256": "2fd5d14f6f919abb5251112ffdf564ffb9f08dc636e66f024fde68a2b11ec115",
+        "retrieved_at": "2026-12-21T02:34:51.180204+00:00"
+      },
+      "pdf_sha256": "7816130b3affacbb8c2afedbf04341a7edb04dace72791f9a1cc41875f3a6209",
+      "group_name": "Газпром нефть",
+      "cfo_vs_pdf": {
+        "metrics": "within_rounding",
+        "em": "within_rounding"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 8,
+        "last_page": 8,
+        "cfo": 621150,
+        "scale": 6,
+        "unit": "миллионах руб",
+        "currency": "RUB",
+        "disclosure": "abridged",
+        "method": "Net operating cash flow before investing section",
+        "label": "чистые денежные средства, полученные от операционной деятельности",
+        "signed_purchases": {
+          "ppe": -599323
+        }
+      }
+    },
+    {
+      "ticker": "SIBN",
+      "issuer": "INN:5504036333",
+      "related_tickers": [
+        "SIBN"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/sibn/reports/rsbu/2025",
+        "sha256": "a603442d5948497adb48c3673268bfc1f84dc6f2ef777c41d2769849cf93f3b6",
+        "retrieved_at": "2026-12-21T02:35:41.370004+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "-144",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "42.9",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "2873",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-01",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1919024",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1919024",
+        "sha256": "780071dbd15c30d121a65bf4c96dd0a57b810d5f052656dc74f8c1927c732b2a",
+        "retrieved_at": "2026-12-21T02:35:42.969811+00:00"
+      },
+      "pdf_sha256": "91d9527ac4f6c6c179b432f4853a902ae53ad9f9bf3d3c0ee0b3dfb5e617c48e",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "CHMF",
+      "issuer": "INN:3528000597",
+      "related_tickers": [
+        "CHMF"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/severstal",
+        "sha256": "7b9cf557bfa5b15c63aa12646545eeef5d3bed7ba2b6c26f01fe20e7a66ace07",
+        "retrieved_at": "2026-12-21T02:35:48.721100+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "712896",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "124240",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-162743",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-50604",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "-49249",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/chmf/reports/msfo/2025",
+        "sha256": "97c368020cf4fba4904dcf6082792a5e608a483c4881719f18089fe30bfc415b",
+        "retrieved_at": "2026-12-21T02:34:52.662659+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "124.2",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "173.5",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-30.5",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "712.9",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-03",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1910980",
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1910980",
+        "sha256": "422604e864cfc3aa7231a8d0922be2db512b91699f8465277850124489f70395",
+        "retrieved_at": "2026-12-21T02:34:54.294592+00:00"
+      },
+      "pdf_sha256": "5ff7053bb8ac97e380c618574898abade43367175b2cd49cc05b1e460c78448a",
+      "group_name": "Северсталь",
+      "cfo_vs_pdf": {
+        "metrics": "within_rounding",
+        "em": "within_rounding"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 8,
+        "last_page": 8,
+        "cfo": 124240,
+        "scale": 6,
+        "unit": "миллионах руб",
+        "currency": "RUB",
+        "disclosure": "abridged",
+        "method": "Net operating cash flow before investing section",
+        "label": "чистые денежные потоки, полученные от операционной деятельности",
+        "signed_purchases": {
+          "ppe": -165604,
+          "intangibles": -7885
+        },
+        "fcf_proxy": -49249,
+        "formula": "CFO + signed cash purchases of PPE and intangibles"
+      }
+    },
+    {
+      "ticker": "CHMF",
+      "issuer": "INN:3528000597",
+      "related_tickers": [
+        "CHMF"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/chmf/reports/rsbu/2025",
+        "sha256": "6b531a13008a63ad3f72f42987f3d8abccc003e51e6ca3acb22fb4800380773f",
+        "retrieved_at": "2026-12-21T02:35:44.392419+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "91.21",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "131.3",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "620.1",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-02",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913112",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913112",
+        "sha256": "e46f5f23bd7d6923e02472fb0e9509a5ca7951a8689dd466a70025fc7fce2d48",
+        "retrieved_at": "2026-12-21T02:35:46.439888+00:00"
+      },
+      "pdf_sha256": "5a7a5058429793bd27348fa8cf79c08cc9cfc800914dbafa78cd192753d3c7f5",
+      "blocked": "issuer INN"
+    },
+    {
+      "ticker": "HYDR",
+      "issuer": "INN:2460066195",
+      "related_tickers": [
+        "HYDR"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/rusgidro",
+        "sha256": "8505d22b46d298ad77e3e2b56f4dcc97e12e10f97b125350407463a56bd326fa",
+        "retrieved_at": "2026-12-21T02:35:49.824577+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "663772",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "157264",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-246456",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "66137",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "-113637",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/hydr/reports/msfo/2025",
+        "sha256": "542297e205565ea5c019849a372beee47f41d55114d550433fbaf7cddbd12d6b",
+        "retrieved_at": "2026-12-21T02:34:55.635260+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "157.3",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "270.9",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-217.2",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "663.8",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-19",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915496",
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915496",
+        "sha256": "b5bcba198d8067a4f1f22dc6ff106bff95e3d7e7c0e8c17d540202748b5e6702",
+        "retrieved_at": "2026-12-21T02:34:56.788206+00:00"
+      },
+      "pdf_sha256": "37a40c83ba89f65c929227d287349797649232515a30bc784b4e8ae52f26f10a",
+      "group_name": "РусГидро",
+      "cfo_vs_pdf": {
+        "metrics": "within_rounding",
+        "em": "within_rounding"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 13,
+        "last_page": 13,
+        "cfo": 157264,
+        "scale": 6,
+        "unit": "млн руб",
+        "currency": "RUB",
+        "disclosure": "unclassified",
+        "method": "Net operating cash flow before investing section",
+        "label": "итого поступление денежных средств от операционной деятельности",
+        "signed_purchases": {
+          "ppe": -270901
+        }
+      }
+    },
+    {
+      "ticker": "HYDR",
+      "issuer": "INN:2460066195",
+      "related_tickers": [
+        "HYDR"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/hydr/reports/rsbu/2025",
+        "sha256": "68a1f7d0e528b63c4f91a980743553d12c5e3d487d1f81c8f7d4cedccbc52181",
+        "retrieved_at": "2026-12-21T02:35:47.982768+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "64.16",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "188.7",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "287.2",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-27",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913023",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913023",
+        "sha256": "ad5f1ec4195d661ed02c94978fb2fc3485ad483020a5832c2bb4f4c34f0fa812",
+        "retrieved_at": "2026-12-21T02:35:49.141794+00:00"
+      },
+      "pdf_sha256": "fdf814ed88e578d1fb002a606b35cf533d644e7800a64ec6f9209e9cbda52623",
+      "rfsd": "unavailable",
+      "rfsd_status": "not_filed",
+      "primary": {
+        "page": 16,
+        "unit": "тыс. руб.",
+        "okei": "384",
+        "scale": 3,
+        "currency": "RUB",
+        "inn": "2460066195",
+        "4100": 64164324,
+        "4221": -188695644,
+        "fcf_proxy": -124531320,
+        "method": "0710005: 4100 + signed 4221"
+      }
+    },
+    {
+      "ticker": "IRAO",
+      "issuer": "INN:2320109650",
+      "related_tickers": [
+        "IRAO"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/inter_rao",
+        "sha256": "502604c43a795510a98ea8aff8b09a05a0499d840793316e31d44e3485173450",
+        "retrieved_at": "2026-12-21T02:35:50.702324+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "1760626",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "99421",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-90107",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-52236",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "-90523",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/irao/reports/msfo/2025",
+        "sha256": "0c0fb22a0a9c4a706e0dc7904a278c55c88eaa877b92908b5211e6e39e0e0acb",
+        "retrieved_at": "2026-12-21T02:34:58.395085+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "99.42",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "189.9",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-36.15",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "1761",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-27",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912960",
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912960",
+        "sha256": "2dc3435b03091f204714c2f8662b7e35519d781c8c49c53996b1015610129fa7",
+        "retrieved_at": "2026-12-21T02:34:59.894328+00:00"
+      },
+      "pdf_sha256": "788f6b5be604e2fe9066370ef49cda071dd789cbf1de2f168a34d50a89b93821",
+      "group_name": "Интер РАО",
+      "blocked": "IFRS evidence"
+    },
+    {
+      "ticker": "IRAO",
+      "issuer": "INN:2320109650",
+      "related_tickers": [
+        "IRAO"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/irao/reports/rsbu/2025",
+        "sha256": "eb7b087f9d867ce7f1a045e5df5cc55912ed9baa39977c263722c85b348934cc",
+        "retrieved_at": "2026-12-21T02:35:50.570805+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "-67.79",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.135",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "58.29",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-13",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1911688",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1911688",
+        "sha256": "d01eb8fa62b6a6da9820ac89e437960ee68c6ff1d132b85ad6155104566f3937",
+        "retrieved_at": "2026-12-21T02:35:52.269885+00:00"
+      },
+      "pdf_sha256": "33f00dc421678f18e6acb745b2c12163e458226ced79c56670a3b7c0b2330094",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "MAGN",
+      "issuer": "INN:7414003633",
+      "related_tickers": [
+        "MAGN"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/magnitogorskij_metallurgicheskij_kombinat",
+        "sha256": "47e8e71f37c5fd618d65b5aee2c2a6e9fa11af0fb3e844fee5a1a0a825cf941b",
+        "retrieved_at": "2026-12-21T02:35:51.798086+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "609865",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "80472",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-151325",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-611",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "-9449",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/magn/reports/msfo/2025",
+        "sha256": "dc8dcd2b7c545f557c35fd1fe92dc5e7251e101698b2973a23e0b2b8eabeb9da",
+        "retrieved_at": "2026-12-21T02:35:01.205456+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "80.5",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "89.9",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "5.11",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "609.9",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-26",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912838",
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912838",
+        "sha256": "b820ceccdbdd842909e46201467f75b8e9179d181e176a659e50259806348e28",
+        "retrieved_at": "2026-12-21T02:35:02.742545+00:00"
+      },
+      "pdf_sha256": "801ac73c33df808ce04e294184632795950b45a8af5f1d711e64947331cff26b",
+      "group_name": "Магнитогорский металлургический комбинат",
+      "cfo_vs_pdf": {
+        "metrics": "within_rounding",
+        "em": "within_rounding"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 12,
+        "last_page": 12,
+        "cfo": 80472,
+        "scale": 6,
+        "unit": "миллионах руб",
+        "currency": "RUB",
+        "disclosure": "unclassified",
+        "method": "Net operating cash flow before investing section",
+        "label": "денежные средства, полученные от операционной деятельности, нетто",
+        "signed_purchases": {
+          "ppe": -87899,
+          "intangibles": -2022
+        },
+        "fcf_proxy": -9449,
+        "formula": "CFO + signed cash purchases of PPE and intangibles"
+      }
+    },
+    {
+      "ticker": "MAGN",
+      "issuer": "INN:7414003633",
+      "related_tickers": [
+        "MAGN"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/magn/reports/rsbu/2025",
+        "sha256": "23d6a7bc3cdb268a71adbf4463595d100407f5a53a6ba87f2b15e969d9e97e5a",
+        "retrieved_at": "2026-12-21T02:35:53.566434+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "59.1",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "33.5",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "511.4",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-26",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912837",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912837",
+        "sha256": "2e247588864434cfb5c8e80000c108b062d7b946da9842c3a02544ed0ec2717d",
+        "retrieved_at": "2026-12-21T02:35:54.824379+00:00"
+      },
+      "pdf_sha256": "66a412f8db706bbb1b9a9a78ce8eb95a675db6c24c1e5961fb6fbaf16a8967bd",
+      "blocked": "form 0710005"
+    },
+    {
+      "ticker": "GMKN",
+      "issuer": "INN:8401005730",
+      "related_tickers": [
+        "GMKN"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/nornikel",
+        "sha256": "28df4634640ef94706469324d479c6e709d48bc683f8a721d4f577c4a1016b5c",
+        "retrieved_at": "2026-12-21T02:35:53.136965+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "1147196",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "497767",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-209682",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-279885",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "280672",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/gmkn/reports/msfo/2025",
+        "sha256": "ad953878ca183a6fa733d4864fcba5255b0ce6fcbd57b2c2d963c52f4a975c3a",
+        "retrieved_at": "2026-12-21T02:35:04.256471+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "497.8",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "227.6",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "138.1",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "1147",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-11",
+      "document": null,
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "blocked": "no linked document"
+    },
+    {
+      "ticker": "GMKN",
+      "issuer": "INN:8401005730",
+      "related_tickers": [
+        "GMKN"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/gmkn/reports/rsbu/2025",
+        "sha256": "3bf53be62b579d43867af56e974a12849689290af06ae6362112be98d3d6e71b",
+        "retrieved_at": "2026-12-21T02:35:56.106455+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "149",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "122.9",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "907",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-11",
+      "document": null,
+      "blocked": "no linked document"
+    },
+    {
+      "ticker": "X5",
+      "issuer": "INN:9722079341",
+      "related_tickers": [
+        "X5"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/korporativnyj_czentr_iks_5_x5_group",
+        "sha256": "38520f1aa60af21b3ae7306f5028b9825b8337af5ae0da2b8aa4e4740fdc73eb",
+        "retrieved_at": "2026-12-21T02:35:54.191474+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "4642034",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "300569",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-31623",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-156630",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "86548",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/x5/reports/msfo/2025",
+        "sha256": "651e00e87a91db2011e89057f9501436504f6ec3750833f609a0f24c3b5e8c90",
+        "retrieved_at": "2026-12-21T02:35:05.205827+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "300.6",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "214",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "22.7",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "4642",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-01-28",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915676",
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915676",
+        "sha256": "8a8d57e2309ccd2f3a7ec9e1ff80d3c1a7b53aac17c6f2b74d17fe70df04e04c",
+        "retrieved_at": "2026-12-21T02:35:07.375191+00:00"
+      },
+      "pdf_sha256": "daed087423aadb8a4c5cab93808a8aa52cf418a998d6ee5eba4cc634566e7fcb",
+      "group_name": "Корпоративный центр ИКС 5",
+      "blocked": "ambiguous or missing IFRS cash flow"
+    },
+    {
+      "ticker": "X5",
+      "issuer": "INN:9722079341",
+      "related_tickers": [
+        "X5"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "blocked": "cache miss"
+    },
+    {
+      "ticker": "YDEX",
+      "issuer": "INN:3900019850",
+      "related_tickers": [
+        "YDEX"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/yandeks",
+        "sha256": "4cde0ad31cdd18e39592f6a60c303909bdb0bcd18578e8f2242aec736cb1495a",
+        "retrieved_at": "2026-12-21T02:35:55.293666+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "1441098",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "282330",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-174549",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-58906",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "136462",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/ydex/reports/msfo/2025",
+        "sha256": "7a9d004c28928cf4ba7a6da0bb9ee7b18853e987a708e9fa74467d2938b12268",
+        "retrieved_at": "2026-12-21T02:35:08.807278+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "282.3",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "145.9",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "109.7",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "1441",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-17",
+      "document": null,
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "blocked": "no linked document"
+    },
+    {
+      "ticker": "YDEX",
+      "issuer": "INN:3900019850",
+      "related_tickers": [
+        "YDEX"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/ydex/reports/rsbu/2025",
+        "sha256": "1ff55d4767943e0a3c18619e2181aea5d56df69bc81ddff35443b30b34132f4f",
+        "retrieved_at": "2026-12-21T02:35:58.880307+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "58.7",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "88",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-03",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913290",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913290",
+        "sha256": "f1ded7f4f450deb9154fe79b7e80e87470fe25829b555ed19533cbd06b07d5fd",
+        "retrieved_at": "2026-12-21T02:36:01.393130+00:00"
+      },
+      "pdf_sha256": "ecb8072472ddea8084b45cd384fabde81ae745187a95b555bc070834a87415b3",
+      "blocked": "issuer INN"
+    },
+    {
+      "ticker": "LKOH",
+      "issuer": "INN:7708004767",
+      "related_tickers": [
+        "LKOH"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/lkoh/reports/msfo/2025",
+        "sha256": "b008439e879e288fecf8f1a5a643405c9b642ab5f83985f83540f09f16b0e052",
+        "retrieved_at": "2026-12-21T02:35:10.042208+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "1415",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "774.6",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "584.9",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "3768",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-20",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915683",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915683",
+        "sha256": "a14c4c5c2ca5d15aeec8a24fb0f30afec51a13720e68e01efcaf250759b589fd",
+        "retrieved_at": "2026-12-21T02:35:11.988238+00:00"
+      },
+      "pdf_sha256": "67d062abf124fba86322db49b6694d9597cead85edec1abca77b9f89a23431ec",
+      "group_name": "ЛУКОЙЛ",
+      "blocked": "IFRS evidence"
+    },
+    {
+      "ticker": "LKOH",
+      "issuer": "INN:7708004767",
+      "related_tickers": [
+        "LKOH"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/lkoh/reports/rsbu/2025",
+        "sha256": "3ceb455fbfddac520a7d525dbcb4cad7d70f4c1e60e2b833e46e335083d001cf",
+        "retrieved_at": "2026-12-21T02:36:03.082777+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "2263",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.441",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "3453",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-20",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915678",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915678",
+        "sha256": "b1d127b266fe5d0ccc5ba08b634b14a64efc92d11189f3816df94705d903832a",
+        "retrieved_at": "2026-12-21T02:36:05.394172+00:00"
+      },
+      "pdf_sha256": "3f44396922dfa343beab5292301376d78103b7248b7db74d9049b96b60795e75",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "TATN",
+      "issuer": "INN:1644003838",
+      "related_tickers": [
+        "TATN",
+        "TATNP"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/tatneft",
+        "sha256": "b1078dae1647329ec41427aefccb1833b3a2c8ecd73a2024d0808246ac10e919",
+        "retrieved_at": "2026-12-21T02:35:56.843135+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "1818134",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "261795",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-148730",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-158373",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "120340",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/tatn/reports/msfo/2025",
+        "sha256": "601730f26ceb8ff2a519fd0484873435b7819d8faa755d612ec4300117d1e1fb",
+        "retrieved_at": "2026-12-21T02:35:13.376147+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "261.8",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "141.5",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "115.1",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "1818",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-25",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1916361",
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1916361",
+        "sha256": "0ba9d8b7113fa45949bed94d01378225baa6a57267d145dec4cd5a16689dc065",
+        "retrieved_at": "2026-12-21T02:35:14.795177+00:00"
+      },
+      "pdf_sha256": "e2780b578ac775dfd0935be23efb05b55b3c799a60f083a53b7a1aad6ff30bab",
+      "group_name": "Татнефть",
+      "cfo_vs_pdf": {
+        "metrics": "within_rounding",
+        "em": "within_rounding"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 13,
+        "last_page": 13,
+        "cfo": 261795,
+        "scale": 6,
+        "unit": "миллионах руб",
+        "currency": "RUB",
+        "disclosure": "unclassified",
+        "method": "Net operating cash flow before investing section",
+        "label": "чистые денежные средства, полученные от операционной деятельности",
+        "signed_purchases": {
+          "ppe": -135901,
+          "intangibles": -5554
+        },
+        "fcf_proxy": 120340,
+        "formula": "CFO + signed cash purchases of PPE and intangibles"
+      }
+    },
+    {
+      "ticker": "TATN",
+      "issuer": "INN:1644003838",
+      "related_tickers": [
+        "TATN",
+        "TATNP"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/tatn/reports/rsbu/2025",
+        "sha256": "c5f9624cbd1e44c4c94fd4289dfca01fe8898c32571e951e62f3c4f31e7f82e0",
+        "retrieved_at": "2026-12-21T02:36:07.007537+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "207",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "67.4",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "1380",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-12",
+      "document": null,
+      "blocked": "no linked document"
+    },
+    {
+      "ticker": "PLZL",
+      "issuer": "INN:7703389295",
+      "related_tickers": [
+        "PLZL"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/polyus",
+        "sha256": "74d862809ed68bd07fc994355dd95101748009055e890e41299a5926cf738742",
+        "retrieved_at": "2026-12-21T02:35:58.096543+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "712773",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "443933",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-215088",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-222479",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "228469",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/plzl/reports/msfo/2025",
+        "sha256": "c80b191db5fd8f4c5f590c314dae5395e36c0ae58b6315738d8879deff9aae0c",
+        "retrieved_at": "2026-12-21T02:35:15.968384+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "443.9",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "215.5",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "180.6",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "712.8",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-16",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914520",
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914520",
+        "sha256": "4b47e2873798a87437f06501350adaf5cbd2cadfcf10940d420567187b626c02",
+        "retrieved_at": "2026-12-21T02:35:17.215904+00:00"
+      },
+      "pdf_sha256": "7c365ea6b8760a219c8a3d4f3a4ba7de3de323392dccbfbf763677de60a0cc2a",
+      "group_name": "Полюс",
+      "cfo_vs_pdf": {
+        "metrics": "within_rounding",
+        "em": "within_rounding"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 13,
+        "last_page": 13,
+        "cfo": 443933,
+        "scale": 6,
+        "unit": "миллионах руб",
+        "currency": "RUB",
+        "disclosure": "abridged",
+        "method": "Net operating cash flow before investing section",
+        "label": "денежные средства, полученные от операционной деятельности, нетто",
+        "signed_purchases": {
+          "combined": -215464
+        },
+        "fcf_proxy": 228469,
+        "formula": "CFO + signed cash purchases of PPE and intangibles"
+      }
+    },
+    {
+      "ticker": "PLZL",
+      "issuer": "INN:7703389295",
+      "related_tickers": [
+        "PLZL"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/plzl/reports/rsbu/2025",
+        "sha256": "7546aa3553f8d2e383dd1d9e0df9c43f5fa47073051db5de512b4e5d794ea1bc",
+        "retrieved_at": "2026-12-21T02:36:09.688094+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "-5.32",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.008",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "0",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-16",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914521",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914521",
+        "sha256": "c2fa557545d14b3857fdacf67ef7525ce0239942e91fe9e19d1e0b66cc22810e",
+        "retrieved_at": "2026-12-21T02:36:11.812721+00:00"
+      },
+      "pdf_sha256": "73ab6df9302edd411f44bbdd9d91ea18117b59cef623e88a5baaaf6a8f831668",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "RTKM",
+      "issuer": "INN:7707049388",
+      "related_tickers": [
+        "RTKM",
+        "RTKMP"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/rostelekom",
+        "sha256": "81bdf1286e48fb657bd6feae7f4322d192d1f53875f58a608700651e8409841b",
+        "retrieved_at": "2026-12-21T02:35:58.932699+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "872790",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "162478",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-136884",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-46559",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "4439",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/rtkm/reports/msfo/2025",
+        "sha256": "25cf1e5e23c90cd10bd0446b552b635c1b915cec97d290f0c6302c7b2ed2c7d3",
+        "retrieved_at": "2026-12-21T02:35:18.665414+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "162.5",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "158",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "5.16",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "872.8",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-26",
+      "document": null,
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "blocked": "no linked document"
+    },
+    {
+      "ticker": "RTKM",
+      "issuer": "INN:7707049388",
+      "related_tickers": [
+        "RTKM",
+        "RTKMP"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/rtkm/reports/rsbu/2025",
+        "sha256": "f98dec05fbd26ce5d3337433e72cbf578fd9f07784906659290f4d747e75c22c",
+        "retrieved_at": "2026-12-21T02:36:13.159528+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "9.62",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "74.3",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "499.5",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-26",
+      "document": null,
+      "blocked": "no linked document"
+    },
+    {
+      "ticker": "AFLT",
+      "issuer": "INN:7712040126",
+      "related_tickers": [
+        "AFLT"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/aeroflot",
+        "sha256": "59422f73d27ba992ab80f63f70c373f73fc0e3c7c83755206e41fe991900dabe",
+        "retrieved_at": "2026-12-21T02:36:00.014650+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "902261",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "164433",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-185811",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "-5240",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "-45307",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/aflt/reports/msfo/2025",
+        "sha256": "b1ee7b7be14ebaa3cbd9353f76ea9a5e413f752901d2f780cb8b3d18975fa704",
+        "retrieved_at": "2026-12-21T02:35:20.182421+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "164.4",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "209.7",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-129.9",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "902.3",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-04",
+      "document": null,
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "blocked": "no linked document"
+    },
+    {
+      "ticker": "AFLT",
+      "issuer": "INN:7712040126",
+      "related_tickers": [
+        "AFLT"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/aflt/reports/rsbu/2025",
+        "sha256": "2dd48f89f54b65893afca5ffc4baea9520af53a2e6671e0ad03f249466d134c7",
+        "retrieved_at": "2026-12-21T02:36:14.669059+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "37.95",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "41.37",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "760.4",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-11",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1911479",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1911479",
+        "sha256": "a0e64df937ea8b5ee5fa5ae50f0b056b057028cf3425561dc58996110732fec1",
+        "retrieved_at": "2026-12-21T02:36:16.767016+00:00"
+      },
+      "pdf_sha256": "244394375d7745abff0d00828173c8f7c5d6da63bc28e481cf962f3302710d64",
+      "rfsd": "match",
+      "rfsd_status": "quality_or_scope",
+      "primary": {
+        "page": 11,
+        "unit": "тыс. руб.",
+        "okei": "384",
+        "scale": 3,
+        "currency": "RUB",
+        "inn": "7712040126",
+        "4100": 37946658,
+        "4221": -41365102,
+        "fcf_proxy": -3418444,
+        "method": "0710005: 4100 + signed 4221"
+      }
+    },
+    {
+      "ticker": "FEES",
+      "issuer": "INN:4716016979",
+      "related_tickers": [
+        "FEES"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/rosseti",
+        "sha256": "e3f40e3cb555d7e1b1d2a196bde1062c9fcdc8918015b38d58b039092f250829",
+        "retrieved_at": "2026-12-21T02:36:01.994552+00:00"
+      },
+      "em": {
+        "revenue": {
+          "value": "1833976",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Выручка"
+        },
+        "cfo": {
+          "value": "581492",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Операционный денежный поток"
+        },
+        "investing": {
+          "value": "-624767",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Инвестиционный денежный поток"
+        },
+        "financing": {
+          "value": "88284",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Финансовый денежный поток"
+        },
+        "reported_fcf": {
+          "value": "-17019",
+          "scale": 6,
+          "currency": "RUB",
+          "unit": "млн руб",
+          "method": "Investemika / Свободный денежный поток"
+        }
+      },
+      "table_source": {
+        "url": "https://investfuture.ru/financials/fees/reports/msfo/2025",
+        "sha256": "062ffbd3df4b340e2e717eb4ab0e5ba2b154ff4969ce2dc82950b09d2af7058e",
+        "retrieved_at": "2026-12-21T02:35:21.598194+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "581.5",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "598.5",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "43.26",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "1834",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-31",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1918464",
+      "provider_comparison": {
+        "cfo": "within_rounding",
+        "reported_fcf": "conflict"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1918464",
+        "sha256": "31da54e5169acb5e5f3ba08667da4705e0b8b3e21c033dae480d4c86ca6b61c4",
+        "retrieved_at": "2026-12-21T02:35:23.473466+00:00"
+      },
+      "pdf_sha256": "614dcdd0461c7b6953c40c98547526b6c64d76f112442aa9bc84dcb69c5a10be",
+      "group_name": "ФСК - Россети",
+      "cfo_vs_pdf": {
+        "metrics": "within_rounding",
+        "em": "within_rounding"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 12,
+        "last_page": 12,
+        "cfo": 581492,
+        "scale": 6,
+        "unit": "миллионах руб",
+        "currency": "RUB",
+        "disclosure": "unclassified",
+        "method": "Net operating cash flow before investing section",
+        "label": "чистые денежные средства, полученные от операционной деятельности",
+        "signed_purchases": {
+          "combined": -598511
+        },
+        "fcf_proxy": -17019,
+        "formula": "CFO + signed cash purchases of PPE and intangibles"
+      }
+    },
+    {
+      "ticker": "FEES",
+      "issuer": "INN:4716016979",
+      "related_tickers": [
+        "FEES"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/fees/reports/rsbu/2025",
+        "sha256": "fa5f4d7c345d305a1ba8302846645e20e2a5022535c4ff793d614343256edf95",
+        "retrieved_at": "2026-12-21T02:36:17.933542+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "272.8",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "267.4",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "386",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-31",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1918463",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1918463",
+        "sha256": "a0e2a8900b6fd12da6b32f1c5ac295e529b4b0774514e5671962dfffaa224892",
+        "retrieved_at": "2026-12-21T02:36:19.099006+00:00"
+      },
+      "pdf_sha256": "603905a5dbdf84eaa821f5b84b0dca501caa47ebbd0a9a3de3c5e70e235a76f8",
+      "rfsd": "unavailable",
+      "rfsd_status": "not_filed",
+      "primary": {
+        "page": 15,
+        "unit": "тыс. руб.",
+        "okei": "384",
+        "scale": 3,
+        "currency": "RUB",
+        "inn": "4716016979",
+        "4100": 272812584,
+        "4221": -267372521,
+        "fcf_proxy": 5440063,
+        "method": "0710005: 4100 + signed 4221"
+      }
+    },
+    {
+      "ticker": "MSNG",
+      "issuer": "INN:7705035012",
+      "related_tickers": [
+        "MSNG"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/msng/reports/msfo/2025",
+        "sha256": "332b7de226b114aa6d5202f19785f32b730d394e17bf8f38ee0999185ed74c5c",
+        "retrieved_at": "2026-12-21T02:35:25.010166+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "17.4",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "23.7",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "2.02",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "290.7",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-06-04",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1931655",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1931655",
+        "sha256": "704a6a11677211e02310733b39977f6add2c91e8645574dd24395da92bc5230f",
+        "retrieved_at": "2026-12-21T02:35:26.738536+00:00"
+      },
+      "pdf_sha256": "366f715ca2fe2d28732e9c9fd9cc51d31fcf5b94342d9fd243ff377ffbce8602",
+      "group_name": "Мосэнерго",
+      "cfo_vs_pdf": {
+        "metrics": "within_rounding",
+        "em": "unavailable"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 11,
+        "last_page": 11,
+        "cfo": 17363,
+        "scale": 6,
+        "unit": "миллионах руб",
+        "currency": "RUB",
+        "disclosure": "unclassified",
+        "method": "Net operating cash flow before investing section",
+        "label": "чистые денежные средства от операционной деятельности",
+        "signed_purchases": {
+          "combined": -23737
+        },
+        "fcf_proxy": -6374,
+        "formula": "CFO + signed cash purchases of PPE and intangibles"
+      }
+    },
+    {
+      "ticker": "MSNG",
+      "issuer": "INN:7705035012",
+      "related_tickers": [
+        "MSNG"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/msng/reports/rsbu/2025",
+        "sha256": "a6278f1f518bfb2c2939ead0eb48762eeb9d7672d24490fe0bed007baa088f5d",
+        "retrieved_at": "2026-12-21T02:36:20.403868+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "19.1",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "22.2",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "289.4",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-06-04",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1931651",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1931651",
+        "sha256": "ae0056fdaa8f289dac88841c8d92444c1eaddc1a1b8679deffb970b9a7fb0386",
+        "retrieved_at": "2026-12-21T02:36:21.707258+00:00"
+      },
+      "pdf_sha256": "014975d7a80a2cf027721ada456131f0d6bdcdbd1e94c6ec1a970ffadb239d01",
+      "blocked": "OKEI absent or ambiguous"
+    },
+    {
+      "ticker": "ABIO",
+      "issuer": "INN:7702508905",
+      "related_tickers": [
+        "ABIO"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/abio/reports/msfo/2025",
+        "sha256": "ca502d522c477c6f402365a6dda4a1280286ae619376d5685cac3a45d6610cda",
+        "retrieved_at": "2026-12-21T02:37:49.422536+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "0.191",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.17",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-0.176",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "1.716",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-27",
+      "document": null,
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "blocked": "no linked document"
+    },
+    {
+      "ticker": "ABIO",
+      "issuer": "INN:7702508905",
+      "related_tickers": [
+        "ABIO"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/abio/reports/rsbu/2025",
+        "sha256": "8d117093252ec16bfeac9bb66f0ed901e34dd08db94d65b40899b16834317fc3",
+        "retrieved_at": "2026-12-21T02:38:27.979191+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "0.337",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.001",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "0.361",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-01",
+      "document": null,
+      "blocked": "no linked document"
+    },
+    {
+      "ticker": "AKRN",
+      "issuer": "INN:5321029508",
+      "related_tickers": [
+        "AKRN"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/akrn/reports/msfo/2025",
+        "sha256": "58608de7a716d428e4761b2781752e347d3a852cd31910ced1aeded91dc1282a",
+        "retrieved_at": "2026-12-21T02:37:50.895358+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "56.77",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "54.54",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "5.215",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "237.6",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-23",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915889",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915889",
+        "sha256": "5b7b27212ecfbb144d06754a50b37a3da1e04c92716404a3bddcda0fd5afe7e9",
+        "retrieved_at": "2026-12-21T02:37:53.446769+00:00"
+      },
+      "pdf_sha256": "21bb48840340626526854e8593d8bb9f2eef4528b693702c7bcb4c5e12ece0e9",
+      "group_name": "Акрон",
+      "cfo_vs_pdf": {
+        "metrics": "within_rounding",
+        "em": "unavailable"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 10,
+        "last_page": 10,
+        "cfo": 56768,
+        "scale": 6,
+        "unit": "миллионах руб",
+        "currency": "RUB",
+        "disclosure": "unclassified",
+        "method": "Net operating cash flow before investing section",
+        "label": "чистая сумма поступлений денежных средств от операционной деятельности",
+        "signed_purchases": {
+          "combined": -54540
+        },
+        "fcf_proxy": 2228,
+        "formula": "CFO + signed cash purchases of PPE and intangibles"
+      }
+    },
+    {
+      "ticker": "AKRN",
+      "issuer": "INN:5321029508",
+      "related_tickers": [
+        "AKRN"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/akrn/reports/rsbu/2025",
+        "sha256": "0a267d7b739f2aebb7acea11cdce89fadfe3bf75fe361a80b675b684f784609d",
+        "retrieved_at": "2026-12-21T02:38:29.882617+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "25.93",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "12.22",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "172",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-27",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917175",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917175",
+        "sha256": "15a537afabb63dfaf2ee5d84e4fc76d8b9712f6f821d37175595549a56b2e751",
+        "retrieved_at": "2026-12-21T02:38:33.284239+00:00"
+      },
+      "pdf_sha256": "e6fdf23803f8d41daa8908b9a87c02f73345a4f6582884b54d49b15578bb3f23",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "APTK",
+      "issuer": "INN:7722266450",
+      "related_tickers": [
+        "APTK"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/aptk/reports/msfo/2025",
+        "sha256": "7e0aba88c59b0bf294f3a557dcafcaabc1176c82dfa15e00f9463e9b90a86b58",
+        "retrieved_at": "2026-12-21T02:37:54.756811+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "5.069",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "1.871",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-0.397",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "105.6",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-29",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924691",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924691",
+        "sha256": "21a565ca05ef6811023e0756cb566c891066d4df222540f0172a63612a6d2b3b",
+        "retrieved_at": "2026-12-21T02:37:56.136771+00:00"
+      },
+      "pdf_sha256": "65b5fc6f132bad289cc7fce5c80b8578bf92acbf2f4150666bf6049450bd9770",
+      "group_name": "Аптечная сеть 36,6",
+      "cfo_vs_pdf": {
+        "metrics": "within_rounding",
+        "em": "unavailable"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 12,
+        "last_page": 12,
+        "cfo": 5069,
+        "scale": 6,
+        "unit": "миллионах руб",
+        "currency": "RUB",
+        "disclosure": "unclassified",
+        "method": "Net operating cash flow before investing section",
+        "label": "чистые денежные средства, полученные от операционной деятельности",
+        "signed_purchases": {}
+      }
+    },
+    {
+      "ticker": "APTK",
+      "issuer": "INN:7722266450",
+      "related_tickers": [
+        "APTK"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/aptk/reports/rsbu/2025",
+        "sha256": "bd16798ecbd7b19c8b990b208c61732f1deaa787e0382cfbb1b4732a957fb6ae",
+        "retrieved_at": "2026-12-21T02:38:34.545978+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "-4.513",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.114",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "6.445",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-27",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917064",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917064",
+        "sha256": "069940ba146a7debf5be40a4ceb44aa56cda8c1b7791a8cdc7c73502b473acec",
+        "retrieved_at": "2026-12-21T02:38:36.039525+00:00"
+      },
+      "pdf_sha256": "dd95e4ae4c69598f40f1a66ed396594258b1956ff23c21de5c4e170bc506c82f",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "AQUA",
+      "issuer": "INN:7816430057",
+      "related_tickers": [
+        "AQUA"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/aqua/reports/msfo/2025",
+        "sha256": "c4d4c68008314f559859b9836ff9a55c6bef836018d75ea9f4fbf06d1975684a",
+        "retrieved_at": "2026-12-21T02:37:57.619779+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "2.688",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "2.728",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-0.139",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "24.64",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-05",
+      "document": null,
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "blocked": "no linked document"
+    },
+    {
+      "ticker": "AQUA",
+      "issuer": "INN:7816430057",
+      "related_tickers": [
+        "AQUA"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/aqua/reports/rsbu/2025",
+        "sha256": "d9e1b15e0733d4b09da3af87dde0123a0a839c25725b74a812f8db7450b03e66",
+        "retrieved_at": "2026-12-21T02:38:37.517126+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "0.046",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "1.41",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-13",
+      "document": null,
+      "blocked": "no linked document"
+    },
+    {
+      "ticker": "ASSB",
+      "issuer": "INN:3017041554",
+      "related_tickers": [
+        "ASSB"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/assb/reports/msfo/2025",
+        "sha256": "e5eb6231bee89d7d43c997f0eae6d2efa6f13f755144277fb66e9001498381a1",
+        "retrieved_at": "2026-12-21T02:37:58.647996+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "0.467",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.03",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "0.742",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "17.78",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-16",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921584",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921584",
+        "sha256": "9083ca2c009e59ed5c1b21da1393bde4c7c0557450e7f1d39b9ff59c2324dc9d",
+        "retrieved_at": "2026-12-21T02:38:01.127531+00:00"
+      },
+      "pdf_sha256": "dd3a34379d3740bf4bd42ee86b6345bca11d8501113ab6612b93240f6e65704d",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "ASSB",
+      "issuer": "INN:3017041554",
+      "related_tickers": [
+        "ASSB"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/assb/reports/rsbu/2025",
+        "sha256": "30e6f68e6c02526e8c6e531d1b9125e7b99d69f670f8db62e8c92ac8b061ff7a",
+        "retrieved_at": "2026-12-21T02:38:39.305870+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "0.782",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.03",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "17.8",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-17",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914911",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914911",
+        "sha256": "9091b29f2182d82e4c7668727857c1447f6c3cf96aa288407d83e96a0585797b",
+        "retrieved_at": "2026-12-21T02:38:41.338418+00:00"
+      },
+      "pdf_sha256": "65fe5d2773c3f58f396a22dbe3edcebf14e172388001d8bdccd20fa90f89faa8",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "BELU",
+      "issuer": "INN:7705634425",
+      "related_tickers": [
+        "BELU"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/belu/reports/msfo/2025",
+        "sha256": "ea88be95f1d2bac3eb60cd9cc4d2a4967d7883a573a845379f7ed0a2b56cbcac",
+        "retrieved_at": "2026-12-21T02:38:02.602427+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "12.29",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "3.728",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "4.865",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "149.3",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-23",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922954",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922954",
+        "sha256": "ee5e3c8107ede84b2f15324bdba807f0ac0f205a398985c03c001a8c4fc65992",
+        "retrieved_at": "2026-12-21T02:38:04.808617+00:00"
+      },
+      "pdf_sha256": "7fbf2e0456f2553a02dc12879eaf769920ea4ee351840a536b5d374d42ee0a1e",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "BELU",
+      "issuer": "INN:7705634425",
+      "related_tickers": [
+        "BELU"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/belu/reports/rsbu/2025",
+        "sha256": "b4807af98ebd2d5e49163b2c29509ee9c5ec85c956d48ce7f7ad315b3e61492e",
+        "retrieved_at": "2026-12-21T02:38:42.710947+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "-2.057",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "3.901",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-30",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917851",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917851",
+        "sha256": "17ab53e535b108b8ff3873e8fd521819027658cd82130a00dc9d9ef4f7bf67c0",
+        "retrieved_at": "2026-12-21T02:38:45.279880+00:00"
+      },
+      "pdf_sha256": "f19611dec3b9fe795b8abb021de09f03b8440156f262ad8bb72a9bc6f9a386d5",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "BISVP",
+      "issuer": "INN:0274018377",
+      "related_tickers": [
+        "BISVP"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/bisvp/reports/msfo/2025",
+        "sha256": "45f799ca39b6fc5f70449c4c59f8eae972c5cdf48a4a8ad5344d6630fe9d279a",
+        "retrieved_at": "2026-12-21T02:38:06.251605+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "4.539",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "1.821",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "2.698",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "25.1",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-24",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923147",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923147",
+        "sha256": "cd92f0ec9e71dfdba314e72497042a214b14988663729cc0bddeeedd1d5325ac",
+        "retrieved_at": "2026-12-21T02:38:08.537813+00:00"
+      },
+      "pdf_sha256": "e504ca4a31715507f14bbc28da3ba020f91aa0fc8eb5025a9d24d7b2f426e994",
+      "group_name": "Башинформсвязь",
+      "blocked": "ambiguous or missing IFRS cash flow"
+    },
+    {
+      "ticker": "BISVP",
+      "issuer": "INN:0274018377",
+      "related_tickers": [
+        "BISVP"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/bisvp/reports/rsbu/2025",
+        "sha256": "b2eb03ba4ede06dcd7fd5a48a1518e6cdf5e89be635f6a99620a3824dba20045",
+        "retrieved_at": "2026-12-21T02:38:46.608867+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "1.41",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.224",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "6.055",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-19",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915396",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915396",
+        "sha256": "1244ce82e9dfc04d44d44b09967bfcaa59d8e26b97a6eb54037e645bdcee278c",
+        "retrieved_at": "2026-12-21T02:38:48.267350+00:00"
+      },
+      "pdf_sha256": "8b0263694ad0bcdf0be0c4ee27154f95340d5d32903883d9cf60ec83a487209e",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "BLNG",
+      "issuer": "INN:5410102823",
+      "related_tickers": [
+        "BLNG"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/blng/reports/msfo/2025",
+        "sha256": "edab7ccf7ab18a2a31813a7919e1ec65f8f69b09be47329fb3ea7408eddfcac2",
+        "retrieved_at": "2026-12-21T02:38:09.993772+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "revenue": {
+          "value": "0.006",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-30",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925398",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925398",
+        "sha256": "fe63d76c26e91fc5efefa0c355fec25d6f310db20c6125313ed9c653c66fd501",
+        "retrieved_at": "2026-12-21T02:38:13.487654+00:00"
+      },
+      "pdf_sha256": "67afe41ac24f77048612456638327c3bdcf73d9a422cf11b0aa870cf6eafd6f0",
+      "group_name": "Белон",
+      "cfo_vs_pdf": {
+        "metrics": "unavailable",
+        "em": "unavailable"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 13,
+        "last_page": 13,
+        "cfo": -15504,
+        "scale": 3,
+        "unit": "тысячах руб",
+        "currency": "RUB",
+        "disclosure": "unclassified",
+        "method": "Net operating cash flow before investing section",
+        "label": "денежные средства, использованные в операционной деятельности, нетто",
+        "signed_purchases": {}
+      }
+    },
+    {
+      "ticker": "BLNG",
+      "issuer": "INN:5410102823",
+      "related_tickers": [
+        "BLNG"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/blng/reports/rsbu/2025",
+        "sha256": "1cfa76ab93a83a3e0ed929a85ea1224e392c29597489a1a0419f679c92e1ef3a",
+        "retrieved_at": "2026-12-21T02:38:49.659711+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "-0.016",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "revenue": {
+          "value": "0.006",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-31",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917973",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917973",
+        "sha256": "9519ab968f0ab67b379236bd4a6f13dc294c24fbda9a1160b28a99154e609945",
+        "retrieved_at": "2026-12-21T02:38:50.797614+00:00"
+      },
+      "pdf_sha256": "e7b26438d8aca6df6327158cea40d663aa6ac7724f43d25dc1e6190502099cda",
+      "blocked": "form 0710005"
+    },
+    {
+      "ticker": "CARM",
+      "issuer": "INN:9704168849",
+      "related_tickers": [
+        "CARM"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/carm/reports/msfo/2025",
+        "sha256": "77c5837f2eddf38c532e62f7aafb28e39a0078ecf236e0ce2965adec451dafe4",
+        "retrieved_at": "2026-12-21T02:38:14.818427+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "-1.041",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.981",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "3.33",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-03",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1919934",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1919934",
+        "sha256": "79ff7fb61589c9b0626c62bd544df8ecbdfaee71d2cc7d70dd8477fe55b9747f",
+        "retrieved_at": "2026-12-21T02:38:16.767001+00:00"
+      },
+      "pdf_sha256": "501f8ed4aa88c8b56edc533f8a608d5e85c1ab73aa03cdc53e74680589fb3ba4",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "CARM",
+      "issuer": "INN:9704168849",
+      "related_tickers": [
+        "CARM"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/carm/reports/rsbu/2025",
+        "sha256": "9afc61bfd29e214efc12ae2d7cee0e4f13a4dfb64f7637ed684fe939b905e22b",
+        "retrieved_at": "2026-12-21T02:38:52.142781+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "0.25",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "revenue": {
+          "value": "0.31",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-03",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1919933",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1919933",
+        "sha256": "4fc28dbc08ad70ed12d35f19215f6fdbe0d6074c7d1eef3c8d11d599e18cb7c3",
+        "retrieved_at": "2026-12-21T02:38:53.600533+00:00"
+      },
+      "pdf_sha256": "cabc28434a96150e57fcf1573eb13b2019d6689f9575a7b0d54143680b125bad",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "CNTL",
+      "issuer": "INN:7710146208",
+      "related_tickers": [
+        "CNTL",
+        "CNTLP"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/cntl/reports/msfo/2025",
+        "sha256": "05ec5d13b64d8fc810a28ed468fe8a0025061af89b99b7adda152b005207a24a",
+        "retrieved_at": "2026-12-21T02:38:18.731662+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "0.084",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.079",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-0.003",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "1.191",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-10",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920831",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920831",
+        "sha256": "5e3de4348631539c8703d4dd629fd485c19d41aafbb74b69508545c9607ca7ef",
+        "retrieved_at": "2026-12-21T02:38:21.312116+00:00"
+      },
+      "pdf_sha256": "14bb1fe1806bc96b4bcb9dbbb960c66639ebc544307179151bb606d35e9be3ea",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "CNTL",
+      "issuer": "INN:7710146208",
+      "related_tickers": [
+        "CNTL",
+        "CNTLP"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/cntl/reports/rsbu/2025",
+        "sha256": "bc99496a459bd428666137bc2aa7a21d24e9d9ff6e857e5c79718e7971731784",
+        "retrieved_at": "2026-12-21T02:38:55.004233+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "0.088",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.079",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "1.191",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-31",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1918516",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1918516",
+        "sha256": "964bf7b8221295b152d5c656f7960fc374f07ef1a16be298d06d56ef429b396f",
+        "retrieved_at": "2026-12-21T02:38:56.631999+00:00"
+      },
+      "pdf_sha256": "e5188981e3ef46b0abdfeb5b9fd97d8bb144d25b187dba25958dcbf00704d310",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "DELI",
+      "issuer": "INN:9718236471",
+      "related_tickers": [
+        "DELI"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/deli/reports/msfo/2025",
+        "sha256": "1f2ffb3723f5ad06a9c70ba1a4e5b0f6250ab5be99dfb67c78deb22d535e7b8d",
+        "retrieved_at": "2026-12-21T02:38:22.864731+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "6.129",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.555",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-5.634",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "30.84",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-05",
+      "document": null,
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "blocked": "no linked document"
+    },
+    {
+      "ticker": "DELI",
+      "issuer": "INN:9718236471",
+      "related_tickers": [
+        "DELI"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/deli/reports/rsbu/2025",
+        "sha256": "e8a115f8c7d60a5194b968848ea07c76d9650ae4aec554118a744c299e38f37b",
+        "retrieved_at": "2026-12-21T02:38:57.913151+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "6.086",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.426",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "26.09",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-12",
+      "document": null,
+      "blocked": "no linked document"
+    },
+    {
+      "ticker": "DIOD",
+      "issuer": "INN:7725024805",
+      "related_tickers": [
+        "DIOD"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/diod/reports/msfo/2025",
+        "sha256": "ca8ed91e93956956b3b2f150f94674a2c94775268c8bc2d23664185f85e2d218",
+        "retrieved_at": "2026-12-21T02:38:24.365804+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "0.06",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.001",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "0.066",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "0.521",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-30",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924891",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924891",
+        "sha256": "a2c003ffceb1d6a064ca2fffe82e9975aa866aa243ea763441dc5630774d850a",
+        "retrieved_at": "2026-12-21T02:38:26.749263+00:00"
+      },
+      "pdf_sha256": "35b44c5f1be1d149976d1a237e63bea2d93976c2de31d28929c3a938edbc3d38",
+      "group_name": "Завод ДИОД",
+      "blocked": "group name"
+    },
+    {
+      "ticker": "DIOD",
+      "issuer": "INN:7725024805",
+      "related_tickers": [
+        "DIOD"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/diod/reports/rsbu/2025",
+        "sha256": "57b6316dd94fd4bc573732b10c21587d32e09e5b6229b47215c73e20174dc7aa",
+        "retrieved_at": "2026-12-21T02:38:59.420396+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "0.061",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.001",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "0.291",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-16",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914541",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914541",
+        "sha256": "5de1ef29968d1fb4af4ab236f34e9cb9811d99f7a24b740a7f0ea1e2a4c11d07",
+        "retrieved_at": "2026-12-21T02:39:01.711650+00:00"
+      },
+      "pdf_sha256": "8260a5714143f96fc667510dce2df899864c51e6b7c9187e28a2827f2347a9f1",
+      "blocked": "issuer INN"
+    },
+    {
+      "ticker": "RTGZ",
+      "issuer": "INN:6163000368",
+      "related_tickers": [
+        "RTGZ"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/rtgz/reports/msfo/2025",
+        "sha256": "4ccf1622eec65c27503afbeded54cad89916a4df05f04335fca42650c1082603",
+        "retrieved_at": "2026-12-21T02:44:16.219986+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "2.54",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "3.24",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-1.13",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "13.1",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-05-04",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925885",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925885",
+        "sha256": "8f2025c2bc2819de8b984a1d8d8642c4725f74c2c78689e7037c514d6611117a",
+        "retrieved_at": "2026-12-21T02:44:19.796089+00:00"
+      },
+      "pdf_sha256": "a485546b495e9762ef13328b9541fa0b0b3949fc7b8560a4fb6581aafde1592b",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "RTGZ",
+      "issuer": "INN:6163000368",
+      "related_tickers": [
+        "RTGZ"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/rtgz/reports/rsbu/2025",
+        "sha256": "3470930ffc11dc4b3cf18926733a79867e72a6f14d4909a1501def610a58fb6c",
+        "retrieved_at": "2026-12-21T02:44:21.715779+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "2.54",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "3.24",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "13.1",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-02-26",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912894",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912894",
+        "sha256": "29be75d109aed54ba2ddadaf7c31aa70def1bd61b84937dc56a988b74a2b6bb6",
+        "retrieved_at": "2026-12-21T02:44:23.316037+00:00"
+      },
+      "pdf_sha256": "4d93f9cd0393fa80c8d32a1445e0883294907b0883481f680a3895b6c850bdbf",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "RTSB",
+      "issuer": "INN:6168002922",
+      "related_tickers": [
+        "RTSB",
+        "RTSBP"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/rtsb/reports/msfo/2025",
+        "sha256": "bebcd70a3028e81f9e71df43e36b8b5436f39d439e3aca8ae9e0ef9eb4ce600e",
+        "retrieved_at": "2026-12-21T02:44:24.946913+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "1.94",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.814",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "2.46",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "66.9",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-17",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922259",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922259",
+        "sha256": "f28bbae2137aa05979c842d9a400c113c0508e589ff0a71ba72ef86c3f460f18",
+        "retrieved_at": "2026-12-21T02:44:27.175695+00:00"
+      },
+      "pdf_sha256": "94f6026d8bbae61414873a749f00ffd6486d1c97b536f30834ec380c07a5b402",
+      "group_name": "ТНС энерго Ростов",
+      "blocked": "ambiguous or missing IFRS cash flow"
+    },
+    {
+      "ticker": "RTSB",
+      "issuer": "INN:6168002922",
+      "related_tickers": [
+        "RTSB",
+        "RTSBP"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/rtsb/reports/rsbu/2025",
+        "sha256": "08e4de3884beade3408dc7839a17f54766bc8c190d51126150d34d6e2d3d257a",
+        "retrieved_at": "2026-12-21T02:44:28.898143+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "2.81",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.829",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "76.9",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-13",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914502",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914502",
+        "sha256": "69d8696314893961d83a932fe433e2c9160a90738e7c9e391cc69cc73ca40220",
+        "retrieved_at": "2026-12-21T02:44:31.024932+00:00"
+      },
+      "pdf_sha256": "05a64222115e4bbe3facadf30ab2272ede8815274a20436dabe1f49e75b46a35",
+      "blocked": "no text layer"
+    },
+    {
+      "ticker": "RUAL",
+      "issuer": "INN:3906394938",
+      "related_tickers": [
+        "RUAL"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "em_source": {
+        "url": "https://investemika.ru/rusal",
+        "sha256": "c39c90e41df80270e9c7be3dfa1ea632d14b34154e2ea739dc1be0a4306bdaeb",
+        "retrieved_at": "2026-12-21T02:44:33.538195+00:00"
+      },
+      "em_error": "unverified IFRS header or unit",
+      "table_source": {
+        "url": "https://investfuture.ru/financials/rual/reports/msfo/2025",
+        "sha256": "6630ffe65983dc05022f147ca15fea59a6a2df9dc84e079ebcf6bd12d564e596",
+        "retrieved_at": "2026-12-21T02:44:34.915665+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "140.1",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "123.5",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "-28.7",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "1239",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-03-18",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915098",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915098",
+        "sha256": "5bcf69ca455e251e5732e73b334e60e1efb1c5ea730c7b69fbc125517749d0f1",
+        "retrieved_at": "2026-12-21T02:44:36.655727+00:00"
+      },
+      "pdf_sha256": "9f373a9330242b6e0905858ec1d532086cba2b4ceb96ecb4d5dc0e8fa8245c12",
+      "group_name": "РУСАЛ",
+      "cfo_vs_pdf": {
+        "metrics": "unavailable",
+        "em": "unavailable"
+      },
+      "mapping": "checkpoint ticker + provider title + PDF name, perimeter unverified",
+      "primary": {
+        "page": 15,
+        "last_page": 16,
+        "cfo": 1676,
+        "scale": 6,
+        "unit": "млн долл. США",
+        "currency": "USD",
+        "disclosure": "unclassified",
+        "method": "Net operating cash flow before investing section",
+        "label": "чистый приток денежных средств от операционной деятельности",
+        "signed_purchases": {
+          "ppe": -1439,
+          "intangibles": -38
+        },
+        "fcf_proxy": 199,
+        "formula": "CFO + signed cash purchases of PPE and intangibles"
+      }
+    },
+    {
+      "ticker": "RUAL",
+      "issuer": "INN:3906394938",
+      "related_tickers": [
+        "RUAL"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/rual/reports/rsbu/2025",
+        "sha256": "a7861eaba3c46d50e4c85d0a1dece7cfd527375d68eb8130d6d259d0e39f6d1f",
+        "retrieved_at": "2026-12-21T02:44:38.377875+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "-37.3",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "164",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-13",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921036",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921036",
+        "sha256": "e643ebabf29471ad03e1e42bdb77800cea12a30886cd62809375dac765ab2b0b",
+        "retrieved_at": "2026-12-21T02:44:40.937077+00:00"
+      },
+      "pdf_sha256": "b902d70a06a14feaeb8f9fb915037e22d255ac40650978381e4e7f2e1060425f",
+      "blocked": "issuer INN"
+    },
+    {
+      "ticker": "RUSI",
+      "issuer": "INN:7704081545",
+      "related_tickers": [
+        "RUSI"
+      ],
+      "standard": "msfo",
+      "scope": "group_candidate",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/rusi/reports/msfo/2025",
+        "sha256": "d87d5277feda059fe3d58262ee0d7fab48b7304b565643447c147bb0339d66de",
+        "retrieved_at": "2026-12-21T02:44:46.952401+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "0.715",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.041",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "reported_fcf": {
+          "value": "0.673",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / FCF"
+        },
+        "revenue": {
+          "value": "0.149",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-24",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923173",
+      "provider_comparison": {
+        "cfo": "unavailable",
+        "reported_fcf": "unavailable"
+      },
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923173",
+        "sha256": "58fa4885bd52ffce3ddf6938d0e98e29faa36b5669775038473e3c8dfc4ddd94",
+        "retrieved_at": "2026-12-21T02:44:48.888933+00:00"
+      },
+      "pdf_sha256": "96f760d9c564f13d5bb35d27d88b93e2f645ae98eaf3abf451158ff3c68eee70",
+      "group_name": "РУСС-ИНВЕСТ ИК",
+      "blocked": "group name"
+    },
+    {
+      "ticker": "RUSI",
+      "issuer": "INN:7704081545",
+      "related_tickers": [
+        "RUSI"
+      ],
+      "standard": "rsbu",
+      "scope": "legal_entity",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "published_at": null,
+      "eligible": false,
+      "table_source": {
+        "url": "https://investfuture.ru/financials/rusi/reports/rsbu/2025",
+        "sha256": "4a930285434548acbef6abba2cf43e3ef5ac02b5e43437e5537b80adae8bdb00",
+        "retrieved_at": "2026-12-21T02:44:50.169319+00:00"
+      },
+      "year": 2025,
+      "metrics": {
+        "cfo": {
+          "value": "0.007",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Опер.денежный поток"
+        },
+        "capex": {
+          "value": "0.002",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / CAPEX"
+        },
+        "revenue": {
+          "value": "0.003",
+          "unit": "млрд руб",
+          "currency": "RUB",
+          "scale": 9,
+          "method": "InvestFuture / Выручка"
+        }
+      },
+      "report_date": "2026-04-02",
+      "document": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1919584",
+      "archive": {
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1919584",
+        "sha256": "6a44914ce6c78136f45712a59a72179c0c91d857a8b043cfd7af32dd78018775",
+        "retrieved_at": "2026-12-21T02:44:52.580551+00:00"
+      },
+      "pdf_sha256": "20869cffd0153af335b8869c4b256f2b870cc572e044de4118f38c1addc22cbb",
+      "blocked": "issuer INN"
+    }
+  ],
+  "directory": {
+    "url": "https://investemika.ru/",
+    "sha256": "0e2742934370b7d97fbaf23e1e5cc029f0d16dcbc7179c7df4b470e058e78f31",
+    "retrieved_at": "2026-12-20T20:21:30.671180+00:00"
+  }
+}

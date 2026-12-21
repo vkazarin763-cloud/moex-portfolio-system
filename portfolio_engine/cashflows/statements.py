@@ -100,23 +100,44 @@ def ifrs(pages,name,year):
         if yrs[:2]!=[str(year),str(year-1)]:
             continue
         units=re.findall(r"(миллионах|млн\.?|тысячах|тыс\.?) (?:российских )?руб(?:лей|\.)?\b",h)
-        if len(units)!=1 or re.search(r"доллар|евро",h):
+        usd=h.count("млн долл. сша")
+        if usd==2 and not units and not re.search(r"руб|евро",h):
+            unit,scale,currency="млн долл. США",6,"USD"
+        elif len(units)==1 and not re.search(r"долл|евро",h):
+            unit,scale,currency=units[0]+" руб",3 if units[0].startswith("т") else 6,"RUB"
+        else:
             continue
+        # Some issuers repeat the complete header on the next page.
+        last=i
+        if i+1<len(pages) and "инвестиционная деятельность" in normalized(pages[i+1])[:380]:
+            following=pages[i+1]
+            prefix=normalized(following).split("инвестиционная деятельность")[0]
+            if "инвестиционная деятельность" in following.lower() and prefix==normalized(p).split("операционная деятельность")[0] and "операционная деятельность" in normalized(p):
+                footer=re.split(r"(?im)^\s*показатели консолидированного отчета",p)[0]
+                footer=re.sub(r"\n\s*\d{1,2}\s*$","",footer)
+                p=footer+"\n"+following[following.lower().index("инвестиционная деятельность"):]
+                last=i+1
         lines=[l.strip().lower().replace("ё","е") for l in p.splitlines() if l.strip()]
         for j,line in enumerate(lines):
-            if "инвестиционн" not in line or j<3:
+            if j<3 or not re.match(
+                r"(?:(?:движение денежных средств|денежные потоки) (?:от |по )?|использованные в )?инвестиционн",line
+            ):
                 continue
             end=j-1
             if lines[end].startswith("чистые денежные средства,") and not re.search(r"\d",lines[end]):
                 end-=1
             k=end if re.search(r"\d",lines[end]) else end-1
-            context=normalized(" ".join(lines[k-1:k]+[re.split(r"\s{2,}",lines[k])[0] if re.match("[а-я]",lines[k]) else ""]+lines[k+1:end+1]))
+            previous=lines[k-1] if not re.search(r"\d",lines[k-1]) else ""
+            label=re.split(r"\s{2,}",lines[k])[0] if re.match("[а-я]",lines[k]) else ""
+            continuation=lines[end] if end!=k and lines[end].startswith("деятельност") else ""
+            context=normalized(" ".join([previous,label,continuation]))
             if not re.search(r"денежн.{1,80}операционной деятельности",context) or "до уплаты" in context:
                 continue
             n=3 if yrs[2:3]==[str(year-2)] else 2
+            if len(re.split(r"\s{2,}",lines[k]))!=n+bool(label):
+                raise ValueError("ambiguous CFO columns")
             cfo=columns(lines[k],n)[0]
-            scale=3 if units[0].startswith("т") else 6
-            result=dict(page=i+1,cfo=cfo,scale=scale,unit=units[0]+" руб",currency="RUB",
+            result=dict(page=i+1,last_page=last+1,cfo=cfo,scale=scale,unit=unit,currency=currency,
                         disclosure="abridged" if re.search("раскрываем|обобщенн",h) else "unclassified",
                         method="Net operating cash flow before investing section",label=context)
             purchases={}

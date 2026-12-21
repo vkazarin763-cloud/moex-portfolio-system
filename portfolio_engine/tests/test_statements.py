@@ -43,3 +43,41 @@ class Statements(unittest.TestCase):
             self.assertNotIn("fcf_proxy",r)
         with self.assertRaises(ValueError):
             pdf_pages(b"not a report")
+
+
+class AnnualReview(unittest.TestCase):
+    def test_split_currency(self):
+        from portfolio_engine.cashflows.annual import compare
+        h="Группа Пример МСФО Консолидированный отчет о движении денежных средств за 2025 год\n2025 2024 млн долл. США млн долл. США\n"
+        p=h+"Операционная деятельность\nНалог   (10)   (1)\nЧистый приток денежных средств от операционной деятельности  500   200\n15"
+        q=h+"Инвестиционная деятельность\nПриобретение основных средств и нематериальных активов  (300)   (100)"
+        r=ifrs([p,q],"Пример",2025)
+        self.assertEqual((r["currency"],r["fcf_proxy"],r["last_page"]),("USD",200,2))
+        with self.assertRaises(ValueError):
+            ifrs([p,q.replace("США","руб.")],"Пример",2025)
+        a=dict(currency="USD",value="500",scale=6)
+        b=dict(currency="RUB",value="0.5",scale=9)
+        self.assertEqual(compare(a,b),"unavailable")
+        a.update(currency="RUB")
+        self.assertEqual(compare(a,b),"within_rounding")
+        a.update(value="551")
+        self.assertEqual(compare(a,b),"conflict")
+
+    def test_rotation(self):
+        from datetime import date
+        from portfolio_engine.cashflows.annual import rotation,roster
+        groups=roster()
+        a=rotation(groups,date(2026,12,21))
+        self.assertEqual(a,rotation(groups,date(2026,12,27)))
+        self.assertFalse(set(a)&set(rotation(groups,date(2026,12,28))))
+        self.assertEqual(len({groups[t]["issuer_key"] for t in a}),5)
+
+    def test_rfsd_scope(self):
+        from portfolio_engine.cashflows.annual import reconcile
+        h=dict(basis="RAS_legal_entity",unit="thousand RUB",cfo_4100="1000",signed_4221="-2000")
+        p={"4100":1,"4221":-2,"scale":6}
+        self.assertEqual(reconcile(p,h),"match")
+        h.update(signed_4221="2000")
+        self.assertEqual(reconcile(p,h),"conflict")
+        h.update(basis="group")
+        self.assertEqual(reconcile(p,h),"unsupported")
