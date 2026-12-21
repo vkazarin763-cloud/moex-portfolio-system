@@ -153,6 +153,39 @@ jobs:
               r["preliminary"]["context"]["finam_quotes"] = {t:rows[t] for t in r["tickers"] if t in rows}
           report["counts"]["finam_observed_issuers"] = sum(any(rows.get(t,{}).get("fresh") and rows[t].get("last")
               for t in report["issuers"][k]["tickers"]) for k in report["preliminary_observation"]["review_list"])
+          # Research hypotheses only: business trend is not expected stock return.
+          hypotheses = []
+          for k in report["preliminary_observation"]["review_list"]:
+              r = report["issuers"][k]
+              p = r["preliminary"]
+              ctx = p["context"]
+              trend = p["business_trend"]
+              valid = []
+              for t,q in ctx["finam_quotes"].items():
+                  if not q.get("timestamp"): continue
+                  age = (datetime.now(timezone.utc)-datetime.fromisoformat(q["timestamp"])).total_seconds()
+                  bid,ask = _decimal(q.get("bid")),_decimal(q.get("ask"))
+                  if 0<=age<=120 and bid and ask and 0<bid<=ask and ask/bid<=_decimal("1.005"):
+                      valid.append(t)
+              gaps = ["valuation_or_price_attractiveness","instrument_eligibility","independent_review"]
+              if not valid: gaps.append("fresh_two_sided_quote")
+              if ctx["news_status"]!="no_watch_in_snapshot": gaps.append("news_review")
+              if not trend: gaps.append("comparable_business_indicators")
+              hypotheses.append(dict(issuer_key=k,tickers=r["tickers"],business_trend=trend,
+                  evidence_grade=p["status"],indicators=p["indicators"],
+                  comparison_source=p["comparison_source"],news_status=ctx["news_status"],
+                  quote_candidates=valid,missing=gaps,
+                  hypothesis={"improving":"test whether improvement is already priced in",
+                              "deteriorating":"test whether deterioration is already priced in",
+                              "mixed":"resolve conflicting business indicators",
+                              "flat":"test valuation and catalysts"}.get(trend,"collect comparable evidence"),
+                  direction=None,weight=None,eligible=False))
+          report["research_hypotheses"] = hypotheses
+          report["counts"]["hypotheses_with_trend"] = sum(bool(h["business_trend"]) for h in hypotheses)
+          report["counts"]["hypotheses_with_two_sided_quote"] = sum(bool(h["quote_candidates"]) for h in hypotheses)
+          Path("research-hypotheses.json").write_text(json.dumps(hypotheses,ensure_ascii=False,allow_nan=False))
+          print("HYPOTHESES",len(hypotheses),report["counts"]["hypotheses_with_trend"],
+                report["counts"]["hypotheses_with_two_sided_quote"])
           Path("report.json").write_text(json.dumps(report,ensure_ascii=False,allow_nan=False))
           Path("finam-quote-probe.json").write_text(json.dumps(rows,allow_nan=False))
           print("FINAM COVERAGE",len(tickers),len(rows),report["counts"]["finam_observed_issuers"],
@@ -169,5 +202,6 @@ jobs:
             report.json
             state-sha.txt
             finam-quote-probe.json
+            research-hypotheses.json
           retention-days: 30
           if-no-files-found: error
