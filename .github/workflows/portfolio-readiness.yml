@@ -10,6 +10,7 @@ on:
       - 'portfolio_engine/fundamentals/integrated_issuer_research.py'
       - 'portfolio_engine/tests/test_linked_cycle.py'
       - 'portfolio_engine/fundamentals/archive_replay_queue.py'
+      - 'portfolio_engine/fundamentals/archive_replay.py'
       - 'portfolio_engine/tests/test_archive_replay_queue.py'
 concurrency:
   group: portfolio-readiness-${{ github.ref }}
@@ -239,6 +240,23 @@ jobs:
           rows=select(state,audit,priority,datetime.now(timezone.utc).date())
           Path("archive-replay-queue.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,rows=rows),ensure_ascii=False))
           print("ARCHIVE REPLAY QUEUE",len(rows),sum(r["priority"] for r in rows),[(r["ticker"],r["axes"]) for r in rows])
+          PY
+      - name: Diagnostic public archive replay
+        timeout-minutes: 5
+        run: |
+          python -m pip install libarchive-c==5.3
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from portfolio_engine.fundamentals.archive_replay import replay
+          state=json.loads(Path("financial-state/progress.json").read_text())
+          queue=json.loads(Path("archive-replay-queue.json").read_text())
+          assert queue["research_only"] is True and queue["trading_enabled"] is False
+          rows=replay(state,queue["rows"],Path(os.environ["RUNNER_TEMP"])/"archive-replay")
+          Path("archive-replay-results.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,rows=rows),ensure_ascii=False))
+          for r in rows:
+              print("ARCHIVE REPLAY RESULT",r["ticker"],r["status"],r.get("matched"),r.get("mismatched"),r.get("error"))
           PY
       - name: Bounded existing analyst review
         env:
@@ -742,5 +760,6 @@ jobs:
             experimental-quotes.json
             experimental-preflight.json
             archive-replay-queue.json
+            archive-replay-results.json
           retention-days: 30
           if-no-files-found: error
