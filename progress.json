@@ -36549,6 +36549,56 @@
    "version": 1,
    "year": 2025
   },
+  "interim/1922571": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "северсталь",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:3528000597",
+   "issues": [],
+   "lane": "interim",
+   "months": 3,
+   "observations": {
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретения нематериальных активов",
+     "page": 8,
+     "prior": -1710,
+     "scale": 6,
+     "value": -1828
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретения основных средств",
+     "page": 8,
+     "prior": -41881,
+     "scale": 6,
+     "value": -26949
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 6,
+     "prior": 21072,
+     "scale": 6,
+     "value": 57
+    }
+   },
+   "pdf_sha256": "16ee79489f62142a3dcaa92d982b59306ab2fbdc990ad343ae66c372fa4bab57",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T03:48:01.996677+00:00",
+    "sha256": "f80913d2382764c8f12ced665b58e6b2485134dfe36f01a23ace58e5aba2fc95",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922571"
+   },
+   "ticker": "CHMF",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1926983": {
    "approved": false,
    "attempts": 1,
@@ -36631,6 +36681,42 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1927450"
    },
    "ticker": "BSPB",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1927472": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "каршеринг руссия",
+    "inn": null
+   },
+   "ifrs_indicator": false,
+   "issuer": "INN:9718236471",
+   "issues": [
+    "standard",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     5
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "e7aff258cd2edc59ea4bddd1207b090a2fc176a1629b39c3954f6f9ff42f2b0f",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T03:48:22.013301+00:00",
+    "sha256": "d7cc2f130e8e8b3ed7e1820810b82d0d0ab06762442c57efb38eae637d334331",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1927472"
+   },
+   "ticker": "DELI",
    "version": 1,
    "year": 2026
   },
@@ -37018,6 +37104,60 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1940294": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7729355614",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 6829357
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 6,
+     "value": 380232
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 8,
+     "prior": -1873,
+     "scale": 6,
+     "value": -8774
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 7,
+     "scale": 6,
+     "value": 6348147
+    }
+   },
+   "pdf_sha256": "df3cd667be9d5211f1782ca10ccce22afda593cfc80844120cbdcdedfb089612",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T03:48:32.808416+00:00",
+    "sha256": "5eefc3a531ec8c4da601901d28095500ab65a9b0e4401864873eff9ab21dbcf9",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1940294"
+   },
+   "ticker": "DOMRF",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1940945": {
    "approved": false,
    "attempts": 1,
@@ -37060,6 +37200,69 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1941815": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "каршеринг руссия",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:9718236471",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 5,
+     "scale": 6,
+     "value": 39465
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 5,
+     "scale": 6,
+     "value": 784
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 7,
+     "prior": -111,
+     "scale": 6,
+     "value": -111
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 5,
+     "scale": 6,
+     "value": 38681
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 7,
+     "prior": -194,
+     "scale": 6,
+     "value": -28
+    }
+   },
+   "pdf_sha256": "36a4f05770db412adc23d288fc05a3f11a641551442f962d25fd2ac13d87db32",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T03:48:17.265223+00:00",
+    "sha256": "6c693997dfc618af983323a87c01b4f11c7ba4d1cec39643efc31a4f4c068601",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941815"
+   },
+   "ticker": "DELI",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1941895": {
    "approved": false,
    "attempts": 1,
@@ -37090,6 +37293,42 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941895"
    },
    "ticker": "ASSB",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1942424": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "циан",
+    "inn": null
+   },
+   "ifrs_indicator": false,
+   "issuer": "INN:3900031141",
+   "issues": [
+    "standard",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     7
+    ],
+    "headers": 18,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "408c96e6b86ed8beb684c4d76423dab19a680dc952d50e46f639e089b69c4b1f",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T03:48:04.450548+00:00",
+    "sha256": "23fcf041e3293ee98f7ed183d9a4fb2afe9784fb382bac5220d379ee5df92cf3",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942424"
+   },
+   "ticker": "CNRU",
    "version": 1,
    "year": 2026
   },
@@ -37534,6 +37773,31 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943346": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7450001007",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "e67af0365c6b86c22ec32496d20deb76d874650f32092a8de41ed74cf62f0f11",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T03:48:03.410785+00:00",
+    "sha256": "14399934974c27b2559af4f92cea926f1fe0b13b4abf97858aa19e305ca654d4",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943346"
+   },
+   "ticker": "CHMK",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943356": {
    "approved": false,
    "attempts": 1,
@@ -37639,6 +37903,47 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943461"
    },
    "ticker": "APRI",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943520": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "аренадата",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:9717163245",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 3,
+     "value": 6211872
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "убыток за период",
+     "page": 5,
+     "prior": -920044,
+     "scale": 3,
+     "value": -347022
+    }
+   },
+   "pdf_sha256": "6040710921bff7260756d9931c4f5b7ff45014d2a1d219e6181434896cafa704",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T03:48:14.343290+00:00",
+    "sha256": "4b7844520bb24de50befa56b491691de27097974f14cdf43798507875677aef1",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943520"
+   },
+   "ticker": "DATA",
    "version": 1,
    "year": 2026
   },
@@ -37851,6 +38156,60 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1948604": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7729355614",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 7541816
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 6,
+     "value": 466888
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 8,
+     "prior": -3426,
+     "scale": 6,
+     "value": -11038
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 7,
+     "scale": 6,
+     "value": 7036293
+    }
+   },
+   "pdf_sha256": "e7180633f4f7f8d78d2e2f66d897d0eb3f69651b00067080c2c98a08322e88ed",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T03:48:31.521503+00:00",
+    "sha256": "19e2d29ab440f3f9e076675f639f430ee497388ca497ad0f5b2821e56cdba0d9",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948604"
+   },
+   "ticker": "DOMRF",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1949645": {
    "approved": false,
    "attempts": 1,
@@ -38054,6 +38413,96 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1951319": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "диасофт",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:9715302870",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "d8b3c18c4e33f59f1feb78e1c23ee1e45dc2dfc01aa462370304fc8af0718143",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T03:48:30.293438+00:00",
+    "sha256": "4c0455df22ffd7f24e1b5078666857cd3961c72a170893e45e33d4b2b25a603b",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951319"
+   },
+   "ticker": "DIAS",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1951331": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "каршеринг руссия",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:9718236471",
+   "issues": [],
+   "lane": "interim",
+   "months": 9,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 5,
+     "scale": 6,
+     "value": 38633
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 5,
+     "scale": 6,
+     "value": 1
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 7,
+     "prior": -183,
+     "scale": 6,
+     "value": -153
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 5,
+     "scale": 6,
+     "value": 38632
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 7,
+     "prior": -278,
+     "scale": 6,
+     "value": -50
+    }
+   },
+   "pdf_sha256": "99161ad431944c08dd6a7248467336a8e775e3cf3f74078943bd11dee890730d",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T03:48:16.021558+00:00",
+    "sha256": "9f210eb1748fcbf1f23c7b1558ceef3dc3794cd132e15e7b18ccdf5040053777",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951331"
+   },
+   "ticker": "DELI",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1951355": {
    "approved": false,
    "attempts": 1,
@@ -38174,6 +38623,79 @@
    "standard": "IFRS",
    "values": {
     "revenue": "1371269"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-21T03:48:01.996677+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:3528000597",
+     "method": "прибыль за период",
+     "scale": 6,
+     "scope": "provisional group CHMF",
+     "source": {
+      "retrieved_at": "2026-12-21T02:34:54.294592+00:00",
+      "sha256": "422604e864cfc3aa7231a8d0922be2db512b91699f8465277850124489f70395",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1910980"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "profit": 31991
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-03-31",
+     "issuer_key": "INN:3528000597",
+     "method": "прибыль за период",
+     "scale": 6,
+     "scope": "provisional group CHMF",
+     "source": {
+      "retrieved_at": "2026-12-21T03:48:01.996677+00:00",
+      "sha256": "f80913d2382764c8f12ced665b58e6b2485134dfe36f01a23ace58e5aba2fc95",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922571"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "profit": 57
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-03-31",
+     "issuer_key": "INN:3528000597",
+     "method": "прибыль за период",
+     "scale": 6,
+     "scope": "provisional group CHMF",
+     "source": {
+      "retrieved_at": "2026-12-21T03:48:01.996677+00:00",
+      "sha256": "f80913d2382764c8f12ced665b58e6b2485134dfe36f01a23ace58e5aba2fc95",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922571"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "profit": 21072
+     }
+    }
+   ],
+   "issuer_key": "INN:3528000597",
+   "method": "прибыль за период",
+   "period_end": "2026-03-31",
+   "period_start": "2025-04-01",
+   "scale": 6,
+   "scope": "provisional group CHMF",
+   "standard": "IFRS",
+   "values": {
+    "profit": "10976"
    }
   }
  ]
