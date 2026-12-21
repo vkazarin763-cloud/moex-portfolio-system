@@ -55,3 +55,14 @@ python -m portfolio_engine.cashflows.annual --year 2025 --cache /tmp/lt-week --o
 ```
 
 Использовать отдельный каталог для каждой новой ревизии. Ключ кеша — URL, проверяется SHA-256. С --offline сеть отключена, пропуск файла фиксируется как cache miss. Для повтора контрольного состава взять уникальные ticker из docs/portfolio/data/annual.json. Без оригинального кеша новые версии сайтов могут дать другие результаты. Публичный сбор ограничен 40 тикерами, при 401/403/429 хост отключается до конца запуска. За неделю выбираются пять групп, до мая используется позапрошлый год, с мая предыдущий. При 217 группах обход занимает 44 недели. Годовой снимок недостаточен для оперативного обновления после публикаций. Проверять blocked, cfo_vs_pdf, rfsd и количество записей в артефакте. При сбое возможен частичный отчёт. Не переносить в verified.
+
+### Первичное наполнение в ветке пилота
+Из корня проекта с requests, openpyxl и poppler-utils. Использовать новое имя файла вывода. При прерывании повторить с тем же кешем и новым файлом. Для регулярной выборки работает прежний --weekly в main. Кеш на облачном runner временный.
+
+```bash
+python -m portfolio_engine.cashflows.bootstrap --year 2025 --cache /tmp/lt-disclosure --output inventory.jsonl
+python -m portfolio_engine.cashflows.review /tmp/lt-disclosure > review.jsonl
+OMP_THREAD_LIMIT=1 python -m portfolio_engine.cashflows.scans --model /tmp --cache /tmp/lt-disclosure GAZP X5 > clues.jsonl
+```
+
+Первый проход загружает таблицы по одному тикеру на группу. Для документов использовать annual с --year и списком до 40 тикеров. review и scans работают по снимку annual.json с его архивами в кеше. При смене исходных хешей требуется новый снимок. Для OCR нужны Tesseract и rus.traineddata из https://github.com/tesseract-ocr/tessdata_fast с хешем в scans.py. Обрабатываются первые 20 страниц с менее чем 101 символом. Проверять подсказки визуально.

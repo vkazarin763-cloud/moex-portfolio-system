@@ -136,11 +136,12 @@ def ifrs(pages,name,year):
             n=3 if yrs[2:3]==[str(year-2)] else 2
             if len(re.split(r"\s{2,}",lines[k]))!=n+bool(label):
                 raise ValueError("ambiguous CFO columns")
-            cfo=columns(lines[k],n)[0]
-            result=dict(page=i+1,last_page=last+1,cfo=cfo,scale=scale,unit=unit,currency=currency,
+            cfo,prior=columns(lines[k],n)[:2]
+            result=dict(page=i+1,last_page=last+1,cfo=cfo,previous_cfo=prior,scale=scale,unit=unit,currency=currency,
                         disclosure="abridged" if re.search("раскрываем|обобщенн",h) else "unclassified",
                         method="Net operating cash flow before investing section",label=context)
             purchases={}
+            previous={}
             for item in lines[j+1:]:
                 if "финансовой деятельности" in item or "инвестиционной деятельности" in item:
                     break
@@ -154,17 +155,19 @@ def ifrs(pages,name,year):
                     purchases={}
                     break
                 try:
-                    cash=columns(item[m.end():],n)[0]
+                    cash,old=columns(item[m.end():],n)[:2]
                 except ValueError:
                     purchases={}
                     break
-                if cash>0:
+                if cash>0 or old>0:
                     purchases={}
                     break
                 purchases[key]=cash
+                previous[key]=old
             result["signed_purchases"]=purchases
             if set(purchases) in ({"combined"},{"ppe","intangibles"}):
                 result.update(fcf_proxy=cfo+sum(purchases.values()),
+                              previous_signed_purchases=previous,previous_fcf_proxy=prior+sum(previous.values()),
                               formula="CFO + signed cash purchases of PPE and intangibles")
             found.append(result)
             break

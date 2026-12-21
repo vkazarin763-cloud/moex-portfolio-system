@@ -81,3 +81,20 @@ class AnnualReview(unittest.TestCase):
         self.assertEqual(reconcile(p,h),"conflict")
         h.update(basis="group")
         self.assertEqual(reconcile(p,h),"unsupported")
+
+
+class ReviewBoundary(unittest.TestCase):
+    def test_comparative_packets_blocked_by_engine(self):
+        import json
+        from pathlib import Path
+        from portfolio_engine.paper.strategy import evaluate
+        path=Path(__file__).resolve().parents[2]/"docs/portfolio/data/comparatives.jsonl"
+        rows=list(map(json.loads,path.read_text().splitlines()))
+        self.assertTrue(rows)
+        for row in rows:
+            with self.assertRaisesRegex(ValueError,"independent_industrial_review_required"):
+                evaluate(row["ticker"],row["issuer_key"],{},row,None)
+            p=row["primary"]
+            if "previous_fcf_proxy" in p:
+                self.assertEqual(p["previous_fcf_proxy"],p["previous_cfo"]+sum(p["previous_signed_purchases"].values()))
+                self.assertEqual(p["signed_purchases"].keys(),p["previous_signed_purchases"].keys())
