@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:54:46+00:00",
+  "offset": 290,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjMwMH0:1xfiX0:gRFqEH0tp3QQxLOY6p06iQfJXAM7EcGRJsD_Usasgp4",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 83252,
+        "ticker": "VSYDP",
+        "name": "ПАО \"ВСЗ\"",
+        "slug": "MOEX:VSYDP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 334361550,
+      "pe_ratio": 47.53,
+      "roe": 13.31,
+      "fcf": -4982619000,
+      "price_fcf": -5.6,
+      "net_debt": -2865212000,
+      "netdebt_ebitda": -2.19,
+      "revenue": 9552458000,
+      "net_income": 587535000
+    },
+    {
+      "asset": {
+        "security_id": 81769,
+        "ticker": "YKENP",
+        "name": "ПАО \"Якутскэнерго\"",
+        "slug": "MOEX:YKENP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 301175538,
+      "pe_ratio": -0.25,
+      "roe": 35.64,
+      "fcf": -18491000000,
+      "price_fcf": -0.19,
+      "net_debt": 110645000000,
+      "netdebt_ebitda": 17.74,
+      "revenue": 42764000000,
+      "net_income": -14565000000
+    },
+    {
+      "asset": {
+        "security_id": 74563,
+        "ticker": "MAGEP",
+        "name": "ПАО \"Магаданэнерго\"",
+        "slug": "MOEX:MAGEP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 290618141,
+      "pe_ratio": 1,
+      "roe": -52.56,
+      "fcf": 763000000,
+      "price_fcf": 1.8,
+      "net_debt": 15844000000,
+      "netdebt_ebitda": 2.92,
+      "revenue": 24721000000,
+      "net_income": 1378000000
+    },
+    {
+      "asset": {
+        "security_id": 4711128,
+        "ticker": "MGKL",
+        "name": "ПАО \"МГКЛ\"",
+        "slug": "MOEX:MGKL",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 277811355,
+      "pe_ratio": 0.35,
+      "roe": 36.36,
+      "fcf": -179847000,
+      "price_fcf": -1.69,
+      "net_debt": -3196912000,
+      "netdebt_ebitda": -1.73,
+      "revenue": 53900000000,
+      "net_income": 860337000
+    },
+    {
+      "asset": {
+        "security_id": 16798,
+        "ticker": "TORSP",
+        "name": "ПАО \"Россети Томск\"",
+        "slug": "MOEX:TORSP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 274505868,
+      "pe_ratio": 8.43,
+      "roe": 7.96,
+      "fcf": 101647000,
+      "price_fcf": 28.74,
+      "net_debt": 79562000,
+      "netdebt_ebitda": 0.08,
+      "revenue": 11817376000,
+      "net_income": 346625000
+    },
+    {
+      "asset": {
+        "security_id": 5762727,
+        "ticker": "TNYAP",
+        "name": "АО \"РН-Ярославль\"",
+        "slug": "MOEX:TNYAP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 268038210,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 81575,
+        "ticker": "CNTLP",
+        "name": "ПАО \"Центральный телеграф\"",
+        "slug": "MOEX:CNTLP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 219340440,
+      "pe_ratio": -5.18,
+      "roe": -44.11,
+      "fcf": 24613000,
+      "price_fcf": 61.01,
+      "net_debt": -695603000,
+      "netdebt_ebitda": 2.05,
+      "revenue": 1158754000,
+      "net_income": -289691000
+    },
+    {
+      "asset": {
+        "security_id": 4271196,
+        "ticker": "KZIZP",
+        "name": "ПАО КМЗ",
+        "slug": "MOEX:KZIZP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 206623627,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": -2519566000,
+      "price_fcf": null,
+      "net_debt": 9023851000,
+      "netdebt_ebitda": null,
+      "revenue": 14712418000,
+      "net_income": 278085000
+    },
+    {
+      "asset": {
+        "security_id": 2380905,
+        "ticker": "SVET",
+        "name": "ПАО \"Светофор Групп\"",
+        "slug": "MOEX:SVET",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 189388080,
+      "pe_ratio": 60.33,
+      "roe": 1.32,
+      "fcf": -10878000,
+      "price_fcf": -216.09,
+      "net_debt": -15773000,
+      "netdebt_ebitda": -0.2,
+      "revenue": 497932000,
+      "net_income": 6867000
+    },
+    {
+      "asset": {
+        "security_id": 4271201,
+        "ticker": "OBNEP",
+        "name": "ПАО \"ОНГГ\"",
+        "slug": "MOEX:OBNEP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 175206394,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": -649813000,
+      "price_fcf": null,
+      "net_debt": 22564878000,
+      "netdebt_ebitda": null,
+      "revenue": 21208911000,
+      "net_income": -3154082000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
