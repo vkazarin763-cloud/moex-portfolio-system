@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:51:39+00:00",
+  "offset": 100,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjExMH0:1xfiTz:VoqNMcmTunvGnzDqo28Yc92E1n0n7wGiPxKxUQLiocY",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 5236074,
+        "ticker": "VSEH",
+        "name": "ПАО \"ВИ.РУ\"",
+        "slug": "MOEX:VSEH",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 37620000000,
+      "pe_ratio": 5.79,
+      "roe": 84.31,
+      "fcf": 16048746000,
+      "price_fcf": 2.4,
+      "net_debt": -9819729000,
+      "netdebt_ebitda": -0.51,
+      "revenue": 190682980000,
+      "net_income": 6647597000
+    },
+    {
+      "asset": {
+        "security_id": 81954,
+        "ticker": "VJGZ",
+        "name": "ПАО \"ННК-Варьеганнефтегаз\"",
+        "slug": "MOEX:VJGZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 37539053250,
+      "pe_ratio": 97.77,
+      "roe": 0.52,
+      "fcf": -7915000000,
+      "price_fcf": -5.45,
+      "net_debt": 22564000000,
+      "netdebt_ebitda": 3.11,
+      "revenue": 58400000000,
+      "net_income": 441000000
+    },
+    {
+      "asset": {
+        "security_id": 15544,
+        "ticker": "KMAZ",
+        "name": "ПАО \"КАМАЗ\"",
+        "slug": "MOEX:KMAZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 35715092729,
+      "pe_ratio": -1.1,
+      "roe": -57.38,
+      "fcf": -39016000000,
+      "price_fcf": -0.94,
+      "net_debt": 230547000000,
+      "netdebt_ebitda": 37.34,
+      "revenue": 394162000000,
+      "net_income": -33855000000
+    },
+    {
+      "asset": {
+        "security_id": 2819863,
+        "ticker": "RENI",
+        "name": "ПАО \"Группа Ренессанс Страхование\"",
+        "slug": "MOEX:RENI",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 35611560753,
+      "pe_ratio": 9.75,
+      "roe": 6.91,
+      "fcf": 20077040000,
+      "price_fcf": 1.81,
+      "net_debt": -32329672000,
+      "netdebt_ebitda": null,
+      "revenue": 123943741000,
+      "net_income": 3723211000
+    },
+    {
+      "asset": {
+        "security_id": 4577624,
+        "ticker": "ASTR",
+        "name": "ПАО Группа Астра",
+        "slug": "MOEX:ASTR",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 35584500000,
+      "pe_ratio": 5.49,
+      "roe": 55.85,
+      "fcf": 2571592000,
+      "price_fcf": 14.45,
+      "net_debt": 4558829000,
+      "netdebt_ebitda": 0.5,
+      "revenue": 22019781000,
+      "net_income": 6763191000
+    },
+    {
+      "asset": {
+        "security_id": 82843,
+        "ticker": "AVAN",
+        "name": "ПАО АКБ \"АВАНГАРД\"",
+        "slug": "MOEX:AVAN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 35427300000,
+      "pe_ratio": 7.54,
+      "roe": 47.43,
+      "fcf": 7313281000,
+      "price_fcf": 9.83,
+      "net_debt": -18385985000,
+      "netdebt_ebitda": null,
+      "revenue": 12512884000,
+      "net_income": 4793932000
+    },
+    {
+      "asset": {
+        "security_id": 5409975,
+        "ticker": "SBPL",
+        "name": "АО \"ЭнергосбыТ Плюс\"",
+        "slug": "MOEX:SBPL",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 34741599989,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 20717,
+        "ticker": "UKUZ",
+        "name": "ПАО \"Южный Кузбасс\"",
+        "slug": "MOEX:UKUZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 32823293816,
+      "pe_ratio": -2.51,
+      "roe": 13.45,
+      "fcf": -14148398000,
+      "price_fcf": -2.37,
+      "net_debt": 51179231000,
+      "netdebt_ebitda": -9.72,
+      "revenue": 23189643000,
+      "net_income": -13354372000
+    },
+    {
+      "asset": {
+        "security_id": 542,
+        "ticker": "LSNGP",
+        "name": "ПАО \"Россети Ленэнерго\"",
+        "slug": "MOEX:LSNGP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 32437327365,
+      "pe_ratio": 3.45,
+      "roe": 15.95,
+      "fcf": 4745243000,
+      "price_fcf": 28.38,
+      "net_debt": -16302921000,
+      "netdebt_ebitda": -0.23,
+      "revenue": 155131934000,
+      "net_income": 39041949000
+    },
+    {
+      "asset": {
+        "security_id": 5054442,
+        "ticker": "MBNK",
+        "name": "ПАО \"МТС-Банк\"",
+        "slug": "MOEX:MBNK",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 31916404768,
+      "pe_ratio": 1.93,
+      "roe": 13.24,
+      "fcf": -3715281000,
+      "price_fcf": null,
+      "net_debt": -13078635000,
+      "netdebt_ebitda": null,
+      "revenue": 88476000000,
+      "net_income": 17115000000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
