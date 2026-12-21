@@ -1,0 +1,85 @@
+{
+  "archive_method": "transcribed_from_prior_tool_response",
+  "rows": [
+    {
+      "security_id": 3,
+      "ticker": "SBER",
+      "sector_gics": 40,
+      "sector": "Финансы",
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:20+00:00"
+    },
+    {
+      "security_id": 8,
+      "ticker": "LKOH",
+      "sector_gics": 10,
+      "sector": "Энергетика",
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:20+00:00"
+    },
+    {
+      "security_id": 17273,
+      "ticker": "ROSN",
+      "sector_gics": 10,
+      "sector": "Энергетика",
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:20+00:00"
+    },
+    {
+      "security_id": 17370,
+      "ticker": "NVTK",
+      "sector_gics": 10,
+      "sector": "Энергетика",
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:20+00:00"
+    },
+    {
+      "security_id": 2,
+      "ticker": "SIBN",
+      "sector_gics": 10,
+      "sector": "Энергетика",
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:20+00:00"
+    },
+    {
+      "security_id": 16842,
+      "ticker": "GAZP",
+      "sector_gics": 10,
+      "sector": "Энергетика",
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:20+00:00"
+    },
+    {
+      "security_id": 795,
+      "ticker": "GMKN",
+      "sector_gics": 15,
+      "sector": "Материалы",
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:20+00:00"
+    },
+    {
+      "security_id": 5239179,
+      "ticker": "YDEX",
+      "sector_gics": 45,
+      "sector": "Информационные технологии",
+      "en_sector": "Information Technology",
+      "retrieved_at": "2026-12-21T19:12:20+00:00"
+    },
+    {
+      "security_id": 825,
+      "ticker": "TATN",
+      "sector_gics": 10,
+      "sector": "Энергетика",
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:20+00:00"
+    },
+    {
+      "security_id": 17123,
+      "ticker": "PLZL",
+      "sector_gics": 15,
+      "sector": "Материалы",
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:20+00:00"
+    }
+  ]
+}
