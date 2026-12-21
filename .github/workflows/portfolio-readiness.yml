@@ -294,7 +294,7 @@ jobs:
               t=r["review"]["ticker"]
               evidence=dict(ticker=t,facts=r["facts"],limitations=["Archived comparison; consolidation scope not independently verified. No price or trade conclusion."])
               items=critic.critique_input([dict(ticker=t,evidence=evidence,review=r["review"])])
-              key=hashlib.sha256(json.dumps([critic.SYSTEM,r["source"],items],sort_keys=True).encode()).hexdigest()
+              key=hashlib.sha256(json.dumps(["text_json_v1",critic.SYSTEM,r["source"],items],sort_keys=True).encode()).hexdigest()
               entry=cache.get(key)
               if entry:
                   try: critic.validate_review({"reviews":entry},items)
@@ -303,7 +303,7 @@ jobs:
               if not entry and attempted<1 and os.getenv("GIGACHAT_CREDENTIALS"):
                   attempted+=1
                   try:
-                      entry,status=critic.critic(items)
+                      entry,status=critic.critic(items,structured=False)
                       if status=="completed": cache[key]=entry
                   except Exception as exc:
                       entry=[]; status="failed_"+type(exc).__name__
