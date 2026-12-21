@@ -353,6 +353,50 @@ jobs:
           print("PORTFOLIO STATES",dict(Counter(r["state"] for r in rows)))
           print("PORTFOLIO INPUT",len(rows),sum(r["analyst"] is not None for r in rows))
           PY
+      - name: Conditional price comparison (diagnostic only)
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from decimal import Decimal, InvalidOperation
+          from datetime import datetime
+          report=json.loads(Path("report.json").read_text())
+          quotes=json.loads(Path("finam-quote-probe.json").read_text())
+          out=[]
+          for k,r in report["issuers"].items():
+              cases=r["analysis"].get("conditional") or []
+              if not cases: continue
+              row=dict(issuer_key=k,tickers=r["tickers"],status="withheld",direction=None,
+                       execution_allowed=False,valuation_date=r["valuation_date"])
+              out.append(row)
+              if len(r["tickers"])!=1:
+                  row["reason"]="multiple_share_classes"; continue
+              t=r["tickers"][0]
+              q=quotes.get(t,{})
+              if not q.get("fresh") or not q.get("last"):
+                  row["reason"]="no_fresh_at_capture_price"; continue
+              try:
+                  price=Decimal(q["last"])
+                  vals=[Decimal(str(v["conditional_rub_per_share"])) for v in cases
+                        if v.get("conditional_rub_per_share") is not None]
+                  if not price.is_finite() or price<=0 or not vals or any(not v.is_finite() or v<=0 for v in vals):
+                      raise ValueError("invalid price")
+              except (ValueError,InvalidOperation,KeyError,TypeError):
+                  row["reason"]="invalid_scenario_or_price"; continue
+              row.update(status="conditional_diagnostic",ticker=t,price=str(price),
+                         quote_at=q["timestamp"],quote_age_at_capture=q["age_seconds"],
+                         scenario_count=len(cases),available_scenarios=len(vals),
+                         scenario_min=str(min(vals)),scenario_max=str(max(vals)),
+                         min_gap_pct=str(round((min(vals)/price-1)*100,2)),
+                         max_gap_pct=str(round((max(vals)/price-1)*100,2)),
+                         limitations=["archived_issued_share_basis_unverified",
+                                      "conditional_pv_not_expected_return",
+                                      "quote_fresh_at_capture_only",
+                                      "withheld_scenarios_not_zero"])
+          Path("conditional-price-diagnostics.json").write_text(json.dumps(dict(
+              research_only=True,trading_enabled=False,rows=out),ensure_ascii=False,allow_nan=False))
+          print("PRICE DIAGNOSTICS",len(out),sum(r["status"]=="conditional_diagnostic" for r in out))
+          PY
       - name: Restore previous experimental ledger
         env:
           GH_TOKEN: ${{ github.token }}
@@ -405,5 +449,6 @@ jobs:
             critic-reviews.json
             portfolio-research-input.json
             experimental-paper.json
+            conditional-price-diagnostics.json
           retention-days: 30
           if-no-files-found: error
