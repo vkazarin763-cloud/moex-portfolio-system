@@ -172,7 +172,10 @@ def audit_archive(state_path, report_path, cache_path, destination):
     """Replay only normalized candidates from local disclosure bytes. No promotions."""
     from ..cashflows.disclosure import Cache
     from ..cashflows.statements import pdf_pages, ifrs
-    from ..cashflows.statement_rows import extract_rows
+    from ..cashflows.statement_rows import extract_rows, key as normalized_name
+    from ..cashflows.reprocess import annual
+    names = {(r["issuer"],normalized_name(r["group_name"])):r["group_name"]
+             for _,r in annual() if r.get("group_name")}
     from subprocess import SubprocessError
     cache = Cache(Path(cache_path), offline=True)
     records = json.loads(Path(state_path).read_bytes())["progress"]
@@ -197,7 +200,8 @@ def audit_archive(state_path, report_path, cache_path, destination):
                 missing = record["observations"].keys() - obs.keys()
                 if missing and record["months"] == 12 and not issues:
                     try:
-                        cash = ifrs(pages, record["identity_candidate"].get("alias") or "", record["year"])
+                        alias = record["identity_candidate"].get("alias") or ""
+                        cash = ifrs(pages, names.get((issuer,alias),alias), record["year"])
                     except ValueError:
                         cash = {}
                     if cash:

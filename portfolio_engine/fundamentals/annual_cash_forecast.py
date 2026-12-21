@@ -112,6 +112,8 @@ def projection_inputs(ticker):
     files = [root.parent/"data/research_baseline_2026_12_19.json"]
     if ticker in LEDGERS:
         files.append(root/(LEDGERS[ticker][0]+"_2026_12_20.json"))
+    if ticker == "SBER":
+        files.append(root/"sber_interest_income_evidence_2026_12_20.json")
     if ticker == "X5":
         files.extend(root/(name+".json") for name in (
             "x5_consolidated_cashflow_2026_06_30","x5_cashflow_forward_scenarios",
@@ -167,6 +169,17 @@ def annual_bridge(card, documents, forecast, inputs):
         out["cases"].append(dict(assumptions=assumptions, projected={k:round(x,6) for k,x in outputs.items()}))
 
     if t == "SBER":
+        from .sber_interest_income_research import interest_scenarios
+        actual, guide = extra[0]["actual"], extra[0]["guidance"]
+        if (actual["basis"]!="group IFRS" or actual["unit"]!="billion RUB"
+                or actual["period_end"]!=card["financial_period_end"]
+                or actual["capital_adequacy_N20_0_pct"]!=data["actual"]["N20_0_pct"]
+                or actual["source_url"]!=data["actual"]["source_url"]
+                or guide["period_start"]!="2027-01-01" or guide["period_end"]!="2027-12-31"):
+            raise ValueError("SBER NII basis")
+        out["calendar_2027"]=dict(interest_scenarios(actual,guide), unit="billion RUB",
+            reference="9M run rate, implied earning assets, separate from ROE cases",
+            observed_capital_pct=actual["capital_adequacy_N20_0_pct"],target_pct=guide["group_N20_0_target_pct"])
         book = data["actual"]["book_value_per_share_rub"]
         out.update(unit="RUB per share", opening_book=book, blocker="risk costs, regulatory capital and class rights")
         for s in data["scenarios"]:
@@ -240,6 +253,15 @@ def annual_bridge(card, documents, forecast, inputs):
                     or a["capex"]+i["capex"]-i["prior_capex"]!=round(base["cash_capex"]*1000)):
                 raise ValueError("NVTK bridge")
             out["unit"]="billion RUB"
+            # Independent price experiment, holding mix, volume and conversion ratios fixed.
+            out["realized_price_sensitivity"] = []
+            for price_pct in (-5,0,5):
+                factor = 1+price_pct/100
+                out["realized_price_sensitivity"].append(dict(
+                    assumptions=dict(blended_price_rub_change_pct=price_pct, constant_volume_mix_and_margins=True),
+                    projected=dict(revenue=round(base["revenue"]*factor,6),
+                                   normalized_attributable_profit_ex_fx=round(base["normalized_attributable_profit_ex_fx"]*factor,6),
+                                   ocf=round(base["operating_cash_flow"]*factor,6))))
             for s in data["scenarios"]:
                 cfo = base["operating_cash_flow"]*(1+s["ocf_change_pct"]/100)
                 capex = base["cash_capex"]*(1+s["capex_change_pct"]/100)

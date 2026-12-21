@@ -367,12 +367,15 @@
   "status": "reproduced"
  },
  "fy/INN:7534018889/2025/1920934": {
-  "checks": [],
+  "cash_parser": true,
+  "checks": [
+   "cash_bridge"
+  ],
   "issuer": "INN:7534018889",
   "pdf": "f2347ce0cda18af472543fe2029c8cc468139ad58dd2de7e1a96092dc8fbd4f5",
   "revision": "659dd96c1d640b7c97d0661cc171d40b4ce624910bb8cdac7df7a5a261008e48",
   "source": "0d9500c7610d6e628dcb1368278b2c8bbf9cb8cec8b8ea203c07642d0722453d",
-  "status": "review"
+  "status": "reproduced"
  },
  "fy/INN:7601001107/2024/1874742": {
   "checks": [],
@@ -782,11 +785,12 @@
   "status": "reproduced"
  },
  "interim/1943441": {
+  "checks": [],
   "issuer": "INN:9703014282",
   "pdf": "ad91a71c54e4127cb8c795f9d3359b30affbfed0c5fd6c960fc2718664d8eff6",
   "revision": "c40fc24bdff3a7dc6008bccdbc4ee6317224c5c1d538bc17d5229aaaad172f27",
   "source": "4e8cf8ec6823bc54f3ee85cad1f70d1bc4d8cbd526b26738e0b0c276fcfd0c13",
-  "status": "RuntimeError"
+  "status": "reproduced"
  },
  "interim/1943450": {
   "checks": [
@@ -817,11 +821,12 @@
   "status": "reproduced"
  },
  "interim/1943545": {
+  "checks": [],
   "issuer": "INN:7716814300",
   "pdf": "0f74bd9163bc44b9675cc22c311a398c86af3038a6194f48b0025ec67f4f1050",
   "revision": "6fa74031e5a0dc3707f68ca86928029a7ab0a5d0ac07f15762a5f68847821ad7",
   "source": "b8cc92426fbcde1bf0d8c323ae0c3ae717c078e0461181363d118e7d57e53a69",
-  "status": "RuntimeError"
+  "status": "reproduced"
  },
  "interim/1947998": {
   "checks": [],

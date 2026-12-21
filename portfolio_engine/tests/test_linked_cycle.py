@@ -73,6 +73,8 @@ class LinkedCycle(unittest.TestCase):
         self.assertEqual(projections["X5"]["cases"][1]["projected"]["residual"],65084)
         self.assertEqual(projections["MTSS"]["ttm"]["oibda"],309.8)
         self.assertEqual(projections["SBER"]["cases"][1]["projected"]["closing_book"],440.3425)
+        self.assertEqual(projections["SBER"]["calendar_2027"]["break_even_average_earning_asset_growth_pct"],"10.00")
+        self.assertEqual(projections["NVTK"]["realized_price_sensitivity"][1]["projected"]["normalized_attributable_profit_ex_fx"],185.985)
         self.assertEqual(projections["NVTK"]["cases"][1]["projected"]["residual"],314.334)
         self.assertEqual(projections["PHOR"]["annual_proxy_minus_issuer_fcf"],4390)
         record=next(v for v in self.state["progress"].values() if v["ticker"]=="NVTK" and v["year"]==2025)
