@@ -111,6 +111,25 @@ jobs:
           p.write_text(json.dumps(r,ensure_ascii=False,allow_nan=False))
           print("OBSERVATION",r["counts"]["observation_live_quotes"],r["counts"]["observation_fresh_news"])
           PY
+      - name: Finam read-only quote latency probe
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: |
+          python - <<'PY'
+          from portfolio_engine.paper.broker import probe
+          from datetime import datetime, timezone
+          import json
+          from pathlib import Path
+          try:
+              r = probe("SBER")
+              r = {k:v for k,v in r.items() if k in ("ticker","last","timestamp","fresh","quote_error")}
+              if r.get("timestamp"):
+                  r["age_seconds"] = (datetime.now(timezone.utc)-datetime.fromisoformat(r["timestamp"])).total_seconds()
+          except Exception as exc:
+              r = {"error":type(exc).__name__}
+          Path("finam-quote-probe.json").write_text(json.dumps(r,allow_nan=False))
+          print("FINAM QUOTE PROBE",r)
+          PY
       - uses: actions/cache/save@v4
         with:
           path: report.json
@@ -121,5 +140,6 @@ jobs:
           path: |
             report.json
             state-sha.txt
+            finam-quote-probe.json
           retention-days: 30
           if-no-files-found: error
