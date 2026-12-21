@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:50:39+00:00",
+  "offset": 60,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjcwfQ:1xfiT1:Re-zjltZV8X3AW1HEBg6MllbC3kmS9om3egna1wNdXg",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 181934,
+        "ticker": "RGSS",
+        "name": "ПАО СК \"Росгосстрах\"",
+        "slug": "MOEX:RGSS",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 87327467379,
+      "pe_ratio": 13.91,
+      "roe": 8.57,
+      "fcf": -1078986000,
+      "price_fcf": -83.48,
+      "net_debt": 1057332000,
+      "netdebt_ebitda": 1.96,
+      "revenue": 100100000000,
+      "net_income": 6476727000
+    },
+    {
+      "asset": {
+        "security_id": 2907747,
+        "ticker": "POSI",
+        "name": "ПАО \"Группа Позитив\"",
+        "slug": "MOEX:POSI",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 86695923600,
+      "pe_ratio": 7.53,
+      "roe": 56.24,
+      "fcf": 15294515000,
+      "price_fcf": 5.95,
+      "net_debt": 13427370000,
+      "netdebt_ebitda": 1.24,
+      "revenue": 36123002000,
+      "net_income": 12333875000
+    },
+    {
+      "asset": {
+        "security_id": 16917,
+        "ticker": "MSRS",
+        "name": "ПАО \"Россети Московский регион\", ПАО \"Россети МР\"",
+        "slug": "MOEX:MSRS",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 83654429778,
+      "pe_ratio": 1.82,
+      "roe": 16.41,
+      "fcf": 1875342000,
+      "price_fcf": 44.7,
+      "net_debt": 80417606000,
+      "netdebt_ebitda": 0.79,
+      "revenue": 314269370000,
+      "net_income": 46088084000
+    },
+    {
+      "asset": {
+        "security_id": 4938519,
+        "ticker": "LEAS",
+        "name": "ПАО \"ЛК \"Европлан\"",
+        "slug": "MOEX:LEAS",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 81876000000,
+      "pe_ratio": 8.57,
+      "roe": 18.45,
+      "fcf": 60632159000,
+      "price_fcf": 1.31,
+      "net_debt": 144709911000,
+      "netdebt_ebitda": 86.62,
+      "revenue": 59107133000,
+      "net_income": 9283109000
+    },
+    {
+      "asset": {
+        "security_id": 5409977,
+        "ticker": "VMTP",
+        "name": "ПАО \"ВМТП\"",
+        "slug": "MOEX:VMTP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 81596337598,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 826,
+        "ticker": "TATNP",
+        "name": "ПАО \"Татнефть\" им. В.Д. Шашина",
+        "slug": "MOEX:TATNP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 80790405450,
+      "pe_ratio": 4.64,
+      "roe": 18.67,
+      "fcf": 237163000000,
+      "price_fcf": 5.2,
+      "net_debt": -103401000000,
+      "netdebt_ebitda": -0.24,
+      "revenue": 1821635000000,
+      "net_income": 263301000000
+    },
+    {
+      "asset": {
+        "security_id": 5287249,
+        "ticker": "BGES",
+        "name": "АО \"Богучанская ГЭС\"",
+        "slug": "MOEX:BGES",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 74369639278,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 17713,
+        "ticker": "RASP",
+        "name": "ПАО \"Распадская\"",
+        "slug": "MOEX:RASP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 70434648524,
+      "pe_ratio": -1.67,
+      "roe": -34.68,
+      "fcf": -8494000000,
+      "price_fcf": -8.8,
+      "net_debt": -2798000000,
+      "netdebt_ebitda": 0.1,
+      "revenue": 116633000000,
+      "net_income": -44790000000
+    },
+    {
+      "asset": {
+        "security_id": 81856,
+        "ticker": "KZOS",
+        "name": "ПАО \"Казаньоргсинтез\"",
+        "slug": "MOEX:KZOS",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 66227729400,
+      "pe_ratio": 27.81,
+      "roe": 1.8,
+      "fcf": 6653000000,
+      "price_fcf": 10.68,
+      "net_debt": 33786000000,
+      "netdebt_ebitda": 1.65,
+      "revenue": 97769000000,
+      "net_income": 2554000000
+    },
+    {
+      "asset": {
+        "security_id": 18733,
+        "ticker": "UDMN",
+        "name": "ПАО \"Удмуртнефть\" имени В.И. Кудинова",
+        "slug": "MOEX:UDMN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 65898221000,
+      "pe_ratio": null,
+      "roe": 43.61,
+      "fcf": 22721165000,
+      "price_fcf": null,
+      "net_debt": -18221222000,
+      "netdebt_ebitda": -0.48,
+      "revenue": 183549322000,
+      "net_income": 27944154000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
