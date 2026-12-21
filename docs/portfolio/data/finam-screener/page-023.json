@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:53:21+00:00",
+  "offset": 230,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjI0MH0:1xfiVd:EJAenI39pNxoXVSPdO0vAHOxbsHZ8ecoEsvksxueF3Q",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 488918,
+        "ticker": "GTRK",
+        "name": "ПАО \"ГТМ\"",
+        "slug": "MOEX:GTRK",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 2192329500,
+      "pe_ratio": -0.15,
+      "roe": 153.5,
+      "fcf": -240435000,
+      "price_fcf": -8.12,
+      "net_debt": 2879841000,
+      "netdebt_ebitda": -0.25,
+      "revenue": 3200000000,
+      "net_income": -13287341000
+    },
+    {
+      "asset": {
+        "security_id": 16452,
+        "ticker": "ASSB",
+        "name": "ПАО \"Астраханская энергосбытовая компания\"",
+        "slug": "MOEX:ASSB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 2124355714,
+      "pe_ratio": 3.24,
+      "roe": 60.25,
+      "fcf": 426622000,
+      "price_fcf": 5.28,
+      "net_debt": -1631557000,
+      "netdebt_ebitda": -2.24,
+      "revenue": 19394203000,
+      "net_income": 695291000
+    },
+    {
+      "asset": {
+        "security_id": 83121,
+        "ticker": "PRFN",
+        "name": "ПАО \"ТЕПЛАНТ восток\"",
+        "slug": "MOEX:PRFN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 2053804252,
+      "pe_ratio": 5.71,
+      "roe": 12.41,
+      "fcf": 360395000,
+      "price_fcf": 5.85,
+      "net_debt": -36280000,
+      "netdebt_ebitda": -0.06,
+      "revenue": 12549942000,
+      "net_income": 369375000
+    },
+    {
+      "asset": {
+        "security_id": 19096,
+        "ticker": "WTCMP",
+        "name": "ПАО \"ЦМТ\"",
+        "slug": "MOEX:WTCMP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 2021760000,
+      "pe_ratio": 3.59,
+      "roe": 8.27,
+      "fcf": 1517996000,
+      "price_fcf": 12.09,
+      "net_debt": -8287193000,
+      "netdebt_ebitda": -1.92,
+      "revenue": 10105406000,
+      "net_income": 5104318000
+    },
+    {
+      "asset": {
+        "security_id": 4439728,
+        "ticker": "CARM",
+        "name": "ПАО \"СТГ\"",
+        "slug": "MOEX:CARM",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 1897909217,
+      "pe_ratio": 20.18,
+      "roe": 1.86,
+      "fcf": -5343022000,
+      "price_fcf": -0.36,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": 2683737000,
+      "net_income": 96574000
+    },
+    {
+      "asset": {
+        "security_id": 81947,
+        "ticker": "NKSH",
+        "name": "ПАО \"Нижнекамскшина\"",
+        "slug": "MOEX:NKSH",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 1896002337,
+      "pe_ratio": -36.69,
+      "roe": -1.12,
+      "fcf": -139098000,
+      "price_fcf": -14.09,
+      "net_debt": -74413000,
+      "netdebt_ebitda": -0.07,
+      "revenue": 11689200000,
+      "net_income": -53415000
+    },
+    {
+      "asset": {
+        "security_id": 82493,
+        "ticker": "UNKL",
+        "name": "ПАО \"Комбинат Южуралникель\"",
+        "slug": "MOEX:UNKL",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 1865182070,
+      "pe_ratio": 3.26,
+      "roe": 13.11,
+      "fcf": -137568000,
+      "price_fcf": -13.69,
+      "net_debt": 402997000,
+      "netdebt_ebitda": 3.09,
+      "revenue": 122490000,
+      "net_income": 577953000
+    },
+    {
+      "asset": {
+        "security_id": 16329,
+        "ticker": "KLSB",
+        "name": "ПАО \"Калужская сбытовая компания\"",
+        "slug": "MOEX:KLSB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 1859937764,
+      "pe_ratio": 21.8,
+      "roe": 5.79,
+      "fcf": 84763000,
+      "price_fcf": 22.15,
+      "net_debt": 2071434000,
+      "netdebt_ebitda": 2.2,
+      "revenue": 38320288000,
+      "net_income": 86134000
+    },
+    {
+      "asset": {
+        "security_id": 16265,
+        "ticker": "TASB",
+        "name": "ПАО \"Тамбовская энергосбытовая компания\"",
+        "slug": "MOEX:TASB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 1773196754,
+      "pe_ratio": 8.86,
+      "roe": 28.14,
+      "fcf": 308468000,
+      "price_fcf": 9.1,
+      "net_debt": -1098269000,
+      "netdebt_ebitda": -3.09,
+      "revenue": 6168891000,
+      "net_income": 316878000
+    },
+    {
+      "asset": {
+        "security_id": 81903,
+        "ticker": "KMTZ",
+        "name": "АО \"КМЗ\"",
+        "slug": "MOEX:KMTZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 1584197296,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
