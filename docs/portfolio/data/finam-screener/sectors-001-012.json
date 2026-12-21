@@ -1,0 +1,965 @@
+{
+  "rows": [
+    {
+      "security_id": 5428482,
+      "ticker": "T",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:28+00:00"
+    },
+    {
+      "security_id": 2179435,
+      "ticker": "OZON",
+      "sector": "Потребительские товары выборочного спроса",
+      "sector_gics": 25,
+      "en_sector": "Consumer Discretionary",
+      "retrieved_at": "2026-12-21T19:12:28+00:00"
+    },
+    {
+      "security_id": 19043,
+      "ticker": "VTBR",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:28+00:00"
+    },
+    {
+      "security_id": 81114,
+      "ticker": "PHOR",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:28+00:00"
+    },
+    {
+      "security_id": 17564,
+      "ticker": "AKRN",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:28+00:00"
+    },
+    {
+      "security_id": 5442339,
+      "ticker": "X5",
+      "sector": "Потребительские товары повседневного спроса",
+      "sector_gics": 30,
+      "en_sector": "Consumer Staples",
+      "retrieved_at": "2026-12-21T19:12:28+00:00"
+    },
+    {
+      "security_id": 4,
+      "ticker": "SNGS",
+      "sector": "Энергетика",
+      "sector_gics": 10,
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:28+00:00"
+    },
+    {
+      "security_id": 16136,
+      "ticker": "CHMF",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:28+00:00"
+    },
+    {
+      "security_id": 6014007,
+      "ticker": "DOMRF",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:28+00:00"
+    },
+    {
+      "security_id": 152798,
+      "ticker": "MOEX",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:28+00:00"
+    },
+    {
+      "security_id": 17046,
+      "ticker": "NLMK",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:30+00:00"
+    },
+    {
+      "security_id": 15523,
+      "ticker": "MTSS",
+      "sector": "Коммуникационные услуги",
+      "sector_gics": 50,
+      "en_sector": "Communication Services",
+      "retrieved_at": "2026-12-21T19:12:30+00:00"
+    },
+    {
+      "security_id": 420694,
+      "ticker": "CBOM",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:30+00:00"
+    },
+    {
+      "security_id": 13,
+      "ticker": "SNGSP",
+      "sector": "Энергетика",
+      "sector_gics": 10,
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:30+00:00"
+    },
+    {
+      "security_id": 414279,
+      "ticker": "RUAL",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:30+00:00"
+    },
+    {
+      "security_id": 22843,
+      "ticker": "UNAC",
+      "sector": "Промышленность",
+      "sector_gics": 20,
+      "en_sector": "Industrials",
+      "retrieved_at": "2026-12-21T19:12:30+00:00"
+    },
+    {
+      "security_id": 23,
+      "ticker": "SBERP",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:30+00:00"
+    },
+    {
+      "security_id": 20516,
+      "ticker": "IRAO",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:30+00:00"
+    },
+    {
+      "security_id": 15965,
+      "ticker": "VSMO",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:30+00:00"
+    },
+    {
+      "security_id": 4684694,
+      "ticker": "SVCB",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:30+00:00"
+    },
+    {
+      "security_id": 20708,
+      "ticker": "FESH",
+      "sector": "Промышленность",
+      "sector_gics": 20,
+      "en_sector": "Industrials",
+      "retrieved_at": "2026-12-21T19:12:31+00:00"
+    },
+    {
+      "security_id": 2883636,
+      "ticker": "LENT",
+      "sector": "Потребительские товары повседневного спроса",
+      "sector_gics": 30,
+      "en_sector": "Consumer Staples",
+      "retrieved_at": "2026-12-21T19:12:31+00:00"
+    },
+    {
+      "security_id": 20266,
+      "ticker": "HYDR",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:31+00:00"
+    },
+    {
+      "security_id": 16782,
+      "ticker": "MAGN",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:31+00:00"
+    },
+    {
+      "security_id": 15547,
+      "ticker": "IRKT",
+      "sector": "Промышленность",
+      "sector_gics": 20,
+      "en_sector": "Industrials",
+      "retrieved_at": "2026-12-21T19:12:31+00:00"
+    },
+    {
+      "security_id": 929597,
+      "ticker": "ENPG",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:31+00:00"
+    },
+    {
+      "security_id": 81757,
+      "ticker": "BANE",
+      "sector": "Энергетика",
+      "sector_gics": 10,
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:31+00:00"
+    },
+    {
+      "security_id": 2101210,
+      "ticker": "FLOT",
+      "sector": "Промышленность",
+      "sector_gics": 20,
+      "en_sector": "Industrials",
+      "retrieved_at": "2026-12-21T19:12:31+00:00"
+    },
+    {
+      "security_id": 17086,
+      "ticker": "MGNT",
+      "sector": "Потребительские товары повседневного спроса",
+      "sector_gics": 30,
+      "en_sector": "Consumer Staples",
+      "retrieved_at": "2026-12-21T19:12:31+00:00"
+    },
+    {
+      "security_id": 6337578,
+      "ticker": "EVRZ",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:31+00:00"
+    },
+    {
+      "security_id": 1012,
+      "ticker": "TRNFP",
+      "sector": "Энергетика",
+      "sector_gics": 10,
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:32+00:00"
+    },
+    {
+      "security_id": 20125,
+      "ticker": "GCHE",
+      "sector": "Потребительские товары повседневного спроса",
+      "sector_gics": 30,
+      "en_sector": "Consumer Staples",
+      "retrieved_at": "2026-12-21T19:12:32+00:00"
+    },
+    {
+      "security_id": 81820,
+      "ticker": "ALRS",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:32+00:00"
+    },
+    {
+      "security_id": 2877921,
+      "ticker": "VEON-RX",
+      "sector": "Коммуникационные услуги",
+      "sector_gics": 50,
+      "en_sector": "Communication Services",
+      "retrieved_at": "2026-12-21T19:12:32+00:00"
+    },
+    {
+      "security_id": 2901666,
+      "ticker": "VKCO",
+      "sector": "Информационные технологии",
+      "sector_gics": 45,
+      "en_sector": "Information Technology",
+      "retrieved_at": "2026-12-21T19:12:32+00:00"
+    },
+    {
+      "security_id": 4450396,
+      "ticker": "SLAV",
+      "sector": "Энергетика",
+      "sector_gics": 10,
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:32+00:00"
+    },
+    {
+      "security_id": 29,
+      "ticker": "AFLT",
+      "sector": "Промышленность",
+      "sector_gics": 20,
+      "en_sector": "Industrials",
+      "retrieved_at": "2026-12-21T19:12:32+00:00"
+    },
+    {
+      "security_id": 7,
+      "ticker": "RTKM",
+      "sector": "Коммуникационные услуги",
+      "sector_gics": 50,
+      "en_sector": "Communication Services",
+      "retrieved_at": "2026-12-21T19:12:32+00:00"
+    },
+    {
+      "security_id": 20509,
+      "ticker": "FEES",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:32+00:00"
+    },
+    {
+      "security_id": 19629,
+      "ticker": "NMTP",
+      "sector": "Промышленность",
+      "sector_gics": 20,
+      "en_sector": "Industrials",
+      "retrieved_at": "2026-12-21T19:12:32+00:00"
+    },
+    {
+      "security_id": 4638507,
+      "ticker": "UGLD",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:33+00:00"
+    },
+    {
+      "security_id": 12984,
+      "ticker": "MGTS",
+      "sector": "Коммуникационные услуги",
+      "sector_gics": 50,
+      "en_sector": "Communication Services",
+      "retrieved_at": "2026-12-21T19:12:33+00:00"
+    },
+    {
+      "security_id": 5287020,
+      "ticker": "HEAD",
+      "sector": "Промышленность",
+      "sector_gics": 20,
+      "en_sector": "Industrials",
+      "retrieved_at": "2026-12-21T19:12:33+00:00"
+    },
+    {
+      "security_id": 20066,
+      "ticker": "BSPB",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:33+00:00"
+    },
+    {
+      "security_id": 31,
+      "ticker": "LSNG",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:33+00:00"
+    },
+    {
+      "security_id": 5409972,
+      "ticker": "KZRU",
+      "sector": null,
+      "sector_gics": 0,
+      "en_sector": null,
+      "retrieved_at": "2026-12-21T19:12:33+00:00"
+    },
+    {
+      "security_id": 5243558,
+      "ticker": "PRMD",
+      "sector": "Здравоохранение",
+      "sector_gics": 35,
+      "en_sector": "Health Care",
+      "retrieved_at": "2026-12-21T19:12:33+00:00"
+    },
+    {
+      "security_id": 2152359,
+      "ticker": "MDMG",
+      "sector": "Здравоохранение",
+      "sector_gics": 35,
+      "en_sector": "Health Care",
+      "retrieved_at": "2026-12-21T19:12:33+00:00"
+    },
+    {
+      "security_id": 19736,
+      "ticker": "LSRG",
+      "sector": "Недвижимость",
+      "sector_gics": 60,
+      "en_sector": "Real Estate",
+      "retrieved_at": "2026-12-21T19:12:33+00:00"
+    },
+    {
+      "security_id": 20412,
+      "ticker": "MRKK",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:33+00:00"
+    },
+    {
+      "security_id": 181934,
+      "ticker": "RGSS",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:34+00:00"
+    },
+    {
+      "security_id": 2907747,
+      "ticker": "POSI",
+      "sector": "Информационные технологии",
+      "sector_gics": 45,
+      "en_sector": "Information Technology",
+      "retrieved_at": "2026-12-21T19:12:34+00:00"
+    },
+    {
+      "security_id": 16917,
+      "ticker": "MSRS",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:34+00:00"
+    },
+    {
+      "security_id": 4938519,
+      "ticker": "LEAS",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:34+00:00"
+    },
+    {
+      "security_id": 5409977,
+      "ticker": "VMTP",
+      "sector": null,
+      "sector_gics": 0,
+      "en_sector": null,
+      "retrieved_at": "2026-12-21T19:12:34+00:00"
+    },
+    {
+      "security_id": 826,
+      "ticker": "TATNP",
+      "sector": "Энергетика",
+      "sector_gics": 10,
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:34+00:00"
+    },
+    {
+      "security_id": 5287249,
+      "ticker": "BGES",
+      "sector": null,
+      "sector_gics": 0,
+      "en_sector": null,
+      "retrieved_at": "2026-12-21T19:12:34+00:00"
+    },
+    {
+      "security_id": 17713,
+      "ticker": "RASP",
+      "sector": "Энергетика",
+      "sector_gics": 10,
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:34+00:00"
+    },
+    {
+      "security_id": 81856,
+      "ticker": "KZOS",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:34+00:00"
+    },
+    {
+      "security_id": 18733,
+      "ticker": "UDMN",
+      "sector": "Энергетика",
+      "sector_gics": 10,
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:34+00:00"
+    },
+    {
+      "security_id": 15522,
+      "ticker": "UTAR",
+      "sector": "Промышленность",
+      "sector_gics": 20,
+      "en_sector": "Industrials",
+      "retrieved_at": "2026-12-21T19:12:36+00:00"
+    },
+    {
+      "security_id": 19715,
+      "ticker": "AFKS",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:36+00:00"
+    },
+    {
+      "security_id": 5553030,
+      "ticker": "CNRU",
+      "sector": "Недвижимость",
+      "sector_gics": 60,
+      "en_sector": "Real Estate",
+      "retrieved_at": "2026-12-21T19:12:36+00:00"
+    },
+    {
+      "security_id": 20107,
+      "ticker": "MRKP",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:36+00:00"
+    },
+    {
+      "security_id": 5770875,
+      "ticker": "FIXR",
+      "sector": "Потребительские товары повседневного спроса",
+      "sector_gics": 30,
+      "en_sector": "Consumer Staples",
+      "retrieved_at": "2026-12-21T19:12:36+00:00"
+    },
+    {
+      "security_id": 2655082,
+      "ticker": "GEMC",
+      "sector": "Здравоохранение",
+      "sector_gics": 35,
+      "en_sector": "Health Care",
+      "retrieved_at": "2026-12-21T19:12:36+00:00"
+    },
+    {
+      "security_id": 18584,
+      "ticker": "UPRO",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:36+00:00"
+    },
+    {
+      "security_id": 20100,
+      "ticker": "NKNC",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:36+00:00"
+    },
+    {
+      "security_id": 5777595,
+      "ticker": "KFBA",
+      "sector": "Недвижимость",
+      "sector_gics": 60,
+      "en_sector": "Real Estate",
+      "retrieved_at": "2026-12-21T19:12:36+00:00"
+    },
+    {
+      "security_id": 17919,
+      "ticker": "DGBZ",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:36+00:00"
+    },
+    {
+      "security_id": 5565687,
+      "ticker": "RAGR",
+      "sector": "Потребительские товары повседневного спроса",
+      "sector_gics": 30,
+      "en_sector": "Consumer Staples",
+      "retrieved_at": "2026-12-21T19:12:37+00:00"
+    },
+    {
+      "security_id": 81941,
+      "ticker": "KAZT",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:37+00:00"
+    },
+    {
+      "security_id": 18441,
+      "ticker": "TRMK",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:37+00:00"
+    },
+    {
+      "security_id": 5409978,
+      "ticker": "ZHDY",
+      "sector": null,
+      "sector_gics": 0,
+      "en_sector": null,
+      "retrieved_at": "2026-12-21T19:12:37+00:00"
+    },
+    {
+      "security_id": 20402,
+      "ticker": "MRKU",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:37+00:00"
+    },
+    {
+      "security_id": 414560,
+      "ticker": "UWGN",
+      "sector": "Промышленность",
+      "sector_gics": 20,
+      "en_sector": "Industrials",
+      "retrieved_at": "2026-12-21T19:12:37+00:00"
+    },
+    {
+      "security_id": 5375003,
+      "ticker": "OZPH",
+      "sector": "Здравоохранение",
+      "sector_gics": 35,
+      "en_sector": "Health Care",
+      "retrieved_at": "2026-12-21T19:12:37+00:00"
+    },
+    {
+      "security_id": 4271197,
+      "ticker": "NOMP",
+      "sector": "Промышленность",
+      "sector_gics": 20,
+      "en_sector": "Industrials",
+      "retrieved_at": "2026-12-21T19:12:37+00:00"
+    },
+    {
+      "security_id": 81953,
+      "ticker": "USBN",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:37+00:00"
+    },
+    {
+      "security_id": 6,
+      "ticker": "MSNG",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:37+00:00"
+    },
+    {
+      "security_id": 20681,
+      "ticker": "MRKY",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:38+00:00"
+    },
+    {
+      "security_id": 2477992,
+      "ticker": "SGZH",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:38+00:00"
+    },
+    {
+      "security_id": 420644,
+      "ticker": "TNSE",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:38+00:00"
+    },
+    {
+      "security_id": 5213082,
+      "ticker": "MOEK",
+      "sector": null,
+      "sector_gics": 0,
+      "en_sector": null,
+      "retrieved_at": "2026-12-21T19:12:38+00:00"
+    },
+    {
+      "security_id": 19632,
+      "ticker": "VTGK",
+      "sector": null,
+      "sector_gics": 0,
+      "en_sector": null,
+      "retrieved_at": "2026-12-21T19:12:38+00:00"
+    },
+    {
+      "security_id": 13855,
+      "ticker": "APTK",
+      "sector": "Потребительские товары повседневного спроса",
+      "sector_gics": 30,
+      "en_sector": "Consumer Staples",
+      "retrieved_at": "2026-12-21T19:12:38+00:00"
+    },
+    {
+      "security_id": 20346,
+      "ticker": "MRKS",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:38+00:00"
+    },
+    {
+      "security_id": 5161059,
+      "ticker": "ELMT",
+      "sector": "Потребительские товары выборочного спроса",
+      "sector_gics": 25,
+      "en_sector": "Consumer Discretionary",
+      "retrieved_at": "2026-12-21T19:12:38+00:00"
+    },
+    {
+      "security_id": 18425,
+      "ticker": "TGKJ",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:38+00:00"
+    },
+    {
+      "security_id": 20286,
+      "ticker": "MRKV",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:38+00:00"
+    },
+    {
+      "security_id": 5236074,
+      "ticker": "VSEH",
+      "sector": "Потребительские товары выборочного спроса",
+      "sector_gics": 25,
+      "en_sector": "Consumer Discretionary",
+      "retrieved_at": "2026-12-21T19:12:40+00:00"
+    },
+    {
+      "security_id": 81954,
+      "ticker": "VJGZ",
+      "sector": "Энергетика",
+      "sector_gics": 10,
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:40+00:00"
+    },
+    {
+      "security_id": 15544,
+      "ticker": "KMAZ",
+      "sector": "Промышленность",
+      "sector_gics": 20,
+      "en_sector": "Industrials",
+      "retrieved_at": "2026-12-21T19:12:40+00:00"
+    },
+    {
+      "security_id": 2819863,
+      "ticker": "RENI",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:40+00:00"
+    },
+    {
+      "security_id": 4577624,
+      "ticker": "ASTR",
+      "sector": "Информационные технологии",
+      "sector_gics": 45,
+      "en_sector": "Information Technology",
+      "retrieved_at": "2026-12-21T19:12:40+00:00"
+    },
+    {
+      "security_id": 82843,
+      "ticker": "AVAN",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:40+00:00"
+    },
+    {
+      "security_id": 5409975,
+      "ticker": "SBPL",
+      "sector": null,
+      "sector_gics": 0,
+      "en_sector": null,
+      "retrieved_at": "2026-12-21T19:12:40+00:00"
+    },
+    {
+      "security_id": 20717,
+      "ticker": "UKUZ",
+      "sector": "Энергетика",
+      "sector_gics": 10,
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:40+00:00"
+    },
+    {
+      "security_id": 542,
+      "ticker": "LSNGP",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:40+00:00"
+    },
+    {
+      "security_id": 5054442,
+      "ticker": "MBNK",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:40+00:00"
+    },
+    {
+      "security_id": 19651,
+      "ticker": "BELU",
+      "sector": "Потребительские товары повседневного спроса",
+      "sector_gics": 30,
+      "en_sector": "Consumer Staples",
+      "retrieved_at": "2026-12-21T19:12:41+00:00"
+    },
+    {
+      "security_id": 81360,
+      "ticker": "SELG",
+      "sector": "Материалы",
+      "sector_gics": 15,
+      "en_sector": "Materials",
+      "retrieved_at": "2026-12-21T19:12:41+00:00"
+    },
+    {
+      "security_id": 5288692,
+      "ticker": "NOLE",
+      "sector": null,
+      "sector_gics": 0,
+      "en_sector": null,
+      "retrieved_at": "2026-12-21T19:12:41+00:00"
+    },
+    {
+      "security_id": 20235,
+      "ticker": "MRKC",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:41+00:00"
+    },
+    {
+      "security_id": 83251,
+      "ticker": "VSYD",
+      "sector": "Промышленность",
+      "sector_gics": 20,
+      "en_sector": "Industrials",
+      "retrieved_at": "2026-12-21T19:12:41+00:00"
+    },
+    {
+      "security_id": 18684,
+      "ticker": "OGKB",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:41+00:00"
+    },
+    {
+      "security_id": 35238,
+      "ticker": "AQUA",
+      "sector": "Потребительские товары повседневного спроса",
+      "sector_gics": 30,
+      "en_sector": "Consumer Staples",
+      "retrieved_at": "2026-12-21T19:12:41+00:00"
+    },
+    {
+      "security_id": 491359,
+      "ticker": "SFIN",
+      "sector": "Финансы",
+      "sector_gics": 40,
+      "en_sector": "Financials",
+      "retrieved_at": "2026-12-21T19:12:41+00:00"
+    },
+    {
+      "security_id": 81917,
+      "ticker": "YAKG",
+      "sector": "Энергетика",
+      "sector_gics": 10,
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:41+00:00"
+    },
+    {
+      "security_id": 30,
+      "ticker": "MFGS",
+      "sector": "Энергетика",
+      "sector_gics": 10,
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:41+00:00"
+    },
+    {
+      "security_id": 5330685,
+      "ticker": "CENH",
+      "sector": null,
+      "sector_gics": 0,
+      "en_sector": null,
+      "retrieved_at": "2026-12-21T19:12:42+00:00"
+    },
+    {
+      "security_id": 6058619,
+      "ticker": "BAZA",
+      "sector": "Информационные технологии",
+      "sector_gics": 45,
+      "en_sector": "Information Technology",
+      "retrieved_at": "2026-12-21T19:12:42+00:00"
+    },
+    {
+      "security_id": 19724,
+      "ticker": "DVEC",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:42+00:00"
+    },
+    {
+      "security_id": 4553966,
+      "ticker": "SOFL",
+      "sector": "Информационные технологии",
+      "sector_gics": 45,
+      "en_sector": "Information Technology",
+      "retrieved_at": "2026-12-21T19:12:42+00:00"
+    },
+    {
+      "security_id": 6277102,
+      "ticker": "BTBR",
+      "sector": "Информационные технологии",
+      "sector_gics": 45,
+      "en_sector": "Information Technology",
+      "retrieved_at": "2026-12-21T19:12:42+00:00"
+    },
+    {
+      "security_id": 15844,
+      "ticker": "OMZZP",
+      "sector": "Промышленность",
+      "sector_gics": 20,
+      "en_sector": "Industrials",
+      "retrieved_at": "2026-12-21T19:12:42+00:00"
+    },
+    {
+      "security_id": 81758,
+      "ticker": "BANEP",
+      "sector": "Энергетика",
+      "sector_gics": 10,
+      "en_sector": "Energy",
+      "retrieved_at": "2026-12-21T19:12:42+00:00"
+    },
+    {
+      "security_id": 12983,
+      "ticker": "MGTSP",
+      "sector": "Коммуникационные услуги",
+      "sector_gics": 50,
+      "en_sector": "Communication Services",
+      "retrieved_at": "2026-12-21T19:12:42+00:00"
+    },
+    {
+      "security_id": 450432,
+      "ticker": "NKHP",
+      "sector": "Потребительские товары повседневного спроса",
+      "sector_gics": 30,
+      "en_sector": "Consumer Staples",
+      "retrieved_at": "2026-12-21T19:12:42+00:00"
+    },
+    {
+      "security_id": 20030,
+      "ticker": "KCHE",
+      "sector": "Коммунальные услуги",
+      "sector_gics": 55,
+      "en_sector": "Utilities",
+      "retrieved_at": "2026-12-21T19:12:42+00:00"
+    }
+  ],
+  "next_cursor": "eyJxdWVyeSI6IjAzMTU0ZTE0YzA5YTczM2EwOGJmZDAxODJiZTM3MzM4OTRjZGIyMTk2MWYzMDQ5ZjBlN2RhMTRhNzRlZTFhNmMiLCJvZmZzZXQiOjEzMH0:1xfioM:r_mHEUJzMBWSXGbtAYcgeyLiMpvZlrstsM7HniykFQI"
+}
