@@ -112,3 +112,18 @@ python -m portfolio_engine.fundamentals.portfolio_readiness --state /tmp/portfol
 Допустим аргумент --market с путём к current_market_cycle.json из успешного запуска portfolio-research-scheduled.yml. Без аргумента используется датированный снимок. После 24 часов макроконтекст исключается. При несовпадении источника, ИНН или состава групп следует проверить новый снимок до возобновления расчётов. Перед повторным использованием отчёта убедиться в доверенном происхождении файла. Результат записывается атомарно. В нём нет книги, токенов, команд брокеру или сырых новостей.
 
 В GitHub Actions задание linked в portfolio-readiness.yml берёт финансовую ветку и последний успешный рыночный артефакт main. Работает на push соответствующих путей исследовательской ветки. Задержка расписания не меняет момент наблюдения. Кеш аналитики хранится отдельно от первичных данных. Снимок и SHA состояния доступны 30 дней в linked-readiness. При исчезновении артефакта можно провести офлайн-проверку по сохранённым данным. Перенос в main и новое расписание не выполнялись.
+
+## Сверка нормализованных документов и годовые сценарии
+Из корня проекта требуется Python, pdftotext и зависимости cashflows. Первый аргумент — progress.json ветки состояния. Кеш disclosure остаётся локальным. Обновить readiness с текущим реестром, если появились новые записи. Для проверки только новых документов можно передать копию readiness с отбором documents по archive_status=pending и объединить выход по ключу документа после проверки. Ниже полное восстановление при потере индекса.
+
+```bash
+python -c 'from portfolio_engine.fundamentals.integrated_issuer_research import audit_archive; print(audit_archive("../lt-state/progress.json","docs/portfolio/data/readiness.json","/tmp/lt-disclosure","/tmp/audit.json"))'
+```
+
+Сверить список документов и статусы с data/archive-audit.json перед заменой. Функция работает без сети. При отсутствии байтов восстановить файл по source.url через disclosure.Cache и проверить SHA-256. Не назначать статус вручную. После сохранения индекса выполнить
+
+```bash
+python -m portfolio_engine.fundamentals.portfolio_readiness --state ../lt-state/progress.json --output docs/portfolio/data/readiness.json
+```
+
+Проверить counts.replayed_documents, verified_scope_issuers и projected_issuers отдельно. Путь до сценариев — issuers[ИНН].analysis.projection. Исходные файлы в sources находятся в portfolio_engine/fundamentals или portfolio_engine/data. Для RTKM ссылка на книгу и строки хранятся в analysis.forecast. Исходные PDF связаны по annual_pdf с documents той же группы. При смене документа статус pending сохраняется до новой сверки. Планировщик не получает локальный архив автоматически.
