@@ -300,7 +300,7 @@ jobs:
                   try: critic.validate_review({"reviews":entry},items)
                   except (ValueError,TypeError,KeyError): entry=None
               status="cached" if entry else "not_reviewed"
-              if not entry and attempted<1 and os.getenv("GIGACHAT_CREDENTIALS"):
+              if not entry and attempted<5 and os.getenv("GIGACHAT_CREDENTIALS"):
                   attempted+=1
                   try:
                       entry,status=critic.critic(items,structured=False)
