@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:51:54+00:00",
+  "offset": 130,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjE0MH0:1xfiUE:SIQDJIX_gO1BlvrVOOqdo2xh8xk7019n3YhAjGNAwVc",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 5768527,
+        "ticker": "DGIT",
+        "name": "АО \"ДиМ\"",
+        "slug": "MOEX:DGIT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 21355246885,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 4164144,
+        "ticker": "ELFV",
+        "name": "ПАО \"ЭЛ5-Энерго\"",
+        "slug": "MOEX:ELFV",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 20332255945,
+      "pe_ratio": 2.96,
+      "roe": 9,
+      "fcf": 12268011000,
+      "price_fcf": 1.43,
+      "net_debt": 32860952000,
+      "netdebt_ebitda": 2.05,
+      "revenue": 108454311000,
+      "net_income": 6735825000
+    },
+    {
+      "asset": {
+        "security_id": 5348758,
+        "ticker": "DATA",
+        "name": "ПАО \"Группа Аренадата\"",
+        "slug": "MOEX:DATA",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 20306976784,
+      "pe_ratio": 6.47,
+      "roe": 93.05,
+      "fcf": 3493148000,
+      "price_fcf": 6.01,
+      "net_debt": -1573024000,
+      "netdebt_ebitda": -0.43,
+      "revenue": 10380400000,
+      "net_income": 3528604000
+    },
+    {
+      "asset": {
+        "security_id": 465236,
+        "ticker": "RNFT",
+        "name": "ПАО НК \"РуссНефть\"",
+        "slug": "MOEX:RNFT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 20235456000,
+      "pe_ratio": 0.72,
+      "roe": 17.79,
+      "fcf": 5066000000,
+      "price_fcf": 3.97,
+      "net_debt": 113031000000,
+      "netdebt_ebitda": 2.62,
+      "revenue": 219084000000,
+      "net_income": 27900000000
+    },
+    {
+      "asset": {
+        "security_id": 16783,
+        "ticker": "RTSB",
+        "name": "ПАО \"ТНС энерго Ростов-на-Дону\"",
+        "slug": "MOEX:RTSB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 19630966692,
+      "pe_ratio": 5.59,
+      "roe": 41.9,
+      "fcf": 1827470000,
+      "price_fcf": 11.53,
+      "net_debt": -7315109000,
+      "netdebt_ebitda": -1.55,
+      "revenue": 70774598000,
+      "net_income": 3768591000
+    },
+    {
+      "asset": {
+        "security_id": 15722,
+        "ticker": "JNOS",
+        "name": "ПАО \"Славнефть-ЯНОС\"",
+        "slug": "MOEX:JNOS",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 19343258955,
+      "pe_ratio": 3.66,
+      "roe": 6.28,
+      "fcf": 14418000000,
+      "price_fcf": 1.59,
+      "net_debt": 27630000000,
+      "netdebt_ebitda": 2.02,
+      "revenue": 46816000000,
+      "net_income": 6259000000
+    },
+    {
+      "asset": {
+        "security_id": 74549,
+        "ticker": "MSTT",
+        "name": "ПАО \"МОСТОТРЕСТ\"",
+        "slug": "MOEX:MSTT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 18866106175,
+      "pe_ratio": -369.59,
+      "roe": 0.96,
+      "fcf": 5373000,
+      "price_fcf": 3603.2,
+      "net_debt": -2325172000,
+      "netdebt_ebitda": 9.13,
+      "revenue": 6899200000,
+      "net_income": 50031000
+    },
+    {
+      "asset": {
+        "security_id": 20321,
+        "ticker": "RKKE",
+        "name": "ПАО \"РКК \"Энергия\"",
+        "slug": "MOEX:RKKE",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 18088921180,
+      "pe_ratio": -30.51,
+      "roe": 33.48,
+      "fcf": 3236184000,
+      "price_fcf": 5.66,
+      "net_debt": 10348598000,
+      "netdebt_ebitda": 6.28,
+      "revenue": 24178900000,
+      "net_income": -603362000
+    },
+    {
+      "asset": {
+        "security_id": 2868451,
+        "ticker": "SPBE",
+        "name": "ПАО \"СПБ Биржа\"",
+        "slug": "MOEX:SPBE",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 17694808412,
+      "pe_ratio": 34.65,
+      "roe": 2.59,
+      "fcf": 771868000,
+      "price_fcf": 23.82,
+      "net_debt": -32911834000,
+      "netdebt_ebitda": null,
+      "revenue": 3171470000,
+      "net_income": 573890000
+    },
+    {
+      "asset": {
+        "security_id": 19916,
+        "ticker": "KBSB",
+        "name": "ПАО \"ТНС энерго Кубань\"",
+        "slug": "MOEX:KBSB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 17386965120,
+      "pe_ratio": 3.15,
+      "roe": 39.82,
+      "fcf": 3840358000,
+      "price_fcf": 4.54,
+      "net_debt": -11969463000,
+      "netdebt_ebitda": -1.96,
+      "revenue": 90987760000,
+      "net_income": 5541823000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
