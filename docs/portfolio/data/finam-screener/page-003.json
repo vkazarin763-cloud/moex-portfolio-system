@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:49:58+00:00",
+  "offset": 30,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjQwfQ:1xfiSM:d7_m6e_VHlIuFcP_acjMrdcnJHvfCNPIo1YV3uYVRXI",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 20708,
+        "ticker": "FESH",
+        "name": "ПАО \"ДВМП\"",
+        "slug": "MOEX:FESH",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 212490000000,
+      "pe_ratio": -67.29,
+      "roe": -2.51,
+      "fcf": 9489000000,
+      "price_fcf": 22.16,
+      "net_debt": 25460000000,
+      "netdebt_ebitda": 0.85,
+      "revenue": 175949000000,
+      "net_income": -3842000000
+    },
+    {
+      "asset": {
+        "security_id": 2883636,
+        "ticker": "LENT",
+        "name": "МКПАО \"Лента\"",
+        "slug": "MOEX:LENT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 210977073343,
+      "pe_ratio": 7.43,
+      "roe": 19.36,
+      "fcf": 39466000000,
+      "price_fcf": 5.51,
+      "net_debt": 289181000000,
+      "netdebt_ebitda": 13.86,
+      "revenue": 1330036000000,
+      "net_income": 29261000000
+    },
+    {
+      "asset": {
+        "security_id": 20266,
+        "ticker": "HYDR",
+        "name": "ПАО \"РусГидро\"",
+        "slug": "MOEX:HYDR",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 208519135155,
+      "pe_ratio": 1.39,
+      "roe": 21.25,
+      "fcf": -81710000000,
+      "price_fcf": -2.77,
+      "net_debt": 833642000000,
+      "netdebt_ebitda": 2.82,
+      "revenue": 740610000000,
+      "net_income": 166204000000
+    },
+    {
+      "asset": {
+        "security_id": 16782,
+        "ticker": "MAGN",
+        "name": "ПАО \"ММК\"",
+        "slug": "MOEX:MAGN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 201361426600,
+      "pe_ratio": -5.48,
+      "roe": -6.13,
+      "fcf": -2682000000,
+      "price_fcf": 15.29,
+      "net_debt": 35044000000,
+      "netdebt_ebitda": -1.27,
+      "revenue": 578661000000,
+      "net_income": -39581000000
+    },
+    {
+      "asset": {
+        "security_id": 15547,
+        "ticker": "IRKT",
+        "name": "ПАО \"Яковлев\"",
+        "slug": "MOEX:IRKT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 189928166874,
+      "pe_ratio": 56.81,
+      "roe": 2.85,
+      "fcf": 17637848000,
+      "price_fcf": 2.63,
+      "net_debt": 5197000000,
+      "netdebt_ebitda": 0.4,
+      "revenue": 209718564000,
+      "net_income": 3423000000
+    },
+    {
+      "asset": {
+        "security_id": 929597,
+        "ticker": "ENPG",
+        "name": "МКПАО \"ЭН+ ГРУП\"",
+        "slug": "MOEX:ENPG",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 174373806163,
+      "pe_ratio": 2.78,
+      "roe": 5.39,
+      "fcf": 498000000,
+      "price_fcf": 4.36,
+      "net_debt": 11960000000,
+      "netdebt_ebitda": 3.42,
+      "revenue": 18871000000,
+      "net_income": 807000000
+    },
+    {
+      "asset": {
+        "security_id": 81757,
+        "ticker": "BANE",
+        "name": "ПАО АНК \"Башнефть\"",
+        "slug": "MOEX:BANE",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 170023462350,
+      "pe_ratio": 4,
+      "roe": 5.1,
+      "fcf": 67770000000,
+      "price_fcf": 2.91,
+      "net_debt": 129974000000,
+      "netdebt_ebitda": 0.86,
+      "revenue": 1001844000000,
+      "net_income": 46643000000
+    },
+    {
+      "asset": {
+        "security_id": 2101210,
+        "ticker": "FLOT",
+        "name": "ПАО \"Совкомфлот\"",
+        "slug": "MOEX:FLOT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 167555819715,
+      "pe_ratio": 13.46,
+      "roe": 3.21,
+      "fcf": 279035000,
+      "price_fcf": 5.74,
+      "net_debt": 418514000,
+      "netdebt_ebitda": 0.67,
+      "revenue": 1944412000,
+      "net_income": 158278000
+    },
+    {
+      "asset": {
+        "security_id": 17086,
+        "ticker": "MGNT",
+        "name": "ПАО \"Магнит\"",
+        "slug": "MOEX:MGNT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 163720591807,
+      "pe_ratio": -4.23,
+      "roe": -29.65,
+      "fcf": -26117903000,
+      "price_fcf": -6.62,
+      "net_debt": 1138595617000,
+      "netdebt_ebitda": 3.48,
+      "revenue": 3723189819000,
+      "net_income": -41275776000
+    },
+    {
+      "asset": {
+        "security_id": 6337578,
+        "ticker": "EVRZ",
+        "name": "ПАО \"ЕВРАЗ\"",
+        "slug": "MOEX:EVRZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 160063293693,
+      "pe_ratio": null,
+      "roe": 33.18,
+      "fcf": 1578000000,
+      "price_fcf": null,
+      "net_debt": 3153000000,
+      "netdebt_ebitda": 0.58,
+      "revenue": 15405000000,
+      "net_income": 1901000000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
