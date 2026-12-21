@@ -102,3 +102,165 @@ def linked_forecast(card):
     if [v["projected"] for v in result["scenarios"]]!=[v["projected"] for v in f["scenarios"]]:
         raise ValueError("Forecast snapshot mismatch")
     return dict(f,scenarios=result["scenarios"])
+
+
+def projection_inputs(ticker):
+    from .valuation_engine import LEDGERS
+    if ticker not in LEDGERS and ticker != "RTKM":
+        return {}
+    root = Path(__file__).parent
+    files = [root.parent/"data/research_baseline_2026_12_19.json"]
+    if ticker in LEDGERS:
+        files.append(root/(LEDGERS[ticker][0]+"_2026_12_20.json"))
+    if ticker == "X5":
+        files.extend(root/(name+".json") for name in (
+            "x5_consolidated_cashflow_2026_06_30","x5_cashflow_forward_scenarios",
+            "x5_debt_research_2026_06_30","x5_share_basis_reconciliation_2026_12_20"))
+    return {f.name:sha256(f.read_bytes()).hexdigest() for f in files}
+
+
+def annual_bridge(card, documents, forecast, inputs):
+    """Fixed 12-month experiments. Never feed projected metrics into valuation approval."""
+    from decimal import Decimal as D
+    from .operating_factor_diagnostics import financing
+    if not inputs:
+        return None
+    t = card["ticker"]
+    root = Path(__file__).parent
+    out = dict(research_only=True, eligible=False, sources=inputs, cases=[], outstanding=None,
+               horizon_months=12, as_of="2026-12-20")
+    if t == "RTKM":
+        out.update(unit=forecast["unit"], end=forecast["forecast_period_end"],
+                   blocker="unreconciled debt and class rights", cases=forecast["scenarios"],
+                   sources={"workbook":forecast["source_sha256"]}, basis=forecast["basis_period_end"])
+        return out
+    baseline, *files = inputs
+    profile = next((p for p in json.loads((root.parent/"data"/baseline).read_bytes())["profiles"]
+                    if p["ticker"] == t), None)
+    data, *extra = [json.loads((root/f).read_bytes()) for f in files]
+    if any(d["ticker"] != t for d in [data,*extra]):
+        raise ValueError("issuer mix")
+    classes = {c["isin"]:int(c["issued_shares"]) for c in profile["market"]["share_classes"]}
+    if len(classes)!=len(profile["market"]["share_classes"]) or min(classes.values())<=0:
+        raise ValueError("ambiguous issued classes")
+    out["issued_by_isin"] = classes
+    dossier = profile["financial_evidence"].get("integrated_dossier")
+    base = {}
+    if dossier:
+        out["issuer_ordinary"] = dossier["capital"]["issuer_issued_ordinary"]
+        out["ordinary_minus_exchange"] = str(D(str(out["issuer_ordinary"]))-sum(classes.values())) if len(classes)==1 else None
+        series = dossier["ttm"]
+        if series["period_end"] != card["financial_period_end"]:
+            raise ValueError("period mismatch")
+        for r in series["metrics"]:
+            v = r["inputs"]
+            if v["method"] not in ("bridge","disjoint_periods") or v["metric"]!=r["metric"]:
+                raise ValueError("unsupported TTM method")
+            tail = D(str(v["fy"]))-D(str(v["prior_ytd"])) if v["method"]=="bridge" else D(str(v["prior_tail"]))
+            total = tail + D(str(v["current_ytd"]))
+            if total != D(str(r["ttm"])) or r["unit"] != ("million USD" if t=="PLZL" else "billion RUB"):
+                raise ValueError("TTM mismatch "+t)
+            base[r["metric"]] = float(total)
+    out.update(ttm=base, basis=card["financial_period_end"], end="2027-09-30",
+               unit="million RUB", blocker="unverified group and capital basis")
+    def add(assumptions, **outputs):
+        out["cases"].append(dict(assumptions=assumptions, projected={k:round(x,6) for k,x in outputs.items()}))
+
+    if t == "SBER":
+        book = data["actual"]["book_value_per_share_rub"]
+        out.update(unit="RUB per share", opening_book=book, blocker="risk costs, regulatory capital and class rights")
+        for s in data["scenarios"]:
+            earnings = book*s["annual_model_roe_pct"]/100
+            dividend = earnings*s["annual_payout_pct"]/100
+            add(s, earnings_proxy=earnings, payout_proxy=dividend, closing_book=book+earnings-dividend)
+    elif t == "MTSS":
+        out.update(unit="billion RUB", blocker="bank flows and disposal profit not separated")
+        for i in (-1,0,1):
+            revenue = base["revenue"]*(1+i*.05)
+            op = revenue*(base["oibda"]/base["revenue"]+i*.01)
+            add(dict(revenue_change_pct=i*5, margin_pp=i, net_debt_constant=data["actual"]["net_debt"]),
+                revenue=revenue, oibda=op, net_debt_to_oibda=data["actual"]["net_debt"]/op)
+    elif t == "PLZL":
+        out.update(unit="million USD", end="2027-12-31", basis="2027 normalized sales assumption",
+                   blocker="TCC excludes taxes, overhead, working capital and financing")
+        for s in data["assumptions"]["scenarios"]:
+            volume = s["sales_million_oz"]
+            spread = volume*(s["gold_usd_oz"]-s["tcc_usd_oz"])
+            add(s, sales=volume*s["gold_usd_oz"], gross_mine_spread=spread,
+                spread_after_capex=spread-s["capex_million_usd"], gross_delta_per_100_usd_oz=volume*100)
+    elif t == "X5":
+        cash, shocks, debt, capital = extra
+        issued = classes[capital["isin"]]
+        counts = {r["implied_count"] for r in capital["dividends"]["rows"]
+                  if r["per_share_rub"]*r["implied_count"]==r["total_rub"]}
+        if (issued != capital["issued"]["count"] or counts != {issued-capital["difference"]}
+                or len(capital["dividends"]["rows"])!=2 or len({r["record_date"] for r in capital["dividends"]["rows"]})!=2
+                or any(r["implied_count"]*r["per_share_rub"]!=r["total_rub"] for r in capital["dividends"]["rows"])):
+            raise ValueError("X5 capital bridge")
+        if (cash["basis"]!="consolidated IFRS including IFRS16" or
+                cash["fields"]!=["operating_cash_flow","ppe_and_initial_direct_rou_costs","intangible_purchases","lease_principal"]
+                or shocks["base_period_end"]!="2026-06-30" or shocks["unit"]!="million RUB"):
+            raise ValueError("X5 basis")
+        rows = cash["rows"]
+        amounts = [a-b+c for a,b,c in zip(rows["FY2025"],rows["H12025"],rows["H12026"],strict=True)]
+        d = debt["current"]
+        if (amounts != cash["ttm"] or d["short"]+d["long"]!=d["total"]
+                or cash["unit"]!=debt["unit"] or cash["unit"]!=out["unit"]):
+            raise ValueError("X5 bridge")
+        cfo,ppe,ia,lease = amounts
+        out.update(basis="2026-06-30", end="2027-06-30", dividend_count=counts.pop(),
+                   gap=capital["difference"], net_borrowings_ex_lease=d["total"]-d["cash"],
+                   ttm=dict(zip(cash["fields"],amounts,strict=True)), blocker="treasury holdings and financing")
+        for s in shocks["rows"]:
+            factor = 1+s["outflow_change_pct"]/100
+            flow = cfo*(1+s["ocf_change_pct"]/100)
+            residual = flow-(ppe+ia+lease)*factor
+            if abs(residual-s["residual_million_rub"])>.001:
+                raise ValueError("X5 cash mismatch")
+            add({k:s[k] for k in ("id","ocf_change_pct","outflow_change_pct")}, cfo=flow,
+                purchases=(ppe+ia)*factor, lease=lease*factor, residual=residual)
+            out["cases"][-1]["full_year_short_debt_repricing"] = financing(d["short"],round(residual,5))
+    else:
+        matches = [d for d in documents if d.get("archive_status")=="reproduced"
+                   and d["year"]==2025 and d["months"]==12 and "cfo" in d["normalized"]]
+        if len(matches)!=1 or matches[0]["normalized"]["cfo"]["currency"]!="RUB":
+            out["blocker"]="FY25 cash source not unique or not reproduced"
+            return out
+        out["annual_pdf"] = matches[0]["pdf"]
+        fy = {k:int(v["amount"])/1e6 for k,v in matches[0]["normalized"].items()}
+        a,i = data["annual"],data["interim"]
+        if (a["unit"]!="million RUB" or a["period_end"]!="2025-12-31" or
+                i["period_end"]!=("2026-06-30" if t=="NVTK" else "2026-09-30")):
+            raise ValueError("cash flow basis")
+        if t=="NVTK":
+            if i["unit"]!=a["unit"] or i["prior_period_end"]!="2025-06-30":
+                raise ValueError("NVTK interim basis")
+            out["end"]="2027-06-30"
+            if (fy["cfo"]!=a["ocf"] or a["ocf"]+i["ocf"]-i["prior_ocf"]!=round(base["operating_cash_flow"]*1000)
+                    or a["capex"]+i["capex"]-i["prior_capex"]!=round(base["cash_capex"]*1000)):
+                raise ValueError("NVTK bridge")
+            out["unit"]="billion RUB"
+            for s in data["scenarios"]:
+                cfo = base["operating_cash_flow"]*(1+s["ocf_change_pct"]/100)
+                capex = base["cash_capex"]*(1+s["capex_change_pct"]/100)
+                add(s,cfo=cfo,capex=capex,residual=cfo-capex,
+                    net_debt_before_distributions_other_flows=i["net_debt"]/1000-cfo+capex)
+        else:
+            if not {"revenue","cash_capex","fcf_proxy"}<=fy.keys() or fy["revenue"]!=a["revenue"]:
+                out["blocker"]="unmatched annual revenue or capex"
+                return out
+            flow = fy["cfo"]+i["ocf_million_rub"]-i["prior_ocf_million_rub"]
+            capex = fy["cash_capex"]+i["capex_million_rub"]-i["prior_capex_million_rub"]
+            f = data["assumptions"]["hypothetical_after_tax_cash_pass_through_pct"]/100
+            out.update(ttm_cash_million_rub=dict(cfo=flow,capex=capex),ttm_unit="billion RUB",
+                       annual_proxy_minus_issuer_fcf=fy["fcf_proxy"]-a["issuer_fcf"],
+                       blocker="interim columns and issuer FCF definition pending reconciliation")
+            for s in data["assumptions"]["scenarios"]:
+                delta = (a["fertilizer_product_revenue"]*s["fertilizer_revenue_change_pct"]
+                         -a["sulfur_and_sulfuric_acid"]*s["sulfur_cost_change_pct"]
+                         -a["other_raw_materials"]*s["other_raw_cost_change_pct"])/100
+                ocf = flow+delta*f-s["other_incremental_cash_drain_million_rub"]
+                cost = capex+s["additional_cash_capex_million_rub"]
+                add(dict(s,pass_through=f, exposure_year=2025), cfo=ocf, capex=cost, residual=ocf-cost,
+                    operating_delta=delta)
+    return out

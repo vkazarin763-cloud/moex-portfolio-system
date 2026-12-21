@@ -179,23 +179,28 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
         if archived["ticker"] not in cards[rebuilt["issuer_key"]]["tickers"] or rebuilt["values"]!=archived["values"]:
             raise ValueError("TTM revision")
         ttm.append(rebuilt)
+    from .annual_cash_forecast import projection_inputs, annual_bridge
     assembled=[]
     reports={}
     old=(previous or {}).get("issuers",{})
     root=Path(__file__).parent
-    dependencies=sorted(root.glob("*_2026_12_20.json"))+sorted(root.glob("*.py"))
+    dependencies=sorted(root.glob("*.py"))+[root/"ydex_valuation_reference_2026_12_20.json",
+                                           root.parent/"data/public_research_checkpoint_2026_12_20.json"]
     engine=sha256(b"".join(sha256(f.read_bytes()).digest() for f in dependencies)).hexdigest()
     reused=0
     for k,c in cards.items():
         tickers=c["tickers"]
         sector=c["sector"] or next((sectors[t] for t in tickers if t in sectors),None)
         evidence=docs.get(k,[])
-        digest=sha256(json.dumps([engine,sector,c,evidence],sort_keys=True).encode()).hexdigest()
+        inputs=projection_inputs(c["ticker"])
+        digest=sha256(json.dumps([engine,sector,c,evidence,inputs],sort_keys=True).encode()).hexdigest()
         if old.get(k,{}).get("revision")==digest:
             analysis=old[k]["analysis"]
             reused+=1
         else:
             analysis=integrate(c,evidence,sector)
+            if inputs:
+                analysis["projection"]=annual_bridge(c,evidence,analysis["forecast"],inputs)
         forecast=analysis["forecast"]
         research=dict(c,sector=sector,annual_cash_research=forecast,
                       valuation=dict(c["valuation"],scenarios=analysis["conditional"]),
@@ -259,6 +264,7 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
                 normalized_documents=sum(bool(d.get("normalized")) for ds in docs.values() for d in ds),
                 ttm=len(ttm),sector_routes=sum(bool(r["sector"]) for r in reports.values()),
                 cash_diagnostics=sum(bool(r["analysis"]["annual_cash_diagnostic"]) for r in reports.values()),
+                projected_issuers=sum(bool(r["analysis"].get("projection",{}).get("cases")) for r in reports.values()),
                 annual_forecasts=sum(bool((r["analysis"]["forecast"] or {}).get("scenarios")) for r in reports.values()),
                 conditional=sum(any(v.get("shocks") for v in r["discount"]) for r in reports.values()),
                 reviewed_returns=sum(r["expected_return"] is not None for r in checks),cached=reused)

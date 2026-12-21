@@ -61,3 +61,23 @@ class LinkedCycle(unittest.TestCase):
         self.assertIsNone(check()["expected_return"])
         f.news["watch"]=["SBER"]
         self.assertIn("news_review",check()["blocked"])
+
+    def test_driver_bridges_and_revision(self):
+        report=cycle(self.state,self.models,self.now)
+        projections={r["tickers"][0]:r["analysis"]["projection"] for r in report["issuers"].values()
+                     if "projection" in r["analysis"]}
+        self.assertEqual(set(projections),set("NVTK X5 SBER PHOR PLZL MTSS RTKM".split()))
+        self.assertTrue(all(not p["eligible"] and p["outstanding"] is None for p in projections.values()))
+        self.assertEqual(projections["PLZL"]["ordinary_minus_exchange"],"0.06")
+        self.assertEqual(projections["X5"]["gap"],25575922)
+        self.assertEqual(projections["X5"]["cases"][1]["projected"]["residual"],65084)
+        self.assertEqual(projections["MTSS"]["ttm"]["oibda"],309.8)
+        self.assertEqual(projections["SBER"]["cases"][1]["projected"]["closing_book"],440.3425)
+        self.assertEqual(projections["NVTK"]["cases"][1]["projected"]["residual"],314.334)
+        self.assertEqual(projections["PHOR"]["annual_proxy_minus_issuer_fcf"],4390)
+        record=next(v for v in self.state["progress"].values() if v["ticker"]=="NVTK" and v["year"]==2025)
+        record["observations"]["cfo"]["value"]+=1
+        updated=cycle(self.state,self.models,self.now,previous=report)
+        self.assertEqual(updated["counts"]["cached"],216)
+        self.assertEqual(updated["issuers"][record["issuer"]]["analysis"]["projection"]["cases"],[])
+        self.assertEqual(updated["counts"]["complete_forecasts"],0)

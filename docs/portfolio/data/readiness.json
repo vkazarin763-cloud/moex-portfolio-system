@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-21T15:16:56.801039+00:00",
+ "as_of": "2026-12-21T16:18:20.247721+00:00",
  "blocks": {
   "events_not_verified": 259,
   "financial_validation": 259,
@@ -23,13 +23,16 @@
   "normalized_issuers": 60,
   "operating_cases": 12,
   "overlay_issuers": 22,
+  "projected_issuers": 7,
   "quarterly": 191,
+  "replayed_documents": 88,
   "repricings": 48,
   "reviewed_returns": 0,
   "scenarios": 16,
   "sector_routes": 29,
   "shares": 260,
   "ttm": 5,
+  "verified_scope_issuers": 0,
   "verified_valuations": 0
  },
  "issuers": {
@@ -146,7 +149,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c7a949bc0c7bc4877782aa713f6e524a6487434fe9e8d639ae68049cd0db709d",
+   "revision": "5dc6fd7b3c5e25be3aff365eeafd8985f5384ba15994f520749e845ae3fa7a0d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -272,7 +275,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "86262d6c5f860d9f8e837a0c3e74bb31456ae39f8421eb3ac3b2cdbe51fd8369",
+   "revision": "365d53f8055b8c098504c3a5a964e3726e66cb273999bf250d5de6d2982fda26",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -325,6 +328,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:0274018377/2025/1923147",
      "months": 12,
@@ -451,7 +455,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "89282036446cd34c6fe5dc1b1c49d920cbeeb274ddd6dc27b68889e7f78638bb",
+   "revision": "ceccba70dda70c82215ad4d241d0e7c22f7cebc852ed500a65506cbb00e6ca4f",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -555,7 +559,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "31e3982fa81443413df58b57f4defdff760e537b853172cd898025b22290a355",
+   "revision": "831f2e929123bcfb4e771c4b74280623522037ddc4bbcee8a47a2eb50afb50b8",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -677,7 +681,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "8b4e0f0c68309163e846454d0ab7cfc17adb5efd6716ff24c20f882e62f18ad3",
+   "revision": "055fe4b2dfe66735011772ff9360019be7f418f3f3e7ef4842d4ecf3b2125ad2",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -819,7 +823,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "2cdf30f93575a789bf04e3ad07df83f16f651e993261664b6fa535b0901164ba",
+   "revision": "3d3492ec711f33183268e45136f4ae4ff0fce3106ea53d54e8a358ee8c4ba450",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -952,7 +956,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "026e1803700152585b9d7f935d0bed2bba2a06dde3a89b8e012ee47d5345e6d6",
+   "revision": "1ecb1652222f5bf3b40c0929b969cab6145554c49f7a233a94644c55f384019a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -1080,7 +1084,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "5a45d5639386a61eb11cb6193b143ea4bdd6dd82bf18307155af662f6cbd50a2",
+   "revision": "74fa34366efa33aa565af48d2cd828e7d67591d055069ca46dd6fe11a60d01d7",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -1116,6 +1120,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:1402047184/2024/1874143",
      "months": 12,
@@ -1137,6 +1142,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:1402047184/2025/1924224",
      "months": 12,
@@ -1221,7 +1227,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "fa359a547013f8d42183bc77313b4d80c4fa1406b2c8a07162f81f9da711a237",
+   "revision": "7865ae67ed83f8fdf0c0705df10ad7c9203b5e4389a14ae7ed4c8c9f71702a38",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -1273,6 +1279,7 @@
      "year": 2025
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1943141",
      "months": 6,
@@ -1351,7 +1358,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "868b006a7e307c6b726e3bb6a3a6631c9efcfb98cba66cb2632084c1cd28126e",
+   "revision": "2aaf9114e1dbcff81baa8b5ea11f36ed3f5205bbc571e726fdc006c9314242ae",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -1489,7 +1496,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "5ae0770839e0709b66ebf09f98654fd99991f12ff0f6c7464d956d4b20eacc94",
+   "revision": "d29dcd242dcf082463073bd3b653ae10be028fa8fd3003fdf7c456ff02a9c5ac",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -1613,7 +1620,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "91aaaa11631bb5528870b9d81ce310e113b9f86ac28b87fe3cda0ba78bbf08b2",
+   "revision": "2985b05f5c8c67407f8e4c373807ebfdad9e1c3b52e6ae7f922aecf24f13094a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -1700,6 +1707,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:1644003838/2025/1916361",
      "months": 12,
@@ -1825,7 +1833,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "b207e2a6f52d948ae6c56564a8531b91588b8a876e278e4e10b0b1d41a54c0cf",
+   "revision": "4f646cd099010ac13c648ea9c4efa657c0048753331f52f55ce8934349c5e10f",
    "sector": "oil_gas",
    "source_period": null,
    "tickers": [
@@ -1862,6 +1870,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:1650032058/2025/1922136",
      "months": 12,
@@ -1952,7 +1961,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "043febb6c7a01ae3948360e32dde920c67a2b1d30cdfe5b745e44901312867c6",
+   "revision": "865e144c3dad0e08bdbd1feb7856dbbcf573f94cd67e1f92099243157ff43f2b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -1988,6 +1997,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:1651000010/2024/1871684",
      "months": 12,
@@ -2033,6 +2043,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:1651000010/2025/1917321",
      "months": 12,
@@ -2147,7 +2158,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "b1cf40e6f1c3aac6f2f2fb8f59a82cf8ea03116d823fed3f64edb6567a491548",
+   "revision": "13f4bc4111298651fe4b5aeb8c549fc8261ade42083ed89559236ea928bb61e6",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -2269,7 +2280,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "109259673ba70719912d4c68f1f1b02f33202ffedd12a2b38800b6397e3b14ac",
+   "revision": "f3195ce9e6bf355c30283a77e4e7d6b50f620d9eafb67db5522e960a906978c5",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -2305,6 +2316,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:1658008723/2024/1872218",
      "months": 12,
@@ -2419,7 +2431,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "6fa3d1e097884459dbe142a5eb445d69a39a149987d341be633b7606de42169c",
+   "revision": "dbcf1a18968ee33a81e229f8a77e74095702c5bd847528bc9193d9da4dc5dfa9",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -2512,7 +2524,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "7f8443778fc016bfdf798ab06244f5edbe37babcae79487905688a2da0ba1ac6",
+   "revision": "33ae6ed28958f70df134c3ba62f75321ae9362ca06984e83231c4b6c30a96780",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -2637,7 +2649,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "07657b50438b3f877a19e119cb5410123bbefa6d84dec5d3eabf595d090b21c1",
+   "revision": "341ddde0c8807f2103365259d4150c508db75bfe1e9089e589b0aef5bf421cc6",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -2770,7 +2782,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "5cdc7ce927fab6b1f5801f90acb03caae3470e4d618fd9b741d78027aa9cb863",
+   "revision": "59b77110242a9c11882d4fbc500ca94a18c5b78c4942d4411ebff3856e1b4a4f",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -2822,6 +2834,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:2124009521/2025/1923719",
      "months": 12,
@@ -2930,7 +2943,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3cdaf25f0399e80bd8f92b52543b318429a16da506b0ce5ef2c15d6d9bde139d",
+   "revision": "88b2a7864f680b0b05e9da3b763912ad5378d3044158955dc1f5cfb0ec425d9e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -3051,7 +3064,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f90106f2634e93770cd30e4f741cfadce7dbd12452c7f61ef4a5eb414ee98dd7",
+   "revision": "8bda5fe937d55b0dab2a3263869ae943b3e760ca341bf607c7609bf8299facd1",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -3087,6 +3100,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:2309085638/2024/1877966",
      "months": 12,
@@ -3168,6 +3182,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:2309085638/2025/1925487",
      "months": 12,
@@ -3288,7 +3303,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "6cd18127bc8d4d0026e78c66cec5cb99cc4d0af8409d8f7fb48d57edfac793bb",
+   "revision": "f843c499c1c014faba7bfa5a4f3e795c4dfc608672a96eca7773b9c4809f50f5",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -3413,7 +3428,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "28a31da2f48b67eec910904a7fbfe2c510031edf9998ebd51b2768a0aa2b245a",
+   "revision": "540dd3d04a998086f4d71cc9d0f701e3b27b78db17903fe2cb5d0b4d88bbda22",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -3539,7 +3554,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "bed7d195ab759e768dce341c271e682c8479a8edbadf3f6c59b92d9dfa52d1ef",
+   "revision": "6745bdc3c9db1cfb78d7ea35345869e453167df2a940edde297389eba4ca2dfd",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -3689,7 +3704,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "89b96771890fe118f8c4ab68474f3b7ff4c2b906f3896c227068317e2adb0802",
+   "revision": "7fbac53617073c89cd83a8aad158174e1a48979213dd3c184692b95074472ce5",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -3725,6 +3740,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:2460066195/2025/1915496",
      "months": 12,
@@ -3845,7 +3861,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "dbfda36721ff3d32ae34681d879dbcbba3a297dbbf448936ccbfed3288386065",
+   "revision": "03eddad53059e5eb0d590623f21135c07fc7fdf0c01065e48b6a726e544a8ddf",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -3881,6 +3897,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:2460069527/2024/1868458",
      "months": 12,
@@ -3989,7 +4006,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "014ecb84e376a8484149068f75bf8bdd0a6d87014402ab63b32c7b93b1ed4d11",
+   "revision": "163aa85677fe2224e1d0f0355c4ab20deb02682ead8422376b4fe544fd28b75b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -4124,7 +4141,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3d9a99d0ea2679f4e39bdf8d68983250fbb8040d4d959f7a7658b4ffc8c669ae",
+   "revision": "44a182baf4fd8b71d2366d857a9ce92a4a764f23242903c5cce41599045e2689",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -4246,7 +4263,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4b1365512732af420adbb4f5630a648a33eb9d2f6010b9f14f051d067b830264",
+   "revision": "6f764a8035e5e59fae6f1c28c76b7bf812a3966cb451c474507f6c046cc30b6f",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -4369,7 +4386,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "367196c59fbf693311b52513984f92be42523a6a0f4ca4ebb787db89b0c41fc1",
+   "revision": "db49dc0a1fa69434bf67ef47154ddec3fec758483dbf5273f91990a146c92dd2",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -4495,7 +4512,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3538c1a2674477c4579d4e56e7404e36044401f9749443450d2041819c9b9450",
+   "revision": "c1d40f4e12e17ca7ed54fb0dfa8ae1de2eca24f5f5c9542addd9f5135bbb2181",
    "sector": "bank",
    "source_period": null,
    "tickers": [
@@ -4621,7 +4638,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "68b858b12a1d4cb44605517cf27dd8efb17dba37f01d59f0d117faf802ce4ff3",
+   "revision": "5148e02c09c3471e6e9bf5d55409c2f05bbd6503dbf529924de9a73b71ca645d",
    "sector": "utility",
    "source_period": null,
    "tickers": [
@@ -4762,7 +4779,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4efd8dce25f39330c83ed5189111ea686a7d86c4e90177cf1f8c5e28d455b45c",
+   "revision": "83ef7f8c6f2a791c24d74bd7cdc5d6f8a1be81df9a9b40caa58713edcce4bfb3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -4890,7 +4907,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d1ab69ce275b1a51169eda4b654385b7ed1241d6120e8c61b104c296e284dd6b",
+   "revision": "3c70f5ae3a788de2246ac7ca1c70415534967718457194f669329259ff023728",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -5031,7 +5048,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "6358770c5058a179cd31ff78cb79b161682cc51777cd4b8d3dd285cd985f052c",
+   "revision": "746ba37160be150dfb67c608815e7bd970be65f4778a76d7f44c7f49fcc5ac3d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -5177,7 +5194,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e7fe4e164b1608128d0ead0ca6e1f6728e0e440c1810dd94011f44639261752c",
+   "revision": "f95922c4e488129df9dffdda9fbfd6ace658fc477d28208aa9ba9c187ee3bc72",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -5228,6 +5245,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:3300010559/2025/1918031",
      "months": 12,
@@ -5324,7 +5342,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "62ee2f319010568293cbf3bf98c8ec523bc2cf949e258253a8c79113970b87b5",
+   "revision": "6f5c4ca8abb5490d4f202ad82ac184f938ff1b6781883288ef4df49b629d7934",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -5449,7 +5467,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "767bba223d43b8682a818c5400dd78fefc2c2443ce3abc55a179bc64e9ee947a",
+   "revision": "8f75fb652693b320a7735708c43ca1ee8c99c8090ada297a08331e8e1f3662d8",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -5573,7 +5591,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "77ff8d5c2526ac64580330c67876f89f296f9935829f9dc462163dbcae43aa28",
+   "revision": "f8f5503ddd0462835639c17d1d98f263a322107cc33a56cd8f46a37601690bfc",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -5712,7 +5730,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "7d2567f54b4e942efca764921298050fca4dab9328eb14e6dacb237566fea924",
+   "revision": "e8dc1023a526da4c36641ef0deb02da76bcc46a0f7893deb2405c5cc173a51e1",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -5799,6 +5817,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:3528000597/2025/1910980",
      "months": 12,
@@ -5850,6 +5869,7 @@
      "year": 2025
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1922571",
      "months": 3,
@@ -5883,6 +5903,7 @@
      "year": 2026
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1939507",
      "months": 6,
@@ -5910,6 +5931,7 @@
      "year": 2026
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1947998",
      "months": 9,
@@ -6000,7 +6022,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f69275c3f78040da1b2ee8efedbfa672a458c9fafe6cb75567d8b3c21697a2c9",
+   "revision": "6bfc4d2eead225ff87963d320c37794790997a85dcb0521fd192a4f61fc48450",
    "sector": "metals",
    "source_period": null,
    "tickers": [
@@ -6196,7 +6218,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1da477d265f65b33fe480479e05b43dfa570cea74f5d0edf1be163ac89ed9fed",
+   "revision": "ffbd1679d3f30bcb37583c23597a4c3d269e8ca06f6f0a9b9919192052e72dde",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -6329,7 +6351,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "39f8c2e711388c82dc19c259b5cff4eb9c6ae71fdad930bcacb4737566711ca1",
+   "revision": "436ff9454bb35f18b72e1b7877d4c1cd9d9f24b9f10451d09fd1761d433dfd06",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -6451,7 +6473,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e1ecf9ade86a3c1cb4552f834900db3cea7995839f0bda16f27467c9713c248e",
+   "revision": "0907f20bbef485ce5ee65f120da9bb81aa52aab47311ed58ead40295273be1e6",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -6574,7 +6596,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "578963532883b34ca74ea55078929db241209059f241ffbaedb8370ae5668711",
+   "revision": "90f413d7ae8cc29513e47afd1ac166e8ca2008f8dc3c4a33600d2640fb41f921",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -6697,7 +6719,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "bab775e6980f5b2f0f2ca442ab2705e1d5c2cf5ff7444b7b434b65dda1bc8afc",
+   "revision": "782f6e48a8a3bdf4b513870d90c635c5ff1aff63f30fc353a7bd90452c04ff4c",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -6789,7 +6811,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "5726880ea430ace6d38e1e3bb5f4200b3a8e565f4094def0da7cb7e09bf594bf",
+   "revision": "9f00e21183c6a1bea8461713b683141f58ebac1d5043f05f3d12e24464625116",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -6901,6 +6923,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:3900019850/2024/1873932",
      "months": 12,
@@ -6990,7 +7013,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4b4234d98563d7d9b66409f3b2d48ee6876b649010a31b87238a940f9021f062",
+   "revision": "8450c10d5edf62eb64eb9480b4091fd959573990a23e577b463d29a3fdaca88b",
    "sector": "technology",
    "source_period": "2026-09-30",
    "tickers": [
@@ -7117,7 +7140,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "cf5ca857cf7bee5a70675b9b0eaaae424442a357a3b150592f9b2128e8d30821",
+   "revision": "08b2afbda1fd9c8aff6aa3bdcb021cb671d338d97363f0df62c5e916ead7376f",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -7153,6 +7176,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:3900026494/2025/1917299",
      "months": 12,
@@ -7261,7 +7285,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1f5f9313fcb2f58030c8497b9a1ee6deb5942867e0fce54fe35da7960110dc00",
+   "revision": "e28000bfa07a6abdf426fb466fc9370ae5d9d37a599a1d4fbe3cfa0b1ff39410",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -7371,7 +7395,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "406cc0ed9cb071686713c1815141b0b23a586be842491efcfb0184339433742d",
+   "revision": "42b060acc74ae676a7cbe6ca549d070b314012b7a493a956c0a4c0677683b206",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -7407,6 +7431,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:3900042827/2024/1870054",
      "months": 12,
@@ -7470,6 +7495,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:3900042827/2025/1921868",
      "months": 12,
@@ -7568,7 +7594,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "cdffd4a11d1101a40d8e09476b792d5e0ec0b08aa324ef56c729d4d0ab29bc86",
+   "revision": "7a1aeec903987a4b2f8e639b95610c559be3f5aa75f4543cfd2bcf3788d337c3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -7660,7 +7686,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "fd2f805e31d1a51f320c575748f8bb51fc8f618fd74fa2512b48f68f5e0b2828",
+   "revision": "66f3d276d888bc84fdacad203b51ef1a8c54fcd1f299aba3610cd3e26746617c",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -7783,7 +7809,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "20c5af63d831f4b3b5a67e6a2ece5a1bd373bcad85493075fd00b1751c236419",
+   "revision": "25e152c040a937b6b458248d1e725036460a45ac59cf19a649a21e8aa6603e5c",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -7993,6 +8019,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:3906394938/2025/1915098",
      "months": 12,
@@ -8208,7 +8235,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0c18d20aa536c0c7fc9f49eb33f9108d8515730ec892341cbaf75bed720cbecf",
+   "revision": "c24a156237621dd84cb6d11756770b1189e8437e1ecb7695cd5caded5d775360",
    "sector": "metals",
    "source_period": "2026-06-30",
    "tickers": [
@@ -8341,6 +8368,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:3906399157/2024/1870591",
      "months": 12,
@@ -8392,6 +8420,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:3906399157/2025/1916643",
      "months": 12,
@@ -8506,7 +8535,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "40980d2bb6afe1ef75e31eebd83325a3628d9941d4570ef998b4238855825da6",
+   "revision": "7171f75f9974a9b84c89fda7c467a9d5c4b46f87cfe7cf38aa4e6272935b7ced",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -8627,7 +8656,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "df86963c5503a6830b983d04d6e3da6c2c89d81c0a48ad2900d14697cd1c19f0",
+   "revision": "ab2e8fca62002e72c5983c090ccf7e3208e0ca13b9d0e2604116a89b4005d9b9",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -8680,6 +8709,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:4100000668/2025/1919178",
      "months": 12,
@@ -8788,7 +8818,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4770ee2e42e8c7b8c419cc7345f6eef75adb83508c0ec99bb24b47f130d4e529",
+   "revision": "3340e11faa5527456c9488fde673a4b607d8c31545aa171bf8c72ad5517734b3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -8825,6 +8855,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:4214000608/2025/1920944",
      "months": 12,
@@ -8927,7 +8958,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e8a6e93be437e031ee81b1cffd7c45e66bee2ab2e23f009144ac9a15e865908a",
+   "revision": "ceeaa6f94b1dd87a95efdac1730052a461158562e571a190b2b6e4c79765708b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -9034,7 +9065,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9464a22ad6be4824545d2aa1910ebd78c30bf5ff14f17f0957ecb405a7bed25f",
+   "revision": "58aa2ad6e3564f4ebbd706ebb398b11d3cbcbcf6c1cdccd62c19bf0db9356f30",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -9145,7 +9176,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d99e1cb5e7cd2c89fa21dfe1d2d3f902e70dee03792c7a4a997b46c04b934850",
+   "revision": "ff55cfcd61dbaa3be786862ff230e5b33eab6be48d354534c91a7feb2f83d487",
    "sector": "bank",
    "source_period": null,
    "tickers": [
@@ -9283,7 +9314,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a607d1e1c2bcb1e75efc1ba290d3cb1d4a78dd039a061b9d63a827672caf4cd9",
+   "revision": "38ef7eb7cc7f170631c54a6b664b6095fa35d98e2b8d4cec77ac8d251eb5c0f9",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -9388,7 +9419,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "558d4d55abc956fe0dbcc7b5ef4ac17c75472a35a5842db3fade93be7d3a6a47",
+   "revision": "6a8ae7e9cfbc021caf8f6d1960e35615c3c7301ec7c3f1a358b248fadf2a991c",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -9463,6 +9494,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:4716016979/2024/1871658",
      "months": 12,
@@ -9538,6 +9570,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:4716016979/2025/1918464",
      "months": 12,
@@ -9675,7 +9708,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a8c6da3ffee6ccc9ed4e306fe17ba307731f5c807f7b33c466369a7c6a323169",
+   "revision": "68a930a7f1b310373bb80e0e2d4a9a53fbfc8d3e9abd0264dcb971fa30faeb4a",
    "sector": "utility",
    "source_period": null,
    "tickers": [
@@ -9800,7 +9833,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4f0b933aa63da0a4666c6ef4e56bd5355934f9cd843e387bcfa97119b37a748e",
+   "revision": "9a815c832fa25e49e796e050ce37f2b099a5e6d0daf2a03f2a884a17df0976a2",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -9892,7 +9925,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ec42ac4a399c908986df3d357ccf56cea16b1984d6ae47788f131630ac56af72",
+   "revision": "bacdc703ef4fa9bef84762a21ab4efec5893137c0d1143ffce92d738fde4d5b3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -9945,6 +9978,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:4909047148/2025/1920500",
      "months": 12,
@@ -10035,7 +10069,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "de213371570b81b51d63887d31cb2e9bc733063a8b9a372d25f57352ab1b71d5",
+   "revision": "7326faf62e1ebd851fd29baecf829f989085e46b49047b9f4ee65b5f6298aae4",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10157,7 +10191,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "cf0dadfffeaba6e1e0269c37248d062a16eed6a9a6babb45c77e9b61c16f511b",
+   "revision": "fe47fe84f3411fb7808eec73d36cb019d29b17ca3fa41ebf28d95c99d0f721d2",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10286,7 +10320,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "aa2ed12fc9ed7c3d759601f2ea9096140eccb7ebb31c8ec64ccf67b3a95b9c73",
+   "revision": "1f4da1b96b7f1617d09686b4bcf32de0a906107fcba0328137ec62da8cd9701b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10421,7 +10455,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "7dba9646fdafcd92192478073c063463062f76e70393882f4b88aca4a5702812",
+   "revision": "17b061580ed0883504b9c4cb8601e288b3036007eb3f65419ccffd0e47d5db16",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10544,7 +10578,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "122e7aceade02bc064368ab5d3708146fa6090c350830a87cd96cddc2b9807d3",
+   "revision": "1fd73dfaa9e16a818cbf6f57e6ea2142b1c8aa56c08c31a85f6ade3616ab5689",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10580,6 +10614,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:5047265516/2024/1877339",
      "months": 12,
@@ -10676,7 +10711,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "fbff24e25f4b7e3366c643280ad62547a711701e119aee4b66501c50da6833b4",
+   "revision": "41d78a67c743ec43fd924cbf7fb547f31f2eecc0457a08b1bee8dcb17247056b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10780,7 +10815,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f37b17360dbc90c83ecc38ff3ead88217b3f7d08f00621fb8be38e0caa19c794",
+   "revision": "88674f4d86644a38028e74769177488f224f3ce8b4c46f32e6076dd77d03f89d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10902,7 +10937,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "fded251bf59038779dcc11718669caf348c8eb95083b4584c06bd8d7c9541494",
+   "revision": "02680d1b24a84a6fe270b1a12fefb1ea4e6413f5c9810a294c094efb646d2103",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -11035,7 +11070,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "8f426c9a960a1c98ff652a0fa988bf40f8916abee424bc6ed6bd9d462fa1d311",
+   "revision": "66450cc2a6f4714f76d935c403912b10272d0b28280bba77fe85ead37cc99062",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -11072,6 +11107,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:5260200603/2024/1869117",
      "months": 12,
@@ -11141,6 +11177,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:5260200603/2025/1915122",
      "months": 12,
@@ -11267,7 +11304,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "dfb0e869d3b3d2a9c3f2a2ab20a8b32eb4b151accf5042ccdea2611b7c691068",
+   "revision": "5c32750e7a6479c19039e988e6dd2383999fcad99addbb82f8b7d7aaa01b43f5",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -11331,6 +11368,7 @@
      "year": 2026
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1942680",
      "months": 6,
@@ -11352,6 +11390,7 @@
      "year": 2026
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1951066",
      "months": 9,
@@ -11472,7 +11511,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "49f4eb034c691bad2b7d4b9543ad9fa2886528e4d880e502cd6138b53facdb9f",
+   "revision": "d0cd84d7a69491d6faf0e431175d11367f75ce516e5d48ccbeae8a663d45dd27",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -11508,6 +11547,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:5406836941/2024/1872488",
      "months": 12,
@@ -11616,7 +11656,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "939540581e3d93042bc8b3db59b1e9aca8395f81526cadf493948def3619eeb5",
+   "revision": "632bc503b1c2f7925051dc83cfc351259b847ffdc27e3ffd44d249041ea201a9",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -11751,7 +11791,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "16f9d18f7d1e06bc140befb719ef89b4985c69a7870983ef5d80fe4a35f47702",
+   "revision": "4a8369fbcfa8444d7298bb5206e79f41a2a1822b6362511b6406778ff1e34b51",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -11891,7 +11931,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d27eccbc229ee8d8fab7aca30b5f0b004fde24f11bb21241620efce7037484f5",
+   "revision": "cacddb709dc71ccaabc226d6c95915ba3612f5b34c7b1ddd9fdaad147cd3dbd2",
    "sector": "oil_gas",
    "source_period": null,
    "tickers": [
@@ -12014,7 +12054,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c52a4eea76a8dd07949a6cdbc7dc162de5d86fb8222f187bc6e7cc2d7aa22ad2",
+   "revision": "e9669521374e5f52fe5a1ed037ae61b6fa12f096c05c97cf14289163c0f5ec73",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12139,7 +12179,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9542bfa876712ff0facb811470824b75e1321d5cead0eacc228eae2c2bb1b3f1",
+   "revision": "cffbcdfeeddb7db10027c51059f18c71e976173bfb59c177b692744acb9766d8",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12278,7 +12318,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "b2200c63bfe1b4c6dd84716340eb941aa9754e679fd1e064b2b2f589b3187f98",
+   "revision": "139349159429fe63d912b42b73523b26e7d39bd280b83ae4d22c7f3a1d04684a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12405,7 +12445,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3c9b81df0bad9c27694c2b12d8001f4dcc1ec90f0e26e03cbadb717b7df138e8",
+   "revision": "10bcd8ac5463b31dddb2277967ca9db076d61705a409c49580da4e7fbe48075e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12534,7 +12574,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c580db92d9f80bbe640fca6536c60836cb2ef398b08e4e89eb48568900b4f87f",
+   "revision": "d6167da84c090c9d685cb5735ef69703b6ed20365627d9224093a73d36789f3d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12658,7 +12698,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "dbda8712156a32ae5fd87e367b9000d9f199a296b4ad0b3efd6ee49a24d54cd2",
+   "revision": "6f21cebdba11aa92d0c9705d25358ff6bcd793b5204bf05d19c80fd964b9a324",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12785,7 +12825,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4c25d48bb55a689f8dfd93ec7126574db360ac0752be86fd5a2ccd9d29654255",
+   "revision": "6bf14aa547bcdf9f42b2f79ada6ce53c8231534dd60c6c66d58c4074f5ead226",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12908,7 +12948,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e0904875697ff34c714b9972724145de2426ee180b416996276a68496998db61",
+   "revision": "f1a0ea49dde0933fc545bf81bdb7442c57c76949807cd6ddbbde5f0600aaad43",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -13030,7 +13070,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "12d8938190ff619b9b572487aecb7a16245dfb61b2c11c2233da0740d181fee6",
+   "revision": "f8a98e9e956cfc6d2cea111193b188d46952445809448f13626f6193ccc1b820",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -13163,7 +13203,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "46a7ce136318c695f08ec43bc68eefc9c2b1c5cf26113da18302b46c8f962038",
+   "revision": "4f050d7249c3653ea7d941a417a7a87111c99d27feb48c81aa3cd42439ddefe4",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -13290,7 +13330,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "b4681609893717004b4662961a66d0edae59f8219678f33c7f8d57b84902ed33",
+   "revision": "2ed2ee9019ffa367925d78b18aaba27505a91ace840cbeb80220e6c4cd18035f",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -13429,7 +13469,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "bde231995b2911d1d382459306edcb90dda4fda570cd8fa3382a959bb4569d0b",
+   "revision": "5bc708058369f26e7021ef773c09091725572b1b633beb241d4272a0ca44674e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -13594,6 +13634,88 @@
      "wacc",
      "share_rights"
     ],
+    "projection": {
+     "annual_pdf": "598acd0a2660bf8c04e0ae5f0c08d8530d5228faad0191ad33eaf57e46219e90",
+     "as_of": "2026-12-20",
+     "basis": "2026-06-30",
+     "blocker": "unverified group and capital basis",
+     "cases": [
+      {
+       "assumptions": {
+        "annual_cash_growth_pct": 0,
+        "capex_change_pct": 20,
+        "distributable_fraction_pct": 60,
+        "id": "stress",
+        "ocf_change_pct": -15,
+        "risk_premium_pp": 7,
+        "terminal_growth_pct": 4
+       },
+       "projected": {
+        "capex": 198.6648,
+        "cfo": 407.9048,
+        "net_debt_before_distributions_other_flows": -252.751,
+        "residual": 209.24
+       }
+      },
+      {
+       "assumptions": {
+        "annual_cash_growth_pct": 5,
+        "capex_change_pct": 0,
+        "distributable_fraction_pct": 80,
+        "id": "reference",
+        "ocf_change_pct": 0,
+        "risk_premium_pp": 5,
+        "terminal_growth_pct": 6
+       },
+       "projected": {
+        "capex": 165.554,
+        "cfo": 479.888,
+        "net_debt_before_distributions_other_flows": -357.845,
+        "residual": 314.334
+       }
+      },
+      {
+       "assumptions": {
+        "annual_cash_growth_pct": 10,
+        "capex_change_pct": -5,
+        "distributable_fraction_pct": 100,
+        "id": "recovery",
+        "ocf_change_pct": 15,
+        "risk_premium_pp": 3,
+        "terminal_growth_pct": 8
+       },
+       "projected": {
+        "capex": 157.2763,
+        "cfo": 551.8712,
+        "net_debt_before_distributions_other_flows": -438.1059,
+        "residual": 394.5949
+       }
+      }
+     ],
+     "eligible": false,
+     "end": "2027-06-30",
+     "horizon_months": 12,
+     "issued_by_isin": {
+      "RU000A0DKVS5": 3036306000
+     },
+     "issuer_ordinary": "3036306000",
+     "ordinary_minus_exchange": "0",
+     "outstanding": null,
+     "research_only": true,
+     "sources": {
+      "nvtk_conditional_equity_evidence_2026_12_20.json": "3be0f43458f6e2d8aadf67ca6a89cf17607de63da7d1c8f7c728092ac97cd791",
+      "research_baseline_2026_12_19.json": "78049446a5a9c0ccec16388d74155107b01aaee0f85c52e521b93ad029c7a448"
+     },
+     "ttm": {
+      "cash_capex": 165.554,
+      "normalized_attributable_profit_ex_fx": 185.985,
+      "normalized_ebitda_including_jv_share": 817.902,
+      "operating_cash_flow": 479.888,
+      "profit_attributable_to_shareholders": 175.994,
+      "revenue": 1477.609
+     },
+     "unit": "billion RUB"
+    },
     "sector_diagnostic": {
      "coverage_ratio": "1.88",
      "interpretation": "Mechanical OCF less cash capex, not FCFE or forecast. Commodity-price impact withheld without realized price/volume and cost bridge.",
@@ -13812,6 +13934,7 @@
    ],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:6316031581/2025/1911472",
      "months": 12,
@@ -13913,7 +14036,7 @@
     "interest_expense",
     "maturity_schedule"
    ],
-   "revision": "22d4a7e960f108af0e8009c000d1257cb3c7ac465907d56382f230bd15196d02",
+   "revision": "2e933be897d694bb450cdf8025433017c0e6cadab7169aea184bd73089e50505",
    "sector": "oil_gas",
    "source_period": "2026-06-30",
    "tickers": [
@@ -14054,7 +14177,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0563d7628f366bcb4f4e29066f394156968eeb1d1e7ea2322385d19e834528ad",
+   "revision": "847f331477279f29dfea8ece028ba95f181aad3b30ee26f981bc459cbdecc344",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -14091,6 +14214,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:6320080729/2024/1876338",
      "months": 12,
@@ -14118,6 +14242,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:6320080729/2025/1921302",
      "months": 12,
@@ -14202,7 +14327,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9e2e02e88fa2461213f4e460c64bd82ed5421cecc720755490949113672dba0f",
+   "revision": "0e1714b20a5be9620fceb422c4a2eebeb7f9b48d037d051d53746e5cebb3a366",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -14335,7 +14460,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f912490fc44cb28ff5229818a1fec649fe6e67dd2c78b1ffb59c77360d218adc",
+   "revision": "2a9e5c604e2b50f9711bf4bd75c3d393a61564d6f3b394f5d1c166fed56bb0b4",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -14372,6 +14497,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:6450925977/2024/1869132",
      "months": 12,
@@ -14498,7 +14624,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "fafd872e9a669dd3a9dfc5a9d27183dc8cbd2ce7eb4cba08f5414e9f9b355778",
+   "revision": "129069f3380673fc73e11deefb1f81f86d049eebdb9420ce95b3827031699481",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -14621,7 +14747,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "511b86e9ba82535d272620919c9444cad8b7abbf846aa0bd9294e80e78b21c0d",
+   "revision": "567f1dbab8d7ef039332410f3b434861e8d4f31a1876a5fed05e371fb91a56ce",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -14675,6 +14801,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:6500000024/2025/1920699",
      "months": 12,
@@ -14759,7 +14886,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d55d6c6f6612fac18d18f8270c1c3be16948555e08ab8247fb1cbc3c6ee8fe61",
+   "revision": "c18c182180d41126e6fb65b8a87dccd6f49617cb21302f8be293c552b5724f19",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -14868,7 +14995,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "187e4340fe6c3be8fec5a75dac855e77353241f669e38b6d00a935280e3eda1f",
+   "revision": "4b1f8d26462892d609a5848f96c9f1b274e1fe28ddcb302f3e6c9d65e77e9de1",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -14960,7 +15087,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "2cf8f62bc2694ae8018080c5592459214a0f076ee00734c0d5dd7509a7933558",
+   "revision": "55881c94a84cc630eebbefc6e768313a02a0f068d3f54a7efbf6e69e17626a93",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -15085,7 +15212,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4ba43f00f9603fe516e8c7df265e60802f81e26344314acb54c7b17fd8b38c78",
+   "revision": "c95f1fea82de8bbfa0161056a757a48b91e83e3531c2a4c37fab4473a026ec92",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -15231,7 +15358,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "392e84286dabec3d515a49c5b4ff6225ce04fc0aa4d9ec3d6bb81e23857d547e",
+   "revision": "54aca1a2a55666a00570c62a93cd08f2e8e957efd882699f07e0a489d5cd0716",
    "sector": "utility",
    "source_period": null,
    "tickers": [
@@ -15365,7 +15492,7 @@
     "interest_expense",
     "maturity_schedule"
    ],
-   "revision": "ef5fb2e7b766b9575be017d5306c0ee939e483dc4c29c3a605eb6a63296ede39",
+   "revision": "8b37cab971461c821325454643b63a0ce3d504f1f0b644d6aa8461e55830a71f",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -15502,7 +15629,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0d03d92ae210ad60b10701f507fb6a0ec459530d5af465c11fd0f16d2acb7533",
+   "revision": "4ffca657d33b52ced3a21b47299317c4bd038d0c62458bc9d92fb6a2eb2370ff",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -15539,6 +15666,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:6901067107/2025/1915097",
      "months": 12,
@@ -15665,7 +15793,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "6a34fd6f76cbd5a787e6b7dfdabc96982754e6f40bb7161f48336d284db95efe",
+   "revision": "0f8a485ca8d974c623ee3e63424a46b60ccd20c547ced47dc25f33f94239572f",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -15788,7 +15916,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "eb6c505aa7abec86f5e275a0539ad1ecbcc9d3113027f89e1e507d0481b079bf",
+   "revision": "038ce2042841853a6e68f5a30e82eb4e86a3301cd08e1b4867021a74317f1390",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -15940,7 +16068,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "870b8b800d6d33e9ccf8e8867dbb1eefe32ff974b8b07d0866f04d975b7baf99",
+   "revision": "05fcf0edc72261d170be7fbc8324f2a3d5123d19473efd3f049df2ac1afd3419",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -16067,7 +16195,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0e6829367ef7f96c33f721744a2d28768b18c6b7d9857a3f245be108548fff79",
+   "revision": "e4f631ce5a8249c026643eeb3553ea239ab44a469dc53a8c75c26a15e1fad072",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -16175,7 +16303,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "cd0be1b01ade968dd27abf269ae86f3858085a0d3c10598fbd63b345d6baa4de",
+   "revision": "009f16e76929dc622725e022dd6eb41518d58be9dc47382103176c251e544e20",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -16314,7 +16442,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d1b1a4fc25f3003e28a383fedb56c95bd39a168ebb4efa5d8e2384cca2c194f1",
+   "revision": "246157ece58331b32f5dfe679d394cd3a41faf38d35f5fec77c07e7c325385f7",
    "sector": "metals",
    "source_period": null,
    "tickers": [
@@ -16435,7 +16563,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4528a8a7f8d37af6194da175b8c5be49baf7a39d9b203ef307b193f3ccc01c47",
+   "revision": "89935a40cbf9f79651822522bf698ef8ae24f0deceb33c8318bd21ece25e7020",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -16558,7 +16686,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1fdd4cb4a9a11d0df3ff8cf07124d5562ed7ef5d9940c57b1c1b8d3df0424482",
+   "revision": "8feb83bbb45f1149f26858643075d63c4d99846ac1c9ab8aa66cf3c30081088e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -16685,7 +16813,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "aa6724a616a3dfa9bf79561fec1cda18ffc364c175a18f293e750c812d02e70c",
+   "revision": "9bb3ebf4189a3f15eef5a5c771b86516ae2cdf983ea2ac88255d2036c6d54a1e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -16831,7 +16959,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "b7af96af3285f398210b6bd19feb0601618b626930fa3bc409213dc4f2fb01af",
+   "revision": "a61fe5f44df700d2189501e7eddde0c1081a650b6c89482beb8282f7bfd62e8e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -16972,7 +17100,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c929907e2f2b3d2108d37eef7d43c2b1c18bba19aaa8d2649299505468d3e6c6",
+   "revision": "263202aa6f7dd40769c26d44d2aa8992e7dd7a8c685f865c757591d348d36b48",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -17039,6 +17167,7 @@
      "year": 2025
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1933515",
      "months": 3,
@@ -17170,7 +17299,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "8f00da719fc006e9d1d526dc29d2b956cdfbf9b69f00f67623970f98696ec910",
+   "revision": "797ccb7696183e673fb7b59bfd8d9a7b7865e84aebeb0507f42ffc521112769a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -17206,6 +17335,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "review",
      "issues": [],
      "key": "fy/INN:7534018889/2025/1920934",
      "months": 12,
@@ -17314,7 +17444,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "03713de4676ab3d68222fa11a9319e9bc8488d9dcb12fbea2f1646e867f64a82",
+   "revision": "8830b1dde0dd0199653442ad5aa358474247068842cdd4bee86e5a1e2cfa7eee",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -17350,6 +17480,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7601001107/2024/1874742",
      "months": 12,
@@ -17452,7 +17583,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "cb8524b1e8085ea74292e0bb78715334b1a26383a711b3509b1cd6d85264f5bd",
+   "revision": "f93145bda1629d782c3ffe97cb2fd9d4029c2f65fff29dc7b63a5e1ac9b3a76e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -17586,7 +17717,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "6cf42e3f2c383a2da0e540f55c6b6f582ce16adb84c0453e179754106c330a53",
+   "revision": "4e80f2ee129413a2f55287b466d763cf5ec70f6740d31d95e4b810c46923f095",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -17641,6 +17772,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7606053324/2025/1917693",
      "months": 12,
@@ -17779,7 +17911,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "02f0e497f0b051b0294b453aac10a2a0f0d8c3d5adbc1fd98049b67dc03f3fb3",
+   "revision": "bdb8750a45ec685351325d61938ac5145d09cd4cd87bdb3e0fdd0e517e52ec33",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -17909,7 +18041,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d2f74a285ee138354477788c7fc1c24978267c99c86fed48276de25e7d076bb6",
+   "revision": "0df84f23241f61048718701c55f036cc7384bc069a06cfbb64f2951b7f1eff62",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18030,7 +18162,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "976fd5675dd13fda0fac6d81481634bf83346854f8ca267660f4ff651e15ef61",
+   "revision": "19ec4db44f71800ec99fa2166a76d180c89746d0e80fb5398514b5fc1ffd2dc7",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18122,7 +18254,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1adb9209b66ebc4cb65e1e3cd75aba7266a659273033c3c7b828dac9a3d676d8",
+   "revision": "a869a0bf88f3b19b6e191a575de2c7b7b7fff7871c61841ccae9f87449d3d3ac",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18246,7 +18378,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "02742a82585c92310b0923025717663d89a7b68d77761cad989003323ed3ca76",
+   "revision": "05ec132d1fe3e6233e859cf4e236a3e7b93ba9123281512d794d308ede18f113",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18357,7 +18489,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9ce3ff3a606c58ff388bee200a69cd569cf11c4d9d9312109ede235a23cc9141",
+   "revision": "9bf0fa3a938228c64087b6a49a141a7fb88a603d8a91f58804a1881bc46d8215",
    "sector": "bank",
    "source_period": null,
    "tickers": [
@@ -18482,7 +18614,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "6bfa7b5fda1e9e370b1cff408d7afaeb50c57ce24134ff9bd3d25b4889ed1781",
+   "revision": "e187fcfab44b5c0fd0dc49f52051c3a7b9c3748ca7e26e198933305993a855be",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18518,6 +18650,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7702336269/2024/1878431",
      "months": 12,
@@ -18625,7 +18758,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "79282c51e77bfff9bb3a3613bd107ed28236459892b8935f51e19528c5e2d07c",
+   "revision": "07d81e2f70c294f01c9fe322041f9abe7a0aa90bdd19938c5d1647d6ab171edc",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18752,7 +18885,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "72a7a02fa87506a1edd0424ec8a0a0e952889c275c0355bfe040c36a850c9820",
+   "revision": "579d92ecff3f17b6c368b9ecf8f34e36c7604562ed2dda87a98d4a4504144ffe",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18856,7 +18989,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4f4b365d78bf7c56b28833c170ee09f51fbd7dc1b6019d59d627a8b1b18bbb5a",
+   "revision": "6ebcc17c3198d709494fcdf5efa014dadc76c37ce336f3a77d03704f3c611101",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18893,6 +19026,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7703104630/2024/1875653",
      "months": 12,
@@ -18950,6 +19084,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7703104630/2025/1921924",
      "months": 12,
@@ -19019,6 +19154,7 @@
      "year": 2025
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1943219",
      "months": 6,
@@ -19149,7 +19285,7 @@
     "interest_expense",
     "maturity_schedule"
    ],
-   "revision": "c79e1dd7abc05b7d911265fd6c9b2d77fd52c3da74bef21caf8e4d11b315ba3c",
+   "revision": "b1782d379fcc91d9ddc636c51c1a9a7e58376ee0b9b60b3b4a021586c50e3bc2",
    "sector": "holding",
    "source_period": null,
    "tickers": [
@@ -19360,7 +19496,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4d31c1c7c321a5cb4c6bddfc25d36f8b737f0a6c6628685bca7d13908a2cf930",
+   "revision": "dce772edf9501299b928f30517b62f03e547388bd8ec3d9e3384abb6342427bf",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -19518,6 +19654,86 @@
      "wacc",
      "share_rights"
     ],
+    "projection": {
+     "as_of": "2026-12-20",
+     "basis": "2027 normalized sales assumption",
+     "blocker": "TCC excludes taxes, overhead, working capital and financing",
+     "cases": [
+      {
+       "assumptions": {
+        "capex_million_usd": 2500,
+        "gold_usd_oz": 4000,
+        "hypothetical_distribution_fraction_pct": 50,
+        "id": "stress",
+        "premium_pp": 7,
+        "sales_million_oz": 2,
+        "tcc_usd_oz": 1040,
+        "usd_rub": 80
+       },
+       "projected": {
+        "gross_delta_per_100_usd_oz": 200,
+        "gross_mine_spread": 5920,
+        "sales": 8000,
+        "spread_after_capex": 3420
+       }
+      },
+      {
+       "assumptions": {
+        "capex_million_usd": 2350,
+        "gold_usd_oz": 4000,
+        "hypothetical_distribution_fraction_pct": 65,
+        "id": "reference",
+        "premium_pp": 5,
+        "sales_million_oz": 2.55,
+        "tcc_usd_oz": 1015,
+        "usd_rub": 80
+       },
+       "projected": {
+        "gross_delta_per_100_usd_oz": 255.0,
+        "gross_mine_spread": 7611.75,
+        "sales": 10200.0,
+        "spread_after_capex": 5261.75
+       }
+      },
+      {
+       "assumptions": {
+        "capex_million_usd": 2200,
+        "gold_usd_oz": 4500,
+        "hypothetical_distribution_fraction_pct": 80,
+        "id": "higher_gold",
+        "premium_pp": 3,
+        "sales_million_oz": 2.6,
+        "tcc_usd_oz": 1070,
+        "usd_rub": 80
+       },
+       "projected": {
+        "gross_delta_per_100_usd_oz": 260.0,
+        "gross_mine_spread": 8918.0,
+        "sales": 11700.0,
+        "spread_after_capex": 6718.0
+       }
+      }
+     ],
+     "eligible": false,
+     "end": "2027-12-31",
+     "horizon_months": 12,
+     "issued_by_isin": {
+      "RU000A0JNAA8": 1360694001
+     },
+     "issuer_ordinary": "1360694001.06",
+     "ordinary_minus_exchange": "0.06",
+     "outstanding": null,
+     "research_only": true,
+     "sources": {
+      "plzl_delayed_distribution_evidence_2026_12_20.json": "9fc533b04b415bd0a24a220a3ceca866ae670e1c3b43e3808739fe91e6e260a6",
+      "research_baseline_2026_12_19.json": "78049446a5a9c0ccec16388d74155107b01aaee0f85c52e521b93ad029c7a448"
+     },
+     "ttm": {
+      "profit_for_period": 2600.0,
+      "revenue": 9709.0
+     },
+     "unit": "million USD"
+    },
     "sector_diagnostic": {
      "balance_equity_to_assets_pct": "18.25",
      "disclosed_loans_total": "912930.00",
@@ -19977,7 +20193,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "780a721b27a01caafbab7965630495652242bf1b5b02a77acbdb7cbea46c341c",
+   "revision": "35fef5a9e7a6fda07bd1a09d3ed9072706ec6032ce7c01a4e1fb927b35e1a56b",
    "sector": "gold_mining",
    "source_period": "2026-06-30",
    "tickers": [
@@ -20102,7 +20318,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ca8a9a1a5ad739964b563b26713f8b9c92921b5867a3678ac567e0801ab4bc60",
+   "revision": "b3e863c52785bd4666d21e4cb1ea462f7fb6dc46ff5301e72ea31ce50d5ed18e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -20176,6 +20392,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7705035012/2024/1931654",
      "months": 12,
@@ -20245,6 +20462,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7705035012/2025/1931655",
      "months": 12,
@@ -20376,7 +20594,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "81427d10f75b0914cde2a5c25244389906afd05dddefc01f46f8de2ad76be12c",
+   "revision": "43a4af582dce5930b7e22e714cdc4cdfba6570a5f5d8fd76ac5708563532dbfd",
    "sector": "utility",
    "source_period": null,
    "tickers": [
@@ -20468,7 +20686,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "de764086c411a6910e1bb8c0a931bae8ee727b0158e2d7fbbc39ec68092fa18b",
+   "revision": "6c01f4248ee3c91489a971192289f10e4f49484c2a82413c7df495d60f816bd3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -20593,7 +20811,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e760dafa687b8e2e2c1356ade3f696ac7566c4393529d363b3fce46b8f54dbad",
+   "revision": "7fbfa4790ac9ae2e85b626d363a3cc63cfb05fecb0c0e76fa6336fab2d4ff8b6",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -20719,7 +20937,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "8c61d27025913e6e3e093344b8d40c1dcf2dab74b769a0f71363826c96974c6f",
+   "revision": "2f6404a61dd545698a8f28c0b1df09be0fd43063e8de20fa323c5b4d60bde358",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -20846,7 +21064,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0e40d7eaebc6780488364b2e3d498ad4459bdcb1dcc02caf0dbc4111ea393505",
+   "revision": "66f378515abb088e129ac1b744a7850f2d0c88a80a9dcdd835620ba58ebaa0a9",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -20984,7 +21202,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "39298a1d699fb43bef35b3d12bec161ddb3330d8713363a62969b45062e2f2f2",
+   "revision": "03989df47c07118eaf76941f435b7e58ae59c4178b12e72f48e12fc21e8e7fac",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -21108,7 +21326,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "744ac08fcaaab6c1cf4c742482a6f83ae8b108609229975b3f418cead55498cc",
+   "revision": "e83b6ce3c8176d1b9e53a79c86e9508b24111938461701704faa18c50bb1310a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -21234,7 +21452,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "68666ddf3b1928b2eaed28008c7799c704b1110f844656e7002566e61c5b30ee",
+   "revision": "809a61a1ecad606fd4fbe2574da0da43dc4031c8813a50757483e7af02c4c021",
    "sector": "oil_gas",
    "source_period": null,
    "tickers": [
@@ -21270,6 +21488,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7706774915/2024/1874142",
      "months": 12,
@@ -21291,6 +21510,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7706774915/2025/1924217",
      "months": 12,
@@ -21369,7 +21589,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1e5fcbb0127a8e828cb5edf0778b9686aa81d1bb4f833beccac2873b7acbef35",
+   "revision": "9fda3e291836b03634a95ae48e7b52c9a09b21e8e2d65215156e73f659dcf132",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -21606,6 +21826,100 @@
      "wacc",
      "share_rights"
     ],
+    "projection": {
+     "as_of": "2026-12-20",
+     "basis": "2026-09-30",
+     "blocker": "unreconciled debt and class rights",
+     "cases": [
+      {
+       "driver_ratios": {
+        "cash_interest_to_revenue": "0.1468360086618774275598941326",
+        "cash_purchases_to_revenue": "0.1810733395203886387332577138",
+        "cash_tax_to_revenue": "0.01198913828068607568830990273",
+        "lease_principal_to_revenue": "0.03049072514579681252076673656",
+        "operating_margin": "0.3781967399880110604887782036",
+        "pre_interest_tax_cash_conversion": "0.9024048288016396304074864443"
+       },
+       "fair_value": null,
+       "growth_pct": "-5.513",
+       "probability": null,
+       "projected": {
+        "cash_before_interest_tax": "302.866",
+        "cash_interest_paid": "130.306",
+        "cash_purchases": "160.689",
+        "cash_tax_net": "10.639",
+        "lease_principal": "27.058",
+        "ocf": "161.921",
+        "ocf_less_cash_purchases": "1.232",
+        "operating_metric": "335.621",
+        "residual_after_lease": "-25.826",
+        "revenue": "887.423"
+       },
+       "scenario": "downside"
+      },
+      {
+       "driver_ratios": {
+        "cash_interest_to_revenue": "0.1330814875228785379882218784",
+        "cash_purchases_to_revenue": "0.1614790901608711252886768406",
+        "cash_tax_to_revenue": "0.01177812156955022311565493575",
+        "lease_principal_to_revenue": "0.02758946719491822286863593339",
+        "operating_margin": "0.3781967399880110604887782036",
+        "pre_interest_tax_cash_conversion": "0.9024048288016396304074864443"
+       },
+       "fair_value": null,
+       "growth_pct": "5.513",
+       "probability": null,
+       "projected": {
+        "cash_before_interest_tax": "338.206",
+        "cash_interest_paid": "131.880",
+        "cash_purchases": "160.022",
+        "cash_tax_net": "11.672",
+        "lease_principal": "27.340",
+        "ocf": "194.654",
+        "ocf_less_cash_purchases": "34.632",
+        "operating_metric": "374.783",
+        "residual_after_lease": "7.292",
+        "revenue": "990.975"
+       },
+       "scenario": "base"
+      },
+      {
+       "driver_ratios": {
+        "cash_interest_to_revenue": "0.1330814875228785379882218784",
+        "cash_purchases_to_revenue": "0.1614790901608711252886768406",
+        "cash_tax_to_revenue": "0.01177812156955022311565493575",
+        "lease_principal_to_revenue": "0.02758946719491822286863593339",
+        "operating_margin": "0.3792985712485248456100551106",
+        "pre_interest_tax_cash_conversion": "0.9095327565791063531572460791"
+       },
+       "fair_value": null,
+       "growth_pct": "11.025",
+       "probability": null,
+       "projected": {
+        "cash_before_interest_tax": "359.733",
+        "cash_interest_paid": "138.771",
+        "cash_purchases": "168.382",
+        "cash_tax_net": "12.282",
+        "lease_principal": "28.769",
+        "ocf": "208.680",
+        "ocf_less_cash_purchases": "40.298",
+        "operating_metric": "395.514",
+        "residual_after_lease": "11.529",
+        "revenue": "1042.750"
+       },
+       "scenario": "upside"
+      }
+     ],
+     "eligible": false,
+     "end": "2027-09-30",
+     "horizon_months": 12,
+     "outstanding": null,
+     "research_only": true,
+     "sources": {
+      "workbook": "bb88a17a232c34f4e62df656f5ee6bc036512dbc30c1f5b256e7f8b3e69eb139"
+     },
+     "unit": "billion RUB"
+    },
     "sector_diagnostic": {
      "base_margin_pct": "38.87",
      "interpretation": "Mechanical group-level revenue/margin shocks. Not a forecast, net income or cashflow. Issuer-specific adjusted measures are not comparable across groups.",
@@ -21768,7 +22082,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "15f96fe557258956a403ed6b5d1d81d61a5c92f6e9de0bcd8b5e6786302a8996",
+   "revision": "92f6f7ec0fdc6acb5c8aeb4e229ca7f8db0b1b9135fd54b45d3b2af2324c83da",
    "sector": "telecom",
    "source_period": "2026-09-30",
    "tickers": [
@@ -21894,7 +22208,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "97dfe09c47597c93df74b93b61487f069b7359f53ed0d7cd610c7c90f905f3dc",
+   "revision": "645291a80ec620bba6e79537f18b44306d8cf820cfb0bcce3b81b382978e2581",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -21999,6 +22313,74 @@
      "cost_of_equity",
      "share_rights"
     ],
+    "projection": {
+     "as_of": "2026-12-20",
+     "basis": "2026-09-30",
+     "blocker": "risk costs, regulatory capital and class rights",
+     "cases": [
+      {
+       "assumptions": {
+        "annual_model_roe_pct": 17,
+        "annual_payout_pct": 30,
+        "id": "stress",
+        "risk_premium_pp": 7,
+        "terminal_book_growth_pct": 4,
+        "terminal_model_roe_pct": 15
+       },
+       "projected": {
+        "closing_book": 445.9215,
+        "earnings_proxy": 67.745,
+        "payout_proxy": 20.3235
+       }
+      },
+      {
+       "assumptions": {
+        "annual_model_roe_pct": 21,
+        "annual_payout_pct": 50,
+        "id": "strategy_reference",
+        "risk_premium_pp": 5,
+        "terminal_book_growth_pct": 6,
+        "terminal_model_roe_pct": 18
+       },
+       "projected": {
+        "closing_book": 440.3425,
+        "earnings_proxy": 83.685,
+        "payout_proxy": 41.8425
+       }
+      },
+      {
+       "assumptions": {
+        "annual_model_roe_pct": 24,
+        "annual_payout_pct": 50,
+        "id": "higher_profitability",
+        "risk_premium_pp": 3,
+        "terminal_book_growth_pct": 8,
+        "terminal_model_roe_pct": 20
+       },
+       "projected": {
+        "closing_book": 446.32,
+        "earnings_proxy": 95.64,
+        "payout_proxy": 47.82
+       }
+      }
+     ],
+     "eligible": false,
+     "end": "2027-09-30",
+     "horizon_months": 12,
+     "issued_by_isin": {
+      "RU0009029540": 21586948000,
+      "RU0009029557": 1000000000
+     },
+     "opening_book": 398.5,
+     "outstanding": null,
+     "research_only": true,
+     "sources": {
+      "research_baseline_2026_12_19.json": "78049446a5a9c0ccec16388d74155107b01aaee0f85c52e521b93ad029c7a448",
+      "sber_conditional_equity_evidence_2026_12_20.json": "8e1faab5f13ea6d36167c59dc252a75b644803cdf71de2631cdc2fb8dc5de53b"
+     },
+     "ttm": {},
+     "unit": "RUB per share"
+    },
     "sector_diagnostic": {
      "interpretation": "Reported bank ratios, not industrial OCF-capex. NIM and cost-of-risk shocks need average earning assets and loan exposure with matching annualization and basis; capital capacity needs regulatory reconciliation.",
      "monetary_scenario": null,
@@ -22343,7 +22725,7 @@
     "share_count",
     "transaction_terms"
    ],
-   "revision": "4d910d89f5c26752a5ed0364ccc8a80b04c3af3efecb62b5cf8c7642f9111d8a",
+   "revision": "6bf918dc7a17990bc7994a6aa0637d7f0ebf0773051a61f7c4870fbcfef1e726",
    "sector": "bank",
    "source_period": "2026-09-30",
    "tickers": [
@@ -22470,7 +22852,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1184deba0cf806c1a5c6172e84747ac1bb79eaa4b60540907d1595e1fc3a54aa",
+   "revision": "5b75647e2c64874af5e1f5f9251c999f2d2c8b429866390a57feaba161efff9a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -22506,6 +22888,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7707602010/2024/1878738",
      "months": 12,
@@ -22637,7 +23020,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d5826109dfcf5fdc4465e16133b812f035ba4894cb612852b7707958adacb0d9",
+   "revision": "c54ef8302272a78b133342aa6ca167b68c8210aa1016434fcf197569d5909f32",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -22686,6 +23069,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7708004767/2024/1870250",
      "months": 12,
@@ -22725,6 +23109,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7708004767/2025/1915683",
      "months": 12,
@@ -22827,7 +23212,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "7b4f65ae90eaaeea6fc7734625c693b136404cc04d828c32516b6f3de6669643",
+   "revision": "c3ed99899fc05d68f59824b3dcdd8bd6d319ab6225c27bea10dc53e6ad6ab7a1",
    "sector": "oil_gas",
    "source_period": null,
    "tickers": [
@@ -22950,7 +23335,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "35f229b2a1076cefc2f4f6d4a4f576067d2be8c509720320c5312eeed8201a16",
+   "revision": "e8ec6648f8b61ab12981924b9cb7f56a23e7f364ff4278ba96cbeb189ec0bb32",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -23085,7 +23470,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f2205233fd13d88a72ea72bb408d417945c9f4fba4e29dd8c0f7256575ce9f7e",
+   "revision": "df51e0ba0395899d80e4a6db0678f98baed706e9314b44ef5949626d5c5af8f8",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -23207,7 +23592,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d820bf6aa214a53d7ea31d4e3930285aca9eec24993b0c346a22b6768be36898",
+   "revision": "c5a18ba26dda363218f796184bba85f8aace706108774c2e4be0aa7925b1d8d0",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -23316,7 +23701,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f0a628820b5952e1d2b10a397b6b2efd6bf5c8f909120582b397a281bcab8824",
+   "revision": "d61aa901540b05076e296a28a2e63967473bbd8c499e51073350109f65f8ff12",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -23352,6 +23737,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1933905",
      "months": 3,
@@ -23466,7 +23852,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "539f7abeabfb19bf132b8aa7e9ebdb31f49a321e3b1be811be7022262c71ddac",
+   "revision": "54114ae1dd65a797eb7c6aa206498486dba34e626f60bcd4860d36570ff26444",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -23558,7 +23944,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "89110a7b126f95094846e49f8affa8aef21f789839422abc30ff896f51a16470",
+   "revision": "c717848a1f398c658b38b3946f4217fe4b72aef2795ab6a2c548d760738b5db5",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -23683,7 +24069,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1a1c0aea963548286e5049bf5fa9da13672d6116e6de97edd67c260e4dad7d7c",
+   "revision": "8a1fb5e91a01fabdfa3af53e406cdb7cea8a0b1ec888f1ebe933390cb8e33f1a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -23806,7 +24192,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "12ed875a67f883c2086be0bee6c5f9f2fdb9bd6104fddc31b18b1093f1a894b3",
+   "revision": "defde191522a72dca7cf932d84e8a2f9caf9ff47239aef1761e42a30ec4d9a6e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -23842,6 +24228,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7716814300/2025/1924685",
      "months": 12,
@@ -23905,6 +24292,7 @@
      "year": 2025
     },
     {
+     "archive_status": "RuntimeError",
      "issues": [],
      "key": "interim/1943545",
      "months": 6,
@@ -23995,7 +24383,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "009bd1b7771fe84a97e942c78eeeb683b50d676cf7ad5d16a8242f2b3708fc0c",
+   "revision": "c2fa88ddd6a9c683362b91f185fb6453f0f20cfcd171f1911a58af5c99e143f9",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -24192,7 +24580,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e6ead06062cb457d00eb0a13221aed19e621786380b43ad667eef86b24a6b5b3",
+   "revision": "f3f6ca8b2b8c84051e19cd20acd7d7678f6eb3389b15e79e514f0ffe4a716821",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -24320,7 +24708,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e48f71353a7c3243420ca419f260d7848ae091fed1aeddd09953af7b6595b9a1",
+   "revision": "04bd4ea093924f46292863cd8305f31e6f979d97236fffd486939bfa3f834704",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -24441,7 +24829,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a821481562978b1b522b1f4c24f1cff9af4a6e74ace45f953628bf2a73c6ede7",
+   "revision": "a71943199d491b1b97871f890965cbcc413eefb118c4b25f09bae8ad65ce93c3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -24505,6 +24893,7 @@
      "year": 2025
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1943529",
      "months": 6,
@@ -24631,7 +25020,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c86d98bd79ab0cb8a37041c485b4584ea833239eaa1eca3d3cdfb7ed0d6a884a",
+   "revision": "49327cca73e6c5f70d5dfd352808a9e6a6fc1f7cb09090f8f289484ba5c9d1fa",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -24755,7 +25144,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f54b7dbd900095ad61352927c25fbfca52faa4d23ee938a69bdd16a13d8de63f",
+   "revision": "9f8b65dbfad8cc70e233a451edbb9b43a6b36f89c0342098d2a58ecefdeca25d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -24876,7 +25265,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ea3283336c24e59f3ed2d391e9cd48875efe03a2b4ce0ceef1300c023b65607a",
+   "revision": "c60aee15203b7fd2e94aaf0d81c716e5d43e6a67feff166c0eef10772b2da1fe",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25005,7 +25394,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d545aa09bba0761302a6afd7fdd802c726912771c6e52202c5fa5006698022c7",
+   "revision": "e2d37bc3867e172feab58afda0285ad18412d8c76512b8afd0ee0691ef3210c8",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25097,7 +25486,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "973b12085e2197ef866370b75b6bf49ed6f6342eddaf6c47f822d4720b294f66",
+   "revision": "172d0f71c4a99f160435e8ffbe9a25f1b021adb835c1f8b5a63f372a8873df07",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25260,7 +25649,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "adf4b6ce9310b9f7f6fc609dc849f6ef25c41ad75ff8bd74799eebe1fb0cc1bf",
+   "revision": "5b2554a67ff8aadde4d7542adbd63e18bc426973fcf38e7f96a30cc0df966236",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25388,7 +25777,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "33a6ebfb28e6fe232006a5fdd62026f678e593e31bb5836a60cb460bf78ab6d3",
+   "revision": "5f20994c79043d562e370884fce7647b23dc560fe75016ce8206bb46a966afe3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25516,7 +25905,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "fc36dad2c55365afea5a5d4e8d68747d2b08a2b34487c62f2295e22f877d21eb",
+   "revision": "d99e764da83219e6f866a7e014475b1d82772306d8cb2524914e0d342f1de0a3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25637,7 +26026,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "924485e6decbff166cd82dd9da3a8c2985331eec4335896f23e324e062815eef",
+   "revision": "b220e0110f73fc45a968bb85d307d130e86b0826d423aa9f97ea827e6fb2e647",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25729,7 +26118,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "23afad72a3e5b4a40df6e08c41c1c5f83a9d624bccaa407fae01de08ca0fbb55",
+   "revision": "7fd06a2265e4eae337364aa64eb563f1fa8bac764ddc0747c8464820389b4b95",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25854,7 +26243,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "dd743c5ad1acc6b0d9bf25d54284b62c7b6ed976dc7fcc4a3e4bdd51182d2930",
+   "revision": "451490b47259dbde2e8ec808bceceb586b086e05720456975658a2579f903f04",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -26022,7 +26411,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f94fe4be59e10115ec874c4c30a0eb314fb6ca7d61bf2573950a299e24b7958b",
+   "revision": "1117df922372e0547ddc2db7de1cbfcd19bec8e7edc0b30d254542146445f3f1",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -26072,6 +26461,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7734202860/2024/1873882",
      "months": 12,
@@ -26111,6 +26501,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7734202860/2025/1923398",
      "months": 12,
@@ -26164,6 +26555,7 @@
      "year": 2026
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1943450",
      "months": 6,
@@ -26197,6 +26589,7 @@
      "year": 2026
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1951355",
      "months": 9,
@@ -26292,7 +26685,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c6cb483f73766798fdc418fcc5e2dd7e86c07d25d9d58c9b63c29d10b2dcce48",
+   "revision": "2042ba94eb9a31ae24cb0548e68fbfeef583c66a83130873a62a2f933a45b46d",
    "sector": "bank",
    "source_period": null,
    "tickers": [
@@ -26440,7 +26833,7 @@
     "interest_expense",
     "maturity_schedule"
    ],
-   "revision": "721a26ab585ba6a1f6dc0565db4ea9d88fce1223db74652d2538127b8320faf2",
+   "revision": "77ae0e013befe72ea4571d18e1acd115d7fa2ef760c291791d968f6eb12e94c0",
    "sector": "oil_gas",
    "source_period": null,
    "tickers": [
@@ -26587,6 +26980,99 @@
      "wacc",
      "share_rights"
     ],
+    "projection": {
+     "annual_pdf": "c5600649416af90606706c73d62b4f2741a68e42dbf7216f2b6ee501bfaa09e6",
+     "annual_proxy_minus_issuer_fcf": 4390.0,
+     "as_of": "2026-12-20",
+     "basis": "2026-09-30",
+     "blocker": "interim columns and issuer FCF definition pending reconciliation",
+     "cases": [
+      {
+       "assumptions": {
+        "additional_cash_capex_million_rub": 10000,
+        "exposure_year": 2025,
+        "fertilizer_revenue_change_pct": -5,
+        "id": "stress",
+        "other_incremental_cash_drain_million_rub": 10000,
+        "other_raw_cost_change_pct": 10,
+        "pass_through": 0.75,
+        "premium_pp": 7,
+        "sulfur_cost_change_pct": 30,
+        "terminal_growth_pct": 4
+       },
+       "projected": {
+        "capex": 89062.0,
+        "cfo": -16480.5375,
+        "operating_delta": -46938.05,
+        "residual": -105542.5375
+       }
+      },
+      {
+       "assumptions": {
+        "additional_cash_capex_million_rub": 0,
+        "exposure_year": 2025,
+        "fertilizer_revenue_change_pct": 0,
+        "id": "reference",
+        "other_incremental_cash_drain_million_rub": 0,
+        "other_raw_cost_change_pct": 0,
+        "pass_through": 0.75,
+        "premium_pp": 5,
+        "sulfur_cost_change_pct": 0,
+        "terminal_growth_pct": 6
+       },
+       "projected": {
+        "capex": 79062.0,
+        "cfo": 28723.0,
+        "operating_delta": 0.0,
+        "residual": -50339.0
+       }
+      },
+      {
+       "assumptions": {
+        "additional_cash_capex_million_rub": 5000,
+        "exposure_year": 2025,
+        "fertilizer_revenue_change_pct": 10,
+        "id": "recovery",
+        "other_incremental_cash_drain_million_rub": 0,
+        "other_raw_cost_change_pct": -5,
+        "pass_through": 0.75,
+        "premium_pp": 3,
+        "sulfur_cost_change_pct": -20,
+        "terminal_growth_pct": 8
+       },
+       "projected": {
+        "capex": 84062.0,
+        "cfo": 78686.95,
+        "operating_delta": 66618.6,
+        "residual": -5375.05
+       }
+      }
+     ],
+     "eligible": false,
+     "end": "2027-09-30",
+     "horizon_months": 12,
+     "issued_by_isin": {
+      "RU000A0JRKT8": 129500000
+     },
+     "issuer_ordinary": "129500000",
+     "ordinary_minus_exchange": "0",
+     "outstanding": null,
+     "research_only": true,
+     "sources": {
+      "phor_conditional_equity_evidence_2026_12_20.json": "db79511759c66a1a76bdb035ba699cf6c1152f8a53756c615c3f3e88891ce041",
+      "research_baseline_2026_12_19.json": "78049446a5a9c0ccec16388d74155107b01aaee0f85c52e521b93ad029c7a448"
+     },
+     "ttm": {
+      "profit_for_period": 49.853,
+      "revenue": 577.953
+     },
+     "ttm_cash_million_rub": {
+      "capex": 79062.0,
+      "cfo": 28723.0
+     },
+     "ttm_unit": "billion RUB",
+     "unit": "million RUB"
+    },
     "sector_diagnostic": {
      "base_margin_pct": "17.28",
      "interpretation": "Mechanical group-level revenue/margin shocks. Not a forecast, net income or cashflow. Issuer-specific adjusted measures are not comparable across groups.",
@@ -26779,6 +27265,7 @@
    ],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7736216869/2024/1865789",
      "months": 12,
@@ -26836,6 +27323,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7736216869/2025/1925210",
      "months": 12,
@@ -26978,7 +27466,7 @@
     "cash_coverage",
     "eligible_shares"
    ],
-   "revision": "15ccef62dd5303fca362a212769b13389e5220ca8cda2e92673fb2983b6bb58b",
+   "revision": "c97960badf5250c23dac2e51db2774e7f2101381d1bb1a70dee48de4a2228ebf",
    "sector": "chemicals",
    "source_period": "2026-09-30",
    "tickers": [
@@ -27102,7 +27590,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "15dbba099bb23303ad2a50bcb0e6e05afa538722b2b1f3f01b15cf5e1e461b3d",
+   "revision": "476eae0885eb6c179a32d8544e9f659ab3091bb713b89dc076721ef03a86e234",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -27194,7 +27682,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "7d9196dfcefcb372efe99e5f5637c01a93a30894874243df0d6cb3f8e89b2efe",
+   "revision": "4fefda7df29dabf6688aaadbceefcc4b38836bd1c280ab922ae83a75ff5313fc",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -27295,6 +27783,68 @@
      "wacc",
      "share_rights"
     ],
+    "projection": {
+     "as_of": "2026-12-20",
+     "basis": "2026-09-30",
+     "blocker": "bank flows and disposal profit not separated",
+     "cases": [
+      {
+       "assumptions": {
+        "margin_pp": -1,
+        "net_debt_constant": 495.3,
+        "revenue_change_pct": -5
+       },
+       "projected": {
+        "net_debt_to_oibda": 1.731528,
+        "oibda": 286.04785,
+        "revenue": 826.215
+       }
+      },
+      {
+       "assumptions": {
+        "margin_pp": 0,
+        "net_debt_constant": 495.3,
+        "revenue_change_pct": 0
+       },
+       "projected": {
+        "net_debt_to_oibda": 1.598773,
+        "oibda": 309.8,
+        "revenue": 869.7
+       }
+      },
+      {
+       "assumptions": {
+        "margin_pp": 1,
+        "net_debt_constant": 495.3,
+        "revenue_change_pct": 5
+       },
+       "projected": {
+        "net_debt_to_oibda": 1.481064,
+        "oibda": 334.42185,
+        "revenue": 913.185
+       }
+      }
+     ],
+     "eligible": false,
+     "end": "2027-09-30",
+     "horizon_months": 12,
+     "issued_by_isin": {
+      "RU0007775219": 1998381575
+     },
+     "issuer_ordinary": "1998381575",
+     "ordinary_minus_exchange": "0",
+     "outstanding": null,
+     "research_only": true,
+     "sources": {
+      "mtss_conditional_equity_evidence_2026_12_20.json": "dc99e826416d4dc8cb44fe28c1ea7009263b6bdcbe308df6aa575c9db40ec07c",
+      "research_baseline_2026_12_19.json": "78049446a5a9c0ccec16388d74155107b01aaee0f85c52e521b93ad029c7a448"
+     },
+     "ttm": {
+      "oibda": 309.8,
+      "revenue": 869.7
+     },
+     "unit": "billion RUB"
+    },
     "sector_diagnostic": {
      "base_margin_pct": "36.77",
      "interpretation": "Mechanical group-level revenue/margin shocks. Not a forecast, net income or cashflow. Issuer-specific adjusted measures are not comparable across groups.",
@@ -27598,7 +28148,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "5bb90c130e59f973f488072eb7dcb44b802462f3c27e1271b69c271511fc696c",
+   "revision": "b954ae32a5eb326d30adab36be86aa018e06725fd7691b2cf1302f8df65977df",
    "sector": "telecom",
    "source_period": "2026-09-30",
    "tickers": [
@@ -27706,7 +28256,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d1f5eae898baa157711aa66a8a5cb2bf3c994d2e2cc644ca98ead60239870ba8",
+   "revision": "806e45bc5396b6da4a147251808d3b061bf89ff1b2f8b1dfd201d678568d8374",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -27798,7 +28348,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4a5de42b8b8e0b761e9f34171668bafebdee5ce336dd9b36ff273c77d3e6f71f",
+   "revision": "fc7886483763123ace4d39a5a28e53570da1bb3500e6c6793c70635e8a6a7829",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -27890,7 +28440,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "bb4b4fdbf6e8e14c27e6fa1a1efa673d69208c9ba20dc8c1032d1a05f357322e",
+   "revision": "e645a5f15e0f36008d04f276233ddd4513183c83c39c89199b5e33495a08cc01",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -27943,6 +28493,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7802312751/2025/1915089",
      "months": 12,
@@ -28069,7 +28620,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d4bb1b00bf05bef0f576945faccba12fdd2cb343380b4f4ace8dc78645671095",
+   "revision": "67d02021bcf67102b914a9a297fc0d24374fc2f3bef801d1dcf26bb13741ab3e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -28210,7 +28761,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ba7c5e29df541def74e116298408399286caa34b59469c1b084b7da749711f73",
+   "revision": "a8ef0ac3d91ed6942e81617e946344e426f1ecdb66ae803c230fad25d00422d2",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -28337,7 +28888,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9aff301c173899ada7283b4e03a7eee0a87f9f4fc93977909d839ef548d04070",
+   "revision": "9d7045133979573a95e1b64fda36854b354917d3738107ee2c64018e2d5d46a0",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -28441,7 +28992,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "22d29b7d7df7113d62ea855813f01f0f00786288ab21812ad6b43aa3a3912ed0",
+   "revision": "5215ab5ea50273e3f9ee31905a3844fb556372ab9fc684bc8269a075cbabbb26",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -28478,6 +29029,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1943243",
      "months": 6,
@@ -28604,7 +29156,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "21593532a83d375c72c0bdf054ea2710c5eb30c969754dca20fea9ae7a7def1d",
+   "revision": "01edd53c8095dff2bcf1593f41d133674c8df6f1174c0b2769f2df8053d8bb7e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -28654,6 +29206,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7831000027/2024/1867696",
      "months": 12,
@@ -28675,6 +29228,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:7831000027/2025/1913711",
      "months": 12,
@@ -28820,7 +29374,7 @@
     "operating_profit",
     "revenue"
    ],
-   "revision": "2252db90a5ce8e1b1432ac481b877ec0471f39ccc9ec6108c0fcdeab38dd2afd",
+   "revision": "c3d5fcdb66e2ee493598e5d8a83712dc8efeef412b037d1bd995e8a1857f5c1f",
    "sector": "bank",
    "source_period": null,
    "tickers": [
@@ -28913,7 +29467,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "cc95546e00a2015e6b2fe8d0aa752a2e87a051881869b6a2f8afd09094da2b95",
+   "revision": "14860d0a9b06c111037a26259dc72d8c0cc4e3857fb8918e8271ca365e342a30",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -29020,7 +29574,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "192b975643fe4136497daf2d9127c49b1ce64d9a298bdcfe4caa2722d7aa3a67",
+   "revision": "c72d53b51b1125f430bd9b5090d928e8f997a2398fc0aeda415c0ffb0041131a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -29147,7 +29701,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "646049c5785900e2a449e4cdc0d9a3468111b618f626f0f45ea2606012ebf4bc",
+   "revision": "401df94a91345a282f7d16496cf105f436e41b198a79d9ac984c16cf294cbc1c",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -29244,7 +29798,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "68890d8c21bfc289371324c93df7b516b0355b74cffa13c20e2d87759c017edc",
+   "revision": "739ffd961454aeb39d8104a6bca882daa0d4d294c535dd7df022718d75e1b478",
    "sector": "utility",
    "source_period": null,
    "tickers": [
@@ -29443,7 +29997,7 @@
     "share_count",
     "transaction_terms"
    ],
-   "revision": "a9fd8869248eca752ddecf66cdd2b29989758e3d5d6995bfcb151bdc251c409e",
+   "revision": "64fc52d27d023ede3f0a23d20f054830ed12986240b22b8ec1b09427fa2869b1",
    "sector": "metals",
    "source_period": "2026-06-30",
    "tickers": [
@@ -29547,7 +30101,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f54eb5de5d6cca8d36f36715096e75ab3ed1d76ab3cdae39ba6e46d5127c69af",
+   "revision": "6a7d1dac8aacf858fc17ff09d032710969d0996d2476c71ecb012917f920c8e0",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -29584,6 +30138,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:8602067092/2025/1913013",
      "months": 12,
@@ -29679,7 +30234,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ea75425c08d5cf5d49cc4dfaef21ec0a3f09877c1b1d7621c9f7c92e82eda2f9",
+   "revision": "79fd0ffb86383ebf42aa35f583b73cb82ac749c36d73777af98cd2e3c1063a1d",
    "sector": "utility",
    "source_period": null,
    "tickers": [
@@ -29783,7 +30338,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d6e2d0a49dabac3c2fc28cf177f0cd2479d913b42bf8a84b02cd47d13267f28b",
+   "revision": "8b9eacd2c7df8dd5cc913c38d67f6528e72b346c351370c5e0d964d825cc15d2",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -29820,6 +30375,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:8609000160/2024/1878420",
      "months": 12,
@@ -29865,6 +30421,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:8609000160/2025/1925418",
      "months": 12,
@@ -29979,7 +30536,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "49aa3a142dde6e8ea4654320ed0d0efb0cc27b220d2dee7be443b7f913430e0f",
+   "revision": "7df1b42500d8c1953bde517bc6ddf3216acccb9cca116fc3b381456a48e2b627",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -30072,7 +30629,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "023cf376b727096a23a70ecb93fa582d5485dcb18c0f678759ace081be2e36d1",
+   "revision": "a6dd79ae34d569c420e8ae12be90e90e578df0bee4f75fafa6799b6003dc1b20",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -30180,7 +30737,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e5d7e0364e0f5e9d33fb20d8656381f14e992a0f5004819046ef1ef78a5eb931",
+   "revision": "471d692ecb23fa95393b9be20760818c95a2f4aa7e2b8aca453a21e6979270bb",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -30216,6 +30773,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:9702034818/2024/1876186",
      "months": 12,
@@ -30291,6 +30849,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:9702034818/2025/1922285",
      "months": 12,
@@ -30423,7 +30982,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3ca2e9c60b0a3a256e96403c94c5699fb56b90c683397609eb0cd73029ce7b09",
+   "revision": "dce2a10decd0f6bf57b24bab96d59f5d961e66bcef7dfb5b3be4791a46686159",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -30459,6 +31018,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:9703014282/2024/1870278",
      "months": 12,
@@ -30498,6 +31058,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:9703014282/2025/1921619",
      "months": 12,
@@ -30537,6 +31098,7 @@
      "year": 2025
     },
     {
+     "archive_status": "RuntimeError",
      "issues": [],
      "key": "interim/1943441",
      "months": 6,
@@ -30633,7 +31195,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d0d7046a6d4aa9d3248c4813698990ca634c38d2ba76f87e02485416eab4ac6d",
+   "revision": "0fbd0ddac4faadd090c15022178ac8c8115763fe3d11827490e90b882e356140",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -30669,6 +31231,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:9703024202/2024/1877257",
      "months": 12,
@@ -30726,6 +31289,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:9703024202/2025/1921802",
      "months": 12,
@@ -30840,7 +31404,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "700361fe6c5af1f85b4c08fd5d40c5ab6bc8391ebf99f05c3ce4ec06aa1ad049",
+   "revision": "988309e4e4fd36c22786b3c150d9f051bd527a79452468490da4f459cf68b9cc",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -30876,6 +31440,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:9703103060/2025/1913770",
      "months": 12,
@@ -30990,7 +31555,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "efc307d2ca2a0328cfe851697adc22527df68f2511d9d4ecc253973c05afc52e",
+   "revision": "a12a78a9c5e1bc3296ebe7b9cf5203941168a813b28252564f09b275752e8970",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -31166,7 +31731,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f02921e42ae0ca72f110612b126bc1ef7972409bf67a813e34d64f85a4f4add2",
+   "revision": "62a4f5707a5ad2410189c52dae02e14dc0c40bfd7f027527db26a216a990acaf",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -31275,7 +31840,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "018775dfa54d5cd0ce18eba7efbd975fdcabdc1ab14237302f9315490cfff262",
+   "revision": "36739b36c3e21d50a8ed04328e4eb335ead6dd2a166f23dbb0c5ec3291f895c8",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -31410,7 +31975,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "6b126792214b95e07c71385d0d33eb44efb000632bd9bf7880994d9fb28bd303",
+   "revision": "c5fe871a35af7f41b35f809d44b8ea40148cafc767be637a64e8d4f48d4f6d7c",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -31477,6 +32042,7 @@
      "year": 2025
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1943520",
      "months": 6,
@@ -31561,7 +32127,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "6f0377b4755b3235a2e578faad371305b2f63096eb6020bf6263bc32dcccd119",
+   "revision": "037d30afce8ebff1393486b71b4b530ba4f823ee2ad7b8f78b32d9f10c5c5b3f",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -31597,6 +32163,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:9718077239/2025/1920292",
      "months": 12,
@@ -31693,7 +32260,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0f48a81fa07863f6defca3a66c71a8eff366799232adc093f889e7e7604c93d1",
+   "revision": "46a275065e81269aeb565f06c1a84eebc912044680b7cb9714a4072df18bfe76",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -31841,7 +32408,7 @@
     "cash_coverage",
     "eligible_shares"
    ],
-   "revision": "0684ff294b02a2e43e6d74f652196c840c18f7bbd277beb53813dcb6593aed33",
+   "revision": "fbfc1bf98dc4b359047cdaacd0f2211fe7e4a9fc663784257227a3b45ec9797a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -31894,6 +32461,7 @@
      "year": 2026
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1941815",
      "months": 6,
@@ -31939,6 +32507,7 @@
      "year": 2026
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1951331",
      "months": 9,
@@ -32049,7 +32618,7 @@
     "interest_expense",
     "maturity_schedule"
    ],
-   "revision": "a98c76fbf6e25a8b915df1575bea707f4048e0235ba9caf0d1adacf3506f169e",
+   "revision": "47328e98803827e31f3d5827e84009340c626a3be8a8eabd5b54787fe712894c",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -32158,6 +32727,129 @@
      "wacc",
      "share_rights"
     ],
+    "projection": {
+     "as_of": "2026-12-20",
+     "basis": "2026-06-30",
+     "blocker": "treasury holdings and financing",
+     "cases": [
+      {
+       "assumptions": {
+        "id": "stress",
+        "ocf_change_pct": -10,
+        "outflow_change_pct": 10
+       },
+       "full_year_short_debt_repricing": [
+        {
+         "cash_proxy_after_increment_million_rub": "7045.84",
+         "incremental_interest_million_rub": "-2536.44",
+         "shift_pp": -2
+        },
+        {
+         "cash_proxy_after_increment_million_rub": "4509.40",
+         "incremental_interest_million_rub": "0.00",
+         "shift_pp": 0
+        },
+        {
+         "cash_proxy_after_increment_million_rub": "1972.96",
+         "incremental_interest_million_rub": "2536.44",
+         "shift_pp": 2
+        }
+       ],
+       "projected": {
+        "cfo": 301873.5,
+        "lease": 71692.5,
+        "purchases": 225671.6,
+        "residual": 4509.4
+       }
+      },
+      {
+       "assumptions": {
+        "id": "flat",
+        "ocf_change_pct": 0,
+        "outflow_change_pct": 0
+       },
+       "full_year_short_debt_repricing": [
+        {
+         "cash_proxy_after_increment_million_rub": "67620.44",
+         "incremental_interest_million_rub": "-2536.44",
+         "shift_pp": -2
+        },
+        {
+         "cash_proxy_after_increment_million_rub": "65084.00",
+         "incremental_interest_million_rub": "0.00",
+         "shift_pp": 0
+        },
+        {
+         "cash_proxy_after_increment_million_rub": "62547.56",
+         "incremental_interest_million_rub": "2536.44",
+         "shift_pp": 2
+        }
+       ],
+       "projected": {
+        "cfo": 335415.0,
+        "lease": 65175.0,
+        "purchases": 205156.0,
+        "residual": 65084.0
+       }
+      },
+      {
+       "assumptions": {
+        "id": "recovery",
+        "ocf_change_pct": 10,
+        "outflow_change_pct": 5
+       },
+       "full_year_short_debt_repricing": [
+        {
+         "cash_proxy_after_increment_million_rub": "87645.39",
+         "incremental_interest_million_rub": "-2536.44",
+         "shift_pp": -2
+        },
+        {
+         "cash_proxy_after_increment_million_rub": "85108.95",
+         "incremental_interest_million_rub": "0.00",
+         "shift_pp": 0
+        },
+        {
+         "cash_proxy_after_increment_million_rub": "82572.51",
+         "incremental_interest_million_rub": "2536.44",
+         "shift_pp": 2
+        }
+       ],
+       "projected": {
+        "cfo": 368956.5,
+        "lease": 68433.75,
+        "purchases": 215413.8,
+        "residual": 85108.95
+       }
+      }
+     ],
+     "dividend_count": 245996950,
+     "eligible": false,
+     "end": "2027-06-30",
+     "gap": 25575922,
+     "horizon_months": 12,
+     "issued_by_isin": {
+      "RU000A108X38": 271572872
+     },
+     "net_borrowings_ex_lease": 309499,
+     "outstanding": null,
+     "research_only": true,
+     "sources": {
+      "research_baseline_2026_12_19.json": "78049446a5a9c0ccec16388d74155107b01aaee0f85c52e521b93ad029c7a448",
+      "x5_cashflow_forward_scenarios.json": "8cc690c23eb8f6e12e90861832c8d51306a92b3a7de002247e8df5783c569816",
+      "x5_conditional_equity_evidence_2026_12_20.json": "d5121a0527750c6a97bda083c895a11ce6fe993887efe7b49109042c13d527b5",
+      "x5_consolidated_cashflow_2026_06_30.json": "4593d5dc5526e295b3aed3f7de4474551e4e30f758d25043ee96be9184c0d44b",
+      "x5_debt_research_2026_06_30.json": "dbaf8e9094a1bfcecba27ce2ba68f520b12aac199a5a194f183b1a8e17522ffb",
+      "x5_share_basis_reconciliation_2026_12_20.json": "b2ae793460ddeffdde72082400b7e321ae7df4e912355a5e502d1934ea9cca54"
+     },
+     "ttm": {
+      "intangible_purchases": 31137,
+      "lease_principal": 65175,
+      "operating_cash_flow": 335415,
+      "ppe_and_initial_direct_rou_costs": 174019
+     },
+     "unit": "million RUB"
+    },
     "sector_diagnostic": {
      "base_margin_pct": "6.03",
      "interpretation": "Mechanical group-level revenue/margin shocks. Not a forecast, net income or cashflow. Issuer-specific adjusted measures are not comparable across groups.",
@@ -32470,7 +33162,7 @@
     "interest_expense",
     "maturity_schedule"
    ],
-   "revision": "175f9bf732dd4287e046627f4373cb8d594db83f4a8abfee0e0fa1bd8b7b7b3c",
+   "revision": "f50b887d853dc7bc4bdd44682af28b407c3e7cbfdeee10c973aebbafa92fe112",
    "sector": "retail",
    "source_period": "2026-09-30",
    "tickers": [
@@ -32606,6 +33298,7 @@
    "discount": [],
    "documents": [
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1926983",
      "months": 3,
@@ -32645,6 +33338,7 @@
      "year": 2026
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1940945",
      "months": 6,
@@ -32672,6 +33366,7 @@
      "year": 2026
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "interim/1949645",
      "months": 9,
@@ -32756,7 +33451,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d21f5a86d2bf707ac8adf7a7c1a451459cd835762d0dc5248083f524fe51a4ab",
+   "revision": "96e8e34e17f066b42f2201462fbd6f6a98dfb9195eae0ea1e2f0fea716e468be",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -32809,6 +33504,7 @@
      "year": 2024
     },
     {
+     "archive_status": "reproduced",
      "issues": [],
      "key": "fy/INN:9729387137/2025/1923427",
      "months": 12,
@@ -32887,7 +33583,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a515b0fb567adbbe69335a13b03cc17ad23096aa4b9bc7bc54235b5c029d06a8",
+   "revision": "2a64ee2dec6412bdc3c78a67163b9d36761f7414389e5a0c792c826f31d80add",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -32979,7 +33675,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3e5c114ad32a6acb1ab99a86e7dd5f94ec571e961b7931844079d448dfb1d3fa",
+   "revision": "e4fcbcff371c446b1894d3f0728e0871ae7d8018a483ffb1d57ec8bc661d5fe5",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -33071,7 +33767,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "770cbdb117dbb6b8ecf2701dea3b64b4c2becfb4308b3f3517056e06f55898c5",
+   "revision": "25bf1931bfd57a68dfa51308afe4b7e3de965c76a98e98755728b83a90b944a3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -33199,7 +33895,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "51acbdd824d9b5ac875b09f2412db442563eea635baf830eaf4409fdac9aa613",
+   "revision": "f2d5da40d0b75923c1a41d15c8ad0c3e51f1e3cb9e972de5341a8b43c8fc082c",
    "sector": null,
    "source_period": null,
    "tickers": [
