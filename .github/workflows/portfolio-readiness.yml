@@ -9,6 +9,8 @@ on:
       - 'portfolio_engine/fundamentals/portfolio_research_engine.py'
       - 'portfolio_engine/fundamentals/integrated_issuer_research.py'
       - 'portfolio_engine/tests/test_linked_cycle.py'
+      - 'portfolio_engine/fundamentals/archive_replay_queue.py'
+      - 'portfolio_engine/tests/test_archive_replay_queue.py'
 concurrency:
   group: portfolio-readiness-${{ github.ref }}
   cancel-in-progress: false
@@ -53,7 +55,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install requests openpyxl
-      - run: python -m unittest portfolio_engine.tests.test_linked_cycle
+      - run: python -m unittest portfolio_engine.tests.test_linked_cycle portfolio_engine.tests.test_archive_replay_queue
       - id: latest
         env:
           GH_TOKEN: ${{ github.token }}
