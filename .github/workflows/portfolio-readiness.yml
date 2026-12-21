@@ -9,6 +9,9 @@ on:
       - 'portfolio_engine/fundamentals/portfolio_research_engine.py'
       - 'portfolio_engine/fundamentals/integrated_issuer_research.py'
       - 'portfolio_engine/tests/test_linked_cycle.py'
+concurrency:
+  group: portfolio-readiness-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
   actions: read
@@ -350,6 +353,14 @@ jobs:
           print("PORTFOLIO STATES",dict(Counter(r["state"] for r in rows)))
           print("PORTFOLIO INPUT",len(rows),sum(r["analyst"] is not None for r in rows))
           PY
+      - name: Restore previous experimental ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list -w portfolio-readiness.yml -b portfolio/research-cycle-v1 -s success --limit 1 --json databaseId --jq '.[0].databaseId')
+          [[ "$id" =~ ^[0-9]+$ ]]
+          gh run download "$id" -n linked-readiness -D previous-paper
+          test -s previous-paper/experimental-paper.json
       - name: Isolated paper ledger initialization
         run: |
           python - <<'PY'
@@ -361,13 +372,18 @@ jobs:
           data=json.loads(Path("portfolio-research-input.json").read_text())
           assert data["research_only"] is True and data["trading_enabled"] is False
           assert all(r["execution_allowed"] is False for r in data["rows"])
-          book=initial(Decimal("100000"))
-          book.update(equity=book["initial"],performance="0",drawdown="0",unrealized="0",net_realized="0")
+          previous=json.loads(Path("previous-paper/experimental-paper.json").read_text())
+          assert previous["research_only"] is True and previous["trading_enabled"] is False
+          book=previous["book"]
+          assert Decimal(str(book["initial"]))==Decimal("100000")
+          assert not book["positions"] and not book["fills"], "Selection and mark accounting not enabled"
+          assert Decimal(str(book["cash"]))==Decimal("100000")
+          assert Decimal(str(book["equity"]))==Decimal("100000")
           p.write_text(json.dumps(dict(research_only=True,trading_enabled=False,
-              status="initialization_only",capital_assumption="100000 RUB virtual",
+              status="restored_empty_ledger",capital_assumption="100000 RUB virtual",
               observed_at=data["observed_at"],book=book,
               reasons=["experimental_selection_policy_pending"],
-              persistent=False),ensure_ascii=False))
+              persistent=True,storage="previous_successful_run_artifact_30_day_retention"),ensure_ascii=False))
           print("EXPERIMENTAL PAPER",len(book["positions"]),book["equity"])
           PY
       - uses: actions/cache/save@v4

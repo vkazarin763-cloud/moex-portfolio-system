@@ -143,3 +143,5 @@ CI 50868099089 success: 6 validated critiques across 3 issuers (one cached), two
 Add isolated experimental-paper.json initialization using existing paper.book.initial. Assumed virtual capital 1m RUB matches existing paper default. Initialization only, explicitly nonpersistent, zero fills, no Supabase writes. Selection and durable ledger still pending; no claim of operational portfolio. CI pending.
 
 User revised experimental virtual starting capital to 100,000 RUB. Existing strict paper book unchanged. CI pending.
+
+CI 50869332570 success: EXPERIMENTAL PAPER 0 100000; WATCH 5, INSUFFICIENT 212; four critics cached, one JSON failure. Restore experimental ledger from latest successful branch artifact; fail closed if absent, invalid or nonempty until accounting enabled. Serialized workflow runs, 30-day artifact retention, no live DB writes. CI pending. Not durable beyond artifact retention.
