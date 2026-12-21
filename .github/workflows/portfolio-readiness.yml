@@ -180,6 +180,23 @@ jobs:
                               "mixed":"resolve conflicting business indicators",
                               "flat":"test valuation and catalysts"}.get(trend,"collect comparable evidence"),
                   direction=None,weight=None,eligible=False))
+          # Full universe inventory; deeper review remains evidence-driven.
+          by_key = {h["issuer_key"]:h for h in hypotheses}
+          for k,r in sorted(report["issuers"].items()):
+              if k in by_key: continue
+              p = r["preliminary"]
+              hypotheses.append(dict(issuer_key=k,tickers=r["tickers"],business_trend=p["business_trend"],
+                  evidence_grade=p["status"],indicators=p["indicators"],
+                  comparison_source=p["comparison_source"],news_status="not_assessed",
+                  quote_candidates=[],missing=["comparable_business_indicators","news_review",
+                    "fresh_two_sided_quote","valuation_or_price_attractiveness","instrument_eligibility","independent_review"],
+                  hypothesis="collect comparable evidence",direction=None,weight=None,eligible=False))
+          for h in hypotheses:
+              h["research_tier"] = "evidence_review" if h["issuer_key"] in by_key else "coverage_only"
+          assert len(hypotheses)==len(report["issuers"])
+          report["counts"]["research_inventory_issuers"] = len(hypotheses)
+          report["counts"]["research_evidence_review_issuers"] = len(by_key)
+          report["research_unmapped_instruments"] = report["unmapped"]
           report["research_hypotheses"] = hypotheses
           report["counts"]["hypotheses_with_trend"] = sum(bool(h["business_trend"]) for h in hypotheses)
           report["counts"]["hypotheses_with_two_sided_quote"] = sum(bool(h["quote_candidates"]) for h in hypotheses)
