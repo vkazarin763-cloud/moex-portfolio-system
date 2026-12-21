@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:53:06+00:00",
+  "offset": 190,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjIwMH0:1xfiVO:yMwmP8pske51k9WA2keBNyxMsNjiD9Xdte6Ci8d3KnY",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 5158436,
+        "ticker": "IVAT",
+        "name": "ПАО \"ИВА\"",
+        "slug": "MOEX:IVAT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 5000000000,
+      "pe_ratio": 4.6,
+      "roe": 18.06,
+      "fcf": 344448000,
+      "price_fcf": 15.92,
+      "net_debt": 884780000,
+      "netdebt_ebitda": 0.48,
+      "revenue": 3111686000,
+      "net_income": 1202081000
+    },
+    {
+      "asset": {
+        "security_id": 81786,
+        "ticker": "RUSI",
+        "name": "ПАО \"ИК РУСС-ИНВЕСТ\"",
+        "slug": "MOEX:RUSI",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 4937700000,
+      "pe_ratio": -32.46,
+      "roe": -5.07,
+      "fcf": 671937000,
+      "price_fcf": 7.75,
+      "net_debt": -166371000,
+      "netdebt_ebitda": 1250.91,
+      "revenue": 553564000,
+      "net_income": -160550000
+    },
+    {
+      "asset": {
+        "security_id": 16909,
+        "ticker": "PMSBP",
+        "name": "ПАО \"Пермэнергосбыт\"",
+        "slug": "MOEX:PMSBP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 4893358500,
+      "pe_ratio": 8.62,
+      "roe": 70.43,
+      "fcf": 2067000000,
+      "price_fcf": 9.85,
+      "net_debt": -2393000000,
+      "netdebt_ebitda": -0.88,
+      "revenue": 63611000000,
+      "net_income": 2363000000
+    },
+    {
+      "asset": {
+        "security_id": 5445683,
+        "ticker": "DGTL",
+        "name": "АО \"Цифровые привычки\"",
+        "slug": "MOEX:DGTL",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 4805100000,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 4271198,
+        "ticker": "NOMPP",
+        "name": "ПАО \"Новошип\"",
+        "slug": "MOEX:NOMPP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 4678845437,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": 6083588000,
+      "price_fcf": null,
+      "net_debt": -11785095000,
+      "netdebt_ebitda": null,
+      "revenue": 26789472000,
+      "net_income": -488447000
+    },
+    {
+      "asset": {
+        "security_id": 81992,
+        "ticker": "NAUK",
+        "name": "ПАО НПО \"Наука\"",
+        "slug": "MOEX:NAUK",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 4645063000,
+      "pe_ratio": 3.81,
+      "roe": 26.03,
+      "fcf": -349856000,
+      "price_fcf": -13.39,
+      "net_debt": -111043000,
+      "netdebt_ebitda": -0.05,
+      "revenue": 6399275000,
+      "net_income": 1228781000
+    },
+    {
+      "asset": {
+        "security_id": 4701365,
+        "ticker": "TZEP",
+        "name": "ПАО \"Электроприбор\"",
+        "slug": "MOEX:TZEP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 4566195000,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 80745,
+        "ticker": "MTLRP",
+        "name": "ПАО \"Мечел\"",
+        "slug": "MOEX:MTLRP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 4433283434,
+      "pe_ratio": -0.25,
+      "roe": 37.08,
+      "fcf": 32116000000,
+      "price_fcf": 0.61,
+      "net_debt": 263475000000,
+      "netdebt_ebitda": -65.67,
+      "revenue": 252036000000,
+      "net_income": -82429000000
+    },
+    {
+      "asset": {
+        "security_id": 18176,
+        "ticker": "TGKN",
+        "name": "ПАО \"ТГК-14\"",
+        "slug": "MOEX:TGKN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 4372584861,
+      "pe_ratio": 6.35,
+      "roe": 9.34,
+      "fcf": -1899074000,
+      "price_fcf": -2.27,
+      "net_debt": 12881596000,
+      "netdebt_ebitda": 3.12,
+      "revenue": 23713050000,
+      "net_income": 677903000
+    },
+    {
+      "asset": {
+        "security_id": 5762711,
+        "ticker": "PLUS",
+        "name": "АО \"Плюс\"",
+        "slug": "MOEX:PLUS",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 4225760000,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
