@@ -162,3 +162,6 @@ CI 50879261540 success: GICS coverage 211/217, relative PE 122. CI 50879712368 s
 
 ## Experimental holding policy — user approved 2026-12-21
 Remove mandatory 12+ month holding horizon for the experimental portfolio. Holding duration is dynamic; reassess on new financial disclosures, material news, macro changes, valuation changes and competing opportunities. Forecast horizons remain analytical inputs, not forced exit dates. No automatic exit solely because of elapsed time. Account for transaction costs and avoid unnecessary turnover. This is a research policy decision, not yet implemented in position accounting. Strict existing paper engine and main unchanged.
+
+## Out-of-session policy — user approved
+News analysis 24/7, independent of exchange sessions. Persist research intentions for open/close/resize; deduplicate by issuer and evidence revision; supersede on material new evidence. On next eligible session re-evaluate hypothesis, quote freshness, gap, spread, liquidity and instrument permissions; cancel stale or invalid intentions rather than blindly executing. Paper-only; no broker orders. Queue implementation and 24/7 scheduling pending. CI 50881735108 success: 62/62 candidate quotes, 43 fresh two-sided at capture, zero fills.
