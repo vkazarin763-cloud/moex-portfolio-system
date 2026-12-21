@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:50:44+00:00",
+  "offset": 70,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjgwfQ:1xfiT6:fK9vJE3HvrQTBXjtrrjjBanLFk5kZDFgF9ZC1RSq_as",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 15522,
+        "ticker": "UTAR",
+        "name": "ПАО \"Авиакомпания \"ЮТэйр\"",
+        "slug": "MOEX:UTAR",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 65695745589,
+      "pe_ratio": -26.36,
+      "roe": -5.81,
+      "fcf": 14973640000,
+      "price_fcf": 4.33,
+      "net_debt": 64078019000,
+      "netdebt_ebitda": 2.79,
+      "revenue": 122563051000,
+      "net_income": -2315486000
+    },
+    {
+      "asset": {
+        "security_id": 19715,
+        "ticker": "AFKS",
+        "name": "ПАО АФК \"Система\"",
+        "slug": "MOEX:AFKS",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 65504200000,
+      "pe_ratio": -0.38,
+      "roe": 100.86,
+      "fcf": -286801000000,
+      "price_fcf": -0.24,
+      "net_debt": 1518945000000,
+      "netdebt_ebitda": 4.06,
+      "revenue": 1355240000000,
+      "net_income": -155045000000
+    },
+    {
+      "asset": {
+        "security_id": 5553030,
+        "ticker": "CNRU",
+        "name": "МКПАО \"Циан\"",
+        "slug": "MOEX:CNRU",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 65134472914,
+      "pe_ratio": 17.15,
+      "roe": 100.45,
+      "fcf": 3882000000,
+      "price_fcf": 16.77,
+      "net_debt": -3616000000,
+      "netdebt_ebitda": -0.73,
+      "revenue": 17233000000,
+      "net_income": 3796000000
+    },
+    {
+      "asset": {
+        "security_id": 20107,
+        "ticker": "MRKP",
+        "name": "ПАО \"Россети Центр и Приволжье\"",
+        "slug": "MOEX:MRKP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 63561568812,
+      "pe_ratio": 2.25,
+      "roe": 21.35,
+      "fcf": 7569190000,
+      "price_fcf": 8.29,
+      "net_debt": 618842000,
+      "netdebt_ebitda": 0.01,
+      "revenue": 174715193000,
+      "net_income": 27923805000
+    },
+    {
+      "asset": {
+        "security_id": 5770875,
+        "ticker": "FIXR",
+        "name": "ПАО \"Фикс Прайс\"",
+        "slug": "MOEX:FIXR",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 62190000000,
+      "pe_ratio": 6.4,
+      "roe": 17.53,
+      "fcf": 27248000000,
+      "price_fcf": 2.26,
+      "net_debt": 36315000000,
+      "netdebt_ebitda": 0.88,
+      "revenue": 327701000000,
+      "net_income": 9627000000
+    },
+    {
+      "asset": {
+        "security_id": 2655082,
+        "ticker": "GEMC",
+        "name": "МКПАО ЮМГ",
+        "slug": "MOEX:GEMC",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 62004980222,
+      "pe_ratio": 9.61,
+      "roe": 11.91,
+      "fcf": 115592000,
+      "price_fcf": 4.88,
+      "net_debt": -13458000,
+      "netdebt_ebitda": -0.16,
+      "revenue": 355467000,
+      "net_income": 59777000
+    },
+    {
+      "asset": {
+        "security_id": 18584,
+        "ticker": "UPRO",
+        "name": "ПАО \"Юнипро\"",
+        "slug": "MOEX:UPRO",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 61440964138,
+      "pe_ratio": 1.61,
+      "roe": 17.6,
+      "fcf": 22596022000,
+      "price_fcf": 5.04,
+      "net_debt": -26257364000,
+      "netdebt_ebitda": -0.53,
+      "revenue": 134304063000,
+      "net_income": 39385545000
+    },
+    {
+      "asset": {
+        "security_id": 20100,
+        "ticker": "NKNC",
+        "name": "ПАО \"Нижнекамскнефтехим\"",
+        "slug": "MOEX:NKNC",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 60583225600,
+      "pe_ratio": 31.5,
+      "roe": 0.59,
+      "fcf": 5855000000,
+      "price_fcf": 12.1,
+      "net_debt": 184857000000,
+      "netdebt_ebitda": 6.85,
+      "revenue": 246438000000,
+      "net_income": 2246000000
+    },
+    {
+      "asset": {
+        "security_id": 5777595,
+        "ticker": "KFBA",
+        "name": "ПАО \"ИНГРАД\"",
+        "slug": "MOEX:KFBA",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 60182357780,
+      "pe_ratio": 100.69,
+      "roe": 5.39,
+      "fcf": -8219000000,
+      "price_fcf": -7.47,
+      "net_debt": 111325000000,
+      "netdebt_ebitda": 8.76,
+      "revenue": 48455000000,
+      "net_income": 610000000
+    },
+    {
+      "asset": {
+        "security_id": 17919,
+        "ticker": "DGBZ",
+        "name": "ПАО \"Дорогобуж\"",
+        "slug": "MOEX:DGBZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 59700580335,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
