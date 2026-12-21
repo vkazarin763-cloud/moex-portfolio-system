@@ -27,7 +27,7 @@ jobs:
       - id: pending
         run: |
           test -f progress.json || cp docs/portfolio/data/queue.json progress.json
-          python - <<'PY' >> "$GITHUB_OUTPUT"
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           s=json.load(open('progress.json'))
           keys={f"{g['issuer']}/{r['year']}/{r['document'].split('=')[-1]}" for g in map(json.loads,open('docs/portfolio/data/inventory-2025.jsonl')) for r in g.get('years',[]) if r['document']}
