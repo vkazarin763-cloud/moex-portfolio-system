@@ -133,7 +133,7 @@ def annual_bridge(card, documents, forecast, inputs):
                horizon_months=12, as_of="2026-12-20")
     if t == "RTKM":
         out.update(unit=forecast["unit"], end=forecast["forecast_period_end"],
-                   blocker="unreconciled debt and class rights", cases=forecast["scenarios"],
+                   blocker="maturity schedule and class rights; debt reconciled separately in economics", cases=forecast["scenarios"],
                    sources={"workbook":forecast["source_sha256"]}, basis=forecast["basis_period_end"])
         return out
     baseline, *files = inputs
@@ -223,7 +223,7 @@ def annual_bridge(card, documents, forecast, inputs):
         cfo,ppe,ia,lease = amounts
         out.update(basis="2026-06-30", end="2027-06-30", dividend_count=counts.pop(),
                    gap=capital["difference"], net_borrowings_ex_lease=d["total"]-d["cash"],
-                   ttm=dict(zip(cash["fields"],amounts,strict=True)), blocker="treasury holdings and financing")
+                   ttm=dict(zip(cash["fields"],amounts,strict=True)), blocker="current treasury holdings and financing; see dated June count in economics")
         for s in shocks["rows"]:
             factor = 1+s["outflow_change_pct"]/100
             flow = cfo*(1+s["ocf_change_pct"]/100)
@@ -276,7 +276,7 @@ def annual_bridge(card, documents, forecast, inputs):
             f = data["assumptions"]["hypothetical_after_tax_cash_pass_through_pct"]/100
             out.update(ttm_cash_million_rub=dict(cfo=flow,capex=capex),ttm_unit="billion RUB",
                        annual_proxy_minus_issuer_fcf=fy["fcf_proxy"]-a["issuer_fcf"],
-                       blocker="interim columns and issuer FCF definition pending reconciliation")
+                       blocker="issuer FCF definition and segment scope; interim cash columns checked separately in economics")
             for s in data["assumptions"]["scenarios"]:
                 delta = (a["fertilizer_product_revenue"]*s["fertilizer_revenue_change_pct"]
                          -a["sulfur_and_sulfuric_acid"]*s["sulfur_cost_change_pct"]
@@ -322,12 +322,14 @@ def economic_bridge(t, p, facts):
         result["historical_ttm"] = {k:series(k) for k,v in facts.items()
                                     if isinstance(v,list) and len(v)==3 and k!="periods"}
     if t=="PHOR":
+        require(facts["annual_fileid"]==1925210 and facts["tax_rate"]==.25)
         require(series("cfo")==p["ttm_cash_million_rub"]["cfo"] and
                 series("purchases")==p["ttm_cash_million_rub"]["capex"] and
                 series("revenue")==round(p["ttm"]["revenue"]*1000))
         wc = sum(series(k) for k in ("receivables","inventory","payables"))
         annual_wc = sum(facts[k][0] for k in ("receivables","inventory","payables"))
-        result.update(historical_wc=wc, historical_after_financing=series("cfo")-series("purchases")
+        result.update(weighted_average_shares_9m=129500000, share_basis="Note 17 EPS, not current outstanding",
+                      historical_wc=wc, historical_after_financing=series("cfo")-series("purchases")
                       -series("capitalized_interest")-series("lease"),
                       opening_net_debt_ex_lease=facts["debt_short"]+facts["debt_long"]-facts["cash"],
                       limits="No FX gains, financing income or acquisitions modeled. Paid interest proxies expense. No segment disclosure.")
@@ -371,6 +373,8 @@ def economic_bridge(t, p, facts):
                           full_year_short_rollover_pp=shock,constant_nonoperating_except_repricing=True),
                 revenue=series("revenue")*f,ebit=ebit,profit=pbt*(1-tax_rate),cash_tax=cash_tax,
                 cfo=cfo,purchases=purchases,lease=lease,incremental_interest=extra,after_financing=cfo-purchases-lease)
+        from .valuation_engine import retail_cash_sensitivity
+        result["sensitivity"]=retail_cash_sensitivity(result)
     elif t=="RTKM":
         assets,cash,long,long_lease,short,short_lease=[cell("bs",n)[0] for n in (26,28,43,44,55,56)]
         gross,signed_cash,other,net=[cell("bridge",n)[0] for n in range(37,41)]
@@ -403,4 +407,88 @@ def economic_bridge(t, p, facts):
                           fixed_depreciation_and_other_pbt=True,constant_capex=True),
                 oibda=projected,pbt_ex_sale=recurring+projected-op-extra,capex=capex,
                 before_tax_interest_wc_lease=projected-capex,net_debt_to_oibda=net/projected)
+    elif t=="SBER":
+        a,g=facts["actual"],facts["guidance"]
+        result.update(end=g["period_end"],unit=a["unit"],capital_buffer_to_target_pp=round(
+            a["capital_adequacy_N20_0_pct"]-g["group_N20_0_target_pct"],2),
+            limits="Indexed release only. N20.0 target is not a legal minimum. RWA and distributable capital unknown. Risk expense includes revaluation.")
+        # Keep the actual PBT reconciliation difference separate from credit costs.
+        expenses=a["credit_quality_provisions_and_revaluation_expense"]
+        other=a["profit_before_tax"]-a["operating_income_before_provisions"]+expenses+a["operating_expenses"]
+        conversion=a["net_income"]/a["profit_before_tax"]
+        for name,idx,cir,payout in zip(names,(0,2,3),(33,31.5,30),(30,50,50)):
+            nii_case=p["calendar_2027"]["scenarios"][idx]
+            growth=int(nii_case["assumed_change_in_average_earning_asset_base_pct"])/100
+            nii=float(nii_case["conditional_annual_nii_billion_rub"])
+            income=nii+(a["operating_income_before_provisions"]-a["net_interest_income"])*4/3
+            provision=expenses*4/3*(1+growth)*g["cor_pct_approx"]/a["cor_pct"]
+            pretax=income*(1-cir/100)-provision+other*4/3
+            profit=pretax*conversion
+            add(name,dict(earning_asset_growth=growth,nim_pct=g["annual_average_nim_pct_approx"],
+                          cor_pct=g["cor_pct_approx"],cir_pct=cir,payout_pct=payout,
+                          risk_expense_scales_with_cor_and_assets=True,annualized_other_income_flat=True,
+                          net_to_pretax=conversion),nii=nii,risk_expense_proxy=provision,
+                net_income_proxy=profit,conditional_payout=max(0,profit)*payout/100)
+    elif t=="NVTK":
+        ledger=json.loads(Path(__file__).with_name("nvtk_conditional_equity_evidence_2026_12_20.json").read_bytes())
+        require(all(facts[k]==ledger["interim"][k] for k in ("ocf","capex"))
+                and facts["gas_bcm"]==ledger["operations"]["gas_sales_billion_m3"]
+                and facts["liquids_mt"]==ledger["operations"]["liquids_sales_million_tonnes"])
+        base=p["ttm"]
+        result.update(unit="billion RUB",limits="Joint proportional volume shock to both products. FX endpoints bound revenue translation only. No product weights, tax regime, JV payouts or refinancing schedule.")
+        for name,sign,old in zip(names,(-1,0,1),p["cases"],strict=True):
+            quantity=1+sign*.01
+            price=1+sign*.05
+            fx=1+sign*.05
+            capex=old["projected"]["capex"]
+            # Endpoints avoid inventing an export share. Do not layer on the old OCF shock.
+            endpoints={}
+            for exposure in (0,1):
+                change=base["revenue"]*(quantity*price*(1+exposure*(fx-1))-1)
+                flow=base["operating_cash_flow"]+change*.75
+                endpoints["cash_after_capex_fx_share_"+str(exposure)]=flow-capex
+            add(name,dict(common_sales_volume_factor=quantity,realized_price_factor=price,
+                          rub_per_fx_factor=fx,hypothetical_marginal_tax=.25,
+                          fixed_costs_wc_and_financing=True),capex=capex,**endpoints)
+    elif t=="PLZL":
+        release=json.loads(Path(__file__).with_name("plzl_delayed_distribution_evidence_2026_12_20.json").read_bytes())["release"]
+        require(facts["production_koz"]==release["production_thousand_oz"] and facts["sold_koz"]==release["sales_thousand_oz"]
+                and facts["tcc"]==release["tcc_usd_oz"] and facts["capex"]==release["capex_million_usd"])
+        result.update(unit="million USD",reserve_life_reference_years=release["mine_life_reference_years"],
+                      limits="JORC ore/throughput including Sukhoi Log at 2025 year end. No terminal extrapolation. Excludes stripping overlap risk, overhead, cash tax and debt service.")
+        for name,production,old in zip(names,(2.5,2.55,2.6),p["cases"],strict=True):
+            a=old["assumptions"]
+            build=(production-a["sales_million_oz"])*a["tcc_usd_oz"]
+            remaining=old["projected"]["spread_after_capex"]-build
+            add(name,dict(production_moz=production,carry_2026_guidance_into_2027=True,
+                          inventory_at_tcc=True,drivers=a),inventory_cash_use=build,
+                before_tax_overhead_and_debt=remaining,
+                breakeven_gold_before_tax_and_debt=a["tcc_usd_oz"]+(a["capex_million_usd"]+build)/a["sales_million_oz"])
     return result
+
+
+def annual_cash_coverage(documents):
+    """Two reported FY cash statements, constant currency only. No forward extrapolation."""
+    rows={}
+    for d in documents:
+        m=d.get("normalized",{})
+        if d.get("months")!=12 or d.get("archive_status")!="reproduced" or not {"cfo","cash_capex","fcf_proxy"}<=m.keys():
+            continue
+        if d["year"] in rows:
+            return None
+        rows[d["year"]]=d
+    if set(rows)!={2024,2025}:
+        return None
+    if len({d["normalized"]["cfo"]["currency"] for d in rows.values()})!=1:
+        return None
+    values=[]
+    for year in sorted(rows):
+        doc=rows[year]
+        m=doc["normalized"]
+        cfo,cost,flow=[int(m[k]["amount"]) for k in ("cfo","cash_capex","fcf_proxy")]
+        if cost<=0 or cfo-cost!=flow:
+            return None
+        values.append(dict(year=year,pdf=doc["pdf"],currency=m["cfo"]["currency"],cfo=cfo,
+                           purchases=cost,gap=flow,coverage=round(cfo/cost,4)))
+    return dict(observed=values,change_in_cfo=values[1]["cfo"]-values[0]["cfo"],
+                change_in_purchases=values[1]["purchases"]-values[0]["purchases"],eligible=False)

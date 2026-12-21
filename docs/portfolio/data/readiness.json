@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-21T17:02:01.114293+00:00",
+ "as_of": "2026-12-21T17:04:49.078209+00:00",
  "blocks": {
   "events_not_verified": 259,
   "financial_validation": 259,
@@ -16,6 +16,7 @@
   "complete_forecasts": 0,
   "conditional": 6,
   "documents": 377,
+  "economic_bridges": 7,
   "issuers": 217,
   "macro_translations": 2,
   "mapped": 259,
@@ -32,6 +33,7 @@
   "sector_routes": 29,
   "shares": 260,
   "ttm": 5,
+  "two_year_cash_coverage": 5,
   "verified_scope_issuers": 0,
   "verified_valuations": 0
  },
@@ -149,7 +151,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "eb520e997d8303f441b5050e417c2ba9e5ed486516be30b485e107a99d118d34",
+   "revision": "90e58a3fca441d793950a36acf573c10bdb235f1aeadb8623711cb6850a8b9a4",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -275,7 +277,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "564075a32d35838508855f856c5bd8533620d9a2537d898eb9a4fb059911dfed",
+   "revision": "0357c232c4bcc495de6c703be127a2760b065075568d8492bfa1aecc42919711",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -455,7 +457,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "5dd1dbbae23006294d34b8cdad9ac9a87f470e3c6a5dea4c2ca1aebc91296900",
+   "revision": "148f3e3dd7991e3e643e5363d1517ab5aa5d0f0e8795890f164cde485a58510f",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -559,7 +561,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f3149300dd5011461d2da286f72c43780f7ef71399bdc894751ef08765eec02c",
+   "revision": "f2bd3fcc739a41d044d84f676002b5c85c69a425fa1a69b15913ba4a62c24595",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -681,7 +683,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "41948f808f3095d539001316866a2419fd4e3547064f78c34170e4a345157cd7",
+   "revision": "b156eb2a2620c0cc4817b427c26060de77b533f3f31e517b88ab72cafb7b42ec",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -823,7 +825,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "953921f758197c543c18763c9335273b8b04dea7ae6e9bc3c0fa2052397df2dc",
+   "revision": "c64abe17826f199af18ac82776951f22a51c17df9b33c2ef62922985ce206f47",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -956,7 +958,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9c7843868009571e12ede615e2f77387ed58bf98fea450d84c023d0a0ceecb4a",
+   "revision": "189eae91db5b7ce9c19149cbdb4787d49bda06505e9828d4be80be780028fa72",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -1084,7 +1086,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "152b4428078f8d65ab329fd204616975a52ead0460567332b804c875c554d6fd",
+   "revision": "096ea8ce7ae44a8e26cdb02694d8c0c0b7f0d5414334bb7c4b548eca7a5c5fb5",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -1227,7 +1229,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3ac396b05227d949623c4ff5e1aa3fa66c9033243d9cdef5fe5b7a9949f7e67e",
+   "revision": "d6a901167a12d3231829ecae807a54278a93929caa11a643b0c5c6061476019a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -1358,7 +1360,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a3cc0bb09e5c724e02182ccd362e65673ef4fb3487da2bfcabfa050831adf60e",
+   "revision": "1fc902e687f7f7295021be47c74bc62d9c6854ce9e2555d291387321fbad4cd3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -1496,7 +1498,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ec94c019f408b93694bc1c335fecac358700bb01a70e61be1af9d839be11890c",
+   "revision": "f5559eaed21b294252fdcae67017eb83be6535a29540280fab8ae093155366fa",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -1620,7 +1622,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "bd5c47bd193cd92379f81301a16a124b6407e173716cf5c9a4e889ef63513afb",
+   "revision": "19434fb8051eb0ef1f211b9637fd031e4d5d017aefcbac03ba2b73c4d072565b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -1833,7 +1835,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c5662c66577d9d01b304714385ddfbbbaef2526b47ed08603b68c53ed325b7cb",
+   "revision": "12f55847b05ca6d573ca5711677f682b871d444d6da279668eaf8117a358c0f0",
    "sector": "oil_gas",
    "source_period": null,
    "tickers": [
@@ -1961,7 +1963,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "2cd57079778acffbfc54079c32eb9ca0e1771869fdd74636080f5086537bcc5f",
+   "revision": "9f90b689deb9ddaf87b9759846971765609b05b1add3df42a2f7d03ccf1feb53",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -2158,7 +2160,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ae08d1d99ce5996def4361fe2629a27acc07a9970ef52673e73b3d6b8d63bb95",
+   "revision": "d7f2a671bba792a748e19b5b9c9a5e5945cb436f50eb50749e4c8de20d60ee68",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -2280,7 +2282,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "b56bff39e0ce4c4c0be8fe9f95b45f3accb439ea2b5f3515c028667de78ffe32",
+   "revision": "091b2dbae89b9f7953824691ead469c711758472a0dd12f880f9dd65f9efe855",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -2431,7 +2433,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "592241b181357f1c12eefb606887ff9ad1cf26540d9b5bc50a1e60e0c43b8fa7",
+   "revision": "90269239e4bc30e7181fa1ee8bbcf413fd008f00b5e807c142dea23e8017cf4a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -2524,7 +2526,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0148d5bb56f5d2cd2810576159cd3830472b902b16afc5dba80472486b877e29",
+   "revision": "5869a95ac05d2762a8438beca60371f4c0d07ee985cc180cb88ab73d4ab60af7",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -2649,7 +2651,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "580ec805893ea34421e4c70e3b1d4d0963a1367d4712f7d25fa379aa56dd73b1",
+   "revision": "8e91ee0e77ea3c2fd058b5180569842ec89148a961947c1915807774d755429d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -2782,7 +2784,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "48ea2540d89cb6b2063c921c096d14726c69b36f5696ba37b9fe34625d96e321",
+   "revision": "974f134b3c76b3975d3726dd12abe47313a50ecea175732a85f464e446fc8ada",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -2943,7 +2945,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e65966183f7dca0b375375e7ffe5598bd3811086cbb8ad00356eaef36052e3ad",
+   "revision": "9fe7e424cd9cc838a267b0b3735eeff9666c429a1d23f52765e9532d84cfbe63",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -3064,7 +3066,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c74a21fab9cedf0dc0d92e24bceea9832e192eae9c91a81e7603caf2ee7d109e",
+   "revision": "59f18f55e7e804be554f40e3bfdacdd50e06071adfe8744e753a84e4619e8fa0",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -3303,7 +3305,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "21ebe09358190a8588ed1c485c78bfdc2f09f2f96a112f2075cb7dec649747dc",
+   "revision": "c1bc44e5d08e5480d81fc139a7f37f8931da7fb6dcedbc13a26955f73e34f827",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -3428,7 +3430,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "61a8e5f499d3c1d045acf103713bf07050773a5fd1e171b31f0c7b68dce311ae",
+   "revision": "b6ddb21c7b9e1fe2bf27ead7071e1f2deb8b87c189a97d4d68d8eb4b777dcace",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -3554,7 +3556,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "8b503ed5940818d10d42b2db090c09855e61b949a470000e7412c166afaa8976",
+   "revision": "16b421b044d11ef4ba0a6763d7a7a484dc86702c71294f20693daccc12969ab3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -3704,7 +3706,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "80b6da1e483fddbda9af38556073baafc9c26021c96cbe0960adcc733eb1f06c",
+   "revision": "acc997132162ce85c51027124857eaa91cf91a23aa32bcd0a5b6def9299b4d72",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -3861,7 +3863,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c149a80d081db4f65954dca394adba3a9932ab89f03d0ffde068659b6c2b8e8c",
+   "revision": "0782eb0443b159a7627b09d2445834dce590f50087ca76120b8407d42f4f22de",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -4006,7 +4008,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "bb52a5e90dbb34d6cb7be3bd33b8197aee74a39a819a666dcb7c364b3fb51b80",
+   "revision": "db2d35c32d3de45f20762c498ff6e278f5e72a750350320adf34eca6a016f455",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -4141,7 +4143,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "fee1e9aba3f5426fa8607ef8bd80ed5ab72b9fcef09613fe87b74275e14f3b24",
+   "revision": "5d31117d8ca9427d1ab05dfeb3fb1b5d92aa2b7c694d7f1b1d3181cbeda0287d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -4263,7 +4265,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "fee60db1594df28b142c3950d4bccc56f21289be7d68b24db60cf1f139a09c4b",
+   "revision": "538a6c0663c110b7eb993bfe1ef7746aa262660a8144e028a15b3346f4c8d313",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -4386,7 +4388,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "10db9cdc01c368e9710e132cfd7985c9c6e1c348415737c93bd606e4d7c6260e",
+   "revision": "c2c185114c55bace1ffac8b6c1955b6066fdeb6cffc46ecb1a6c2e81edb4bfe0",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -4512,7 +4514,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "aa06cb1cb210d484f88a59e07df82439aa073951b12479a688f4d7a9784bf371",
+   "revision": "6d82dbf5ae28904d62b3af48799f526168d791399901ba21099faa4865b51403",
    "sector": "bank",
    "source_period": null,
    "tickers": [
@@ -4638,7 +4640,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "731a4cc36c1bd43aa76f1d508d0f421c4a8285bf0347ab95f99925c52f63f599",
+   "revision": "af2b214040812dc2ec939b356bd24a1344ad139aa86cf8ce2f65591fe18d17cd",
    "sector": "utility",
    "source_period": null,
    "tickers": [
@@ -4779,7 +4781,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "7d9d8b791b06dbbb3b6fb72a67a72f9b67fd92cd45cacb0d020b38091fa9b3d1",
+   "revision": "5f9ed543f7dfb930ac1601985c10a9d3abeab9040468e7c1015c6fc296f49099",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -4907,7 +4909,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4b5c1737cb83edc83d28e5077d4618e4f4810e5c9d1a0cf424282d8068461150",
+   "revision": "173d8644e29f36212220cfe5f1e1eaa4a66559f1c3dcad5ba3fbf96e287b0709",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -5048,7 +5050,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "aa80655f33cdae4b65bbffe9aab72b7edda9b12d1092c11e2f8238f7cba59500",
+   "revision": "8789ee64b838a17dcab384b0de32095aae6aa923ae361ae9e98804c78c83a568",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -5194,7 +5196,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "505d9054b8d3751d758b39f7ce92e6ea47bbbbb63bd70dac977f85e0b880abe4",
+   "revision": "2183368e5480fa21bd26e168f0a7af6c6a7cf673c33ba8805207f647d3cd5203",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -5342,7 +5344,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "cb573697338269fdcbc3fbde90b43037c1afd239456b76ef3113496d1527a48e",
+   "revision": "e759c5d29265cb0dd96584c7027592e80be70aae1b3b716e2a4d6ed60976270b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -5467,7 +5469,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4153061a96626e181e12e19997069e5f1e53c5b84250d28b36228a01c9ce66a4",
+   "revision": "2f8bb8bcdd9adaef8e85da606de97ea1e40b86f41b9953b4c40bc1f54e4415c8",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -5591,7 +5593,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3c5750e6707b1fa008bb368953263d63f87c7b7c0126f940347646ee8240ebd9",
+   "revision": "9b22c4b891f36ceda88bc2e7f41f26a9ece1a73280b4c93a75a1b4331ada6cc8",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -5730,7 +5732,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a2f3ab32e74b4d7478a49056091ed62c243f1482e8f6acf256abffff5eab7548",
+   "revision": "0965389f3861bdc810803af35c32b81117c9ca37aef02c4cb37b6e410e1f4968",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -6022,7 +6024,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "32c7c9acb0f9c882284c08da3878934a7917848dbaa5c16de67be91b2e30d7f7",
+   "revision": "237ae92ade04cbbfb61eebecec537cd3ad19401aab89dbfe2e6163639e1cb92b",
    "sector": "metals",
    "source_period": null,
    "tickers": [
@@ -6218,7 +6220,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f8c6597458ed889578e1a998fe0bb09fa79f0902c99ed9b42cb0701d96db41e8",
+   "revision": "9ffdf4edb164b3da2d958169ba5df0ab528b6308af0f213f634d12a20ea9580d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -6351,7 +6353,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d448075cc3b9616bd3850e4949197eaf25bad7d2dcfac30a09b3966c01d12b18",
+   "revision": "4b2defde87b6f909e768ee72607c3939e908640037e0c2fd4b96887fd26872f5",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -6473,7 +6475,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1dabe1376bc1a673987b25b5725a05290d7bf4ce282a427d967a91714c1e353e",
+   "revision": "4829f82f260c6d419b53252a69c73b567e7bb719b83f8006a9b58a031e22ff04",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -6596,7 +6598,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e8b1cd5522fcbae1798d3d63cc75006bc40c97268d18c130be35fd7fa93b3cb9",
+   "revision": "31f80388fc5401830891e3da0a83e6f4ac10f7aaf55c3815a7741324e834fe8e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -6719,7 +6721,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f519cb2922b4f9a044e17529a505a30f175c58a8921e868b3ce285d098260cd7",
+   "revision": "333f5ff36577de414bc20fd45e87ba6cd7378763aa793cfa52513f243d405e5a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -6811,7 +6813,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1609cbbe5c64d8ebe5f85ad71f7095df16caaa59712ccd02de727d5c4c3b2a0b",
+   "revision": "dd4fbfe5ae4b13c302f530b58c59de1e69df42adaa8705e75c69c77fdd30d15d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -7013,7 +7015,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "df60b30067ccc33cdb7e87efcbb34c3f5ebfb7d4149cd051a40c61d5b50ebd10",
+   "revision": "be3d59a4c774c039a8e3fd35d3a86a305e474799204a51c9802fefc44e425fbf",
    "sector": "technology",
    "source_period": "2026-09-30",
    "tickers": [
@@ -7140,7 +7142,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "bffa2d40bb23526fc6abb42b592807875cf262e89d7379fc3ef36a3feafc57c2",
+   "revision": "6d844c17239515a91a950069699f21b245940ca121ba5ee4adc874e3c124b96e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -7285,7 +7287,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f27acdc3ccf34f936d92cc2e3fb284a9b6c20b5c86b1b3906c222039c4652397",
+   "revision": "3f7823c031da3caa0d9481e7891b49eb2ad83f13b3f6c74f4e09d87dffc5eeef",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -7395,7 +7397,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e585334c8ef512fcb468b67202af574ed1c46833ad06e426a6b0f0f2594d209f",
+   "revision": "5dfce69d5809caa8b2b1bd50e41c2a531a7cf9dc1df9d8c70aea2befae521c5e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -7594,7 +7596,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3849bdd2f8355480e2e49ec73c69e813146bba67910084292b53d6b104287077",
+   "revision": "b142e5ba0ac6b01d5af20075cd74a1d5dc37aef7a3cc2ee23e3bac4e6bd292fe",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -7686,7 +7688,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a14b4697ab3b0375e6b9882db889a82dd443cae46e2c9b53d2a043f09734dbd1",
+   "revision": "9b72a12899760d460ad843b014413f3189071ad033b88e895a2d117af1ca181c",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -7809,7 +7811,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ac6567ccc1d2bcbd96c874a23a1d2338b02fce7cd65c724303068340dcf1eb92",
+   "revision": "496dac85889bd1d9d89deda7847f7671995e1ea6f31b24829d88ed3ec25e1be7",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -8235,7 +8237,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "b7650ba7aba8270ea3b12de073add036396d813da3cef140bca4f120863f8b4b",
+   "revision": "e9fc861c1a9c76b7453c714bd24e578d0535b6ccdd25ff9e9b67aacad98e161a",
    "sector": "metals",
    "source_period": "2026-06-30",
    "tickers": [
@@ -8535,7 +8537,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "80430876eb2b3a3b3ea7089cac993cb8661b3d6bf4ec86c6667306cd7ba11f34",
+   "revision": "c021c954c4a31a7e81a09d8520992ef678c4450cbdfa9e32f8aeddb6a96aaecd",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -8656,7 +8658,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "8e8eed9fd37ed0f9076c3ce93f988d5e2b50afa9ff964fd37554d54b5de63748",
+   "revision": "0111ebfeb47fab6b932ef326c954e57d4ff482a2f5d50658908e467d39cba9d1",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -8818,7 +8820,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "776e2100008541c8711afc5e702189e57313f54ebd92d795d863b30771f57046",
+   "revision": "049e4efcb0c5271e33f405aaca1cf2d831ec06b6071cab35bf4264640943dfb6",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -8958,7 +8960,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ba5100ef01c9542c9ddd65238500c6bc807d92b4cce9e765fa6180e18df82411",
+   "revision": "b6e9b3e6f8e3e5709c598e8729a837ec7b3e618e9488f99ac983b42ebbff935f",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -9065,7 +9067,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "2a6b7451f0fff48caf62c77bf182b0ad4aa031c03551dc99fc5126d9be5d710c",
+   "revision": "3b8355d36d39df32858fad7239fabafd8b67369b67bd9d993d7ba29e011dae0c",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -9176,7 +9178,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "2537817be4b1069d59e26d69cb547b3e9ac33b318ec1e8413660613f2559beea",
+   "revision": "12f098e08223da44a90519b3f22e41b8a75e942f18c521a6d52e26a38e3865f1",
    "sector": "bank",
    "source_period": null,
    "tickers": [
@@ -9314,7 +9316,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "b0b292165a0c9eef28b0454806817f9a30e3339a67b7dddb313c5e945c3fd949",
+   "revision": "98c93317381b357210891c503099d9aca82f553c19b36809e1b2f8edaef7910a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -9419,7 +9421,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9bea7262ae39e97f87a6a420c7d615824d41b6e1a9ea80c6822fc4c2197462e5",
+   "revision": "1a9847582f15f57f3c3506d862767dd5ae48cb24b77b753874b3483b45bcf223",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -9470,6 +9472,31 @@
       ]
      },
      "year": 2025
+    },
+    "cash_coverage": {
+     "change_in_cfo": 119390000000,
+     "change_in_purchases": 44791000000,
+     "eligible": false,
+     "observed": [
+      {
+       "cfo": 462102000000,
+       "coverage": 0.8345,
+       "currency": "RUB",
+       "gap": -91618000000,
+       "pdf": "6ed2d574ef05074082d4f0c8d84df820ec218d662ee41dd5f182047f1ab3891e",
+       "purchases": 553720000000,
+       "year": 2024
+      },
+      {
+       "cfo": 581492000000,
+       "coverage": 0.9716,
+       "currency": "RUB",
+       "gap": -17019000000,
+       "pdf": "614dcdd0461c7b6953c40c98547526b6c64d76f112442aa9bc84dcb69c5a10be",
+       "purchases": 598511000000,
+       "year": 2025
+      }
+     ]
     },
     "conditional": [],
     "drivers": [],
@@ -9708,7 +9735,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4bbb914a3d9cffa9bc5f3e9fd1da16a9b1d5c9bf6a569f49c377777dcee72126",
+   "revision": "900fc6d13a0e25fa0668e057b8a3049238779da7eadb075b1c0d9328aa9bd2eb",
    "sector": "utility",
    "source_period": null,
    "tickers": [
@@ -9833,7 +9860,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a08f8555da1e1b8b396de33ca136fc390f6ef5874f9de96dbb948aeb947affed",
+   "revision": "620d7863420be6bc78fbc12299b026baee24fcd054327b11ef8d61985bdb8dce",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -9925,7 +9952,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "169f842d55ccab9a124616383cf34ea9f32fc37e7ef8085d4329508bfd491be4",
+   "revision": "ebd190cc0866af379f6f29f4c8a6a3c83ffbc65f274f5eb4ccb9f0967b34f697",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10069,7 +10096,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9572b0d3ebb69ff884877c394082759efb0178a888ad30a84b00aae96c14ee7e",
+   "revision": "97f258a473f9895655055d8d2694c06c83cc5212fd9624ec4e7ced6d29016f0f",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10191,7 +10218,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "cd1d25e858ea791df1a508affd02e8ee16648184449a99ff2fcff9a3158943e8",
+   "revision": "474b605244847abfa58762be1c258eb1920ac0776eefa1f19845290916913c1a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10320,7 +10347,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "39647d0c4721ea31d856efc6839b161f38e4e7f8249787aecc2633380c0df744",
+   "revision": "9bfeedf6c32f1eb025303c5062fccbd52f0aa71bf8fe60a82a54b9893022999c",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10455,7 +10482,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a6ec52be5895869eb44d3d04786d7c67a241a8ce04207cf21526f251ecc24a33",
+   "revision": "bf3da994897c8b99f8e084c9774481dab594e2702c2a810253bb4e27507b6530",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10578,7 +10605,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "7269b1c4c2f269312777f4cf55605bccd79df9272a34c24f045d2dbf62557ea0",
+   "revision": "383eb1ffa108b6858cc8f81aacaeec2ff9507e3958e234e7525502d0379d4488",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10711,7 +10738,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "14820634eb0f50ecd311cceed202faa6fdaafc2363ad5444aa858b53b4060ffe",
+   "revision": "e8eb333d90bb3d6c0786e8cd73b7a64f1efe7f2b9006ada60aa249a97db72f9b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10815,7 +10842,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e1ee80369319a0af6ebf7b65550a9f56fb0b4c916c38c754ee9f71d8b5732f2e",
+   "revision": "a3ffa6b43f00b9861069dd0ac093b24632b09c2c43e648db7c432f96c9b7ff0a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -10937,7 +10964,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "24e41fda0373b089b1933d731624743270b0bcddb5e023a81d96323bc720fb94",
+   "revision": "86eb57b347c47b4c4efddfb15fef379f54c9c2622f99b179ad819074ab79a153",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -11070,7 +11097,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "543a87600a991e0454ba1b358edd6d15ccf7ffd6f520eb872ccc7e1c25d00657",
+   "revision": "2311ab226cb7b5eb3cba856a0d920bb2c04385c0b056ec5e9e9dbbad66c317a4",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -11084,6 +11111,31 @@
   "INN:5260200603": {
    "analysis": {
     "annual_cash_diagnostic": null,
+    "cash_coverage": {
+     "change_in_cfo": 2793430000,
+     "change_in_purchases": 5114373000,
+     "eligible": false,
+     "observed": [
+      {
+       "cfo": 34405482000,
+       "coverage": 1.3495,
+       "currency": "RUB",
+       "gap": 8909896000,
+       "pdf": "9567fd3da7517375ba797c2df4e9e867770fda79d6f6defcae34c48ca882415c",
+       "purchases": 25495586000,
+       "year": 2024
+      },
+      {
+       "cfo": 37198912000,
+       "coverage": 1.2153,
+       "currency": "RUB",
+       "gap": 6588953000,
+       "pdf": "211be01bfc6770aa1028e9e9cb469721387ae50e1cd94f4218b8a92492944166",
+       "purchases": 30609959000,
+       "year": 2025
+      }
+     ]
+    },
     "conditional": [],
     "drivers": [],
     "forecast": null,
@@ -11304,7 +11356,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "997135f04ce9b5f979372ffdb8aec3d3c6f6192ca328cbbabefdcd557f7dda69",
+   "revision": "7f5a2d8b39a83cf21653abe654b137ee7c9089f240d67848094d4e9a4ca795fd",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -11511,7 +11563,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "affa4c53997dbd96f022b6020612c7514683e0d7853e956324e310b1f3a0a4fd",
+   "revision": "1a885cbf45414bd4887cb43479789ba01a219b3c3660677a3b4207fd642a3268",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -11656,7 +11708,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "056beff492efecb5ca237b743b50f382db4bc00af336e523742ee2e8ec0a4c47",
+   "revision": "a1f7c73a8bc338aa51681fec1b34361c85635bf134225f0915ed13c9710175a2",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -11791,7 +11843,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a5f61ab234408b81a1db02229e92c57572786e811e231be7120476a4ace01a7f",
+   "revision": "fbb9261bcd62d666e1dd2891c8ee9d37b63e4525363be205d26ee06ec8df7231",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -11931,7 +11983,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4387c4933201c3596b3e4b8189f568c6e8b00064fd1fc223510ab2087c2a6bf6",
+   "revision": "e84e6fb99ef1d325d343c77e88e9185a4179943199865cedc6c974edb88bfad0",
    "sector": "oil_gas",
    "source_period": null,
    "tickers": [
@@ -12054,7 +12106,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f1376bb6a82ed42ece0892bcd53fa2be85957fee0daadfeb5d033835c5331428",
+   "revision": "cc4047c89fe95c83522f7bf4861a9d50c1c5e1433a15a72a34f9ace54fd82cb5",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12179,7 +12231,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a7053fd72bd4254cdfc393df1ea4554c772f8401a180d0805069a01793a1a671",
+   "revision": "7ae47ba1e0216c28fb1b55698f4e5a82ccab5f12a6d50f814f9f72f801cc5584",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12318,7 +12370,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0697291deed8d259ccb6cf3d58ef62730bb784525c4967571dbc916b3bd61e33",
+   "revision": "3a89af37efe1b90433b7e1a57b16f6226c1ff43eefef249a5b339c476e0c138b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12445,7 +12497,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "74e2a7eb029cd7918564351997e5bcaece3a31b7bbabfa70f604a78e17908141",
+   "revision": "f1fb6ccfc918e73acafdd160012cfc4eacf26fcdb7745736bcb01118c3c51c8b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12574,7 +12626,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "8fd3447f542b8b312feb704a1e4b8ce57f19779295e9f40e1fc570d6f876225c",
+   "revision": "bd3cb46399f9d8e117d59b997f29ea055f5c76606c7f6d9eecc9b5e62c2347bd",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12698,7 +12750,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a23b8734d8b8c3a23524321e67b6e6292a58c1117405e3cdf30e307af2ac029c",
+   "revision": "76ec8ac6d0864f7640f57077f530107758f7eb2d638c0fbd535c6880322ab9af",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12825,7 +12877,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "dfb0629f3b6bc5027d6d0c35d39eed46a34afc8ef13baf5de341286bd8b69d00",
+   "revision": "7222e1b061671c273d38f3436416b36cac405d800db2fa323e38c4ae7657b6fd",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -12948,7 +13000,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9dfec060ac7bb8c779b51dd23e7815aa65ea6e1e6d4a873203b93e028465cfdd",
+   "revision": "d0dbb00648661c73b0f115b783b85e9017438ac5551a8f5d33610367574e856a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -13070,7 +13122,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4cf24ef6692a045cc4639b19c8b902f5aaa1e976576173532473f1dfc9fe999a",
+   "revision": "b9f170e6ffa1ece457e6e6749a89d92a14f14ddbf4e26a060c58c6016bf8db70",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -13203,7 +13255,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "39f60c5cec5cfc2399e52a2aa9a0691472f15dbf04cf05d9a675707db2440df9",
+   "revision": "56f7f03ef73f6e8f5bcd24a89c125f4e2af42138f860a6b8b59e945e2fb68090",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -13330,7 +13382,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "782f874ba64f836d797e4159937e0c39724ad7b80afc9bc5685c4676327c5ea8",
+   "revision": "d4f761ca7ec9dfa096415c0ff3acb315046dc43767c4e37a999b02d342203f40",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -13469,7 +13521,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "eb8a77da6fb62dbaca387f7ee250d871edaf6bae6e2a9702ab4d3386fde5a37a",
+   "revision": "d3b24378f2342adebc032652bfc620a4f984a27d3e5ae5a25f0ee219e6603246",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -13571,7 +13623,53 @@
      "capex"
     ],
     "economics": {
-     "cases": [],
+     "cases": [
+      {
+       "assumptions": {
+        "common_sales_volume_factor": 0.99,
+        "fixed_costs_wc_and_financing": true,
+        "hypothetical_marginal_tax": 0.25,
+        "realized_price_factor": 0.95,
+        "rub_per_fx_factor": 0.95
+       },
+       "name": "stress",
+       "projected": {
+        "capex": 198.6648,
+        "cash_after_capex_fx_share_0": 215.2849,
+        "cash_after_capex_fx_share_1": 163.17148
+       }
+      },
+      {
+       "assumptions": {
+        "common_sales_volume_factor": 1.0,
+        "fixed_costs_wc_and_financing": true,
+        "hypothetical_marginal_tax": 0.25,
+        "realized_price_factor": 1.0,
+        "rub_per_fx_factor": 1.0
+       },
+       "name": "reference",
+       "projected": {
+        "capex": 165.554,
+        "cash_after_capex_fx_share_0": 314.334,
+        "cash_after_capex_fx_share_1": 314.334
+       }
+      },
+      {
+       "assumptions": {
+        "common_sales_volume_factor": 1.01,
+        "fixed_costs_wc_and_financing": true,
+        "hypothetical_marginal_tax": 0.25,
+        "realized_price_factor": 1.05,
+        "rub_per_fx_factor": 1.05
+       },
+       "name": "recovery",
+       "projected": {
+        "capex": 157.2763,
+        "cash_after_capex_fx_share_0": 389.65821,
+        "cash_after_capex_fx_share_1": 448.42087
+       }
+      }
+     ],
      "eligible": false,
      "end": "2027-06-30",
      "fair_value": null,
@@ -13590,7 +13688,8 @@
        "url": "https://www.novatek.ru/ru/investors/events/?id_4=7822"
       }
      },
-     "unit": null,
+     "limits": "Joint proportional volume shock to both products. FX endpoints bound revenue translation only. No product weights, tax regime, JV payouts or refinancing schedule.",
+     "unit": "billion RUB",
      "verified_perimeter": false
     },
     "forecast": {
@@ -14094,7 +14193,7 @@
     "interest_expense",
     "maturity_schedule"
    ],
-   "revision": "120464abcb962f58830514fdd3de8133770aacd178d271dc923b4fe61d3a35e3",
+   "revision": "7b83c04344b8225d4b762475415a5bdda04d082ea3aba3c18b5401330f5bf3e1",
    "sector": "oil_gas",
    "source_period": "2026-06-30",
    "tickers": [
@@ -14235,7 +14334,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1277a421dbd2f2b3b5d8a9b1f3ecea36b3b35271f3a382a006e19d1e7f63af0e",
+   "revision": "b7a424fb60795b51e87eb2e19ab0426496bcdc27abfeb13bad14f643317db34e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -14385,7 +14484,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9f8c1cbe941a544b57cb208805b80e27dc79225a3a8eee0ab41d6178a1c44208",
+   "revision": "13f735f0fc5158d41b8092174dea21a2c860d25439126184baf55454e35018e4",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -14518,7 +14617,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4e6eaeaca528ad8d28007af48fbc84ce68958f6bfc6a467e522cac82443c158e",
+   "revision": "d747e540381c5b91685c6da5962ea80cf4109305147292a15d9a57d85badeadd",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -14682,7 +14781,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "313719a742b8bf74ef124a9008604abd8431046ee7355342cf4b273f426c110c",
+   "revision": "05499818c69e7118a4268c2fa0d549c326922f711ad919fb87d24132f4c00cb9",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -14805,7 +14904,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ade14b5e336d737f9cf294a90a0348c165b98c39ede87ba6b246de2ca95d8707",
+   "revision": "39894a8e175ea8d6909de4654bc744570815bf328ed79e92f83c5319f4e63476",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -14944,7 +15043,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e8c9a505fac745dc310914bc152f941872f86c68661320cf8a43949b15a581b1",
+   "revision": "654289156eb920818df4094877d9b23a163f8c3571e6e654c2e6f1013679c684",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -15053,7 +15152,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c530bfdfc7723d0707150b90d0d58d05f0db7fe9b54c77bebff73cab7c7fe94a",
+   "revision": "ec528f7f5cfe790a274570b98a857501f3423544fec2eec650f4d6537902c08b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -15145,7 +15244,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "6bf4a0e113bf2e952087360ad0c11a58b079a85dbf1d7756128a5bbfcecaed9c",
+   "revision": "e19b0da2d0789739c03c24f347e6561ab63ba200cfc6bb84d000c333353a12a3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -15270,7 +15369,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "2429d37d3aec641a8ec4406ff8835d704f69adbe60fce0f58eab6683443217ac",
+   "revision": "24ad9bb24a8789771341be4c94d5df5589e28689fa8aef43f03d9d0e34d78287",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -15416,7 +15515,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "744f34b928626c7827d3ced85d7a73700d438dc2b25956bddf864ddfc9b10c0b",
+   "revision": "af429a872706f243030c0ae6785c272e25950af1ea81686a1fa438e3e38457fa",
    "sector": "utility",
    "source_period": null,
    "tickers": [
@@ -15550,7 +15649,7 @@
     "interest_expense",
     "maturity_schedule"
    ],
-   "revision": "d458a21250a25656113e453cd32f08caac2c8d635b1dffc8340d8a70630ae378",
+   "revision": "3e93241998ef48d1b5e4aaf4d75910e7dffdb4ac3f5dcad6b7e36373ab0a4304",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -15687,7 +15786,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9e8ce082b8b11d8eb387b6fa5a260e0cf3e422367476faafc366668cc1546bac",
+   "revision": "33f9b094434007763c600ce87b21ed281cd725bde26632678cf6784d7fa429bf",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -15851,7 +15950,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d06fd35fcde9ab45737671176b3bb6409ae4053bf17a69e5ba9a7daf3cf9a524",
+   "revision": "954524955b6fadb43885d80f55db08a0ed957694806b8a5f350ef00815a1b82d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -15974,7 +16073,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0aeac9cc3a28b9fef785ecf28f49f5848076dd38396d9423c61283c45dd08efd",
+   "revision": "200371640ba25dd36104e018d7134148728c369f111f68f0e36c89df7733feb3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -16126,7 +16225,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "918ce9f541030b56fe8c985290af38866fac8ed398acbcf41afaf37d52f8a740",
+   "revision": "449a7e7c07dd9d86c3394362d6b051b6eb8e973c249e268f9d523da976bb85f7",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -16253,7 +16352,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c4ff801f6ef236d6733229011ed5c3e92089dcf47eff449c646fc19494b9d1f7",
+   "revision": "c7d250ea67e0967dcd9e338f8ff372583f9fc7a7a125ae1ba19ab680a0356cfd",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -16361,7 +16460,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0b6bef9326de0385c9c73ad34347523d633fb36072d4def1cdb69497af15ce8e",
+   "revision": "003e925c0d48a19e273ea12697818efa88d71172220751fcb6565e2a66d6c669",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -16500,7 +16599,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "bfe64c8073221edba6c80d6a1eccde024225a7f37f651fec267e3553588accd1",
+   "revision": "3130fb7bc0cacf00acb4ee4b2b5393b491d36909cbf42c5db52abccaafa98fd3",
    "sector": "metals",
    "source_period": null,
    "tickers": [
@@ -16621,7 +16720,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c4935f459f937207739510c9911374f67727be9bdeeef8795afd714a53398248",
+   "revision": "e7c906e6e8bdaa93522b1311a0cff7f971ccc45f64f4736fb6974b4437c6840c",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -16744,7 +16843,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "129c4d707ed5588828003ab2358c9046c2321d9e9f446812235c714d32cbb548",
+   "revision": "4e7cbfcaf436d9491aedbbe3c8732466f9b8f00dd0463c39ade42da69618d619",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -16871,7 +16970,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d04b7fce5ed7a16abd911fee3c0f0b481d3db8562250486d8513fc3890c43ed3",
+   "revision": "1e30aa62084858a5f9707bed0c61a1dfbf6fff46de837d68efb8a485001800d8",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -17017,7 +17116,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "65749bc98ba0acd1f00d22769c49802a46db61d99c1bb3d0b2aed173875e3065",
+   "revision": "477c9d00792f20b5faa2297c9a95de6d391949a3c101ecc6a02c55cd07c3cd01",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -17158,7 +17257,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "8ee2d9f1674e2d0a441b38d1baf5a4caf384148cf347868a4a4d2906b4ef286b",
+   "revision": "482a1b1621f26da3d605a3688e176c41915cb9d5209d4dd5bd4b7ab7d43949fc",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -17357,7 +17456,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "801ab8976d84c0e95c317073bacf6f8f83d3825edc058ca6e5d468f5831cbf9d",
+   "revision": "429a7da8d783a561097c0c06059c13bfb9fe2f6e5d0eada793b9ec5143417bba",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -17502,7 +17601,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0b63dc4277dc71956c655c8cf5664432ab65c0d67463f27c4e40738c93ab0961",
+   "revision": "25a79148d60a4a9bc48a94e958231d898482517a88cd95fd11309a1a4a434063",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -17641,7 +17740,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ce12648a66ebec172bdbfa674464a8f1f51143c7571d2d5a7c1784a9c495f61d",
+   "revision": "5ebb0f501256d45f9c591471c59caa45fb9bc60410ce6b9d5dcf328a8c36877e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -17775,7 +17874,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a7ea9eea4891cd5891f5e9190aec64f41e55cb59b463257f22b5aa5fed5f36a9",
+   "revision": "e05936e2b52f2a03c358943a0decd86f11bb16686f04bbdf42773c4b17b2716a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -17969,7 +18068,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9d5f792dcf9dcb7af2eda55fb1466cfbada0fd1e8d0decdb9e569bd2b8db8414",
+   "revision": "6b719aa90f524499d22e9e07f032c5f1dde66361c07debc4ce4e471b2db4de9b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18099,7 +18198,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "585965496392af212bddce71df7b4450ae36dbc3eee0a579be5f352e23241bc2",
+   "revision": "64e41b4e4d4d1a7673b3e5d9fe33f8ad827c72fad0b5806bcf6f5dc4c0f9cf98",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18220,7 +18319,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0f1073f1ac9922fd6a87fb7b174572394b1ec0f37c945721e1ead5457473c11b",
+   "revision": "45d6cde991de088c4dab5cd5bc01f78cc39299eecbccec674abc4ada2e9c72ad",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18312,7 +18411,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e7dc49b88a6e1b97afb79c990f728cd9343bf202d90d8805d6119e98cb94239a",
+   "revision": "cf3f392627338bd15deee149146715b421c7626c0a9e762996a6d0e33129f9fc",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18436,7 +18535,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3ae1eaf69793199861fb50d0c22a604c40d3b206d2836c1808c05edf1a091ca4",
+   "revision": "300cb15b34d9cbc7181d0e4edbba9ea3a952a0172deb9223ca257a72e3da6fd8",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18547,7 +18646,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3c69ced2b1a8b67f488de6bcb1705f2cde6b2483aa6bde381da8c5067b035323",
+   "revision": "8d5803fe1cfd8ddfb22c2978369808435fb4ca64c8dfed559f7a9cb3d4b35b10",
    "sector": "bank",
    "source_period": null,
    "tickers": [
@@ -18672,7 +18771,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a8c1bd96a1e21e104eb1fbc743d6ed9af8432cf106ceadbfb348c50da30c5467",
+   "revision": "1044c24007e46402c02b71a5ee133a637d694d2212229f59ad62872cd6aa46af",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18816,7 +18915,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1a971b1c5467fd34296675f6a344c4d45beff12184e4417d1c2c73cb687b3114",
+   "revision": "798b122e594ac85b278cd5d7e8faa71a699b71e4e677a6cf384cf3f658048ad7",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -18943,7 +19042,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9a1dadbe0f0894dc7025b47c0a3da0636ab30a62c2fba5e924950e1291978b5d",
+   "revision": "64a73f17c5e00a62a5a39b882940f9d6ac8e5f7ab93d23c9c85921f3fcedd502",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -19047,7 +19146,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a08656f08e87cfcbff73935be0b364b4087dac07248c7b49ca40f27c8465a835",
+   "revision": "ce47a02f7a058ee3f551e8e2f1d6024febaa2d4f4ed3ecc02a214a16cc155be0",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -19343,7 +19442,7 @@
     "interest_expense",
     "maturity_schedule"
    ],
-   "revision": "214d47a246431b6f2823b98c90d58a1c1fdea1bf69836e8abb331963942f7540",
+   "revision": "0108df97e96f00cdce981672ecb956bfa1b1aaf26d11be82b7a56ed6c1d27a83",
    "sector": "holding",
    "source_period": null,
    "tickers": [
@@ -19554,7 +19653,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "2a869a5ca3dde9ad666236453c8cfab75e2bd419ea323bea3b33ec2ff342b357",
+   "revision": "e4daab77c6e5d18fa28eaa07369990ed5c81b71f4102c1ef279c3b41e46f0db7",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -19701,7 +19800,77 @@
      "capex"
     ],
     "economics": {
-     "cases": [],
+     "cases": [
+      {
+       "assumptions": {
+        "carry_2026_guidance_into_2027": true,
+        "drivers": {
+         "capex_million_usd": 2500,
+         "gold_usd_oz": 4000,
+         "hypothetical_distribution_fraction_pct": 50,
+         "id": "stress",
+         "premium_pp": 7,
+         "sales_million_oz": 2,
+         "tcc_usd_oz": 1040,
+         "usd_rub": 80
+        },
+        "inventory_at_tcc": true,
+        "production_moz": 2.5
+       },
+       "name": "stress",
+       "projected": {
+        "before_tax_overhead_and_debt": 2900.0,
+        "breakeven_gold_before_tax_and_debt": 2550.0,
+        "inventory_cash_use": 520.0
+       }
+      },
+      {
+       "assumptions": {
+        "carry_2026_guidance_into_2027": true,
+        "drivers": {
+         "capex_million_usd": 2350,
+         "gold_usd_oz": 4000,
+         "hypothetical_distribution_fraction_pct": 65,
+         "id": "reference",
+         "premium_pp": 5,
+         "sales_million_oz": 2.55,
+         "tcc_usd_oz": 1015,
+         "usd_rub": 80
+        },
+        "inventory_at_tcc": true,
+        "production_moz": 2.55
+       },
+       "name": "reference",
+       "projected": {
+        "before_tax_overhead_and_debt": 5261.75,
+        "breakeven_gold_before_tax_and_debt": 1936.56863,
+        "inventory_cash_use": 0.0
+       }
+      },
+      {
+       "assumptions": {
+        "carry_2026_guidance_into_2027": true,
+        "drivers": {
+         "capex_million_usd": 2200,
+         "gold_usd_oz": 4500,
+         "hypothetical_distribution_fraction_pct": 80,
+         "id": "higher_gold",
+         "premium_pp": 3,
+         "sales_million_oz": 2.6,
+         "tcc_usd_oz": 1070,
+         "usd_rub": 80
+        },
+        "inventory_at_tcc": true,
+        "production_moz": 2.6
+       },
+       "name": "recovery",
+       "projected": {
+        "before_tax_overhead_and_debt": 6718.0,
+        "breakeven_gold_before_tax_and_debt": 1916.15385,
+        "inventory_cash_use": 0.0
+       }
+      }
+     ],
      "eligible": false,
      "end": "2027-12-31",
      "fair_value": null,
@@ -19718,7 +19887,9 @@
       "stripping": 397,
       "tcc": 1069
      },
-     "unit": null,
+     "limits": "JORC ore/throughput including Sukhoi Log at 2025 year end. No terminal extrapolation. Excludes stripping overlap risk, overhead, cash tax and debt service.",
+     "reserve_life_reference_years": 18,
+     "unit": "million USD",
      "verified_perimeter": false
     },
     "forecast": null,
@@ -20272,7 +20443,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d0d3ea6714dde608534e6f0380b93b951f49b76842c47638067dcc86457c170d",
+   "revision": "46ee1a0529cf95011e1781e8e7b37a6a39de6c58e4690edebb27242dffa56430",
    "sector": "gold_mining",
    "source_period": "2026-06-30",
    "tickers": [
@@ -20397,7 +20568,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "743b0e9d225a53cc0c8d1483ecc2cd7113847277d6a5ea786530e9a2b3bd8de6",
+   "revision": "89b1fb7982521c55c634ec5c95201a17a890d33e952cb9fbdfdc394c4958715d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -20447,6 +20618,31 @@
       ]
      },
      "year": 2025
+    },
+    "cash_coverage": {
+     "change_in_cfo": -687000000,
+     "change_in_purchases": -2052000000,
+     "eligible": false,
+     "observed": [
+      {
+       "cfo": 18050000000,
+       "coverage": 0.6999,
+       "currency": "RUB",
+       "gap": -7739000000,
+       "pdf": "bbec55970cf6f914dab840eae34447dd27c00f30c15dc403a75cb7eb04d9fd78",
+       "purchases": 25789000000,
+       "year": 2024
+      },
+      {
+       "cfo": 17363000000,
+       "coverage": 0.7315,
+       "currency": "RUB",
+       "gap": -6374000000,
+       "pdf": "366f715ca2fe2d28732e9c9fd9cc51d31fcf5b94342d9fd243ff377ffbce8602",
+       "purchases": 23737000000,
+       "year": 2025
+      }
+     ]
     },
     "conditional": [],
     "drivers": [],
@@ -20673,7 +20869,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "af5e98f1f2038d2296f155dca9ee99c50bc33ec6d12f71427df2d141cfef00f6",
+   "revision": "d00c0ece40073061aea1d521243689ebed045593c4d1a6bc6c4f96457e27b3ea",
    "sector": "utility",
    "source_period": null,
    "tickers": [
@@ -20765,7 +20961,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "bf595bea72fec430be43f09f49ce5fc39e3f7abcd707c4c4c6599c1f30748262",
+   "revision": "84a8a91aae9fedfbd3f3130f20c44645ba6b560150fb5cc2785a8227e4232550",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -20890,7 +21086,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "76c0faae3d63ccde559058c84e8353cdafb7e6266b7cd2072d99f31691dd8c1d",
+   "revision": "3c600cfff0722f5f5a5be563a54a354daec12a9c009dfd27bc0eb5714ca614c3",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -21016,7 +21212,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c8241f2e4c3933cbb109391960c28c8095936f42f89b9ffe6e7914a477104ea9",
+   "revision": "dcee41b0df2799aef1126604bae6b92b11f6916bfd88ee2693fe184083c433c2",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -21143,7 +21339,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4aaa663e7e109aa4d0a290ee22af4febd1543627cf009013dd5b76c1be6c029e",
+   "revision": "bf8ec23c85249c83590c8224b4a966fee98d40a08b51e0caf91d9abd8b5e97be",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -21281,7 +21477,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f2c85731088c272f3db390da4548070a3d4b894b36512ca0a8e1e64ebb96dcbd",
+   "revision": "5ce86bccdfba24369d1e5973257d1824d078f0988fb66e36d5d604d2ab70d267",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -21405,7 +21601,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "530ab017f64afcadfdf6d99cc715cfb0e620a74afcd09d5fcd529f8595ffc32b",
+   "revision": "4523443664bce91ce2038b8a0795f73e10d9e0a3adbbdb367b79892a98d27149",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -21531,7 +21727,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3ee383ac85cb5ee211c057e78752e134cc540780f13ba55d8b5aaa51cb98989f",
+   "revision": "cc6be94e0bc113ce41655c945c0bc11a8c9969d80204be376481c88355a35c77",
    "sector": "oil_gas",
    "source_period": null,
    "tickers": [
@@ -21668,7 +21864,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0d291aa7ee65d42decacad91faacd5377f583d06152e51bcf62c72a1c122b7d9",
+   "revision": "561e7812153260670a6e10e0cff21a24d4cce19536cd3b105b9f5a8862d32981",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -22035,7 +22231,7 @@
     "projection": {
      "as_of": "2026-12-20",
      "basis": "2026-09-30",
-     "blocker": "unreconciled debt and class rights",
+     "blocker": "maturity schedule and class rights; debt reconciled separately in economics",
      "cases": [
       {
        "driver_ratios": {
@@ -22288,7 +22484,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "b6eaf4e0c5518c4a89c85922d74ab5eccf211f8924dbe178fdefafcc9d5c0ada",
+   "revision": "09c4106ad3fea023ccca568aa5c169eb56b5d68140b64efc34dfb098d7d4a78f",
    "sector": "telecom",
    "source_period": "2026-09-30",
    "tickers": [
@@ -22414,7 +22610,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "8a7996654085fdada8d40e9054c05fb0495850acae688a5106dac40f0b1fa04f",
+   "revision": "49cb1ffbe06964e1c37b2eb64b219af4c37dd4bf290346b5b750e8203221d8ac",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -22507,6 +22703,135 @@
      "capital_requirements",
      "funding_cost"
     ],
+    "economics": {
+     "capital_buffer_to_target_pp": 0.4,
+     "cases": [
+      {
+       "assumptions": {
+        "annualized_other_income_flat": true,
+        "cir_pct": 33,
+        "cor_pct": 1.4,
+        "earning_asset_growth": 0.0,
+        "net_to_pretax": 0.7514243614931239,
+        "nim_pct": 6,
+        "payout_pct": 30,
+        "risk_expense_scales_with_cor_and_assets": true
+       },
+       "name": "stress",
+       "projected": {
+        "conditional_payout": 469.47531,
+        "net_income_proxy": 1564.91768,
+        "nii": 3828.85,
+        "risk_expense_proxy": 750.90909
+       }
+      },
+      {
+       "assumptions": {
+        "annualized_other_income_flat": true,
+        "cir_pct": 31.5,
+        "cor_pct": 1.4,
+        "earning_asset_growth": 0.1,
+        "net_to_pretax": 0.7514243614931239,
+        "nim_pct": 6,
+        "payout_pct": 50,
+        "risk_expense_scales_with_cor_and_assets": true
+       },
+       "name": "reference",
+       "projected": {
+        "conditional_payout": 876.84925,
+        "net_income_proxy": 1753.69851,
+        "nii": 4211.73,
+        "risk_expense_proxy": 826.0
+       }
+      },
+      {
+       "assumptions": {
+        "annualized_other_income_flat": true,
+        "cir_pct": 30,
+        "cor_pct": 1.4,
+        "earning_asset_growth": 0.15,
+        "net_to_pretax": 0.7514243614931239,
+        "nim_pct": 6,
+        "payout_pct": 50,
+        "risk_expense_scales_with_cor_and_assets": true
+       },
+       "name": "recovery",
+       "projected": {
+        "conditional_payout": 939.31572,
+        "net_income_proxy": 1878.63145,
+        "nii": 4403.18,
+        "risk_expense_proxy": 863.54545
+       }
+      }
+     ],
+     "eligible": false,
+     "end": "2027-12-31",
+     "fair_value": null,
+     "inputs": {
+      "actual": {
+       "basis": "group IFRS",
+       "capital_adequacy_N20_0_pct": 13.7,
+       "cir_pct": 28.4,
+       "cor_pct": 1.1,
+       "credit_quality_provisions_and_revaluation_expense": 442.5,
+       "net_fee_income": 632.1,
+       "net_income": 1529.9,
+       "net_interest_income": 3158.8,
+       "nim_pct": 6.6,
+       "operating_expenses": 990.6,
+       "operating_income_before_provisions": 3489.6,
+       "period_end": "2026-09-30",
+       "period_start": "2026-01-01",
+       "profit_before_tax": 2036,
+       "publication_date": "2026-10-28",
+       "source_status": "indexed_issuer_release_full_table_retrieved_no_document_hash",
+       "source_url": "https://www.sberbank.com/ru/investor-relations/ir/news/article?blockID=8&lang=ru&newsID=82812c67-6834-41db-a137-a71b465535ef&regionID=77&type=NEWS",
+       "unit": "billion RUB"
+      },
+      "guidance": {
+       "annual_average_nim_pct_approx": 6,
+       "banking_sector_corporate_deposit_growth_pct_range": [
+        5,
+        7
+       ],
+       "banking_sector_corporate_lending_growth_pct_range": [
+        10,
+        12
+       ],
+       "banking_sector_retail_deposit_growth_pct_range": [
+        11,
+        13
+       ],
+       "banking_sector_retail_lending_growth_pct_range": [
+        7,
+        9
+       ],
+       "cir_pct_range": [
+        30,
+        33
+       ],
+       "cor_pct_approx": 1.4,
+       "group_N20_0_target_pct": 13.3,
+       "net_fee_income_growth_pct_approx": 0,
+       "period_end": "2027-12-31",
+       "period_start": "2027-01-01",
+       "publication_date": "2026-11-12",
+       "source_status": "indexed_issuer_release_text_retrieved_no_document_hash",
+       "source_url": "https://www.sberbank.com/ru/news-and-media/press-releases/article?blockID=7&lang=ru&newsID=c36443a2-8ec2-4e24-b559-920bae9177e9&regionID=77&type=NEWS"
+      },
+      "limitations": [
+       "Full report PDF inaccessible. No independently verified average interest-earning asset denominator. Source dates before snapshot, retrieval date after snapshot: this is a separately dated analysis, not a reconstruction of what was known at collection.",
+       "Management lending targets are not growth rates for average interest-earning assets. No conversion between RAS and IFRS."
+      ],
+      "research_only": true,
+      "retrieved_date": "2026-12-20",
+      "ticker": "SBER",
+      "trading_enabled": false
+     },
+     "limits": "Indexed release only. N20.0 target is not a legal minimum. RWA and distributable capital unknown. Risk expense includes revaluation.",
+     "unit": "billion RUB",
+     "verified_perimeter": false
+    },
     "forecast": null,
     "method": "residual_income_or_capital_distributions",
     "missing_model_inputs": [
@@ -22977,7 +23302,7 @@
     "share_count",
     "transaction_terms"
    ],
-   "revision": "87475bfbc0170788dc1e707281f1ceab09d509dccb44a0e733d9cbf7a6c2c041",
+   "revision": "a148b214556d923cefaa0c31e16a758dd22842476a9f259996ab605a2ed3cb9d",
    "sector": "bank",
    "source_period": "2026-09-30",
    "tickers": [
@@ -23104,7 +23429,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1ab3e6ccf38d4e761c03d70ea5a864e72f419e4154db8e73aa65e3b3fb7266a3",
+   "revision": "ace30e18ffc61975b601d5fa31fbacf91bb2d155a573120119c940d0e5441d8d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -23272,7 +23597,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "7e0374ce500d80ece94d733f17e718d4a975f36876692072b6f807c4de701799",
+   "revision": "b0be4c692d33e2c542dc45f909e08ecb1648ba4676c4d067c7afd7158b8dfe4b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -23464,7 +23789,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "70b51b8b3039483415f20a1e1ed28e26a1f81ec57bf74c9b44988b8443ea254d",
+   "revision": "99945ae7e402e3327a790e4fb130e04d97e5991f189755313fa477fac54dca3d",
    "sector": "oil_gas",
    "source_period": null,
    "tickers": [
@@ -23587,7 +23912,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f17dc2896993dab70c8ff86a68941252233e562e5bc4723ca895e198c1315f85",
+   "revision": "4e9ff368c01c6a8916170e85cc22e1c9e7da35c79f2e12e8a7e00aa0f4e2cb3b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -23722,7 +24047,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a6ae46822388069ca376678757f1a984f2e397c8e5855c9ddbd9c054c80fb4b5",
+   "revision": "ae6e4e70d7b38746e1c2a5e9de5fe142ce17ff3385e2eff380d85fec14a3b859",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -23844,7 +24169,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "5537efc805d602dc3b9a7ed47b33c107769d28da4cd20ce295d600c7951bd0f2",
+   "revision": "e724a646d067d76a4c1a7dc01c719665d9502dc21482632db11b8d31e2f370db",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -23953,7 +24278,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "102fb9815cb4cfc7cf5d13638b01e2f64898d418b75c922661c4b05bf8b8e37e",
+   "revision": "1eb31cb895ec0397cad55916d1ec513f8149e8b8b65dcadce0892087eb45b8f9",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -24104,7 +24429,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "757c3ae3b9f52146c9038952e92229c5c2abb361f713f0ad1737dfe208955103",
+   "revision": "a66151afc00ac8608216b7ef43b19f9b641aaefa51342ce2b4ef3812b9540f56",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -24196,7 +24521,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "6598b97103575e889c7401857bf408576ab514b622bfa0736baabc61bb119a54",
+   "revision": "64e31cebb161c54c85f547b99a9253af00650019d73c0a7cda55e064237524b0",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -24321,7 +24646,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "baede63a85eb2bd53a90316a4251d89c550094788538b120368b84279be84297",
+   "revision": "4a0da25958b03ad3c63b9f52481d436f71c2abc9f17a02dd77298a283aabdf6d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -24444,7 +24769,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "b21e59d5271b9f2786fdc79babe5432a74c286fcb397b835697dda2f5c63bd10",
+   "revision": "c03d4f7f46dcda41be7ff0b0fccd7719a7c1a8c488fefd7df005653542f70661",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -24635,7 +24960,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3492bdd54971a0a5ef1c19baa379d27604f5083199c4e63a48f330921d8f1d9e",
+   "revision": "b95b6d06b808a05bf1173b39c15d449c5aca961e59281406bba79b8fe9513afe",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -24832,7 +25157,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d14cc3fe65cbfbdc26a7add5e94b5e4bf851945c34a52fbfde7deef1427e05ba",
+   "revision": "b1dafc739979cc622cea9a9815f27cec5e5344551152f62b3958a58b89bfac34",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -24960,7 +25285,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "bf3e84628ecf7ed44c402fb1dd68d2a0a19e857eaaa3432e482b09c4433de87e",
+   "revision": "6110ed6f651144249715255d7b777a1a4487ff6b5ad1a59a79bea3645c036786",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25081,7 +25406,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "86693c9662089e0739eed716aaf5b261c95f49bc2c2b9b0eda5d5361b010238a",
+   "revision": "486ec99723067a210c27edb4b5a6879b901a8c47e2adb887840bf3fb38a31abb",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25272,7 +25597,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "da56324c6595ef36338e241a575bc036513f5a759fa83164580dc407f77b3fef",
+   "revision": "d7d22731e2b26b685635db6d5f3cf099d391ecedb01f4d302c83cdcdf094cfee",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25396,7 +25721,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1c12394dad99bcaeb63c66940c938ffa3ecaba6f8c8815cfdc7aa7cf3ccd499f",
+   "revision": "398bef5e12834336852df0abc3138f72c5e249008feca47daaea24726c44241e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25517,7 +25842,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "5d05794f7f786528f7e319d0e23ea606b6d01f2117c195607cbdd03adbeea24a",
+   "revision": "137c4c114780188e88b6fa0ab81da4c9458ead8100812327a24206cbe64bc4d5",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25646,7 +25971,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "72a898a581ff986736bc9abddd9d1cdcc02e65632da565dc510950d535027979",
+   "revision": "08dfc76617822c6231c12e77b77ebc89c90561b8d3a66428e52dc6bd01987963",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25738,7 +26063,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "5a69286e74092fad8226526859ffd186369415d2e53f7fd47b7264e2a61e5b41",
+   "revision": "c9a7eee10f894ac60323d87f9c035925de4379835d53bca424c258e1b3fb614f",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -25901,7 +26226,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "4f2ec57c15b605779aef1786963e9634e54f4fad9d6c8502dc167d2a70f0cfd2",
+   "revision": "1d3efc319b011676a031ecb91f3597bc28ea548bc2930eac4744c935f2fba194",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -26029,7 +26354,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "48eac075053ba71330a606d2441212eadd9f6dc396f2e07955986db660028cf8",
+   "revision": "8d388e56ad4b354cda70f1e4267feb7f02d659c7187a04fa6006170e1a46e8dd",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -26157,7 +26482,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "8dd594944ac969f33baad2ea89249fbe6227ccf6b6a5046d0b8fcb496e7cb33a",
+   "revision": "70e334d480da045ad84688f1cf282c02d0ef6a445664d5c04f2ffc6836e865b1",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -26278,7 +26603,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "8f4e60b6e4006eb1f4c4d87c097824a6a34889b186795dcf11e8e19e22220368",
+   "revision": "9a237511a13545eaa3f26ca58591ecb456a89ac3f91ad0d785869990f9eeb7d2",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -26370,7 +26695,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "d252a834788cd7f7af80dccc40c10e25276c52ef41a2cb8800262d70a94efcb2",
+   "revision": "ce6119072d07cb7a3064f0c9f1654cb880f54de7f3f1480e211213f8caa7b1c8",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -26495,7 +26820,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "172649cf70310f483ca1cc5d70cedee8e8794014a7bc0e2260b732f97d46bbc5",
+   "revision": "62b1bbc948a8a6e1916a2dae87aaf54ac9c25f75d151ef6544649a77f46e0ea4",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -26663,7 +26988,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "b639b6132ce31c582c41994c0be37e31f4bdd6895f2c4f76f04970bb895ce4fe",
+   "revision": "bc9716d503a263c0b00e3b21f9ec3b763f3279537746bf9e3fa91b0a5bb5ff46",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -26937,7 +27262,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e20d00d703f1ce72416b22f382f1d6aea7f85318a555e99d7d55de94675be15c",
+   "revision": "8f36ac79761032d5234b2ecd50158c239e8194d327392ec9cbcbe95e2e028acd",
    "sector": "bank",
    "source_period": null,
    "tickers": [
@@ -27085,7 +27410,7 @@
     "interest_expense",
     "maturity_schedule"
    ],
-   "revision": "5cfc19efcc618231f0c2515ceaaf4b49af52d6fa70157c301cba28455a656ea6",
+   "revision": "cd6d6874025d532f0b299b48d0bae104600391af63237972bf1db3dace699ebb",
    "sector": "oil_gas",
    "source_period": null,
    "tickers": [
@@ -27135,6 +27460,31 @@
       ]
      },
      "year": 2025
+    },
+    "cash_coverage": {
+     "change_in_cfo": 397000000,
+     "change_in_purchases": -7856000000,
+     "eligible": false,
+     "observed": [
+      {
+       "cfo": 92717000000,
+       "coverage": 1.2337,
+       "currency": "RUB",
+       "gap": 17565000000,
+       "pdf": "aa6e0554010e94303bcc234dbe15a5fe1aaea8b945e7b441167710208225b8d9",
+       "purchases": 75152000000,
+       "year": 2024
+      },
+      {
+       "cfo": 93114000000,
+       "coverage": 1.3836,
+       "currency": "RUB",
+       "gap": 25818000000,
+       "pdf": "c5600649416af90606706c73d62b4f2741a68e42dbf7216f2b6ee501bfaa09e6",
+       "purchases": 67296000000,
+       "year": 2025
+      }
+     ]
     },
     "conditional": [
      {
@@ -27429,8 +27779,10 @@
      },
      "limits": "No FX gains, financing income or acquisitions modeled. Paid interest proxies expense. No segment disclosure.",
      "opening_net_debt_ex_lease": 353401,
+     "share_basis": "Note 17 EPS, not current outstanding",
      "unit": "million RUB",
-     "verified_perimeter": false
+     "verified_perimeter": false,
+     "weighted_average_shares_9m": 129500000
     },
     "forecast": null,
     "method": "fcff_dcf",
@@ -27447,7 +27799,7 @@
      "annual_proxy_minus_issuer_fcf": 4390.0,
      "as_of": "2026-12-20",
      "basis": "2026-09-30",
-     "blocker": "interim columns and issuer FCF definition pending reconciliation",
+     "blocker": "issuer FCF definition and segment scope; interim cash columns checked separately in economics",
      "cases": [
       {
        "assumptions": {
@@ -27928,7 +28280,7 @@
     "cash_coverage",
     "eligible_shares"
    ],
-   "revision": "370509f7a235834fc9d1956cceeafe60d76965101fec03752d27ea2ce18df150",
+   "revision": "e33cf97c8483a28675b8e0cd9cea86dc73c85c7117cb29940e724ce24b75d74c",
    "sector": "chemicals",
    "source_period": "2026-09-30",
    "tickers": [
@@ -28052,7 +28404,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ec14188d298d50150aa23adc747de7fe89e27c33afc0b9af2dba4c169b14e112",
+   "revision": "cf3842502805404737debef1ddb99956a8a88f89c3eb4d30bcba96e5accd3b4f",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -28144,7 +28496,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ad0cd4d19bea05755dbf82abe3174c9aabd8b7620425fea63a034c03c62c554b",
+   "revision": "bd126bdc1214a3b1a869375840d0be99b0b7d3079d8b755c4d04bc48b652e9a9",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -28789,7 +29141,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "21f2762bde8970eaee5c0fb44d1e9a80cfe7b1ca2172fcb23899a8f9adb53e39",
+   "revision": "0e5a808e6cabc0c53835dae53a2de83b5884e9c89cd50745632aecefe0475dda",
    "sector": "telecom",
    "source_period": "2026-09-30",
    "tickers": [
@@ -28897,7 +29249,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e801b87111fdb6ae093f6ce2c4969c040b13bde3d8262eb306817659f967b5f9",
+   "revision": "006a06c8852ed708d753c6970210c6e61e853d35d40976253caca426c15f1cb1",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -28989,7 +29341,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ccdb599f40946cd95d5225b6b9cb9697d2e3e4403bce6b23ce8e8a4d65972b26",
+   "revision": "77b6a5c6c0ddb418f660cfb8c62c284fe9e5c6a5903f44dc8c7e6a2e03b4ca9d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -29081,7 +29433,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "2d1d0cbfba3920b503c0facd5346c4d5f5b5a0b300b8676e7d441eebac46d667",
+   "revision": "e0f326597328f096062fc5c9c5617e396cf9cf67f5e8c3c3350d6c8b3f868263",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -29261,7 +29613,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "5cfcdf41616113ac5c44692a6138dc94b501f11c9eb5fc23df7d45fe7a2bfa5b",
+   "revision": "87d84464438573463426b5e079fabd098a80a69388fe82553e4c009c089fdb4e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -29402,7 +29754,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a99e37e119768eceaffc42091458011575e836a7fc1374102a6db1e5b0b8f827",
+   "revision": "eed26d9383a073e7b2eac66ca43910a3bdfa612fb443039538291863eb2ba79d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -29529,7 +29881,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "b49cc75a410be698dd9facdae8b1fcc77f0776af1ebb7381d0ebe7a4a4feb2cb",
+   "revision": "ba1627f1be8fff1dfb10f03e1e5c9ab77549fbaaed4f2ca8ce5164a43d34b511",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -29633,7 +29985,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "505b47042d9176087ea819a319dd22a9c815ac7deba0e6613f6b0e53716eb374",
+   "revision": "c48f3b0d42d3847ec288192bd2fbbea87c68b60bd20d3e35f8a4f17005f876fe",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -29797,7 +30149,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "60635199d33fc902861b043dcc4475e871c08b354c167fe611d2a42d90183e6f",
+   "revision": "f9742ba06e178708c2a0bdbe9a1027d615e033352b10d715b98641ad996de45b",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -30015,7 +30367,7 @@
     "operating_profit",
     "revenue"
    ],
-   "revision": "01646a14d450eff18fbd3e471ee46dc286b39b0d31188ca6e0b8d46439f1e224",
+   "revision": "33a02f5cd564db40330b326478b1d9d803e0c194741025ffdc49b97b6aff74cc",
    "sector": "bank",
    "source_period": null,
    "tickers": [
@@ -30108,7 +30460,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "cc2e6c26e25aa1791f27f579b7c65c1e6711d0bc131f3a7d063328ca3dbffcbc",
+   "revision": "fe0982e940d9ef59ec756d4bf0d3bbff2d147a0559d61ba4c0d72acf53bbcf13",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -30215,7 +30567,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "3a1dff4fb08bce61996eda94b877806cefcd28f69aef9c73ef63f94f686b024a",
+   "revision": "cd373a1296f67136bb673f1c6b384f567db8bec043fdba082a6a0e5df668a1e0",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -30342,7 +30694,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "0c2572933411ad3f1567cc798850cec7a1d89429b3165c2050618665ddd8a497",
+   "revision": "d6bbcc5a22438381206824991764d804bd2a8d5213cb4a37251025a5022e75c8",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -30439,7 +30791,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "211c33c2af9a048c5a5c016af4425d7c5071608fc25041f2e76a49f8b16b2ba9",
+   "revision": "57eff03a5276de9d0247f7cb41d2fbfec42b576a957e5688d2cb35be22096e5c",
    "sector": "utility",
    "source_period": null,
    "tickers": [
@@ -30638,7 +30990,7 @@
     "share_count",
     "transaction_terms"
    ],
-   "revision": "8a2fb4e5ca58b0cfaf72cec870c03abce7fe2780fc6d75e6bdb7e833f22b4b6c",
+   "revision": "06ec435e16956248de6ec9b1181286cd02efdfc9437f1950badd1dfef31bd3d9",
    "sector": "metals",
    "source_period": "2026-06-30",
    "tickers": [
@@ -30742,7 +31094,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a206468595e8a5d069464617007c397e4a1c76eb6dca7c92bec6ca15afb52042",
+   "revision": "2afd8b59a6ed603a26ec937e9b660819af83b94b60710f6c909fe00f1a5c0116",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -30875,7 +31227,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "c0e6d0dfc651cf72681680c10bf5a2be1b99dc884b0c67b6c2bdcc22c0f18502",
+   "revision": "20502f174e18ada4caa0ea984d8555d407d7ca1c06b5d2870aa6cd3d9423012a",
    "sector": "utility",
    "source_period": null,
    "tickers": [
@@ -30979,7 +31331,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "7cbb14025f1e8188523bb7f6388b6f10691fd4001daac2eb43e46c6ea2b933f7",
+   "revision": "d7fc3ec929d48a475e36873e02db50aa1230192a5ee61468f999d6119e406752",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -30993,6 +31345,31 @@
   "INN:8609000160": {
    "analysis": {
     "annual_cash_diagnostic": null,
+    "cash_coverage": {
+     "change_in_cfo": -12027000000,
+     "change_in_purchases": -12561000000,
+     "eligible": false,
+     "observed": [
+      {
+       "cfo": 16395000000,
+       "coverage": 0.7175,
+       "currency": "RUB",
+       "gap": -6456000000,
+       "pdf": "83db72ac75b580a8943cf542b66767be6b8aeff0fd758bfd4576d5fc1418dd93",
+       "purchases": 22851000000,
+       "year": 2024
+      },
+      {
+       "cfo": 4368000000,
+       "coverage": 0.4245,
+       "currency": "RUB",
+       "gap": -5922000000,
+       "pdf": "0675466cec8a4236a78ef4cf3c634b65a2898135fa349cbd67faa09981009a4f",
+       "purchases": 10290000000,
+       "year": 2025
+      }
+     ]
+    },
     "conditional": [],
     "drivers": [],
     "forecast": null,
@@ -31177,7 +31554,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "492202cd220ea1b7ef77a27e421142ebc0da52f48b2c665266ab67afde73b35c",
+   "revision": "8550c74a524a367c58319391805278bafc68cea219037edd1857a36e862a0939",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -31270,7 +31647,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "88cf40a45b5165682d890744316695751660b142c277c78c38151c6b8cd00185",
+   "revision": "2c2ccd26f2063812559c79ef4d323fc1e45603f2465534777eeed2614332c493",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -31378,7 +31755,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "a9faf09afaed7beb40d1d1a804ccb9a1ac1c2ed00ad93ba0397a363b9e0f5723",
+   "revision": "d1d5e14f928ac56e787294b8570c214f8c505234364f1dead4ceb483c981ca1a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -31623,7 +32000,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "ea383d3f7cb12cf5e07a725a191358c899079048b59edeeb1329a732ebab36e1",
+   "revision": "190cfb47b86b946cf893c67b8650e739786fb9b4ef7bd0a29e7661cd1b9540dd",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -31836,7 +32213,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "96d70d4bf8d48e2d80a48d4619d5f291930f72ab2140bd98284d2d175c572bdf",
+   "revision": "7aa382834c3335d70a41a3e39435b878aa4e46ca72cd073fc4fdf154e92f8813",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -32045,7 +32422,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "126b6a716202ce9ff1f5558bcbb6a5d2c218f100bec910d940fc4955fef1b6c7",
+   "revision": "df3c4217ab837ab714b112d4fbbcf08050d28739ff27185b3ae47cad36c1a784",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -32196,7 +32573,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "62d6fbaf7c645ddd996216585bb7774ff8c9235b8d6de23f99d6c1381911e35d",
+   "revision": "fa209355e0d1db757c1bbb722fd41fa62760df2ed9b54562edb76072d68f0769",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -32372,7 +32749,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "143e609415aa63ef32015b5ddb394210fcab1de2930dc339e7bac84d23d61fbd",
+   "revision": "9cbfb9ca6865d4cdafe350250820ca2260669d84e8a0dd3c61e848a42b6f7082",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -32481,7 +32858,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "f9451a496c7af384e930994f044d74f831b0f456ea833eb6ff9cf239172c8e8f",
+   "revision": "733eafaa5086ed9c3021954e9b553c531033643ca8cea048eb5c68ea5559e53a",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -32616,7 +32993,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "1828f0d255c3adc6e65d77b4364de83fdbb596e5beaebf6221e7caf859598532",
+   "revision": "e063735686fd0fba88bb7802b5f002146e78132278a016044608023dba207f1d",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -32768,7 +33145,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "e93ccc9537d8c57781b15050319eada876c0175cb13a03fe35d35755430c47eb",
+   "revision": "e9cd9939043228058da1be2050af1a9f3af029c06e063adc145b74b7b25fe0b7",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -32901,7 +33278,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "7caea796b6db62ee3446e4cbcff2af042a046af4bb75c415fa6c75aa08db2c8e",
+   "revision": "a284e2d7bfc333ff73be1b85912cc8aaca34b3e70ccbfa815e3079805f7efed1",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -33049,7 +33426,7 @@
     "cash_coverage",
     "eligible_shares"
    ],
-   "revision": "d5b6e4366ebb8fc52011aee625ef0aafb43b07ccdd027bce679cac14464d3b1d",
+   "revision": "29288328b581e58acfd1661f39af5010bf4bf4fca327fe3c51224c3a83c78eee",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -33259,7 +33636,7 @@
     "interest_expense",
     "maturity_schedule"
    ],
-   "revision": "a3038760481fc838278b199a503206091c3fab8767849cf3b9266febe41f3c39",
+   "revision": "daad119806cbaabcab9403ec8b14d5cb541a74ef1aee77088fdb03ba0dd83187",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -33527,6 +33904,56 @@
      },
      "limits": "Dated IFRS 16 perimeter. No new M&A. Constant operating margins and investment intensity. No current share count.",
      "outstanding_at_period_end": 245981180,
+     "sensitivity": {
+      "approved": false,
+      "assumptions": "Illustrative full year based on June IFRS16 ratios. Nominal flat continuation, zero incremental WC after year one, full debt rollover, reinvestment and lease principal at first-year level.",
+      "cases": [
+       {
+        "case": "stress",
+        "conditional_equity_million_rub": 24922.536,
+        "discount_pct": 24.56,
+        "normalized_cash": 9394.26139,
+        "per_june_share_rub": 101.32,
+        "premium_pp": 7.0,
+        "pv_continuation": 30708.293159347613,
+        "pv_first": -5785.756751766217
+       },
+       {
+        "case": "reference",
+        "conditional_equity_million_rub": 81189.382,
+        "discount_pct": 22.56,
+        "normalized_cash": 18316.32447,
+        "per_june_share_rub": 330.06,
+        "premium_pp": 5.0,
+        "pv_continuation": 66244.59980087912,
+        "pv_first": 14944.781715078328
+       },
+       {
+        "case": "recovery",
+        "conditional_equity_million_rub": 142121.613,
+        "discount_pct": 20.56,
+        "normalized_cash": 27238.38754,
+        "per_june_share_rub": 577.77,
+        "premium_pp": 3.0,
+        "pv_continuation": 109889.20841843124,
+        "pv_first": 32232.4050597213
+       }
+      ],
+      "curve": {
+       "effective_date": "2026-12-18",
+       "source_status": "official_html_table_reviewed_no_byte_hash",
+       "source_url": "https://www.cbr.ru/hd_base/zcyc_params/",
+       "unit": "percent per annum",
+       "zero_coupon_yields": {
+        "1": 14.52,
+        "10": 17.56,
+        "3": 16.13,
+        "5": 17.01
+       }
+      },
+      "limitations": "Uncalibrated risk spreads from research ledger. No current share count, minority adjustment, new acquisitions or verified distributable cash. Different curve and base dates. Not current fair value.",
+      "valuation_date": null
+     },
      "unit": "million RUB",
      "verified_perimeter": false
     },
@@ -33542,7 +33969,7 @@
     "projection": {
      "as_of": "2026-12-20",
      "basis": "2026-06-30",
-     "blocker": "treasury holdings and financing",
+     "blocker": "current treasury holdings and financing; see dated June count in economics",
      "cases": [
       {
        "assumptions": {
@@ -33974,7 +34401,7 @@
     "interest_expense",
     "maturity_schedule"
    ],
-   "revision": "7f33fda98f481266dfc22d1866e9d133b5c3a5bb66bfcbf37f6e754955969cbb",
+   "revision": "4aa57b2f09c2d8a54f6682a560c1c68cd50293d615a95952903aa11e08168a3b",
    "sector": "retail",
    "source_period": "2026-09-30",
    "tickers": [
@@ -34263,7 +34690,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "b03821840f799987a5d491de216b0d65b5231b8c7cf45553fa87a26ed183b41a",
+   "revision": "8656b112f521f121bf38930da989df16ad75ac1f91b5654e1a7499b0a532d042",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -34395,7 +34822,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "741c6b953b6e768d6cc5c5db54495d8478d70229612e219dd8406b0eca9f5cc3",
+   "revision": "64a86e507141aca57be2c709f7c9afb6aeb3b3e120d9bec93bc5507ccdabd78e",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -34487,7 +34914,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "9e30938752b346981c2af254e17a3f0fedb0b4278e35089e3880924782f1647c",
+   "revision": "e3de5a456417cc07a73a7e1228cde29c75fe0d7d60212d9ee3fc7b5cb2dd8566",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -34579,7 +35006,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "80156fd33f6d926a84dc173f1c1d9f81ec5de91fb48f28244b604b6851e755cf",
+   "revision": "a9c4b1f9cde3fc75374a9ca9323ecb2767445845b6a04bfb977caac8ca563220",
    "sector": null,
    "source_period": null,
    "tickers": [
@@ -34707,7 +35134,7 @@
     "weight": null
    },
    "review_fields": [],
-   "revision": "003ec8fb0368b3b7f49420c35bc03e9e90c267b01e955349eb9721e5433afdb8",
+   "revision": "19a9d1022a849f59b7b6379664d11994f16600c8d7fe51c85b6da6293b845fa5",
    "sector": null,
    "source_period": null,
    "tickers": [

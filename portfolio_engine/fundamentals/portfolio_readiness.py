@@ -179,12 +179,13 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
         if archived["ticker"] not in cards[rebuilt["issuer_key"]]["tickers"] or rebuilt["values"]!=archived["values"]:
             raise ValueError("TTM revision")
         ttm.append(rebuilt)
-    from .annual_cash_forecast import projection_inputs, annual_bridge, economic_bridge
+    from .annual_cash_forecast import projection_inputs, annual_bridge, economic_bridge, annual_cash_coverage
     assembled=[]
     reports={}
     old=(previous or {}).get("issuers",{})
     root=Path(__file__).parent
     primary=json.loads((root/"priority_evidence.json").read_bytes())
+    primary["SBER"]=json.loads((root/"sber_interest_income_evidence_2026_12_20.json").read_bytes())
     dependencies=sorted(root.glob("*.py"))+[root/"ydex_valuation_reference_2026_12_20.json",
                                            root.parent/"data/public_research_checkpoint_2026_12_20.json"]
     engine=sha256(b"".join(sha256(f.read_bytes()).digest() for f in dependencies)).hexdigest()
@@ -201,6 +202,9 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
             reused+=1
         else:
             analysis=integrate(c,evidence,sector)
+            coverage=annual_cash_coverage(evidence)
+            if coverage:
+                analysis["cash_coverage"]=coverage
             if inputs:
                 analysis["projection"]=annual_bridge(c,evidence,analysis["forecast"],inputs)
                 if facts:
@@ -268,6 +272,8 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
                 normalized_documents=sum(bool(d.get("normalized")) for ds in docs.values() for d in ds),
                 ttm=len(ttm),sector_routes=sum(bool(r["sector"]) for r in reports.values()),
                 cash_diagnostics=sum(bool(r["analysis"]["annual_cash_diagnostic"]) for r in reports.values()),
+                economic_bridges=sum(bool(r["analysis"].get("economics",{}).get("cases")) for r in reports.values()),
+                two_year_cash_coverage=sum(bool(r["analysis"].get("cash_coverage")) for r in reports.values()),
                 projected_issuers=sum(bool(r["analysis"].get("projection",{}).get("cases")) for r in reports.values()),
                 annual_forecasts=sum(bool((r["analysis"]["forecast"] or {}).get("scenarios")) for r in reports.values()),
                 conditional=sum(any(v.get("shocks") for v in r["discount"]) for r in reports.values()),

@@ -339,3 +339,30 @@ def linked_scenarios(card):
     if values!=card["valuation"]["scenarios"]:
         raise ValueError("Updated model requires a new horizon and sensitivity snapshot: "+t)
     return values
+
+
+def retail_cash_sensitivity(economics):
+    """Illustrative one-year run rate and a no-growth continuation, not a price target."""
+    rates_data,_=load(ROOT/"fundamentals/ydex_valuation_reference_2026_12_20.json")
+    ledger,_=load(ROOT/"fundamentals/x5_conditional_equity_evidence_2026_12_20.json")
+    curve=rates_data["rates"]
+    if (curve["effective_date"]!="2026-12-18" or curve["unit"]!="percent per annum"
+            or economics["inputs"]["capital_date"]!="2026-06-30" or economics["unit"]!="million RUB"):
+        raise ValueError("Incompatible X5 evidence")
+    cases=[]
+    for row,s in zip(economics["cases"],ledger["scenarios"],strict=True):
+        flow=n(row["projected"]["after_financing"])
+        normalized=flow-n(row["assumptions"]["wc"])
+        premium=n(s["premium_pp"])
+        discount=pct(n(curve["zero_coupon_yields"]["10"])+premium)
+        if row["name"]!=s["id"] or normalized<=0:
+            raise ValueError("X5 continuation unsupported")
+        first,terminal=discounted_cash([flow],discount,normalized,0)
+        value=first+terminal
+        cases.append(dict(case=row["name"],premium_pp=float(premium),discount_pct=float(100*discount),
+                          normalized_cash=float(normalized),pv_first=float(first),pv_continuation=float(terminal),
+                          conditional_equity_million_rub=round(float(value),3),
+                          per_june_share_rub=round(float(value*10**6/economics["outstanding_at_period_end"]),2)))
+    return dict(cases=cases,curve=curve,approved=False,valuation_date=None,
+                assumptions="Illustrative full year based on June IFRS16 ratios. Nominal flat continuation, zero incremental WC after year one, full debt rollover, reinvestment and lease principal at first-year level.",
+                limitations="Uncalibrated risk spreads from research ledger. No current share count, minority adjustment, new acquisitions or verified distributable cash. Different curve and base dates. Not current fair value.")
