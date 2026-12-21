@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:49:12+00:00",
+  "offset": 10,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjIwfQ:1xfiRc:vOqTRi8KqKGxCCRJiq50Tz4IkeYR7QBqE_mMD9kokjE",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 5428482,
+        "ticker": "T",
+        "name": "МКПАО \"Т-Технологии\"",
+        "slug": "MOEX:T",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 725951570916,
+      "pe_ratio": 3.66,
+      "roe": 22.92,
+      "fcf": -735030000000,
+      "price_fcf": -1.03,
+      "net_debt": -457382000,
+      "netdebt_ebitda": null,
+      "revenue": 1066279000000,
+      "net_income": 209962000000
+    },
+    {
+      "asset": {
+        "security_id": 2179435,
+        "ticker": "OZON",
+        "name": "МКПАО \"Озон\"",
+        "slug": "MOEX:OZON",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 685598706144,
+      "pe_ratio": 32.69,
+      "roe": -13.19,
+      "fcf": 645558000000,
+      "price_fcf": 1.11,
+      "net_debt": -284871000000,
+      "netdebt_ebitda": -1.17,
+      "revenue": 1365697000000,
+      "net_income": 21961000000
+    },
+    {
+      "asset": {
+        "security_id": 19043,
+        "ticker": "VTBR",
+        "name": "Банк ВТБ (ПАО)",
+        "slug": "MOEX:VTBR",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 672049937135,
+      "pe_ratio": 1.38,
+      "roe": 17.55,
+      "fcf": -229000000000,
+      "price_fcf": 0.73,
+      "net_debt": -2564500000000,
+      "netdebt_ebitda": -2.56,
+      "revenue": 1190100000000,
+      "net_income": 528800000000
+    },
+    {
+      "asset": {
+        "security_id": 81114,
+        "ticker": "PHOR",
+        "name": "ПАО \"ФосАгро\"",
+        "slug": "MOEX:PHOR",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 616031500000,
+      "pe_ratio": 12.76,
+      "roe": 18.01,
+      "fcf": -50339000000,
+      "price_fcf": -12.63,
+      "net_debt": 359141000000,
+      "netdebt_ebitda": 2.67,
+      "revenue": 577953000000,
+      "net_income": 49853000000
+    },
+    {
+      "asset": {
+        "security_id": 17564,
+        "ticker": "AKRN",
+        "name": "ПАО \"Акрон\"",
+        "slug": "MOEX:AKRN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 571573775800,
+      "pe_ratio": 12.48,
+      "roe": 17.93,
+      "fcf": -15650000000,
+      "price_fcf": -36.83,
+      "net_debt": 146316000000,
+      "netdebt_ebitda": 1.4,
+      "revenue": 246784000000,
+      "net_income": 46122000000
+    },
+    {
+      "asset": {
+        "security_id": 5442339,
+        "ticker": "X5",
+        "name": "ПАО \"Корпоративный центр ИКС 5\"",
+        "slug": "MOEX:X5",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 534183839224,
+      "pe_ratio": 7.89,
+      "roe": 76.5,
+      "fcf": 123432000000,
+      "price_fcf": 4.4,
+      "net_debt": 1108428000000,
+      "netdebt_ebitda": 2.25,
+      "revenue": 5029487000000,
+      "net_income": 68764000000
+    },
+    {
+      "asset": {
+        "security_id": 4,
+        "ticker": "SNGS",
+        "name": "ПАО \"Сургутнефтегаз\"",
+        "slug": "MOEX:SNGS",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 529816501475,
+      "pe_ratio": 1.05,
+      "roe": 18.66,
+      "fcf": 330143000000,
+      "price_fcf": 4.2,
+      "net_debt": -147929000000,
+      "netdebt_ebitda": -0.1,
+      "revenue": 2245468000000,
+      "net_income": 1322113000000
+    },
+    {
+      "asset": {
+        "security_id": 16136,
+        "ticker": "CHMF",
+        "name": "ПАО \"Северсталь\"",
+        "slug": "MOEX:CHMF",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 463090875247,
+      "pe_ratio": 287.16,
+      "roe": 0.28,
+      "fcf": -42255000000,
+      "price_fcf": -34.07,
+      "net_debt": 49556000000,
+      "netdebt_ebitda": 0.47,
+      "revenue": 657978000000,
+      "net_income": 1545000000
+    },
+    {
+      "asset": {
+        "security_id": 6014007,
+        "ticker": "DOMRF",
+        "name": "ПАО ДОМ.РФ",
+        "slug": "MOEX:DOMRF",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 379007539954,
+      "pe_ratio": 3.4,
+      "roe": 22.32,
+      "fcf": 260352000000,
+      "price_fcf": 1.47,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": 218504000000,
+      "net_income": 112846000000
+    },
+    {
+      "asset": {
+        "security_id": 152798,
+        "ticker": "MOEX",
+        "name": "ПАО Московская Биржа",
+        "slug": "MOEX:MOEX",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 357645433066,
+      "pe_ratio": 5.35,
+      "roe": 24.39,
+      "fcf": -1103953000000,
+      "price_fcf": -0.33,
+      "net_debt": -416869716000,
+      "netdebt_ebitda": -23.14,
+      "revenue": 143286100000,
+      "net_income": 67950600000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
