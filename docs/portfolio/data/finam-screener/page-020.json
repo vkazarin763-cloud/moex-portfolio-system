@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:53:10+00:00",
+  "offset": 200,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjIxMH0:1xfiVS:cCMQ9AqMp3MQ18matsAkF1IBTcaKAgBgLJ_Wo5AkV6o",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 16456,
+        "ticker": "VGSB",
+        "name": "ПАО \"Волгоградэнергосбыт\"",
+        "slug": "MOEX:VGSB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 4202686939,
+      "pe_ratio": 2.22,
+      "roe": 124.12,
+      "fcf": 829976000,
+      "price_fcf": 6.19,
+      "net_debt": -2195849000,
+      "netdebt_ebitda": -0.79,
+      "revenue": 38907188000,
+      "net_income": 2314678000
+    },
+    {
+      "asset": {
+        "security_id": 4846450,
+        "ticker": "DELI",
+        "name": "ПАО \"Каршеринг Руссия\"",
+        "slug": "MOEX:DELI",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 4097283028,
+      "pe_ratio": -1.09,
+      "roe": -152.16,
+      "fcf": 5792000000,
+      "price_fcf": 0.71,
+      "net_debt": 29966000000,
+      "netdebt_ebitda": 4.85,
+      "revenue": 30832000000,
+      "net_income": -3734000000
+    },
+    {
+      "asset": {
+        "security_id": 487432,
+        "ticker": "EELT",
+        "name": "ПАО \"Европейская Электротехника\"",
+        "slug": "MOEX:EELT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 4094452460,
+      "pe_ratio": 5.19,
+      "roe": 26.14,
+      "fcf": -581282000,
+      "price_fcf": -7.06,
+      "net_debt": 2060432000,
+      "netdebt_ebitda": 1.18,
+      "revenue": 11451121000,
+      "net_income": 791025000
+    },
+    {
+      "asset": {
+        "security_id": 4929354,
+        "ticker": "URAG",
+        "name": "ПАО \"Ураласбест\"",
+        "slug": "MOEX:URAG",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 4045266936,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 83261,
+        "ticker": "KGKC",
+        "name": "ПАО \"КГК\"",
+        "slug": "MOEX:KGKC",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3918508992,
+      "pe_ratio": -4.97,
+      "roe": -11.87,
+      "fcf": 141164000,
+      "price_fcf": 31.91,
+      "net_debt": 1594579000,
+      "netdebt_ebitda": -5.72,
+      "revenue": 11236350000,
+      "net_income": -906946000
+    },
+    {
+      "asset": {
+        "security_id": 22525,
+        "ticker": "KMEZ",
+        "name": "ПАО \"КМЗ\"",
+        "slug": "MOEX:KMEZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3915184000,
+      "pe_ratio": 3.48,
+      "roe": 17.39,
+      "fcf": 118485000,
+      "price_fcf": 34,
+      "net_debt": 485191000,
+      "netdebt_ebitda": 0.23,
+      "revenue": 12232126000,
+      "net_income": 1156743000
+    },
+    {
+      "asset": {
+        "security_id": 152397,
+        "ticker": "RTGZ",
+        "name": "ПАО \"Газпром газораспределение Ростов-на-Дону\"",
+        "slug": "MOEX:RTGZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3823663800,
+      "pe_ratio": 8.04,
+      "roe": 7.71,
+      "fcf": 464120000,
+      "price_fcf": 8.13,
+      "net_debt": 65812000,
+      "netdebt_ebitda": 0.03,
+      "revenue": 13780750000,
+      "net_income": 2005791000
+    },
+    {
+      "asset": {
+        "security_id": 5213085,
+        "ticker": "VOGZ",
+        "name": "ОАО \"Газпром газораспределение Воронеж\"",
+        "slug": "MOEX:VOGZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3760608640,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 80818,
+        "ticker": "PRMB",
+        "name": "ПАО АКБ \"Приморье\"",
+        "slug": "MOEX:PRMB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3700000000,
+      "pe_ratio": -1.51,
+      "roe": -111,
+      "fcf": 938902000,
+      "price_fcf": 10.6,
+      "net_debt": -6444509000,
+      "netdebt_ebitda": null,
+      "revenue": 1598375000,
+      "net_income": -2873111000
+    },
+    {
+      "asset": {
+        "security_id": 4498995,
+        "ticker": "ABIO",
+        "name": "ПАО \"Артген\"",
+        "slug": "MOEX:ABIO",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3572408590,
+      "pe_ratio": 6979.17,
+      "roe": -0.01,
+      "fcf": 96842000,
+      "price_fcf": 37.98,
+      "net_debt": -574101000,
+      "netdebt_ebitda": -4.1,
+      "revenue": 1756463000,
+      "net_income": -72000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
