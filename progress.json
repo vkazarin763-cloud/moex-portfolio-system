@@ -36891,6 +36891,76 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1929860": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "совкомфлот",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7702060116",
+   "issues": [],
+   "lane": "interim",
+   "months": 3,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 5,
+     "scale": 6,
+     "value": 556381
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 5,
+     "scale": 6,
+     "value": 71373
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежные потоки, полученные от операционной деятельности",
+     "page": 7,
+     "prior": 1666,
+     "scale": 6,
+     "value": 22934
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 5,
+     "scale": 6,
+     "value": 385036
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 5,
+     "scale": 6,
+     "value": 171345
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 3,
+     "prior": 25983,
+     "scale": 6,
+     "value": 34779
+    }
+   },
+   "pdf_sha256": "baee35f5f76faa1758161f7d1d542a412282dd852cb83b063e0723261186489b",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T17:19:10.238419+00:00",
+    "sha256": "ec0da85a9ecd0ee6ecc61c53c456dadba3a9db5c1a441c9b077a4a7671428cdb",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1929860"
+   },
+   "ticker": "FLOT",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1930415": {
    "approved": false,
    "attempts": 1,
@@ -36915,6 +36985,33 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930415"
    },
    "ticker": "ASTR",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1930643": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "газпром",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7736050003",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {},
+   "pdf_sha256": "22bfea2b7228058c71eb575df68c195adb8524ed1f4228e728510c213c41c7b2",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T17:19:21.848155+00:00",
+    "sha256": "b9aae4c800100dd2430691bdcdd580792428a7e0ae0910b03b8a049dca93a8c1",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930643"
+   },
+   "ticker": "GAZP",
    "version": 1,
    "year": 2026
   },
@@ -37637,6 +37734,70 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943060": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7726510759",
+   "issues": [
+    "identity",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "full_pages": [],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "f52b482d0a7515692c0f13677b7a5787e72e8900b1938a349745ab5c5c15fd53",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T17:19:13.121473+00:00",
+    "sha256": "a49dbb844100137b7f3bcf19eb2b2ee63074c7a20f42500d226edbffcaf79d02",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943060"
+   },
+   "ticker": "GAZC",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943061": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7726510741",
+   "issues": [
+    "identity",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     9
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "da5afa78cc7271d3f7fd741b77ae76c59cb15b6df6cea68f6afe65638c838b6b",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T17:19:23.362940+00:00",
+    "sha256": "55dc366273a4647fb62f5746e48aebe4cd3bdf339601432510b09fc0cdebfd70",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943061"
+   },
+   "ticker": "GAZS",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943063": {
    "approved": false,
    "attempts": 1,
@@ -37669,6 +37830,132 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943063"
    },
    "ticker": "BELU",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943108": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "фикс прайс",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7743462664",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 138601
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 6,
+     "value": 2888
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of intangibles,ppe",
+     "scale": 6,
+     "value": 4514
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежные средства, полученные от операционной деятельности",
+     "page": 8,
+     "prior": 12650,
+     "scale": 6,
+     "value": 18531
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 9032
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого собственный капитал",
+     "page": 7,
+     "scale": 6,
+     "value": 52674
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 6,
+     "value": 14017
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 8,
+     "prior": -664,
+     "scale": 6,
+     "value": -1119
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 7,
+     "scale": 6,
+     "value": 85927
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 7,
+     "scale": 6,
+     "value": 1332
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 8,
+     "prior": -3747,
+     "scale": 6,
+     "value": -3395
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 6,
+     "prior": 3900,
+     "scale": 6,
+     "value": 2729
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 6,
+     "prior": 148216,
+     "scale": 6,
+     "value": 155335
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 7,
+     "scale": 6,
+     "value": 7700
+    }
+   },
+   "pdf_sha256": "cc8b2950c4597960637df92269a63a0ff3e74eb27f5b2387e06aa84251c8d57e",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T17:19:07.083531+00:00",
+    "sha256": "609a5376e1f17040b23a13af9c9ee4a1b72436f3b1c9ca7f6ab85a9e0c47c7e0",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943108"
+   },
+   "ticker": "FIXR",
    "version": 1,
    "year": 2026
   },
@@ -37907,6 +38194,67 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943255": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7702060116",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 577732
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 6,
+     "value": 51441
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежные потоки, полученные от операционной деятельности",
+     "page": 9,
+     "prior": 6238,
+     "scale": 6,
+     "value": 47686
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 7,
+     "scale": 6,
+     "value": 375140
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 7,
+     "scale": 6,
+     "value": 202592
+    }
+   },
+   "pdf_sha256": "76a2c367aff8baad3bc5b00a799ff9966f6df3b5d1dd61f87fefb228ae96b4bd",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T17:19:09.543168+00:00",
+    "sha256": "9caa376634fd5ae3cb99bb3ad75f5d7b9cbec7249861195661e53bce5f7b4682",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943255"
+   },
+   "ticker": "FLOT",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943313": {
    "approved": false,
    "attempts": 1,
@@ -38112,6 +38460,46 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943444": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "газпром",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7736050003",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 5,
+     "scale": 6,
+     "value": 19737404
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 5,
+     "scale": 6,
+     "value": 13098264
+    }
+   },
+   "pdf_sha256": "d3937f82dd534b68ae98496faccc97058c9c34e58defcee67c657687361d3bcb",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T17:19:21.219621+00:00",
+    "sha256": "fe4fa24a98cc12166f53af14c549f0305bd58cf71e4391d562ad9eb82cbaf9c8",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943444"
+   },
+   "ticker": "GAZP",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943450": {
    "approved": false,
    "attempts": 1,
@@ -38266,6 +38654,48 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943509"
    },
    "ticker": "DVEC",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943518": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "двмп",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:2540047110",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежные средства, полученные от операционной деятельности, нетто",
+     "page": 10,
+     "prior": 18320,
+     "scale": 6,
+     "value": 11203
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 7,
+     "prior": 709,
+     "scale": 6,
+     "value": 36
+    }
+   },
+   "pdf_sha256": "5eb06ab7efd5683348950cb3b3c95212c6508404d5144c294b8f08324baad18d",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T17:19:06.474344+00:00",
+    "sha256": "30a80632fafb2362aef9fc5139d40d0150dc9979497b9d244466bd0c8c79c164",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943518"
+   },
+   "ticker": "FESH",
    "version": 1,
    "year": 2026
   },
@@ -38746,6 +39176,68 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1950936": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "совкомфлот",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7702060116",
+   "issues": [],
+   "lane": "interim",
+   "months": 9,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 5,
+     "scale": 6,
+     "value": 620303
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 5,
+     "scale": 6,
+     "value": 72834
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежные потоки, полученные от операционной деятельности",
+     "page": 7,
+     "prior": 18865,
+     "scale": 6,
+     "value": 70444
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 5,
+     "scale": 6,
+     "value": 416581
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 5,
+     "scale": 6,
+     "value": 203722
+    }
+   },
+   "pdf_sha256": "71ff58e1e2d20e53719bf74849452e8f6997f4bf6c383ddbcdcf8cf7f0bcbbf2",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T17:19:08.171747+00:00",
+    "sha256": "ea18fa47a45bc71c68c76891e2ea680831f5e0fd28e700883aaa2e0f1cdcb47e",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950936"
+   },
+   "ticker": "FLOT",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1950945": {
    "approved": false,
    "attempts": 1,
@@ -39014,6 +39506,33 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951355"
    },
    "ticker": "CBOM",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1951415": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "газпром",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7736050003",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "pdf_sha256": "10c6bcc2c770a1c320ec9920929e87c1f0a3aee95350af389d0f37117917cbf4",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T17:19:19.281442+00:00",
+    "sha256": "c4475751ae8b0d46207cd9e961155f1fbd559dfced37901cdc5668d00ced599e",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951415"
+   },
+   "ticker": "GAZP",
    "version": 1,
    "year": 2026
   }
