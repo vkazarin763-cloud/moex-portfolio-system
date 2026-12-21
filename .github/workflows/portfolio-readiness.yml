@@ -451,6 +451,31 @@ jobs:
           Path("finam-preliminary-screen.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,rows=rows),ensure_ascii=False,allow_nan=False))
           print("METRIC SCREEN",dict(Counter(r["state"] for r in rows)), "PE COMPARISONS",sum("relative_pe" in r for r in rows))
           PY
+      - name: Combine experimental research evidence
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from collections import Counter
+          p=Path("portfolio-research-input.json")
+          data=json.loads(p.read_text())
+          screen=json.loads(Path("finam-preliminary-screen.json").read_text())
+          assert data["research_only"] and not data["trading_enabled"]
+          by={r["issuer_key"]:r for r in screen["rows"]}
+          assert len(by)==len(screen["rows"])
+          assert set(by)=={r["issuer_key"] for r in data["rows"]}
+          for r in data["rows"]:
+              m=by[r["issuer_key"]]
+              r["preliminary_metrics"]=m
+              r["research_state"]="WATCH" if m["state"]=="WATCH" or r["analyst"] else "INSUFFICIENT"
+              r["relative_valuation_observation"]="unknown"
+              if "relative_pe" in m:
+                  r["relative_valuation_observation"]="below_peer_median" if m["relative_pe"]<1 else "above_peer_median" if m["relative_pe"]>1 else "at_peer_median"
+              r["evidence_status"]={"financial_screen":m["state"],"analyst_present":bool(r["analyst"]),"critic_present":bool(r["critic"]),"news_status":r["fundamental"].get("news_status","not_assessed")}
+              assert r["execution_allowed"] is False and r["direction"] is None
+          p.write_text(json.dumps(data,ensure_ascii=False,allow_nan=False))
+          print("COMBINED RESEARCH",dict(Counter(r["research_state"] for r in data["rows"])),dict(Counter(r["relative_valuation_observation"] for r in data["rows"])))
+          PY
       - name: Conditional price comparison (diagnostic only)
         run: |
           python - <<'PY'
