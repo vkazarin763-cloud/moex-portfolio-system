@@ -113,3 +113,25 @@ class LinkedCycle(unittest.TestCase):
                 facts[field][1]+=1
             with self.assertRaisesRegex(ValueError,"Inconsistent primary"):
                 economic_bridge(t,analyses[t]["projection"],facts)
+
+    def test_preliminary_observation_without_valuation(self):
+        from portfolio_engine.fundamentals.portfolio_readiness import preliminary_observation
+        report=cycle(self.state,self.models,self.now)
+        observations={r["tickers"][0]:r["preliminary"] for r in report["issuers"].values()}
+        self.assertEqual(observations["X5"]["business_trend"],"improving")
+        self.assertEqual(observations["PHOR"]["business_trend"],"mixed")
+        self.assertIsNone(observations["NVTK"]["business_trend"])
+        self.assertEqual(observations["SBER"]["status"],"provisional_source")
+        self.assertTrue(all(not r["eligible"] and r["direction"] is None and r["weight"] is None
+                            for r in observations.values()))
+        self.assertEqual(report["counts"]["reviewed_returns"],0)
+        self.assertFalse(report["preliminary_observation"]["orders_enabled"])
+        x=next(c for c in self.models["rows"] if c["ticker"]=="X5")
+        stale=preliminary_observation(x,[],self.now+timedelta(days=365))
+        self.assertEqual(stale["status"],"insufficient")
+        import copy
+        changed=copy.deepcopy(x)
+        changed["financial_facts"][1]["source_url"]="https://example.invalid/another"
+        conflict=preliminary_observation(changed,[],self.now)
+        self.assertIsNone(conflict["business_trend"])
+        self.assertIn("ambiguous_comparison",conflict["limitations"])

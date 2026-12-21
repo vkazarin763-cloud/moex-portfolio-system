@@ -143,6 +143,128 @@ def integrate(card,docs,sector):
                 missing_model_inputs=spec.get("missing_for_valuation",[]),annual_cash_diagnostic=cash)
 
 
+
+def preliminary_observation(card, documents, now):
+    """Describe business trends, not valuation, investment direction or admission.
+
+    Reuse archived comparisons and replayed recent documents. Missing facts are
+    unknown, never zero. No DCF, broker permissions or market quote is required
+    to *observe* fundamentals; none of those gates is bypassed for paper orders.
+    """
+    from calendar import monthrange
+    from datetime import date
+    from decimal import Decimal, InvalidOperation
+    import re
+
+    reviewed = {"reviewed_issuer_release", "primary_disclosure_table_reviewed",
+                "reviewed_primary_pdf_text"}
+    provisional = {"hash_bound_pdf_layout_text_visual_pending",
+                   "hash_bound_pdf_layout_text_review_visual_pending",
+                   "issuer_indexed_excerpt_full_page_unavailable"}
+    def recent(period):
+        try:
+            return 0 <= (now.date() - date.fromisoformat(period)).days <= 210
+        except (ValueError, TypeError):
+            return False
+
+    current_docs = []
+    for doc in documents:
+        if (doc.get("archive_status") != "reproduced" or doc.get("issues")
+                or not doc.get("normalized")):
+            continue
+        year, month = doc["year"], doc["months"]
+        end = date(year, month, monthrange(year, month)[1]).isoformat()
+        if recent(end):
+            current_docs.append(dict(period_end=end, pdf=doc["pdf"],
+                                     metrics=sorted(doc["normalized"]),
+                                     perimeter_verified=doc.get("perimeter_verified") is True))
+
+    # A comparison group must have a common dated source and ledger revision.
+    # Archived prior columns are candidate comparators, not independently
+    # established like-for-like consolidation scopes.
+    sources = {}
+    for fact in card.get("financial_facts") or []:
+        if fact.get("source_status") not in reviewed | provisional:
+            continue
+        period, url, digest = (fact.get(k) for k in
+                               ("period_end", "source_url", "source_ledger_sha256"))
+        if (not recent(period) or period != card.get("financial_period_end")
+                or not isinstance(url, str) or not url.startswith("https://")
+                or not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest)):
+            continue
+        m = fact.get("data") or {}
+        if m.get("unit") not in ("million RUB", "billion RUB", "million USD",
+                                 "billion USD", "percent"):
+            continue
+        try:
+            a, z = (Decimal(str(m[k])) for k in ("value", "prior"))
+        except (KeyError, InvalidOperation, ValueError, TypeError):
+            continue
+        if not a.is_finite() or not z.is_finite():
+            continue
+        sources.setdefault((period, url, digest), []).append(
+            (m.get("metric"), a, z, m["unit"], fact["source_status"]))
+
+    axes = {}
+    ambiguity = len(sources) > 1
+    provenance = None
+    if len(sources) == 1:
+        (period, url, digest), values = next(iter(sources.items()))
+        provenance = dict(period_end=period, url=url, ledger_sha256=digest)
+        by_metric = {}
+        for name, a, z, unit, status in values:
+            if name in by_metric and by_metric[name] != (a, z, unit, status):
+                ambiguity = True
+            by_metric[name] = (a, z, unit, status)
+
+        def axis(label, names, sign=1):
+            # One indicator per axis, no repeated EBITDA/profit votes.
+            for name in names:
+                if name not in by_metric:
+                    continue
+                a, z, unit, status = by_metric[name]
+                if z <= 0 or a < 0:
+                    continue
+                change = (a-z)*sign
+                axes[label] = dict(metric=name, current=str(a), prior=str(z), unit=unit,
+                                   trend="improving" if change > 0 else
+                                         "deteriorating" if change < 0 else "flat",
+                                   source_status=status)
+                break
+
+        if card.get("sector") == "bank":
+            axis("margin", ("net_interest_margin",))
+            axis("credit_risk", ("cost_of_risk",), -1)
+        elif card.get("sector"):
+            axis("sales", ("revenue",))
+            axis("operating_performance", ("operating_profit", "adjusted_ebitda_pre_ifrs16",
+                                           "adjusted_ebitda", "ebitda", "oibda"))
+            axis("operating_cash", ("operating_cash_flow",))
+        if ambiguity:
+            axes = {}
+
+    signs = {v["trend"] for v in axes.values()} - {"flat"}
+    # A single metric can identify a research question, not an overall trend.
+    trend = ("mixed" if len(signs) > 1 else next(iter(signs), "flat")) if len(axes) >= 2 else None
+    grade = "insufficient"
+    if axes:
+        grade = ("archived_comparison" if all(x["source_status"] in reviewed for x in axes.values())
+                 else "provisional_source")
+    elif current_docs:
+        grade = "recent_replayed_document"
+    limitations = ["not_independent_review", "no_expected_return", "not_a_trade_signal"]
+    if current_docs and not all(x["perimeter_verified"] for x in current_docs):
+        limitations.append("consolidation_scope_pending")
+    if ambiguity:
+        limitations.append("ambiguous_comparison")
+    if card.get("watch") or card.get("review_fields"):
+        limitations.append("issuer_event_review")
+    return dict(status=grade, business_trend=trend, indicators=axes,
+                comparison_source=provenance, recent_documents=current_docs,
+                limitations=limitations, valuation_required_for_observation=False,
+                direction=None, weight=None, eligible=False)
+
+
 def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
     """Join versioned research with paper gates. Never synthesize a verified row."""
     from datetime import datetime
@@ -239,6 +361,7 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
             instruments[t]=result
         reports[k]=dict(tickers=tickers,sector=sector,revision=digest,analysis=analysis,documents=evidence,
                         source_period=c["financial_period_end"],valuation_date=c["valuation"]["as_of"],
+                        preliminary=preliminary_observation(dict(c,sector=sector),evidence,now),
                         archived_facts=c["financial_facts"],review_fields=c["review_fields"],
                         watch=c["watch"],overlays=c["overlays"],
                         ttm=[p for p in ttm if p["issuer_key"]==k],instruments=instruments,
@@ -278,7 +401,10 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
                 annual_forecasts=sum(bool((r["analysis"]["forecast"] or {}).get("scenarios")) for r in reports.values()),
                 conditional=sum(any(v.get("shocks") for v in r["discount"]) for r in reports.values()),
                 reviewed_returns=sum(r["expected_return"] is not None for r in checks),cached=reused)
-    counts.update(macro_translations=sum(r["macro_translation"] is not None for r in reports.values()),
+    counts.update(observation_issuers=sum(r["preliminary"]["status"]!="insufficient" for r in reports.values()),
+                  observation_trends=sum(r["preliminary"]["business_trend"] is not None for r in reports.values()),
+                  observation_archived_comparisons=sum(r["preliminary"]["status"]=="archived_comparison" for r in reports.values()),
+                  macro_translations=sum(r["macro_translation"] is not None for r in reports.values()),
                   verified_valuations=sum(bool(rows.get(t,{}).get("approved") is True and
                     rows[t].get("valuation_verified") is True) for c in cards.values() for t in c["tickers"]),
                   overlay_issuers=sum(bool(set(c["overlays"])-{"cash_evidence"}) for c in cards.values()),
@@ -292,6 +418,9 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
                 unmapped=sorted({i["secid"] for i in identity["instruments"]}-{t for c in cards.values() for t in c["tickers"]}),
                 model_as_of=models["observed_at"],market_as_of=models["market_observed_at"],
                 macro=models["macro"] if context else None,source_sha256=models["source_sha256"],
+                preliminary_observation=dict(research_only=True,orders_enabled=False,
+                    review_list=sorted(k for k,r in reports.items() if r["preliminary"]["status"]!="insufficient"),
+                    method="dated archived business indicators and recent replayed document coverage; no allocation"),
                 blocks=dict(Counter(k for v in checks for k in v["blocked"])),issuers=reports)
 
 
