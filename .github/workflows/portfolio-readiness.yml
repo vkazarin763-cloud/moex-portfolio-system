@@ -476,6 +476,33 @@ jobs:
           p.write_text(json.dumps(data,ensure_ascii=False,allow_nan=False))
           print("COMBINED RESEARCH",dict(Counter(r["research_state"] for r in data["rows"])),dict(Counter(r["relative_valuation_observation"] for r in data["rows"])))
           PY
+      - name: Experimental directional hypotheses
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from collections import Counter
+          data=json.loads(Path("portfolio-research-input.json").read_text())
+          rows=[]
+          for r in data["rows"]:
+              m=r["preliminary_metrics"]
+              row=dict(issuer_key=r["issuer_key"],ticker=m.get("ticker"),hypothesis="WATCH" if m["state"]=="WATCH" else "INSUFFICIENT",execution_allowed=False,weight=None,reasons=list(m["reasons"]))
+              rows.append(row)
+              if not m.get("ticker") or "relative_pe" not in m: continue
+              # Research hypothesis only: unknown periods and identity prevent execution.
+              if m.get("profitability")=="positive" and m["relative_pe"]<1 and (m.get("gics")==40 or m.get("cash_flow_sign")=="positive"):
+                  row["hypothesis"]="LONG_RESEARCH"
+                  row["reasons"].append("positive_profitability_below_sector_pe")
+              elif m.get("profitability")=="positive" and m["relative_pe"]>1 and m.get("cash_flow_sign")=="negative":
+                  row["hypothesis"]="SHORT_RESEARCH"
+                  row["reasons"].append("above_sector_pe_negative_cash_flow")
+              row["news_status"]=r["evidence_status"]["news_status"]
+              row["analyst_present"]=r["evidence_status"]["analyst_present"]
+              row["critic_present"]=r["evidence_status"]["critic_present"]
+              row["reasons"].append("independent_direction_review_and_fresh_market_pending")
+          Path("experimental-hypotheses.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,rows=rows),ensure_ascii=False,allow_nan=False))
+          print("DIRECTIONAL HYPOTHESES",dict(Counter(r["hypothesis"] for r in rows)))
+          PY
       - name: Conditional price comparison (diagnostic only)
         run: |
           python - <<'PY'
@@ -588,5 +615,6 @@ jobs:
             conditional-price-diagnostics.json
             finam-screener-coverage.json
             finam-preliminary-screen.json
+            experimental-hypotheses.json
           retention-days: 30
           if-no-files-found: error
