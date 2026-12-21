@@ -36,7 +36,7 @@ jobs:
   linked:
     if: github.ref == 'refs/heads/portfolio/research-cycle-v1'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,6 +69,7 @@ jobs:
           path: |
             report.json
             analyst-cache.json
+            critic-cache.json
           key: portfolio-readiness-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: portfolio-readiness-v1-
       - run: |
@@ -274,9 +275,48 @@ jobs:
           Path("analyst-reviews.json").write_text(json.dumps(results,ensure_ascii=False))
           print("ANALYST COVERAGE",len(candidates),len(results),attempted)
           PY
+      - name: Independent hypothesis critique
+        env:
+          GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
+        run: |
+          python - <<'PY'
+          import json, hashlib, os
+          from pathlib import Path
+          from portfolio_engine.fundamentals import multi_agent_research as critic
+          reviews=json.loads(Path("analyst-reviews.json").read_text())
+          p=Path("critic-cache.json")
+          cache=json.loads(p.read_text()) if p.exists() else {}
+          out=[]
+          attempted=0
+          for r in reviews:
+              if r["provider"]!="groq": continue
+              t=r["review"]["ticker"]
+              evidence=dict(ticker=t,facts=r["facts"],limitations=["Archived comparison; consolidation scope not independently verified. No price or trade conclusion."])
+              items=critic.critique_input([dict(ticker=t,evidence=evidence,review=r["review"])])
+              key=hashlib.sha256(json.dumps([critic.SYSTEM,r["source"],items],sort_keys=True).encode()).hexdigest()
+              entry=cache.get(key)
+              if entry:
+                  try: critic.validate_review({"reviews":entry},items)
+                  except (ValueError,TypeError,KeyError): entry=None
+              status="cached" if entry else "not_reviewed"
+              if not entry and attempted<1 and os.getenv("GIGACHAT_CREDENTIALS"):
+                  attempted+=1
+                  try:
+                      entry,status=critic.critic(items)
+                      if status=="completed": cache[key]=entry
+                  except Exception as exc:
+                      entry=[]; status="failed_"+type(exc).__name__
+              out.append(dict(issuer_key=r["issuer_key"],status=status,reviews=entry or [],promotion_allowed=False))
+          p.write_text(json.dumps(cache,ensure_ascii=False))
+          Path("critic-reviews.json").write_text(json.dumps(out,ensure_ascii=False))
+          print("INDEPENDENT CRITIC",len(out),sum(len(x["reviews"]) for x in out),attempted)
+          PY
       - uses: actions/cache/save@v4
         with:
-          path: report.json
+          path: |
+            report.json
+            analyst-cache.json
+            critic-cache.json
           key: portfolio-readiness-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         with:
@@ -287,5 +327,6 @@ jobs:
             finam-quote-probe.json
             research-hypotheses.json
             analyst-reviews.json
+            critic-reviews.json
           retention-days: 30
           if-no-files-found: error
