@@ -59,6 +59,8 @@ def documents(state,groups,now):
     from datetime import datetime
     from decimal import Decimal
     import re
+    from .integrated_issuer_research import record_revision
+    archive=json.loads(Path("docs/portfolio/data/archive-audit.json").read_bytes())
     docs=defaultdict(list)
     seen=set()
     for key,r in state["progress"].items():
@@ -99,6 +101,8 @@ def documents(state,groups,now):
                                 method=v.get("method") or v.get("label"))
         if not record["issues"] and measures and len({m["currency"] for m in measures.values()})==1:
             record["normalized"]=measures
+            audit=archive.get(key,{})
+            record["archive_status"]=audit.get("status") if audit.get("revision")==record_revision(r) else "pending"
             record["perimeter_verified"]=r.get("perimeter_verified") is True
     return docs
 
@@ -249,6 +253,9 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
     counts=dict(issuers=len(cards),shares=len(identity["instruments"]),mapped=len(checks),
                 documents=len(state["progress"]),quarterly=sum(bool(r.get("quarters")) for r in state["index"]),
                 normalized_issuers=sum(any(d.get("normalized") for d in ds) for ds in docs.values()),
+                replayed_documents=sum(d.get("archive_status")=="reproduced" for ds in docs.values() for d in ds),
+                verified_scope_issuers=sum(any(d.get("perimeter_verified") and d.get("archive_status")=="reproduced"
+                                                for d in ds) for ds in docs.values()),
                 normalized_documents=sum(bool(d.get("normalized")) for ds in docs.values() for d in ds),
                 ttm=len(ttm),sector_routes=sum(bool(r["sector"]) for r in reports.values()),
                 cash_diagnostics=sum(bool(r["analysis"]["annual_cash_diagnostic"]) for r in reports.values()),

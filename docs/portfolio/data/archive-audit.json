@@ -1,0 +1,858 @@
+{
+ "fy/INN:0274018377/2025/1923147": {
+  "checks": [
+   "balance",
+   "debt_bridge"
+  ],
+  "issuer": "INN:0274018377",
+  "pdf": "e504ca4a31715507f14bbc28da3ba020f91aa0fc8eb5025a9d24d7b2f426e994",
+  "revision": "5d04c040eda00a166868ed1f9c47371de653fcf3d0a196223b484b6a6bc43199",
+  "source": "cd92f0ec9e71dfdba314e72497042a214b14988663729cc0bddeeedd1d5325ac",
+  "status": "reproduced"
+ },
+ "fy/INN:1402047184/2024/1874143": {
+  "checks": [],
+  "issuer": "INN:1402047184",
+  "pdf": "18368889bb9f36cf7015555f16c3974383d24dd1ba6dcc3b82b625a0d68198c6",
+  "revision": "af1528335ec34b9fe5c4ff1a29d5ec0e8c0b09b901e61ee1ad3ec25de80d2953",
+  "source": "5e57c3bba4071cf3fe34fc932f4e28af5bb9f4aa88a8c8db91cce9fe9c1a3345",
+  "status": "reproduced"
+ },
+ "fy/INN:1402047184/2025/1924224": {
+  "checks": [],
+  "issuer": "INN:1402047184",
+  "pdf": "1174412894bb7d9013ffbedf572888608714b0c5ac20fbaa3167e5fa29c08d31",
+  "revision": "ffb2e95347137f52be1d38d46e587fb8dc18ac34fa4db5c69802d6eaddda7940",
+  "source": "21898ac5ca4043502e98611c7a7aa1d4dbdd5491829215d7f0ea2c240364efbc",
+  "status": "reproduced"
+ },
+ "fy/INN:1644003838/2025/1916361": {
+  "checks": [
+   "cash_bridge"
+  ],
+  "issuer": "INN:1644003838",
+  "pdf": "e2780b578ac775dfd0935be23efb05b55b3c799a60f083a53b7a1aad6ff30bab",
+  "revision": "73fdc705677a9760bcb2eba5e11dc878cbdaac8bbfc7f64bcea8dc9647d5a8a6",
+  "source": "0ba9d8b7113fa45949bed94d01378225baa6a57267d145dec4cd5a16689dc065",
+  "status": "reproduced"
+ },
+ "fy/INN:1650032058/2025/1922136": {
+  "checks": [],
+  "issuer": "INN:1650032058",
+  "pdf": "728a3e9e543d1bd05b0f2688ff42b9a21c63373fd8698c03800f9e326ad7e56f",
+  "revision": "c8e6d15e06353b53539fab59592714e1ef7281ab6839b403401ca5dc7b996e0b",
+  "source": "10dd15d2b1d10c73642ecc1530bf5fd3a2369cde8e3a1384816fab682eda5067",
+  "status": "reproduced"
+ },
+ "fy/INN:1651000010/2024/1871684": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:1651000010",
+  "pdf": "8fc6fbd37bf593513b3c78708eddef170dbcc2179ddf8cc1435db6be9015a4bc",
+  "revision": "58c6231785549b63260f872cc0ad0cf727c2d9b368f78564ed3d50953f49ed74",
+  "source": "afa45d2c485eb465914f0195440bf12f07ac2c20d442c5bbb69ae4e9c56c6f3b",
+  "status": "reproduced"
+ },
+ "fy/INN:1651000010/2025/1917321": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:1651000010",
+  "pdf": "177cc13cd386cab4ab00627cc5b415280965154ad3de2e44e4faed9d60bfec55",
+  "revision": "b62f780e66ccfaff38b12a2d3b33aced52d5fedd73ae29725f88be1d01b21666",
+  "source": "15a4f951f249baf1b35f5630df8d57fa3ed89dfc028518c5c46b7a967512f357",
+  "status": "reproduced"
+ },
+ "fy/INN:1658008723/2024/1872218": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:1658008723",
+  "pdf": "61f4dd777c58cfa6b3f41e8205e5a67201924d74a0f3923277c01dbed4dfe6f3",
+  "revision": "0dc691aec535fa1be1481ee464589c9d4a68759381b62ea904c37be9c88a491a",
+  "source": "3c5a9ca8034a4c612183dce91a4d20c46685645cd8c0959eccdc970a4541255e",
+  "status": "reproduced"
+ },
+ "fy/INN:2124009521/2025/1923719": {
+  "checks": [
+   "balance",
+   "debt_bridge"
+  ],
+  "issuer": "INN:2124009521",
+  "pdf": "6ffc497990be651785aae6662c688513d95d182d5bdd1f108cb27e15351ed97e",
+  "revision": "775c1f3423eb5e3a558532e413e3122de673dafaebc6e11d54c070e21337531b",
+  "source": "ab6d17f8390dcbf640be8958ebccc00cea596a095c6695e453734f8d8fd2975b",
+  "status": "reproduced"
+ },
+ "fy/INN:2309085638/2024/1877966": {
+  "checks": [
+   "balance",
+   "debt_bridge"
+  ],
+  "issuer": "INN:2309085638",
+  "pdf": "94ef9b188b5fa4d1f6e24c10d473e95351d1170c88d9fa14733b6fcbf783e44f",
+  "revision": "04d7df35eccc2b4e652e7483726ddc1e235333df14f9682b9a32bf142b6e3ec6",
+  "source": "150fd69a812c3bee586752f8402f2c469300f62d2547ed1131bfe2b95f0233c3",
+  "status": "reproduced"
+ },
+ "fy/INN:2309085638/2025/1925487": {
+  "checks": [
+   "balance",
+   "debt_bridge"
+  ],
+  "issuer": "INN:2309085638",
+  "pdf": "bd4bbd7cb734cf9a2aee4fe7f0e8363c84606075f989051fb8bd305ef914fffb",
+  "revision": "031be6dd9f35c274d35a47aa241ed45c9dc303af12e8ba0c6f051e7d6a03f9f8",
+  "source": "2c6b5a240ce0c1feeed7f548f25a871ada85d359a7a1229af84b320c078fec30",
+  "status": "reproduced"
+ },
+ "fy/INN:2460066195/2025/1915496": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:2460066195",
+  "pdf": "37a40c83ba89f65c929227d287349797649232515a30bc784b4e8ae52f26f10a",
+  "revision": "ece3e5af05c874825c0d92f000ef90ea51647febfa229b66c449ae14eb0aca8f",
+  "source": "b5bcba198d8067a4f1f22dc6ff106bff95e3d7e7c0e8c17d540202748b5e6702",
+  "status": "review"
+ },
+ "fy/INN:2460069527/2024/1868458": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:2460069527",
+  "pdf": "c76745f19468343a767dcc084a25afe73078b447e8d69bf730e75fc0e12bab68",
+  "revision": "869e98687c9dae7be44491940fb5439e67ff8a12165b70961d5525c6779be02a",
+  "source": "8ae55ed9f0289c8ab40c0e18e496c3836e9f0a400775904b1609d581488712c8",
+  "status": "reproduced"
+ },
+ "fy/INN:3300010559/2025/1918031": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:3300010559",
+  "pdf": "9d38b933f9005bcf48c9e2f033568eb298876a79b2022924de76cc108cab8c21",
+  "revision": "7b472f99f21fe74d0e276c1aad6e67ad9af69b5a228abe4b796b7ada1679ad04",
+  "source": "e42d78e3beae041d507d90d45946df9bd24d8b559aac00a51128438283ea1e2d",
+  "status": "reproduced"
+ },
+ "fy/INN:3528000597/2025/1910980": {
+  "checks": [],
+  "issuer": "INN:3528000597",
+  "pdf": "5ff7053bb8ac97e380c618574898abade43367175b2cd49cc05b1e460c78448a",
+  "revision": "69a538990ff21020be3a16d711fd22f53adda2161cec6386358d06326345c988",
+  "source": "422604e864cfc3aa7231a8d0922be2db512b91699f8465277850124489f70395",
+  "status": "review"
+ },
+ "fy/INN:3900019850/2024/1873932": {
+  "checks": [],
+  "issuer": "INN:3900019850",
+  "pdf": "bcc8734a6f9d381aaa43dec3540e5ee8e14d8b95d0bb0b28464f0f8673d77e31",
+  "revision": "205f554289d0d5f1977d4ecb96f7dd1f13496c0538cd1e4bac2e711792d009f2",
+  "source": "b3c6ef10fafbb42d1a9a901a83005103277a2848280edcce39d25fa8372b6f5f",
+  "status": "reproduced"
+ },
+ "fy/INN:3900026494/2025/1917299": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:3900026494",
+  "pdf": "931c32f19961885be7b8492ff957f9b17a8c65ec6757935aa29e6f9dc153b33e",
+  "revision": "03dcfc2a088cb26d4cd6796546fc5f39900989c4016a0ec927dd5f423a9c5062",
+  "source": "d206736740927345c96b6e1cb05ab92ccd85d97de5b8a9e2c91c39d842979d9e",
+  "status": "reproduced"
+ },
+ "fy/INN:3900042827/2024/1870054": {
+  "checks": [
+   "debt_bridge"
+  ],
+  "issuer": "INN:3900042827",
+  "pdf": "f16a68ed99d54b5a9f8f0bd4f86638a88e98996e0a618da1e9c555f95d89a9ab",
+  "revision": "d7f06bb204b00eb0135d391e96f1b08b8e5b46424e489d426a610d3cc64de394",
+  "source": "73cede9c5e960059428f2752fc1f2a98b1aa25c52414061c1a550e2e7c6b2c4d",
+  "status": "reproduced"
+ },
+ "fy/INN:3900042827/2025/1921868": {
+  "checks": [],
+  "issuer": "INN:3900042827",
+  "pdf": "4e67b4132c3d4c6c1ece0f994412f7377702117b115e92eb434ec4db830d1f56",
+  "revision": "3ebbbe2aa646b52ee4f0dedcc3da17317fa0f90a2b923a9b2f78780ddeb6a174",
+  "source": "f5306a7fe4c5914138e8a4d12786e35b9742b8c07a598d479e646d6a88314058",
+  "status": "reproduced"
+ },
+ "fy/INN:3906394938/2025/1915098": {
+  "checks": [
+   "balance",
+   "cash_bridge",
+   "debt_bridge"
+  ],
+  "issuer": "INN:3906394938",
+  "pdf": "9f373a9330242b6e0905858ec1d532086cba2b4ceb96ecb4d5dc0e8fa8245c12",
+  "revision": "4d27f9c9b2ba2496953aa4a5105ec3fb1e2cfb1a0465544da7a56689c4ea89ad",
+  "source": "5bcf69ca455e251e5732e73b334e60e1efb1c5ea730c7b69fbc125517749d0f1",
+  "status": "reproduced"
+ },
+ "fy/INN:3906399157/2024/1870591": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:3906399157",
+  "pdf": "7b0bad288251b44e792fb9ecffa1638dc993ca80d4b1586b05e1d3d906aa46fc",
+  "revision": "f216d6c4d37909cceb3032f1b9e799e0656941b034c064b15b01bae07c752c9a",
+  "source": "ea9969835481a7eae2918a58a9e0963ae00fb1ae8518e5fbf2059be885568d59",
+  "status": "reproduced"
+ },
+ "fy/INN:3906399157/2025/1916643": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:3906399157",
+  "pdf": "4864a271babf7b34d17a4220f264bcc4d605f1e39964a65377c5b083c5de53a4",
+  "revision": "8801a356653b2c3e2bf8f4a6522eb5e97db22889e63719e1337d9c1dd9991f58",
+  "source": "fdecc7a6d57873c99c6417a1bb94d4630369a98b07df69e891fb215b1fa3fa9b",
+  "status": "reproduced"
+ },
+ "fy/INN:4100000668/2025/1919178": {
+  "checks": [],
+  "issuer": "INN:4100000668",
+  "pdf": "4eefc7ab6f18c6d117636bccf00dd0bbfc639bffa449b09189e7714e12fae0c8",
+  "revision": "9c3b867fc8449a3b55bede360178c8bdeee2793ab347329e59035407f4a9b0c4",
+  "source": "e36e249d445fa05515c613aec0e535f18916db52616763cc7e707a731d12e479",
+  "status": "review"
+ },
+ "fy/INN:4214000608/2025/1920944": {
+  "checks": [],
+  "issuer": "INN:4214000608",
+  "pdf": "71a8681517d2c1e299d2c7f64707484b37883ceff6c4a5cf8e3d57e326ce6cc1",
+  "revision": "fc26a376227be9a5febad2d66a222c5dca9ca0cdc7e4fc900401f7070f7817c9",
+  "source": "363802df87c591157958848b20ddb6782981ddffcc8b16385ae5ce8e80a48045",
+  "status": "review"
+ },
+ "fy/INN:4716016979/2024/1871658": {
+  "checks": [
+   "balance",
+   "cash_bridge"
+  ],
+  "issuer": "INN:4716016979",
+  "pdf": "6ed2d574ef05074082d4f0c8d84df820ec218d662ee41dd5f182047f1ab3891e",
+  "revision": "8e2e8d4b5d046fba2ee57df3a08bb57529c63966f2e6a763d4e58808cd3f2b2e",
+  "source": "9bf81f88d114b325a085448ff84cba332517bf1e1eb69eb6562f34197fe622e5",
+  "status": "reproduced"
+ },
+ "fy/INN:4716016979/2025/1918464": {
+  "checks": [
+   "balance",
+   "cash_bridge"
+  ],
+  "issuer": "INN:4716016979",
+  "pdf": "614dcdd0461c7b6953c40c98547526b6c64d76f112442aa9bc84dcb69c5a10be",
+  "revision": "b066eadf627c3384d066ece3307e6770e5c3349d9069180ff73381cd5a7dadfa",
+  "source": "31da54e5169acb5e5f3ba08667da4705e0b8b3e21c033dae480d4c86ca6b61c4",
+  "status": "reproduced"
+ },
+ "fy/INN:4909047148/2025/1920500": {
+  "checks": [],
+  "issuer": "INN:4909047148",
+  "pdf": "498ad15ed6ede3b591ac2106238b6b6a4f40ae347af105ffa3e8a4efe5a22c62",
+  "revision": "3905f85447b8922b59801833f5d9bce1f1cf3a8487dc8829b37b8d3b03a2d784",
+  "source": "e725e15b2419a0a49a16a801137f1fb166fa65639ca0f980131e49dde86e6aaf",
+  "status": "review"
+ },
+ "fy/INN:5047265516/2024/1877339": {
+  "checks": [],
+  "issuer": "INN:5047265516",
+  "pdf": "19738257b39d28bc163937ad70a9d918f4d7d68a8747a1545b9c55b1bb09cf65",
+  "revision": "fbcfada8e8f712fc127acc57294a5daeb5c11101bab093395078585fcdfd57ed",
+  "source": "562bee0a97f8a530e10ade953c3c317b2fb3b5be77db7bfb95e4c26584647b04",
+  "status": "reproduced"
+ },
+ "fy/INN:5260200603/2024/1869117": {
+  "checks": [
+   "balance",
+   "cash_bridge"
+  ],
+  "issuer": "INN:5260200603",
+  "pdf": "9567fd3da7517375ba797c2df4e9e867770fda79d6f6defcae34c48ca882415c",
+  "revision": "aba16145925ae3ab8b52998b5a17d3250ef409004ebc97f7b79cb30d60651614",
+  "source": "cc61603dedb046100b73bd15047a0169326bf8ff8e23f99042df9a7936c9179c",
+  "status": "reproduced"
+ },
+ "fy/INN:5260200603/2025/1915122": {
+  "checks": [
+   "balance",
+   "cash_bridge"
+  ],
+  "issuer": "INN:5260200603",
+  "pdf": "211be01bfc6770aa1028e9e9cb469721387ae50e1cd94f4218b8a92492944166",
+  "revision": "85b74b251024b0dea05e7e82b4eee0966e9668ba002629b38ff4c7fc4b17aef3",
+  "source": "3ccd3c6a68b4fd7584ea823d0b4e715003fd17897a1c9df751d8301dfaf8f5a2",
+  "status": "reproduced"
+ },
+ "fy/INN:5406836941/2024/1872488": {
+  "checks": [
+   "cash_bridge"
+  ],
+  "issuer": "INN:5406836941",
+  "pdf": "59c4573cceb402ffaa0aef13058ac143e3cc5d8f1cc74358e1264a38fe1b99fc",
+  "revision": "5e6f8492331ddb35a60e036d52be448f81554102f8d549c2c92a962a2c53d594",
+  "source": "b88a9cf2c56f875421886bf84f3bae6b65a6a77571a15d4fc53014436044c6f7",
+  "status": "reproduced"
+ },
+ "fy/INN:6316031581/2025/1911472": {
+  "checks": [],
+  "issuer": "INN:6316031581",
+  "pdf": "598acd0a2660bf8c04e0ae5f0c08d8530d5228faad0191ad33eaf57e46219e90",
+  "revision": "1079445f74429667f3dab53fd2a34d4a5b33e7347eac9766b0d6c91b92b1bc15",
+  "source": "d46183e11c786511ad30b1f6eb45f415b19996c60ba7a94cf5262568a31ca589",
+  "status": "review"
+ },
+ "fy/INN:6320080729/2024/1876338": {
+  "checks": [],
+  "issuer": "INN:6320080729",
+  "pdf": "54d70938971c4bce795f226e9da950421a98d61140df1f9279351b996bc93421",
+  "revision": "9c30b3ee1db60efb3488bc081ea89b3db55e688c188d9ae21ccb87c58427bf35",
+  "source": "ce8866fe9fe6cf913c025b6fe1fc478f3fb6db458d7e04d07f6d9f866dae736e",
+  "status": "review"
+ },
+ "fy/INN:6320080729/2025/1921302": {
+  "checks": [],
+  "issuer": "INN:6320080729",
+  "pdf": "09ee01abd739a793abc1251043c50b875850321e71b2b389edc2c015f843c3fd",
+  "revision": "35aa9fdfc38027cb91fc822e0ea1288c8ed3eabd5e8f6af9bb39778a7bd95a12",
+  "source": "5b318ce4a06e6645533e66ffcff6e8271eea646a3f238e1709ad7de3df9e6bf5",
+  "status": "review"
+ },
+ "fy/INN:6450925977/2024/1869132": {
+  "checks": [
+   "balance",
+   "cash_bridge"
+  ],
+  "issuer": "INN:6450925977",
+  "pdf": "c0ac7d244984dc2c0a2a330ab003edc29a499fbceae29ebc745372e0764920f1",
+  "revision": "402d0cf5cb14a3e613d766bdad69f68216f8bec13a161f2676c3b679d84f18d6",
+  "source": "33be73af67042f8e816bf8ad71061dffc0402c2e7612d0cadff93fd2cd35ab92",
+  "status": "reproduced"
+ },
+ "fy/INN:6500000024/2025/1920699": {
+  "checks": [],
+  "issuer": "INN:6500000024",
+  "pdf": "48f064a9b6c9b3966e9961af2ceb0b3217debf96ca8d44dbf95ce810fb462ea4",
+  "revision": "20f7a26fd5bf7fd5ae0d34c5a061d8595d10cece8043c9b346b262232a8e58c0",
+  "source": "165ece15fb5ef76d4b6e4114ecb071821960c218c7e605404097d7fcc0d3a7c5",
+  "status": "review"
+ },
+ "fy/INN:6901067107/2025/1915097": {
+  "checks": [
+   "balance",
+   "cash_bridge"
+  ],
+  "issuer": "INN:6901067107",
+  "pdf": "b136eee837825c5b300d4abdb451a51f12bc4afad8d680b2536d219ee0b48d6c",
+  "revision": "777c65307d995503107f457052b1927b66c0ddae26445e66e3afbed54cacbe2c",
+  "source": "053faac1c061d7e6000a2d02e63b721302580bb9c835ce1b6e4181c2ac24b084",
+  "status": "reproduced"
+ },
+ "fy/INN:7534018889/2025/1920934": {
+  "checks": [],
+  "issuer": "INN:7534018889",
+  "pdf": "f2347ce0cda18af472543fe2029c8cc468139ad58dd2de7e1a96092dc8fbd4f5",
+  "revision": "659dd96c1d640b7c97d0661cc171d40b4ce624910bb8cdac7df7a5a261008e48",
+  "source": "0d9500c7610d6e628dcb1368278b2c8bbf9cb8cec8b8ea203c07642d0722453d",
+  "status": "review"
+ },
+ "fy/INN:7601001107/2024/1874742": {
+  "checks": [],
+  "issuer": "INN:7601001107",
+  "pdf": "b3182343a0bebfcd8bd625f17c01a0d47a1f74394dcc1a4f6d2bae3b4dc38be5",
+  "revision": "1e8c3bbf201e0b10d47845e8d8f1ee30eb1edba55a91cd3840c36e0d858dd85a",
+  "source": "da776d77a12b97a2a8525c92b20aab3ccc282c83e3c659e03f0158bc56ea8db6",
+  "status": "reproduced"
+ },
+ "fy/INN:7606053324/2025/1917693": {
+  "checks": [
+   "balance",
+   "cash_bridge"
+  ],
+  "issuer": "INN:7606053324",
+  "pdf": "804406b088c0139f24822e774eb573fa87ebca32d1eb02d6a4ce9c476a2cd3dd",
+  "revision": "253add3c722d129863710eaeaec22930057a682015fe0e905dd57787a61efaff",
+  "source": "aff51a3cd62ecb71093961d7e9adfe477f45cd23d1dec7e72cc163a704d05a17",
+  "status": "reproduced"
+ },
+ "fy/INN:7702336269/2024/1878431": {
+  "checks": [],
+  "issuer": "INN:7702336269",
+  "pdf": "243b242e2153f71938af51ed5acd28bf25f4438f630648b790b2e757373e7ad8",
+  "revision": "fa2ab30cfae1653b119c7bde891ec4b29ce44b064720e0056a3da6e7ffbfc1f0",
+  "source": "1f7ad8fc40971ba6051087f3c6a70a81ce5731c32d4528319f7fdffb4dd6b031",
+  "status": "reproduced"
+ },
+ "fy/INN:7703104630/2024/1875653": {
+  "checks": [
+   "debt_bridge"
+  ],
+  "issuer": "INN:7703104630",
+  "pdf": "903b9e252a5639a82473ed2f2745ab7c9478dbb57bd165bfdf31700f2a11ffd6",
+  "revision": "9747bf0ab8031aee1b718f60439517911350fce5165388c22d74ddd9a1887dc4",
+  "source": "aa0b81531ec5626a023290b13aa88b015aff10e462f0d8a720c7e1dc0c33a3ee",
+  "status": "reproduced"
+ },
+ "fy/INN:7703104630/2025/1921924": {
+  "checks": [
+   "debt_bridge"
+  ],
+  "issuer": "INN:7703104630",
+  "pdf": "feed3563c85b0adfa150ddd01cc3859094daf8d0e9ccc0ac57aab623d5174ab9",
+  "revision": "52a32e350c98b50ce96c3bc135a2b005d43b6f933db20bfd8a094d2b28993e82",
+  "source": "60c88814d6be825143bd379dee1183286aff546d6811de7b23d9044290d2abe2",
+  "status": "reproduced"
+ },
+ "fy/INN:7705035012/2024/1931654": {
+  "checks": [
+   "balance",
+   "cash_bridge"
+  ],
+  "issuer": "INN:7705035012",
+  "pdf": "bbec55970cf6f914dab840eae34447dd27c00f30c15dc403a75cb7eb04d9fd78",
+  "revision": "0158a800350d174129c81d0a412b8f02acc370088e6a80887e34aa8b847099c0",
+  "source": "40dc67f3ad96d63bfa949f493aa6c5bf4ecfcffe0f8dd73a9bbdacdd6f80f7c3",
+  "status": "reproduced"
+ },
+ "fy/INN:7705035012/2025/1931655": {
+  "checks": [
+   "balance",
+   "cash_bridge"
+  ],
+  "issuer": "INN:7705035012",
+  "pdf": "366f715ca2fe2d28732e9c9fd9cc51d31fcf5b94342d9fd243ff377ffbce8602",
+  "revision": "3bd0323180389c24dae8dc4fb2af1a6c8a928a824c58623e09f3493180467a80",
+  "source": "704a6a11677211e02310733b39977f6add2c91e8645574dd24395da92bc5230f",
+  "status": "reproduced"
+ },
+ "fy/INN:7706774915/2024/1874142": {
+  "checks": [],
+  "issuer": "INN:7706774915",
+  "pdf": "a34732a45d6a4b3ce2f20463f2b02e785eacc6349a5190354b4281ace39f214b",
+  "revision": "36112b9447c987a20467f540548a5876b19f90ab602c373bce55e8f3ffbd2839",
+  "source": "714658c6a1da0841181251fd2aeb8e829c647d7c5ec818bb0329859a4c28ffb7",
+  "status": "reproduced"
+ },
+ "fy/INN:7706774915/2025/1924217": {
+  "checks": [],
+  "issuer": "INN:7706774915",
+  "pdf": "a62899d3dcced28f8a8bcdc6aebfdae0c4524d939792922148d76efd03b973e0",
+  "revision": "1a55c160f8a51bf463c270727fc7d74042095582d9ffedfd5df2cb67acac6eea",
+  "source": "ee153f2add8f5a2a641e08ce5fcf9a01b5508318c8a1da4eda6ea4ef1d65748a",
+  "status": "reproduced"
+ },
+ "fy/INN:7707602010/2024/1878738": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:7707602010",
+  "pdf": "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056",
+  "revision": "5a33a8357a844207b739605f1d3a7144001d0af5bade64e2f9bf358504d68887",
+  "source": "72991754bb31900a89e733c8b54ea0cb96e1b62a1b00896665992307504e6a37",
+  "status": "reproduced"
+ },
+ "fy/INN:7708004767/2024/1870250": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:7708004767",
+  "pdf": "c2349d02cf3bd7999be1ceb1e9efbaba537e893d460f4467b86d390c4b2f1c96",
+  "revision": "e896375472ba4b77b7ada0aec35dbc3ce90a427c1cb799be2a35c611e6c9a738",
+  "source": "492ab136f1cd67ea3811fd8ecd3f84e8d4841f3352483c948ac1162f6a41bd27",
+  "status": "reproduced"
+ },
+ "fy/INN:7708004767/2025/1915683": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:7708004767",
+  "pdf": "67d062abf124fba86322db49b6694d9597cead85edec1abca77b9f89a23431ec",
+  "revision": "e33e3a1a3dfb623fe773d439c18c9151ced5c59a038a2ef8d24c7882cd0a6f4a",
+  "source": "a14c4c5c2ca5d15aeec8a24fb0f30afec51a13720e68e01efcaf250759b589fd",
+  "status": "reproduced"
+ },
+ "fy/INN:7716814300/2025/1924685": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:7716814300",
+  "pdf": "a11230cd7049fe28ac2c0421d4f09f36f57b6f3623810ba62605bec671de3e0c",
+  "revision": "da65ac90daa870a97a7b6f2546b2c296d490e806312e9ae24e6c75d07d34f2fc",
+  "source": "dd2b0ab106f9207b701a558a0c300a4f6231bcf39982eafccfcd82e2e8ff0e16",
+  "status": "reproduced"
+ },
+ "fy/INN:7734202860/2024/1873882": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:7734202860",
+  "pdf": "a6904bb16af79a2ec8ab088dc94ea2d428b92fbf76039a4e17df6702dba73960",
+  "revision": "b7b7733ab8cf2731caf2494c4a01e14170d1dd80c4cc0fa8fbe6e78ab91ea959",
+  "source": "c7047a377bb45c11e0029473638b6b83507f1454818c7f7e9760840a08a5f0e4",
+  "status": "reproduced"
+ },
+ "fy/INN:7734202860/2025/1923398": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:7734202860",
+  "pdf": "a7f159bd169142b1a4a8fa5adc951bf5d4dd9cb9db073f4d331870192ab7c8ff",
+  "revision": "ecafe92d3d1d573e08c84f5ac69746d9b285161f8bbcc7019e8f423df403f3d0",
+  "source": "a9c1e9ca316a695c79849b31198d4daa0d5a2f75a229550998a0b2b84143ccab",
+  "status": "reproduced"
+ },
+ "fy/INN:7736216869/2024/1865789": {
+  "checks": [
+   "cash_bridge"
+  ],
+  "issuer": "INN:7736216869",
+  "pdf": "aa6e0554010e94303bcc234dbe15a5fe1aaea8b945e7b441167710208225b8d9",
+  "revision": "bdba8d0a292a7b9b6ef34ae523cb57e2a7f218003490240e9f904d71b7ed0e09",
+  "source": "47362b5912eaef4178fff13ba9186a1de09a96b49c346d0ab08d88a8976a2616",
+  "status": "reproduced"
+ },
+ "fy/INN:7736216869/2025/1925210": {
+  "checks": [
+   "cash_bridge"
+  ],
+  "issuer": "INN:7736216869",
+  "pdf": "c5600649416af90606706c73d62b4f2741a68e42dbf7216f2b6ee501bfaa09e6",
+  "revision": "1056fff08c0a848d5d95c6ba40d7bbb999245290670e32d5411fb7c91c8381fc",
+  "source": "707dde5ecc48cd5aa6c0e06c8c9ced40b165ceacfb67bfe800b27d5f0f662325",
+  "status": "reproduced"
+ },
+ "fy/INN:7802312751/2025/1915089": {
+  "checks": [
+   "balance",
+   "cash_bridge"
+  ],
+  "issuer": "INN:7802312751",
+  "pdf": "9e925ad2083a71744cfe0678f3df32720b3c7b5180e7115c07d07f5881cce91d",
+  "revision": "42b2198c53421b48d558878689b270c4ec02b5eb1f3b6a749ea00edfb855a2a8",
+  "source": "942f15cec46c9fcb0164c25a673e8a47701b971bb9f7df7335306184c6178472",
+  "status": "reproduced"
+ },
+ "fy/INN:7831000027/2024/1867696": {
+  "checks": [],
+  "issuer": "INN:7831000027",
+  "pdf": "7cdd95880c902c31e7fc5581ed1a3b8891d5a244aaf60ccf4e9b9438de1d6e23",
+  "revision": "f0a3e96da2bc97bced43138200d5fe7ee0a09fbf9948e0401b32e250de7dbae9",
+  "source": "b733bc619d89b0733ccc8facae5cceec412085b82fcc7d1c7b1e202f9d6578c8",
+  "status": "reproduced"
+ },
+ "fy/INN:7831000027/2025/1913711": {
+  "checks": [],
+  "issuer": "INN:7831000027",
+  "pdf": "f0d9251f0e443495519a2a7a105c796431835b0a86d53d3f2fde42d2c4ecb30e",
+  "revision": "49a8f5861fd565e22e88349b293391dd94e19db8cc9c82373a29bec2c301ff3a",
+  "source": "17970e8a04f6506f3d7ed18b9aba5f0429c72051b831baecc47a2b3ac93eda87",
+  "status": "reproduced"
+ },
+ "fy/INN:8602067092/2025/1913013": {
+  "checks": [],
+  "issuer": "INN:8602067092",
+  "pdf": "dc41a2b48eee627d240b4f38a5bdaf55fa3f570d57f3ec09596faf7983f64ecb",
+  "revision": "08b6cf3650a9f2043de585ea55367f9864cbda227f7be0ecf287ff3736d0da73",
+  "source": "035ef9c3493fd85ad4f5778475b56a21b5ff5a79cde29e3936ee1f0e9b530253",
+  "status": "reproduced"
+ },
+ "fy/INN:8609000160/2024/1878420": {
+  "checks": [
+   "cash_bridge"
+  ],
+  "issuer": "INN:8609000160",
+  "pdf": "83db72ac75b580a8943cf542b66767be6b8aeff0fd758bfd4576d5fc1418dd93",
+  "revision": "1b2b84c472c2b7b335aaf598f90411b6687c0039669fc0b6ab99fbb29e315f33",
+  "source": "55b0d188b8ce5f19d6ca344c30915cc4546929165d21d3ea16636d7abd9ea7c4",
+  "status": "reproduced"
+ },
+ "fy/INN:8609000160/2025/1925418": {
+  "checks": [
+   "cash_bridge"
+  ],
+  "issuer": "INN:8609000160",
+  "pdf": "0675466cec8a4236a78ef4cf3c634b65a2898135fa349cbd67faa09981009a4f",
+  "revision": "0c841ca1335eb788beaa2a029d8230b1e4c64656f69d05f3feb3fd33a6f5c470",
+  "source": "faa3594af3b95134010f61535d93d93f24808e361ae4e6fc19f30f47415b44ff",
+  "status": "reproduced"
+ },
+ "fy/INN:9702034818/2024/1876186": {
+  "checks": [
+   "balance",
+   "debt_bridge"
+  ],
+  "issuer": "INN:9702034818",
+  "pdf": "dcf94188e52c0b49cda41ad9be960f9e49fcb140a1e6104e43f5bc3d06468e9b",
+  "revision": "53304e959860af4f572de429f96f06a569f43f81f6745bb19a4775f3c4d83fcf",
+  "source": "838a85e661c74d12cfa5d6ba116bf303064105a007a8acb107a7636dbf4eab39",
+  "status": "review"
+ },
+ "fy/INN:9702034818/2025/1922285": {
+  "checks": [
+   "balance",
+   "debt_bridge"
+  ],
+  "issuer": "INN:9702034818",
+  "pdf": "9f66e4f755f5da869a195f84f0ee9e6db9ee917b3377014279e7221711ad80a5",
+  "revision": "b4a31d73bf4909022992213f70857b6a385dbd22fbbe0ddf0b4b4e7f65c171a4",
+  "source": "ac0cbd12663ff2d97ad4834c1837a0f7b7e714d8cea9119d6c6877557174c1e4",
+  "status": "reproduced"
+ },
+ "fy/INN:9703014282/2024/1870278": {
+  "checks": [],
+  "issuer": "INN:9703014282",
+  "pdf": "d455e963856ad4654009315a3f0decb0e4d8566a226c774c33d9aa45895ffe4e",
+  "revision": "f712540d6a78e65894c56dcde042a5ecad4c8db0f4b16689028d04a0b60aa385",
+  "source": "bf612f82c8e644b6b73193f9b28636f309eb7344104da99998deed6c66decccf",
+  "status": "reproduced"
+ },
+ "fy/INN:9703014282/2025/1921619": {
+  "checks": [],
+  "issuer": "INN:9703014282",
+  "pdf": "9046857f44d14f8765448206c04a8185e2b8f82bf3df7a6226252907ae4c30fc",
+  "revision": "3357b912ab268ebd107d4be9f38890aeeeaf65e71045c5f840e4acfc4db56e62",
+  "source": "7601ba5226df1da57e9847620bbf1e24beebdec9e7a12873874edda2e292de1f",
+  "status": "reproduced"
+ },
+ "fy/INN:9703024202/2024/1877257": {
+  "checks": [
+   "debt_bridge"
+  ],
+  "issuer": "INN:9703024202",
+  "pdf": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+  "revision": "4dfb52d4b7f63ea1b3e280f38dcf78f2ca5501ecde1f10cb528283f20608804b",
+  "source": "11ae5c73a29f5be90a878284f6b12251cd9ffbed9cdae2d1b0c621d191a0acaa",
+  "status": "reproduced"
+ },
+ "fy/INN:9703024202/2025/1921802": {
+  "checks": [
+   "debt_bridge"
+  ],
+  "issuer": "INN:9703024202",
+  "pdf": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+  "revision": "773f3e6aa12aa55e6dd85037dc414a3a63f3cc0e11b2d9c28182bfc6bebebf27",
+  "source": "18ec03b9c9500d364afafc8fb1b60705cf2d989087289e33a6f8b9bf2c8bdc76",
+  "status": "reproduced"
+ },
+ "fy/INN:9703103060/2025/1913770": {
+  "checks": [
+   "balance",
+   "debt_bridge"
+  ],
+  "issuer": "INN:9703103060",
+  "pdf": "9a0bdca40793e0d6b0b9aabbf29ebf9e65048fac798c3e1dae0994bc40695502",
+  "revision": "c6352210bab629caec275b9360573c609538273cd3f8b0384440dff8bf75207f",
+  "source": "62a7508e6222d80caa5cf11ae34a9fd81eec76c6cec8fd5ea27debafbc6c08f9",
+  "status": "reproduced"
+ },
+ "fy/INN:9718077239/2025/1920292": {
+  "checks": [],
+  "issuer": "INN:9718077239",
+  "pdf": "32c10070b9535c898098cede6c88f5603abb2861567670e9e7e34681a296fc68",
+  "revision": "0659b2304f6967ce537f2e9fe6932ef81e7d44ba0742ae56a9ddccc399c52738",
+  "source": "4bc09e3226a1d032118c1c7e23570a7b00de151562037ab5b65f6f2c733dc7b6",
+  "status": "reproduced"
+ },
+ "fy/INN:9729387137/2025/1923427": {
+  "checks": [],
+  "issuer": "INN:9729387137",
+  "pdf": "cfdda56f0a689965ae6c5fa69757e0055218613e65abf50fe795113dc9c2f857",
+  "revision": "228765bdae6017546cd2cd62fb53e825fa47dcbcec9166ea97674dd4c61b0721",
+  "source": "5e5ed9305989cfc063ec2662b54cc4da6f455f5224911fcd6738991f547c4125",
+  "status": "review"
+ },
+ "interim/1922571": {
+  "checks": [],
+  "issuer": "INN:3528000597",
+  "pdf": "16ee79489f62142a3dcaa92d982b59306ab2fbdc990ad343ae66c372fa4bab57",
+  "revision": "be593fd7b88766a96d6bf8c30891dfee28d9351269f57675704f13a42759b425",
+  "source": "f80913d2382764c8f12ced665b58e6b2485134dfe36f01a23ace58e5aba2fc95",
+  "status": "reproduced"
+ },
+ "interim/1926983": {
+  "checks": [],
+  "issuer": "INN:9722103241",
+  "pdf": "d66e443a134e21029b8d0423e6d478e9e486b7bde7d2e0d3924abb1c4e16aa37",
+  "revision": "f74fe2909299fbba57d1e4f7d7890ddfc52503c26c65855eeda73d8af3bd7a39",
+  "source": "1ccb5524be06960d9ce6e3d60688ab5eacf7353c4c28021de7776882aa0d2df7",
+  "status": "reproduced"
+ },
+ "interim/1933515": {
+  "checks": [
+   "balance",
+   "debt_bridge"
+  ],
+  "issuer": "INN:7453326003",
+  "pdf": "ba9f6dd60867133b900b9cc94866477f02958b32b95ec7250f8cde5e5a9e9605",
+  "revision": "e358691756e5a6e18ebd35c1414fb5c9acf5446c3552a86f9659781c617464f6",
+  "source": "073a0877f6bd087d154d3803fa228c04859596b34ee3c65957ddf0464649f69e",
+  "status": "reproduced"
+ },
+ "interim/1933905": {
+  "checks": [
+   "balance",
+   "debt_bridge"
+  ],
+  "issuer": "INN:7712040126",
+  "pdf": "2ed6d44a5ada8c5637fec9c579dd83bd17a34548499edee32a2a73ac27398ae9",
+  "revision": "d0d524b5ebe33e15f32fdba36e201b6feca3cccb1bd63ff980894ae7ea92efae",
+  "source": "fa9edc14ccf959150a43df6255bb19f94ca2b60732c66fbf86b8db24fdeb0c6b",
+  "status": "reproduced"
+ },
+ "interim/1939507": {
+  "checks": [],
+  "issuer": "INN:3528000597",
+  "pdf": "69b7fa5d942631ecf237c6cbccfc03daa38414bdf9e826ecd89e313ac9086a43",
+  "revision": "ed205e03c8875010b1bae9ed15e13aa806538c4b5383decbb6f67cbc2c9c25a6",
+  "source": "f358aa02002090c8ecc825ca1ff344b5968781562db8c81b8f53dcda726df908",
+  "status": "reproduced"
+ },
+ "interim/1940945": {
+  "checks": [],
+  "issuer": "INN:9722103241",
+  "pdf": "a1490da12fbd1184eb0c7525073711bfc29df560869c975949285c35ab332e30",
+  "revision": "8385c0e6cc7c2912d0364d1faf726ba6ec10d24ae480c8fcc745eb2b6e5bd367",
+  "source": "8945d7609b46d428d8a47ab0261a893462891cacc3d9627885c53c90993dc36a",
+  "status": "reproduced"
+ },
+ "interim/1941815": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:9718236471",
+  "pdf": "36a4f05770db412adc23d288fc05a3f11a641551442f962d25fd2ac13d87db32",
+  "revision": "b460416ef96bdb58a889b4f39a27eca06d8815e57ebb9f8006432c4ac838a078",
+  "source": "6c693997dfc618af983323a87c01b4f11c7ba4d1cec39643efc31a4f4c068601",
+  "status": "reproduced"
+ },
+ "interim/1942680": {
+  "checks": [],
+  "issuer": "INN:5321029508",
+  "pdf": "c5f7e4a223602c4787fe1d17f417ece309e39e9c4c6fabcc8e9cdcdffb6da8d0",
+  "revision": "07a9aeb4268d09cba139d93de8795e5363d196ed22b47ed3cb4b79cfecec3a78",
+  "source": "53bdafa627fc28720762eca070f15412b3ebf96c3f3a65d46060c8b91510923d",
+  "status": "reproduced"
+ },
+ "interim/1943141": {
+  "checks": [],
+  "issuer": "INN:1433000147",
+  "pdf": "afcd1cd84f4e46fd9e89b11704bb38a0b6046382324f4c27416931e8b6c8125e",
+  "revision": "1f8e74fc638a21bbadd1e2cbf014ed1a35f549f9e2f5bfbf72b11773f1ff95d8",
+  "source": "8f13015f483e20874e3d03e40f0b35d9dea11489e903e036b5e2ffec14e1b5e0",
+  "status": "reproduced"
+ },
+ "interim/1943219": {
+  "checks": [
+   "debt_bridge"
+  ],
+  "issuer": "INN:7703104630",
+  "pdf": "b0001ecaad01d55e1eed34bf03d3a98109fe5a33255155a2201b9fd180b2ddca",
+  "revision": "aa1e0c1479cbdb38011713189ec855837fe08a61f084ed421aecbf073b2d5a78",
+  "source": "df80f5c9864cbb5b8f99783cf26cdc6f8ac564ef8a2991a9c443440b20ef6f5b",
+  "status": "reproduced"
+ },
+ "interim/1943243": {
+  "checks": [
+   "debt_bridge"
+  ],
+  "issuer": "INN:7816430057",
+  "pdf": "152f868b11e458609bd27aa178ad514dd3480e00d9e2282a3e6d56db9895cc2a",
+  "revision": "18b490e5fb18cfb2412eeccfc2b9eaed07ad48baab780751d84f9cf16842cfc9",
+  "source": "95ed487a2f0d6c2e9d7b2bbbc7a0b1eba61816f19a362415457fed4827409051",
+  "status": "reproduced"
+ },
+ "interim/1943441": {
+  "issuer": "INN:9703014282",
+  "pdf": "ad91a71c54e4127cb8c795f9d3359b30affbfed0c5fd6c960fc2718664d8eff6",
+  "revision": "c40fc24bdff3a7dc6008bccdbc4ee6317224c5c1d538bc17d5229aaaad172f27",
+  "source": "4e8cf8ec6823bc54f3ee85cad1f70d1bc4d8cbd526b26738e0b0c276fcfd0c13",
+  "status": "RuntimeError"
+ },
+ "interim/1943450": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:7734202860",
+  "pdf": "e688983859fbdb4b07245b9632b0b1d8030b387074873e977a94f6416f139fe0",
+  "revision": "17855829376a6831a789833a1f1d0727e5f6104ddb5a7a3e67be2a8a866cf7cd",
+  "source": "a4b56e2f0e8d2b38792febcb0a605f57d3f61ac5babcff7645740748d0824779",
+  "status": "reproduced"
+ },
+ "interim/1943520": {
+  "checks": [],
+  "issuer": "INN:9717163245",
+  "pdf": "6040710921bff7260756d9931c4f5b7ff45014d2a1d219e6181434896cafa704",
+  "revision": "9074c6166c59b59f9fa96b1f3ba1c31d28f21e26628c1c4bce625deafe48e404",
+  "source": "4b7844520bb24de50befa56b491691de27097974f14cdf43798507875677aef1",
+  "status": "reproduced"
+ },
+ "interim/1943529": {
+  "checks": [
+   "debt_bridge"
+  ],
+  "issuer": "INN:7722266450",
+  "pdf": "e75361e68e2b2e5687f962144af2dea93406120feb7117ce94e81ab73415289f",
+  "revision": "cdb53d03967ce378c66483358cf6e35f22da7b45b6509dbbf596516ad1f00a1f",
+  "source": "4e5ea55a4f5d63467b62319288ac414cfc71075a10df39bdb2cbe3ff417a6d9c",
+  "status": "reproduced"
+ },
+ "interim/1943545": {
+  "issuer": "INN:7716814300",
+  "pdf": "0f74bd9163bc44b9675cc22c311a398c86af3038a6194f48b0025ec67f4f1050",
+  "revision": "6fa74031e5a0dc3707f68ca86928029a7ab0a5d0ac07f15762a5f68847821ad7",
+  "source": "b8cc92426fbcde1bf0d8c323ae0c3ae717c078e0461181363d118e7d57e53a69",
+  "status": "RuntimeError"
+ },
+ "interim/1947998": {
+  "checks": [],
+  "issuer": "INN:3528000597",
+  "pdf": "35fe10d92be267cc57b34c60f781731b663f94dc5971987d4bf156ee01323895",
+  "revision": "cb73654b8339be96236e57137e577ab5dfb35f1963fdc53289388039a80a6cfb",
+  "source": "da5b30d313e14fec0f84e306b6b2af9c7a52fc5cabec5edd8410c7efd33b3d3d",
+  "status": "reproduced"
+ },
+ "interim/1949645": {
+  "checks": [],
+  "issuer": "INN:9722103241",
+  "pdf": "95b5fd1e51f75d4f74c887fd4089f00515eb11807f4f7f3940e0cc3e747c2da2",
+  "revision": "3638f9b8ef3d78ed08af5963887f35f737a33c55d17928529e965dbdc31690e8",
+  "source": "891fe6a184864cd2ad0fb091289000c1cca7842ae1a5e4ec2315d1a033d3fdb4",
+  "status": "reproduced"
+ },
+ "interim/1951066": {
+  "checks": [
+   "balance",
+   "debt_bridge"
+  ],
+  "issuer": "INN:5321029508",
+  "pdf": "ba0ef36db5bce96d2b7ee07b8ba65ddcdb92309f26b2c4deedac62acc4e12ca0",
+  "revision": "3be063ae0efaee8f91aadcd180eae0b5f6abc39c56c52cc41e0a40b985a9d369",
+  "source": "81cff9ced497da7eda10e574ae3bff70934dfbb9aaed1b7836c5073d91032398",
+  "status": "reproduced"
+ },
+ "interim/1951331": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:9718236471",
+  "pdf": "99161ad431944c08dd6a7248467336a8e775e3cf3f74078943bd11dee890730d",
+  "revision": "23ed8a5b99ef6fed90ab83195da3b51c48b4f0108cf0f9254cc3cda81ceaebde",
+  "source": "9f210eb1748fcbf1f23c7b1558ceef3dc3794cd132e15e7b18ccdf5040053777",
+  "status": "reproduced"
+ },
+ "interim/1951355": {
+  "checks": [
+   "balance"
+  ],
+  "issuer": "INN:7734202860",
+  "pdf": "7fc9778a512cff0d38fc16dcbb318d2972ee6b010ada1d528e0903efe27430eb",
+  "revision": "3127de555ad6f1d129bfcdba3437d94c19ec707431c0aee5aa095c02e95d47b9",
+  "source": "b95ea5ddf2f953c209f4752a39c099423c064fe86c339f080fecd11d887ae6e7",
+  "status": "reproduced"
+ }
+}

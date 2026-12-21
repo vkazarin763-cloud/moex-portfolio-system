@@ -166,3 +166,45 @@ def freeze_public_inputs(folder, destination):
         coverage={k:v[0].get("counts") for k,v in zip(names,loaded)})
     Path(destination).write_text(json.dumps(report,ensure_ascii=False,sort_keys=True,allow_nan=False)+"\n")
     print("IMPORTED",len(rows),discount["counts"],factors["counts"])
+
+
+def audit_archive(state_path, report_path, cache_path, destination):
+    """Replay only normalized candidates from local disclosure bytes. No promotions."""
+    from ..cashflows.disclosure import Cache
+    from ..cashflows.statements import pdf_pages
+    from ..cashflows.statement_rows import extract_rows
+    from subprocess import SubprocessError
+    cache = Cache(Path(cache_path), offline=True)
+    records = json.loads(Path(state_path).read_bytes())["progress"]
+    results = {}
+    for issuer, card in json.loads(Path(report_path).read_bytes())["issuers"].items():
+        for doc in card["documents"]:
+            if not doc.get("normalized"):
+                continue
+            key = doc["key"]
+            record = records[key]
+            row = results[key] = dict(issuer=issuer, pdf=doc["pdf"], source=doc["source"]["sha256"],
+                                      revision=record_revision(record), status="source_mismatch")
+            try:
+                raw, meta = cache.read(record["source"]["url"])
+                if meta["sha256"] != row["source"]:
+                    continue
+                digest, pages = pdf_pages(raw)
+                if digest != row["pdf"]:
+                    row["status"] = "pdf_mismatch"
+                    continue
+                obs, issues = extract_rows(pages, record["year"], record["months"])
+                row["status"] = "reproduced" if obs == record["observations"] and not issues else "review"
+                row["checks"] = [name for name, keys in (
+                    ("balance", {"assets","liabilities","equity"}),
+                    ("cash_bridge", {"cfo","cash_capex","fcf_proxy"}),
+                    ("debt_bridge", {"debt","long_borrowings","short_borrowings"}))
+                    if keys <= obs.keys()]
+            except (OSError, ValueError, SubprocessError, RuntimeError) as exc:
+                row["status"] = type(exc).__name__
+    Path(destination).write_text(json.dumps(results, sort_keys=True, indent=1)+"\n")
+    return Counter(r["status"] for r in results.values())
+
+
+def record_revision(record):
+    return sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
