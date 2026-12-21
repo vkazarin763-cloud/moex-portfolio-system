@@ -36599,6 +36599,60 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1924308": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7729355614",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 6656492
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 6,
+     "value": 546809
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 8,
+     "prior": -1075,
+     "scale": 6,
+     "value": -3580
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 7,
+     "scale": 6,
+     "value": 6155569
+    }
+   },
+   "pdf_sha256": "68306978310be5cc47900ac2efd78943a40be344f133e347c65fc6522d1adb7d",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T07:50:20.620610+00:00",
+    "sha256": "8a72bfd5bb3aa417f3491e1f4ca063b5806212ac981dafa0a52b87769fdcb0ba",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924308"
+   },
+   "ticker": "DOMRF",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1926983": {
    "approved": false,
    "attempts": 1,
@@ -37332,6 +37386,119 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1942641": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "эн груп",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:3906382033",
+   "issues": [
+    "duplicate:profit"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "USD",
+     "label": "итого активов",
+     "page": 8,
+     "scale": 6,
+     "value": 33761
+    },
+    "cash": {
+     "currency": "USD",
+     "label": "денежные средства и их эквиваленты",
+     "page": 8,
+     "scale": 6,
+     "value": 1630
+    },
+    "cash_capex": {
+     "currency": "USD",
+     "method": "negative sum of intangibles,ppe",
+     "scale": 6,
+     "value": 1003
+    },
+    "cfo": {
+     "currency": "USD",
+     "label": "денежные потоки от операционной деятельности",
+     "page": 9,
+     "prior": 1506,
+     "scale": 6,
+     "value": 1276
+    },
+    "debt": {
+     "currency": "USD",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 13590
+    },
+    "equity": {
+     "currency": "USD",
+     "label": "итого собственного капитала",
+     "page": 8,
+     "scale": 6,
+     "value": 14962
+    },
+    "fcf_proxy": {
+     "currency": "USD",
+     "method": "cfo - cash_capex",
+     "scale": 6,
+     "value": 273
+    },
+    "intangibles": {
+     "currency": "USD",
+     "label": "приобретение нематериальных активов",
+     "page": 9,
+     "prior": -13,
+     "scale": 6,
+     "value": -7
+    },
+    "long_borrowings": {
+     "currency": "USD",
+     "label": "долгосрочные кредиты и займы",
+     "page": 8,
+     "scale": 6,
+     "value": 1799
+    },
+    "ppe": {
+     "currency": "USD",
+     "label": "приобретение основных средств",
+     "page": 9,
+     "prior": -950,
+     "scale": 6,
+     "value": -996
+    },
+    "revenue": {
+     "currency": "USD",
+     "label": "выручка",
+     "page": 6,
+     "prior": 8938,
+     "scale": 6,
+     "value": 10106
+    },
+    "short_borrowings": {
+     "currency": "USD",
+     "label": "краткосрочные кредиты и займы",
+     "page": 8,
+     "scale": 6,
+     "value": 11791
+    }
+   },
+   "pdf_sha256": "38d1b25a768116608179737771d93a15aa9c5b8f6f42f132f0e2820a3b4296b8",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T07:50:45.256444+00:00",
+    "sha256": "f76fb65bb508889b0fb5330ddda504893ae8365cf87ae311ed337ea64b32c72b",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942641"
+   },
+   "ticker": "ENPG",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1942665": {
    "approved": false,
    "attempts": 1,
@@ -37536,6 +37703,33 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943141"
    },
    "ticker": "ALRS",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943212": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "эталон груп",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:3900042827",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "10edca903caa5b821b7e5ce90dec58c25500cc6de816d71de3b6c582678c6bc8",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T07:50:46.007199+00:00",
+    "sha256": "48d7bf40b5a8a1d54e0e84605a8fe655a0d42e9afcca5fb399dcca8c0be6d8ac",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943212"
+   },
+   "ticker": "ETLN",
    "version": 1,
    "year": 2026
   },
@@ -37825,6 +38019,99 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943415": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "эл5 энерго",
+    "inn": null
+   },
+   "ifrs_indicator": false,
+   "issuer": "INN:6671156423",
+   "issues": [
+    "standard",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     7,
+     8
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "bac60c2d29c97712f21c7d6d7875016e8b67a4f33427d2277d8efe0a6ebe80f4",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T07:50:30.574385+00:00",
+    "sha256": "728abb5089ddd586b0c1e7a26f4cc01b90630c3123585acceb73ce2e252c7033",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943415"
+   },
+   "ticker": "ELFV",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943441": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "элемент",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:9703014282",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 6,
+     "scale": 6,
+     "value": 105841
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 6,
+     "value": 24029
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 10,
+     "prior": -1218,
+     "scale": 6,
+     "value": -1072
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 10,
+     "prior": -3393,
+     "scale": 6,
+     "value": -1042
+    }
+   },
+   "pdf_sha256": "ad91a71c54e4127cb8c795f9d3359b30affbfed0c5fd6c960fc2718664d8eff6",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T07:50:44.172942+00:00",
+    "sha256": "4e8cf8ec6823bc54f3ee85cad1f70d1bc4d8cbd526b26738e0b0c276fcfd0c13",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943441"
+   },
+   "ticker": "ELMT",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943450": {
    "approved": false,
    "attempts": 1,
@@ -37903,6 +38190,82 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943461"
    },
    "ticker": "APRI",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943463": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "донской завод радиодеталей",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7114001610",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "fd6c26b229c22e88e814246d8f733161c98564179f59e26f9732a6ff97de4e65",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T07:50:25.017170+00:00",
+    "sha256": "bf4d210e46ec2a267221179d4c011f5feff7a321cd02a79b299974a57491dcdc",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943463"
+   },
+   "ticker": "DZRD",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943509": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:2723088770",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 6,
+     "prior": -4923,
+     "scale": 6,
+     "value": -5148
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 5,
+     "prior": 861,
+     "scale": 6,
+     "value": 3151
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 5,
+     "prior": 82443,
+     "scale": 6,
+     "value": 103370
+    }
+   },
+   "pdf_sha256": "1af2b5e1d030a134dc2b7d021b3490bbacbd2df3760c1ccd3d8dd131af7f0ee1",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T07:50:21.738883+00:00",
+    "sha256": "2f2d7ab3670de6a10d9920a39fd23fcd26e7a047760a92239cb9e8d370ec6fef",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943509"
+   },
+   "ticker": "DVEC",
    "version": 1,
    "year": 2026
   },
@@ -38038,6 +38401,56 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943545": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "европейская электротехника",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7716814300",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 7,
+     "prior": -67067,
+     "scale": 3,
+     "value": -54294
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 6,
+     "prior": 141341,
+     "scale": 3,
+     "value": 120769
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 6,
+     "prior": 3302601,
+     "scale": 3,
+     "value": 4850676
+    }
+   },
+   "pdf_sha256": "0f74bd9163bc44b9675cc22c311a398c86af3038a6194f48b0025ec67f4f1050",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T07:50:25.886673+00:00",
+    "sha256": "b8cc92426fbcde1bf0d8c323ae0c3ae717c078e0461181363d118e7d57e53a69",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943545"
+   },
+   "ticker": "EELT",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943600": {
    "approved": false,
    "attempts": 1,
@@ -38111,6 +38524,33 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943601"
    },
    "ticker": "AMEZ",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943706": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "евротранс",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:5029169023",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "f3d5f5b72ebc4f1f7dc08c5a34908e4c3c4a2f7a0f716c161534c5db63f59d88",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T07:50:47.055211+00:00",
+    "sha256": "1f26448b2a56809ba5fdffe2c524c859690f6bfdba79628f7635bf0169ee86a1",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943706"
+   },
+   "ticker": "EUTR",
    "version": 1,
    "year": 2026
   },
@@ -38249,6 +38689,33 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949645"
    },
    "ticker": "BAZA",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1949775": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "эл5 энерго",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:6671156423",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "pdf_sha256": "ae22bf43572fa855c0464ec7ffa3030402df4ecd801af47391766cc90010f83b",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-21T07:50:26.629578+00:00",
+    "sha256": "ab842c7a4aa9928492f30de526b41d57641b561184934cf026c1bd0e296ef379",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949775"
+   },
+   "ticker": "ELFV",
    "version": 1,
    "year": 2026
   },
@@ -38554,6 +39021,79 @@
  "ttm": [
   {
    "approved": false,
+   "available_by": "2026-12-21T03:48:01.996677+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:3528000597",
+     "method": "прибыль за период",
+     "scale": 6,
+     "scope": "provisional group CHMF",
+     "source": {
+      "retrieved_at": "2026-12-21T02:34:54.294592+00:00",
+      "sha256": "422604e864cfc3aa7231a8d0922be2db512b91699f8465277850124489f70395",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1910980"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "profit": 31991
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-03-31",
+     "issuer_key": "INN:3528000597",
+     "method": "прибыль за период",
+     "scale": 6,
+     "scope": "provisional group CHMF",
+     "source": {
+      "retrieved_at": "2026-12-21T03:48:01.996677+00:00",
+      "sha256": "f80913d2382764c8f12ced665b58e6b2485134dfe36f01a23ace58e5aba2fc95",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922571"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "profit": 57
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-03-31",
+     "issuer_key": "INN:3528000597",
+     "method": "прибыль за период",
+     "scale": 6,
+     "scope": "provisional group CHMF",
+     "source": {
+      "retrieved_at": "2026-12-21T03:48:01.996677+00:00",
+      "sha256": "f80913d2382764c8f12ced665b58e6b2485134dfe36f01a23ace58e5aba2fc95",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922571"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "profit": 21072
+     }
+    }
+   ],
+   "issuer_key": "INN:3528000597",
+   "method": "прибыль за период",
+   "period_end": "2026-03-31",
+   "period_start": "2025-04-01",
+   "scale": 6,
+   "scope": "provisional group CHMF",
+   "standard": "IFRS",
+   "values": {
+    "profit": "10976"
+   }
+  },
+  {
+   "approved": false,
    "available_by": "2026-12-21T03:42:36.564989+00:00",
    "currency": "RUB",
    "eligible": false,
@@ -38627,7 +39167,7 @@
   },
   {
    "approved": false,
-   "available_by": "2026-12-21T03:48:01.996677+00:00",
+   "available_by": "2026-12-21T07:50:25.886673+00:00",
    "currency": "RUB",
    "eligible": false,
    "formula": "FY + current YTD - prior YTD",
@@ -38635,67 +39175,67 @@
     {
      "currency": "RUB",
      "end": "2025-12-31",
-     "issuer_key": "INN:3528000597",
-     "method": "прибыль за период",
-     "scale": 6,
-     "scope": "provisional group CHMF",
+     "issuer_key": "INN:7716814300",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group EELT",
      "source": {
-      "retrieved_at": "2026-12-21T02:34:54.294592+00:00",
-      "sha256": "422604e864cfc3aa7231a8d0922be2db512b91699f8465277850124489f70395",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1910980"
+      "retrieved_at": "2026-12-21T03:08:51.679361+00:00",
+      "sha256": "dd2b0ab106f9207b701a558a0c300a4f6231bcf39982eafccfcd82e2e8ff0e16",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924685"
      },
      "standard": "IFRS",
      "start": "2025-01-01",
      "values": {
-      "profit": 31991
+      "revenue": 9903046
      }
     },
     {
      "currency": "RUB",
-     "end": "2026-03-31",
-     "issuer_key": "INN:3528000597",
-     "method": "прибыль за период",
-     "scale": 6,
-     "scope": "provisional group CHMF",
+     "end": "2026-06-30",
+     "issuer_key": "INN:7716814300",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group EELT",
      "source": {
-      "retrieved_at": "2026-12-21T03:48:01.996677+00:00",
-      "sha256": "f80913d2382764c8f12ced665b58e6b2485134dfe36f01a23ace58e5aba2fc95",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922571"
+      "retrieved_at": "2026-12-21T07:50:25.886673+00:00",
+      "sha256": "b8cc92426fbcde1bf0d8c323ae0c3ae717c078e0461181363d118e7d57e53a69",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943545"
      },
      "standard": "IFRS",
      "start": "2026-01-01",
      "values": {
-      "profit": 57
+      "revenue": 4850676
      }
     },
     {
      "currency": "RUB",
-     "end": "2025-03-31",
-     "issuer_key": "INN:3528000597",
-     "method": "прибыль за период",
-     "scale": 6,
-     "scope": "provisional group CHMF",
+     "end": "2025-06-30",
+     "issuer_key": "INN:7716814300",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group EELT",
      "source": {
-      "retrieved_at": "2026-12-21T03:48:01.996677+00:00",
-      "sha256": "f80913d2382764c8f12ced665b58e6b2485134dfe36f01a23ace58e5aba2fc95",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922571"
+      "retrieved_at": "2026-12-21T07:50:25.886673+00:00",
+      "sha256": "b8cc92426fbcde1bf0d8c323ae0c3ae717c078e0461181363d118e7d57e53a69",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943545"
      },
      "standard": "IFRS",
      "start": "2025-01-01",
      "values": {
-      "profit": 21072
+      "revenue": 3302601
      }
     }
    ],
-   "issuer_key": "INN:3528000597",
-   "method": "прибыль за период",
-   "period_end": "2026-03-31",
-   "period_start": "2025-04-01",
-   "scale": 6,
-   "scope": "provisional group CHMF",
+   "issuer_key": "INN:7716814300",
+   "method": "выручка",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group EELT",
    "standard": "IFRS",
    "values": {
-    "profit": "10976"
+    "revenue": "11451121"
    }
   }
  ]
