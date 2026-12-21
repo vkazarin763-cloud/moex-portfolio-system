@@ -1,0 +1,214 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:54:51+00:00",
+  "offset": 300,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 8,
+  "has_more": false,
+  "meta": {
+    "total_pages": null,
+    "has_next": false
+  },
+  "next_cursor": null,
+  "outcome": "exhausted",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 16266,
+        "ticker": "TASBP",
+        "name": "ПАО \"Тамбовская энергосбытовая компания\"",
+        "slug": "MOEX:TASBP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 168266216,
+      "pe_ratio": 8.86,
+      "roe": 28.14,
+      "fcf": 308468000,
+      "price_fcf": 9.1,
+      "net_debt": -1098269000,
+      "netdebt_ebitda": -3.09,
+      "revenue": 6168891000,
+      "net_income": 316878000
+    },
+    {
+      "asset": {
+        "security_id": 20498,
+        "ticker": "KCHEP",
+        "name": "ПАО \"Камчатскэнерго\"",
+        "slug": "MOEX:KCHEP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 144619021,
+      "pe_ratio": 3.73,
+      "roe": 30.79,
+      "fcf": 10193000000,
+      "price_fcf": 2.2,
+      "net_debt": 13788000000,
+      "netdebt_ebitda": 1.1,
+      "revenue": 24631000000,
+      "net_income": 6014000000
+    },
+    {
+      "asset": {
+        "security_id": 5762725,
+        "ticker": "STKGP",
+        "name": "АО \"Газпром газораспределение Ставрополь\"",
+        "slug": "MOEX:STKGP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 142765750,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 16285,
+        "ticker": "KTSBP",
+        "name": "АО \"Костромская сбытовая компания\", АО \"КСК\"",
+        "slug": "MOEX:KTSBP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 119837093,
+      "pe_ratio": 10.31,
+      "roe": 9.81,
+      "fcf": 341639000,
+      "price_fcf": 1.62,
+      "net_debt": -48659000,
+      "netdebt_ebitda": -0.58,
+      "revenue": 9302063000,
+      "net_income": 53756000
+    },
+    {
+      "asset": {
+        "security_id": 18189,
+        "ticker": "TGKBP",
+        "name": "ПАО \"ТГК-2\"",
+        "slug": "MOEX:TGKBP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 103788356,
+      "pe_ratio": 1.68,
+      "roe": 16.66,
+      "fcf": 12482353000,
+      "price_fcf": 0.53,
+      "net_debt": 8342861000,
+      "netdebt_ebitda": 0.89,
+      "revenue": 76220614000,
+      "net_income": 3899690000
+    },
+    {
+      "asset": {
+        "security_id": 74745,
+        "ticker": "DZRDP",
+        "name": "ПАО \"ДЗРД\"",
+        "slug": "MOEX:DZRDP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 95009270,
+      "pe_ratio": -0.27,
+      "roe": -89.72,
+      "fcf": -530835000,
+      "price_fcf": -0.96,
+      "net_debt": 606885000,
+      "netdebt_ebitda": -0.36,
+      "revenue": 1190607000,
+      "net_income": -1869725000
+    },
+    {
+      "asset": {
+        "security_id": 5145598,
+        "ticker": "SVETP",
+        "name": "ПАО \"Светофор Групп\"",
+        "slug": "MOEX:SVETP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 35113225,
+      "pe_ratio": 60.33,
+      "roe": 1.32,
+      "fcf": -10878000,
+      "price_fcf": -216.09,
+      "net_debt": -15773000,
+      "netdebt_ebitda": -0.2,
+      "revenue": 497932000,
+      "net_income": 6867000
+    },
+    {
+      "asset": {
+        "security_id": 449114,
+        "ticker": "GRNT",
+        "name": "ПАО \"ГИТ\"",
+        "slug": "MOEX:GRNT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 34862275,
+      "pe_ratio": 1.13,
+      "roe": 9.24,
+      "fcf": 42651000,
+      "price_fcf": 1.84,
+      "net_debt": -18895000,
+      "netdebt_ebitda": -0.13,
+      "revenue": -105281000,
+      "net_income": 106696000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
