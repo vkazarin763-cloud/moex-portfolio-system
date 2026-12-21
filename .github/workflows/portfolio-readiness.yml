@@ -66,7 +66,9 @@ jobs:
           path: market
       - uses: actions/cache/restore@v4
         with:
-          path: report.json
+          path: |
+            report.json
+            analyst-cache.json
           key: portfolio-readiness-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: portfolio-readiness-v1-
       - run: |
@@ -208,6 +210,61 @@ jobs:
           print("FINAM COVERAGE",len(tickers),len(rows),report["counts"]["finam_observed_issuers"],
                 "fresh bid ask",sum(bool(r.get("fresh") and r.get("bid") and r.get("ask")) for r in rows.values()))
           PY
+      - name: Bounded existing analyst review
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
+        run: |
+          python - <<'PY'
+          import json, hashlib, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from portfolio_engine.fundamentals import issuer_analyst_research as ai
+          report=json.loads(Path("report.json").read_text())
+          results=[]
+          candidates=[]
+          for h in report["research_hypotheses"]:
+              if len(h["indicators"])<2 or not h["comparison_source"]: continue
+              facts=[dict(id=chr(65+i),type="financial",data={**v,"period_end":h["comparison_source"]["period_end"]},
+                          status=v["source_status"]) for i,v in enumerate(h["indicators"].values())]
+              packet=dict(ticker=h["tickers"][0],facts=facts,
+                          limitations=["Archived comparison; consolidation scope not independently verified. No price or trade conclusion."])
+              digest=hashlib.sha256(json.dumps(packet,sort_keys=True).encode()).hexdigest()
+              candidates.append((h,packet,digest))
+          # One issuer per run; reuse only exact packet and prompt hashes.
+          prompt_hash=hashlib.sha256(ai.SYSTEM.encode()).hexdigest()
+          old={}
+          if Path("analyst-cache.json").exists():
+              old=json.loads(Path("analyst-cache.json").read_text())
+          attempted=False
+          for h,p,digest in candidates:
+              key=prompt_hash+":"+digest
+              entry=old.get(key)
+              if entry:
+                  try: ai.validate({"reviews":[entry["review"]]},[p])
+                  except (ValueError,KeyError,TypeError): entry=None
+              if not entry and not attempted:
+                  attempted=True
+                  for provider,secret in (("groq","GROQ_API_KEY"),("gigachat","GIGACHAT_CREDENTIALS")):
+                      if not os.getenv(secret): continue
+                      try:
+                          reviews,model=ai.call([p],provider)
+                          entry=dict(review=reviews[0],provider=provider,model=model,
+                                     reviewed_at=datetime.now(timezone.utc).isoformat())
+                          old[key]=entry
+                          break
+                      except ai.ProviderModeration:
+                          print("ANALYST deferred moderation"); break
+                      except Exception as exc:
+                          print("ANALYST failure",provider,type(exc).__name__)
+              if entry:
+                  results.append(dict(issuer_key=h["issuer_key"],packet_sha256=digest,
+                                      source=h["comparison_source"],facts=p["facts"],**entry,
+                                      status="unverified_hypotheses_only"))
+          Path("analyst-cache.json").write_text(json.dumps(old,ensure_ascii=False))
+          Path("analyst-reviews.json").write_text(json.dumps(results,ensure_ascii=False))
+          print("ANALYST COVERAGE",len(candidates),len(results),attempted)
+          PY
       - uses: actions/cache/save@v4
         with:
           path: report.json
@@ -220,5 +277,6 @@ jobs:
             state-sha.txt
             finam-quote-probe.json
             research-hypotheses.json
+            analyst-reviews.json
           retention-days: 30
           if-no-files-found: error
