@@ -560,6 +560,51 @@ jobs:
               research_only=True,trading_enabled=False,rows=out),ensure_ascii=False,allow_nan=False))
           print("PRICE DIAGNOSTICS",len(out),sum(r["status"]=="conditional_diagnostic" for r in out))
           PY
+      - name: Refresh directional candidate quotes (read only)
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,time
+          from pathlib import Path
+          from datetime import datetime,timezone
+          from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient,_decimal
+          candidates=json.loads(Path("experimental-hypotheses.json").read_text())
+          assert candidates["research_only"] and not candidates["trading_enabled"]
+          tickers=sorted({r["ticker"] for r in candidates["rows"] if r["hypothesis"] in ("LONG_RESEARCH","SHORT_RESEARCH") and r["ticker"]})
+          rows={}
+          started=time.monotonic()
+          try:
+              client=FinamReadOnlyClient.from_env()
+              client._timeout=5
+              session=client.authenticate()
+              for ticker in tickers:
+                  if time.monotonic()-started>180:
+                      rows[ticker]={"error":"time_budget"}
+                      continue
+                  symbol=ticker+"@MISX"
+                  try:
+                      response=client._request("GET",f"/v1/instruments/{symbol}/quotes/latest",token=session.access_token)
+                      q=response["quote"]
+                      if response["symbol"]!=symbol or q.get("symbol",symbol)!=symbol: raise ValueError("identity")
+                      stamp=datetime.fromisoformat(q["timestamp"])
+                      age=(datetime.now(timezone.utc)-stamp).total_seconds()
+                      row={"timestamp":stamp.isoformat(),"age_seconds":age}
+                      for field in ("last","bid","ask"):
+                          v=_decimal(q.get(field))
+                          row[field]=str(v) if v is not None and v.is_finite() and v>0 else None
+                      bid,ask=_decimal(row["bid"]),_decimal(row["ask"])
+                      row["fresh_two_sided_at_capture"]=bool(0<=age<=120 and bid and ask and 0<bid<=ask and ask/bid<=_decimal("1.005"))
+                      rows[ticker]=row
+                  except Exception as exc:
+                      rows[ticker]={"error":type(exc).__name__}
+                  time.sleep(.25)
+          except Exception as exc:
+              print("CANDIDATE AUTH",type(exc).__name__)
+          for t in tickers: rows.setdefault(t,{"error":"not_observed"})
+          Path("experimental-quotes.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,quotes=rows),allow_nan=False))
+          print("CANDIDATE QUOTES",len(tickers),sum("timestamp" in r for r in rows.values()),sum(bool(r.get("fresh_two_sided_at_capture")) for r in rows.values()))
+          PY
       - name: Restore previous experimental ledger
         env:
           GH_TOKEN: ${{ github.token }}
@@ -616,5 +661,6 @@ jobs:
             finam-screener-coverage.json
             finam-preliminary-screen.json
             experimental-hypotheses.json
+            experimental-quotes.json
           retention-days: 30
           if-no-files-found: error
