@@ -117,3 +117,5 @@ main продвинут fast-forward с 48cac2b8 до 369e7bb6. Добавлен
 Добавлен read-only контекст наблюдения: MOEX ISS и GET news из существующего paper store, без вызова ИИ или записи в Supabase. Свежесть котировок 120 секунд, новостей 6 часов; отсутствие данных не считается положительным сигналом. Проверка CI ожидается. main не изменён.
 
 CI 50858122147 success: 7 tests, 20 news contexts, 0 fresh liquid MOEX quotes, artifact 17462523142. Причина нулевого результата не установлена. Добавлена ограниченная диагностика Finam Trade API SBER через существующий read-only broker.probe: только last и timestamp, без счёта, заявок и AI Screener. Не подменяет bid/ask и ликвидность. CI ожидается.
+
+CI 50859195216 success: SBER last 267.56 RUB, quote timestamp 17:34:52.390731Z, age 0.557699s; 7 tests. Расширена диагностика на тикеры списка наблюдения, максимум 40 GET за запуск, одна авторизация, пауза 0.25с, timeout 5с. Finam last/bid/ask сохраняются отдельно от MOEX и не меняют допуск. CI ожидается.

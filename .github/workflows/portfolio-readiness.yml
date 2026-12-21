@@ -116,19 +116,47 @@ jobs:
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
         run: |
           python - <<'PY'
-          from portfolio_engine.paper.broker import probe
+          from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient, _decimal
           from datetime import datetime, timezone
-          import json
+          import json, time
           from pathlib import Path
+          report = json.loads(Path("report.json").read_text())
+          tickers = sorted({t for k in report["preliminary_observation"]["review_list"]
+                            for t in report["issuers"][k]["tickers"]})
+          rows = {}
           try:
-              r = probe("SBER")
-              r = {k:v for k,v in r.items() if k in ("ticker","last","timestamp","fresh","quote_error")}
-              if r.get("timestamp"):
-                  r["age_seconds"] = (datetime.now(timezone.utc)-datetime.fromisoformat(r["timestamp"])).total_seconds()
+              client = FinamReadOnlyClient.from_env()
+              client._timeout = 5
+              session = client.authenticate()
+              for ticker in tickers[:40]:
+                  symbol = ticker+"@MISX"
+                  try:
+                      response = client._request("GET",f"/v1/instruments/{symbol}/quotes/latest",
+                                                 token=session.access_token)
+                      q = response["quote"]
+                      if response["symbol"] != symbol or q.get("symbol",symbol) != symbol:
+                          raise ValueError("identity")
+                      stamp = datetime.fromisoformat(q["timestamp"])
+                      age = (datetime.now(timezone.utc)-stamp).total_seconds()
+                      row = {"timestamp":stamp.isoformat(),"age_seconds":age,"fresh":0<=age<=120}
+                      for field in ("last","bid","ask"):
+                          v = _decimal(q.get(field))
+                          row[field] = str(v) if v is not None and v.is_finite() and v>0 else None
+                      rows[ticker] = row
+                  except Exception as exc:
+                      rows[ticker] = {"error":type(exc).__name__}
+                  time.sleep(0.25)
           except Exception as exc:
-              r = {"error":type(exc).__name__}
-          Path("finam-quote-probe.json").write_text(json.dumps(r,allow_nan=False))
-          print("FINAM QUOTE PROBE",r)
+              print("FINAM AUTH",type(exc).__name__)
+          for k in report["preliminary_observation"]["review_list"]:
+              r = report["issuers"][k]
+              r["preliminary"]["context"]["finam_quotes"] = {t:rows[t] for t in r["tickers"] if t in rows}
+          report["counts"]["finam_observed_issuers"] = sum(any(rows.get(t,{}).get("fresh") and rows[t].get("last")
+              for t in report["issuers"][k]["tickers"]) for k in report["preliminary_observation"]["review_list"])
+          Path("report.json").write_text(json.dumps(report,ensure_ascii=False,allow_nan=False))
+          Path("finam-quote-probe.json").write_text(json.dumps(rows,allow_nan=False))
+          print("FINAM COVERAGE",len(tickers),len(rows),report["counts"]["finam_observed_issuers"],
+                "fresh bid ask",sum(bool(r.get("fresh") and r.get("bid") and r.get("ask")) for r in rows.values()))
           PY
       - uses: actions/cache/save@v4
         with:
