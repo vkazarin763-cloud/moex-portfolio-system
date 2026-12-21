@@ -361,10 +361,10 @@ jobs:
           data=json.loads(Path("portfolio-research-input.json").read_text())
           assert data["research_only"] is True and data["trading_enabled"] is False
           assert all(r["execution_allowed"] is False for r in data["rows"])
-          book=initial(Decimal("1000000"))
+          book=initial(Decimal("100000"))
           book.update(equity=book["initial"],performance="0",drawdown="0",unrealized="0",net_realized="0")
           p.write_text(json.dumps(dict(research_only=True,trading_enabled=False,
-              status="initialization_only",capital_assumption="1000000 RUB virtual",
+              status="initialization_only",capital_assumption="100000 RUB virtual",
               observed_at=data["observed_at"],book=book,
               reasons=["experimental_selection_policy_pending"],
               persistent=False),ensure_ascii=False))

@@ -141,3 +141,5 @@ CI 50867792289 success: GigaChat OAuth/chat HTTP200, text JSON mode validated 2 
 CI 50868099089 success: 6 validated critiques across 3 issuers (one cached), two JSON failures, 217 inputs. Add explicit WATCH/INSUFFICIENT states, research reasons and unchanged strict per-instrument blocks. No direction or allocation until selection policy defined. CI pending. Main and live DB unchanged.
 
 Add isolated experimental-paper.json initialization using existing paper.book.initial. Assumed virtual capital 1m RUB matches existing paper default. Initialization only, explicitly nonpersistent, zero fills, no Supabase writes. Selection and durable ledger still pending; no claim of operational portfolio. CI pending.
+
+User revised experimental virtual starting capital to 100,000 RUB. Existing strict paper book unchanged. CI pending.
