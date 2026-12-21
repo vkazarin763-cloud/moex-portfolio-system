@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:52:58+00:00",
+  "offset": 170,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjE4MH0:1xfiVG:AwITMLeMzMglvFQQa0Top2RQdJ-wfA371Ef-mT-sgDA",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 15,
+        "ticker": "RTKMP",
+        "name": "ПАО \"Ростелеком\"",
+        "slug": "MOEX:RTKMP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 8277823306,
+      "pe_ratio": 13.35,
+      "roe": 7.28,
+      "fcf": 32823000000,
+      "price_fcf": 2.21,
+      "net_debt": 768389000000,
+      "netdebt_ebitda": 2.18,
+      "revenue": 939199000000,
+      "net_income": 20846000000
+    },
+    {
+      "asset": {
+        "security_id": 21078,
+        "ticker": "BLNG",
+        "name": "ОАО \"Белон\"",
+        "slug": "MOEX:BLNG",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 8165000000,
+      "pe_ratio": -0.83,
+      "roe": -1150.31,
+      "fcf": -12697000,
+      "price_fcf": -663.9,
+      "net_debt": -60000,
+      "netdebt_ebitda": 1.23,
+      "revenue": 6460000,
+      "net_income": -10202585000
+    },
+    {
+      "asset": {
+        "security_id": 16615,
+        "ticker": "NNSB",
+        "name": "ПАО \"ТНС энерго НН\"",
+        "slug": "MOEX:NNSB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 8073964000,
+      "pe_ratio": 2.91,
+      "roe": 183.85,
+      "fcf": -174217000,
+      "price_fcf": -56.71,
+      "net_debt": -2332347000,
+      "netdebt_ebitda": -0.65,
+      "revenue": 57050402000,
+      "net_income": 3400267000
+    },
+    {
+      "asset": {
+        "security_id": 20101,
+        "ticker": "NKNCP",
+        "name": "ПАО \"Нижнекамскнефтехим\"",
+        "slug": "MOEX:NKNCP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 7625014175,
+      "pe_ratio": 31.5,
+      "roe": 0.59,
+      "fcf": 5855000000,
+      "price_fcf": 12.1,
+      "net_debt": 184857000000,
+      "netdebt_ebitda": 6.85,
+      "revenue": 246438000000,
+      "net_income": 2246000000
+    },
+    {
+      "asset": {
+        "security_id": 19737,
+        "ticker": "MVID",
+        "name": "ПАО \"М.видео\"",
+        "slug": "MOEX:MVID",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 7541277122,
+      "pe_ratio": -0.1,
+      "roe": 91.29,
+      "fcf": -27913000000,
+      "price_fcf": -0.27,
+      "net_debt": 208370000000,
+      "netdebt_ebitda": -7.82,
+      "revenue": 354100000000,
+      "net_income": -74597000000
+    },
+    {
+      "asset": {
+        "security_id": 445,
+        "ticker": "SAGO",
+        "name": "ПАО \"Самараэнерго\"",
+        "slug": "MOEX:SAGO",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 7483355136,
+      "pe_ratio": 3.88,
+      "roe": 19.81,
+      "fcf": 325590000,
+      "price_fcf": 25.66,
+      "net_debt": -5750300000,
+      "netdebt_ebitda": -2.37,
+      "revenue": 55268574000,
+      "net_income": 2154555000
+    },
+    {
+      "asset": {
+        "security_id": 5979166,
+        "ticker": "GLRX",
+        "name": "ПАО \"ГЛОРАКС\"",
+        "slug": "MOEX:GLRX",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 7426656250,
+      "pe_ratio": 3.33,
+      "roe": 27.35,
+      "fcf": -22214267000,
+      "price_fcf": -0.35,
+      "net_debt": 80710410000,
+      "netdebt_ebitda": 7.05,
+      "revenue": 49603442000,
+      "net_income": 2356622000
+    },
+    {
+      "asset": {
+        "security_id": 81901,
+        "ticker": "BRZL",
+        "name": "ПАО \"Бурятзолото\"",
+        "slug": "MOEX:BRZL",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 7420797120,
+      "pe_ratio": 4.86,
+      "roe": 7.1,
+      "fcf": -20717183000,
+      "price_fcf": -0.35,
+      "net_debt": -4083233000,
+      "netdebt_ebitda": 13.86,
+      "revenue": 3228920000,
+      "net_income": 1503699000
+    },
+    {
+      "asset": {
+        "security_id": 81997,
+        "ticker": "GAZA",
+        "name": "ПАО \"ГАЗ\"",
+        "slug": "MOEX:GAZA",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 7389583740,
+      "pe_ratio": 2.48,
+      "roe": 99.44,
+      "fcf": 6531265000,
+      "price_fcf": 1.25,
+      "net_debt": 46356032000,
+      "netdebt_ebitda": 4.15,
+      "revenue": 164640347000,
+      "net_income": 3500692000
+    },
+    {
+      "asset": {
+        "security_id": 16455,
+        "ticker": "RZSB",
+        "name": "ПАО \"РЭСК\"",
+        "slug": "MOEX:RZSB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 7118743568,
+      "pe_ratio": 6.47,
+      "roe": 77.33,
+      "fcf": 934000000,
+      "price_fcf": 7.64,
+      "net_debt": -1774000000,
+      "netdebt_ebitda": -1.31,
+      "revenue": 8242000000,
+      "net_income": 1102000000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
