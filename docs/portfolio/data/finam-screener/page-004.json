@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:50:03+00:00",
+  "offset": 40,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjUwfQ:1xfiSR:ya3hx__uzFHojpE7ActjsGWKTHE3mZIduH-aYtxGTz8",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 1012,
+        "ticker": "TRNFP",
+        "name": "ПАО \"Транснефть\"",
+        "slug": "MOEX:TRNFP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 151164947500,
+      "pe_ratio": 3.97,
+      "roe": 6.58,
+      "fcf": 34939000000,
+      "price_fcf": 21.13,
+      "net_debt": 12935000000,
+      "netdebt_ebitda": 0.02,
+      "revenue": 1468818000000,
+      "net_income": 200019000000
+    },
+    {
+      "asset": {
+        "security_id": 20125,
+        "ticker": "GCHE",
+        "name": "ПАО \"Группа Черкизово\"",
+        "slug": "MOEX:GCHE",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 150014915226,
+      "pe_ratio": 4.36,
+      "roe": 19.92,
+      "fcf": 1412000000,
+      "price_fcf": 18.35,
+      "net_debt": 139527000000,
+      "netdebt_ebitda": 1.93,
+      "revenue": 313074000000,
+      "net_income": 34857000000
+    },
+    {
+      "asset": {
+        "security_id": 81820,
+        "ticker": "ALRS",
+        "name": "АК \"АЛРОСА\" (ПАО)",
+        "slug": "MOEX:ALRS",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 138903251781,
+      "pe_ratio": -10.91,
+      "roe": -3.5,
+      "fcf": -33096000000,
+      "price_fcf": -4.59,
+      "net_debt": 120059000000,
+      "netdebt_ebitda": 3.33,
+      "revenue": 195643000000,
+      "net_income": -13901000000
+    },
+    {
+      "asset": {
+        "security_id": 2877921,
+        "ticker": "VEON-RX",
+        "name": "VEON Ltd.",
+        "slug": "MOEX:VEON-RX",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 137131588473,
+      "pe_ratio": 13.99,
+      "roe": 18.45,
+      "fcf": null,
+      "price_fcf": 6.24,
+      "net_debt": null,
+      "netdebt_ebitda": 1.58,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 2901666,
+        "ticker": "VKCO",
+        "name": "МКПАО \"ВК\"",
+        "slug": "MOEX:VKCO",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 132570027252,
+      "pe_ratio": -8.47,
+      "roe": -12.45,
+      "fcf": -6502000000,
+      "price_fcf": -21.01,
+      "net_debt": 62753000000,
+      "netdebt_ebitda": 2.3,
+      "revenue": 176700000000,
+      "net_income": -16136000000
+    },
+    {
+      "asset": {
+        "security_id": 4450396,
+        "ticker": "SLAV",
+        "name": "ПАО \"НГК \"Славнефть\"",
+        "slug": "MOEX:SLAV",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 131787477360,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 29,
+        "ticker": "AFLT",
+        "name": "ПАО \"Аэрофлот\"",
+        "slug": "MOEX:AFLT",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 128099348547,
+      "pe_ratio": 7.25,
+      "roe": 43.3,
+      "fcf": 38885000000,
+      "price_fcf": 3.49,
+      "net_debt": 581530000000,
+      "netdebt_ebitda": 2.85,
+      "revenue": 952426000000,
+      "net_income": 16913000000
+    },
+    {
+      "asset": {
+        "security_id": 7,
+        "ticker": "RTKM",
+        "name": "ПАО \"Ростелеком\"",
+        "slug": "MOEX:RTKM",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 126723720059,
+      "pe_ratio": 13.35,
+      "roe": 7.28,
+      "fcf": 32823000000,
+      "price_fcf": 2.21,
+      "net_debt": 768389000000,
+      "netdebt_ebitda": 2.18,
+      "revenue": 939199000000,
+      "net_income": 20846000000
+    },
+    {
+      "asset": {
+        "security_id": 20509,
+        "ticker": "FEES",
+        "name": "ПАО \"Россети\"",
+        "slug": "MOEX:FEES",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 125949818803,
+      "pe_ratio": 0.73,
+      "roe": 11.97,
+      "fcf": -5933000000,
+      "price_fcf": -22.36,
+      "net_debt": 490564000000,
+      "netdebt_ebitda": 0.87,
+      "revenue": 1979448000000,
+      "net_income": 258091000000
+    },
+    {
+      "asset": {
+        "security_id": 19629,
+        "ticker": "NMTP",
+        "name": "ПАО \"НМТП\"",
+        "slug": "MOEX:NMTP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 119507154557,
+      "pe_ratio": 3.29,
+      "roe": 18.62,
+      "fcf": 4936000000,
+      "price_fcf": 24.58,
+      "net_debt": -468000000,
+      "netdebt_ebitda": -0.01,
+      "revenue": 71826000000,
+      "net_income": 37505000000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
