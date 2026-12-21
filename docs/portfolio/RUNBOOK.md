@@ -95,3 +95,6 @@ OMP_THREAD_LIMIT=1 python -m portfolio_engine.cashflows.ocr_check /tmp/lt-disclo
 python3 -S -m portfolio_engine.cashflows.preflight ../lt-state/progress.json
 ```
 Для рабочего прогона без одновременного запуска GitHub использовать OMP_THREAD_LIMIT=1 и python -m portfolio_engine.cashflows.hourly ../lt-state/progress.json /tmp/lt-disclosure. Учитывать, что сырой кеш не сохраняется в Git. Изменения разрешений торговли не входят в активацию.
+
+## После активации 369e7bb6
+Проверка очереди из корня пилота с актуальной копией ветки состояния выполняется командой python3 -S -m portfolio_engine.cashflows.preflight ../lt-state/progress.json. При work=false тяжёлая обработка пропускается. Для сокращения пустых запусков после исчерпания исходных заданий подготовлен [16a33c2d](https://github.com/vkazarin763-cloud/moex-portfolio-system/compare/main...portfolio/queue-maintenance-v1). Меняет только cron на 03:53 и 15:53 UTC ежедневно. Два запуска дают до 20 проверок карточек в день при 217 группах и интервале обновления 14 дней. До переноса получить отдельное согласование, сверить актуальный main и отсутствие незавершённых исходных заданий. Автоматического изменения cron в разрешённой версии нет.
