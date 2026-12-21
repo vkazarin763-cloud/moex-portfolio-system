@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:53:14+00:00",
+  "offset": 210,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjIyMH0:1xfiVW:th1KyHN6vDnYzBidmj71XXHaLudHzX7IZwoHDsSXLuY",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 11,
+        "ticker": "SARE",
+        "name": "ПАО \"Саратовэнерго\"",
+        "slug": "MOEX:SARE",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3551543437,
+      "pe_ratio": 7.38,
+      "roe": 22.76,
+      "fcf": 332472000,
+      "price_fcf": 13.62,
+      "net_debt": -1567207000,
+      "netdebt_ebitda": -2.1,
+      "revenue": 30205662000,
+      "net_income": 613761000
+    },
+    {
+      "asset": {
+        "security_id": 5288689,
+        "ticker": "LEOG",
+        "name": "АО \"Газпром газораспределение Ленинградская область\"",
+        "slug": "MOEX:LEOG",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3480224000,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 15723,
+        "ticker": "JNOSP",
+        "name": "ПАО \"Славнефть-ЯНОС\"",
+        "slug": "MOEX:JNOSP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3289158792,
+      "pe_ratio": 3.66,
+      "roe": 6.28,
+      "fcf": 14418000000,
+      "price_fcf": 1.59,
+      "net_debt": 27630000000,
+      "netdebt_ebitda": 2.02,
+      "revenue": 46816000000,
+      "net_income": 6259000000
+    },
+    {
+      "asset": {
+        "security_id": 20913,
+        "ticker": "KRSBP",
+        "name": "ПАО \"Красноярскэнергосбыт\"",
+        "slug": "MOEX:KRSBP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3241292031,
+      "pe_ratio": 10.33,
+      "roe": 27.55,
+      "fcf": 949000000,
+      "price_fcf": 15.46,
+      "net_debt": -3330000000,
+      "netdebt_ebitda": -1.94,
+      "revenue": 52717000000,
+      "net_income": 1420000000
+    },
+    {
+      "asset": {
+        "security_id": 4450397,
+        "ticker": "ZILLP",
+        "name": "АМО ЗИЛ",
+        "slug": "MOEX:ZILLP",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3146112200,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 5762726,
+        "ticker": "TNYA",
+        "name": "АО \"РН-Ярославль\"",
+        "slug": "MOEX:TNYA",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3142104462,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 14404115,
+        "ticker": "IESK",
+        "name": "АО \"ИЭСК\"",
+        "slug": "MOEX:IESK",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3121091006,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 20087,
+        "ticker": "STSB",
+        "name": "ПАО \"ЕГП\"",
+        "slug": "MOEX:STSB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3084077943,
+      "pe_ratio": 3.12,
+      "roe": 24.08,
+      "fcf": 1306353000,
+      "price_fcf": 3.04,
+      "net_debt": -2969267000,
+      "netdebt_ebitda": -2.15,
+      "revenue": 34236007000,
+      "net_income": 1269790000
+    },
+    {
+      "asset": {
+        "security_id": 81766,
+        "ticker": "YKEN",
+        "name": "ПАО \"Якутскэнерго\"",
+        "slug": "MOEX:YKEN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3076697910,
+      "pe_ratio": -0.25,
+      "roe": 35.64,
+      "fcf": -18491000000,
+      "price_fcf": -0.19,
+      "net_debt": 110645000000,
+      "netdebt_ebitda": 17.74,
+      "revenue": 42764000000,
+      "net_income": -14565000000
+    },
+    {
+      "asset": {
+        "security_id": 81929,
+        "ticker": "NSVZ",
+        "name": "ПАО \"Наука-Связь\"",
+        "slug": "MOEX:NSVZ",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 3030401466,
+      "pe_ratio": 19.35,
+      "roe": 3.99,
+      "fcf": -512995000,
+      "price_fcf": -5.88,
+      "net_debt": 5016174000,
+      "netdebt_ebitda": 3.34,
+      "revenue": 7642291000,
+      "net_income": 155428000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
