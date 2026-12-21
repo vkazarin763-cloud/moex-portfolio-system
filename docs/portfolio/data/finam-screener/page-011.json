@@ -1,0 +1,254 @@
+{
+  "asset_class": "stock",
+  "market": 2,
+  "sort": "market_capitalization",
+  "sort_key": "market_capitalization",
+  "ordering": "desc",
+  "tie_breaker": "id",
+  "nulls": "last",
+  "conditions": [],
+  "metrics": [
+    "market_capitalization",
+    "pe_ratio",
+    "roe",
+    "fcf",
+    "price_fcf",
+    "net_debt",
+    "netdebt_ebitda",
+    "revenue",
+    "net_income"
+  ],
+  "source": "Screener",
+  "data_mode": "live",
+  "start_date": null,
+  "snapshot_date": null,
+  "observation_date": null,
+  "reporting_date": null,
+  "retrieved_at": "2026-12-21T18:51:44+00:00",
+  "offset": 110,
+  "limit": 10,
+  "requested_limit": 10,
+  "effective_limit": 10,
+  "count": 10,
+  "has_more": true,
+  "meta": {
+    "total_pages": null,
+    "has_next": true
+  },
+  "next_cursor": "eyJxdWVyeSI6IjlhOTZiOTNhNmRiNDI3OTdkNmRkNmZhZTkwMDYwMDc2ODM5ZGFmYzU0YTQ4NmE4NWIzNGQwM2Q5MjRiNWUxY2MiLCJvZmZzZXQiOjEyMH0:1xfiU4:VDHrTUMOyTD9AY2gNOh04CKoopEHYmFh77nofX5pG14",
+  "outcome": "more_available",
+  "shortening_reasons": [],
+  "data": [
+    {
+      "asset": {
+        "security_id": 19651,
+        "ticker": "BELU",
+        "name": "ПАО \"НоваБев Групп\"",
+        "slug": "MOEX:BELU",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 30563520000,
+      "pe_ratio": 7.38,
+      "roe": 18.01,
+      "fcf": 4898000000,
+      "price_fcf": 6.32,
+      "net_debt": 45489000000,
+      "netdebt_ebitda": 2.07,
+      "revenue": 154507000000,
+      "net_income": 4364000000
+    },
+    {
+      "asset": {
+        "security_id": 81360,
+        "ticker": "SELG",
+        "name": "ПАО \"Селигдар\"",
+        "slug": "MOEX:SELG",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 29849400000,
+      "pe_ratio": 14.81,
+      "roe": 13.28,
+      "fcf": -30405506000,
+      "price_fcf": -1.31,
+      "net_debt": 173509999000,
+      "netdebt_ebitda": 2.82,
+      "revenue": 104201645000,
+      "net_income": 2058969000
+    },
+    {
+      "asset": {
+        "security_id": 5288692,
+        "ticker": "NOLE",
+        "name": "АО \"НЛЭ\"",
+        "slug": "MOEX:NOLE",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 28331792730,
+      "pe_ratio": null,
+      "roe": null,
+      "fcf": null,
+      "price_fcf": null,
+      "net_debt": null,
+      "netdebt_ebitda": null,
+      "revenue": null,
+      "net_income": null
+    },
+    {
+      "asset": {
+        "security_id": 20235,
+        "ticker": "MRKC",
+        "name": "ПАО \"Россети Центр\"",
+        "slug": "MOEX:MRKC",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 28193141312,
+      "pe_ratio": 2.16,
+      "roe": 15.5,
+      "fcf": -12424403000,
+      "price_fcf": -2.22,
+      "net_debt": 36019128000,
+      "netdebt_ebitda": 0.99,
+      "revenue": 162271062000,
+      "net_income": 12789027000
+    },
+    {
+      "asset": {
+        "security_id": 83251,
+        "ticker": "VSYD",
+        "name": "ПАО \"ВСЗ\"",
+        "slug": "MOEX:VSYD",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 27590501250,
+      "pe_ratio": 47.53,
+      "roe": 13.31,
+      "fcf": -4982619000,
+      "price_fcf": -5.6,
+      "net_debt": -2865212000,
+      "netdebt_ebitda": -2.19,
+      "revenue": 9552458000,
+      "net_income": 587535000
+    },
+    {
+      "asset": {
+        "security_id": 18684,
+        "ticker": "OGKB",
+        "name": "ПАО \"ОГК-2\"",
+        "slug": "MOEX:OGKB",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 26710257628,
+      "pe_ratio": -15.74,
+      "roe": -1.1,
+      "fcf": -17891000000,
+      "price_fcf": -1.57,
+      "net_debt": 46321000000,
+      "netdebt_ebitda": 4.78,
+      "revenue": 177717000000,
+      "net_income": -1783000000
+    },
+    {
+      "asset": {
+        "security_id": 35238,
+        "ticker": "AQUA",
+        "name": "ПАО \"ИНАРКТИКА\"",
+        "slug": "MOEX:AQUA",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 26661775306,
+      "pe_ratio": 5.78,
+      "roe": 12.52,
+      "fcf": -1512761000,
+      "price_fcf": -18.35,
+      "net_debt": 17307459000,
+      "netdebt_ebitda": 2.03,
+      "revenue": 28400000000,
+      "net_income": 4800625000
+    },
+    {
+      "asset": {
+        "security_id": 491359,
+        "ticker": "SFIN",
+        "name": "ПАО \"ЭсЭфАй\"",
+        "slug": "MOEX:SFIN",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 26061601576,
+      "pe_ratio": 2.69,
+      "roe": 18.94,
+      "fcf": 18519368000,
+      "price_fcf": 1.43,
+      "net_debt": 149761985000,
+      "netdebt_ebitda": null,
+      "revenue": 3368092000,
+      "net_income": 10091444000
+    },
+    {
+      "asset": {
+        "security_id": 81917,
+        "ticker": "YAKG",
+        "name": "ПАО \"ЯТЭК\"",
+        "slug": "MOEX:YAKG",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 26006614343,
+      "pe_ratio": 10.08,
+      "roe": 12.27,
+      "fcf": 111000000,
+      "price_fcf": 232.06,
+      "net_debt": 8418000000,
+      "netdebt_ebitda": 1.61,
+      "revenue": 5780000000,
+      "net_income": 2555000000
+    },
+    {
+      "asset": {
+        "security_id": 30,
+        "ticker": "MFGS",
+        "name": "ПАО \"СН-МНГ\"",
+        "slug": "MOEX:MFGS",
+        "market": 2,
+        "type": 1,
+        "currency": "RUB"
+      },
+      "market_capitalization": 25962898005,
+      "pe_ratio": -5.82,
+      "roe": -3.47,
+      "fcf": -1900000000,
+      "price_fcf": -17.65,
+      "net_debt": 55821000000,
+      "netdebt_ebitda": -2325.88,
+      "revenue": 213820000000,
+      "net_income": -5761000000
+    }
+  ],
+  "formats": {
+    "market_capitalization": "number",
+    "pe_ratio": "number",
+    "roe": "number",
+    "fcf": "number",
+    "price_fcf": "number",
+    "net_debt": "number",
+    "netdebt_ebitda": "number",
+    "revenue": "number",
+    "net_income": "number"
+  }
+}
