@@ -21,6 +21,9 @@ def metric(row, name):
 
 
 def evaluate(t, issuer, q, row, now):
+    if "rolling_packet" in row:
+        from ..cashflows.rolling import attach
+        row = attach(row, row["rolling_packet"], now)
     require(row.get("approved") is True and row.get("sector") and row["sector"] != "bank",
             "independent_industrial_review_required")
     require(row["issuer_key"] == issuer and row["isin"] == q["isin"], "identity")

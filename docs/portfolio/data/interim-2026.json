@@ -1,0 +1,204 @@
+[
+  {
+    "issuer_key": "INN:9722079341",
+    "scope": "X5 group candidate",
+    "currency": "RUB",
+    "scale": 6,
+    "method": "PPE including initial ROU costs + intangibles, before lease principal",
+    "standard": "IFRS",
+    "period_start": "2025-07-01",
+    "period_end": "2026-06-30",
+    "available_by": "2026-12-21T03:08:52.283204+00:00",
+    "values": {
+      "cfo": "335415",
+      "intangibles": "31137",
+      "lease_principal": "65175",
+      "ppe": "174019",
+      "capex": "205156",
+      "fcf": "130259"
+    },
+    "inputs": [
+      {
+        "issuer_key": "INN:9722079341",
+        "scope": "X5 group candidate",
+        "standard": "IFRS",
+        "currency": "RUB",
+        "scale": 6,
+        "method": "PPE including initial ROU costs + intangibles, before lease principal",
+        "source": {
+          "url": "https://www.x5.ru/wp-content/uploads/2026/05/auditorskoe-zaklyuchenie-i-finansovaya-otchetnost_pao-kcz-iks-5_2025_format_dop_no-links_eng.pdf",
+          "sha256": "c991a86d1b1165bfb9347650755b84e49ef6a7723912af27d7135b274da8c291",
+          "retrieved_at": "2026-12-21T03:08:52.283204+00:00",
+          "page": 11,
+          "archive_date": "2026-03-20",
+          "index_url": "https://www.x5.ru/en/investors/financial-statements/",
+          "index_sha256": "347185595e1d1e38f019b99fb3b5db8748a9f2c6d7ee4849f57524d7a5fb3660"
+        },
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "values": {
+          "cfo": 300569,
+          "ppe": 188151,
+          "intangibles": 25870,
+          "lease_principal": 63877
+        }
+      },
+      {
+        "issuer_key": "INN:9722079341",
+        "scope": "X5 group candidate",
+        "standard": "IFRS",
+        "currency": "RUB",
+        "scale": 6,
+        "method": "PPE including initial ROU costs + intangibles, before lease principal",
+        "source": {
+          "url": "https://www.x5.ru/wp-content/uploads/2026/09/consolidated-financial-statements-of-pjsc-x5-corporate-center-for-h1-2026.pdf",
+          "sha256": "1de0bb1f65f96fdb6c213e8660ce14efbaaf7f0b66fef7d8c40ea6ce6be378a1",
+          "retrieved_at": "2026-12-21T03:08:50.225705+00:00",
+          "page": 7,
+          "archive_date": "2026-08-13",
+          "index_url": "https://www.x5.ru/en/investors/financial-statements/",
+          "index_sha256": "347185595e1d1e38f019b99fb3b5db8748a9f2c6d7ee4849f57524d7a5fb3660"
+        },
+        "start": "2026-01-01",
+        "end": "2026-06-30",
+        "values": {
+          "cfo": 142140,
+          "ppe": 75721,
+          "intangibles": 16394,
+          "lease_principal": 33716
+        }
+      },
+      {
+        "issuer_key": "INN:9722079341",
+        "scope": "X5 group candidate",
+        "standard": "IFRS",
+        "currency": "RUB",
+        "scale": 6,
+        "method": "PPE including initial ROU costs + intangibles, before lease principal",
+        "source": {
+          "url": "https://www.x5.ru/wp-content/uploads/2026/09/consolidated-financial-statements-of-pjsc-x5-corporate-center-for-h1-2026.pdf",
+          "sha256": "1de0bb1f65f96fdb6c213e8660ce14efbaaf7f0b66fef7d8c40ea6ce6be378a1",
+          "retrieved_at": "2026-12-21T03:08:50.225705+00:00",
+          "page": 7,
+          "archive_date": "2026-08-13",
+          "index_url": "https://www.x5.ru/en/investors/financial-statements/",
+          "index_sha256": "347185595e1d1e38f019b99fb3b5db8748a9f2c6d7ee4849f57524d7a5fb3660"
+        },
+        "start": "2025-01-01",
+        "end": "2025-06-30",
+        "values": {
+          "cfo": 107294,
+          "ppe": 89853,
+          "intangibles": 11127,
+          "lease_principal": 32418
+        }
+      }
+    ],
+    "approved": false,
+    "eligible": false,
+    "formula": "FY + current YTD - prior YTD",
+    "ticker": "X5",
+    "perimeter_verified": false,
+    "publication_version_verified": false,
+    "after_lease_proxy": 65084
+  },
+  {
+    "issuer_key": "INN:3906394938",
+    "scope": "RUAL group candidate",
+    "currency": "USD",
+    "scale": 6,
+    "method": "PPE + intangibles",
+    "standard": "IFRS",
+    "period_start": "2025-07-01",
+    "period_end": "2026-06-30",
+    "available_by": "2026-12-21T03:08:40.688468+00:00",
+    "values": {
+      "cfo": "1188",
+      "intangibles": "32",
+      "ppe": "1390",
+      "capex": "1422",
+      "fcf": "-234"
+    },
+    "inputs": [
+      {
+        "issuer_key": "INN:3906394938",
+        "scope": "RUAL group candidate",
+        "standard": "IFRS",
+        "currency": "USD",
+        "scale": 6,
+        "method": "PPE + intangibles",
+        "source": {
+          "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915098",
+          "sha256": "5bcf69ca455e251e5732e73b334e60e1efb1c5ea730c7b69fbc125517749d0f1",
+          "retrieved_at": "2026-12-21T02:44:36.655727+00:00",
+          "pdf_sha256": "9f373a9330242b6e0905858ec1d532086cba2b4ceb96ecb4d5dc0e8fa8245c12",
+          "pages": [
+            15,
+            16
+          ]
+        },
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "values": {
+          "cfo": 1676,
+          "ppe": 1439,
+          "intangibles": 38
+        }
+      },
+      {
+        "issuer_key": "INN:3906394938",
+        "scope": "RUAL group candidate",
+        "standard": "IFRS",
+        "currency": "USD",
+        "scale": 6,
+        "method": "PPE + intangibles",
+        "source": {
+          "url": "https://rusal.ru/upload/iblock/c58/1gwd96z0mqgs97uvn21ape5kdb8s9p90/RUSAL-Consolidated-Interim-Condensed-Financial-Statements-for-the-six_month-period-ended-30-June-2026-RUS.pdf",
+          "sha256": "ed41b6b0443214c2f4f507631cb09e21ae53458d84089f5c7296a51d246ac481",
+          "retrieved_at": "2026-12-21T03:08:40.688468+00:00",
+          "pages": [
+            11,
+            12
+          ]
+        },
+        "start": "2026-01-01",
+        "end": "2026-06-30",
+        "values": {
+          "cfo": 400,
+          "ppe": 646,
+          "intangibles": 6
+        }
+      },
+      {
+        "issuer_key": "INN:3906394938",
+        "scope": "RUAL group candidate",
+        "standard": "IFRS",
+        "currency": "USD",
+        "scale": 6,
+        "method": "PPE + intangibles",
+        "source": {
+          "url": "https://rusal.ru/upload/iblock/c58/1gwd96z0mqgs97uvn21ape5kdb8s9p90/RUSAL-Consolidated-Interim-Condensed-Financial-Statements-for-the-six_month-period-ended-30-June-2026-RUS.pdf",
+          "sha256": "ed41b6b0443214c2f4f507631cb09e21ae53458d84089f5c7296a51d246ac481",
+          "retrieved_at": "2026-12-21T03:08:40.688468+00:00",
+          "pages": [
+            11,
+            12
+          ]
+        },
+        "start": "2025-01-01",
+        "end": "2025-06-30",
+        "values": {
+          "cfo": 888,
+          "ppe": 695,
+          "intangibles": 12
+        }
+      }
+    ],
+    "approved": false,
+    "eligible": false,
+    "formula": "FY + current YTD - prior YTD",
+    "ticker": "RUAL",
+    "perimeter_verified": false,
+    "publication_version_verified": false
+  }
+]
