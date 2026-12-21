@@ -171,7 +171,7 @@ def freeze_public_inputs(folder, destination):
 def audit_archive(state_path, report_path, cache_path, destination):
     """Replay only normalized candidates from local disclosure bytes. No promotions."""
     from ..cashflows.disclosure import Cache
-    from ..cashflows.statements import pdf_pages
+    from ..cashflows.statements import pdf_pages, ifrs
     from ..cashflows.statement_rows import extract_rows
     from subprocess import SubprocessError
     cache = Cache(Path(cache_path), offline=True)
@@ -194,6 +194,22 @@ def audit_archive(state_path, report_path, cache_path, destination):
                     row["status"] = "pdf_mismatch"
                     continue
                 obs, issues = extract_rows(pages, record["year"], record["months"])
+                missing = record["observations"].keys() - obs.keys()
+                if missing and record["months"] == 12 and not issues:
+                    try:
+                        cash = ifrs(pages, record["identity_candidate"].get("alias") or "", record["year"])
+                    except ValueError:
+                        cash = {}
+                    if cash:
+                        src = {k:cash[k] for k in ("currency","scale","page")}
+                        fallback = dict(cfo=dict(src,value=cash["cfo"],method=cash["method"]))
+                        if "fcf_proxy" in cash:
+                            fallback["fcf_proxy"] = dict(src,value=cash["fcf_proxy"],method=cash["formula"])
+                            fallback["cash_capex"] = dict(src,value=-sum(cash["signed_purchases"].values()),
+                                                         method="negative sum of signed purchases")
+                        if all(obs[k]["value"] == fallback[k]["value"] for k in obs.keys() & fallback.keys()):
+                            obs.update({k:fallback[k] for k in missing & fallback.keys()})
+                            row["cash_parser"] = True
                 row["status"] = "reproduced" if obs == record["observations"] and not issues else "review"
                 row["checks"] = [name for name, keys in (
                     ("balance", {"assets","liabilities","equity"}),

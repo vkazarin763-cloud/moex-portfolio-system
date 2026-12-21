@@ -108,6 +108,7 @@
   "status": "reproduced"
  },
  "fy/INN:2460066195/2025/1915496": {
+  "cash_parser": true,
   "checks": [
    "balance"
   ],
@@ -115,7 +116,7 @@
   "pdf": "37a40c83ba89f65c929227d287349797649232515a30bc784b4e8ae52f26f10a",
   "revision": "ece3e5af05c874825c0d92f000ef90ea51647febfa229b66c449ae14eb0aca8f",
   "source": "b5bcba198d8067a4f1f22dc6ff106bff95e3d7e7c0e8c17d540202748b5e6702",
-  "status": "review"
+  "status": "reproduced"
  },
  "fy/INN:2460069527/2024/1868458": {
   "checks": [
@@ -138,12 +139,15 @@
   "status": "reproduced"
  },
  "fy/INN:3528000597/2025/1910980": {
-  "checks": [],
+  "cash_parser": true,
+  "checks": [
+   "cash_bridge"
+  ],
   "issuer": "INN:3528000597",
   "pdf": "5ff7053bb8ac97e380c618574898abade43367175b2cd49cc05b1e460c78448a",
   "revision": "69a538990ff21020be3a16d711fd22f53adda2161cec6386358d06326345c988",
   "source": "422604e864cfc3aa7231a8d0922be2db512b91699f8465277850124489f70395",
-  "status": "review"
+  "status": "reproduced"
  },
  "fy/INN:3900019850/2024/1873932": {
   "checks": [],
@@ -214,20 +218,24 @@
   "status": "reproduced"
  },
  "fy/INN:4100000668/2025/1919178": {
+  "cash_parser": true,
   "checks": [],
   "issuer": "INN:4100000668",
   "pdf": "4eefc7ab6f18c6d117636bccf00dd0bbfc639bffa449b09189e7714e12fae0c8",
   "revision": "9c3b867fc8449a3b55bede360178c8bdeee2793ab347329e59035407f4a9b0c4",
   "source": "e36e249d445fa05515c613aec0e535f18916db52616763cc7e707a731d12e479",
-  "status": "review"
+  "status": "reproduced"
  },
  "fy/INN:4214000608/2025/1920944": {
-  "checks": [],
+  "cash_parser": true,
+  "checks": [
+   "cash_bridge"
+  ],
   "issuer": "INN:4214000608",
   "pdf": "71a8681517d2c1e299d2c7f64707484b37883ceff6c4a5cf8e3d57e326ce6cc1",
   "revision": "fc26a376227be9a5febad2d66a222c5dca9ca0cdc7e4fc900401f7070f7817c9",
   "source": "363802df87c591157958848b20ddb6782981ddffcc8b16385ae5ce8e80a48045",
-  "status": "review"
+  "status": "reproduced"
  },
  "fy/INN:4716016979/2024/1871658": {
   "checks": [
@@ -252,12 +260,13 @@
   "status": "reproduced"
  },
  "fy/INN:4909047148/2025/1920500": {
+  "cash_parser": true,
   "checks": [],
   "issuer": "INN:4909047148",
   "pdf": "498ad15ed6ede3b591ac2106238b6b6a4f40ae347af105ffa3e8a4efe5a22c62",
   "revision": "3905f85447b8922b59801833f5d9bce1f1cf3a8487dc8829b37b8d3b03a2d784",
   "source": "e725e15b2419a0a49a16a801137f1fb166fa65639ca0f980131e49dde86e6aaf",
-  "status": "review"
+  "status": "reproduced"
  },
  "fy/INN:5047265516/2024/1877339": {
   "checks": [],
@@ -300,28 +309,31 @@
   "status": "reproduced"
  },
  "fy/INN:6316031581/2025/1911472": {
+  "cash_parser": true,
   "checks": [],
   "issuer": "INN:6316031581",
   "pdf": "598acd0a2660bf8c04e0ae5f0c08d8530d5228faad0191ad33eaf57e46219e90",
   "revision": "1079445f74429667f3dab53fd2a34d4a5b33e7347eac9766b0d6c91b92b1bc15",
   "source": "d46183e11c786511ad30b1f6eb45f415b19996c60ba7a94cf5262568a31ca589",
-  "status": "review"
+  "status": "reproduced"
  },
  "fy/INN:6320080729/2024/1876338": {
+  "cash_parser": true,
   "checks": [],
   "issuer": "INN:6320080729",
   "pdf": "54d70938971c4bce795f226e9da950421a98d61140df1f9279351b996bc93421",
   "revision": "9c30b3ee1db60efb3488bc081ea89b3db55e688c188d9ae21ccb87c58427bf35",
   "source": "ce8866fe9fe6cf913c025b6fe1fc478f3fb6db458d7e04d07f6d9f866dae736e",
-  "status": "review"
+  "status": "reproduced"
  },
  "fy/INN:6320080729/2025/1921302": {
+  "cash_parser": true,
   "checks": [],
   "issuer": "INN:6320080729",
   "pdf": "09ee01abd739a793abc1251043c50b875850321e71b2b389edc2c015f843c3fd",
   "revision": "35aa9fdfc38027cb91fc822e0ea1288c8ed3eabd5e8f6af9bb39778a7bd95a12",
   "source": "5b318ce4a06e6645533e66ffcff6e8271eea646a3f238e1709ad7de3df9e6bf5",
-  "status": "review"
+  "status": "reproduced"
  },
  "fy/INN:6450925977/2024/1869132": {
   "checks": [
@@ -335,12 +347,13 @@
   "status": "reproduced"
  },
  "fy/INN:6500000024/2025/1920699": {
+  "cash_parser": true,
   "checks": [],
   "issuer": "INN:6500000024",
   "pdf": "48f064a9b6c9b3966e9961af2ceb0b3217debf96ca8d44dbf95ce810fb462ea4",
   "revision": "20f7a26fd5bf7fd5ae0d34c5a061d8595d10cece8043c9b346b262232a8e58c0",
   "source": "165ece15fb5ef76d4b6e4114ecb071821960c218c7e605404097d7fcc0d3a7c5",
-  "status": "review"
+  "status": "reproduced"
  },
  "fy/INN:6901067107/2025/1915097": {
   "checks": [
@@ -582,6 +595,7 @@
   "status": "reproduced"
  },
  "fy/INN:9702034818/2024/1876186": {
+  "cash_parser": true,
   "checks": [
    "balance",
    "debt_bridge"
@@ -590,7 +604,7 @@
   "pdf": "dcf94188e52c0b49cda41ad9be960f9e49fcb140a1e6104e43f5bc3d06468e9b",
   "revision": "53304e959860af4f572de429f96f06a569f43f81f6745bb19a4775f3c4d83fcf",
   "source": "838a85e661c74d12cfa5d6ba116bf303064105a007a8acb107a7636dbf4eab39",
-  "status": "review"
+  "status": "reproduced"
  },
  "fy/INN:9702034818/2025/1922285": {
   "checks": [
@@ -659,12 +673,13 @@
   "status": "reproduced"
  },
  "fy/INN:9729387137/2025/1923427": {
+  "cash_parser": true,
   "checks": [],
   "issuer": "INN:9729387137",
   "pdf": "cfdda56f0a689965ae6c5fa69757e0055218613e65abf50fe795113dc9c2f857",
   "revision": "228765bdae6017546cd2cd62fb53e825fa47dcbcec9166ea97674dd4c61b0721",
   "source": "5e5ed9305989cfc063ec2662b54cc4da6f455f5224911fcd6738991f547c4125",
-  "status": "review"
+  "status": "reproduced"
  },
  "interim/1922571": {
   "checks": [],
