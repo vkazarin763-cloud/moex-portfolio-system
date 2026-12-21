@@ -613,6 +613,38 @@ jobs:
           [[ "$id" =~ ^[0-9]+$ ]]
           gh run download "$id" -n linked-readiness -D previous-paper
           test -s previous-paper/experimental-paper.json
+      - name: Experimental preflight decisions
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from datetime import datetime,timezone
+          from decimal import Decimal
+          from collections import Counter
+          h=json.loads(Path("experimental-hypotheses.json").read_text())
+          q=json.loads(Path("experimental-quotes.json").read_text())
+          assert h["research_only"] and q["research_only"] and not h["trading_enabled"] and not q["trading_enabled"]
+          now=datetime.now(timezone.utc)
+          rows=[]
+          for r in h["rows"]:
+              if r["hypothesis"] not in ("LONG_RESEARCH","SHORT_RESEARCH"): continue
+              t=r["ticker"]
+              quote=q["quotes"].get(t,{})
+              reasons=[]
+              try:
+                  age=(now-datetime.fromisoformat(quote["timestamp"])).total_seconds()
+                  bid,ask=Decimal(quote["bid"]),Decimal(quote["ask"])
+                  valid=0<=age<=120 and bid.is_finite() and ask.is_finite() and 0<bid<=ask and ask/bid<=Decimal("1.005")
+              except (KeyError,ValueError,TypeError,ArithmeticError): valid=False
+              if not valid: reasons.append("fresh_two_sided_quote_missing")
+              if r.get("news_status")!="no_watch_in_snapshot": reasons.append("news_snapshot_not_clear")
+              if not r.get("analyst_present"): reasons.append("analyst_missing")
+              reasons.extend(["independent_direction_review_pending","instrument_eligibility_pending"])
+              if r["hypothesis"]=="SHORT_RESEARCH": reasons.append("borrow_availability_and_cost_pending")
+              rows.append(dict(ticker=t,issuer_key=r["issuer_key"],hypothesis=r["hypothesis"],quote_pass=valid,blocked=reasons,virtual_fill_allowed=False,execution_allowed=False))
+          Path("experimental-preflight.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,observed_at=now.isoformat(),rows=rows),allow_nan=False))
+          print("EXPERIMENTAL PREFLIGHT",len(rows),sum(r["quote_pass"] for r in rows),dict(Counter(b for r in rows for b in r["blocked"])))
+          PY
       - name: Isolated paper ledger initialization
         run: |
           python - <<'PY'
@@ -662,5 +694,6 @@ jobs:
             finam-preliminary-screen.json
             experimental-hypotheses.json
             experimental-quotes.json
+            experimental-preflight.json
           retention-days: 30
           if-no-files-found: error
