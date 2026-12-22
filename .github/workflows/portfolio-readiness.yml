@@ -12,6 +12,9 @@ on:
       - 'portfolio_engine/fundamentals/archive_replay_queue.py'
       - 'portfolio_engine/fundamentals/archive_replay.py'
       - 'portfolio_engine/tests/test_archive_replay_queue.py'
+      - 'portfolio_engine/paper/experimental.py'
+      - 'portfolio_engine/tests/test_experimental_paper.py'
+      - 'portfolio_engine/fundamentals/issuer_analyst_research.py'
 concurrency:
   group: portfolio-readiness-${{ github.ref }}
   cancel-in-progress: false
@@ -56,7 +59,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install requests openpyxl
-      - run: python -m unittest portfolio_engine.tests.test_linked_cycle portfolio_engine.tests.test_archive_replay_queue
+      - run: python -m unittest portfolio_engine.tests.test_linked_cycle portfolio_engine.tests.test_archive_replay_queue portfolio_engine.tests.test_experimental_paper
       - id: latest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -728,51 +731,6 @@ jobs:
               research_only=True,trading_enabled=False,rows=out),ensure_ascii=False,allow_nan=False))
           print("PRICE DIAGNOSTICS",len(out),sum(r["status"]=="conditional_diagnostic" for r in out))
           PY
-      - name: Refresh directional candidate quotes (read only)
-        env:
-          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
-        run: |
-          python - <<'PY'
-          import json,time
-          from pathlib import Path
-          from datetime import datetime,timezone
-          from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient,_decimal
-          candidates=json.loads(Path("experimental-hypotheses.json").read_text())
-          assert candidates["research_only"] and not candidates["trading_enabled"]
-          tickers=sorted({r["ticker"] for r in candidates["rows"] if r["hypothesis"] in ("LONG_RESEARCH","SHORT_RESEARCH") and r["ticker"]})
-          rows={}
-          started=time.monotonic()
-          try:
-              client=FinamReadOnlyClient.from_env()
-              client._timeout=5
-              session=client.authenticate()
-              for ticker in tickers:
-                  if time.monotonic()-started>180:
-                      rows[ticker]={"error":"time_budget"}
-                      continue
-                  symbol=ticker+"@MISX"
-                  try:
-                      response=client._request("GET",f"/v1/instruments/{symbol}/quotes/latest",token=session.access_token)
-                      q=response["quote"]
-                      if response["symbol"]!=symbol or q.get("symbol",symbol)!=symbol: raise ValueError("identity")
-                      stamp=datetime.fromisoformat(q["timestamp"])
-                      age=(datetime.now(timezone.utc)-stamp).total_seconds()
-                      row={"timestamp":stamp.isoformat(),"age_seconds":age}
-                      for field in ("last","bid","ask"):
-                          v=_decimal(q.get(field))
-                          row[field]=str(v) if v is not None and v.is_finite() and v>0 else None
-                      bid,ask=_decimal(row["bid"]),_decimal(row["ask"])
-                      row["fresh_two_sided_at_capture"]=bool(0<=age<=120 and bid and ask and 0<bid<=ask and ask/bid<=_decimal("1.005"))
-                      rows[ticker]=row
-                  except Exception as exc:
-                      rows[ticker]={"error":type(exc).__name__}
-                  time.sleep(.5)
-          except Exception as exc:
-              print("CANDIDATE AUTH",type(exc).__name__)
-          for t in tickers: rows.setdefault(t,{"error":"not_observed"})
-          Path("experimental-quotes.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,quotes=rows),allow_nan=False))
-          print("CANDIDATE QUOTES",len(tickers),sum("timestamp" in r for r in rows.values()),sum(bool(r.get("fresh_two_sided_at_capture")) for r in rows.values()))
-          PY
       - name: Read-only candidate instrument metadata probe
         timeout-minutes: 8
         env:
@@ -788,6 +746,10 @@ jobs:
           h=json.loads(Path("experimental-hypotheses.json").read_text())
           assert h["research_only"] is True and h["trading_enabled"] is False
           candidates=[r for r in h["rows"] if r["hypothesis"] in ("LONG_RESEARCH","SHORT_RESEARCH")]
+          previous=json.loads(Path("previous-paper/experimental-paper.json").read_text())
+          assert previous["research_only"] is True and previous["trading_enabled"] is False
+          seen={r["ticker"] for r in candidates}
+          candidates.extend(dict(ticker=t) for t in previous["book"]["positions"] if t not in seen)
           candidates.sort(key=lambda r:(r["ticker"]!="FIXR",not r.get("analyst_present"),r["ticker"]))
           rows=[]
           try:
@@ -856,44 +818,41 @@ jobs:
           import json
           from pathlib import Path
           from datetime import datetime,timezone
-          from decimal import Decimal
           from collections import Counter
-          h=json.loads(Path("experimental-hypotheses.json").read_text())
-          q=json.loads(Path("experimental-quotes.json").read_text())
-          assert h["research_only"] and q["research_only"] and not h["trading_enabled"] and not q["trading_enabled"]
+          def load(p): return json.loads(Path(p).read_text())
+          h=load("experimental-hypotheses.json")
+          direction=load("experimental-direction-reviews.json")
+          instruments=load("experimental-instrument-probe.json")
+          listing=load("experimental-listing-probe.json")
+          previous=load("previous-paper/experimental-paper.json")
+          for v in (h,direction,instruments,listing,previous):
+              assert v["research_only"] is True and v["trading_enabled"] is False
           now=datetime.now(timezone.utc)
-          direction=json.loads(Path("experimental-direction-reviews.json").read_text())
-          assert direction["research_only"] is True and direction["trading_enabled"] is False
           reviewed={(v["issuer_key"],v["ticker"],v["hypothesis"]):v for v in direction["rows"]}
-          instruments=json.loads(Path("experimental-instrument-probe.json").read_text())
-          assert instruments["research_only"] is True and instruments["trading_enabled"] is False
           assert len({v["ticker"] for v in instruments["rows"]})==len(instruments["rows"])
           metadata={v["ticker"]:v for v in instruments["rows"]}
-          listing=json.loads(Path("experimental-listing-probe.json").read_text())
-          assert listing["research_only"] is True and listing["trading_enabled"] is False
           assert len({v["ticker"] for v in listing["rows"]})==len(listing["rows"])
           listing_by_ticker={v["ticker"]:v for v in listing["rows"]}
           listing_age=(now-datetime.fromisoformat(listing["observed_at"])).total_seconds()
+          source=[r for r in h["rows"] if r["hypothesis"] in ("LONG_RESEARCH","SHORT_RESEARCH")]
+          seen={r["ticker"] for r in source}
+          source.extend(dict(ticker=t,issuer_key=p["issuer"],hypothesis="HOLD_RESEARCH") for t,p in previous["book"]["positions"].items() if t not in seen)
           rows=[]
-          for r in h["rows"]:
-              if r["hypothesis"] not in ("LONG_RESEARCH","SHORT_RESEARCH"): continue
+          for r in source:
               t=r["ticker"]
-              quote=q["quotes"].get(t,{})
               reasons=[]
-              try:
-                  age=(now-datetime.fromisoformat(quote["timestamp"])).total_seconds()
-                  bid,ask=Decimal(quote["bid"]),Decimal(quote["ask"])
-                  valid=0<=age<=120 and bid.is_finite() and ask.is_finite() and 0<bid<=ask and ask/bid<=Decimal("1.005")
-              except (KeyError,ValueError,TypeError,ArithmeticError): valid=False
-              if not valid: reasons.append("fresh_two_sided_quote_missing")
-              if r.get("news_status")!="no_watch_in_snapshot": reasons.append("news_snapshot_not_clear")
+              news=r.get("news_status")
+              if news!="no_watch_in_snapshot": reasons.append("news_snapshot_not_clear")
               if not r.get("analyst_present"): reasons.append("analyst_missing")
-              if not reviewed.get((r["issuer_key"],t,r["hypothesis"]),{}).get("gate_pass"): reasons.append("independent_direction_review_pending")
+              review=reviewed.get((r["issuer_key"],t,r["hypothesis"]),{})
+              if not review.get("gate_pass"): reasons.append("independent_direction_review_pending")
               m=metadata.get(t,{})
+              broker_identity=False
               try:
                   age=(now-datetime.fromisoformat(m["observed_at"])).total_seconds()
-                  availability=m["longable" if r["hypothesis"]=="LONG_RESEARCH" else "shortable"]
-                  broker_pass=(0<=age<=600 and m["status"]=="observed" and m["symbol"]==t+"@MISX" and m["asset_type"]=="EQUITIES" and m["board"]=="TQBR" and m["quote_currency"]=="RUB" and all(m.get(k) is True for k in ("identity_match","account_match","account_symbol_match","lot_match","is_tradable")) and availability["value"]=="AVAILABLE" and availability["halted_days"]==0)
+                  broker_identity=(0<=age<=600 and m["status"]=="observed" and m["symbol"]==t+"@MISX" and m["asset_type"]=="EQUITIES" and m["board"]=="TQBR" and m["quote_currency"]=="RUB" and all(m.get(k) is True for k in ("identity_match","account_match","account_symbol_match","lot_match","is_tradable")))
+                  availability=m["shortable" if r["hypothesis"]=="SHORT_RESEARCH" else "longable"]
+                  broker_pass=broker_identity and availability["value"]=="AVAILABLE" and availability["halted_days"]==0
               except (KeyError,ValueError,TypeError,ArithmeticError): broker_pass=False
               if not broker_pass: reasons.append("broker_direction_unconfirmed")
               l=listing_by_ticker.get(t,{})
@@ -901,55 +860,134 @@ jobs:
               if not listing_pass: reasons.append("listing_identity_or_level_unconfirmed")
               reasons.append("nonqualified_eligibility_pending")
               if r["hypothesis"]=="SHORT_RESEARCH": reasons.append("borrow_availability_and_cost_pending")
-              rows.append(dict(ticker=t,issuer_key=r["issuer_key"],hypothesis=r["hypothesis"],quote_pass=valid,broker_direction_pass=broker_pass,listing_pass=listing_pass,listing_level=l.get("listing_level") if listing_pass else None,trade_lot_size=m.get("trade_lot_size") if broker_pass else None,blocked=reasons,virtual_fill_allowed=False,execution_allowed=False))
+              paper_allowed=(r["hypothesis"]=="LONG_RESEARCH" and broker_pass and listing_pass and news!="event_watch" and review.get("verdict")!="reject")
+              rows.append(dict(ticker=t,issuer_key=r["issuer_key"],hypothesis=r["hypothesis"],quote_pass=False,broker_identity_pass=broker_identity,broker_direction_pass=broker_pass,listing_pass=listing_pass,listing_level=l.get("listing_level") if listing_pass else None,trade_lot_size=m.get("trade_lot_size") if broker_pass else None,blocked=reasons,paper_research_allowed=paper_allowed,virtual_fill_allowed=False,execution_allowed=False))
           Path("experimental-preflight.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,observed_at=now.isoformat(),rows=rows),allow_nan=False))
           print("COMBINED INSTRUMENT GATE",len(rows),sum(r["listing_pass"] for r in rows),sum(r["listing_pass"] and r["broker_direction_pass"] for r in rows))
           print("BROKER DIRECTION GATE",len(rows),sum(r["broker_direction_pass"] for r in rows),dict(Counter(r["hypothesis"] for r in rows if r["broker_direction_pass"])))
-          print("EXPERIMENTAL PREFLIGHT",len(rows),sum(r["quote_pass"] for r in rows),dict(Counter(b for r in rows for b in r["blocked"])))
+          print("INDICATIVE PAPER CANDIDATES",sum(r["paper_research_allowed"] for r in rows))
           PY
-      - name: Isolated paper ledger initialization
+      - name: Select small indicative paper cohort
+        timeout-minutes: 4
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
         run: |
+          export REQUESTS_CA_BUNDLE="$RUNNER_TEMP/portfolio-public.pem"
           python - <<'PY'
           import json
           from pathlib import Path
-          from decimal import Decimal
-          from portfolio_engine.paper.book import initial
-          p=Path("experimental-paper.json")
-          data=json.loads(Path("portfolio-research-input.json").read_text())
-          assert data["research_only"] is True and data["trading_enabled"] is False
-          assert all(r["execution_allowed"] is False for r in data["rows"])
+          from portfolio_engine.paper.experimental import packets,select,require_paper
+          def load(p): return json.loads(Path(p).read_text())
+          prev=load("previous-paper/experimental-paper.json")
+          require_paper(prev)
+          batch=packets(load("portfolio-research-input.json"),load("experimental-hypotheses.json"),load("experimental-preflight.json"),load("experimental-direction-reviews.json"),prev["book"])
+          result=select(batch,prev.get("paper_selection",{}))
+          result.update(research_only=True,trading_enabled=False)
+          Path("experimental-paper-selection.json").write_text(json.dumps(result,ensure_ascii=False,allow_nan=False))
+          print("PAPER SELECTION",len(batch),result["status"],result.get("provider"),[r["ticker"] for r in result["selection"]["open"]],[r["ticker"] for r in result["selection"]["close"]],result.get("errors",[]))
+          PY
+      - name: Refresh directional candidate quotes (read only)
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,time
+          from pathlib import Path
+          from datetime import datetime,timezone
+          from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient,_decimal
+          candidates=json.loads(Path("experimental-hypotheses.json").read_text())
+          assert candidates["research_only"] and not candidates["trading_enabled"]
+          tickers=sorted({r["ticker"] for r in candidates["rows"] if r["hypothesis"] in ("LONG_RESEARCH","SHORT_RESEARCH") and r["ticker"]})
           previous=json.loads(Path("previous-paper/experimental-paper.json").read_text())
+          selection=json.loads(Path("experimental-paper-selection.json").read_text())
           assert previous["research_only"] is True and previous["trading_enabled"] is False
-          book=previous["book"]
-          assert Decimal(str(book["initial"]))==Decimal("100000")
-          assert not book["positions"] and not book["fills"], "Selection and mark accounting not enabled"
-          assert Decimal(str(book["cash"]))==Decimal("100000")
-          assert Decimal(str(book["equity"]))==Decimal("100000")
-          import hashlib
-          preflight=json.loads(Path("experimental-preflight.json").read_text())
-          assert preflight["research_only"] is True and preflight["trading_enabled"] is False
+          assert selection["research_only"] is True and selection["trading_enabled"] is False
+          priority=set(previous["book"]["positions"])|{v["ticker"] for v in selection["selection"]["open"]}
+          tickers=sorted(set(tickers)|priority,key=lambda t:(t in priority,t))
+          rows={}
+          started=time.monotonic()
+          try:
+              client=FinamReadOnlyClient.from_env()
+              client._timeout=5
+              session=client.authenticate()
+              for ticker in tickers:
+                  if time.monotonic()-started>180:
+                      rows[ticker]={"error":"time_budget"}
+                      continue
+                  symbol=ticker+"@MISX"
+                  try:
+                      response=client._request("GET",f"/v1/instruments/{symbol}/quotes/latest",token=session.access_token)
+                      q=response["quote"]
+                      if response["symbol"]!=symbol or q.get("symbol",symbol)!=symbol: raise ValueError("identity")
+                      stamp=datetime.fromisoformat(q["timestamp"])
+                      age=(datetime.now(timezone.utc)-stamp).total_seconds()
+                      row={"timestamp":stamp.isoformat(),"age_seconds":age}
+                      for field in ("last","bid","ask"):
+                          v=_decimal(q.get(field))
+                          row[field]=str(v) if v is not None and v.is_finite() and v>0 else None
+                      bid,ask=_decimal(row["bid"]),_decimal(row["ask"])
+                      row["fresh_two_sided_at_capture"]=bool(0<=age<=120 and bid and ask and 0<bid<=ask and ask/bid<=_decimal("1.005"))
+                      rows[ticker]=row
+                  except Exception as exc:
+                      rows[ticker]={"error":type(exc).__name__}
+                  time.sleep(.5)
+          except Exception as exc:
+              print("CANDIDATE AUTH",type(exc).__name__)
+          for t in tickers: rows.setdefault(t,{"error":"not_observed"})
+          Path("experimental-quotes.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,quotes=rows),allow_nan=False))
+          print("CANDIDATE QUOTES",len(tickers),sum("timestamp" in r for r in rows.values()),sum(bool(r.get("fresh_two_sided_at_capture")) for r in rows.values()))
+          PY
+      - name: Isolated indicative paper cycle
+        run: |
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from datetime import datetime,timezone
+          from collections import Counter
+          from portfolio_engine.paper.experimental import cycle,quote_at,require_paper
+          def load(p): return json.loads(Path(p).read_text())
+          p=Path("experimental-paper.json")
+          data=load("portfolio-research-input.json")
+          previous=load("previous-paper/experimental-paper.json")
+          preflight=load("experimental-preflight.json")
+          quotes=load("experimental-quotes.json")
+          selection=load("experimental-paper-selection.json")
+          for v in (data,previous,preflight,quotes,selection): require_paper(v)
+          assert all(r["execution_allowed"] is False for r in data["rows"])
+          now=datetime.now(timezone.utc)
+          # Quotes are collected after model inference. Recheck all timestamps at the virtual fill.
+          preflight["observed_at"]=now.isoformat()
+          for r in preflight["rows"]:
+              assert r["execution_allowed"] is False and r["virtual_fill_allowed"] is False
+              r["quote_pass"]=quote_at(quotes["quotes"].get(r["ticker"],{}),now) is not None
+              if not r["quote_pass"]: r["blocked"].append("fresh_two_sided_quote_missing")
+          Path("experimental-preflight.json").write_text(json.dumps(preflight,allow_nan=False))
+          book,decisions=cycle(previous["book"],preflight,quotes,selection["selection"],now)
           old={r["issuer_key"]:r for r in previous.get("pending_research",[])}
           pending=[]
           for r in preflight["rows"]:
-              assert r["execution_allowed"] is False and r["virtual_fill_allowed"] is False
+              if r["hypothesis"] not in ("LONG_RESEARCH","SHORT_RESEARCH"): continue
               key=hashlib.sha256(json.dumps([r["issuer_key"],r["ticker"],r["hypothesis"]],sort_keys=True).encode()).hexdigest()
               prior=old.get(r["issuer_key"],{})
               pending.append(dict(id=key,issuer_key=r["issuer_key"],ticker=r["ticker"],
-                  hypothesis=r["hypothesis"],status="research_pending",execution_allowed=False,
+                  hypothesis=r["hypothesis"],status="indicative_position" if r["ticker"] in book["positions"] else "research_pending",execution_allowed=False,
                   first_seen=prior["first_seen"] if prior.get("id")==key else preflight["observed_at"],
                   last_reviewed=preflight["observed_at"],blocked=r["blocked"]))
           assert len({r["issuer_key"] for r in pending})==len(pending)
           current={r["id"] for r in pending}
           cancelled=[dict(id=r["id"],issuer_key=r["issuer_key"],status="superseded_or_absent",
               at=preflight["observed_at"]) for r in old.values() if r["id"] not in current]
-          print("PENDING RESEARCH",len(pending),"SUPERSEDED",len(cancelled))
           p.write_text(json.dumps(dict(research_only=True,trading_enabled=False,
               pending_research=pending,cancelled_this_cycle=cancelled,
-              status="restored_empty_ledger",capital_assumption="100000 RUB virtual",
-              observed_at=data["observed_at"],book=book,
-              reasons=["experimental_selection_policy_pending"],
-              persistent=True,storage="previous_successful_run_artifact_30_day_retention"),ensure_ascii=False))
-          print("EXPERIMENTAL PAPER",len(book["positions"]),book["equity"])
+              status="indicative_paper_pilot",capital_assumption="100000 RUB virtual",
+              observed_at=now.isoformat(),book=book,paper_selection=selection,decisions=decisions,
+              limitations=["not_broker_execution","qualification_unverified","short_borrow_unverified_no_shorts","no_depth_exchange_fee_or_corporate_action_model"],
+              persistent=True,storage="previous_successful_run_artifact_30_day_retention"),ensure_ascii=False,allow_nan=False))
+          print("EXPERIMENTAL PREFLIGHT",len(preflight["rows"]),sum(r["quote_pass"] for r in preflight["rows"]),dict(Counter(v for r in preflight["rows"] for v in r["blocked"])))
+          print("PENDING RESEARCH",len(pending),"SUPERSEDED",len(cancelled))
+          print("PAPER DECISIONS",decisions)
+          print("EXPERIMENTAL PAPER",len(book["positions"]),book["equity"],"cash",book["cash"],"fills",len(book["fills"]),"stale",book["stale_marks"])
           PY
       - uses: actions/cache/save@v4
         with:
@@ -982,5 +1020,6 @@ jobs:
             experimental-direction-reviews.json
             experimental-instrument-probe.json
             experimental-listing-probe.json
+            experimental-paper-selection.json
           retention-days: 30
           if-no-files-found: error
