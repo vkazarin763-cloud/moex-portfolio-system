@@ -773,6 +773,50 @@ jobs:
           Path("experimental-quotes.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,quotes=rows),allow_nan=False))
           print("CANDIDATE QUOTES",len(tickers),sum("timestamp" in r for r in rows.values()),sum(bool(r.get("fresh_two_sided_at_capture")) for r in rows.values()))
           PY
+      - name: Read-only candidate instrument metadata probe
+        timeout-minutes: 3
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+          FINAM_ACCOUNT_ID: ${{ secrets.FINAM_ACCOUNT_ID }}
+        run: |
+          python - <<'PY'
+          import json,os,time
+          from pathlib import Path
+          from urllib.parse import quote,urlencode
+          from datetime import datetime,timezone
+          from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient,_decimal
+          h=json.loads(Path("experimental-hypotheses.json").read_text())
+          assert h["research_only"] is True and h["trading_enabled"] is False
+          candidates=[r for r in h["rows"] if r["hypothesis"] in ("LONG_RESEARCH","SHORT_RESEARCH")]
+          candidates.sort(key=lambda r:(r["ticker"]!="FIXR",not r.get("analyst_present"),r["ticker"]))
+          rows=[]
+          try:
+              client=FinamReadOnlyClient.from_env()
+              client._timeout=5
+              session=client.authenticate()
+              account=os.getenv("FINAM_ACCOUNT_ID") or (session.account_ids[0] if len(session.account_ids)==1 else "")
+              if account not in session.account_ids: raise ValueError("account_selection_required")
+              for r in candidates[:10]:
+                  symbol=r["ticker"]+"@MISX"
+                  row=dict(ticker=r["ticker"],symbol=symbol,gate_pass=False,execution_allowed=False)
+                  rows.append(row)
+                  try:
+                      base="/v1/assets/"+quote(symbol,safe="")
+                      query="?"+urlencode({"account_id":account})
+                      a=client._request("GET",base+query,token=session.access_token)
+                      p=client._request("GET",base+"/params"+query,token=session.access_token)
+                      lot=_decimal(a.get("lot_size"))
+                      identity=a.get("ticker")==r["ticker"] and a.get("mic")=="MISX"
+                      row.update(identity_match=identity,asset_type=a.get("type"),board=a.get("board"),isin=a.get("isin"),lot_size=str(lot) if lot is not None and lot.is_finite() and lot>0 else None,is_tradable=p.get("is_tradable") is True,asset_fields=sorted(a),parameter_fields=sorted(p),status="observed",observed_at=datetime.now(timezone.utc).isoformat())
+                  except Exception as exc:
+                      row.update(status="failed",error=type(exc).__name__)
+                  time.sleep(.25)
+          except Exception as exc:
+              print("INSTRUMENT PROBE AUTH",type(exc).__name__)
+          Path("experimental-instrument-probe.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,rows=rows),ensure_ascii=False,allow_nan=False))
+          print("INSTRUMENT PROBE",len(rows),[(r["ticker"],r["status"],r.get("identity_match"),r.get("lot_size"),r.get("is_tradable")) for r in rows])
+          print("INSTRUMENT SCHEMA",[(r["ticker"],r.get("asset_fields"),r.get("parameter_fields")) for r in rows[:1]])
+          PY
       - name: Experimental preflight decisions
         run: |
           python - <<'PY'
@@ -882,5 +926,6 @@ jobs:
             archive-replay-results.json
             direction-review-cache.json
             experimental-direction-reviews.json
+            experimental-instrument-probe.json
           retention-days: 30
           if-no-files-found: error
