@@ -159,7 +159,7 @@ def validate(data,batch):
     if seen!=set(expected): raise ValueError("Missing issuer")
     return out
 
-def call(batch,provider):
+def call(batch,provider,*,system=SYSTEM,validator=validate,structured=True):
     groq=provider=="groq"
     model=(os.getenv("GROQ_MODEL") or "qwen/qwen3.8-27b") if groq else (os.getenv("GIGACHAT_MODEL") or "GigaChat-2")
     if groq:
@@ -174,10 +174,10 @@ def call(batch,provider):
         token=response.json()["access_token"]
         url="https://api.giga.chat/v1/chat/completions"
     payload={"model":model,"temperature":0.1,"max_tokens":1100,
-             "messages":[{"role":"system","content":SYSTEM},{"role":"user","content":json.dumps(batch,ensure_ascii=False)}]}
+             "messages":[{"role":"system","content":system},{"role":"user","content":json.dumps(batch,ensure_ascii=False)}]}
     if groq:
         payload["response_format"]={"type":"json_object"}
-    else:
+    elif structured:
         # Official GigaChat v1 structured-output contract:
         # https://developers.sber.ru/docs/ru/gigachat/guides/structured-output
         hypothesis_schema={"type":"object","properties":{
@@ -191,6 +191,8 @@ def call(batch,provider):
         payload["response_format"]={"type":"json_schema","strict":True,
             "schema":{"type":"object","properties":{"reviews":{"type":"array","minItems":1,"maxItems":1,"items":review_schema}},
                       "required":["reviews"],"additionalProperties":False}}
+        payload["function_call"]="none"
+    if not groq:
         payload["function_call"]="none"
     r=requests.post(url,headers={"Authorization":"Bearer "+token},json=payload,timeout=75,allow_redirects=False)
     print("SYNTHESIS_HTTP",provider,r.status_code)
@@ -217,7 +219,7 @@ def call(batch,provider):
         print("SYNTHESIS_JSON_DIAGNOSTIC",provider,json.dumps({"length":len(raw),"starts_object":raw.startswith("{"),"ends_object":raw.endswith("}"),"error_position":exc.pos,"finish_reason":reason}))
         raise
     try:
-        return validate(parsed,batch),model
+        return validator(parsed,batch),model
     except ValueError as exc:
         print("SYNTHESIS_VALIDATION",provider,str(exc))
         raise
