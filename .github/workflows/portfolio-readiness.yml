@@ -18,11 +18,11 @@ jobs:
   linked:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 26
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dda2145cc9ce8bef96ddb41f57291791f16cb0a9
+          ref: 632b6c5e677dca0d1a6af1b4ac2b11f4c3232ce6
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -839,8 +839,8 @@ jobs:
           print("BROKER DIRECTION GATE",len(rows),sum(r["broker_direction_pass"] for r in rows),dict(Counter(r["hypothesis"] for r in rows if r["broker_direction_pass"])))
           print("INDICATIVE PAPER CANDIDATES",sum(r["paper_research_allowed"] for r in rows))
           PY
-      - name: Select small indicative paper cohort
-        timeout-minutes: 4
+      - name: Review dynamic virtual portfolio in batches
+        timeout-minutes: 10
         env:
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -850,7 +850,7 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          from portfolio_engine.paper.experimental import packets,select,require_paper
+          from portfolio_engine.paper.experimental import packets,select_batches,require_paper
           def load(p): return json.loads(Path(p).read_text())
           prev=load("previous-paper/experimental-paper.json")
           require_paper(prev)
@@ -858,29 +858,39 @@ jobs:
           from datetime import datetime,timezone,timedelta
           from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
           held=[r for r in batch if r["held"]]
+          import time
           news_status="not_needed"
           if held:
+              for row in held:
+                  row["recent_news_status"]="unavailable"
               try:
                   client=FinamReadOnlyClient.from_env()
                   client._timeout=5
                   client.authenticate()
                   now=datetime.now(timezone.utc)
-                  events=client.get_all_news_history(now-timedelta(days=3),now,symbols=tuple(r["ticker"]+"@MISX" for r in held),page_size=50,max_pages=3)
-                  for row in held:
-                      matched=[e for e in events if row["ticker"]+"@MISX" in e.symbols or row["ticker"] in e.symbols]
-                      row["recent_news"]=[dict(id=e.news_id,version=e.version,source=e.source[:80],title=e.title[:180],excerpt=e.text[:220],published_at=e.published_at.isoformat(),deleted=e.deleted) for e in matched if e.published_at and e.published_at<=now][:2]
-                      row["recent_news_status"]="bounded_history_complete"
-                  news_status="complete"
+                  deadline=time.monotonic()+60
+                  for i in range(0,len(held),8):
+                      if time.monotonic()>=deadline:
+                          break
+                      group=held[i:i+8]
+                      try:
+                          events=client.get_all_news_history(now-timedelta(days=3),now,symbols=tuple(r["ticker"]+"@MISX" for r in group),page_size=50,max_pages=3)
+                          for row in group:
+                              matched=[e for e in events if row["ticker"]+"@MISX" in e.symbols or row["ticker"] in e.symbols]
+                              row["recent_news"]=[dict(id=e.news_id,version=e.version,source=e.source[:80],title=e.title[:180],excerpt=e.text[:220],published_at=e.published_at.isoformat(),deleted=e.deleted) for e in matched if e.published_at and e.published_at<=now][:2]
+                              row["recent_news_status"]="bounded_history_complete"
+                      except Exception as exc:
+                          print("NEWS BATCH",type(exc).__name__)
+                  news_status="complete" if all(r["recent_news_status"]=="bounded_history_complete" for r in held) else "partial_or_unavailable"
               except Exception as exc:
                   news_status=type(exc).__name__
-                  for row in held:
-                      row["recent_news_status"]="unavailable"
           Path("experimental-held-news.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,status=news_status,rows=[dict(ticker=r["ticker"],status=r.get("recent_news_status"),events=r.get("recent_news",[])) for r in held]),ensure_ascii=False))
           print("HELD NEWS",news_status,len(held),sum(len(r.get("recent_news",[])) for r in held))
-          result=select(batch,prev.get("paper_selection",{}))
+          result=select_batches(batch,prev.get("paper_selection",{}))
+          print("BATCH COVERAGE",len(result["reviewed_tickers"]),len(result["deferred_tickers"]),len(result["batches"]))
           result.update(research_only=True,trading_enabled=False)
           Path("experimental-paper-selection.json").write_text(json.dumps(result,ensure_ascii=False,allow_nan=False))
-          print("PAPER SELECTION",len(batch),result["status"],result.get("provider"),[r["ticker"] for r in result["selection"]["open"]],[r["ticker"] for r in result["selection"]["close"]],result.get("errors",[]))
+          print("PAPER SELECTION",len(batch),result["status"],[v.get("provider") for v in result["batches"]],[r["ticker"] for r in result["selection"]["open"]],[r["ticker"] for r in result["selection"]["close"]],result.get("errors",[]))
           PY
       - name: Refresh directional candidate quotes (read only)
         env:
