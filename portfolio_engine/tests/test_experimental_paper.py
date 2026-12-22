@@ -3,7 +3,7 @@ from decimal import Decimal as D
 import unittest
 
 from portfolio_engine.paper.book import initial
-from portfolio_engine.paper.experimental import cycle, validate_selection, packets, select_batches
+from portfolio_engine.paper.experimental import cycle, validate_selection, packets, select_batches, financial_counterpoints
 from unittest.mock import patch
 
 NOW=datetime(2026,12,22,10,0,tzinfo=timezone.utc)
@@ -154,6 +154,13 @@ class PilotTests(unittest.TestCase):
         self.assertGreater(D(result["cash"]),D("100000"))
         self.assertGreaterEqual(D(result["available_cash"]),0)
         self.assertEqual(decisions[-1]["status"],"lot_exceeds_pilot_budget")
+
+    def test_financial_counterpoints(self):
+        flags=financial_counterpoints({"net_income":"10","fcf":"-2","netdebt_ebitda":"0.21"},"SHORT")
+        self.assertIn("positive_profit_negative_fcf_check_capex_and_working_capital",flags)
+        self.assertIn("low_nonnegative_net_debt_to_ebitda_counterpoint_to_debt_thesis",flags)
+        self.assertEqual(financial_counterpoints({"netdebt_ebitda":"NaN","fcf":None},"SHORT"),[])
+        self.assertIn("negative_net_debt_positive_leverage_check_period_and_ebitda_sign",financial_counterpoints({"net_debt":-1,"netdebt_ebitda":2},"SHORT"))
 
 if __name__=="__main__":
     unittest.main()
