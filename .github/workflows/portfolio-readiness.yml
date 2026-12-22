@@ -2,7 +2,8 @@ name: Portfolio readiness
 on:
   workflow_dispatch:
   schedule:
-    - cron: '21 8,11,14 * * 1-5'
+    - cron: '21 8,11 * * 1-5'
+    - cron: '21 14 * * 1-5'
   push:
     branches: [main]
     paths:
@@ -1001,3 +1002,35 @@ jobs:
             experimental-paper-selection.json
           retention-days: 30
           if-no-files-found: error
+      - name: Send evening virtual portfolio summary
+        if: github.event_name == 'schedule' && github.event.schedule == '21 14 * * 1-5' && success()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python - <<'PY'
+          import json, os, requests
+          from pathlib import Path
+          from datetime import datetime, timezone, timedelta
+          from decimal import Decimal
+          now=datetime.now(timezone(timedelta(hours=3)))
+          d=json.loads(Path("experimental-paper.json").read_text())
+          assert d["research_only"] is True and d["trading_enabled"] is False
+          b=d["book"]
+          pnl=Decimal(str(b["equity"]))-Decimal(str(b["initial"]))
+          stale=b.get("stale_marks",[])
+          message="📊 MOEX PORTFOLIO | Виртуальный\n"
+          message+=f"Капитал: {Decimal(str(b['equity'])):.2f} ₽\nPnL: {pnl:+.2f} ₽\nСвободные средства: {Decimal(str(b['cash'])):.2f} ₽\n"
+          message+=f"Позиции: {len(b['positions'])} LONG / 0 SHORT\n"+", ".join(sorted(b["positions"]))+"\n"
+          message+=f"Макс. просадка (модель): {b.get('max_drawdown','н/д')}\n"
+          message+="Решения цикла: "+(", ".join(x["ticker"]+": "+x["status"] for x in d["decisions"]) or "Без сделок")+"\n"
+          message+="Устаревшие оценки: "+(", ".join(stale) or "нет")+"\nРеальная торговля отключена."
+          try:
+              token=os.environ["TELEGRAM_BOT_TOKEN"]
+              chat=os.environ["TELEGRAM_CHAT_ID"]
+              if not token or not chat: raise ValueError("missing configuration")
+              response=requests.post("https://api.telegram.org/bot"+token+"/sendMessage",json={"chat_id":chat,"text":message},timeout=20)
+              print("TELEGRAM SUMMARY",response.status_code, bool(response.ok and response.json().get("ok")))
+          except Exception as exc:
+              print("TELEGRAM SUMMARY failed",type(exc).__name__)
+          PY
