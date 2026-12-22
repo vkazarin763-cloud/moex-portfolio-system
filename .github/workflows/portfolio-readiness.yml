@@ -824,6 +824,30 @@ jobs:
           print("INSTRUMENT COVERAGE",len(candidates),sum(r.get("status")=="observed" for r in rows),sum((r.get("longable") or {}).get("value")=="AVAILABLE" for r in rows),sum((r.get("shortable") or {}).get("value")=="AVAILABLE" for r in rows))
           print("INSTRUMENT SCHEMA",[(r["ticker"],r.get("asset_fields"),r.get("parameter_fields")) for r in rows[:1]])
           PY
+      - name: Public MOEX listing metadata diagnostic
+        timeout-minutes: 2
+        run: |
+          python - <<'PY'
+          import json,requests
+          from pathlib import Path
+          from datetime import datetime,timezone
+          data=json.loads(Path("experimental-instrument-probe.json").read_text())
+          assert data["research_only"] is True and data["trading_enabled"] is False
+          rows=[]
+          try:
+              response=requests.get("https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities.json",params={"iss.meta":"off","iss.only":"securities","securities.columns":"SECID,ISIN,LISTLEVEL,BOARDID,LOTSIZE","iss.dp":"comma"},timeout=(8,25))
+              response.raise_for_status()
+              table=response.json()["securities"]
+              index={v["SECID"]:v for v in (dict(zip(table["columns"],x)) for x in table["data"])}
+              for r in data["rows"]:
+                  m=index.get(r["ticker"],{})
+                  match=bool(r.get("isin") and r["isin"]==m.get("ISIN") and m.get("BOARDID")=="TQBR")
+                  rows.append(dict(ticker=r["ticker"],identity_match=match,listing_level=m.get("LISTLEVEL") if match else None,listing_observed=match and m.get("LISTLEVEL") in (1,2,3),nonqualified_confirmed=False,execution_allowed=False))
+          except Exception as exc:
+              print("MOEX LISTING ERROR",type(exc).__name__)
+          Path("experimental-listing-probe.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,observed_at=datetime.now(timezone.utc).isoformat(),rows=rows)))
+          print("MOEX LISTING COVERAGE",len(data["rows"]),len(rows),sum(r["listing_observed"] for r in rows))
+          PY
       - name: Experimental preflight decisions
         run: |
           python - <<'PY'
@@ -946,5 +970,6 @@ jobs:
             direction-review-cache.json
             experimental-direction-reviews.json
             experimental-instrument-probe.json
+            experimental-listing-probe.json
           retention-days: 30
           if-no-files-found: error
