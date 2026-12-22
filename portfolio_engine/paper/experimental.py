@@ -118,7 +118,7 @@ def packets(data, hypotheses, preflight, direction, book):
                          qualification="not_verified; virtual observation only"))
     return rows
 
-def select_batches(rows, previous, *, budget_seconds=300):
+def select_batches(rows, previous, *, budget_seconds=300, paced=False):
     """Bound each prompt, not the portfolio. Preserve failed/deferred work for the next cycle."""
     import time
     from datetime import timezone
@@ -138,6 +138,8 @@ def select_batches(rows, previous, *, budget_seconds=300):
     cached={v["packet_sha256"]:v for v in previous.get("batches",[]) if v.get("status") in ("completed","cached")}
     result=dict(selection={"open":[],"close":[]},batches=[],deferred_tickers=[],reviewed_tickers=[],errors=[])
     deadline=time.monotonic()+budget_seconds
+    from .groq_pacing import GroqPacer
+    pacer=GroqPacer(deadline) if paced else None
     while any(queues):
         for queue in queues:
             if not queue:
@@ -147,7 +149,7 @@ def select_batches(rows, previous, *, budget_seconds=300):
             if time.monotonic()>=deadline:
                 result["deferred_tickers"].extend(r["ticker"] for r in batch)
                 continue
-            decision=select(batch,cached.get(digest,{}))
+            decision=select(batch,cached.get(digest,{}),pacer=pacer) if pacer else select(batch,cached.get(digest,{}))
             result["batches"].append(decision)
             result["errors"].extend(decision.get("errors",[]))
             if decision["status"] not in ("completed","cached"):
@@ -158,9 +160,11 @@ def select_batches(rows, previous, *, budget_seconds=300):
                 result["selection"][action].extend(decision["selection"][action])
     validate_selection(result["selection"],rows)
     result["status"]=("partial" if result["reviewed_tickers"] else "unavailable") if result["deferred_tickers"] else ("completed" if rows else "no_candidates")
+    if pacer:
+        result["groq_pacing"]=pacer.summary()
     return result
 
-def select(batch, previous):
+def select(batch, previous, *, pacer=None):
     from ..fundamentals import issuer_analyst_research as ai
     import os
     from requests import RequestException
@@ -177,15 +181,33 @@ def select(batch, previous):
     for provider,secret in (("groq","GROQ_API_KEY"),("gigachat","GIGACHAT_CREDENTIALS")):
         if not os.getenv(secret):
             continue
-        try:
-            selection,model = ai.call(batch,provider,system=SYSTEM,validator=validate_selection,structured=False)
-            return {**result,"status":"completed","provider":provider,"model":model,"selection":selection,"errors":errors}
-        except ai.ProviderModeration:
-            errors.append([provider,"moderation_or_policy_rejection"])
+        if pacer and provider=="gigachat" and pacer.clock()+100>pacer.deadline:
+            errors.append([provider,"analysis_budget"])
             break
-        except (ai.ProviderRateLimit,ai.ProviderFailure,RequestException,ValueError,TypeError,KeyError,IndexError,AttributeError) as exc:
-            errors.append([provider,type(exc).__name__])
+        attempts=2 if pacer and provider=="groq" else 1
+        for attempt in range(attempts):
+            kwargs={}
+            if pacer and provider=="groq":
+                if not pacer.before():
+                    errors.append([provider,"pacing_budget"])
+                    break
+                kwargs["on_limits"]=pacer.observe
+            try:
+                selection,model = ai.call(batch,provider,system=SYSTEM,validator=validate_selection,structured=False,**kwargs)
+                return {**result,"status":"completed","provider":provider,"model":model,"selection":selection,"errors":errors}
+            except ai.ProviderModeration:
+                errors.append([provider,"moderation_or_policy_rejection"])
+                return {**result,"status":"unavailable","errors":errors}
+            except ai.ProviderRateLimit as exc:
+                errors.append([provider,type(exc).__name__])
+                if attempt+1<attempts:
+                    continue
+                break
+            except (ai.ProviderFailure,RequestException,ValueError,TypeError,KeyError,IndexError,AttributeError) as exc:
+                errors.append([provider,type(exc).__name__])
+                break
     return {**result,"status":"unavailable","errors":errors}
+
 
 def quote_at(q, now, *, max_age_seconds=120):
     try:
