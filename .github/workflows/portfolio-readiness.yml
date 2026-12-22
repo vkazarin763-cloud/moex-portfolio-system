@@ -18,11 +18,11 @@ jobs:
   linked:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 26
+    timeout-minutes: 29
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: b20e47d0a23057ca5e722a7ce56c4c13bd8a1ac9
+          ref: 6c291ca833a7f4ac756688eae84e57f8435a3169
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -904,6 +904,7 @@ jobs:
                   news_status=type(exc).__name__
           Path("experimental-held-news.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,status=news_status,rows=[dict(ticker=r["ticker"],status=r.get("recent_news_status"),events=r.get("recent_news",[])) for r in held]),ensure_ascii=False))
           print("HELD NEWS",news_status,len(held),sum(len(r.get("recent_news",[])) for r in held))
+          Path("experimental-advisory-input.json").write_text(json.dumps(batch,ensure_ascii=False,allow_nan=False))
           result=select_batches(batch,prev.get("paper_selection",{}))
           print("BATCH COVERAGE",len(result["reviewed_tickers"]),len(result["deferred_tickers"]),len(result["batches"]))
           result.update(research_only=True,trading_enabled=False)
@@ -1089,6 +1090,24 @@ jobs:
             analyst-cache.json
             critic-cache.json
           key: portfolio-readiness-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Advisory second opinion (paper only)
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
+        run: |
+          export REQUESTS_CA_BUNDLE="$RUNNER_TEMP/portfolio-public.pem"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from datetime import datetime,timezone
+          from portfolio_engine.paper.advisory_review import review
+          def load(p): return json.loads(Path(p).read_text())
+          previous=Path("previous-paper/experimental-advisory-review.json")
+          result=review(load("experimental-advisory-input.json"),load("experimental-paper-selection.json"),load(previous) if previous.exists() else {},datetime.now(timezone.utc))
+          Path("experimental-advisory-review.json").write_text(json.dumps(result,ensure_ascii=False,allow_nan=False))
+          print("ADVISORY REVIEW",result["status"],[(r["ticker"],r["verdict"],r["independence_confirmed"],r["reason"],r["check"]) for r in result["reviews"]],"pending",result["pending"],"error",result.get("error"))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: linked-readiness
@@ -1115,6 +1134,7 @@ jobs:
             experimental-instrument-probe.json
             experimental-listing-probe.json
             experimental-paper-selection.json
+            experimental-advisory-review.json
             experimental-held-news.json
           retention-days: 30
           if-no-files-found: error
