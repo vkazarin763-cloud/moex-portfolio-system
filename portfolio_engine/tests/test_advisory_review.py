@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from unittest import TestCase
 from unittest.mock import patch
-from portfolio_engine.paper.advisory_review import review, validate_review
+from portfolio_engine.paper.advisory_review import review, validate_review, response_schema
 
 NOW=datetime(2026,12,22,tzinfo=timezone.utc)
 def envelope(**kw):
@@ -41,3 +41,16 @@ class AdvisoryTests(TestCase):
         self.assertEqual(result["pending"],["A"])
         self.assertEqual(result["latest"],{})
         self.assertFalse(result["trading_enabled"])
+
+    def test_schema_exact_batch(self):
+        schema=response_schema([row("A"),row("B")])
+        reviews=schema["properties"]["reviews"]
+        self.assertEqual((reviews["minItems"],reviews["maxItems"]),(2,2))
+        self.assertEqual(reviews["items"]["properties"]["ticker"]["enum"],["A","B"])
+        self.assertFalse(reviews["items"]["additionalProperties"])
+    @patch.dict("os.environ",{"GIGACHAT_CREDENTIALS":"test"})
+    @patch("portfolio_engine.fundamentals.issuer_analyst_research.call",return_value=([answer("A")],"test"))
+    def test_schema_sent_to_provider(self,call):
+        result=review([row("A")],envelope(batches=[]),{},NOW)
+        self.assertEqual(result["status"],"complete")
+        self.assertEqual(call.call_args.kwargs["response_schema"],response_schema([row("A")]))
