@@ -206,6 +206,15 @@ def call(batch,provider,*,system=SYSTEM,validator=validate,structured=True):
     d=r.json()
     usage=d.get("usage") or {}
     print("SYNTHESIS_USAGE",provider,json.dumps(pick(usage,("prompt_tokens","completion_tokens","total_tokens"))))
+    # Record reported usage even if subsequent JSON validation fails.
+    usage_path=os.getenv("PORTFOLIO_USAGE_FILE")
+    total=usage.get("total_tokens")
+    if usage_path and type(total) is int and total>=0:
+        try:
+            with open(usage_path,"a",encoding="utf-8") as stream:
+                stream.write(json.dumps({"provider":provider,"total_tokens":total})+"\n")
+        except OSError as exc:
+            print("USAGE_RECORD_FAILED",type(exc).__name__)
     choice=d["choices"][0]
     reason=choice.get("finish_reason")
     if reason in ("blacklist","content_filter","safety"): raise ProviderModeration()
