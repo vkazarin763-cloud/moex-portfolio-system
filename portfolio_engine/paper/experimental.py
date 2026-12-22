@@ -187,12 +187,12 @@ def select(batch, previous):
             errors.append([provider,type(exc).__name__])
     return {**result,"status":"unavailable","errors":errors}
 
-def quote_at(q, now):
+def quote_at(q, now, *, max_age_seconds=120):
     try:
         stamp = datetime.fromisoformat(q["timestamp"])
         age = (now-stamp).total_seconds()
         bid, ask = D(q["bid"]), D(q["ask"])
-        if 0 <= age <= 120 and bid.is_finite() and ask.is_finite() and 0 < bid <= ask and ask/bid <= D("1.005"):
+        if 0 <= age <= max_age_seconds and bid.is_finite() and ask.is_finite() and 0 < bid <= ask and ask/bid <= D("1.005"):
             return bid, ask, stamp.isoformat()
     except (ValueError, TypeError, KeyError, ArithmeticError):
         pass
@@ -226,12 +226,23 @@ def cycle(previous, preflight, quotes, selection, now):
     def mark_positions():
         stale=[]
         for t,p in b["positions"].items():
-            q=quote_at(qmap.get(t,{}),now)
+            row=qmap.get(t,{})
+            execution_quote=quote_at(row,now)
+            q=execution_quote or (quote_at(row,now,max_age_seconds=300) if p["qty"]>0 else None)
             if q:
-                p.update(mark=str(q[0] if p["qty"]>0 else q[1]),mark_at=q[2],mark_fresh=True)
-            else:
-                p["mark_fresh"]=False
-                stale.append(t)
+                # A delayed LONG valuation is not an executable quote.
+                # Never replace a newer accepted mark with an older observation.
+                try:
+                    newer_or_equal=datetime.fromisoformat(q[2])>=datetime.fromisoformat(p["mark_at"])
+                except (KeyError,ValueError,TypeError):
+                    newer_or_equal=False
+                if newer_or_equal:
+                    p.update(mark=str(q[0] if p["qty"]>0 else q[1]),mark_at=q[2],mark_fresh=True,
+                             mark_quality="execution_fresh" if execution_quote else "valuation_only")
+                    continue
+            p["mark_fresh"]=False
+            p["mark_quality"]="stale"
+            stale.append(t)
         return stale
     def short_liability():
         return sum((-p["qty"]*D(p["mark"]) for p in b["positions"].values() if p["qty"]<0),D(0))
@@ -335,7 +346,7 @@ def cycle(previous, preflight, quotes, selection, now):
     b.update(last=now.isoformat(),equity=str(equity),unrealized=str(unrealized),net_realized=str(net),
              drawdown=str(equity/D(b["peak"])-1),performance=str(equity/D(b["initial"])-1),
              turnover_ratio=str(D(b["turnover"])/D(b["initial"])),valuation_complete=not stale,
-             stale_marks=stale,indicative=True,available_cash=str(free),short_liability=str(short_liability()),
+             stale_marks=stale,delayed_long_marks=sorted(t for t,p in b["positions"].items() if p.get("mark_quality")=="valuation_only"),indicative=True,available_cash=str(free),short_liability=str(short_liability()),
              short_reserved_cash=str(reserved_cash()),stale_short_extra_reserve=str(reserved_cash()-2*short_liability()),reserve_deficit=free<0,
              short_apr_assumption=str(SHORT_APR),
              cost_assumption="buy 0%, sell 0.28%; short modeled 13% APR elapsed time; full notional own collateral; stale short liability stressed 1.5x for reserve, no entries if stale mark older than 24h; actual borrow, exchange fees, depth, extra slippage and corporate actions not modeled")
