@@ -974,6 +974,28 @@ jobs:
               print("CANDIDATE AUTH",type(exc).__name__)
           for t in tickers: rows.setdefault(t,{"error":"not_observed"})
           Path("experimental-quotes.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,quotes=rows),allow_nan=False))
+          from collections import Counter
+          def quote_diagnostics(row,now):
+              if row.get("error"): return [row["error"]]
+              flags=[]
+              try:
+                  age=(now-datetime.fromisoformat(row["timestamp"])).total_seconds()
+                  if age<0: flags.append("future_timestamp")
+                  elif age>120: flags.append("stale_timestamp")
+              except (KeyError,ValueError,TypeError): flags.append("invalid_timestamp")
+              bid,ask=_decimal(row.get("bid")),_decimal(row.get("ask"))
+              if bid is None or not bid.is_finite() or bid<=0: flags.append("missing_or_invalid_bid")
+              if ask is None or not ask.is_finite() or ask<=0: flags.append("missing_or_invalid_ask")
+              if not any("bid" in x or "ask" in x for x in flags):
+                  if ask<bid: flags.append("crossed_book")
+                  elif ask/bid>_decimal("1.005"): flags.append("spread_above_0.5pct")
+              return flags or ["valid"]
+          now=datetime.now(timezone.utc)
+          for ticker,row in rows.items():
+              row["diagnostics"]=quote_diagnostics(row,now)
+          Path("experimental-quotes.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,quotes=rows),allow_nan=False))
+          print("QUOTE DIAGNOSTICS",dict(Counter(flag for row in rows.values() for flag in row["diagnostics"])))
+          print("PRIORITY QUOTE DIAGNOSTICS",[(t,rows[t]["diagnostics"],rows[t].get("age_seconds"),rows[t].get("bid"),rows[t].get("ask")) for t in sorted(priority) if rows[t]["diagnostics"]!=["valid"]])
           print("CANDIDATE QUOTES",len(tickers),sum("timestamp" in r for r in rows.values()),sum(bool(r.get("fresh_two_sided_at_capture")) for r in rows.values()))
           PY
       - name: Isolated indicative paper cycle
