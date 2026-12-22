@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6c291ca833a7f4ac756688eae84e57f8435a3169
+          ref: 1ba1048461cdf3559448f159ef93a32d3aec34db
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install requests openpyxl
-      - run: python -m unittest portfolio_engine.tests.test_linked_cycle portfolio_engine.tests.test_archive_replay_queue portfolio_engine.tests.test_experimental_paper
+      - run: python -m unittest portfolio_engine.tests.test_linked_cycle portfolio_engine.tests.test_archive_replay_queue portfolio_engine.tests.test_experimental_paper portfolio_engine.tests.test_advisory_review
       - id: latest
         env:
           GH_TOKEN: ${{ github.token }}
