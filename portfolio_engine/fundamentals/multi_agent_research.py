@@ -49,7 +49,7 @@ def validate_review(obj,items):
     if seen!=expected: raise ValueError("Incomplete critique")
     return obj["reviews"]
 
-def critic(items, *, structured=True):
+def critic(items, *, structured=True, system=SYSTEM, validator=validate_review):
     # Different provider from the observed Groq author. No retry through another provider on rejection.
     auth=requests.post("https://ngw.devices.sberbank.ru:9443/api/v2/oauth",headers={
         "Authorization":"Basic "+os.environ["GIGACHAT_CREDENTIALS"],"RqUID":str(uuid.uuid4())},
@@ -62,7 +62,7 @@ def critic(items, *, structured=True):
       "reason":{"type":"string"},"required_evidence":{"type":"string"}},"required":["id","verdict","reason","required_evidence"],"additionalProperties":False}}},
       "required":["reviews"],"additionalProperties":False}
     payload={"model":model,"temperature":0.1,"max_tokens":2200,
-      "messages":[{"role":"system","content":SYSTEM},{"role":"user","content":json.dumps(items,ensure_ascii=False)}],
+      "messages":[{"role":"system","content":system},{"role":"user","content":json.dumps(items,ensure_ascii=False)}],
       "response_format":{"type":"json_schema","strict":True,"schema":schema},"function_call":"none"}
     if not structured: payload.pop("response_format")
     r=requests.post("https://api.giga.chat/v1/chat/completions",headers={"Authorization":"Bearer "+auth.json()["access_token"]},json=payload,timeout=90,allow_redirects=False)
@@ -79,7 +79,7 @@ def critic(items, *, structured=True):
     except json.JSONDecodeError as exc:
         print("CRITIC_JSON_DIAGNOSTIC",json.dumps({"length":len(raw),"starts_object":raw.startswith("{"),"ends_object":raw.endswith("}"),"error_position":exc.pos}),flush=True)
         raise
-    return validate_review(parsed,items),"completed"
+    return validator(parsed,items),"completed"
 
 def main():
     u,uh=load("unified_fundamental_coverage.json")
