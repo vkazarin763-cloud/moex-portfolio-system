@@ -1,0 +1,74 @@
+name: Control Center research sync
+on:
+  workflow_run:
+    workflows: ["MOEX paper observation 2026-27"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: control-center-research-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sync latest successful paper snapshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUPABASE_KEY: ${{ secrets.CC_RESEARCH_SYNC_KEY }}
+          SUPABASE_URL: https://hbvyrznthzpstutcriuw.supabase.co
+        run: |
+          python - <<'PY'
+          import os, json, io, zipfile, subprocess, datetime, urllib.request, urllib.parse
+          key = os.environ['SUPABASE_KEY']
+          if not key:
+              raise SystemExit('CC_RESEARCH_SYNC_KEY is not configured')
+          repo = os.environ['GITHUB_REPOSITORY']
+          def gh(path):
+              return subprocess.check_output(['gh','api',path])
+          def rest(method, query, payload=None):
+              req = urllib.request.Request(os.environ['SUPABASE_URL']+'/rest/v1/cc_research_daily'+query,
+                  data=json.dumps(payload,allow_nan=False).encode() if payload is not None else None,
+                  headers={'apikey':key,'Authorization':'Bearer '+key,'Content-Type':'application/json','Prefer':'return=minimal'},method=method)
+              with urllib.request.urlopen(req,timeout=20) as res:
+                  return res.read()
+          day = datetime.date(2026,12,21)
+          end = min(datetime.date(2027,1,5),datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).date())
+          while day <= end:
+              d = day.isoformat()
+              day += datetime.timedelta(days=1)
+              name = 'paper-v1-'+d
+              artifacts = json.loads(gh(f'repos/{repo}/actions/artifacts?name={name}&per_page=100'))['artifacts']
+              candidates = sorted((a for a in artifacts if not a['expired'] and a['name']==name and a.get('workflow_run',{}).get('head_branch')=='main'),key=lambda a:a['created_at'],reverse=True)
+              for a in candidates:
+                  run = str(a['workflow_run']['id'])
+                  meta = json.loads(gh(f'repos/{repo}/actions/runs/{run}'))
+                  if meta['path'].split('@')[0] != '.github/workflows/moex-watch.yml' or meta['conclusion'] != 'success':
+                      continue
+                  with zipfile.ZipFile(io.BytesIO(gh(f"repos/{repo}/actions/artifacts/{a['id']}/zip"))) as z:
+                      if z.getinfo('state.json').file_size > 2000000:
+                          raise ValueError('Snapshot too large')
+                      s = json.loads(z.read('state.json'))
+                  if s['kind']!='PAPER' or s['day']!=d or s['status'] not in ('FINAL','INTRADAY','INCOMPLETE','ERROR','OFF'):
+                      raise ValueError('Invalid snapshot')
+                  if str(s['history'][-1]['run']) != run:
+                      raise ValueError('Run mismatch')
+                  cut = datetime.datetime.fromisoformat(s['cut'])
+                  if cut.date().isoformat()!=d or cut.tzinfo is None:
+                      raise ValueError('Invalid timestamp')
+                  existing = json.loads(rest('GET','?day=eq.'+d+'&select=snapshot_at'))
+                  if existing and datetime.datetime.fromisoformat(existing[0]['snapshot_at']) >= cut:
+                      break
+                  row = dict(day=d,snapshot_at=s['cut'],source_run=run,status=s['status'],payload=s)
+                  if existing:
+                      rest('PATCH','?day=eq.'+d+'&snapshot_at=lt.'+urllib.parse.quote(s['cut'],safe=''),row)
+                  else:
+                      rest('POST','',row)
+                  print('Synced',d,run)
+                  break
+          PY
