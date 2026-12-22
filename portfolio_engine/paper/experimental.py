@@ -60,6 +60,7 @@ def packets(data, hypotheses, preflight, direction, book):
         news = x.get("news_status", "not_assessed")
         allowed = (t not in held and k not in issuers and len(held) < MAX_POSITIONS
                    and g.get("hypothesis") == "LONG_RESEARCH"
+                   and g.get("paper_research_allowed") is True
                    and g.get("broker_direction_pass") is True and g.get("listing_pass") is True
                    and news != "event_watch" and verdict != "reject")
         if not allowed and t not in held:
@@ -73,6 +74,7 @@ def packets(data, hypotheses, preflight, direction, book):
                          cash_flow_sign=m.get("cash_flow_sign"), source_flags=m.get("reasons", []),
                          financial_facts=author.get("facts", []), analyst_hypotheses=author.get("hypotheses", []),
                          financial_source=author.get("source"), independent_verdict=verdict,
+                         position_thesis=held[t].get("reason") if t in held else None,
                          qualification="not_verified; virtual observation only"))
     return rows
 
@@ -142,7 +144,7 @@ def cycle(previous, preflight, quotes, selection, now):
         g = gates.get(t,{})
         q = quote_at(qmap.get(t,{}),now)
         # Conservative close: current identity and broker checks; no automatic liquidation on data loss.
-        if not p or not q or not g.get("listing_pass") or not g.get("broker_direction_pass"):
+        if not p or not q or not g.get("listing_pass") or not g.get("broker_identity_pass"):
             decisions.append(dict(ticker=t,status="close_deferred"))
             continue
         bid,ask,stamp = q
