@@ -869,6 +869,11 @@ jobs:
           assert instruments["research_only"] is True and instruments["trading_enabled"] is False
           assert len({v["ticker"] for v in instruments["rows"]})==len(instruments["rows"])
           metadata={v["ticker"]:v for v in instruments["rows"]}
+          listing=json.loads(Path("experimental-listing-probe.json").read_text())
+          assert listing["research_only"] is True and listing["trading_enabled"] is False
+          assert len({v["ticker"] for v in listing["rows"]})==len(listing["rows"])
+          listing_by_ticker={v["ticker"]:v for v in listing["rows"]}
+          listing_age=(now-datetime.fromisoformat(listing["observed_at"])).total_seconds()
           rows=[]
           for r in h["rows"]:
               if r["hypothesis"] not in ("LONG_RESEARCH","SHORT_RESEARCH"): continue
@@ -891,10 +896,14 @@ jobs:
                   broker_pass=(0<=age<=600 and m["status"]=="observed" and m["symbol"]==t+"@MISX" and m["asset_type"]=="EQUITIES" and m["board"]=="TQBR" and m["quote_currency"]=="RUB" and all(m.get(k) is True for k in ("identity_match","account_match","account_symbol_match","lot_match","is_tradable")) and availability["value"]=="AVAILABLE" and availability["halted_days"]==0)
               except (KeyError,ValueError,TypeError,ArithmeticError): broker_pass=False
               if not broker_pass: reasons.append("broker_direction_unconfirmed")
+              l=listing_by_ticker.get(t,{})
+              listing_pass=0<=listing_age<=600 and l.get("identity_match") is True and l.get("listing_observed") is True and l.get("listing_level") in (1,2,3)
+              if not listing_pass: reasons.append("listing_identity_or_level_unconfirmed")
               reasons.append("nonqualified_eligibility_pending")
               if r["hypothesis"]=="SHORT_RESEARCH": reasons.append("borrow_availability_and_cost_pending")
-              rows.append(dict(ticker=t,issuer_key=r["issuer_key"],hypothesis=r["hypothesis"],quote_pass=valid,broker_direction_pass=broker_pass,trade_lot_size=m.get("trade_lot_size") if broker_pass else None,blocked=reasons,virtual_fill_allowed=False,execution_allowed=False))
+              rows.append(dict(ticker=t,issuer_key=r["issuer_key"],hypothesis=r["hypothesis"],quote_pass=valid,broker_direction_pass=broker_pass,listing_pass=listing_pass,listing_level=l.get("listing_level") if listing_pass else None,trade_lot_size=m.get("trade_lot_size") if broker_pass else None,blocked=reasons,virtual_fill_allowed=False,execution_allowed=False))
           Path("experimental-preflight.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,observed_at=now.isoformat(),rows=rows),allow_nan=False))
+          print("COMBINED INSTRUMENT GATE",len(rows),sum(r["listing_pass"] for r in rows),sum(r["listing_pass"] and r["broker_direction_pass"] for r in rows))
           print("BROKER DIRECTION GATE",len(rows),sum(r["broker_direction_pass"] for r in rows),dict(Counter(r["hypothesis"] for r in rows if r["broker_direction_pass"])))
           print("EXPERIMENTAL PREFLIGHT",len(rows),sum(r["quote_pass"] for r in rows),dict(Counter(b for r in rows for b in r["blocked"])))
           PY
