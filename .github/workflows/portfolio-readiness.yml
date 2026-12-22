@@ -19,10 +19,12 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 29
+    env:
+      PORTFOLIO_USAGE_FILE: portfolio-usage-events.jsonl
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 1ba1048461cdf3559448f159ef93a32d3aec34db
+          ref: 9af520d4cde34197e7520d12b95d30142f23494c
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -1108,6 +1110,29 @@ jobs:
           Path("experimental-advisory-review.json").write_text(json.dumps(result,ensure_ascii=False,allow_nan=False))
           print("ADVISORY REVIEW",result["status"],[(r["ticker"],r["verdict"],r["independence_confirmed"],r["reason"],r["check"]) for r in result["reviews"]],"pending",result["pending"],"error",result.get("error"))
           PY
+      - name: Summarize reported daily synthesis tokens
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from datetime import datetime,timezone,timedelta
+          day=datetime.now(timezone(timedelta(hours=3))).date().isoformat()
+          prior=Path("previous-paper/experimental-token-usage.json")
+          old=json.loads(prior.read_text()) if prior.exists() else {}
+          runs=old.get("runs",{}) if old.get("date_msk")==day else {}
+          totals={"groq":0,"gigachat":0}
+          events=Path(os.environ["PORTFOLIO_USAGE_FILE"])
+          if events.exists():
+              for line in events.read_text().splitlines():
+                  event=json.loads(line)
+                  if event["provider"] in totals:
+                      totals[event["provider"]]+=event["total_tokens"]
+          runs[os.environ["GITHUB_RUN_ID"]+":"+os.environ["GITHUB_RUN_ATTEMPT"]]=totals
+          daily={p:sum(v[p] for v in runs.values()) for p in totals}
+          result=dict(date_msk=day,runs=runs,daily=daily,current=totals,scope="reported synthesis usage in retained successful portfolio cycles only")
+          Path("experimental-token-usage.json").write_text(json.dumps(result))
+          print("TOKEN USAGE",json.dumps(result))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: linked-readiness
@@ -1135,6 +1160,7 @@ jobs:
             experimental-listing-probe.json
             experimental-paper-selection.json
             experimental-advisory-review.json
+            experimental-token-usage.json
             experimental-held-news.json
           retention-days: 30
           if-no-files-found: error
@@ -1168,6 +1194,10 @@ jobs:
           message+="Решения цикла: "+(", ".join(x["ticker"]+": "+x["status"] for x in d["decisions"][:15]) or "Без сделок")+(" …" if len(d["decisions"])>15 else "")+"\n"
           message+="Оценки LONG 2–5 мин: "+(", ".join(b.get("delayed_long_marks",[])) or "нет")+"\n"
           message+="Устаревшие оценки: "+(", ".join(stale) or "нет")+"\nРеальная торговля отключена."
+          usage=Path("experimental-token-usage.json")
+          if usage.exists():
+              u=json.loads(usage.read_text())
+              message+="\nТокены портфеля (учтённые циклы, МСК): Groq "+str(u["daily"]["groq"])+", GigaChat "+str(u["daily"]["gigachat"])+"; циклов "+str(len(u["runs"]))
           try:
               token=os.environ["TELEGRAM_BOT_TOKEN"]
               chat=os.environ["TELEGRAM_CHAT_ID"]
