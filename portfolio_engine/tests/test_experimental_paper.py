@@ -58,6 +58,43 @@ class PilotTests(unittest.TestCase):
         self.assertFalse(next_book["valuation_complete"])
         self.assertEqual(next_book["stale_marks"],["TEST"])
 
+    def test_long_valuation_age_does_not_relax_execution(self):
+        b=self.run_cycle()
+        later=NOW+timedelta(minutes=10)
+        for age in (120,121,300,301):
+            with self.subTest(age=age):
+                q=quotes(later-timedelta(seconds=age),"101","101.1")
+                result=self.run_cycle(prev=b,q=q,choice=WAIT,now=later)
+                self.assertEqual(result["valuation_complete"],age<=300)
+                self.assertEqual(result["delayed_long_marks"],["TEST"] if 120<age<=300 else [])
+                self.assertEqual(D(result["positions"]["TEST"]["mark"]),D("101" if age<=300 else "99.9"))
+                if age>120:
+                    self.assertFalse(self.run_cycle(q=q,now=later)["positions"])
+                    closed=self.run_cycle(prev=b,q=q,choice=CLOSE,now=later)
+                    self.assertIn("TEST",closed["positions"])
+                    self.assertEqual(len(closed["fills"]),1)
+
+    def test_delayed_long_keeps_spread_and_monotonic_mark_checks(self):
+        b=self.run_cycle()
+        later=NOW+timedelta(minutes=3)
+        for q in (quotes(later-timedelta(seconds=150),"101","102"),
+                  quotes(NOW-timedelta(seconds=1),"101","101.1")):
+            result=self.run_cycle(prev=b,q=q,choice=WAIT,now=later)
+            self.assertFalse(result["valuation_complete"])
+            self.assertEqual(result["positions"]["TEST"]["mark"],b["positions"]["TEST"]["mark"])
+
+    def test_delayed_short_remains_stale_and_stressed(self):
+        g=gate(hypothesis="SHORT_RESEARCH",short_model_pass=True)
+        b=self.run_cycle(g=g)
+        later=NOW+timedelta(minutes=5)
+        q=quotes(later-timedelta(seconds=180),"101","101.1")
+        result=self.run_cycle(prev=b,g=g,q=q,choice=WAIT,now=later)
+        self.assertFalse(result["valuation_complete"])
+        self.assertEqual(result["delayed_long_marks"],[])
+        self.assertEqual(result["positions"]["TEST"]["mark"],b["positions"]["TEST"]["mark"])
+        self.assertEqual(D(result["short_reserved_cash"]),D("3000"))
+        self.assertEqual(D(result["stale_short_extra_reserve"]),D("1000"))
+
     def test_close_at_bid_with_fee_without_short_permission(self):
         b=self.run_cycle()
         later=NOW+timedelta(minutes=1)
