@@ -159,7 +159,7 @@ def validate(data,batch):
     if seen!=set(expected): raise ValueError("Missing issuer")
     return out
 
-def call(batch,provider,*,system=SYSTEM,validator=validate,structured=True,on_limits=None):
+def call(batch,provider,*,system=SYSTEM,validator=validate,structured=True,on_limits=None,response_schema=None):
     groq=provider=="groq"
     model=(os.getenv("GROQ_MODEL") or "qwen/qwen3.8-27b") if groq else (os.getenv("GIGACHAT_MODEL") or "GigaChat-2")
     if groq:
@@ -177,6 +177,8 @@ def call(batch,provider,*,system=SYSTEM,validator=validate,structured=True,on_li
              "messages":[{"role":"system","content":system},{"role":"user","content":json.dumps(batch,ensure_ascii=False)}]}
     if groq:
         payload["response_format"]={"type":"json_object"}
+    elif response_schema is not None:
+        payload["response_format"]={"type":"json_schema","strict":True,"schema":response_schema}
     elif structured:
         # Official GigaChat v1 structured-output contract:
         # https://developers.sber.ru/docs/ru/gigachat/guides/structured-output
