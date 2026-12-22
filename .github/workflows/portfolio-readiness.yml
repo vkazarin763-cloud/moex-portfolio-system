@@ -231,6 +231,16 @@ jobs:
           [[ "$id" =~ ^[0-9]+$ ]]
           gh run download "$id" -n linked-readiness -D previous-paper
           test -s previous-paper/experimental-paper.json
+          echo "RESTORED PAPER RUN $id"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from portfolio_engine.paper.experimental import require_paper
+          previous=json.loads(Path("previous-paper/experimental-paper.json").read_text())
+          require_paper(previous)
+          book=previous["book"]
+          print("RESTORED PAPER",len(book["positions"]),len(book["fills"]),book["equity"],book["cash"])
+          PY
       - name: Select pending archive reproductions
         run: |
           python - <<'PY'
