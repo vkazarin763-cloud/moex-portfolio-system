@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 60ce25e50fb8dea716279d8b0d727eb06d3f5cef
+          ref: b20e47d0a23057ca5e722a7ce56c4c13bd8a1ac9
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -1075,12 +1075,12 @@ jobs:
               gross=(D(position["mark"])-D(entry["price"]))*entry["qty"]
               borrow=D(position.get("borrow_accrued","0"))
               assert position["qty"]==entry["qty"]
-              active.append(dict(ticker=t,direction="LONG" if entry["qty"]>0 else "SHORT",opened_at=entry["at"],qty=abs(entry["qty"]),entry_price=entry["price"],mark=position["mark"],mark_fresh=position.get("mark_fresh",False),unrealized_pnl=str(gross),fees=str(D(entry["fee"])),borrow_cost=str(borrow),net_pnl=str(gross-D(entry["fee"])-borrow),entry_reason=entry["reason"],risk=entry["risk"]))
+              active.append(dict(ticker=t,direction="LONG" if entry["qty"]>0 else "SHORT",opened_at=entry["at"],qty=abs(entry["qty"]),entry_price=entry["price"],mark=position["mark"],mark_fresh=position.get("mark_fresh",False),mark_quality=position.get("mark_quality","unknown"),unrealized_pnl=str(gross),fees=str(D(entry["fee"])),borrow_cost=str(borrow),net_pnl=str(gross-D(entry["fee"])-borrow),entry_reason=entry["reason"],risk=entry["risk"]))
           Path("experimental-trade-journal.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,open_positions=active,closed_trades=closed,closed_net_pnl=str(sum((D(t["net_pnl"]) for t in closed),D(0)))),ensure_ascii=False,allow_nan=False))
           print("TRADE JOURNAL",len(active),len(closed),[(t["ticker"],t["direction"],t["net_pnl"],t["mark_fresh"]) for t in active])
           print("LONG SHORT",dict(Counter(t["direction"] for t in active)),"available",book["available_cash"],"borrow",book["borrow"],"reserve_deficit",book["reserve_deficit"],"stale_short_extra_reserve",book["stale_short_extra_reserve"])
           print("PAPER DECISIONS",decisions)
-          print("EXPERIMENTAL PAPER",len(book["positions"]),book["equity"],"cash",book["cash"],"fills",len(book["fills"]),"stale",book["stale_marks"])
+          print("EXPERIMENTAL PAPER",len(book["positions"]),book["equity"],"cash",book["cash"],"fills",len(book["fills"]),"stale",book["stale_marks"],"delayed_long_marks",book["delayed_long_marks"])
           PY
       - uses: actions/cache/save@v4
         with:
@@ -1146,6 +1146,7 @@ jobs:
           if b.get("reserve_deficit"): message+="⚠ Недостаточно виртуального обеспечения\n"
           message+=f"Макс. просадка (модель): {Decimal(str(b['max_drawdown']))*100:.2f}%\n"
           message+="Решения цикла: "+(", ".join(x["ticker"]+": "+x["status"] for x in d["decisions"][:15]) or "Без сделок")+(" …" if len(d["decisions"])>15 else "")+"\n"
+          message+="Оценки LONG 2–5 мин: "+(", ".join(b.get("delayed_long_marks",[])) or "нет")+"\n"
           message+="Устаревшие оценки: "+(", ".join(stale) or "нет")+"\nРеальная торговля отключена."
           try:
               token=os.environ["TELEGRAM_BOT_TOKEN"]
