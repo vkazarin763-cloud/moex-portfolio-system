@@ -23,11 +23,11 @@ class AdvisoryTests(TestCase):
         rows=[row(t) for t in "ABCD"]+[row("E",False),row("F",False)]
         selection=envelope(batches=[dict(provider="gigachat",selection={"open":[dict(ticker="E",reason="test",risk="test")]}),
                                     dict(provider="groq",selection={"open":[dict(ticker="F",reason="test",risk="test")]})])
-        first=review(rows,selection,{},NOW)
+        first=review(rows,selection,{},NOW,limit=3)
         self.assertEqual([r["ticker"] for r in first["reviews"]],list("ABC"))
         self.assertEqual(first["pending"],["D","F"])
         self.assertFalse(any(r["independence_confirmed"] for r in first["reviews"]))
-        second=review(rows,selection,first,NOW)
+        second=review(rows,selection,first,NOW,limit=3)
         self.assertEqual([r["ticker"] for r in second["reviews"]],["D","F"])
         self.assertTrue(second["reviews"][1]["independence_confirmed"])
         self.assertEqual(len(second["latest"]),5)
