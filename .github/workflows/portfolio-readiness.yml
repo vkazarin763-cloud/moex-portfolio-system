@@ -649,7 +649,8 @@ jobs:
               rows.append(out)
               if not author or author.get("provider")!="groq": continue
               diagnostic=author["source"].get("diagnostic_only") is True
-              items=[dict(id=k,hypothesis=r["hypothesis"],financial_facts=author["facts"],source=author["source"],preliminary_metrics=source["preliminary_metrics"],limitations=source["fundamental"]["limitations"])]
+              limitations=source["fundamental"].get("limitations") or ["source_limitations_not_available","consolidation_scope_pending"]
+              items=[dict(id=k,hypothesis=r["hypothesis"],financial_facts=author["facts"],source=author["source"],preliminary_metrics=source["preliminary_metrics"],limitations=limitations)]
               key=hashlib.sha256(json.dumps([prompt,items],sort_keys=True).encode()).hexdigest()
               review=cache.get(key)
               if review:
@@ -665,7 +666,7 @@ jobs:
                       review=[]; status="failed_"+type(exc).__name__
               verdict=review[0]["verdict"] if review else None
               out.update(status=status,verdict=verdict,reviews=review or [],diagnostic_only=diagnostic,packet_sha256=key)
-              out["gate_pass"]=bool(not diagnostic and verdict=="conditional_only" and status in ("cached","completed") and not source["preliminary_metrics"]["reasons"] and "consolidation_scope_pending" not in source["fundamental"]["limitations"])
+              out["gate_pass"]=bool(not diagnostic and verdict=="conditional_only" and status in ("cached","completed") and not source["preliminary_metrics"]["reasons"] and "consolidation_scope_pending" not in limitations and "source_limitations_not_available" not in limitations)
           Path("direction-review-cache.json").write_text(json.dumps(cache,ensure_ascii=False))
           Path("experimental-direction-reviews.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,rows=rows),ensure_ascii=False))
           print("DIRECTION REVIEW",len(rows),attempts,[(r["ticker"],r["status"],r.get("verdict"),r["gate_pass"]) for r in rows if r["status"]!="no_independent_evidence"])
