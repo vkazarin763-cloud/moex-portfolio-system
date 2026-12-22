@@ -67,12 +67,17 @@ def packets(data, hypotheses, preflight, direction, book):
             continue
         m = src.get("preliminary_metrics", {})
         author = src.get("analyst") or src.get("diagnostic_analyst") or {}
+        fundamental=src.get("fundamental") or {}
+        raw_metrics=m.get("metrics") or {}
+        compact_metrics={k:raw_metrics[k] for k in ("pe_ratio","roe","net_income","fcf","netdebt_ebitda","revenue") if raw_metrics.get(k) is not None}
         rows.append(dict(ticker=t, held=t in held, open_candidate=allowed,
                          hypothesis=x.get("hypothesis","UNKNOWN"), news_status=news,
-                         metrics=m.get("metrics"), relative_pe=m.get("relative_pe"),
+                         metrics=compact_metrics, relative_pe=m.get("relative_pe"), peer_count=m.get("sector_peer_count"),
+                         trade_lot_size=g.get("trade_lot_size"),
                          sector=m.get("sector"), profitability=m.get("profitability"),
                          cash_flow_sign=m.get("cash_flow_sign"), source_flags=m.get("reasons", []),
-                         financial_facts=author.get("facts", []), analyst_hypotheses=author.get("hypotheses", []),
+                         financial_facts=author.get("facts", []), analyst_hypotheses=(author.get("review") or {}).get("hypotheses", []),
+                         observed_indicators=fundamental.get("indicators", []), comparison_source=fundamental.get("comparison_source"),
                          financial_source=author.get("source"), independent_verdict=verdict,
                          position_thesis=held[t].get("reason") if t in held else None,
                          qualification="not_verified; virtual observation only"))
