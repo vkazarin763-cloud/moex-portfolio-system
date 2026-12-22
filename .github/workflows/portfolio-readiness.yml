@@ -827,6 +827,8 @@ jobs:
       - name: Public MOEX listing metadata diagnostic
         timeout-minutes: 2
         run: |
+          export REQUESTS_CA_BUNDLE="$RUNNER_TEMP/portfolio-public.pem"
+          test -s "$REQUESTS_CA_BUNDLE"
           python - <<'PY'
           import json,requests
           from pathlib import Path
