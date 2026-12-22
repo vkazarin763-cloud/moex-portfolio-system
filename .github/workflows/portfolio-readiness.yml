@@ -988,6 +988,28 @@ jobs:
               persistent=True,storage="previous_successful_run_artifact_30_day_retention"),ensure_ascii=False,allow_nan=False))
           print("EXPERIMENTAL PREFLIGHT",len(preflight["rows"]),sum(r["quote_pass"] for r in preflight["rows"]),dict(Counter(v for r in preflight["rows"] for v in r["blocked"])))
           print("PENDING RESEARCH",len(pending),"SUPERSEDED",len(cancelled))
+          from decimal import Decimal as D
+          opened={}
+          closed=[]
+          for fill in book["fills"]:
+              t=fill["ticker"]
+              if fill["qty"]>0:
+                  assert t not in opened
+                  opened[t]=fill
+              else:
+                  entry=opened.pop(t)
+                  assert entry["qty"]==-fill["qty"]
+                  gross=(D(fill["price"])-D(entry["price"]))*entry["qty"]
+                  fees=D(entry["fee"])+D(fill["fee"])
+                  closed.append(dict(ticker=t,entry_id=entry["id"],exit_id=fill["id"],opened_at=entry["at"],closed_at=fill["at"],qty=entry["qty"],entry_price=entry["price"],exit_price=fill["price"],entry_reason=entry["reason"],exit_reason=fill["reason"],gross_pnl=str(gross),fees=str(fees),net_pnl=str(gross-fees),return_pct=str((gross-fees)/(D(entry["price"])*entry["qty"])*100)))
+          assert set(opened)==set(book["positions"])
+          active=[]
+          for t,position in sorted(book["positions"].items()):
+              entry=opened[t]
+              gross=(D(position["mark"])-D(entry["price"]))*entry["qty"]
+              active.append(dict(ticker=t,opened_at=entry["at"],qty=entry["qty"],entry_price=entry["price"],mark=position["mark"],mark_fresh=position.get("mark_fresh",False),unrealized_pnl=str(gross),entry_reason=entry["reason"],risk=entry["risk"]))
+          Path("experimental-trade-journal.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,open_positions=active,closed_trades=closed,closed_net_pnl=str(sum((D(t["net_pnl"]) for t in closed),D(0)))),ensure_ascii=False,allow_nan=False))
+          print("TRADE JOURNAL",len(active),len(closed),[(t["ticker"],t["unrealized_pnl"],t["mark_fresh"]) for t in active])
           print("PAPER DECISIONS",decisions)
           print("EXPERIMENTAL PAPER",len(book["positions"]),book["equity"],"cash",book["cash"],"fills",len(book["fills"]),"stale",book["stale_marks"])
           PY
@@ -1010,6 +1032,7 @@ jobs:
             critic-reviews.json
             portfolio-research-input.json
             experimental-paper.json
+            experimental-trade-journal.json
             conditional-price-diagnostics.json
             finam-screener-coverage.json
             finam-preliminary-screen.json
