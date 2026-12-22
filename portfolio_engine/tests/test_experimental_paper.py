@@ -3,7 +3,8 @@ from decimal import Decimal as D
 import unittest
 
 from portfolio_engine.paper.book import initial
-from portfolio_engine.paper.experimental import cycle, validate_selection
+from portfolio_engine.paper.experimental import cycle, validate_selection, packets, select_batches
+from unittest.mock import patch
 
 NOW=datetime(2026,12,22,10,0,tzinfo=timezone.utc)
 
@@ -74,6 +75,44 @@ class PilotTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cycle(initial(D("100000")),dict(research_only=True,trading_enabled=True,rows=[]),
                   quotes(),WAIT,NOW)
+
+    def test_dynamic_positions_and_cash_limit(self):
+        names=[f"T{i}" for i in range(12)]
+        rows=[gate(ticker=t,issuer_key=t,trade_lot_size="90") for t in names]
+        q=envelope(quotes={t:dict(timestamp=NOW.isoformat(),bid="99.9",ask="100") for t in names})
+        choice=dict(open=[dict(ITEM,ticker=t) for t in names],close=[])
+        b,decisions=cycle(initial(D("100000")),envelope(rows=rows),q,choice,NOW)
+        self.assertEqual(len(b["positions"]),11)
+        self.assertEqual(D(b["cash"]),D("1000"))
+        self.assertEqual(decisions[-1]["status"],"lot_exceeds_pilot_budget")
+        self.assertTrue(all(not f["execution_allowed"] for f in b["fills"]))
+
+    def test_packets_do_not_hide_candidates_after_five_positions(self):
+        names=[f"T{i}" for i in range(12)]
+        rows=[gate(ticker=t,issuer_key=t) for t in names]
+        book={"positions":{t:dict(issuer=t,reason="thesis") for t in names[:7]}}
+        batch=packets(envelope(rows=[dict(issuer_key=t) for t in names[1:]]),
+            envelope(rows=[]),envelope(rows=rows),envelope(rows=[]),book)
+        self.assertEqual(len(batch),12)
+        self.assertEqual(sum(r["held"] for r in batch),7)
+        self.assertEqual(sum(r["open_candidate"] for r in batch),5)
+
+    def test_batches_review_all_and_preserve_deferred(self):
+        rows=[dict(ticker=f"T{i}",held=i<9,open_candidate=i>=9) for i in range(18)]
+        calls=[]
+        def fake(batch,prev):
+            calls.append(batch)
+            return dict(status="completed",selection=dict(open=[dict(ITEM,ticker=r["ticker"]) for r in batch if r["open_candidate"]],close=[]))
+        with patch("portfolio_engine.paper.experimental.select",side_effect=fake):
+            result=select_batches(rows,{})
+            self.assertEqual(set(result["reviewed_tickers"]),{r["ticker"] for r in rows})
+            self.assertEqual(len(result["selection"]["open"]),9)
+            self.assertTrue(all(len(b)<=4 for b in calls))
+            self.assertEqual(result["status"],"completed")
+            deferred=select_batches(rows,{},budget_seconds=0)
+            self.assertEqual(deferred["status"],"unavailable")
+            self.assertEqual(set(deferred["deferred_tickers"]),{r["ticker"] for r in rows})
+            self.assertEqual(deferred["selection"],WAIT)
 
 if __name__=="__main__":
     unittest.main()
