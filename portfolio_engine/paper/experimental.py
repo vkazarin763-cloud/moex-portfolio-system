@@ -81,7 +81,14 @@ def packets(data, hypotheses, preflight, direction, book):
                          financial_source=author.get("source"), independent_verdict=verdict,
                          position_thesis=held[t].get("reason") if t in held else None,
                          qualification="not_verified; virtual observation only"))
-    return rows
+    # Bound provider input; rotate new candidates deterministically each UTC day.
+    # Held positions always remain in the review. The full universe is screened upstream.
+    held_rows = [r for r in rows if r["held"]]
+    new_rows = [r for r in rows if not r["held"]]
+    from datetime import timezone
+    day = datetime.now(timezone.utc).date().isoformat()
+    new_rows.sort(key=lambda r: hashlib.sha256((day+r["ticker"]).encode()).hexdigest())
+    return held_rows + new_rows[:max(0, 8-len(held_rows))]
 
 def select(batch, previous):
     from ..fundamentals import issuer_analyst_research as ai
