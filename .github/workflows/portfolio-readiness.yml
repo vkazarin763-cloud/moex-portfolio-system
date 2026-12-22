@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 632b6c5e677dca0d1a6af1b4ac2b11f4c3232ce6
+          ref: 4883dd9256c373bd138d7ae8114cbf6f530dabcf
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -744,6 +744,19 @@ jobs:
                       p=client._request("GET",base+"/params"+query,token=session.access_token)
                       lot=_decimal(a.get("lot_size"))
                       trade_lot=_decimal(p.get("trade_lot_size"))
+                      from decimal import Decimal as D
+                      try:
+                          risk=_decimal(p.get("short_risk_rate"))
+                          margin=p.get("short_initial_margin") or {}
+                          collateral=p.get("short_collateral") or {}
+                          def rub_money(v):
+                              if not isinstance(v,dict) or v.get("currency_code")!="RUB": return None
+                              amount=D(str(v.get("units","0")))+D(str(v.get("nanos",0)))/D(1000000000)
+                              return str(amount) if amount.is_finite() and amount>=0 else None
+                          row.update(short_risk_rate=str(risk) if risk is not None and risk.is_finite() and risk>0 else None,
+                              short_initial_margin=rub_money(margin),short_collateral=rub_money(collateral))
+                      except Exception:
+                          row.update(short_risk_rate=None,short_initial_margin=None,short_collateral=None)
                       row.update(longable=p.get("longable") if isinstance(p.get("longable"),dict) else None,shortable=p.get("shortable") if isinstance(p.get("shortable"),dict) else None,trade_lot_size=str(trade_lot) if trade_lot is not None and trade_lot.is_finite() and trade_lot>0 else None,account_symbol_match=p.get("symbol")==symbol,account_match=p.get("account_id")==account,lot_match=bool(lot is not None and trade_lot is not None and lot.is_finite() and trade_lot.is_finite() and lot==trade_lot and lot>0),quote_currency=a.get("quote_currency"))
                       identity=a.get("ticker")==r["ticker"] and a.get("mic")=="MISX"
                       row.update(identity_match=identity,asset_type=a.get("type"),board=a.get("board"),isin=a.get("isin"),lot_size=str(lot) if lot is not None and lot.is_finite() and lot>0 else None,is_tradable=p.get("is_tradable") is True,asset_fields=sorted(a),parameter_fields=sorted(p),status="observed",observed_at=datetime.now(timezone.utc).isoformat())
@@ -756,6 +769,7 @@ jobs:
           print("INSTRUMENT PROBE",len(rows),[(r["ticker"],r["status"],r.get("identity_match"),r.get("lot_size"),r.get("is_tradable")) for r in rows])
           print("INSTRUMENT DETAILS",[(r["ticker"],r.get("stage"),r.get("error"),r.get("asset_type"),r.get("board"),r.get("longable"),r.get("shortable"),r.get("trade_lot_size"),r.get("lot_match"),r.get("account_symbol_match"),r.get("account_match"),r.get("quote_currency")) for r in rows])
           print("INSTRUMENT COVERAGE",len(candidates),sum(r.get("status")=="observed" for r in rows),sum((r.get("longable") or {}).get("value")=="AVAILABLE" for r in rows),sum((r.get("shortable") or {}).get("value")=="AVAILABLE" for r in rows))
+          print("SHORT PARAMETERS",[(r["ticker"],r.get("short_risk_rate"),r.get("short_initial_margin"),r.get("short_collateral")) for r in rows if (r.get("shortable") or {}).get("value")=="AVAILABLE"])
           print("INSTRUMENT SCHEMA",[(r["ticker"],r.get("asset_fields"),r.get("parameter_fields")) for r in rows[:1]])
           PY
       - name: Public MOEX listing metadata diagnostic
@@ -831,13 +845,17 @@ jobs:
               listing_pass=0<=listing_age<=600 and l.get("identity_match") is True and l.get("listing_observed") is True and l.get("listing_level") in (1,2,3)
               if not listing_pass: reasons.append("listing_identity_or_level_unconfirmed")
               reasons.append("nonqualified_eligibility_pending")
-              if r["hypothesis"]=="SHORT_RESEARCH": reasons.append("borrow_availability_and_cost_pending")
-              paper_allowed=(r["hypothesis"]=="LONG_RESEARCH" and broker_pass and listing_pass and news!="event_watch" and review.get("verdict")!="reject")
-              rows.append(dict(ticker=t,issuer_key=r["issuer_key"],hypothesis=r["hypothesis"],quote_pass=False,broker_identity_pass=broker_identity,broker_direction_pass=broker_pass,broker_at=m.get("observed_at"),listing_pass=listing_pass,listing_at=listing["observed_at"],listing_level=l.get("listing_level") if listing_pass else None,trade_lot_size=m.get("trade_lot_size") if broker_pass else None,blocked=reasons,paper_research_allowed=paper_allowed,virtual_fill_allowed=False,execution_allowed=False))
+              short=r["hypothesis"]=="SHORT_RESEARCH"
+              short_model_pass=bool(short and broker_pass and m.get("short_risk_rate") is not None and m.get("short_initial_margin") is not None)
+              if short:
+                  reasons.append("actual_borrow_availability_and_cost_unverified")
+                  if not short_model_pass: reasons.append("short_risk_parameters_missing")
+              paper_allowed=(r["hypothesis"] in ("LONG_RESEARCH","SHORT_RESEARCH") and broker_pass and listing_pass and news!="event_watch" and review.get("verdict")!="reject" and (not short or short_model_pass))
+              rows.append(dict(ticker=t,issuer_key=r["issuer_key"],hypothesis=r["hypothesis"],quote_pass=False,broker_identity_pass=broker_identity,broker_direction_pass=broker_pass,broker_at=m.get("observed_at"),listing_pass=listing_pass,listing_at=listing["observed_at"],listing_level=l.get("listing_level") if listing_pass else None,trade_lot_size=m.get("trade_lot_size") if broker_pass else None,blocked=reasons,short_model_pass=short_model_pass,short_risk_rate=m.get("short_risk_rate"),short_initial_margin=m.get("short_initial_margin"),paper_research_allowed=paper_allowed,virtual_fill_allowed=False,execution_allowed=False))
           Path("experimental-preflight.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,observed_at=now.isoformat(),rows=rows),allow_nan=False))
           print("COMBINED INSTRUMENT GATE",len(rows),sum(r["listing_pass"] for r in rows),sum(r["listing_pass"] and r["broker_direction_pass"] for r in rows))
           print("BROKER DIRECTION GATE",len(rows),sum(r["broker_direction_pass"] for r in rows),dict(Counter(r["hypothesis"] for r in rows if r["broker_direction_pass"])))
-          print("INDICATIVE PAPER CANDIDATES",sum(r["paper_research_allowed"] for r in rows))
+          print("INDICATIVE PAPER CANDIDATES",dict(Counter(r["hypothesis"] for r in rows if r["paper_research_allowed"])))
           PY
       - name: Review dynamic virtual portfolio in batches
         timeout-minutes: 10
@@ -994,7 +1012,7 @@ jobs:
               pending_research=pending,cancelled_this_cycle=cancelled,
               status="indicative_paper_pilot",capital_assumption="100000 RUB virtual",
               observed_at=now.isoformat(),book=book,paper_selection=selection,decisions=decisions,
-              limitations=["not_broker_execution","qualification_unverified","short_borrow_unverified_no_shorts","no_depth_exchange_fee_or_corporate_action_model"],
+              limitations=["not_broker_execution","qualification_unverified","short_borrow_unverified_model_13pct_apr_full_notional_reserve","no_depth_exchange_fee_or_corporate_action_model"],
               persistent=True,storage="previous_successful_run_artifact_30_day_retention"),ensure_ascii=False,allow_nan=False))
           print("EXPERIMENTAL PREFLIGHT",len(preflight["rows"]),sum(r["quote_pass"] for r in preflight["rows"]),dict(Counter(v for r in preflight["rows"] for v in r["blocked"])))
           print("PENDING RESEARCH",len(pending),"SUPERSEDED",len(cancelled))
@@ -1003,23 +1021,27 @@ jobs:
           closed=[]
           for fill in book["fills"]:
               t=fill["ticker"]
-              if fill["qty"]>0:
-                  assert t not in opened
+              if t not in opened:
+                  assert fill.get("action","open")=="open"
                   opened[t]=fill
               else:
                   entry=opened.pop(t)
-                  assert entry["qty"]==-fill["qty"]
+                  assert fill.get("action","close")=="close" and entry["qty"]==-fill["qty"]
                   gross=(D(fill["price"])-D(entry["price"]))*entry["qty"]
                   fees=D(entry["fee"])+D(fill["fee"])
-                  closed.append(dict(ticker=t,entry_id=entry["id"],exit_id=fill["id"],opened_at=entry["at"],closed_at=fill["at"],qty=entry["qty"],entry_price=entry["price"],exit_price=fill["price"],entry_reason=entry["reason"],exit_reason=fill["reason"],gross_pnl=str(gross),fees=str(fees),net_pnl=str(gross-fees),return_pct=str((gross-fees)/(D(entry["price"])*entry["qty"])*100)))
+                  borrow=D(fill.get("borrow_cost","0"))
+                  closed.append(dict(ticker=t,direction="LONG" if entry["qty"]>0 else "SHORT",entry_id=entry["id"],exit_id=fill["id"],opened_at=entry["at"],closed_at=fill["at"],qty=abs(entry["qty"]),entry_price=entry["price"],exit_price=fill["price"],entry_reason=entry["reason"],exit_reason=fill["reason"],gross_pnl=str(gross),fees=str(fees),borrow_cost=str(borrow),net_pnl=str(gross-fees-borrow),return_pct=str((gross-fees-borrow)/(D(entry["price"])*abs(entry["qty"]))*100)))
           assert set(opened)==set(book["positions"])
           active=[]
           for t,position in sorted(book["positions"].items()):
               entry=opened[t]
               gross=(D(position["mark"])-D(entry["price"]))*entry["qty"]
-              active.append(dict(ticker=t,opened_at=entry["at"],qty=entry["qty"],entry_price=entry["price"],mark=position["mark"],mark_fresh=position.get("mark_fresh",False),unrealized_pnl=str(gross),entry_reason=entry["reason"],risk=entry["risk"]))
+              borrow=D(position.get("borrow_accrued","0"))
+              assert position["qty"]==entry["qty"]
+              active.append(dict(ticker=t,direction="LONG" if entry["qty"]>0 else "SHORT",opened_at=entry["at"],qty=abs(entry["qty"]),entry_price=entry["price"],mark=position["mark"],mark_fresh=position.get("mark_fresh",False),unrealized_pnl=str(gross),fees=str(D(entry["fee"])),borrow_cost=str(borrow),net_pnl=str(gross-D(entry["fee"])-borrow),entry_reason=entry["reason"],risk=entry["risk"]))
           Path("experimental-trade-journal.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,open_positions=active,closed_trades=closed,closed_net_pnl=str(sum((D(t["net_pnl"]) for t in closed),D(0)))),ensure_ascii=False,allow_nan=False))
-          print("TRADE JOURNAL",len(active),len(closed),[(t["ticker"],t["unrealized_pnl"],t["mark_fresh"]) for t in active])
+          print("TRADE JOURNAL",len(active),len(closed),[(t["ticker"],t["direction"],t["net_pnl"],t["mark_fresh"]) for t in active])
+          print("LONG SHORT",dict(Counter(t["direction"] for t in active)),"available",book["available_cash"],"borrow",book["borrow"],"reserve_deficit",book["reserve_deficit"])
           print("PAPER DECISIONS",decisions)
           print("EXPERIMENTAL PAPER",len(book["positions"]),book["equity"],"cash",book["cash"],"fills",len(book["fills"]),"stale",book["stale_marks"])
           PY
@@ -1077,10 +1099,16 @@ jobs:
           pnl=Decimal(str(b["equity"]))-Decimal(str(b["initial"]))
           stale=b.get("stale_marks",[])
           message="📊 MOEX PORTFOLIO | Виртуальный\n"
-          message+=f"Капитал: {Decimal(str(b['equity'])):.2f} ₽\nPnL: {pnl:+.2f} ₽\nСвободные средства: {Decimal(str(b['cash'])):.2f} ₽\n"
-          message+=f"Позиции: {len(b['positions'])} LONG / 0 SHORT\n"+", ".join(sorted(b["positions"]))+"\n"
-          message+=f"Макс. просадка (модель): {b.get('max_drawdown','н/д')}\n"
-          message+="Решения цикла: "+(", ".join(x["ticker"]+": "+x["status"] for x in d["decisions"]) or "Без сделок")+"\n"
+          message+=f"Капитал: {Decimal(str(b['equity'])):.2f} ₽\nPnL: {pnl:+.2f} ₽\nСвободные средства: {Decimal(str(b.get('available_cash',b['cash']))):.2f} ₽\n"
+          longs=[t for t,p in b["positions"].items() if p["qty"]>0]
+          shorts=[t for t,p in b["positions"].items() if p["qty"]<0]
+          message+=f"Позиции: {len(longs)} LONG / {len(shorts)} SHORT\n"
+          message+="LONG: "+(", ".join(sorted(longs)[:30]) or "нет")+(" …" if len(longs)>30 else "")+"\n"
+          message+="SHORT: "+(", ".join(sorted(shorts)[:30]) or "нет")+(" …" if len(shorts)>30 else "")+"\n"
+          message+=f"Затраты на заем (модель 13%): {Decimal(str(b['borrow'])):.2f} ₽\n"
+          if b.get("reserve_deficit"): message+="⚠ Недостаточно виртуального обеспечения\n"
+          message+=f"Макс. просадка (модель): {Decimal(str(b['max_drawdown']))*100:.2f}%\n"
+          message+="Решения цикла: "+(", ".join(x["ticker"]+": "+x["status"] for x in d["decisions"][:15]) or "Без сделок")+(" …" if len(d["decisions"])>15 else "")+"\n"
           message+="Устаревшие оценки: "+(", ".join(stale) or "нет")+"\nРеальная торговля отключена."
           try:
               token=os.environ["TELEGRAM_BOT_TOKEN"]
