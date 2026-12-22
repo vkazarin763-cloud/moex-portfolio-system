@@ -18,7 +18,7 @@ jobs:
   linked:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     env:
       PORTFOLIO_USAGE_FILE: portfolio-usage-events.jsonl
     steps:
@@ -1093,6 +1093,55 @@ jobs:
             analyst-cache.json
             critic-cache.json
           key: portfolio-readiness-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: GigaChat isolated diagnostic
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
+        run: |
+          export REQUESTS_CA_BUNDLE="$RUNNER_TEMP/portfolio-public.pem"
+          python - <<'PY'
+          import os,json,uuid,requests
+          from pathlib import Path
+          from portfolio_engine.paper.advisory_review import SYSTEM,response_schema,validate_review
+          from portfolio_engine.fundamentals import issuer_analyst_research as ai
+          try:
+              r=requests.post("https://ngw.devices.sberbank.ru:9443/api/v2/oauth",headers={"Authorization":"Basic "+os.environ["GIGACHAT_CREDENTIALS"],"RqUID":str(uuid.uuid4())},data={"scope":os.getenv("GIGACHAT_SCOPE") or "GIGACHAT_API_PERS"},timeout=25,allow_redirects=False)
+              print("GIGA DIAG OAUTH",r.status_code)
+              r.raise_for_status()
+              token=r.json()["access_token"]
+              schema={"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"],"additionalProperties":False}
+              rows=json.loads(Path("experimental-advisory-input.json").read_text())
+              batch=[next((x for x in rows if x.get("ticker")=="MRKV"),rows[0])] if rows else []
+              cases=[("plain","Ответь одним словом: Москва.",None),("schema","Верни JSON с полем answer и значением Москва.",schema)]
+              if batch: cases.append(("financial",SYSTEM+"\n"+json.dumps(batch,ensure_ascii=False),response_schema(batch)))
+              for name,prompt,shape in cases:
+                  try:
+                      payload={"model":os.getenv("GIGACHAT_MODEL") or "GigaChat-2","temperature":0.1,"max_tokens":500,"messages":[{"role":"user","content":prompt}],"function_call":"none"}
+                      if shape: payload["response_format"]={"type":"json_schema","strict":True,"schema":shape}
+                      q=requests.post("https://api.giga.chat/v1/chat/completions",headers={"Authorization":"Bearer "+token},json=payload,timeout=35,allow_redirects=False)
+                      if not q.ok:
+                          print("GIGA DIAG",name,"HTTP",q.status_code)
+                          continue
+                      d=q.json()
+                      usage=d.get("usage") or {}
+                      total=usage.get("total_tokens")
+                      if type(total) is int and total>=0:
+                          with open(os.environ["PORTFOLIO_USAGE_FILE"],"a") as out: out.write(json.dumps({"provider":"gigachat","total_tokens":total})+"\n")
+                      choice=d["choices"][0]
+                      raw=choice["message"].get("content") or ""
+                      valid=False
+                      if shape:
+                          try:
+                              parsed=json.loads(raw)
+                              if name=="financial": validate_review(parsed,batch)
+                              elif set(parsed)!={"answer"} or not isinstance(parsed["answer"],str): raise ValueError()
+                              valid=True
+                          except (ValueError,TypeError): pass
+                      print("GIGA DIAG",name,"HTTP",q.status_code,"model",d.get("model"),"finish",choice.get("finish_reason"),"length",len(raw),"valid_json",valid,"usage",usage)
+                  except Exception as exc: print("GIGA DIAG",name,type(exc).__name__)
+          except Exception as exc: print("GIGA DIAG setup",type(exc).__name__)
+          PY
       - name: Advisory second opinion (paper only)
         continue-on-error: true
         timeout-minutes: 3
