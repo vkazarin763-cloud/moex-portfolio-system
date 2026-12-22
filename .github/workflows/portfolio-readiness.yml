@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f62e5e986cc95310f9ec4b68fa351ad9a0a0b18d
+          ref: 60ce25e50fb8dea716279d8b0d727eb06d3f5cef
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -934,10 +934,7 @@ jobs:
               client=FinamReadOnlyClient.from_env()
               client._timeout=5
               session=client.authenticate()
-              for ticker in tickers:
-                  if time.monotonic()-started>180:
-                      rows[ticker]={"error":"time_budget"}
-                      continue
+              def fetch_quote(ticker):
                   symbol=ticker+"@MISX"
                   try:
                       response=client._request("GET",f"/v1/instruments/{symbol}/quotes/latest",token=session.access_token)
@@ -951,10 +948,28 @@ jobs:
                           row[field]=str(v) if v is not None and v.is_finite() and v>0 else None
                       bid,ask=_decimal(row["bid"]),_decimal(row["ask"])
                       row["fresh_two_sided_at_capture"]=bool(0<=age<=120 and bid and ask and 0<bid<=ask and ask/bid<=_decimal("1.005"))
-                      rows[ticker]=row
+                      return row
                   except Exception as exc:
-                      rows[ticker]={"error":type(exc).__name__}
+                      return {"error":type(exc).__name__}
+              from portfolio_engine.paper.experimental import quote_at
+              for ticker in tickers:
+                  if time.monotonic()-started>150:
+                      rows[ticker]={"error":"time_budget"}
+                      continue
+                  rows[ticker]=fetch_quote(ticker)
                   time.sleep(.5)
+              retries=[]
+              short_priority={t for t,p in previous["book"]["positions"].items() if p["qty"]<0}
+              for ticker in sorted(priority,key=lambda t:(t not in short_priority,t)):
+                  if time.monotonic()-started>180: break
+                  if quote_at(rows.get(ticker,{}),datetime.now(timezone.utc)): continue
+                  row=fetch_quote(ticker)
+                  recovered=quote_at(row,datetime.now(timezone.utc)) is not None
+                  if recovered or "timestamp" in row or "timestamp" not in rows.get(ticker,{}):
+                      rows[ticker]=row
+                  retries.append((ticker,recovered))
+                  time.sleep(.5)
+              print("PRIORITY QUOTE RETRIES",retries)
           except Exception as exc:
               print("CANDIDATE AUTH",type(exc).__name__)
           for t in tickers: rows.setdefault(t,{"error":"not_observed"})
@@ -1012,7 +1027,7 @@ jobs:
               pending_research=pending,cancelled_this_cycle=cancelled,
               status="indicative_paper_pilot",capital_assumption="100000 RUB virtual",
               observed_at=now.isoformat(),book=book,paper_selection=selection,decisions=decisions,
-              limitations=["not_broker_execution","qualification_unverified","short_borrow_unverified_model_13pct_apr_full_notional_reserve","no_depth_exchange_fee_or_corporate_action_model"],
+              limitations=["not_broker_execution","qualification_unverified","short_borrow_unverified_model_13pct_apr_full_notional_reserve_stale_short_stress_1.5x","no_depth_exchange_fee_or_corporate_action_model"],
               persistent=True,storage="previous_successful_run_artifact_30_day_retention"),ensure_ascii=False,allow_nan=False))
           print("EXPERIMENTAL PREFLIGHT",len(preflight["rows"]),sum(r["quote_pass"] for r in preflight["rows"]),dict(Counter(v for r in preflight["rows"] for v in r["blocked"])))
           print("PENDING RESEARCH",len(pending),"SUPERSEDED",len(cancelled))
@@ -1041,7 +1056,7 @@ jobs:
               active.append(dict(ticker=t,direction="LONG" if entry["qty"]>0 else "SHORT",opened_at=entry["at"],qty=abs(entry["qty"]),entry_price=entry["price"],mark=position["mark"],mark_fresh=position.get("mark_fresh",False),unrealized_pnl=str(gross),fees=str(D(entry["fee"])),borrow_cost=str(borrow),net_pnl=str(gross-D(entry["fee"])-borrow),entry_reason=entry["reason"],risk=entry["risk"]))
           Path("experimental-trade-journal.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,open_positions=active,closed_trades=closed,closed_net_pnl=str(sum((D(t["net_pnl"]) for t in closed),D(0)))),ensure_ascii=False,allow_nan=False))
           print("TRADE JOURNAL",len(active),len(closed),[(t["ticker"],t["direction"],t["net_pnl"],t["mark_fresh"]) for t in active])
-          print("LONG SHORT",dict(Counter(t["direction"] for t in active)),"available",book["available_cash"],"borrow",book["borrow"],"reserve_deficit",book["reserve_deficit"])
+          print("LONG SHORT",dict(Counter(t["direction"] for t in active)),"available",book["available_cash"],"borrow",book["borrow"],"reserve_deficit",book["reserve_deficit"],"stale_short_extra_reserve",book["stale_short_extra_reserve"])
           print("PAPER DECISIONS",decisions)
           print("EXPERIMENTAL PAPER",len(book["positions"]),book["equity"],"cash",book["cash"],"fills",len(book["fills"]),"stale",book["stale_marks"])
           PY
