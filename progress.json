@@ -36918,6 +36918,33 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1929596": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "лк европлан",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:9705101614",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {},
+   "pdf_sha256": "820bb942abcb4ec9cbda04dde1854deff1fffab22ce024650c716305bde04953",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T19:41:23.720770+00:00",
+    "sha256": "fa946cceaca8a801e3f58fd524572aab888c3fd23781e89883f8f3485d3f2873",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1929596"
+   },
+   "ticker": "LEAS",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1929860": {
    "approved": false,
    "attempts": 1,
@@ -37528,6 +37555,91 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1940673": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:3906399157",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 6,
+     "scale": 3,
+     "value": 689347061
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 6,
+     "scale": 3,
+     "value": 190720331
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 8,
+     "prior": -2974375,
+     "scale": 3,
+     "value": -3823825
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 6,
+     "scale": 3,
+     "value": 498626730
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 6,
+     "scale": 3,
+     "value": 100030371
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 8,
+     "prior": -16410369,
+     "scale": 3,
+     "value": -18420039
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 7,
+     "prior": 14314184,
+     "scale": 3,
+     "value": 10668930
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 7,
+     "prior": 513933284,
+     "scale": 3,
+     "value": 648488059
+    }
+   },
+   "pdf_sha256": "235bdec9366875c0b1e7d410e4b2be15072ecde04d40fd56777947c5f4588797",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T19:41:25.530904+00:00",
+    "sha256": "5505e2ce2c94a6d589161371129a7b81df70044d3c13867b31d13fc2ab62c2a3",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1940673"
+   },
+   "ticker": "LENT",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1940945": {
    "approved": false,
    "attempts": 1,
@@ -37726,6 +37838,31 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942424"
    },
    "ticker": "CNRU",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1942567": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:9705101614",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "440392e538095a8c7f2e18562e308a1cdc3f3e4e9c029d1be808f54109772b6e",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T19:41:22.779635+00:00",
+    "sha256": "277c536776ba26fab1c26e25974f35eeedc0c19f328ea90599a2ffaccd1d3238",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942567"
+   },
+   "ticker": "LEAS",
    "version": 1,
    "year": 2026
   },
@@ -38020,6 +38157,31 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942820"
    },
    "ticker": "BTBR",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1942912": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:4822001244",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "89104cf35f5d399e2416a21841ec9e7f78305c25af1d07803ca0c69f3e18cbe8",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T19:41:35.305260+00:00",
+    "sha256": "09da0bb25006c0a2106e89ffa832e67f961c222117bcbcb3365a273a44b1e1dc",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942912"
+   },
+   "ticker": "LPSB",
    "version": 1,
    "year": 2026
   },
@@ -38716,6 +38878,56 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943230": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "магаданэнерго",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:4909047148",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 7,
+     "prior": -737,
+     "scale": 6,
+     "value": -1019
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "убыток за период",
+     "page": 5,
+     "prior": -1639,
+     "scale": 6,
+     "value": -936
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 5,
+     "prior": 8431,
+     "scale": 6,
+     "value": 9652
+    }
+   },
+   "pdf_sha256": "d5cefa93727622dab8fa9b1b0c41a39e064f6ddac74514763a30356269944233",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T19:41:38.315141+00:00",
+    "sha256": "3e4d82fc4e7760b2ef0ec5cb112b3c88a84654cbb071cad5581a17631e0b09e0",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943230"
+   },
+   "ticker": "MAGE",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943243": {
    "approved": false,
    "attempts": 1,
@@ -38897,7 +39109,7 @@
   },
   "interim/1943278": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
    "error": "invalid PDF",
    "issuer": "INN:5836900162",
@@ -39085,6 +39297,42 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943335": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "ламбумиз",
+    "inn": null
+   },
+   "ifrs_indicator": false,
+   "issuer": "INN:7729038566",
+   "issues": [
+    "standard",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     7
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "33a3d26f216672219083d9bed73b8ac21542e0154a00fd9a443c2c364f8cf486",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T19:41:29.772773+00:00",
+    "sha256": "737f256cb6a44bbb3a424c4fcf96664bd77b17558e7f336911c6fe668fc09408",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943335"
+   },
+   "ticker": "LMBZ",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943345": {
    "approved": false,
    "attempts": 1,
@@ -39222,6 +39470,88 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943354": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "лукойл",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7708004767",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 4,
+     "scale": 6,
+     "value": 5539283
+    },
+    "capex": {
+     "currency": "RUB",
+     "label": "капитальные затраты",
+     "page": 7,
+     "prior": -386630,
+     "scale": 6,
+     "value": -239137
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 4,
+     "scale": 6,
+     "value": 661391
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of capex",
+     "scale": 6,
+     "value": 239137
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства, полученные от операционной деятельности",
+     "page": 7,
+     "prior": 711568,
+     "scale": 6,
+     "value": 789989
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 4,
+     "scale": 6,
+     "value": 3877976
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 6,
+     "value": 550852
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 4,
+     "scale": 6,
+     "value": 1661307
+    }
+   },
+   "pdf_sha256": "14ceb5943b90e119136ee81dfb7069b22a856b35c1cce7bd1bd45131f0895298",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T19:41:26.247225+00:00",
+    "sha256": "10ae784cdbdf376f95ac7a1c36ea3cc86e0384730e15bd36bbd38cf73c735794",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943354"
+   },
+   "ticker": "LKOH",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943356": {
    "approved": false,
    "attempts": 1,
@@ -39344,6 +39674,104 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943415"
    },
    "ticker": "ELFV",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943417": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7838360491",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 602788
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 363584
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого собственный капитал",
+     "page": 8,
+     "scale": 6,
+     "value": 72938
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 10,
+     "prior": -54,
+     "scale": 6,
+     "value": -58
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 8,
+     "scale": 6,
+     "value": 529850
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 8,
+     "scale": 6,
+     "value": 306259
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 10,
+     "prior": -10643,
+     "scale": 6,
+     "value": -16593
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "убыток за период",
+     "page": 5,
+     "prior": -2517,
+     "scale": 6,
+     "value": -57556
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 5,
+     "prior": 96404,
+     "scale": 6,
+     "value": 97116
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 8,
+     "scale": 6,
+     "value": 57325
+    }
+   },
+   "pdf_sha256": "8ed5293cc24863a73bfe8b765691bc97b269b65564524b17c909085c3a262c8f",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T19:41:35.945191+00:00",
+    "sha256": "c47c7f855a6f41199866cdbcb364ab4c29530f27907b6766b7a6191fa58dc8d5",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943417"
+   },
+   "ticker": "LSRG",
    "version": 1,
    "year": 2026
   },
@@ -40213,6 +40641,33 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943706"
    },
    "ticker": "EUTR",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1945490": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "левенгук",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7839462305",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "6355a484fb7f8eec65fe0f4b3f047833d907e37e311a7b43a4fb5c8bb679928c",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T19:41:37.219318+00:00",
+    "sha256": "dde03c2f10df95175f269015778dd2037553f9a7d74b1dce7ce6fee1e9bf2fff",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1945490"
+   },
+   "ticker": "LVHK",
    "version": 1,
    "year": 2026
   },
