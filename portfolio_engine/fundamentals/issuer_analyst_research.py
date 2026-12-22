@@ -159,7 +159,7 @@ def validate(data,batch):
     if seen!=set(expected): raise ValueError("Missing issuer")
     return out
 
-def call(batch,provider,*,system=SYSTEM,validator=validate,structured=True):
+def call(batch,provider,*,system=SYSTEM,validator=validate,structured=True,on_limits=None):
     groq=provider=="groq"
     model=(os.getenv("GROQ_MODEL") or "qwen/qwen3.8-27b") if groq else (os.getenv("GIGACHAT_MODEL") or "GigaChat-2")
     if groq:
@@ -198,6 +198,8 @@ def call(batch,provider,*,system=SYSTEM,validator=validate,structured=True):
     print("SYNTHESIS_HTTP",provider,r.status_code)
     if groq:
         print("SYNTHESIS_LIMITS",json.dumps({k.lower():v for k,v in r.headers.items() if k.lower()=="retry-after" or k.lower().startswith("x-ratelimit-")}))
+    if groq and on_limits is not None:
+        on_limits(r.status_code,r.headers)
     if r.status_code==429: raise ProviderRateLimit()
     if r.status_code in (400,403):
         # Do not route a potentially moderated or policy-rejected request elsewhere.
