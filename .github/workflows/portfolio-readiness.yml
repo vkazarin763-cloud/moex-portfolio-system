@@ -801,11 +801,16 @@ jobs:
                   row=dict(ticker=r["ticker"],symbol=symbol,gate_pass=False,execution_allowed=False)
                   rows.append(row)
                   try:
+                      row["stage"]="asset_metadata"
                       base="/v1/assets/"+quote(symbol,safe="")
                       query="?"+urlencode({"account_id":account})
                       a=client._request("GET",base+query,token=session.access_token)
+                      row["asset_fields"]=sorted(a)
+                      row["stage"]="account_parameters"
                       p=client._request("GET",base+"/params"+query,token=session.access_token)
                       lot=_decimal(a.get("lot_size"))
+                      trade_lot=_decimal(p.get("trade_lot_size"))
+                      row.update(longable=p.get("longable") is True,shortable=p.get("shortable") is True,trade_lot_size=str(trade_lot) if trade_lot is not None and trade_lot.is_finite() and trade_lot>0 else None,account_symbol_match=p.get("symbol")==symbol,account_match=p.get("account_id")==account,lot_match=bool(lot is not None and trade_lot is not None and lot.is_finite() and trade_lot.is_finite() and lot==trade_lot and lot>0),quote_currency=a.get("quote_currency"))
                       identity=a.get("ticker")==r["ticker"] and a.get("mic")=="MISX"
                       row.update(identity_match=identity,asset_type=a.get("type"),board=a.get("board"),isin=a.get("isin"),lot_size=str(lot) if lot is not None and lot.is_finite() and lot>0 else None,is_tradable=p.get("is_tradable") is True,asset_fields=sorted(a),parameter_fields=sorted(p),status="observed",observed_at=datetime.now(timezone.utc).isoformat())
                   except Exception as exc:
@@ -815,6 +820,7 @@ jobs:
               print("INSTRUMENT PROBE AUTH",type(exc).__name__)
           Path("experimental-instrument-probe.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,rows=rows),ensure_ascii=False,allow_nan=False))
           print("INSTRUMENT PROBE",len(rows),[(r["ticker"],r["status"],r.get("identity_match"),r.get("lot_size"),r.get("is_tradable")) for r in rows])
+          print("INSTRUMENT DETAILS",[(r["ticker"],r.get("stage"),r.get("error"),r.get("asset_type"),r.get("board"),r.get("longable"),r.get("shortable"),r.get("trade_lot_size"),r.get("lot_match"),r.get("account_symbol_match"),r.get("account_match")) for r in rows])
           print("INSTRUMENT SCHEMA",[(r["ticker"],r.get("asset_fields"),r.get("parameter_fields")) for r in rows[:1]])
           PY
       - name: Experimental preflight decisions
