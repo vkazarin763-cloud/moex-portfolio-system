@@ -114,5 +114,46 @@ class PilotTests(unittest.TestCase):
             self.assertEqual(set(deferred["deferred_tickers"]),{r["ticker"] for r in rows})
             self.assertEqual(deferred["selection"],WAIT)
 
+    def test_short_entry_exit_and_borrow(self):
+        g=gate(hypothesis="SHORT_RESEARCH",short_model_pass=True)
+        b=self.run_cycle(g=g)
+        self.assertEqual(b["positions"]["TEST"]["qty"],-10)
+        self.assertEqual(D(b["cash"]),D("100996.20"))
+        self.assertEqual(D(b["available_cash"]),D("98996.20"))
+        self.assertEqual(D(b["equity"]),D("99996.20"))
+        self.assertEqual(D(b["broker"]),D("2.80"))
+        later=NOW+timedelta(days=1)
+        result=self.run_cycle(prev=b,g=g,q=quotes(later,"90","90.1"),choice=CLOSE,now=later)
+        self.assertFalse(result["positions"])
+        self.assertEqual(D(result["borrow"]),D(".3562"))
+        self.assertEqual(D(result["gross_realized"]),D("98"))
+        self.assertEqual(D(result["equity"]),D("100094.8438"))
+        self.assertEqual(result["fills"][-1]["action"],"close")
+        self.assertEqual(result["fills"][-1]["direction"],"SHORT")
+        self.assertEqual(D(result["fills"][-1]["borrow_cost"]),D(".3562"))
+
+    def test_short_reserve_and_stale_short_block_new_positions(self):
+        b=self.run_cycle(g=gate(hypothesis="SHORT_RESEARCH",short_model_pass=True))
+        later=NOW+timedelta(minutes=1)
+        g=gate(ticker="NEXT",issuer_key="next")
+        q=envelope(quotes={"NEXT":dict(timestamp=later.isoformat(),bid="99.9",ask="100")})
+        choice=dict(open=[dict(ITEM,ticker="NEXT")],close=[])
+        result,decisions=cycle(b,envelope(rows=[g]),q,choice,later)
+        self.assertEqual(set(result["positions"]),{"TEST"})
+        self.assertEqual(decisions[0]["status"],"open_deferred")
+        self.assertFalse(result["valuation_complete"])
+        self.assertLess(D(result["available_cash"]),D(result["cash"]))
+
+    def test_short_proceeds_cannot_fund_additional_positions(self):
+        names=[f"T{i}" for i in range(12)]
+        rows=[gate(ticker=t,issuer_key=t,hypothesis="SHORT_RESEARCH",short_model_pass=True,trade_lot_size="90") for t in names]
+        q=envelope(quotes={t:dict(timestamp=NOW.isoformat(),bid="99.9",ask="100") for t in names})
+        choice=dict(open=[dict(ITEM,ticker=t) for t in names],close=[])
+        result,decisions=cycle(initial(D("100000")),envelope(rows=rows),q,choice,NOW)
+        self.assertEqual(len(result["positions"]),11)
+        self.assertGreater(D(result["cash"]),D("100000"))
+        self.assertGreaterEqual(D(result["available_cash"]),0)
+        self.assertEqual(decisions[-1]["status"],"lot_exceeds_pilot_budget")
+
 if __name__=="__main__":
     unittest.main()
