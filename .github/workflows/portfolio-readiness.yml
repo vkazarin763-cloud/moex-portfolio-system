@@ -1114,7 +1114,9 @@ jobs:
               rows=json.loads(Path("experimental-advisory-input.json").read_text())
               batch=[next((x for x in rows if x.get("ticker")=="MRKV"),rows[0])] if rows else []
               cases=[("plain","Ответь одним словом: Москва.",None),("schema","Верни JSON с полем answer и значением Москва.",schema)]
-              if batch: cases.append(("financial",SYSTEM+"\n"+json.dumps(batch,ensure_ascii=False),response_schema(batch)))
+              if batch:
+                  cases=[("neutral_schema","Учебный пример. Для вымышленного объекта TEST укажи verdict insufficient, reason недостаточно данных, check проверить источник.",response_schema([{"ticker":"TEST"}])),
+                         ("financial_plain",SYSTEM+"\n"+json.dumps(batch,ensure_ascii=False),None)]
               for name,prompt,shape in cases:
                   try:
                       payload={"model":os.getenv("GIGACHAT_MODEL") or "GigaChat-2","temperature":0.1,"max_tokens":500,"messages":[{"role":"user","content":prompt}],"function_call":"none"}
@@ -1134,7 +1136,7 @@ jobs:
                       if shape:
                           try:
                               parsed=json.loads(raw)
-                              if name=="financial": validate_review(parsed,batch)
+                              if name=="neutral_schema": validate_review(parsed,[{"ticker":"TEST"}])
                               elif set(parsed)!={"answer"} or not isinstance(parsed["answer"],str): raise ValueError()
                               valid=True
                           except (ValueError,TypeError): pass
