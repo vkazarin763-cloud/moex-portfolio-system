@@ -36599,6 +36599,84 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1922939": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "магнитогорский металлургический комбинат",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7414003633",
+   "issues": [],
+   "lane": "interim",
+   "months": 3,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 894979
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 6,
+     "value": 32504
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 7,
+     "scale": 6,
+     "value": 664674
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 9,
+     "prior": -921,
+     "scale": 6,
+     "value": -306
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 7,
+     "scale": 6,
+     "value": 18949
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 9,
+     "prior": -19882,
+     "scale": 6,
+     "value": -15504
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 6,
+     "prior": 158455,
+     "scale": 6,
+     "value": 129025
+    }
+   },
+   "pdf_sha256": "2a6e6f1345f173832e9ae1c47d1f8f612c821941a1ef6dbf4331c5fbd9787c92",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T23:59:02.049399+00:00",
+    "sha256": "6bb83288aac9d8e83564b52cf43e4868b170bd9b39eb38cad53cc4c9f5bb938c",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922939"
+   },
+   "ticker": "MAGN",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1924308": {
    "approved": false,
    "attempts": 1,
@@ -36863,6 +36941,33 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1927519"
    },
    "ticker": "AKRN",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1928704": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "мтс банк",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7702045051",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {},
+   "pdf_sha256": "664e86b8d88faeea9b36e22cb88b4fd42ce537f412dfe47e3cb539ba861cc4ba",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T23:59:07.457101+00:00",
+    "sha256": "9fa0979be1faaae3f4ac0282a34cc1b844acda3e72a89a34ba8f0ffcf5a34d63",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1928704"
+   },
+   "ticker": "MBNK",
    "version": 1,
    "year": 2026
   },
@@ -37385,6 +37490,96 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1939507"
    },
    "ticker": "CHMF",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1939745": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "магнитогорский металлургический комбинат",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7414003633",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 885145
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 6,
+     "value": 19821
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of intangibles,ppe",
+     "scale": 6,
+     "value": 31214
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежные средства, полученные от операционной деятельности, нетто",
+     "page": 9,
+     "prior": 33237,
+     "scale": 6,
+     "value": 26508
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 7,
+     "scale": 6,
+     "value": 645346
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 6,
+     "value": -4706
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 9,
+     "prior": -1385,
+     "scale": 6,
+     "value": -602
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 7,
+     "scale": 6,
+     "value": 21108
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 9,
+     "prior": -43325,
+     "scale": 6,
+     "value": -30612
+    }
+   },
+   "pdf_sha256": "386962962ea358fc8a7e46646447807e8ab274d79230bcefa990da1003bd5227",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T23:59:00.633493+00:00",
+    "sha256": "c6133c6945b95b871fce1659685174a21e7e682c12b061baddb0226c05be40a1",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1939745"
+   },
+   "ticker": "MAGN",
    "version": 1,
    "year": 2026
   },
@@ -38160,6 +38355,60 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1942859": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "мтс банк",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7702045051",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 692766
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 6,
+     "value": 60585
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 7,
+     "scale": 6,
+     "value": 126198
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 7,
+     "scale": 6,
+     "value": 566568
+    }
+   },
+   "pdf_sha256": "3298a442392241808aaaf32e63f0beb0d579279a1172784bae87a933e6dd7dbe",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T23:59:05.605319+00:00",
+    "sha256": "e5ac2a801a2487bf62cae2c2eed7ba637eb11013d7c52b784bb0e4c863e80ea5",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942859"
+   },
+   "ticker": "MBNK",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1942912": {
    "approved": false,
    "attempts": 1,
@@ -38575,6 +38824,40 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943096": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:5919470019",
+   "issues": [
+    "identity",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     8,
+     9
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "96952fb3e6f07cf6f78d4a748761b0cdc0e877ca01ae38b5e1c9b3483406ce94",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T23:59:20.086376+00:00",
+    "sha256": "df5f010268625dabaddc790051f22bb85bd3484c3f69c28b31cdf045af4fd519",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943096"
+   },
+   "ticker": "MGNZ",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943108": {
    "approved": false,
    "attempts": 1,
@@ -38928,6 +39211,39 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943236": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7707600245",
+   "issues": [
+    "identity",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     9
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "8a4170ec5dcd27d98c95fe651d053ed89ff5c6367d344dd0e0c50a051eb61d8b",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T23:59:11.722128+00:00",
+    "sha256": "537690c0fc0b314eb937abb9f1bc76c288b69128af39c1e996f19641d2bdbd19",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943236"
+   },
+   "ticker": "MGKL",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943243": {
    "approved": false,
    "attempts": 1,
@@ -39016,6 +39332,76 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943243"
    },
    "ticker": "AQUA",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943246": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "мд медикал груп",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:3900026494",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активов",
+     "page": 5,
+     "scale": 3,
+     "value": 63651327
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 5,
+     "scale": 3,
+     "value": 4609307
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого собственного капитала",
+     "page": 5,
+     "scale": 3,
+     "value": 38442227
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 9,
+     "prior": -44907,
+     "scale": 3,
+     "value": -93904
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательств",
+     "page": 5,
+     "scale": 3,
+     "value": 25209100
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 9,
+     "prior": -1310093,
+     "scale": 3,
+     "value": -2483096
+    }
+   },
+   "pdf_sha256": "4283eb2df735fd13d6ce0a9752739a7fea6efa63f6fc1600a7576be62c050185",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T23:59:08.071794+00:00",
+    "sha256": "a669ed03aae623de3d779c09ffd304cf73fc1629705f04a6ff4cd861dabe6eee",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943246"
+   },
+   "ticker": "MDMG",
    "version": 1,
    "year": 2026
   },
@@ -39109,7 +39495,7 @@
   },
   "interim/1943278": {
    "approved": false,
-   "attempts": 2,
+   "attempts": 3,
    "eligible": false,
    "error": "invalid PDF",
    "issuer": "INN:5836900162",
@@ -39976,6 +40362,88 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943463"
    },
    "ticker": "DZRD",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943481": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "магнит",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:2309085638",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 6,
+     "scale": 3,
+     "value": 2131319215
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 3,
+     "value": 404091665
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 3,
+     "value": 922117031
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 6,
+     "scale": 3,
+     "value": 139224284
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 6,
+     "scale": 3,
+     "value": 1992094931
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 6,
+     "scale": 3,
+     "value": 658864690
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 7,
+     "prior": 1673223617,
+     "scale": 3,
+     "value": 1887187880
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 6,
+     "scale": 3,
+     "value": 263252341
+    }
+   },
+   "pdf_sha256": "c40b6d280ad15db90800c0f9f3e8845cced7b5e01d71ba3ef32b87c2daab57c3",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T23:59:19.621641+00:00",
+    "sha256": "e0d91ce7282d4f8480b32802bbb0207931505a6cd9ac71684bb47ccef721e487",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943481"
+   },
+   "ticker": "MGNT",
    "version": 1,
    "year": 2026
   },
@@ -40863,6 +41331,33 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1950795": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "мтс банк",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7702045051",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "pdf_sha256": "32ac65f8a90f791e37d73370344576623ca845a494f30c43dbcb049f55c1cee6",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-22T23:59:04.839226+00:00",
+    "sha256": "e472aa6c8ef3423364f00c60afbeb9fb37bb7a53657a5f76bac664a600101d00",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950795"
+   },
+   "ticker": "MBNK",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1950933": {
    "approved": false,
    "attempts": 1,
@@ -41565,6 +42060,79 @@
    "standard": "IFRS",
    "values": {
     "revenue": "11451121"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-22T23:59:19.621641+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:2309085638",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group MGNT",
+     "source": {
+      "retrieved_at": "2026-12-21T03:10:52.637632+00:00",
+      "sha256": "2c6b5a240ce0c1feeed7f548f25a871ada85d359a7a1229af84b320c078fec30",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925487"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 3509225556
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:2309085638",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group MGNT",
+     "source": {
+      "retrieved_at": "2026-12-22T23:59:19.621641+00:00",
+      "sha256": "e0d91ce7282d4f8480b32802bbb0207931505a6cd9ac71684bb47ccef721e487",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943481"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "revenue": 1887187880
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:2309085638",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group MGNT",
+     "source": {
+      "retrieved_at": "2026-12-22T23:59:19.621641+00:00",
+      "sha256": "e0d91ce7282d4f8480b32802bbb0207931505a6cd9ac71684bb47ccef721e487",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943481"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 1673223617
+     }
+    }
+   ],
+   "issuer_key": "INN:2309085638",
+   "method": "выручка",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group MGNT",
+   "standard": "IFRS",
+   "values": {
+    "revenue": "3723189819"
    }
   }
  ]
