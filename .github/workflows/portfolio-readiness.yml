@@ -436,8 +436,11 @@ jobs:
           from datetime import datetime, timezone
           def load(name): return json.loads(Path(name).read_text())
           report=load("report.json")
-          authors={r["issuer_key"]:r for r in load("analyst-reviews.json")}
-          critics={r["issuer_key"]:r for r in load("critic-reviews.json")}
+          all_authors=load("analyst-reviews.json")
+          diagnostic={r["issuer_key"]:r for r in all_authors if r["source"].get("diagnostic_only") is True}
+          authors={r["issuer_key"]:r for r in all_authors if r["issuer_key"] not in diagnostic}
+          critics={r["issuer_key"]:r for r in load("critic-reviews.json") if r["issuer_key"] not in diagnostic}
+          print("DIAGNOSTIC ANALYST SEPARATE",len(diagnostic))
           rows=[]
           for h in report["research_hypotheses"]:
               k=h["issuer_key"]
@@ -453,7 +456,7 @@ jobs:
                   reasons.add("critic_evidence_gap")
               reasons.add("experimental_selection_policy_pending")
               rows.append(dict(issuer_key=k,tickers=h["tickers"],fundamental=h,
-                  analyst=a,critic=c,valuation=issuer.get("analysis"),
+                  analyst=a,critic=c,diagnostic_analyst=diagnostic.get(k),valuation=issuer.get("analysis"),
                   state="WATCH" if a else "INSUFFICIENT",
                   research_reasons=sorted(reasons),strict_instrument_blocks=gates,
                   direction=None,weight=None,execution_allowed=False))
