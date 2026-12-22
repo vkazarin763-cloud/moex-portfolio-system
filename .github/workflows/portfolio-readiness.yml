@@ -298,6 +298,46 @@ jobs:
                           limitations=["Archived comparison; consolidation scope not independently verified. No price or trade conclusion."])
               digest=hashlib.sha256(json.dumps(packet,sort_keys=True).encode()).hexdigest()
               candidates.append((h,packet,digest))
+          # Diagnostic comparisons are analyst-only, never a portfolio gate override.
+          from calendar import monthrange
+          from datetime import date
+          from decimal import Decimal
+          from portfolio_engine.fundamentals.integrated_issuer_research import record_revision
+          state=json.loads(Path("financial-state/progress.json").read_text())
+          replayed=json.loads(Path("archive-replay-results.json").read_text())
+          assert replayed["research_only"] is True and replayed["trading_enabled"] is False
+          existing={h["issuer_key"] for h,_,_ in candidates}
+          hypotheses={h["issuer_key"]:h for h in report["research_hypotheses"]}
+          extra={}
+          for item in replayed["rows"]:
+              if item["status"]!="exact_extraction_match": continue
+              row=state["progress"].get(item["key"],{})
+              issuer=row.get("issuer")
+              if issuer in existing or issuer not in hypotheses: continue
+              if record_revision(row)!=item["revision"] or row.get("issues"): continue
+              if row.get("approved") is not False or row.get("eligible") is not False: continue
+              if row.get("ifrs_indicator") is not True or not row.get("identity_candidate"): continue
+              if item.get("source_sha256")!=row["source"]["sha256"] or item.get("pdf_sha256")!=row["pdf_sha256"]: continue
+              end=date(row["year"],row["months"],monthrange(row["year"],row["months"])[1])
+              if not 0<=(datetime.now(timezone.utc).date()-end).days<=210: continue
+              facts=[]
+              for key,metric in (("revenue","revenue"),("cfo","operating_cash_flow")):
+                  v=row["observations"].get(key,{})
+                  if key not in item.get("matched",[]) or not {"value","prior","page","currency","scale"}<=v.keys(): continue
+                  a,z=Decimal(str(v["value"])),Decimal(str(v["prior"]))
+                  if not a.is_finite() or not z.is_finite() or a<0 or z<=0: continue
+                  if v["currency"] not in ("RUB","USD") or v["scale"] not in (3,6,9): continue
+                  factor=Decimal(10)**(v["scale"]-6)
+                  facts.append(dict(id=chr(65+len(facts)),type="financial",status="diagnostic_pdf_replay_scope_pending",data=dict(metric=metric,current=str(a*factor),prior=str(z*factor),unit="million "+v["currency"],period_end=end.isoformat(),page=v["page"],source_url=row["source"]["url"],pdf_sha256=row["pdf_sha256"])))
+              if len(facts)!=2: continue
+              h=dict(hypotheses[issuer])
+              h["comparison_source"]=dict(period_end=end.isoformat(),url=row["source"]["url"],ledger_sha256=item["revision"],diagnostic_only=True)
+              packet=dict(ticker=h["tickers"][0],facts=facts,limitations=["Diagnostic replay only; consolidation scope not independently verified. No price or trade conclusion."])
+              digest=hashlib.sha256(json.dumps(packet,sort_keys=True).encode()).hexdigest()
+              extra.setdefault(issuer,[]).append((h,packet,digest))
+          for issuer,items in extra.items():
+              if len(items)==1: candidates.extend(items)
+          print("ANALYST DIAGNOSTIC PDF",[(items[0][1]["ticker"]) for items in extra.values() if len(items)==1])
           # Prioritize the previous successful cycle's directional candidates.
           prior_path=Path("previous-paper/experimental-paper.json")
           priority=set()
