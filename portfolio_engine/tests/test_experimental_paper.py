@@ -132,17 +132,40 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(result["fills"][-1]["direction"],"SHORT")
         self.assertEqual(D(result["fills"][-1]["borrow_cost"]),D(".3562"))
 
-    def test_short_reserve_and_stale_short_block_new_positions(self):
+    def test_stale_short_allows_long_only_with_stress_reserve(self):
         b=self.run_cycle(g=gate(hypothesis="SHORT_RESEARCH",short_model_pass=True))
         later=NOW+timedelta(minutes=1)
         g=gate(ticker="NEXT",issuer_key="next")
         q=envelope(quotes={"NEXT":dict(timestamp=later.isoformat(),bid="99.9",ask="100")})
         choice=dict(open=[dict(ITEM,ticker="NEXT")],close=[])
         result,decisions=cycle(b,envelope(rows=[g]),q,choice,later)
-        self.assertEqual(set(result["positions"]),{"TEST"})
-        self.assertEqual(decisions[0]["status"],"open_deferred")
+        self.assertEqual(set(result["positions"]),{"TEST","NEXT"})
+        self.assertEqual(decisions[0]["status"],"indicative_open")
         self.assertFalse(result["valuation_complete"])
-        self.assertLess(D(result["available_cash"]),D(result["cash"]))
+        self.assertEqual(D(result["short_reserved_cash"]),D("3000"))
+        self.assertEqual(D(result["stale_short_extra_reserve"]),D("1000"))
+        g.update(hypothesis="SHORT_RESEARCH",short_model_pass=True)
+        result,decisions=cycle(b,envelope(rows=[g]),q,choice,later)
+        self.assertEqual(set(result["positions"]),{"TEST"})
+        self.assertIn("stale_short_blocks_new_short",decisions[0]["blockers"])
+
+    def test_stale_short_age_and_stress_budget_block_long(self):
+        b=self.run_cycle(g=gate(hypothesis="SHORT_RESEARCH",short_model_pass=True))
+        g=gate(ticker="NEXT",issuer_key="next")
+        choice=dict(open=[dict(ITEM,ticker="NEXT")],close=[])
+        later=NOW+timedelta(days=2)
+        q=envelope(quotes={"NEXT":dict(timestamp=later.isoformat(),bid="99.9",ask="100")})
+        result,decisions=cycle(b,envelope(rows=[g]),q,choice,later)
+        self.assertIn("short_mark_older_than_24h_or_invalid",decisions[0]["blockers"])
+        self.assertEqual(set(result["positions"]),{"TEST"})
+        # Increase last observed short liability to a stress deficit, keeping the ledger consistent.
+        b["positions"]["TEST"]["mark"]="40000"
+        later=NOW+timedelta(minutes=1)
+        q=envelope(quotes={"NEXT":dict(timestamp=later.isoformat(),bid="99.9",ask="100")})
+        result,decisions=cycle(b,envelope(rows=[g]),q,choice,later)
+        self.assertIn("reserve_deficit",decisions[0]["blockers"])
+        self.assertEqual(set(result["positions"]),{"TEST"})
+        self.assertTrue(result["reserve_deficit"])
 
     def test_short_proceeds_cannot_fund_additional_positions(self):
         names=[f"T{i}" for i in range(12)]
