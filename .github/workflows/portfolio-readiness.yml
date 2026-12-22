@@ -98,7 +98,10 @@ jobs:
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          bash portfolio_engine/paper/public_ca.sh
+          if ! bash portfolio_engine/paper/public_ca.sh; then
+            sleep 3
+            bash portfolio_engine/paper/public_ca.sh
+          fi
           python - <<'PY'
           import json, os
           from datetime import datetime, timezone
@@ -365,7 +368,7 @@ jobs:
               if entry:
                   try: ai.validate({"reviews":[entry["review"]]},[p])
                   except (ValueError,KeyError,TypeError): entry=None
-              if not entry and attempted<5 and time.monotonic()-started<360:
+              if not entry and attempted<1 and time.monotonic()-started<360:
                   attempted+=1
                   for provider,secret in (("groq","GROQ_API_KEY"),("gigachat","GIGACHAT_CREDENTIALS")):
                       if provider in limited or not os.getenv(secret): continue
@@ -393,9 +396,7 @@ jobs:
           Path("analyst-reviews.json").write_text(json.dumps(results,ensure_ascii=False))
           print("ANALYST COVERAGE",len(candidates),len(results),attempted)
           PY
-      - name: Independent hypothesis critique
-        env:
-          GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
+      - name: Restore cached independent hypothesis critique
         run: |
           export REQUESTS_CA_BUNDLE="$RUNNER_TEMP/portfolio-public.pem"
           python - <<'PY'
@@ -418,13 +419,7 @@ jobs:
                   try: critic.validate_review({"reviews":entry},items)
                   except (ValueError,TypeError,KeyError): entry=None
               status="cached" if entry else "not_reviewed"
-              if not entry and attempted<5 and os.getenv("GIGACHAT_CREDENTIALS"):
-                  attempted+=1
-                  try:
-                      entry,status=critic.critic(items,structured=False)
-                      if status=="completed": cache[key]=entry
-                  except Exception as exc:
-                      entry=[]; status="failed_"+type(exc).__name__
+              # Preserve valid previous diagnostics; no extra critic request in the pilot.
               out.append(dict(issuer_key=r["issuer_key"],status=status,reviews=entry or [],promotion_allowed=False))
           p.write_text(json.dumps(cache,ensure_ascii=False))
           Path("critic-reviews.json").write_text(json.dumps(out,ensure_ascii=False))
@@ -621,10 +616,8 @@ jobs:
           Path("experimental-hypotheses.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,rows=rows),ensure_ascii=False,allow_nan=False))
           print("DIRECTIONAL HYPOTHESES",dict(Counter(r["hypothesis"] for r in rows)))
           PY
-      - name: Independent directional research review
+      - name: Restore cached directional research review
         timeout-minutes: 5
-        env:
-          GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
         run: |
           export REQUESTS_CA_BUNDLE="$RUNNER_TEMP/portfolio-public.pem"
           python - <<'PY'
@@ -660,13 +653,7 @@ jobs:
                   try: critic.validate_review({"reviews":review},items)
                   except (ValueError,TypeError,KeyError): review=None
               status="cached" if review else "not_reviewed"
-              if not review and attempts<2 and os.getenv("GIGACHAT_CREDENTIALS"):
-                  attempts+=1
-                  try:
-                      review,status=critic.critic(items,structured=False,system=prompt)
-                      if status=="completed": cache[key]=review
-                  except Exception as exc:
-                      review=[]; status="failed_"+type(exc).__name__
+              # Independent diagnostics are cache-only, not a second mandatory agent.
               verdict=review[0]["verdict"] if review else None
               out.update(status=status,verdict=verdict,reviews=review or [],diagnostic_only=diagnostic,packet_sha256=key)
               out["gate_pass"]=bool(not diagnostic and verdict=="conditional_only" and status in ("cached","completed") and not source["preliminary_metrics"]["reasons"] and "consolidation_scope_pending" not in limitations and "source_limitations_not_available" not in limitations)
@@ -861,7 +848,7 @@ jobs:
               reasons.append("nonqualified_eligibility_pending")
               if r["hypothesis"]=="SHORT_RESEARCH": reasons.append("borrow_availability_and_cost_pending")
               paper_allowed=(r["hypothesis"]=="LONG_RESEARCH" and broker_pass and listing_pass and news!="event_watch" and review.get("verdict")!="reject")
-              rows.append(dict(ticker=t,issuer_key=r["issuer_key"],hypothesis=r["hypothesis"],quote_pass=False,broker_identity_pass=broker_identity,broker_direction_pass=broker_pass,listing_pass=listing_pass,listing_level=l.get("listing_level") if listing_pass else None,trade_lot_size=m.get("trade_lot_size") if broker_pass else None,blocked=reasons,paper_research_allowed=paper_allowed,virtual_fill_allowed=False,execution_allowed=False))
+              rows.append(dict(ticker=t,issuer_key=r["issuer_key"],hypothesis=r["hypothesis"],quote_pass=False,broker_identity_pass=broker_identity,broker_direction_pass=broker_pass,broker_at=m.get("observed_at"),listing_pass=listing_pass,listing_at=listing["observed_at"],listing_level=l.get("listing_level") if listing_pass else None,trade_lot_size=m.get("trade_lot_size") if broker_pass else None,blocked=reasons,paper_research_allowed=paper_allowed,virtual_fill_allowed=False,execution_allowed=False))
           Path("experimental-preflight.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,observed_at=now.isoformat(),rows=rows),allow_nan=False))
           print("COMBINED INSTRUMENT GATE",len(rows),sum(r["listing_pass"] for r in rows),sum(r["listing_pass"] and r["broker_direction_pass"] for r in rows))
           print("BROKER DIRECTION GATE",len(rows),sum(r["broker_direction_pass"] for r in rows),dict(Counter(r["hypothesis"] for r in rows if r["broker_direction_pass"])))
@@ -904,7 +891,7 @@ jobs:
           assert previous["research_only"] is True and previous["trading_enabled"] is False
           assert selection["research_only"] is True and selection["trading_enabled"] is False
           priority=set(previous["book"]["positions"])|{v["ticker"] for v in selection["selection"]["open"]}
-          tickers=sorted(set(tickers)|priority,key=lambda t:(t in priority,t))
+          tickers=sorted(set(tickers)|priority,key=lambda t:(t not in priority,t))
           rows={}
           started=time.monotonic()
           try:
@@ -960,6 +947,13 @@ jobs:
           preflight["observed_at"]=now.isoformat()
           for r in preflight["rows"]:
               assert r["execution_allowed"] is False and r["virtual_fill_allowed"] is False
+              for field, flags in (("broker_at",("broker_identity_pass","broker_direction_pass")),("listing_at",("listing_pass",))):
+                  try: fresh=0<=(now-datetime.fromisoformat(r[field])).total_seconds()<=600
+                  except (KeyError,ValueError,TypeError): fresh=False
+                  if not fresh:
+                      for flag in flags: r[flag]=False
+                      r["paper_research_allowed"]=False
+                      r["blocked"].append(field+"_stale_at_fill")
               r["quote_pass"]=quote_at(quotes["quotes"].get(r["ticker"],{}),now) is not None
               if not r["quote_pass"]: r["blocked"].append("fresh_two_sided_quote_missing")
           Path("experimental-preflight.json").write_text(json.dumps(preflight,allow_nan=False))
