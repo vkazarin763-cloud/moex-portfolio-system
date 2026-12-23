@@ -85,3 +85,12 @@ class StreamingModel:
 
     def result(self):
         return dict(counts=dict(self.stats), tickets=self.tickets)
+
+    def checkpoint(self):
+        """Diagnostic snapshot; not a restart or execution authorization."""
+        from copy import deepcopy
+        return deepcopy(dict(units=self.units, history=list(self.history),
+                             counts=dict(self.stats), tickets=self.tickets,
+                             last=self.last, epoch=self.epoch,
+                             position=self.position, pending=self.pending,
+                             halted=self.halted))
