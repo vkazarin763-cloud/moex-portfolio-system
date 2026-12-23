@@ -24,7 +24,7 @@ URL = "wss://api.finam.ru/ws"
 
 
 async def observe(symbols, seconds, token, paper=None, confirmed_file=None, *,
-                  pair_set=None, strict_file=None, telemetry=None):
+                  pair_set=None, strict_file=None, telemetry=None, on_observation=None):
     from websockets.asyncio.client import connect
 
     counts = {"data": 0, "events": 0, "errors": 0, "snapshots": 0,
@@ -266,20 +266,24 @@ async def observe(symbols, seconds, token, paper=None, confirmed_file=None, *,
                     if pair.name in experiments:
                         experiments[pair.name].observe(available, now_ms)
                     if report["status"] == "observed":
-                        if strict_file is not None:
+                        if strict_file is not None or on_observation is not None:
                             l,r = available[pair.left],available[pair.right]
                             q = (l.bid*pair.left_scale,l.ask*pair.left_scale,
                                  r.bid*pair.right_scale,r.ask*pair.right_scale)
                             last = strict_last.get(pair.name)
                             if last is None or now_ms > last[0] and (q != last[1] or now_ms-last[0]>=1000):
                                 strict_last[pair.name] = (now_ms,q)
-                                strict_file.write(json.dumps(dict(status="strict_source_filter",pair=pair.name,
+                                observation = dict(status="strict_source_filter",pair=pair.name,
                                     observed_at_ms=now_ms,source_book_ms=[l.timestamp_ms,r.timestamp_ms],
                                     left_bid=str(q[0]),left_ask=str(q[1]),right_bid=str(q[2]),right_ask=str(q[3]),
                                     depth=[l.bid_lots,l.ask_lots,r.bid_lots,r.ask_lots],
                                     epoch=[generations[x] for x in (pair.name,pair.left,pair.right)],
-                                    quantity_verified=False,exchange_freshness_verified=False))+"\n")
-                                strict_file.flush()
+                                    quantity_verified=False,exchange_freshness_verified=False)
+                                if strict_file is not None:
+                                    strict_file.write(json.dumps(observation)+"\n")
+                                    strict_file.flush()
+                                if on_observation is not None:
+                                    on_observation(observation)
                         basis_last[pair.name] = report
                         mid = Decimal(report["mid_basis_rub_per_share"])
                         lo, hi = basis_bounds.get(pair.name, (mid, mid))
