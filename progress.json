@@ -37120,6 +37120,40 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1929945": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "россети центр",
+    "inn": null
+   },
+   "ifrs_indicator": false,
+   "issuer": "INN:6901067107",
+   "issues": [
+    "standard",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {},
+   "ocr": {
+    "full_pages": [],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "e50680dbe483605639deae52f61285610fa6aea94a21a53623a9726b23c80d73",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-23T06:39:12.810030+00:00",
+    "sha256": "80a10bf0b0ac20da5cae0483bdeb5ca8418eaafd6b017f63f6364829a84b7895",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1929945"
+   },
+   "ticker": "MRKC",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1930415": {
    "approved": false,
    "attempts": 1,
@@ -38271,6 +38305,76 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1942674": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7710016640",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 6,
+     "scale": 6,
+     "value": 247629
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 6,
+     "value": 872
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 7,
+     "scale": 6,
+     "value": 207493
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 9,
+     "prior": -410,
+     "scale": 6,
+     "value": -467
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 9,
+     "prior": -2825,
+     "scale": 6,
+     "value": -3526
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка от реализации",
+     "page": 5,
+     "prior": 23317,
+     "scale": 6,
+     "value": 26599
+    }
+   },
+   "pdf_sha256": "62bba1eab16501b7d6c95687c381806648ab7c88789e290ad603c4e1aeffa22a",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-23T06:38:55.826583+00:00",
+    "sha256": "a0164a15d99a74cd29616e74ad1bfe508c5d57cd1711fd09ad590f17965fdbb5",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942674"
+   },
+   "ticker": "MGTS",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1942680": {
    "approved": false,
    "attempts": 1,
@@ -38431,6 +38535,31 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942912"
    },
    "ticker": "LPSB",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1942947": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7702077840",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "e4b024bb5fa99d339e9c9e2720ce5bf776dccda46d424aa6472f1e8f89918206",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-23T06:39:05.831571+00:00",
+    "sha256": "09a6354e3eb4dee27f940b16fa3ed5d82856eaad3d081b2632b8e39a9e649e2c",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942947"
+   },
+   "ticker": "MOEX",
    "version": 1,
    "year": 2026
   },
@@ -38689,6 +38818,41 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943033"
    },
    "ticker": "GCHE",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943045": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "тнс энерго марий эл",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:1215099739",
+   "issues": [
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     8
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "1dae4378532611da3d1bca032321735ebaf12ef71e725d327fe13e12ed5c39b0",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-23T06:39:00.417540+00:00",
+    "sha256": "6159b9b6dac014f4dbf348a0646a9c62638a9d0ae33e2d97dd2e151ecce41661",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943045"
+   },
+   "ticker": "MISB",
    "version": 1,
    "year": 2026
   },
@@ -39493,6 +39657,95 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943257": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "россети центр и приволжье",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:5260200603",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 6,
+     "scale": 3,
+     "value": 216168176
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 3,
+     "value": 35080564
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of combined",
+     "scale": 3,
+     "value": 12506634
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства, полученные от операционной деятельности",
+     "page": 7,
+     "prior": 15136513,
+     "scale": 3,
+     "value": 17757306
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 8,
+     "prior": -10739167,
+     "scale": 3,
+     "value": -12506634
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 6,
+     "scale": 3,
+     "value": 124311497
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 3,
+     "value": 5250672
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 6,
+     "scale": 3,
+     "value": 91856679
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные заемные средства",
+     "page": 6,
+     "scale": 3,
+     "value": 29029601
+    }
+   },
+   "pdf_sha256": "00dce4916631c3a2f651a2d36e4c532beb8416ec6eee887ec8c49913191faf2d",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-23T06:39:26.778856+00:00",
+    "sha256": "b8736f2a253625b615b058182fe6559acd91d91d237cdfd4a65cd149763fc522",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943257"
+   },
+   "ticker": "MRKP",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943278": {
    "approved": false,
    "attempts": 3,
@@ -39504,6 +39757,88 @@
    "ticker": "KUZB",
    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943278",
    "version": 1
+  },
+  "interim/1943279": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "россети центр",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:6901067107",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 6,
+     "scale": 3,
+     "value": 177841738
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 3,
+     "value": 10699772
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of combined",
+     "scale": 3,
+     "value": 13180467
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства, полученные от операционной деятельности",
+     "page": 7,
+     "prior": 14377616,
+     "scale": 3,
+     "value": 15845836
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 7,
+     "prior": -11993696,
+     "scale": 3,
+     "value": -13180467
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 3,
+     "value": 2665369
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 6,
+     "scale": 3,
+     "value": 97484645
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные заемные средства",
+     "page": 6,
+     "scale": 3,
+     "value": 28448167
+    }
+   },
+   "pdf_sha256": "c8ddfdd1efb37cef117b981b86eae8d3a980f0f5e8f639e3ada0f75c26f516f4",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-23T06:39:10.774801+00:00",
+    "sha256": "79739bc05a3cf0a983ebd9fda23a301cdfdfb6d23c5d42fba0d322c89c7507b9",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943279"
+   },
+   "ticker": "MRKC",
+   "version": 1,
+   "year": 2026
   },
   "interim/1943289": {
    "approved": false,
@@ -40961,6 +41296,33 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943636": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "россети северный кавказ",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:2632082033",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "c44cb63904bf9f5e5ec8647972c9fa2da00f792d76c981865ca8f3628d827fcd",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-23T06:39:21.868578+00:00",
+    "sha256": "c0ec54e7dbf129bb55d41202137f48b11146dff9ab0482d69f6937b731f5fae4",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943636"
+   },
+   "ticker": "MRKK",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943681": {
    "approved": false,
    "attempts": 1,
@@ -41581,6 +41943,76 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1951237": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "россети центр",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:6901067107",
+   "issues": [
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     5
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "76ee8b5609a46a2a24f45c23d2273362f1f7a4ddc596734eafd2f8078b8a364b",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-23T06:39:06.512858+00:00",
+    "sha256": "9281e3a8423a542c1875743ca87af6743cd3c14b93913a3f71d142176150ad01",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951237"
+   },
+   "ticker": "MRKC",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1951240": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "россети центр и приволжье",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:5260200603",
+   "issues": [
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     6
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "c552a102a0e8c376b75f1d07f73e36432264684b8d689148607ef93b5771778d",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-23T06:39:23.323231+00:00",
+    "sha256": "b130438d8ec5fb53e0f4aaa945ed40fec9a8124296da31a0d01a0af29cfb54dc",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951240"
+   },
+   "ticker": "MRKP",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1951312": {
    "approved": false,
    "attempts": 1,
@@ -41840,6 +42272,42 @@
    "ticker": "GAZP",
    "version": 1,
    "year": 2026
+  },
+  "interim/1951541": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "россети северный кавказ",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:2632082033",
+   "issues": [
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     5,
+     6
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "d6613024cea9138aeb1c47df7c94e15c47c6d8031b0149b40b95c5f3f0bc9f54",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-23T06:39:17.078515+00:00",
+    "sha256": "a421a77130e1111d2f34898e44b514bb625e327318428cc27d8e3eeb4bc008dd",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951541"
+   },
+   "ticker": "MRKK",
+   "version": 1,
+   "year": 2026
   }
  },
  "ttm": [
@@ -41991,6 +42459,79 @@
   },
   {
    "approved": false,
+   "available_by": "2026-12-22T23:59:19.621641+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:2309085638",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group MGNT",
+     "source": {
+      "retrieved_at": "2026-12-21T03:10:52.637632+00:00",
+      "sha256": "2c6b5a240ce0c1feeed7f548f25a871ada85d359a7a1229af84b320c078fec30",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925487"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 3509225556
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:2309085638",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group MGNT",
+     "source": {
+      "retrieved_at": "2026-12-22T23:59:19.621641+00:00",
+      "sha256": "e0d91ce7282d4f8480b32802bbb0207931505a6cd9ac71684bb47ccef721e487",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943481"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "revenue": 1887187880
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:2309085638",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group MGNT",
+     "source": {
+      "retrieved_at": "2026-12-22T23:59:19.621641+00:00",
+      "sha256": "e0d91ce7282d4f8480b32802bbb0207931505a6cd9ac71684bb47ccef721e487",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943481"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 1673223617
+     }
+    }
+   ],
+   "issuer_key": "INN:2309085638",
+   "method": "выручка",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group MGNT",
+   "standard": "IFRS",
+   "values": {
+    "revenue": "3723189819"
+   }
+  },
+  {
+   "approved": false,
    "available_by": "2026-12-21T07:50:25.886673+00:00",
    "currency": "RUB",
    "eligible": false,
@@ -42064,7 +42605,7 @@
   },
   {
    "approved": false,
-   "available_by": "2026-12-22T23:59:19.621641+00:00",
+   "available_by": "2026-12-23T06:39:10.774801+00:00",
    "currency": "RUB",
    "eligible": false,
    "formula": "FY + current YTD - prior YTD",
@@ -42072,67 +42613,140 @@
     {
      "currency": "RUB",
      "end": "2025-12-31",
-     "issuer_key": "INN:2309085638",
-     "method": "выручка",
+     "issuer_key": "INN:6901067107",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
      "scale": 3,
-     "scope": "provisional group MGNT",
+     "scope": "provisional group MRKC",
      "source": {
-      "retrieved_at": "2026-12-21T03:10:52.637632+00:00",
-      "sha256": "2c6b5a240ce0c1feeed7f548f25a871ada85d359a7a1229af84b320c078fec30",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925487"
+      "retrieved_at": "2026-12-21T03:11:09.483653+00:00",
+      "sha256": "053faac1c061d7e6000a2d02e63b721302580bb9c835ce1b6e4181c2ac24b084",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915097"
      },
      "standard": "IFRS",
      "start": "2025-01-01",
      "values": {
-      "revenue": 3509225556
+      "cfo": 29459869
      }
     },
     {
      "currency": "RUB",
      "end": "2026-06-30",
-     "issuer_key": "INN:2309085638",
-     "method": "выручка",
+     "issuer_key": "INN:6901067107",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
      "scale": 3,
-     "scope": "provisional group MGNT",
+     "scope": "provisional group MRKC",
      "source": {
-      "retrieved_at": "2026-12-22T23:59:19.621641+00:00",
-      "sha256": "e0d91ce7282d4f8480b32802bbb0207931505a6cd9ac71684bb47ccef721e487",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943481"
+      "retrieved_at": "2026-12-23T06:39:10.774801+00:00",
+      "sha256": "79739bc05a3cf0a983ebd9fda23a301cdfdfb6d23c5d42fba0d322c89c7507b9",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943279"
      },
      "standard": "IFRS",
      "start": "2026-01-01",
      "values": {
-      "revenue": 1887187880
+      "cfo": 15845836
      }
     },
     {
      "currency": "RUB",
      "end": "2025-06-30",
-     "issuer_key": "INN:2309085638",
-     "method": "выручка",
+     "issuer_key": "INN:6901067107",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
      "scale": 3,
-     "scope": "provisional group MGNT",
+     "scope": "provisional group MRKC",
      "source": {
-      "retrieved_at": "2026-12-22T23:59:19.621641+00:00",
-      "sha256": "e0d91ce7282d4f8480b32802bbb0207931505a6cd9ac71684bb47ccef721e487",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943481"
+      "retrieved_at": "2026-12-23T06:39:10.774801+00:00",
+      "sha256": "79739bc05a3cf0a983ebd9fda23a301cdfdfb6d23c5d42fba0d322c89c7507b9",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943279"
      },
      "standard": "IFRS",
      "start": "2025-01-01",
      "values": {
-      "revenue": 1673223617
+      "cfo": 14377616
      }
     }
    ],
-   "issuer_key": "INN:2309085638",
-   "method": "выручка",
+   "issuer_key": "INN:6901067107",
+   "method": "чистые денежные средства, полученные от операционной деятельности",
    "period_end": "2026-06-30",
    "period_start": "2025-07-01",
    "scale": 3,
-   "scope": "provisional group MGNT",
+   "scope": "provisional group MRKC",
    "standard": "IFRS",
    "values": {
-    "revenue": "3723189819"
+    "cfo": "30928089"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-23T06:39:26.778856+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:5260200603",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group MRKP",
+     "source": {
+      "retrieved_at": "2026-12-21T03:11:14.010774+00:00",
+      "sha256": "3ccd3c6a68b4fd7584ea823d0b4e715003fd17897a1c9df751d8301dfaf8f5a2",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915122"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 37198912
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:5260200603",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group MRKP",
+     "source": {
+      "retrieved_at": "2026-12-23T06:39:26.778856+00:00",
+      "sha256": "b8736f2a253625b615b058182fe6559acd91d91d237cdfd4a65cd149763fc522",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943257"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "cfo": 17757306
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:5260200603",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group MRKP",
+     "source": {
+      "retrieved_at": "2026-12-23T06:39:26.778856+00:00",
+      "sha256": "b8736f2a253625b615b058182fe6559acd91d91d237cdfd4a65cd149763fc522",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943257"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 15136513
+     }
+    }
+   ],
+   "issuer_key": "INN:5260200603",
+   "method": "чистые денежные средства, полученные от операционной деятельности",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group MRKP",
+   "standard": "IFRS",
+   "values": {
+    "cfo": "39819705"
    }
   }
  ]
