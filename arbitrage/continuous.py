@@ -1,0 +1,101 @@
+"""Paper-only continuous capture supervisor. Explicit session duration required."""
+import argparse
+import json
+import os
+import time
+import uuid
+from pathlib import Path
+from datetime import datetime, timezone
+
+from arbitrage.forward import capture
+from arbitrage.streaming_paper import StreamingModel
+
+
+def atomic_json(path, value):
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("w") as f:
+        json.dump(value, f, default=str)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def run(root, seconds):
+    deadline = time.monotonic() + seconds
+    delay = 2
+    while time.monotonic() < deadline:
+        if os.statvfs(root).f_bavail * os.statvfs(root).f_frsize < 1024**3:
+            raise RuntimeError("low disk space")
+        run_id = "vps-stream-" + uuid.uuid4().hex
+        folder = root / run_id
+        folder.mkdir()
+        forward = folder / "forward"
+        forward.mkdir()
+        report = dict(run=run_id, started=datetime.now(timezone.utc).isoformat(),
+                      trade_enabled=False, eligibility_verified=False,
+                      depth_verified=False, executable=0, status="error",
+                      mode="indicative_only", carry_included=False,
+                      partial_execution_verified=False)
+        models = {}
+        count = 0
+        checkpoint = time.monotonic()
+
+        def ready(metadata):
+            models.update({name: StreamingModel(units)
+                           for name, units in metadata["units"].items()})
+
+        def snapshot():
+            report.update(models={name: model.result() for name, model in models.items()},
+                          strict_rows=count)
+            atomic_json(forward / "checkpoint.json", report)
+
+        def observation(row):
+            nonlocal count, checkpoint
+            count += 1
+            if row["pair"] in models:
+                models[row["pair"]].feed(row)
+            if time.monotonic() - checkpoint >= 60:
+                snapshot()
+                checkpoint = time.monotonic()
+
+        try:
+            rc = capture(forward, report, max(1, int(deadline-time.monotonic())),
+                         on_ready=ready, on_observation=observation, idle_timeout=30)
+            report["status"] = "degraded" if rc else "ok"
+        except (OSError, TimeoutError) as exc:
+            report["error"] = type(exc).__name__
+        except Exception as exc:
+            from websockets.exceptions import ConnectionClosed
+            if not isinstance(exc, ConnectionClosed):
+                snapshot()
+                raise
+            report["error"] = type(exc).__name__
+        finally:
+            for model in models.values():
+                if model.position and not model.halted:
+                    model.position["reason"] = "session_end_or_disconnect"
+            snapshot()
+            atomic_json(forward / "report.json", report)
+            (folder / ".ready").touch()
+        print("CAPTURE END", run_id, report["status"], count, flush=True)
+        if count:
+            delay = 2
+        remaining = deadline-time.monotonic()
+        if remaining > 0:
+            time.sleep(min(delay, remaining))
+            delay = min(delay*2, 60)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--seconds", type=int, required=True)
+    args = parser.parse_args()
+    if not 1 <= args.seconds <= 86400:
+        parser.error("invalid session duration")
+    args.root.mkdir(parents=True, exist_ok=True)
+    run(args.root, args.seconds)
+
+
+if __name__ == "__main__":
+    main()
