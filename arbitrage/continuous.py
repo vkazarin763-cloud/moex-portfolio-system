@@ -47,7 +47,11 @@ def run(root, seconds):
         def snapshot():
             report.update(models={name: model.result() for name, model in models.items()},
                           strict_rows=count)
-            atomic_json(forward / "checkpoint.json", report)
+            atomic_json(forward / "checkpoint.json", dict(
+                version=1, report=report,
+                model_state={name: model.checkpoint() for name, model in models.items()},
+                saved_at=datetime.now(timezone.utc).isoformat(),
+                resumable=False))
 
         def observation(row):
             nonlocal count, checkpoint
