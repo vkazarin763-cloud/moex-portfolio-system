@@ -4,6 +4,7 @@ import json
 import os
 import time
 import uuid
+import signal
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -80,6 +81,7 @@ def run_locked(root, seconds):
         def ready(metadata):
             models.update({name: StreamingModel(units)
                            for name, units in metadata["units"].items()})
+            snapshot()
 
         def snapshot():
             report.update(models={name: model.result() for name, model in models.items()},
@@ -106,6 +108,9 @@ def run_locked(root, seconds):
             if row["pair"] in models:
                 models[row["pair"]].feed(row)
             if time.monotonic() - checkpoint >= 60:
+                disk = os.statvfs(root)
+                if disk.f_bavail * disk.f_frsize < 1024**3:
+                    raise RuntimeError("low disk space")
                 snapshot()
                 checkpoint = time.monotonic()
 
@@ -113,6 +118,9 @@ def run_locked(root, seconds):
             rc = capture(forward, report, max(1, int(deadline-time.monotonic())),
                          on_ready=ready, on_observation=observation, idle_timeout=30)
             report["status"] = "degraded" if rc else "ok"
+        except SystemExit:
+            report["status"] = "interrupted"
+            raise
         except (OSError, TimeoutError) as exc:
             report["error"] = type(exc).__name__
         except Exception as exc:
@@ -137,7 +145,12 @@ def run_locked(root, seconds):
             delay = min(delay*2, 60)
 
 
+def stop_handler(signum, frame):
+    raise SystemExit(0)
+
+
 def main():
+    signal.signal(signal.SIGTERM, stop_handler)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--seconds", type=int, required=True)
