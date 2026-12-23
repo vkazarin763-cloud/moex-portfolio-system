@@ -89,6 +89,16 @@ def run_locked(root, seconds):
                 model_state={name: model.checkpoint() for name, model in models.items()},
                 saved_at=datetime.now(timezone.utc).isoformat(),
                 resumable=False))
+            tickets = [ticket for model in models.values()
+                       for ticket in model.tickets]
+            atomic_json(root / "live-status.json", dict(
+                version=1, run=run_id, saved_at=datetime.now(timezone.utc).isoformat(),
+                phase="finalizing" if report["status"] != "error" else "checkpoint",
+                trade_enabled=False, strict_rows=count,
+                closed=sum(t["state"] == "closed" for t in tickets),
+                unresolved=sum(t["state"] != "closed" for t in tickets),
+                active=sum(m.position is not None and not m.halted for m in models.values()),
+                models={name: dict(model.stats) for name, model in models.items()}))
 
         def observation(row):
             nonlocal count, checkpoint
