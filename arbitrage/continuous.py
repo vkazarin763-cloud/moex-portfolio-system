@@ -20,7 +20,44 @@ def atomic_json(path, value):
     os.replace(tmp, path)
 
 
+def recover(root):
+    """Finalize interrupted captures without inventing fills or resuming stale signals."""
+    for folder in sorted(root.glob("vps-stream-*")):
+        forward = folder / "forward"
+        if (folder / ".ready").exists():
+            continue
+        final = forward / "report.json"
+        if final.exists():
+            report = json.loads(final.read_text())
+        else:
+            checkpoint = forward / "checkpoint.json"
+            if not checkpoint.exists():
+                continue
+            saved = json.loads(checkpoint.read_text())
+            if saved.get("version") != 1:
+                raise ValueError("unknown checkpoint version")
+            report = saved["report"]
+            report["status"] = "interrupted"
+            for model in report["models"].values():
+                for ticket in model["tickets"]:
+                    if ticket["state"] == "unresolved" and ticket["reason"] == "window_end":
+                        ticket["reason"] = "process_interrupted"
+        if report.get("trade_enabled") is not False or report.get("run") != folder.name:
+            raise ValueError("invalid recovery report")
+        if not final.exists():
+            atomic_json(final, report)
+        (folder / ".ready").touch()
+
+
 def run(root, seconds):
+    import fcntl
+    with (root / ".continuous.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        recover(root)
+        run_locked(root, seconds)
+
+
+def run_locked(root, seconds):
     deadline = time.monotonic() + seconds
     delay = 2
     while time.monotonic() < deadline:
