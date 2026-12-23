@@ -25,7 +25,8 @@ def permission_check(symbol, payload):
     return "both_sides_reported"
 
 
-def capture(folder, report, seconds, *, on_observation=None, on_ready=None):
+def capture(folder, report, seconds, *, on_observation=None, on_ready=None,
+            idle_timeout=None):
     token, account = auth()
     now = datetime.now(timezone.utc)
     groups = discover(catalog(token), now.year, now.month)
@@ -73,7 +74,8 @@ def capture(folder, report, seconds, *, on_observation=None, on_ready=None):
     with (folder / "strict.jsonl").open("x") as stream:
         return asyncio.run(observe(symbols, seconds, token, pair_set=pairs,
                                    strict_file=stream, telemetry=report["telemetry"],
-                                   on_observation=on_observation))
+                                   on_observation=on_observation,
+                                   idle_timeout=idle_timeout))
 
 
 def main():
