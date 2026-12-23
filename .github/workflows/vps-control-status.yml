@@ -1,0 +1,25 @@
+name: VPS Control - Read-only diagnostics
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moex-vps-control
+  cancel-in-progress: false
+
+jobs:
+  status:
+    # Dedicated runner must be installed with this exact label.
+    # This first workflow is read-only and does not check out repository code.
+    runs-on: [self-hosted, linux, x64, moex-control]
+    timeout-minutes: 2
+    steps:
+      - name: Run fixed read-only status command
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x /usr/local/bin/moex-control
+          /usr/local/bin/moex-control status
