@@ -36789,6 +36789,83 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1927351": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:3900045916",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 6,
+     "scale": 6,
+     "value": 1560523
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 6,
+     "value": 685474
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 6,
+     "scale": 6,
+     "value": -144453
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 8,
+     "prior": -119,
+     "scale": 6,
+     "value": -151
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 6,
+     "scale": 6,
+     "value": 1704976
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 8,
+     "prior": -13291,
+     "scale": 6,
+     "value": -14206
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "итого выручка",
+     "page": 5,
+     "prior": 202115,
+     "scale": 6,
+     "value": 300926
+    }
+   },
+   "pdf_sha256": "3d489ddb5e78348961dcc8f3bd525842b0580a34e2520fbc9a0993fa06c258be",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T15:58:21.071781+00:00",
+    "sha256": "8fce0b2d280523de00a25ea6566bf871f553b1dfcc234a0ebde7628c8ccf218c",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1927351"
+   },
+   "ticker": "OZON",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1927450": {
    "approved": false,
    "attempts": 1,
@@ -37544,6 +37621,69 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930643"
    },
    "ticker": "GAZP",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1930719": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "фосагро",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7736216869",
+   "issues": [],
+   "lane": "interim",
+   "months": 3,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активов",
+     "page": 6,
+     "scale": 6,
+     "value": 676341
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 6,
+     "value": 21004
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежные средства от операционной деятельности",
+     "page": 7,
+     "prior": 50840,
+     "scale": 6,
+     "value": 24595
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитала",
+     "page": 6,
+     "scale": 6,
+     "value": 243579
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 5,
+     "prior": 159390,
+     "scale": 6,
+     "value": 131459
+    }
+   },
+   "pdf_sha256": "7ffbf29dd203dfba44a45cd308873cd67b21d846e35e8cee8f77c0bdfbbba0d8",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T15:58:26.725010+00:00",
+    "sha256": "c0eff78010938229bd534199f1273e614523f5e7ce556d7b3a7cc99896cb2e5d",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930719"
+   },
+   "ticker": "PHOR",
    "version": 1,
    "year": 2026
   },
@@ -38389,6 +38529,75 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1941337": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:3900045916",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 6,
+     "scale": 6,
+     "value": 1746850
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 6,
+     "value": 718700
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 6,
+     "scale": 6,
+     "value": -153968
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 8,
+     "prior": -289,
+     "scale": 6,
+     "value": -241
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 6,
+     "scale": 6,
+     "value": 1900818
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 8,
+     "prior": -25681,
+     "scale": 6,
+     "value": -29528
+    }
+   },
+   "pdf_sha256": "ecfd0e49d3f4d6a2bcea4ae6210ed3491214245633fbfbfe89ab256061e8829a",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T15:58:20.209250+00:00",
+    "sha256": "1f4fd2d1b3d48953e341651d15a1042aa5a3023ebe2bd2d18df8308ab01c3a1a",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941337"
+   },
+   "ticker": "OZON",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1941566": {
    "approved": false,
    "attempts": 1,
@@ -38914,6 +39123,81 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1942755": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "фосагро",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7736216869",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активов",
+     "page": 6,
+     "scale": 6,
+     "value": 688045
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 6,
+     "value": 23067
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of combined",
+     "scale": 6,
+     "value": 38341
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежные средства от операционной деятельности",
+     "page": 7,
+     "prior": 89489,
+     "scale": 6,
+     "value": 56379
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 7,
+     "prior": -31986,
+     "scale": 6,
+     "value": -38341
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитала",
+     "page": 6,
+     "scale": 6,
+     "value": 264124
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 6,
+     "value": 18038
+    }
+   },
+   "pdf_sha256": "42f7b6dd3492ae73ffde93c88ed9169f5c8dc755ff461ed547a90036503d7603",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T15:58:25.630837+00:00",
+    "sha256": "7cfdbae8358f1dc1863ce579a3e96c700f36247ac1639ce86bfff5f39af69afa",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942755"
+   },
+   "ticker": "PHOR",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1942768": {
    "approved": false,
    "attempts": 1,
@@ -39015,6 +39299,40 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942859"
    },
    "ticker": "MBNK",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1942883": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "озон фармацевтика",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:6320080729",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 5,
+     "prior": 1712060,
+     "scale": 3,
+     "value": 3247188
+    }
+   },
+   "pdf_sha256": "7e5e53de150ed964b1732fccbb91c21dd20b2f9fbcae8507926bd842fb7977cf",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T15:58:22.449327+00:00",
+    "sha256": "be9e64562d9ee993e79f4eb3417a4750c5a949084a11265eb2b1c29cd828b447",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942883"
+   },
+   "ticker": "OZPH",
    "version": 1,
    "year": 2026
   },
@@ -40688,6 +41006,33 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943275": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "павловский автобус",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:5252000350",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "dbcacd9a411fd8f907ee02fd2a963ea510eb4c751466704ec87b241248de34a4",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T15:58:23.566109+00:00",
+    "sha256": "91feb760b6fad4a13f45a171e9d4b62cc202acc1f5321478d5e7a099f22e099b",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943275"
+   },
+   "ticker": "PAZA",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943278": {
    "approved": false,
    "attempts": 3,
@@ -40956,6 +41301,41 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943303"
    },
    "ticker": "HYDR",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943307": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "пермэнергосбыт",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:5904123809",
+   "issues": [
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     7
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "e43c9f7d11014844191b39cd7f04622bf8598039e30e742af16c52b2a5c1da2f",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T15:58:31.820790+00:00",
+    "sha256": "7ac56a887e5c90bb25235dbbf8331780a8180154003ab7dad5d3b59ed8f61191",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943307"
+   },
+   "ticker": "PMSB",
    "version": 1,
    "year": 2026
   },
@@ -42556,6 +42936,82 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943701": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "полюс",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7703389295",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 1385550
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 912930
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 7,
+     "scale": 6,
+     "value": 1132719
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 7,
+     "scale": 6,
+     "value": 903838
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 6,
+     "prior": 172489,
+     "scale": 6,
+     "value": 61234
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "итого выручка",
+     "page": 6,
+     "prior": 309794,
+     "scale": 6,
+     "value": 352667
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 7,
+     "scale": 6,
+     "value": 9092
+    }
+   },
+   "pdf_sha256": "9f8437351a4091e6813a07d579d5d3d4a4f9fe876b92f4009c65738b41fda261",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T15:58:29.718648+00:00",
+    "sha256": "b68192705392b5c9a61cf60666b2729f92bd008d675377e7f3e7a9371903931a",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943701"
+   },
+   "ticker": "PLZL",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943705": {
    "approved": false,
    "attempts": 1,
@@ -42623,6 +43079,18 @@
    "ticker": "EUTR",
    "version": 1,
    "year": 2026
+  },
+  "interim/1943711": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "error": "ambiguous or oversized archive",
+   "issuer": "INN:7713011336",
+   "lane": "interim",
+   "retry": true,
+   "ticker": "PIKK",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943711",
+   "version": 1
   },
   "interim/1945474": {
    "approved": false,
@@ -42779,6 +43247,81 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1947998"
    },
    "ticker": "CHMF",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1948230": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "фосагро",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7736216869",
+   "issues": [],
+   "lane": "interim",
+   "months": 9,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активов",
+     "page": 6,
+     "scale": 6,
+     "value": 727383
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 6,
+     "value": 11174
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of combined",
+     "scale": 6,
+     "value": 59442
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежные средства от операционной деятельности",
+     "page": 7,
+     "prior": 108981,
+     "scale": 6,
+     "value": 44590
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 7,
+     "prior": -47676,
+     "scale": 6,
+     "value": -59442
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитала",
+     "page": 6,
+     "scale": 6,
+     "value": 276773
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 6,
+     "value": -14852
+    }
+   },
+   "pdf_sha256": "a1fcc0a6eb361889625ee06785c3044a75db243d4e383d9264e89746dd7a1c1b",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T15:58:24.252313+00:00",
+    "sha256": "bc3e906b574edc289d5a40e1913a0001a783c6fd9e094900def65ebc22e4aaf3",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230"
+   },
+   "ticker": "PHOR",
    "version": 1,
    "year": 2026
   },
@@ -44455,6 +44998,298 @@
    "standard": "IFRS",
    "values": {
     "revenue": "11451121"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-24T15:58:24.252313+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:7736216869",
+     "method": "денежные средства от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group PHOR",
+     "source": {
+      "retrieved_at": "2026-12-21T02:34:45.215353+00:00",
+      "sha256": "707dde5ecc48cd5aa6c0e06c8c9ced40b165ceacfb67bfe800b27d5f0f662325",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925210"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 93114
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-09-30",
+     "issuer_key": "INN:7736216869",
+     "method": "денежные средства от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group PHOR",
+     "source": {
+      "retrieved_at": "2026-12-24T15:58:24.252313+00:00",
+      "sha256": "bc3e906b574edc289d5a40e1913a0001a783c6fd9e094900def65ebc22e4aaf3",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "cfo": 44590
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-09-30",
+     "issuer_key": "INN:7736216869",
+     "method": "денежные средства от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group PHOR",
+     "source": {
+      "retrieved_at": "2026-12-24T15:58:24.252313+00:00",
+      "sha256": "bc3e906b574edc289d5a40e1913a0001a783c6fd9e094900def65ebc22e4aaf3",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948230"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 108981
+     }
+    }
+   ],
+   "issuer_key": "INN:7736216869",
+   "method": "денежные средства от операционной деятельности",
+   "period_end": "2026-09-30",
+   "period_start": "2025-10-01",
+   "scale": 6,
+   "scope": "provisional group PHOR",
+   "standard": "IFRS",
+   "values": {
+    "cfo": "28723"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-24T15:58:25.630837+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:7736216869",
+     "method": "денежные средства от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group PHOR",
+     "source": {
+      "retrieved_at": "2026-12-21T02:34:45.215353+00:00",
+      "sha256": "707dde5ecc48cd5aa6c0e06c8c9ced40b165ceacfb67bfe800b27d5f0f662325",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925210"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 93114
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:7736216869",
+     "method": "денежные средства от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group PHOR",
+     "source": {
+      "retrieved_at": "2026-12-24T15:58:25.630837+00:00",
+      "sha256": "7cfdbae8358f1dc1863ce579a3e96c700f36247ac1639ce86bfff5f39af69afa",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942755"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "cfo": 56379
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:7736216869",
+     "method": "денежные средства от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group PHOR",
+     "source": {
+      "retrieved_at": "2026-12-24T15:58:25.630837+00:00",
+      "sha256": "7cfdbae8358f1dc1863ce579a3e96c700f36247ac1639ce86bfff5f39af69afa",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942755"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 89489
+     }
+    }
+   ],
+   "issuer_key": "INN:7736216869",
+   "method": "денежные средства от операционной деятельности",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 6,
+   "scope": "provisional group PHOR",
+   "standard": "IFRS",
+   "values": {
+    "cfo": "60004"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-24T15:58:26.725010+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:7736216869",
+     "method": "выручка",
+     "scale": 6,
+     "scope": "provisional group PHOR",
+     "source": {
+      "retrieved_at": "2026-12-21T02:34:45.215353+00:00",
+      "sha256": "707dde5ecc48cd5aa6c0e06c8c9ced40b165ceacfb67bfe800b27d5f0f662325",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925210"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 573628
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-03-31",
+     "issuer_key": "INN:7736216869",
+     "method": "выручка",
+     "scale": 6,
+     "scope": "provisional group PHOR",
+     "source": {
+      "retrieved_at": "2026-12-24T15:58:26.725010+00:00",
+      "sha256": "c0eff78010938229bd534199f1273e614523f5e7ce556d7b3a7cc99896cb2e5d",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930719"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "revenue": 131459
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-03-31",
+     "issuer_key": "INN:7736216869",
+     "method": "выручка",
+     "scale": 6,
+     "scope": "provisional group PHOR",
+     "source": {
+      "retrieved_at": "2026-12-24T15:58:26.725010+00:00",
+      "sha256": "c0eff78010938229bd534199f1273e614523f5e7ce556d7b3a7cc99896cb2e5d",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930719"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 159390
+     }
+    }
+   ],
+   "issuer_key": "INN:7736216869",
+   "method": "выручка",
+   "period_end": "2026-03-31",
+   "period_start": "2025-04-01",
+   "scale": 6,
+   "scope": "provisional group PHOR",
+   "standard": "IFRS",
+   "values": {
+    "revenue": "545697"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-24T15:58:26.725010+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:7736216869",
+     "method": "денежные средства от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group PHOR",
+     "source": {
+      "retrieved_at": "2026-12-21T02:34:45.215353+00:00",
+      "sha256": "707dde5ecc48cd5aa6c0e06c8c9ced40b165ceacfb67bfe800b27d5f0f662325",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925210"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 93114
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-03-31",
+     "issuer_key": "INN:7736216869",
+     "method": "денежные средства от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group PHOR",
+     "source": {
+      "retrieved_at": "2026-12-24T15:58:26.725010+00:00",
+      "sha256": "c0eff78010938229bd534199f1273e614523f5e7ce556d7b3a7cc99896cb2e5d",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930719"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "cfo": 24595
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-03-31",
+     "issuer_key": "INN:7736216869",
+     "method": "денежные средства от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group PHOR",
+     "source": {
+      "retrieved_at": "2026-12-24T15:58:26.725010+00:00",
+      "sha256": "c0eff78010938229bd534199f1273e614523f5e7ce556d7b3a7cc99896cb2e5d",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930719"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 50840
+     }
+    }
+   ],
+   "issuer_key": "INN:7736216869",
+   "method": "денежные средства от операционной деятельности",
+   "period_end": "2026-03-31",
+   "period_start": "2025-04-01",
+   "scale": 6,
+   "scope": "provisional group PHOR",
+   "standard": "IFRS",
+   "values": {
+    "cfo": "66869"
    }
   }
  ]
