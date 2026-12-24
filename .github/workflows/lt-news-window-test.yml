@@ -1,0 +1,34 @@
+name: Long-term news window validation
+on:
+  push:
+    branches: [fix/portfolio-news-window-v1]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl
+      - run: python -m unittest -v portfolio_engine.tests.test_paper_news_window
+      - name: Live read-only news coverage
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: |
+          python - <<'PY'
+          from datetime import datetime, timedelta, timezone
+          from portfolio_engine.execution.finam_readonly import FinamReadOnlyClient
+          from portfolio_engine.paper.news_window import collect
+          client=FinamReadOnlyClient.from_env()
+          client.authenticate()
+          now=datetime.now(timezone.utc)
+          result=collect(client,now-timedelta(days=3),now)
+          print("NEWS COVERAGE",result.complete,result.pages,result.windows,result.total_windows,len(result.events),result.reason)
+          assert result.complete, "incomplete news coverage"
+          PY
