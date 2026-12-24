@@ -1,8 +1,5 @@
 name: Long-term MOEX virtual portfolio
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/lt-portfolio-paper.yml']
   schedule:
     - cron: '21 8,11,14 * * 1-5'
     - cron: '36 7,12 * * 1-5'
@@ -25,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      MODE: ${{ inputs.mode || (github.event_name == 'push' && 'news') || (github.event.schedule == '36 7,12 * * 1-5' && 'news') || (github.event.schedule == '19 5 * * 1' && 'research') || (github.event.schedule == '16 13 * * 2' && 'rebalance') || 'monitor' }}
+      MODE: ${{ inputs.mode || (github.event.schedule == '36 7,12 * * 1-5' && 'news') || (github.event.schedule == '19 5 * * 1' && 'research') || (github.event.schedule == '16 13 * * 2' && 'rebalance') || 'monitor' }}
     steps:
       - uses: actions/checkout@v4
         with:
