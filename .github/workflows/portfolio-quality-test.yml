@@ -1,7 +1,8 @@
-name: Portfolio quality read-only verification
+name: Portfolio cost and risk read-only verification
 on:
   push:
     branches: [fix/portfolio-quality-v1]
+    paths: ['.github/workflows/portfolio-quality-test.yml']
 permissions:
   contents: read
   actions: read
@@ -17,28 +18,19 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install requests openpyxl
-      - run: python -m unittest -v portfolio_engine.tests.test_quality_report portfolio_engine.tests.test_archive_replay_queue portfolio_engine.tests.test_experimental_paper
+      - run: python -m unittest -v portfolio_engine.tests.test_risk_cost_report portfolio_engine.tests.test_quality_report portfolio_engine.tests.test_archive_replay_queue portfolio_engine.tests.test_experimental_paper
       - uses: actions/download-artifact@v4
         with:
           name: linked-readiness
           run-id: 51617396863
           github-token: ${{ github.token }}
           path: dry-report
-      - run: bash portfolio_engine/paper/public_ca.sh
-      - name: Read-only market and valuation diagnostic
+      - name: Read-only costs risk and future event calendar
         env:
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
-          QUALITY_PUBLIC_CA: ${{ runner.temp }}/portfolio-public.pem
-        run: |
-          python -m portfolio_engine.paper.quality_report --root dry-report --previous no-previous --max-fallback 15
-          python - <<'PY'
-          from portfolio_engine.paper.quality_report import index_snapshot, INDEXES
-          rows=index_snapshot()
-          print("PUBLIC INDEX OBSERVATIONS",[(k,rows.get(k,{}).get("at")) for k in INDEXES])
-          assert all(k in rows and rows[k].get("at") for k in INDEXES)
-          PY
+        run: python -m portfolio_engine.paper.risk_cost_report --root dry-report --previous no-previous
       - uses: actions/upload-artifact@v4
         with:
-          name: portfolio-quality-dry-run
-          path: dry-report/portfolio-quality.json
+          name: portfolio-risk-cost-dry-run
+          path: dry-report/portfolio-risk-cost.json
           retention-days: 7
