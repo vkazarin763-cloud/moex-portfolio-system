@@ -2,7 +2,8 @@
 from datetime import date
 from .integrated_issuer_research import record_revision
 
-def select(state, audit, priority, today, limit=10):
+def select(state, audit, priority, today, limit=10, *, held=None):
+    held = set(held or ())
     if not 0 <= limit <= 10:
         raise ValueError("limit")
     rows = []
@@ -28,8 +29,8 @@ def select(state, audit, priority, today, limit=10):
         axes = int("revenue" in metrics) + int("cfo" in metrics)
         rows.append(dict(key=key, issuer_key=row["issuer"], ticker=row["ticker"],
                          revision=revision, period_end=end.isoformat(),
-                         priority=row["issuer"] in priority, axes=axes,
+                         priority=row["issuer"] in priority or row["issuer"] in held, held=row["issuer"] in held, axes=axes,
                          status="pending_reproduction", eligible=False))
-    rows.sort(key=lambda r: (not r["priority"], -r["axes"],
+    rows.sort(key=lambda r: (not r["held"], not r["priority"], -r["axes"],
                              -date.fromisoformat(r["period_end"]).toordinal(), r["key"]))
     return rows[:limit]
