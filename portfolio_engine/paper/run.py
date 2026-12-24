@@ -41,7 +41,8 @@ def execute(mode):
         revision, old = request("news")
         data = refresh(old)
         request("news", revision, data)
-        print("PAPER news", data["events"], len(data["watch"]), len(data["reviews"]),data["unavailable"])
+        print("PAPER news", data["events"], len(data["watch"]), len(data["reviews"]),data["unavailable"],
+              "complete", data["complete"], "coverage", data.get("coverage"))
         return
     market = json.loads(Path("observation.json").read_text())
     rev, book = request("book")
