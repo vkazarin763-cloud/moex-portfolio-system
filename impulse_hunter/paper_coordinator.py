@@ -1,5 +1,7 @@
+
 """Serialize independent quote and book callbacks for hypothetical episodes."""
 from threading import RLock
+from copy import deepcopy
 from strategy import Strategy
 from paper import PaperStudy
 
@@ -36,6 +38,35 @@ class PaperCoordinator:
         with self.lock:
             self.strategy.reset("stream_reset")
             self.study.reset()
+
+    def snapshot(self):
+        with self.lock:
+            strategy = self.strategy
+            returns = strategy.returns
+            positions = deepcopy(list(strategy.active.values()))
+            return {
+                "trade_enabled": False,
+                "strategy": {
+                    "counts": dict(strategy.counts),
+                    "positions": positions,
+                    "pending": sum("entry" not in p for p in positions),
+                    "open": sum("entry" in p for p in positions),
+                    "closed": len(returns),
+                    "positive": sum(x > 0 for x in returns),
+                    "sum_net_pct": sum(returns),
+                    "mean_net_pct": (
+                        sum(returns) / len(returns) if returns else None
+                    )
+                },
+                "study": {
+                    "counts": dict(self.study.counts),
+                    "active": len(self.study.active),
+                    "horizons": {
+                        str(h): dict(c)
+                        for h, c in self.study.by_horizon.items()
+                    }
+                }
+            }
 
     def close(self):
         with self.lock:
