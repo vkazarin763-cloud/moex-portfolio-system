@@ -109,6 +109,37 @@ jobs:
                       marks=clean_marks,benchmarks=comparisons)
               except (AssertionError, KeyError, ValueError, TypeError, ArithmeticError) as exc:
                   print("Optional portfolio quality excluded",type(exc).__name__)
+          risk_path=Path("report")/"portfolio-risk-cost.json"
+          if risk_path.is_file():
+              try:
+                  audit=load("portfolio-risk-cost.json")
+                  assert audit.get("research_only") is True and audit.get("trading_enabled") is False
+                  assert datetime.fromisoformat(audit["source_observed_at"])==observed
+                  c,r,cal=audit["costs"],audit["risk"],audit["calendar"]
+                  costs={k:money(c[k]) for k in ("booked_broker","booked_borrow","additional_exchange","additional_broker","cost_adjusted_pnl","estimated_exit_broker","estimated_exit_exchange","liquidation_pnl_estimate","short_daily_cost_13pct_estimate")}
+                  risk={k:money(r[k]) for k in ("gross_pct","long_pct","short_pct","net_pct","available_cash","reserved_cash","current_drawdown_pct","max_drawdown_pct")}
+                  risk["valuation_complete"]=r["valuation_complete"] is True
+                  risk["issuer_above_10pct_count"]=len(r["issuer_above_10pct"])
+                  risk["sector_above_25pct_count"]=len(r["sector_above_25pct"])
+                  risk["reserve_deficit"]=r["reserve_deficit"] is True
+                  directions={}
+                  for side in ("LONG","SHORT"):
+                      d=audit["decision_audit"]["by_direction"][side]
+                      directions[side]={k:int(d[k]) for k in ("open_count","fresh_open","indicative_profitable_open","closed_count","closed_wins")}
+                      directions[side]["closed_win_pct"]=money(d["closed_win_pct"]) if d["closed_win_pct"] is not None else None
+                  assert cal["total"]==len(positions) and 0<=cal["covered"]<=cal["total"]
+                  events=[]
+                  for ticker,entry in cal["rows"].items():
+                      assert ticker in seen
+                      for kind in ("dividends","splits"):
+                          for e in entry.get(kind,[]):
+                              day=datetime.fromisoformat(e["date"]).date().isoformat()
+                              events.append(dict(ticker=ticker,kind=kind,date=day))
+                  assert len(events)<=500
+                  payload["risk_cost"]=dict(costs=costs,risk=risk,directions=directions,
+                      calendar=dict(covered=cal["covered"],total=cal["total"],events=sorted(events,key=lambda e:(e["date"],e["ticker"]))))
+              except (AssertionError, KeyError, ValueError, TypeError, ArithmeticError) as exc:
+                  print("Optional cost/risk diagnostics excluded",type(exc).__name__)
           body=json.dumps(dict(run_id=int(os.environ["SOURCE_RUN"]),observed_at=observed.isoformat(),payload=payload),allow_nan=False).encode()
           key=os.environ["SUPABASE_SERVICE_ROLE_KEY"]; assert key
           req=urllib.request.Request("https://hbvyrznthzpstutcriuw.supabase.co/rest/v1/cc_portfolio_experimental_v1?on_conflict=run_id",data=body,headers={"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"},method="POST")
