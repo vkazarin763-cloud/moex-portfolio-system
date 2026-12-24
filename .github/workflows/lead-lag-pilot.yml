@@ -1,0 +1,63 @@
+name: Lead-Lag Hunter paper pilot
+on:
+  push:
+    branches: [research/lead-lag-hunter-v1]
+    paths:
+      - 'lead_lag/**'
+      - '.github/workflows/lead-lag-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lead-lag-paper-only
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest lead_lag.test_model -v
+      - run: python -m py_compile lead_lag/observer.py
+  observe:
+    needs: offline
+    if: github.ref == 'refs/heads/research/lead-lag-hunter-v1' && github.event_name == 'push' && github.event.head_commit.message == 'Run lead-lag pilot paper-only'
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Gate one-time observation (market-hours only)
+        id: gate
+        run: |
+          python - <<'PY'
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          import os
+          t=datetime.now(ZoneInfo("Europe/Moscow"))
+          allowed=t.date().isoformat()=="2026-12-24" and t.weekday()<5 and 10*60<=t.hour*60+t.minute<=17*60+30
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print("observe="+str(allowed).lower(),file=out)
+          print("market-hours gate",allowed,t.isoformat())
+          PY
+      - if: steps.gate.outputs.observe == 'true'
+        run: python -m pip install finam-sdk==2.26.0
+      - if: steps.gate.outputs.observe == 'true'
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: python -m lead_lag.observer --live --seconds 1200
+      - if: always() && hashFiles('lead-lag-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: lead-lag-paper-${{ github.run_id }}
+          path: lead-lag-report.json
+          retention-days: 7
