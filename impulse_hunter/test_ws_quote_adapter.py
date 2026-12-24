@@ -35,5 +35,8 @@ class QuoteTests(unittest.TestCase):
             self.parse()
     def test_missing_snapshot(self):
         del self.raw["is_data_snapshot"]
+        self.assertFalse(self.parse()[2])
+    def test_explicit_invalid_snapshot(self):
+        self.raw["is_data_snapshot"] = None
         with self.assertRaises(ValueError):
             self.parse()
