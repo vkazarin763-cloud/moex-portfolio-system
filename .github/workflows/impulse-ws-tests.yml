@@ -14,3 +14,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest impulse_hunter.test_ws_book_adapter impulse_hunter.test_ws_transport impulse_hunter.test_ws_book_bridge -v
+      - run: python -m compileall -q impulse_hunter
+      - run: python impulse_hunter/book_probe.py
+      - run: python impulse_hunter/detector.py
+      - run: python impulse_hunter/market_state.py
+      - run: PYTHONPATH=.:impulse_hunter python -c "import impulse_hunter.observer"
