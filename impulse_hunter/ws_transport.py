@@ -74,7 +74,14 @@ async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, conne
                         if not isinstance(quotes, list):
                             raise ValueError("invalid quote collection")
                         for quote in quotes:
-                            on_quote(quote, observed)
+                            try:
+                                on_quote(quote, observed)
+                            except ValueError as exc:
+                                allowed = {"unexpected quote symbol", "missing quote timestamp", "naive quote timestamp", "missing snapshot flag", "conflicting snapshot flags", "invalid decimal representation", "invalid quote decimal", "invalid quote value", "nonfinite quote"}
+                                reason = str(exc) if str(exc) in allowed else "other quote validation error"
+                                reasons = stats.setdefault("quote_rejections", {})
+                                reasons[reason] = reasons.get(reason, 0) + 1
+                                raise
                             stats["quotes"] = stats.get("quotes", 0) + 1
                         continue
                     frames = decode(raw, symbols)
