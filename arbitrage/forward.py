@@ -34,7 +34,11 @@ def capture(folder, report, seconds, *, on_observation=None, on_ready=None,
     pairs = []
     units = {}
     symbols = []
-    for base in ("SBER", "GAZP"):
+    configured = os.environ.get("ARBITRAGE_BASES", "SBER,GAZP")
+    bases = tuple(dict.fromkeys(x.strip() for x in configured.split(",")))
+    if not bases or any(base not in groups for base in bases):
+        raise ValueError("unknown configured base")
+    for base in bases:
         group = groups[base]
 
         def fetch(symbol):
