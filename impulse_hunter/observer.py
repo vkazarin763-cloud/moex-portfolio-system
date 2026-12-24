@@ -1,6 +1,8 @@
 
 """Bounded read-only forward observer. No accounts, orders, LLM or database."""
 import json
+import asyncio
+import uuid
 import math
 import os
 import threading
@@ -165,7 +167,8 @@ def main():
         return 1
     try:
         with FinamClient(secret=secret) as client:
-            if not client.get_token():
+            token = client.get_token()
+            if not token:
                 emit("error", code="authentication_unverified")
                 return 1
             started = now()
@@ -345,7 +348,7 @@ def main():
                              volume=number(quote.volume), present_fields=sorted(present))
 
             snapshot_root = os.environ.get("IMPULSE_RUNTIME_ROOT")
-            run_id = os.environ.get("GITHUB_RUN_ID", "local")
+            run_id = os.environ.get("GITHUB_RUN_ID") or "vps-" + uuid.uuid4().hex
             snapshot_stop = threading.Event()
 
             def snapshot_worker():
@@ -363,15 +366,31 @@ def main():
                 )
                 worker.start()
 
+            transport = os.environ.get("IMPULSE_BOOK_TRANSPORT", "grpc")
+            if transport not in ("grpc", "ws"):
+                raise ValueError("unsupported book transport")
+            def shared_worker():
+                from impulse_hunter.ws_book_bridge import BookBridge
+                from impulse_hunter.ws_transport import observe
+                bridge = BookBridge(books, paper)
+                return asyncio.run(observe(SYMBOLS, token, max(.01, deadline-time.monotonic()),
+                                           bridge.frame, bridge.reset, stop=STOP))
             try:
-                with ThreadPoolExecutor(max_workers=2 + len(SYMBOLS)) as pool:
+                with ThreadPoolExecutor(max_workers=3 if transport == "ws" else 2 + len(SYMBOLS)) as pool:
                     nf = pool.submit(observe_stream, "news", client.news.SubscribeNews,
                                      news_request, news_handler, deadline)
                     qf = pool.submit(observe_stream, "quotes", client.market_data.SubscribeQuote,
                                      quote_request, quote_handler, deadline, paper.reset)
-                    bfs = {symbol: pool.submit(book_worker, symbol) for symbol in SYMBOLS}
-                    news_stream, quote_stream = nf.result(), qf.result()
-                    book_streams = {symbol: future.result() for symbol, future in bfs.items()}
+                    if transport == "ws":
+                        shared = pool.submit(shared_worker)
+                        news_stream, quote_stream = nf.result(), qf.result()
+                        shared_stats = shared.result()
+                        book_streams = {symbol: {"shared_transport": True} for symbol in SYMBOLS}
+                        emit("shared_book_stream", **shared_stats)
+                    else:
+                        bfs = {symbol: pool.submit(book_worker, symbol) for symbol in SYMBOLS}
+                        news_stream, quote_stream = nf.result(), qf.result()
+                        book_streams = {symbol: future.result() for symbol, future in bfs.items()}
             finally:
                 snapshot_stop.set()
                 if worker is not None:
@@ -394,7 +413,7 @@ def main():
                  order_books={symbol: {"stream": book_streams[symbol],
                                       "counts": books[symbol].summary()}
                               for symbol in SYMBOLS},
-                 paper_book_source="dedicated_snapshot_delta_stream",
+                 paper_book_source="shared_ws_snapshot_delta_stream" if transport == "ws" else "dedicated_snapshot_delta_stream",
                  news=dict(news_counts), sources=dict(sources),
                  quotes={s: dict(c) for s, c in quote_counts.items()},
                  impulse_candidates=dict(impulses), catalyst=catalyst_summary, paper=paper_summary,
