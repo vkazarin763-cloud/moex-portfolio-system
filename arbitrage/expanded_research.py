@@ -24,8 +24,9 @@ from arbitrage.live_basis import Pair
 from arbitrage.stream_probe import observe
 from arbitrage.intraday_research import experiment,HORIZONS
 
-SHORTLIST=("SBER","GAZP","VTBR","LKOH","T","ROSN","SMLT","OZON","PLZL","NVTK")
-ALIASES={"SBER":("SBER","SBRF"),"GAZP":("GAZP","GAZR")}
+SHORTLIST=("SBER","GAZP","VTBR","LKOH","T","ROSN","SMLT","OZON","PLZL","NVTK",
+           "YDEX","GMKN","VKCO","ALRS","AFLT","TATN","MOEX","PHOR","X5")
+ALIASES={"SBER":("SBER","SBRF"),"GAZP":("GAZP","GAZR"),"PLZL":("PLZL","PLZLM")}
 PERPETUALS={"SBER":"SBERF@RTSX","GAZP":"GAZPF@RTSX"}
 
 
