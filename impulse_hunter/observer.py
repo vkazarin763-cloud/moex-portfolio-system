@@ -20,7 +20,19 @@ from live_snapshot import save_snapshot
 
 BASE_SYMBOLS = ("VKCO@MISX", "SBER@MISX", "YDEX@MISX")
 UNIVERSES = {"3": BASE_SYMBOLS, "10": BASE_SYMBOLS + tuple(s + "@MISX" for s in ("GAZP", "LKOH", "T", "OZON", "VTBR", "GMKN", "ROSN"))}
-SYMBOLS = UNIVERSES[os.environ.get("IMPULSE_UNIVERSE", "3")]
+def configured_symbols():
+    custom = os.environ.get("IMPULSE_SYMBOLS")
+    if custom is None:
+        return UNIVERSES[os.environ.get("IMPULSE_UNIVERSE", "3")]
+    import re
+    symbols = tuple(dict.fromkeys(s.strip() for s in custom.split(",")))
+    if not symbols or any(not re.fullmatch(r"[A-Za-z0-9_.-]+@[A-Z0-9]{4}", s) for s in symbols):
+        raise ValueError("invalid configured instrument list")
+    if os.environ.get("IMPULSE_BOOK_TRANSPORT") != "ws_all":
+        raise ValueError("custom universe requires ws_all")
+    return symbols
+
+SYMBOLS = configured_symbols()
 MAX_AGE = 30.0
 DURATION = int(os.environ.get("IMPULSE_OBSERVE_SECONDS", "120"))
 CONTINUOUS = os.environ.get("IMPULSE_CONTINUOUS", "0") == "1"
