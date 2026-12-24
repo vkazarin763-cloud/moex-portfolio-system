@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: da31476ed443d3b03b76d7d304fa852fcfbdfd29
+          ref: dd0d01b468921c6a2f692a31dd7828330d8e19ea
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install requests openpyxl
-      - run: python -m unittest portfolio_engine.tests.test_linked_cycle portfolio_engine.tests.test_archive_replay_queue portfolio_engine.tests.test_quality_report portfolio_engine.tests.test_experimental_paper portfolio_engine.tests.test_advisory_review portfolio_engine.tests.test_groq_pacing
+      - run: python -m unittest portfolio_engine.tests.test_linked_cycle portfolio_engine.tests.test_archive_replay_queue portfolio_engine.tests.test_quality_report portfolio_engine.tests.test_risk_cost_report portfolio_engine.tests.test_experimental_paper portfolio_engine.tests.test_advisory_review portfolio_engine.tests.test_groq_pacing
       - id: latest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1093,6 +1093,11 @@ jobs:
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
           QUALITY_PUBLIC_CA: ${{ runner.temp }}/portfolio-public.pem
         run: python -m portfolio_engine.paper.quality_report
+      - name: Portfolio cost, decision and risk audit (read only)
+        continue-on-error: true
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: python -m portfolio_engine.paper.risk_cost_report
       - uses: actions/cache/save@v4
         with:
           path: |
@@ -1172,6 +1177,7 @@ jobs:
             experimental-token-usage.json
             experimental-held-news.json
             portfolio-quality.json
+            portfolio-risk-cost.json
           retention-days: 30
           if-no-files-found: error
       - name: Send evening virtual portfolio summary
