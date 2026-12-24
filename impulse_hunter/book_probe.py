@@ -11,6 +11,7 @@ from math import isfinite
 
 MAX_ROWS = 10000
 MAX_AGE = 5.0
+MAX_CLOCK_SKEW = 0.1
 
 
 def dec(value):
@@ -73,7 +74,11 @@ class BookProbe:
                 bad = True
             elif stamp > observed:
                 c["rows_future_time"] += 1
-                bad = True
+                if stamp-observed <= MAX_CLOCK_SKEW:
+                    c["rows_clock_skew_tolerated"] += 1
+                    stamps.append(stamp)
+                else:
+                    bad = True
             else:
                 stamps.append(stamp)
             if (side not in ("buy_size", "sell_size") or price is None or price <= 0
