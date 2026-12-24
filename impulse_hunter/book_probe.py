@@ -1,3 +1,4 @@
+
 """Read-only independent order-book stream diagnostics.
 
 Two interpretations are deliberately measured separately. Never feed an
@@ -74,11 +75,11 @@ class BookProbe:
                 bad = True
             elif stamp > observed:
                 c["rows_future_time"] += 1
-                if stamp-observed <= MAX_CLOCK_SKEW:
+                if stamp - observed > MAX_CLOCK_SKEW:
+                    bad = True
+                else:
                     c["rows_clock_skew_tolerated"] += 1
                     stamps.append(stamp)
-                else:
-                    bad = True
             else:
                 stamps.append(stamp)
             if (side not in ("buy_size", "sell_size") or price is None or price <= 0
