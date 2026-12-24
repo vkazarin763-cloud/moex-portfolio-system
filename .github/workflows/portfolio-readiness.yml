@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5d27efe7d6827df14a907d65c22e4259b9b69639
+          ref: da31476ed443d3b03b76d7d304fa852fcfbdfd29
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install requests openpyxl
-      - run: python -m unittest portfolio_engine.tests.test_linked_cycle portfolio_engine.tests.test_archive_replay_queue portfolio_engine.tests.test_experimental_paper portfolio_engine.tests.test_advisory_review portfolio_engine.tests.test_groq_pacing
+      - run: python -m unittest portfolio_engine.tests.test_linked_cycle portfolio_engine.tests.test_archive_replay_queue portfolio_engine.tests.test_quality_report portfolio_engine.tests.test_experimental_paper portfolio_engine.tests.test_advisory_review portfolio_engine.tests.test_groq_pacing
       - id: latest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -228,6 +228,7 @@ jobs:
           prior=json.loads(Path("previous-paper/experimental-paper.json").read_text())
           assert prior["research_only"] is True and prior["trading_enabled"] is False
           priority={r["issuer_key"] for r in prior.get("pending_research",[])}
+          held={p["issuer"] for p in prior["book"]["positions"].values()}
           state=json.loads(Path("financial-state/progress.json").read_text())
           audit=json.loads(Path("docs/portfolio/data/archive-audit.json").read_text())
           import hashlib
@@ -244,11 +245,11 @@ jobs:
           saved={k:r for k,r in saved.items() if r["revision"]==record_revision(state["progress"][k])}
           # Local scheduling exclusions only; never modify the official audit registry.
           exclusions={**audit,**{k:dict(revision=r["revision"],status="reproduced") for k,r in saved.items()}}
-          rows=select(state,exclusions,priority,datetime.now(timezone.utc).date())
+          rows=select(state,exclusions,priority,datetime.now(timezone.utc).date(),held=held)
           Path("archive-replay-cache.json").write_text(json.dumps(dict(algorithm_sha256=fingerprint,rows=list(saved.values()))))
           print("ARCHIVE REPLAY CACHE",len(saved))
           Path("archive-replay-queue.json").write_text(json.dumps(dict(research_only=True,trading_enabled=False,rows=rows),ensure_ascii=False))
-          print("ARCHIVE REPLAY QUEUE",len(rows),sum(r["priority"] for r in rows),[(r["ticker"],r["axes"]) for r in rows])
+          print("ARCHIVE REPLAY QUEUE",len(rows),sum(r["priority"] for r in rows),"held",sum(r["held"] for r in rows),[(r["ticker"],r["axes"]) for r in rows])
           PY
       - name: Diagnostic public archive replay
         timeout-minutes: 5
@@ -1086,6 +1087,12 @@ jobs:
           print("PAPER DECISIONS",decisions)
           print("EXPERIMENTAL PAPER",len(book["positions"]),book["equity"],"cash",book["cash"],"fills",len(book["fills"]),"stale",book["stale_marks"],"delayed_long_marks",book["delayed_long_marks"])
           PY
+      - name: Portfolio valuation and benchmark diagnostics (read only)
+        continue-on-error: true
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+          QUALITY_PUBLIC_CA: ${{ runner.temp }}/portfolio-public.pem
+        run: python -m portfolio_engine.paper.quality_report
       - uses: actions/cache/save@v4
         with:
           path: |
@@ -1164,6 +1171,7 @@ jobs:
             experimental-advisory-review.json
             experimental-token-usage.json
             experimental-held-news.json
+            portfolio-quality.json
           retention-days: 30
           if-no-files-found: error
       - name: Send evening virtual portfolio summary
@@ -1196,6 +1204,16 @@ jobs:
           message+="Решения цикла: "+(", ".join(x["ticker"]+": "+x["status"] for x in d["decisions"][:15]) or "Без сделок")+(" …" if len(d["decisions"])>15 else "")+"\n"
           message+="Оценки LONG 2–5 мин: "+(", ".join(b.get("delayed_long_marks",[])) or "нет")+"\n"
           message+="Устаревшие оценки: "+(", ".join(stale) or "нет")+"\nРеальная торговля отключена."
+          quality=Path("portfolio-quality.json")
+          if quality.exists():
+              q=json.loads(quality.read_text())
+              if q.get("research_only") is True and q.get("trading_enabled") is False:
+                  v=q["valuation"]
+                  message+=f"\nСвежая отдельная оценка: {v[\'count\']}/{v[\'total\']} (не для исполнения)"
+                  for index, row in q["benchmarks"].items():
+                      if row.get("status")=="indicative":
+                          desc="с момента сопоставимого среза" if row.get("complete_marks") and row.get("synchronous") else "ориентировочно, разная свежесть"
+                          message+=f"\n{index}: {Decimal(row[\'index_return_pct\']):+.2f}%; портфель {Decimal(row[\'model_return_pct\']):+.2f}% ({desc})"
           usage=Path("experimental-token-usage.json")
           if usage.exists():
               u=json.loads(usage.read_text())
