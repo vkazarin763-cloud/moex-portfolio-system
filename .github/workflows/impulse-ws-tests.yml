@@ -19,3 +19,5 @@ jobs:
       - run: python impulse_hunter/detector.py
       - run: python impulse_hunter/market_state.py
       - run: PYTHONPATH=.:impulse_hunter python -c "import impulse_hunter.observer"
+
+      - run: python -m unittest impulse_hunter.test_ws_quote_adapter -v
