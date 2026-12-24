@@ -1,0 +1,61 @@
+name: Market Regime AI paper diagnostic
+on:
+  push:
+    branches: [research/market-regime-ai-v1]
+    paths:
+      - 'market_regime/**'
+      - '.github/workflows/market-regime-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: market-regime-paper-only
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest market_regime.test_model -v
+      - run: python -m py_compile market_regime/*.py
+  observe:
+    needs: offline
+    if: github.ref == 'refs/heads/research/market-regime-ai-v1' && github.event_name == 'push' && github.event.head_commit.message == 'Run market regime paper diagnostic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Gate one-time research snapshot
+        id: gate
+        run: |
+          python - <<'PY'
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          import os
+          t=datetime.now(ZoneInfo("Europe/Moscow"))
+          allowed=t.date().isoformat()=="2026-12-24" and t.weekday()<5 and 11<=t.hour<=18
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print("observe="+str(allowed).lower(),file=out)
+          print("market-hours gate",allowed,t.isoformat())
+          PY
+      - if: steps.gate.outputs.observe == 'true'
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: python -m market_regime.observe --live
+      - if: always() && hashFiles('regime-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-regime-paper-${{ github.run_id }}
+          path: regime-report.json
+          retention-days: 30
