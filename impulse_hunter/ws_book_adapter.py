@@ -2,7 +2,7 @@
 import json
 from datetime import datetime
 from decimal import Decimal
-from arbitrage.finam_wire import normalize_book
+from impulse_hunter.ws_wire import normalize_book
 
 ACTIONS = {"ACTION_UNSPECIFIED": 0, "ACTION_REMOVE": 1,
            "ACTION_ADD": 2, "ACTION_UPDATE": 3}
