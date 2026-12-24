@@ -8,7 +8,8 @@ from pathlib import Path
 
 from ..data.finam_current_news import mentions, topics
 from ..data.finam_news_review import call
-from ..execution.finam_readonly import FinamReadOnlyClient
+from ..execution.finam_readonly import FinamAPIError, FinamReadOnlyClient
+from .news_window import Coverage, collect
 from .market import checkpoint
 
 
@@ -41,7 +42,6 @@ def review(packet, disabled):
 
 def refresh(previous):
     client = FinamReadOnlyClient.from_env()
-    client.authenticate()
     now = datetime.now(timezone.utc)
     start = now-timedelta(days=3)
     blocked = json.loads((Path(__file__).parents[1]/"data/news_moderation_exclusions.json").read_text())
@@ -49,7 +49,17 @@ def refresh(previous):
     universe = {i["secid"] for i in checkpoint()["identity"]["instruments"]}
     cache, watch, disabled = {}, set(), set()
     budget = 1
-    events = client.get_all_news_history(start,now,max_pages=15,page_size=100)
+    try:
+        client.authenticate()
+        coverage = collect(client, start, now)
+    except FinamAPIError:
+        coverage = Coverage((), False, 0, 0, 6, "auth_error")
+    events = coverage.events
+    if not coverage.complete:
+        # Never clear an event veto or spend AI budget on incomplete coverage.
+        watch.update(previous.get("watch", []))
+        cache.update(previous.get("reviews", {}))
+        budget = 0
     for event in events:
         if event.deleted or not event.published_at or not start <= event.published_at <= now:
             continue
@@ -69,5 +79,10 @@ def refresh(previous):
                             fragments={str(k):raw[k:k+180] for k in range(0,len(raw),180)}), disabled)
         if result:
             cache[key] = dict(result, tickers=sorted(linked))
-    return dict(at=now.isoformat(),complete=True,watch=sorted(watch),reviews=cache,
-                unavailable=sorted(disabled),events=len(events))
+    if not coverage.complete:
+        print("::warning::PAPER news coverage incomplete; rebalance remains blocked", coverage.reason)
+    return dict(at=now.isoformat(),complete=coverage.complete,watch=sorted(watch),reviews=cache,
+                unavailable=sorted(disabled),events=len(events),
+                coverage=dict(start=start.isoformat(), end=now.isoformat(), pages=coverage.pages,
+                              windows=coverage.windows, total_windows=coverage.total_windows,
+                              reason=coverage.reason))
