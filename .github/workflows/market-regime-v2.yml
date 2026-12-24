@@ -1,0 +1,58 @@
+name: Market Regime AI v2 paper diagnostic
+on:
+  push:
+    branches: [research/market-regime-ai-v2]
+    paths: ['market_regime/**', '.github/workflows/market-regime-v2.yml']
+permissions:
+  contents: read
+concurrency:
+  group: market-regime-v2-paper-only
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v market_regime.test_model market_regime.test_multigroup
+      - run: python -m py_compile market_regime/*.py
+  observe:
+    needs: offline
+    if: github.ref == 'refs/heads/research/market-regime-ai-v2' && github.event.head_commit.message == 'Run market regime v2 live diagnostic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Gate one-time snapshot
+        id: gate
+        run: |
+          python - <<'PY'
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          import os
+          t=datetime.now(ZoneInfo("Europe/Moscow"))
+          allowed=t.date().isoformat()=="2026-12-25" and t.weekday()<5 and 10<=t.hour<=18
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print("observe="+str(allowed).lower(),file=out)
+          print("market-hours gate",allowed,t.isoformat())
+          PY
+      - if: steps.gate.outputs.observe == 'true'
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: python -m market_regime.observe_v2 --live
+      - if: always() && hashFiles('regime-v2-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-regime-v2-${{ github.run_id }}
+          path: regime-v2-report.json
+          retention-days: 30
