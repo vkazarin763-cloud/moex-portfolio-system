@@ -1,3 +1,4 @@
+
 """Conservative field-wise reconstruction from partial Finam quotes.
 No forward fill of last trade; daily volume acceleration is a research feature.
 """
@@ -28,7 +29,7 @@ class MarketState:
     def update(self, symbol, source, observed, fields, snapshot=False):
         """fields: only explicitly present values; side time in UTC epoch seconds."""
         c = self.stats[symbol]
-        if not finite(source) or not finite(observed) or not 0 <= observed-source <= 30:
+        if not finite(source) or not finite(observed) or not -0.25 <= observed-source <= 30:
             c["rejected_message_time"] += 1
             return None
         previous = self.last_message.get(symbol)
@@ -89,7 +90,7 @@ class MarketState:
                 c["volume_samples"] += 1
                 while len(points)>1 and points[1][0] <= source-135:
                     points.popleft()
-        if snapshot or not changed:
+        if snapshot or source > observed or not changed:
             return None
         if not all(s in sides for s in ("bid", "ask")):
             c["book_incomplete"] += 1
@@ -113,8 +114,10 @@ class MarketState:
 
     def volume_feature(self, symbol, source, observed):
         """Compare two adjacent ~60s rates; only observed, time-ordered samples."""
+        if not finite(source) or not finite(observed) or source > observed:
+            return None
         points = self.volumes.get(symbol, ())
-        p = [x for x in points if x[0] <= source]
+        p = [x for x in points if x[0] <= min(source, observed)]
         if not p or not 0 <= observed-p[-1][0] <= VOLUME_MAX_AGE:
             return None
         end = p[-1]
