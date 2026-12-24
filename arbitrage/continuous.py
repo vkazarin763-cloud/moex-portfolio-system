@@ -5,6 +5,7 @@ import os
 import time
 import uuid
 import signal
+from urllib.error import HTTPError
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -121,6 +122,11 @@ def run_locked(root, seconds):
         except SystemExit:
             report["status"] = "interrupted"
             raise
+        except HTTPError as exc:
+            report["error"] = "HTTPError"
+            report["http_status"] = int(exc.code)
+            print("HTTP_STATUS", int(exc.code), flush=True)
+            delay = max(delay, 30)
         except (OSError, TimeoutError) as exc:
             report["error"] = type(exc).__name__
         except Exception as exc:
@@ -129,6 +135,8 @@ def run_locked(root, seconds):
                 snapshot()
                 raise
             report["error"] = type(exc).__name__
+            if exc.rcvd is not None:
+                report["ws_close_code"] = int(exc.rcvd.code)
         finally:
             for model in models.values():
                 if model.position and not model.halted:
