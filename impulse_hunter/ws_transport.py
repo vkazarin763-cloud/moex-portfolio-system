@@ -4,7 +4,7 @@ import json
 import time
 from impulse_hunter.ws_book_adapter import decode
 
-async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, connector=None):
+async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, connector=None, stop=None):
     if connector is None:
         from websockets.asyncio.client import connect
         connector = connect
@@ -13,14 +13,34 @@ async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, conne
         raise ValueError("invalid observation parameters")
     deadline = time.monotonic() + seconds
     failures = 0
-    while time.monotonic() < deadline:
+    stats = {"connections": 0, "frames": 0, "errors": 0}
+    async def stopped():
+        while stop is not None and not stop.is_set():
+            await asyncio.sleep(.2)
+    async def receive(socket, timeout):
+        if stop is None:
+            return await asyncio.wait_for(socket.recv(), timeout)
+        tasks = [asyncio.create_task(socket.recv()), asyncio.create_task(stopped())]
+        try:
+            done, _ = await asyncio.wait(tasks, timeout=timeout, return_when=asyncio.FIRST_COMPLETED)
+            if tasks[1] in done:
+                raise asyncio.CancelledError()
+            if tasks[0] in done:
+                return tasks[0].result()
+            raise TimeoutError()
+        finally:
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+    while time.monotonic() < deadline and not (stop and stop.is_set()):
         on_reset()
+        stats["connections"] += 1
         try:
             async with connector("wss://api.finam.ru/ws", open_timeout=10,
                                  close_timeout=3, max_size=8000000) as socket:
                 async with asyncio.timeout(min(10, max(0, deadline-time.monotonic()))):
                     while True:
-                        msg = json.loads(await socket.recv())
+                        msg = json.loads(await receive(socket, 10))
                         if msg.get("type") == "ERROR":
                             raise ValueError("handshake rejected")
                         if msg.get("type") == "EVENT" and msg.get("event_info", {}).get("event") == "HANDSHAKE_SUCCESS":
@@ -34,19 +54,31 @@ async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, conne
                 last = time.monotonic()
                 while time.monotonic() < deadline:
                     remaining = min(deadline-time.monotonic(), idle-(time.monotonic()-last))
-                    raw = await asyncio.wait_for(socket.recv(), max(0,remaining))
+                    raw = await receive(socket, max(0,remaining))
                     observed = time.time()
                     frames = decode(raw, symbols)
                     if frames:
                         last = time.monotonic()
                         for symbol, snapshot, rows in frames:
                             on_frame(symbol, snapshot, rows, observed)
+                            stats["frames"] += 1
                         failures = 0
         except asyncio.CancelledError:
+            if stop and stop.is_set():
+                return stats
             raise
         except Exception:
             failures += 1
+            stats["errors"] += 1
         finally:
             on_reset()
         if time.monotonic() < deadline:
-            await asyncio.sleep(min(60, 2**min(failures,6), max(0,deadline-time.monotonic())))
+            pause = min(60, 2**min(failures,6), max(0,deadline-time.monotonic()))
+            if stop is None:
+                await asyncio.sleep(pause)
+            else:
+                try:
+                    await asyncio.wait_for(stopped(), pause)
+                except TimeoutError:
+                    pass
+    return stats
