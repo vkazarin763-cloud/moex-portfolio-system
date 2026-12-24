@@ -1,3 +1,4 @@
+
 """Research-only rolling price excursion detector; no trade instructions."""
 from collections import defaultdict, deque
 from math import isfinite
@@ -25,7 +26,7 @@ class ImpulseDetector:
             return []
         if not all(isfinite(x) for x in (source_ts, observed_ts)):
             return []
-        if not 0 <= observed_ts - source_ts <= 30:
+        if not -0.25 <= observed_ts - source_ts <= 30:
             return []
         points = self.history[symbol]
         if points and source_ts <= points[-1][0]:
@@ -36,6 +37,8 @@ class ImpulseDetector:
         points.append((source_ts, price))
         while len(points) > 1 and points[1][0] <= source_ts - 915:
             points.popleft()
+        if source_ts > observed_ts:
+            return []
         events = []
         for seconds, threshold in self.windows:
             cutoff = source_ts - seconds
