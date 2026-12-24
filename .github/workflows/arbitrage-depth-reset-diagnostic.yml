@@ -1,0 +1,19 @@
+name: Arbitrage archive diagnostic offline tests
+on:
+  push:
+    branches: [research/arbitrage-depth-reset-v1]
+    paths:
+      - arbitrage/depth_reset_diagnostic.py
+      - .github/workflows/arbitrage-depth-reset-diagnostic.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python arbitrage/depth_reset_diagnostic.py --self-test
