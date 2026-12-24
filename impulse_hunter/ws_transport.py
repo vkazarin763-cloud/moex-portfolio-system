@@ -4,7 +4,7 @@ import json
 import time
 from impulse_hunter.ws_book_adapter import decode
 
-async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, connector=None, stop=None):
+async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, connector=None, stop=None, on_quote=None):
     if connector is None:
         from websockets.asyncio.client import connect
         connector = connect
@@ -54,11 +54,29 @@ async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, conne
                     await socket.send(json.dumps({"action":"SUBSCRIBE","type":"ORDER_BOOK",
                                                   "data":{"symbol":symbol},"token":current_token}))
                     await asyncio.sleep(.2)
+                if on_quote is not None:
+                    await socket.send(json.dumps({"action":"SUBSCRIBE","type":"QUOTES","data":{"symbols":list(symbols)},"token":current_token}))
                 last = time.monotonic()
                 while time.monotonic() < deadline:
                     remaining = min(deadline-time.monotonic(), idle-(time.monotonic()-last))
                     raw = await receive(socket, max(0,remaining))
                     observed = time.time()
+                    envelope = json.loads(raw)
+                    if on_quote is not None and envelope.get("type") == "DATA" and envelope.get("subscription_type") == "QUOTES":
+                        payload = envelope.get("payload")
+                        if isinstance(payload, str):
+                            payload = json.loads(payload)
+                        if not isinstance(payload, dict):
+                            raise ValueError("invalid quote payload")
+                        quotes = payload.get("quote", payload.get("quotes"))
+                        if isinstance(quotes, dict):
+                            quotes = [quotes]
+                        if not isinstance(quotes, list):
+                            raise ValueError("invalid quote collection")
+                        for quote in quotes:
+                            on_quote(quote, observed)
+                            stats["quotes"] = stats.get("quotes", 0) + 1
+                        continue
                     frames = decode(raw, symbols)
                     if frames:
                         last = time.monotonic()
@@ -70,6 +88,12 @@ async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, conne
             if stop and stop.is_set():
                 return stats
             raise
+        except TimeoutError as exc:
+            if time.monotonic() >= deadline:
+                return stats
+            stats["errors"] += 1
+            stats["error_types"]["TimeoutError"] = stats["error_types"].get("TimeoutError", 0) + 1
+            failures += 1
         except Exception as exc:
             kind = type(exc).__name__
             stats["error_types"][kind] = stats["error_types"].get(kind, 0) + 1
