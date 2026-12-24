@@ -77,35 +77,38 @@ jobs:
           payload=dict(research_only=True,trading_enabled=False,equity=money(b["equity"]),initial=money(b["initial"]),open_positions=positions,closed_count=len(j["closed_trades"]),closed_net_pnl=money(j["closed_net_pnl"]))
           quality_path=Path("report")/"portfolio-quality.json"
           if quality_path.is_file():
-              q=load("portfolio-quality.json")
-              assert q.get("research_only") is True and q.get("trading_enabled") is False
-              assert datetime.fromisoformat(q["source_observed_at"])==observed
-              v=q["valuation"]
-              marks=v["marks"]
-              assert isinstance(marks,dict) and set(marks)<=seen and v["total"]==len(positions) and v["count"]==len(marks)
-              assert v["complete"] is (len(marks)==len(positions))
-              clean_marks={}
-              for ticker,mark in marks.items():
-                  price=money(mark["price"])
-                  stamp=datetime.fromisoformat(mark["at"])
-                  assert stamp.tzinfo is not None and price>0 and mark["source"] in ("finam_quote","finam_orderbook")
-                  clean_marks[ticker]=dict(price=price,at=stamp.isoformat(),source=mark["source"])
-              check_at=datetime.fromisoformat(v["at"])
-              assert check_at.tzinfo is not None
-              comparisons={}
-              for ticker in ("IMOEX","RGBITR"):
-                  item=q["benchmarks"].get(ticker,{})
-                  if item.get("status")=="indicative":
-                      base_at=datetime.fromisoformat(item["baseline"]["at"])
-                      index_at=datetime.fromisoformat(item["index_at"])
-                      assert base_at.tzinfo is not None and index_at.tzinfo is not None
-                      comparisons[ticker]=dict(baseline_at=base_at.isoformat(),index_at=index_at.isoformat(),
-                          index_return_pct=money(item["index_return_pct"]),model_return_pct=money(item["model_return_pct"]),
-                          excess_pct_points=money(item["excess_pct_points"]),complete_marks=item["complete_marks"] is True,
-                          synchronous=item["synchronous"] is True)
-              payload["quality"]=dict(valuation_at=check_at.isoformat(),fresh_count=len(clean_marks),total=len(positions),
-                  equity=money(v["equity"]) if v["complete"] and v["equity"] is not None else None,
-                  marks=clean_marks,benchmarks=comparisons)
+              try:
+                  q=load("portfolio-quality.json")
+                  assert q.get("research_only") is True and q.get("trading_enabled") is False
+                  assert datetime.fromisoformat(q["source_observed_at"])==observed
+                  v=q["valuation"]
+                  marks=v["marks"]
+                  assert isinstance(marks,dict) and set(marks)<=seen and v["total"]==len(positions) and v["count"]==len(marks)
+                  assert v["complete"] is (len(marks)==len(positions))
+                  clean_marks={}
+                  for ticker,mark in marks.items():
+                      price=money(mark["price"])
+                      stamp=datetime.fromisoformat(mark["at"])
+                      assert stamp.tzinfo is not None and price>0 and mark["source"] in ("finam_quote","finam_orderbook")
+                      clean_marks[ticker]=dict(price=price,at=stamp.isoformat(),source=mark["source"])
+                  check_at=datetime.fromisoformat(v["at"])
+                  assert check_at.tzinfo is not None
+                  comparisons={}
+                  for ticker in ("IMOEX","RGBITR"):
+                      item=q["benchmarks"].get(ticker,{})
+                      if item.get("status")=="indicative":
+                          base_at=datetime.fromisoformat(item["baseline"]["at"])
+                          index_at=datetime.fromisoformat(item["index_at"])
+                          assert base_at.tzinfo is not None and index_at.tzinfo is not None
+                          comparisons[ticker]=dict(baseline_at=base_at.isoformat(),index_at=index_at.isoformat(),
+                              index_return_pct=money(item["index_return_pct"]),model_return_pct=money(item["model_return_pct"]),
+                              excess_pct_points=money(item["excess_pct_points"]),complete_marks=item["complete_marks"] is True,
+                              synchronous=item["synchronous"] is True)
+                  payload["quality"]=dict(valuation_at=check_at.isoformat(),fresh_count=len(clean_marks),total=len(positions),
+                      equity=money(v["equity"]) if v["complete"] and v["equity"] is not None else None,
+                      marks=clean_marks,benchmarks=comparisons)
+              except (AssertionError, KeyError, ValueError, TypeError, ArithmeticError) as exc:
+                  print("Optional portfolio quality excluded",type(exc).__name__)
           body=json.dumps(dict(run_id=int(os.environ["SOURCE_RUN"]),observed_at=observed.isoformat(),payload=payload),allow_nan=False).encode()
           key=os.environ["SUPABASE_SERVICE_ROLE_KEY"]; assert key
           req=urllib.request.Request("https://hbvyrznthzpstutcriuw.supabase.co/rest/v1/cc_portfolio_experimental_v1?on_conflict=run_id",data=body,headers={"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"},method="POST")
