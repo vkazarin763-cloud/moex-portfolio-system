@@ -1,8 +1,10 @@
+
 """Bounded read-only forward observer. No accounts, orders, LLM or database."""
 import json
 import math
 import os
 import threading
+import signal
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -12,15 +14,39 @@ from catalyst import CatalystWorker
 from paper_coordinator import PaperCoordinator
 from market_state import MarketState
 from book_probe import BookProbe
+from live_snapshot import save_snapshot
 
 BASE_SYMBOLS = ("VKCO@MISX", "SBER@MISX", "YDEX@MISX")
 UNIVERSES = {"3": BASE_SYMBOLS, "10": BASE_SYMBOLS + tuple(s + "@MISX" for s in ("GAZP", "LKOH", "T", "OZON", "VTBR", "GMKN", "ROSN"))}
 SYMBOLS = UNIVERSES[os.environ.get("IMPULSE_UNIVERSE", "3")]
 MAX_AGE = 30.0
 DURATION = int(os.environ.get("IMPULSE_OBSERVE_SECONDS", "120"))
-if DURATION not in (120, 600, 1200):
+CONTINUOUS = os.environ.get("IMPULSE_CONTINUOUS", "0") == "1"
+if not (
+    1 <= DURATION <= 86400 if CONTINUOUS
+    else DURATION in (120, 600, 1200)
+):
     raise ValueError("unsupported observation duration")
 LOCK = threading.Lock()
+STOP = threading.Event()
+CALL_LOCK = threading.Lock()
+ACTIVE_CALLS = set()
+
+
+def request_stop(signum, frame):
+    STOP.set()
+
+
+def cancel_on_stop():
+    STOP.wait()
+    with CALL_LOCK:
+        calls = list(ACTIVE_CALLS)
+    for call in calls:
+        try:
+            call.cancel()
+        except Exception:
+            pass
+
 
 
 def now():
@@ -66,7 +92,7 @@ class BookResyncNeeded(Exception):
 def observe_stream(label, rpc, make_request, handle, deadline, on_disconnect=None):
     stats = Counter()
     failures = 0
-    while deadline - time.monotonic() > 0.1:
+    while not STOP.is_set() and deadline - time.monotonic() > 0.1:
         remaining = deadline - time.monotonic()
         stats["connections"] += 1
         opened = now()
@@ -75,7 +101,13 @@ def observe_stream(label, rpc, make_request, handle, deadline, on_disconnect=Non
         call = None
         try:
             call = rpc(make_request(), timeout=remaining)
+            with CALL_LOCK:
+                ACTIVE_CALLS.add(call)
+            if STOP.is_set():
+                call.cancel()
             for response in call:
+                if STOP.is_set():
+                    break
                 stats["messages"] += 1
                 if handle(response, now()) is True:
                     failures = 0  # verified fresh book after recovery
@@ -94,9 +126,11 @@ def observe_stream(label, rpc, make_request, handle, deadline, on_disconnect=Non
                 terminal = "BOOK_CANCEL_UNVERIFIED"
         except Exception as exc:
             terminal = error_code(exc)
+        with CALL_LOCK:
+            ACTIVE_CALLS.discard(call)
         closed = now()
         emit("stream_close", stream=label, terminal=terminal, at=iso(closed))
-        if deadline - time.monotonic() <= 0.5:
+        if STOP.is_set() or deadline - time.monotonic() <= 0.5:
             break
         if on_disconnect is not None:
             on_disconnect()
@@ -105,16 +139,22 @@ def observe_stream(label, rpc, make_request, handle, deadline, on_disconnect=Non
             break
         failures += 1
         stats["early_ends"] += 1
-        if failures >= 3 or stats["connections"] >= 8:
+        if not CONTINUOUS and (failures >= 3 or stats["connections"] >= 8):
             stats["retry_limit"] += 1
             break
-        pause = min(2 ** (failures - 1), max(0, deadline - time.monotonic()))
+        pause = min(2 ** min(failures - 1, 6), 60, max(0, deadline - time.monotonic()))
         emit("stream_gap", stream=label, from_at=iso(closed), retry_in_seconds=pause)
-        time.sleep(pause)
+        STOP.wait(pause)
     return dict(stats)
 
 
 def main():
+    if CONTINUOUS:
+        signal.signal(signal.SIGTERM, request_stop)
+        signal.signal(signal.SIGINT, request_stop)
+        threading.Thread(
+            target=cancel_on_stop, daemon=True
+        ).start()
     from finam_trade_api import FinamClient
     from finam_trade_api.news import SubscribeNewsRequest
     from finam_trade_api.market_data import SubscribeQuoteRequest, SubscribeOrderBookRequest
@@ -304,16 +344,51 @@ def main():
                              bid=number(quote.bid), ask=number(quote.ask),
                              volume=number(quote.volume), present_fields=sorted(present))
 
-            with ThreadPoolExecutor(max_workers=2 + len(SYMBOLS)) as pool:
-                nf = pool.submit(observe_stream, "news", client.news.SubscribeNews,
-                                 news_request, news_handler, deadline)
-                qf = pool.submit(observe_stream, "quotes", client.market_data.SubscribeQuote,
-                                 quote_request, quote_handler, deadline, paper.reset)
-                bfs = {symbol: pool.submit(book_worker, symbol) for symbol in SYMBOLS}
-                news_stream, quote_stream = nf.result(), qf.result()
-                book_streams = {symbol: future.result() for symbol, future in bfs.items()}
+            snapshot_root = os.environ.get("IMPULSE_RUNTIME_ROOT")
+            run_id = os.environ.get("GITHUB_RUN_ID", "local")
+            snapshot_stop = threading.Event()
+
+            def snapshot_worker():
+                while not snapshot_stop.is_set():
+                    try:
+                        save_snapshot(snapshot_root, run_id, paper)
+                    except Exception as exc:
+                        emit("snapshot_error", code=type(exc).__name__)
+                    snapshot_stop.wait(60)
+
+            worker = None
+            if CONTINUOUS and snapshot_root:
+                worker = threading.Thread(
+                    target=snapshot_worker, daemon=True
+                )
+                worker.start()
+
+            try:
+                with ThreadPoolExecutor(max_workers=2 + len(SYMBOLS)) as pool:
+                    nf = pool.submit(observe_stream, "news", client.news.SubscribeNews,
+                                     news_request, news_handler, deadline)
+                    qf = pool.submit(observe_stream, "quotes", client.market_data.SubscribeQuote,
+                                     quote_request, quote_handler, deadline, paper.reset)
+                    bfs = {symbol: pool.submit(book_worker, symbol) for symbol in SYMBOLS}
+                    news_stream, quote_stream = nf.result(), qf.result()
+                    book_streams = {symbol: future.result() for symbol, future in bfs.items()}
+            finally:
+                snapshot_stop.set()
+                if worker is not None:
+                    worker.join()
+
             paper_summary = paper.close()
             catalyst_summary = catalyst.close()
+
+            if CONTINUOUS and snapshot_root:
+                try:
+                    save_snapshot(
+                        snapshot_root, run_id, paper,
+                        phase="interrupted" if STOP.is_set() else "finished"
+                    )
+                except Exception as exc:
+                    emit("snapshot_error", code=type(exc).__name__)
+
             emit("observer_summary", started_at=iso(started), ended_at=iso(now()),
                  news_stream=news_stream, quote_stream=quote_stream,
                  order_books={symbol: {"stream": book_streams[symbol],
