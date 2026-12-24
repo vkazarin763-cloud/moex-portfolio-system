@@ -373,7 +373,7 @@ def main():
                 from impulse_hunter.ws_book_bridge import BookBridge
                 from impulse_hunter.ws_transport import observe
                 bridge = BookBridge(books, paper)
-                return asyncio.run(observe(SYMBOLS, token, max(.01, deadline-time.monotonic()),
+                return asyncio.run(observe(SYMBOLS, client.get_token, max(.01, deadline-time.monotonic()),
                                            bridge.frame, bridge.reset, stop=STOP))
             try:
                 with ThreadPoolExecutor(max_workers=3 if transport == "ws" else 2 + len(SYMBOLS)) as pool:
