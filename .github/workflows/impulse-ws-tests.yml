@@ -13,4 +13,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest impulse_hunter.test_ws_book_adapter impulse_hunter.test_ws_transport -v
+      - run: python -m unittest impulse_hunter.test_ws_book_adapter impulse_hunter.test_ws_transport impulse_hunter.test_ws_book_bridge -v
