@@ -37384,6 +37384,43 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1930059": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "огк 2",
+    "inn": null
+   },
+   "ifrs_indicator": false,
+   "issuer": "INN:2607018122",
+   "issues": [
+    "standard",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     2,
+     5
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "d441f6d6aefd8db297ee5c7035ee72316605a05a485c17c403661b1c803992b7",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T07:57:05.629995+00:00",
+    "sha256": "b56da730f6aa2d37f259674d0b33f3c43d896d3e9ea407aa0bd8e277e4ba0aa9",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930059"
+   },
+   "ticker": "OGKB",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1930103": {
    "approved": false,
    "attempts": 1,
@@ -37556,6 +37593,64 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930720"
    },
    "ticker": "CBOM",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1930986": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "нмтп",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:2315004404",
+   "issues": [],
+   "lane": "interim",
+   "months": 3,
+   "observations": {
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства от операционной деятельности",
+     "page": 6,
+     "prior": 9114,
+     "scale": 6,
+     "value": 8741
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретения основных средств",
+     "page": 6,
+     "prior": -2077,
+     "scale": 6,
+     "value": -5419
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 4,
+     "prior": 10422,
+     "scale": 6,
+     "value": 10734
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 4,
+     "prior": 19826,
+     "scale": 6,
+     "value": 19829
+    }
+   },
+   "pdf_sha256": "ca79e651636f39b081ac1f7d952fba911cf187b5b5fb43260c20baea7241bb30",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T07:56:49.284374+00:00",
+    "sha256": "29cd41d006048d92f0fbbec46a77961ac6bad8b27442f0becac37a7047647780",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930986"
+   },
+   "ticker": "NMTP",
    "version": 1,
    "year": 2026
   },
@@ -37946,6 +38041,33 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1939814": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "новатэк",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:6316031581",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "579509de3fb5ae1e6d6bd674ab8627240b7a632449d51fa5c805ece4e266c0a2",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T07:56:57.718744+00:00",
+    "sha256": "03f065913cc7856797e101516eb4b8b07cc25292fbaef610cabb27f7834a2283",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1939814"
+   },
+   "ticker": "NVTK",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1940294": {
    "approved": false,
    "attempts": 1,
@@ -38264,6 +38386,33 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941067"
    },
    "ticker": "MSNG",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1941566": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "огк 2",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:2607018122",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "50f22816174adfbc64b4b7758a56ebe829887ea07bfaf00130cdd66bf5e83324",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T07:57:05.226224+00:00",
+    "sha256": "e008fed205ab0aacbda8700dfb7e55882ae3f4f98915999c0d93c4ffa4143353",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941566"
+   },
+   "ticker": "OGKB",
    "version": 1,
    "year": 2026
   },
@@ -39131,6 +39280,31 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942985"
    },
    "ticker": "KMEZ",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943017": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:5260148520",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "ae2172a8a2ed044fb941e10d25f97439bb29cdf4d97634c54e461ed4eef010e4",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T07:56:52.460694+00:00",
+    "sha256": "ee71d27c2685043fd8b40074a49228206519bf682c7f62ac79fccaacc3f99d93",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943017"
+   },
+   "ticker": "NNSB",
    "version": 1,
    "year": 2026
   },
@@ -41206,6 +41380,39 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943403": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:2315004404",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретения основных средств",
+     "page": 8,
+     "prior": -6802,
+     "scale": 6,
+     "value": -13108
+    }
+   },
+   "pdf_sha256": "430a05a8a3bc40e46394733168e49751b84c9475146c2b5559028f30ef1cc8c1",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T07:56:48.489428+00:00",
+    "sha256": "912b59a750829f9e88d5b6561a789a39f37db3186634ebb84ad409012241d329",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943403"
+   },
+   "ticker": "NMTP",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943415": {
    "approved": false,
    "attempts": 1,
@@ -41481,6 +41688,34 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943450"
    },
    "ticker": "CBOM",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943459": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "наука связь",
+    "inn": null
+   },
+   "ifrs_indicator": false,
+   "issuer": "INN:7714716995",
+   "issues": [
+    "standard",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "379c26c955fd8aaed46d658dac8d0af36b810917ec5753b2f9c4189073664697",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T07:56:57.322702+00:00",
+    "sha256": "f5521b00f7d4e91e72862e50514732273c9faa6c007384d6384e9846b79dfe9d",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943459"
+   },
+   "ticker": "NSVZ",
    "version": 1,
    "year": 2026
   },
@@ -42704,6 +42939,41 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1949766": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "огк 2",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:2607018122",
+   "issues": [
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     6
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "22def916bcc5251daa254b3efbf9081aae6e2db330ce529b2804bcad5a7eb534",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T07:56:59.049989+00:00",
+    "sha256": "08e17c9e26e71ee476cd89d14073ccf3d951e037a69d062aaab523b737101302",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949766"
+   },
+   "ticker": "OGKB",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1949775": {
    "approved": false,
    "attempts": 1,
@@ -42728,6 +42998,75 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949775"
    },
    "ticker": "ELFV",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1949995": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:3900045916",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 6,
+     "scale": 6,
+     "value": 2183359
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 6,
+     "value": 872057
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 6,
+     "scale": 6,
+     "value": -166455
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 8,
+     "prior": -335,
+     "scale": 6,
+     "value": -294
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 6,
+     "scale": 6,
+     "value": 2349814
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 8,
+     "prior": -40218,
+     "scale": 6,
+     "value": -54596
+    }
+   },
+   "pdf_sha256": "f4630231607aec05f36d9284aae1e4cf45c993e3edc1c705ab6db73068c07247",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T07:57:13.618409+00:00",
+    "sha256": "dc7a86baa7a33169ae86fe742f82049824b0b403fa061f9674ee1102f7484a8b",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949995"
+   },
+   "ticker": "OZON",
    "version": 1,
    "year": 2026
   },
@@ -43574,6 +43913,34 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951541"
    },
    "ticker": "MRKK",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1951880": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "наука связь",
+    "inn": null
+   },
+   "ifrs_indicator": false,
+   "issuer": "INN:7714716995",
+   "issues": [
+    "standard",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "pdf_sha256": "7c778cd958d6861b1986d10f04eda353062c9c3718d52dafba1244492ceb6c30",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-24T07:56:56.177341+00:00",
+    "sha256": "6c9bb8e2d7bc1832b110aa73f324bc5ac6e24ea09568aa0e93199d567a0cc7b1",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951880"
+   },
+   "ticker": "NSVZ",
    "version": 1,
    "year": 2026
   }
