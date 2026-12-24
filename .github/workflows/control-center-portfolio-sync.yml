@@ -1,0 +1,91 @@
+name: Control Center portfolio read-only sync
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/control-center-portfolio-sync.yml']
+  workflow_run:
+    workflows: ['Portfolio readiness']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: control-center-portfolio-sync
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Locate successful main report
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          id="$EVENT_RUN"
+          if [ -z "$id" ]; then
+            id=$(gh run list --repo "$GITHUB_REPOSITORY" -w portfolio-readiness.yml -b main -s success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          [[ "$id" =~ ^[0-9]+$ ]]
+          echo "run=$id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: ${{ steps.source.outputs.run }}
+          github-token: ${{ github.token }}
+          path: report
+      - name: Publish only validated virtual position snapshot
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SOURCE_RUN: ${{ steps.source.outputs.run }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, os, re, urllib.request, urllib.error
+          from datetime import datetime
+          from decimal import Decimal
+          def load(name):
+              path=Path("report")/name
+              assert path.is_file() and path.stat().st_size<=5_000_000
+              return json.loads(path.read_text())
+          def money(x):
+              v=Decimal(str(x)); assert v.is_finite() and abs(v)<=Decimal("1000000000000")
+              return float(v)
+          d=load("experimental-paper.json")
+          j=load("experimental-trade-journal.json")
+          assert all(x.get("research_only") is True and x.get("trading_enabled") is False for x in (d,j))
+          observed=datetime.fromisoformat(d["observed_at"].replace("Z","+00:00"))
+          assert observed.tzinfo is not None
+          b=d["book"]
+          opened=j["open_positions"]
+          assert isinstance(opened,list) and len(opened)<=500 and len(opened)==len(b["positions"])
+          positions=[]
+          seen=set()
+          for p in opened:
+              ticker=p["ticker"]; direction=p["direction"]
+              assert isinstance(ticker,str) and re.fullmatch(r"[A-Za-z0-9_.-]{1,32}",ticker) and ticker not in seen and ticker in b["positions"]
+              assert direction in ("LONG","SHORT")
+              qty=money(p["qty"]); entry=money(p["entry_price"]); mark=money(p["mark"])
+              assert qty>0 and entry>0 and mark>0
+              positions.append(dict(ticker=ticker,direction=direction,qty=qty,entry_price=entry,mark=mark,mark_fresh=p.get("mark_fresh") is True,net_pnl=money(p["net_pnl"])))
+              seen.add(ticker)
+          payload=dict(research_only=True,trading_enabled=False,equity=money(b["equity"]),initial=money(b["initial"]),open_positions=positions,closed_count=len(j["closed_trades"]),closed_net_pnl=money(j["closed_net_pnl"]))
+          body=json.dumps(dict(run_id=int(os.environ["SOURCE_RUN"]),observed_at=observed.isoformat(),payload=payload),allow_nan=False).encode()
+          key=os.environ["SUPABASE_SERVICE_ROLE_KEY"]; assert key
+          req=urllib.request.Request("https://hbvyrznthzpstutcriuw.supabase.co/rest/v1/cc_portfolio_experimental_v1?on_conflict=run_id",data=body,headers={"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"},method="POST")
+          try:
+              with urllib.request.urlopen(req,timeout=20) as res:
+                  assert res.status in (200,201,204)
+          except urllib.error.HTTPError as e:
+              print("Snapshot publish HTTP status",e.code)
+              raise SystemExit(1)
+          except Exception as e:
+              print("Snapshot publish error",type(e).__name__)
+              raise SystemExit(1)
+          print("Published virtual portfolio snapshot",os.environ["SOURCE_RUN"],"positions",len(positions))
+          PY
