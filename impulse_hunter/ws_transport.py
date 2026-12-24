@@ -13,7 +13,7 @@ async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, conne
         raise ValueError("invalid observation parameters")
     deadline = time.monotonic() + seconds
     failures = 0
-    stats = {"connections": 0, "frames": 0, "errors": 0}
+    stats = {"connections": 0, "frames": 0, "errors": 0, "error_types": {}}
     async def stopped():
         while stop is not None and not stop.is_set():
             await asyncio.sleep(.2)
@@ -36,6 +36,9 @@ async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, conne
         on_reset()
         stats["connections"] += 1
         try:
+            current_token = await asyncio.to_thread(token) if callable(token) else token
+            if not isinstance(current_token, str) or not current_token:
+                raise ValueError("invalid authorization token")
             async with connector("wss://api.finam.ru/ws", open_timeout=10,
                                  close_timeout=3, max_size=8000000) as socket:
                 async with asyncio.timeout(min(10, max(0, deadline-time.monotonic()))):
@@ -46,10 +49,10 @@ async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, conne
                         if msg.get("type") == "EVENT" and msg.get("event_info", {}).get("event") == "HANDSHAKE_SUCCESS":
                             break
                 for symbol in symbols:
-                    if time.monotonic() >= deadline:
-                        return
+                    if time.monotonic() >= deadline or (stop and stop.is_set()):
+                        return stats
                     await socket.send(json.dumps({"action":"SUBSCRIBE","type":"ORDER_BOOK",
-                                                  "data":{"symbol":symbol},"token":token}))
+                                                  "data":{"symbol":symbol},"token":current_token}))
                     await asyncio.sleep(.2)
                 last = time.monotonic()
                 while time.monotonic() < deadline:
@@ -67,7 +70,9 @@ async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, conne
             if stop and stop.is_set():
                 return stats
             raise
-        except Exception:
+        except Exception as exc:
+            kind = type(exc).__name__
+            stats["error_types"][kind] = stats["error_types"].get(kind, 0) + 1
             failures += 1
             stats["errors"] += 1
         finally:
