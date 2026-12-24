@@ -11,8 +11,8 @@ def normalize_quote(raw, symbols):
     source = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
     if source.tzinfo is None:
         raise ValueError("naive quote timestamp")
-    snapshot = raw.get("is_data_snapshot", raw.get("isDataSnapshot"))
-    if type(snapshot) is not bool:
+    snapshot = raw.get("is_data_snapshot", raw.get("isDataSnapshot", False))
+    if type(snapshot) is not bool or any(type(raw[k]) is not bool for k in ("is_data_snapshot", "isDataSnapshot") if k in raw):
         raise ValueError("missing snapshot flag")
     if "is_data_snapshot" in raw and "isDataSnapshot" in raw and raw["is_data_snapshot"] != raw["isDataSnapshot"]:
         raise ValueError("conflicting snapshot flags")
