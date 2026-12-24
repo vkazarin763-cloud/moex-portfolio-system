@@ -281,71 +281,71 @@ def main():
                     emit("quote_stream_error", code=int(response.error.code))
                     raise RuntimeError("quote_provider_error")
                 for quote in response.quote:
-                    symbol = quote.symbol
-                    if symbol not in quote_counts:
-                        emit("unexpected_symbol", symbol=symbol)
-                        continue
-                    counts = quote_counts[symbol]
-                    counts["quotes"] += 1
-                    stamp = ts(quote.timestamp)
-                    age = delay(observed, stamp)
                     present = {field.name for field, _ in quote.ListFields()}
-                    price = number(quote.last)
-                    for field in ("last", "bid", "ask", "volume"):
-                        counts[field + ("_present" if field in present else "_absent")] += 1
-                    if "last" not in present:
-                        counts["partial_without_last"] += 1
-                        price = None
-                    elif price is None or price <= 0:
-                        counts["present_invalid_last"] += 1
-                    snapshot = bool(quote.is_data_snapshot)
-                    counts["snapshots" if snapshot else "updates"] += 1
-                    if age is None:
-                        counts["missing_timestamp"] += 1
-                    elif age < 0:
-                        counts["future_timestamp"] += 1
-                    elif age > MAX_AGE:
-                        counts["stale"] += 1
-                    else:
-                        counts["fresh"] += 1
-                        if not snapshot:
-                            counts["fresh_updates"] += 1
-                    if price is None or price <= 0:
-                        counts["invalid_last"] += 1
-                    previous = last_seen.get(symbol)
-                    if previous and stamp and stamp < previous:
-                        counts["out_of_order"] += 1
-                    elif stamp:
-                        last_seen[symbol] = stamp
-                    if age is not None:
-                        bounds = age_ranges.setdefault(symbol, [age, age])
-                        bounds[0] = min(bounds[0], age)
-                        bounds[1] = max(bounds[1], age)
-                    if stamp is not None:
-                        fields = {k: number(getattr(quote, k)) for k in ("bid", "ask", "volume") if k in present}
-                        for k in ("bid_time", "ask_time"):
-                            if k in present:
-                                t = ts(getattr(quote, k))
-                                fields[k] = t.timestamp() if t else None
-                        source_t, observed_t = stamp.timestamp(), observed.timestamp()
-                        market.update(symbol, source_t, observed_t, fields, snapshot)
-                        feature = market.volume_feature(symbol, source_t, observed_t) if not snapshot and price is not None and price > 0 else None
-                        if feature is not None:
-                            volume_coverage[symbol] += 1
-                            if feature["volume_accelerated"]:
-                                counts["volume_acceleration_samples"] += 1
-                        for candidate in detector.update(symbol, source_t, observed_t, price, snapshot):
-                            candidate["volume_feature"] = feature
-                            candidate["volume_confirmed"] = bool(feature and feature["volume_accelerated"])
-                            impulses[symbol] += 1
-                            emit("impulse_candidate", **candidate)
-                            catalyst.price(candidate, observed)
-                            paper.signal(candidate)
-                    if counts["quotes"] <= 3:
-                        emit("quote_sample", symbol=symbol, at=iso(stamp), observed_at=iso(observed),
-                             age_seconds=age, snapshot=snapshot, last=price,
-                             bid=number(quote.bid), ask=number(quote.ask),
-                             volume=number(quote.volume), present_fields=sorted(present))
+                    fields = {k: number(getattr(quote, k)) for k in ("last", "bid", "ask", "volume") if k in present}
+                    for k in ("bid_time", "ask_time"):
+                        if k in present:
+                            t = ts(getattr(quote, k))
+                            fields[k] = t.timestamp() if t else None
+                    handle_quote(quote.symbol, ts(quote.timestamp), bool(quote.is_data_snapshot), fields, present, observed)
+
+            def handle_quote(symbol, stamp, snapshot, fields, present, observed):
+                if symbol not in quote_counts:
+                    emit("unexpected_symbol", symbol=symbol)
+                    return
+                counts = quote_counts[symbol]
+                counts["quotes"] += 1
+                age = delay(observed, stamp)
+                price = fields.get('last')
+                for field in ("last", "bid", "ask", "volume"):
+                    counts[field + ("_present" if field in present else "_absent")] += 1
+                if "last" not in present:
+                    counts["partial_without_last"] += 1
+                    price = None
+                elif price is None or price <= 0:
+                    counts["present_invalid_last"] += 1
+                counts["snapshots" if snapshot else "updates"] += 1
+                if age is None:
+                    counts["missing_timestamp"] += 1
+                elif age < 0:
+                    counts["future_timestamp"] += 1
+                elif age > MAX_AGE:
+                    counts["stale"] += 1
+                else:
+                    counts["fresh"] += 1
+                    if not snapshot:
+                        counts["fresh_updates"] += 1
+                if price is None or price <= 0:
+                    counts["invalid_last"] += 1
+                previous = last_seen.get(symbol)
+                if previous and stamp and stamp < previous:
+                    counts["out_of_order"] += 1
+                elif stamp:
+                    last_seen[symbol] = stamp
+                if age is not None:
+                    bounds = age_ranges.setdefault(symbol, [age, age])
+                    bounds[0] = min(bounds[0], age)
+                    bounds[1] = max(bounds[1], age)
+                if stamp is not None:
+                    source_t, observed_t = stamp.timestamp(), observed.timestamp()
+                    market.update(symbol, source_t, observed_t, fields, snapshot)
+                    feature = market.volume_feature(symbol, source_t, observed_t) if not snapshot and price is not None and price > 0 else None
+                    if feature is not None:
+                        volume_coverage[symbol] += 1
+                        if feature["volume_accelerated"]:
+                            counts["volume_acceleration_samples"] += 1
+                    for candidate in detector.update(symbol, source_t, observed_t, price, snapshot):
+                        candidate["volume_feature"] = feature
+                        candidate["volume_confirmed"] = bool(feature and feature["volume_accelerated"])
+                        impulses[symbol] += 1
+                        emit("impulse_candidate", **candidate)
+                        catalyst.price(candidate, observed)
+                        paper.signal(candidate)
+                if counts["quotes"] <= 3:
+                    emit("quote_sample", symbol=symbol, at=iso(stamp), observed_at=iso(observed),
+                         age_seconds=age, snapshot=snapshot, last=price,
+                         bid=fields.get('bid'), ask=fields.get('ask'),
+                         volume=fields.get('volume'), present_fields=sorted(present))
 
             snapshot_root = os.environ.get("IMPULSE_RUNTIME_ROOT")
             run_id = os.environ.get("GITHUB_RUN_ID") or "vps-" + uuid.uuid4().hex
@@ -367,24 +367,40 @@ def main():
                 worker.start()
 
             transport = os.environ.get("IMPULSE_BOOK_TRANSPORT", "grpc")
-            if transport not in ("grpc", "ws"):
+            if transport not in ("grpc", "ws", "ws_all"):
                 raise ValueError("unsupported book transport")
             def shared_worker():
                 from impulse_hunter.ws_book_bridge import BookBridge
                 from impulse_hunter.ws_transport import observe
                 bridge = BookBridge(books, paper)
+                from impulse_hunter.ws_quote_adapter import normalize_quote
+                def reset():
+                    bridge.reset()
+                    if transport == "ws_all":
+                        detector.reset()
+                        paper.reset()
+                        market.reset()
+                        last_seen.clear()
+                def quote_frame(raw, observed):
+                    symbol, stamp, snapshot, values = normalize_quote(raw, SYMBOLS)
+                    fields = {k: float(v) for k, v in values.items()}
+                    if any(not math.isfinite(v) for v in fields.values()):
+                        raise ValueError("nonfinite quote")
+                    handle_quote(symbol, stamp, snapshot, fields, set(fields), datetime.fromtimestamp(observed, timezone.utc))
                 return asyncio.run(observe(SYMBOLS, client.get_token, max(.01, deadline-time.monotonic()),
-                                           bridge.frame, bridge.reset, stop=STOP))
+                                           bridge.frame, reset, stop=STOP,
+                                           on_quote=quote_frame if transport == "ws_all" else None))
             try:
-                with ThreadPoolExecutor(max_workers=3 if transport == "ws" else 2 + len(SYMBOLS)) as pool:
+                with ThreadPoolExecutor(max_workers=3 if transport != "grpc" else 2 + len(SYMBOLS)) as pool:
                     nf = pool.submit(observe_stream, "news", client.news.SubscribeNews,
                                      news_request, news_handler, deadline)
-                    qf = pool.submit(observe_stream, "quotes", client.market_data.SubscribeQuote,
+                    qf = None if transport == "ws_all" else pool.submit(observe_stream, "quotes", client.market_data.SubscribeQuote,
                                      quote_request, quote_handler, deadline, paper.reset)
-                    if transport == "ws":
+                    if transport != "grpc":
                         shared = pool.submit(shared_worker)
-                        news_stream, quote_stream = nf.result(), qf.result()
+                        news_stream = nf.result()
                         shared_stats = shared.result()
+                        quote_stream = qf.result() if qf is not None else {"messages": shared_stats.get("quotes", 0), "shared_transport": True, "fatal_errors": int(not shared_stats.get("quotes") and not STOP.is_set())}
                         book_streams = {symbol: {"shared_transport": True} for symbol in SYMBOLS}
                         emit("shared_book_stream", **shared_stats)
                     else:
@@ -413,7 +429,7 @@ def main():
                  order_books={symbol: {"stream": book_streams[symbol],
                                       "counts": books[symbol].summary()}
                               for symbol in SYMBOLS},
-                 paper_book_source="shared_ws_snapshot_delta_stream" if transport == "ws" else "dedicated_snapshot_delta_stream",
+                 paper_book_source="shared_ws_snapshot_delta_stream" if transport != "grpc" else "dedicated_snapshot_delta_stream",
                  news=dict(news_counts), sources=dict(sources),
                  quotes={s: dict(c) for s, c in quote_counts.items()},
                  impulse_candidates=dict(impulses), catalyst=catalyst_summary, paper=paper_summary,
