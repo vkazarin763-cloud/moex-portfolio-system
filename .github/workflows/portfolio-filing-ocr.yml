@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 03c04304f337207f5a45b900770a4cd542015310
+          ref: c5287c6b7aec832bae660a0090f680f2190c4583
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -34,6 +34,17 @@ jobs:
       - run: python -m pip install libarchive-c==5.3
       - name: Freeze review date for this run
         run: echo "REVIEW_DAY=$(TZ=Europe/Moscow date +%F)" >> "$GITHUB_ENV"
+      - name: Enable source revision cache and counters
+        run: |
+          echo "PORTFOLIO_SHARED_RAW_CACHE=$PWD/portfolio-raw-sources" >> "$GITHUB_ENV"
+          echo "PORTFOLIO_RAW_CACHE_LOG=$RUNNER_TEMP/portfolio-raw-cache-events.jsonl" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v4
+        id: sharedraw
+        continue-on-error: true
+        with:
+          path: portfolio-raw-sources
+          key: portfolio-shared-raw-v1-${{ hashFiles('financial-state/progress.json', 'portfolio_engine/fundamentals/*catalog*.json') }}
+          restore-keys: portfolio-shared-raw-v1-
       - name: Choose only successful main portfolio snapshot
         id: source
         env:
@@ -366,6 +377,17 @@ jobs:
         timeout-minutes: 2
         run: |
           python -m portfolio_engine.paper.quote_synchronization --root previous-paper --output quote-synchronization.json
+      - name: Summarize verified public filing reuse
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          python -m portfolio_engine.cashflows.raw_source_cache --log "$PORTFOLIO_RAW_CACHE_LOG" --output portfolio-raw-cache-metrics.json
+      - uses: actions/cache/save@v4
+        if: steps.sharedraw.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: portfolio-raw-sources
+          key: portfolio-shared-raw-v1-${{ hashFiles('financial-state/progress.json', 'portfolio_engine/fundamentals/*catalog*.json') }}
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-filing-diagnostics
@@ -387,6 +409,7 @@ jobs:
             held-evidence-ledger-reviewed.json
             remaining-corporate-sources.json
             annual-cash-bridges.json
+            portfolio-raw-cache-metrics.json
             held-thesis-audit.json
             held-valuation-research.json
             portfolio-stress.json
