@@ -1,0 +1,49 @@
+name: Portfolio corporate action accounting research
+on:
+  push:
+    branches: [research/portfolio-corporate-accounting-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: 51809195444
+          github-token: ${{ github.token }}
+          path: snapshot
+      - name: Evaluate exact archived paper book and reviewed issuer decisions
+        run: |
+          python -m portfolio_engine.paper.corporate_accounting_audit --root snapshot --output portfolio-corporate-accounting-audit.json --source-run 51809195444 --reviewed docs/portfolio/corporate-reviewed-2026-12-25.json
+          python - <<'PY'
+          import json
+          from decimal import Decimal as D
+          r=json.load(open('portfolio-corporate-accounting-audit.json')); a=r['accounting']; c=r['calendar']
+          assert r['research_only'] and not r['trading_enabled']
+          assert a['arithmetic_reconciled'] and a['borrow_reconciled'] and a['replay_fill_count']==41 and not a['differences']
+          assert D(a['cash_rub'])==D('74097.4407') and D(a['booked_borrow_rub'])==D('9.6893')
+          assert D(a['booked_broker_rub'])==D('23.26') and D(a['booked_dividends_net_signed_rub'])==0
+          assert D(a['cost_adjusted_pnl_rub'])==D('265.7007') and D(a['liquidation_pnl_estimate_rub'])==D('154.6707')
+          assert c['covered_current_positions']==41 and not c['historical_event_coverage_verified'] and not c['issuance_coverage_verified']
+          assert len(r['reviewed_events'])==2 and all(x['entitlement_qty'] is None and x['booked_cash_rub'] is None for x in r['reviewed_events'])
+          assert {x['ticker']:D(x['conditional_current_gross_rub']) for x in r['tracked_events'].values()}=={'FIXR':D(100),'OZPH':D('5.1')}
+          assert not r['unadjusted_return_comparison_allowed'] and not a['actual_broker_borrow_verified']
+          print('VERIFIED PAPER CASH/FILLS/BORROW AND TWO APPROVED DIVIDEND RECORD DATES; NO ENTITLEMENT ASSUMED')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-corporate-accounting-audit
+          path: portfolio-corporate-accounting-audit.json
+          retention-days: 7
