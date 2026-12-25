@@ -1,0 +1,86 @@
+name: Portfolio filing OCR diagnostics
+on:
+  workflow_run:
+    workflows: [Portfolio readiness]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+concurrency:
+  group: portfolio-filing-ocr-diagnostics
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ocr:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_THREAD_LIMIT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 25661321988084e43b2200f215e52ab62a2412e2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: portfolio/financial-state-v2
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install libarchive-c==5.3
+      - name: Choose only successful main portfolio snapshot
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          id="$SOURCE_RUN"
+          if [ -z "$id" ]; then
+            id=$(gh run list -w portfolio-readiness.yml -b main -s success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          [[ "$id" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq 'select(.conclusion=="success" and .head_branch=="main" and .name=="Portfolio readiness")|.head_branch' | grep -qx main
+          echo "run=$id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: ${{ steps.source.outputs.run }}
+          github-token: ${{ github.token }}
+          path: previous-paper
+      - name: Prepare read-only OCR runner
+        run: |
+          command -v pdftoppm && command -v tesseract || (sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr)
+          mkdir -p "$RUNNER_TEMP/tessdata" ocr-results
+          curl -fLsS --max-time 30 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/rus.traineddata -o "$RUNNER_TEMP/tessdata/rus.traineddata"
+          echo "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225  $RUNNER_TEMP/tessdata/rus.traineddata" | sha256sum -c -
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: ocr-results
+          key: portfolio-ocr-v1-2566132-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-ocr-v1-2566132-
+      - name: Bounded fresh filing review only
+        run: |
+          python -m portfolio_engine.fundamentals.manual_filing_report --state financial-state/progress.json --paper previous-paper/experimental-paper.json --output portfolio-filing-review.json
+          python -m portfolio_engine.cashflows.ocr_cashflow_review --state financial-state/progress.json --paper previous-paper/experimental-paper.json --data "$RUNNER_TEMP/tessdata" --cache ocr-results --output portfolio-ocr-review.json --limit 3
+          git -C financial-state rev-parse HEAD > financial-state-sha.txt
+          printf '%s\n' '${{ steps.source.outputs.run }}' > portfolio-source-run.txt
+      - uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ocr-results
+          key: portfolio-ocr-v1-2566132-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-filing-diagnostics
+          path: |
+            portfolio-filing-review.json
+            portfolio-ocr-review.json
+            financial-state-sha.txt
+            portfolio-source-run.txt
+          if-no-files-found: error
+          retention-days: 14
