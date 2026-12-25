@@ -103,6 +103,12 @@ async def observe(symbols, token, seconds, on_frame, on_reset, *, idle=30, conne
             failures += 1
         except Exception as exc:
             kind = type(exc).__name__
+            # Close code only: do not log server reason, payload, or token.
+            if kind in {"ConnectionClosed", "ConnectionClosedError", "ConnectionClosedOK"}:
+                code = getattr(getattr(exc, "rcvd", None), "code", None)
+                key = str(int(code)) if isinstance(code, int) else "no_close_frame"
+                codes = stats.setdefault("close_codes", {})
+                codes[key] = codes.get(key, 0) + 1
             stats["error_types"][kind] = stats["error_types"].get(kind, 0) + 1
             failures += 1
             stats["errors"] += 1
