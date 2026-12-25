@@ -1,0 +1,56 @@
+name: Portfolio large issuer cash and debt
+on:
+  push:
+    branches: [research/portfolio-large-issuer-cash-debt-v1]
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_THREAD_LIMIT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0bba966d04938625055be25c68568f56fac7f46b
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - name: Pinned OCR model
+        run: |
+          command -v pdftoppm && command -v tesseract && command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr)
+          mkdir -p "$RUNNER_TEMP/tessdata"
+          curl -fLsS --max-time 30 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/rus.traineddata -o "$RUNNER_TEMP/tessdata/rus.traineddata"
+          echo "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225  $RUNNER_TEMP/tessdata/rus.traineddata" | sha256sum -c -
+      - name: Reconcile four primary reports
+        run: |
+          python -m portfolio_engine.fundamentals.large_issuer_cash_debt --state financial-state/progress.json --as-of 2026-12-25 --data "$RUNNER_TEMP/tessdata" --output large-issuer-cash-debt.json --cache "$RUNNER_TEMP/large-issuer"
+          python - <<'PY'
+          import json
+          from decimal import Decimal as D
+          r=json.load(open('large-issuer-cash-debt.json'))
+          assert r['research_only'] and not r['trading_enabled'] and r['verified_valuations']==0
+          assert len(r['documents'])==4 and all(d['status']=='historical_primary_rows' for d in r['documents'])
+          assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] for x in r['documents']+r['issuers'])
+          rows={x['ticker']:x for x in r['issuers']}
+          assert rows['GAZP']['status']=='historical_ttm_classification_caveat'
+          assert D(rows['GAZP']['ttm_rub_million']['cash_after_reported_purchases_and_interest'])==D(-80303)
+          assert D(rows['GAZP']['fields_rub_million']['borrowings_less_cash'][0])==D(6512880)
+          assert D(rows['GMKN']['fields_rub_million']['cash_after_reported_purchases_and_interest'][0])==D(35871)
+          assert D(rows['MRKV']['fields_rub_million']['cfo_less_purchases'][0])==D('165.540')
+          print('VERIFIED CASH DEBT',[(k,v['status']) for k,v in rows.items()])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-large-issuer-cash-debt
+          path: large-issuer-cash-debt.json
+          retention-days: 7
