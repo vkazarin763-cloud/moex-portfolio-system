@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 from urllib.request import urlopen
 from .raw_source_cache import acquire
+from .ocr_page_cache import acquire as acquire_page
 
 from .statements import unpack_pdf, normalized
 
@@ -118,11 +119,13 @@ def page_values(tsv, name, year, months, retry_label=None):
 
 
 def read_page(pdf, data, root, page, dpi):
-    prefix=root/f'p{page}-{dpi}'
-    run_command(['pdftoppm','-gray','-r',str(dpi),'-f',str(page),'-l',str(page),'-singlefile',str(pdf),str(prefix)],20)
-    out=root/f'o{page}-{dpi}'
-    run_command(['tesseract',str(prefix)+'.pgm',str(out),'--tessdata-dir',str(data),'-l','rus','--psm','6','-c','tessedit_create_tsv=1'],35)
-    return out.with_suffix('.tsv').read_text()
+    def compute():
+        prefix=root/f'p{page}-{dpi}'
+        run_command(['pdftoppm','-gray','-r',str(dpi),'-f',str(page),'-l',str(page),'-singlefile',str(pdf),str(prefix)],20)
+        out=root/f'o{page}-{dpi}'
+        run_command(['tesseract',str(prefix)+'.pgm',str(out),'--tessdata-dir',str(data),'-l','rus','--psm','6','-c','tessedit_create_tsv=1'],35)
+        return out.with_suffix('.tsv').read_text()
+    return acquire_page(pdf,data,page,dpi,compute)
 
 
 def pass_values(pdf,data,root,pages,name,year,months,dpi):
