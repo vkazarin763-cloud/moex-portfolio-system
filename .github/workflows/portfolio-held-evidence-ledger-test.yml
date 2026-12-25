@@ -1,0 +1,97 @@
+name: Portfolio unified held evidence ledger
+on:
+  push:
+    branches: [research/portfolio-held-evidence-ledger-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0bba966d04938625055be25c68568f56fac7f46b
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-fresh-primary-research
+          run-id: 51829426973
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-held-cash-bridge
+          run-id: 51832382813
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-large-issuer-cash-debt
+          run-id: 51833691705
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-held-financial-sector
+          run-id: 51835606365
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-grid-forecast-research
+          run-id: 51823403247
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-grid-valuation-inputs
+          run-id: 51821301278
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-ocr-review-pilot
+          run-id: 51817076083
+          github-token: ${{ github.token }}
+          path: evidence
+      - name: Reconcile historical evidence against one portfolio snapshot
+        run: |
+          echo "12aa322cb982bd52499661e7c75408f1aecc509f5301ca8bf62fb3f6babb6429  evidence/fresh-primary-sources.json" | sha256sum -c -
+          echo "93227f17e0d0e921a315470b51e4754c58201abff661c529f1e370f6ea1f80ad  evidence/held-primary-source-pilot.json" | sha256sum -c -
+          echo "db58c34a316826e204ce51fc8d15f541f519b326dca4a2adb220f582d1a5ded6  evidence/held-cash-bridge.json" | sha256sum -c -
+          echo "024296349b852e1ebec15437b5119217b91ed40dab515097ffa7a13e6afef957  evidence/large-issuer-cash-debt.json" | sha256sum -c -
+          echo "6322ab5eedc64db6e054bbca04023287bd589289f23390793c50fd568196ca55  evidence/held-financial-sector.json" | sha256sum -c -
+          echo "3f65f4afeaef54cde9d79d4174b3485fd730a2783c4e4a7b8efa1eae1cddb9db  evidence/grid-cashflow-forecast.json" | sha256sum -c -
+          echo "9ddff0bd6d656416bc11891d365c909569559a63a376ca736137123d1a57ceab  evidence/grid-valuation-inputs.json" | sha256sum -c -
+          echo "62ab15f8056a80bbeb9aa3f9fb307290598ea28500f4eeae43974cbc71895e2d  evidence/portfolio-ocr-review.json" | sha256sum -c -
+          python -m portfolio_engine.fundamentals.held_evidence_ledger --state financial-state/progress.json --directory evidence --as-of 2026-12-25 --output held-evidence-ledger.json
+          python - <<'PY'
+          import json
+          from decimal import Decimal as D
+          r=json.load(open('held-evidence-ledger.json'));s=r['summary']
+          assert all(m['status']=='consumed' for m in r['modules'].values())
+          assert r['research_only'] and not r['trading_enabled'] and s['verified_valuations']==0
+          assert s['issuers']==41 and s['current_period_issuers']==41 and s['numerical_primary_issuers']==25
+          assert s['numerical_primary_excluding_qualified']==24 and s['ttm_issuers']==8
+          assert D(s['numerical_primary_gross_pct']).quantize(D('.1'))==D('87.3')
+          assert [x['tickers'][0] for x in s['unresolved_numeric_priority'][:5]]==['UPRO','PLZL','NMTP','FIXR','OZPH']
+          assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] for x in r['rows'])
+          print('VERIFIED UNIFIED LEDGER; NO VALUATIONS APPROVED')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-held-evidence-ledger
+          path: held-evidence-ledger.json
+          retention-days: 7
