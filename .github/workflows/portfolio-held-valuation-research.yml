@@ -1,0 +1,50 @@
+name: Portfolio held valuation research
+on:
+  push:
+    branches: [research/portfolio-held-valuation-research-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  valuation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-held-reporting-basis
+          run-id: 51840673625
+          github-token: ${{ github.token }}
+      - name: Research only on the exact held valuation universe
+        run: |
+          echo "dbff4e3bb3b188c649dd4c6d1ce6fd5d3cf4978eca38e3138eef20b7dbb76135  held-evidence-ledger-reviewed.json" | sha256sum -c -
+          echo "4a6afed60c706754e75353bb842878fcf8a14ec501642401bbbbec90b20a180c  held-reporting-basis.json" | sha256sum -c -
+          python -m portfolio_engine.fundamentals.held_valuation_research --ledger held-evidence-ledger-reviewed.json --audit held-reporting-basis.json --as-of 2026-12-25 --output held-valuation-research.json
+          python - <<'PY'
+          import json
+          r=json.load(open('held-valuation-research.json'))
+          s=r['summary']
+          assert r['research_only'] and not r['trading_enabled']
+          assert s['issuers']==41 and s['models']=={'regulated_grid_fcff':4,'corporate_fcff':30,'bank_ri_ddm':4,'holding_sotp_nav':3}
+          assert s['historical_anchor_issuers']==29 and s['historical_ttm_issuers']==11
+          assert s['issuers_with_observed_scope_or_numeric_blocker']==29
+          assert s['verified_valuations']==0 and s['conditional_issuers']==0
+          rows={t:x for x in r['rows'] for t in x['tickers']}
+          assert all(rows[t]['model']=='holding_sotp_nav' for t in ('ENPG','MGKL','SFIN'))
+          assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] and not x['conditional_scenarios'] and x['verified_fair_value_rub'] is None for x in r['rows'])
+          print('VERIFIED 41 MODEL ROUTES AND WITHHOLDING GATES; NO FAIR VALUES')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-held-valuation-research
+          path: held-valuation-research.json
+          retention-days: 7
