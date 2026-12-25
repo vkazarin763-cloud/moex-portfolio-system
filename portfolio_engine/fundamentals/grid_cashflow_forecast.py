@@ -240,6 +240,18 @@ def sensitivity(v):
     return scenarios
 
 
+
+def select_pair(state,issuer,cutoff):
+    related=[(k,r) for k,r in state['progress'].items() if r.get('issuer')==issuer and type(r.get('year')) is int and r.get('months') in (9,12) and date(r['year'],r['months'],30 if r['months']==9 else 31)<=cutoff]
+    interims=[(k,r) for k,r in related if r['months']==9 and (cutoff-date(r['year'],9,30)).days<=210]
+    if not interims:raise ValueError('no fresh cumulative interim source')
+    year=max(r['year'] for _,r in interims)
+    if any(r['months']==12 and r['year']>=year for _,r in related):raise ValueError('newer full-year report requires reviewed source')
+    interim=[(k,r) for k,r in interims if r['year']==year]
+    annual=[(k,r) for k,r in related if r['months']==12 and r['year']==year-1]
+    if len(annual)!=1 or len(interim)!=1:raise ValueError('ambiguous annual/interim sources')
+    return annual+interim
+
 def main():
     p=argparse.ArgumentParser()
     for k in ('state','data','output'):p.add_argument('--'+k,type=Path,required=True)
@@ -251,12 +263,7 @@ def main():
         row=dict(ticker=ticker,issuer=issuer,approved=False,eligible=False,valuation_packet_ready=False,forecast_verified=False)
         try:
             # Match latest fiscal-year and latest cumulative interim records, never stale substitute.
-            related=[(k,r) for k,r in state['progress'].items() if r.get('issuer')==issuer and r.get('year')<=a.as_of.year and r.get('months') in (9,12)]
-            annuals=[(k,r) for k,r in related if r['months']==12 and r['year']<a.as_of.year]
-            interims=[(k,r) for k,r in related if r['months']==9 and r['year']==a.as_of.year]
-            latest_y=max(r['year'] for _,r in annuals)
-            pair=[(k,r) for k,r in annuals if r['year']==latest_y]+interims
-            if len(pair)!=2 or latest_y!=a.as_of.year-1:raise ValueError('ambiguous annual/interim sources')
+            pair=select_pair(state,issuer,a.as_of)
             source_rows=[]
             for k,r in pair:
                 if k not in anchors or k not in postings:raise ValueError('new/unreviewed document needs evidence locators')

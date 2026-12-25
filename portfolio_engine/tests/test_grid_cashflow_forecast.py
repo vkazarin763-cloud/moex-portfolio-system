@@ -1,6 +1,6 @@
 from unittest import TestCase
 from decimal import Decimal as D
-from portfolio_engine.fundamentals.grid_cashflow_forecast import validate, ttm, sensitivity, consensus, match_rows, parse_layout
+from portfolio_engine.fundamentals.grid_cashflow_forecast import validate, ttm, sensitivity, consensus, match_rows, parse_layout, select_pair
 
 def value(a,b=None):return {'value':a,'prior':a if b is None else b}
 
@@ -32,3 +32,10 @@ class ForecastTests(TestCase):
     def test_incomplete_ttm_does_not_invent_zero(self):
         a=valid();a.pop('cash_tax')
         with self.assertRaises(ValueError):ttm(a,valid())
+
+    def test_calendar_rollover_does_not_drop_fresh_interim(self):
+        from datetime import date
+        state={'progress':{'annual':{'issuer':'I','year':2025,'months':12},'interim':{'issuer':'I','year':2026,'months':9}}}
+        self.assertEqual([x[0] for x in select_pair(state,'I',date(2027,1,2))],['annual','interim'])
+        state['progress']['newer']={'issuer':'I','year':2026,'months':12}
+        with self.assertRaises(ValueError):select_pair(state,'I',date(2027,1,2))
