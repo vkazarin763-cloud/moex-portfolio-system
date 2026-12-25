@@ -15,13 +15,13 @@ jobs:
   ocr:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 85
     env:
       OMP_THREAD_LIMIT: '1'
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 3b5697925cf4c4448f33fbb956b41e6f43609108
+          ref: 22d55d6b27f9f8d96e83d24f993ed16143945180
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -297,6 +297,59 @@ jobs:
         with:
           path: performance-results
           key: portfolio-performance-audit-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: thesis-monitor-results
+          key: portfolio-thesis-monitor-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-thesis-monitor-v1-
+      - name: Longitudinal thesis and evidence changes (read only, isolated)
+        id: thesis_monitor
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          mkdir -p thesis-monitor-results
+          args=()
+          if [ -f previous-paper/experimental-held-news.json ]; then args+=(--news previous-paper/experimental-held-news.json); fi
+          if [ -f thesis-monitor-results/previous.json ]; then args+=(--previous thesis-monitor-results/previous.json); fi
+          python -m portfolio_engine.fundamentals.held_thesis_change_monitor --ledger held-evidence-ledger-reviewed.json --thesis held-thesis-audit.json --output held-thesis-change-monitor.json "${args[@]}"
+          cp held-thesis-change-monitor.json thesis-monitor-results/previous.json
+      - uses: actions/cache/save@v4
+        if: steps.thesis_monitor.outcome == 'success'
+        continue-on-error: true
+        with:
+          path: thesis-monitor-results
+          key: portfolio-thesis-monitor-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Hypothetical portfolio concentration comparison (read only, isolated)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          python -m portfolio_engine.paper.structure_report --root previous-paper --ledger held-evidence-ledger-reviewed.json --output portfolio-structure.json
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: corporate-accounting-results
+          key: portfolio-corporate-accounting-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-corporate-accounting-v1-
+      - name: Corporate event and paper accounting audit (read only, isolated)
+        id: corporate_accounting
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          mkdir -p corporate-accounting-results
+          python -m portfolio_engine.paper.corporate_accounting_audit --root previous-paper --output portfolio-corporate-accounting-audit.json --source-run '${{ steps.source.outputs.run }}' --reviewed docs/portfolio/corporate-reviewed-2026-12-25.json --previous corporate-accounting-results/previous.json
+          cp portfolio-corporate-accounting-audit.json corporate-accounting-results/previous.json
+      - uses: actions/cache/save@v4
+        if: steps.corporate_accounting.outcome == 'success'
+        continue-on-error: true
+        with:
+          path: corporate-accounting-results
+          key: portfolio-corporate-accounting-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Mark and quote synchronization diagnostics (read only, isolated)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          python -m portfolio_engine.paper.quote_synchronization --root previous-paper --output quote-synchronization.json
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-filing-diagnostics
@@ -321,6 +374,10 @@ jobs:
             held-valuation-research.json
             portfolio-stress.json
             portfolio-performance-audit.json
+            held-thesis-change-monitor.json
+            portfolio-structure.json
+            portfolio-corporate-accounting-audit.json
+            quote-synchronization.json
             financial-state-sha.txt
             portfolio-source-run.txt
           if-no-files-found: error
