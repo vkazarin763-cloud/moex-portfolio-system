@@ -1,0 +1,205 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "review_date": "2026-12-25",
+  "rows": [
+    {
+      "key": "fy/INN:5260200603/2025/1915122",
+      "issuer": "INN:5260200603",
+      "ticker": "MRKP",
+      "year": 2025,
+      "months": 12,
+      "currency": "RUB",
+      "scale": 3,
+      "standard": "IFRS",
+      "source": {
+        "retrieved_at": "2026-12-21T03:11:14.010774+00:00",
+        "sha256": "3ccd3c6a68b4fd7584ea823d0b4e715003fd17897a1c9df751d8301dfaf8f5a2",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915122"
+      },
+      "pdf_sha256": "211be01bfc6770aa1028e9e9cb469721387ae50e1cd94f4218b8a92492944166",
+      "review_method": "text_reconciled",
+      "comparative_reclassified": false,
+      "approved": false,
+      "eligible": false,
+      "perimeter_verified": false,
+      "fields": {
+        "cfo": {
+          "page": 12,
+          "value": 37198912,
+          "prior": 34405482
+        },
+        "signed_purchases": {
+          "page": 13,
+          "value": -30609959,
+          "prior": -25495586
+        }
+      }
+    },
+    {
+      "key": "interim/1943257",
+      "issuer": "INN:5260200603",
+      "ticker": "MRKP",
+      "year": 2026,
+      "months": 6,
+      "currency": "RUB",
+      "scale": 3,
+      "standard": "IFRS",
+      "source": {
+        "retrieved_at": "2026-12-23T06:39:26.778856+00:00",
+        "sha256": "b8736f2a253625b615b058182fe6559acd91d91d237cdfd4a65cd149763fc522",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943257"
+      },
+      "pdf_sha256": "00dce4916631c3a2f651a2d36e4c532beb8416ec6eee887ec8c49913191faf2d",
+      "review_method": "text_reconciled",
+      "comparative_reclassified": false,
+      "approved": false,
+      "eligible": false,
+      "perimeter_verified": false,
+      "fields": {
+        "cfo": {
+          "page": 7,
+          "value": 17757306,
+          "prior": 15136513
+        },
+        "signed_purchases": {
+          "page": 8,
+          "value": -12506634,
+          "prior": -10739167
+        }
+      }
+    },
+    {
+      "key": "interim/1951240",
+      "issuer": "INN:5260200603",
+      "ticker": "MRKP",
+      "year": 2026,
+      "months": 9,
+      "currency": "RUB",
+      "scale": 3,
+      "standard": "IFRS",
+      "source": {
+        "retrieved_at": "2026-12-23T06:39:23.323231+00:00",
+        "sha256": "b130438d8ec5fb53e0f4aaa945ed40fec9a8124296da31a0d01a0af29cfb54dc",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951240"
+      },
+      "pdf_sha256": "c552a102a0e8c376b75f1d07f73e36432264684b8d689148607ef93b5771778d",
+      "review_method": "visual_page_review",
+      "comparative_reclassified": false,
+      "approved": false,
+      "eligible": false,
+      "perimeter_verified": false,
+      "fields": {
+        "cfo": {
+          "page": 5,
+          "value": 25164233,
+          "prior": 23901531
+        },
+        "signed_purchases": {
+          "page": 6,
+          "value": -18548175,
+          "prior": -18265710
+        }
+      }
+    },
+    {
+      "key": "fy/INN:6671163413/2025/1915188",
+      "issuer": "INN:6671163413",
+      "ticker": "MRKU",
+      "year": 2025,
+      "months": 12,
+      "currency": "RUB",
+      "scale": 3,
+      "standard": "IFRS",
+      "source": {
+        "retrieved_at": "2026-12-21T03:11:17.486373+00:00",
+        "sha256": "56c7b58e6e4004ba7c292ed7f785574a1a63afb608f3e4eda758e823045641e5",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915188"
+      },
+      "pdf_sha256": "2369da46d17952c201da73f74f46b24f1bfbc8d08e6bd2b2e63912714d138078",
+      "review_method": "text_reconciled",
+      "comparative_reclassified": true,
+      "approved": false,
+      "eligible": false,
+      "perimeter_verified": false,
+      "fields": {
+        "cfo": {
+          "page": 11,
+          "value": 23658078,
+          "prior": 21826064
+        },
+        "signed_purchases": {
+          "page": 12,
+          "value": -17486052,
+          "prior": -19926199
+        }
+      }
+    },
+    {
+      "key": "interim/1943322",
+      "issuer": "INN:6671163413",
+      "ticker": "MRKU",
+      "year": 2026,
+      "months": 6,
+      "currency": "RUB",
+      "scale": 3,
+      "standard": "IFRS",
+      "source": {
+        "retrieved_at": "2026-12-23T14:27:58.510664+00:00",
+        "sha256": "d6248726d76a7b82653fe127a6179bfd751755c84a4435f7eaa5588e14f642f2",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943322"
+      },
+      "pdf_sha256": "4588fe135d9c1509ef021c7a812b3c82d03be74585fa2d5d84caa543ac7f4039",
+      "review_method": "visual_page_review",
+      "comparative_reclassified": true,
+      "approved": false,
+      "eligible": false,
+      "perimeter_verified": false,
+      "fields": {
+        "cfo": {
+          "page": 8,
+          "value": 15800088,
+          "prior": 7600089
+        },
+        "signed_purchases": {
+          "page": 9,
+          "value": -11067443,
+          "prior": -8678572
+        }
+      }
+    },
+    {
+      "key": "interim/1951443",
+      "issuer": "INN:6671163413",
+      "ticker": "MRKU",
+      "year": 2026,
+      "months": 9,
+      "currency": "RUB",
+      "scale": 3,
+      "standard": "IFRS",
+      "source": {
+        "retrieved_at": "2026-12-23T14:27:56.524042+00:00",
+        "sha256": "74747d7a5ca7218fd35aeaf4aaea1398c46b34e2d813b9efe7408ece93bf8732",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951443"
+      },
+      "pdf_sha256": "d077df91bc3e8a56ee8bd7075c0ae49f0a33b688553b7275dcf948242c47ebe6",
+      "review_method": "visual_page_review",
+      "comparative_reclassified": true,
+      "approved": false,
+      "eligible": false,
+      "perimeter_verified": false,
+      "fields": {
+        "cfo": {
+          "page": 6,
+          "value": 22528484,
+          "prior": 13482954
+        },
+        "signed_purchases": {
+          "page": 7,
+          "value": -16811372,
+          "prior": -12080724
+        }
+      }
+    }
+  ]
+}

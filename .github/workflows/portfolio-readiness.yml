@@ -1087,6 +1087,9 @@ jobs:
           print("PAPER DECISIONS",decisions)
           print("EXPERIMENTAL PAPER",len(book["positions"]),book["equity"],"cash",book["cash"],"fills",len(book["fills"]),"stale",book["stale_marks"],"delayed_long_marks",book["delayed_long_marks"])
           PY
+      - name: Filing evidence review and held issuer priorities (read only)
+        continue-on-error: true
+        run: python -m portfolio_engine.fundamentals.manual_filing_report --state financial-state/progress.json --paper experimental-paper.json --output portfolio-filing-review.json
       - name: Portfolio valuation and benchmark diagnostics (read only)
         continue-on-error: true
         env:
@@ -1180,6 +1183,7 @@ jobs:
             experimental-held-news.json
             portfolio-quality.json
             portfolio-risk-cost.json
+            portfolio-filing-review.json
           retention-days: 30
           if-no-files-found: error
       - name: Send evening virtual portfolio summary
