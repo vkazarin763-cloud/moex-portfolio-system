@@ -1,0 +1,432 @@
+[
+  {
+    "identity": "новороссийский морской торговый порт",
+    "period": "2025-12-31",
+    "scale": 6,
+    "basis": "limited_disclosure",
+    "fields": {
+      "cfo": [
+        10,
+        "Чистые денежные средства от операционной деятельности"
+      ],
+      "ppe": [
+        10,
+        "Приобретения основных средств"
+      ],
+      "cash_interest_paid": [
+        10,
+        "Проценты уплаченные"
+      ],
+      "lease_payments_financing": [
+        10,
+        "Погашение обязательств по аренде"
+      ],
+      "profit": [
+        10,
+        "Прибыль за год"
+      ],
+      "dividends_paid": [
+        10,
+        "Дивиденды, уплаченные акционерам материнской компании"
+      ]
+    },
+    "key": "fy/INN:2315004404/2025/1918362",
+    "ticker": "NMTP",
+    "issuer": "INN:2315004404",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1918362",
+    "raw_sha256": "aec808e0b41aebab14a2d7cf306bf73206dfb15b06f567fe284a26fa70a02f9a",
+    "pdf_sha256": "092e929bc8c819f887cd995c5daf1d4fcb1b42ef44fd7a83d55ed00efe161e5f",
+    "id": "1918362"
+  },
+  {
+    "identity": "новороссийский морской торговый порт",
+    "period": "2026-09-30",
+    "scale": 6,
+    "basis": "limited_disclosure",
+    "fields": {
+      "cfo": [
+        6,
+        "Чистая сумма денежных средств,",
+        "полученных от операционной деятельности"
+      ],
+      "ppe": [
+        6,
+        "Приобретения основных средств"
+      ],
+      "cash_interest_paid": [
+        6,
+        "Проценты уплаченные"
+      ],
+      "lease_payments_financing": [
+        6,
+        "Погашение обязательств по аренде"
+      ],
+      "profit": [
+        6,
+        "Прибыль за период"
+      ],
+      "dividends_paid": [
+        6,
+        "Дивиденды, уплаченные акционерам материнской компании"
+      ]
+    },
+    "key": "interim/1948447",
+    "ticker": "NMTP",
+    "issuer": "INN:2315004404",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948447",
+    "raw_sha256": "2e79fa9e2587953efb9b75c2ee2663bb4872eecd3abfe0e163eaaa06e99ea67d",
+    "pdf_sha256": "a1e8e9b03094b49dfd93b3a0f687c481b6b599995d7d639920d46457a3fcd9a4",
+    "id": "1948447"
+  },
+  {
+    "identity": "озон фармацевтика",
+    "period": "2025-12-31",
+    "scale": 3,
+    "basis": "native_ifrs_historical",
+    "fields": {
+      "cfo": [
+        11,
+        "Чистая сумма денежных средств от операционной",
+        "деятельности"
+      ],
+      "ppe": [
+        11,
+        "Платежи за приобретение основных средств"
+      ],
+      "intangibles": [
+        11,
+        "Платежи за приобретение нематериальных активов"
+      ],
+      "cash_interest_paid": [
+        11,
+        "Проценты по кредитам и займам уплаченные"
+      ],
+      "lease_interest": [
+        11,
+        "Выплата процентов по договорам аренды"
+      ],
+      "lease_payments_financing": [
+        12,
+        "Погашение основной части договора аренды"
+      ],
+      "dividends_paid": [
+        12,
+        "Дивиденды собственникам Общества"
+      ],
+      "supplier_factor_in": [
+        12,
+        "Поступления по договорам факторинга (финансирование",
+        "поставок)"
+      ],
+      "supplier_factor_out": [
+        12,
+        "Погашение по договорам факторинга (финансирование поставок)"
+      ],
+      "recourse_factor_in": [
+        12,
+        "Поступления по договорам факторинга (регрессный факторинг",
+        "дебиторской задолженности)"
+      ],
+      "recourse_factor_out": [
+        12,
+        "Погашение по договорам факторинга (регрессный факторинг",
+        "дебиторской задолженности)"
+      ],
+      "profit": [
+        9,
+        "Прибыль за год"
+      ],
+      "revenue": [
+        9,
+        "Выручка по договорам с покупателями"
+      ]
+    },
+    "continuation": [
+      12
+    ],
+    "key": "fy/INN:6320080729/2025/1921302",
+    "ticker": "OZPH",
+    "issuer": "INN:6320080729",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921302",
+    "raw_sha256": "5b318ce4a06e6645533e66ffcff6e8271eea646a3f238e1709ad7de3df9e6bf5",
+    "pdf_sha256": "09ee01abd739a793abc1251043c50b875850321e71b2b389edc2c015f843c3fd",
+    "id": "1921302"
+  },
+  {
+    "identity": "озон фармацевтика",
+    "period": "2026-06-30",
+    "scale": 3,
+    "basis": "native_ifrs_historical",
+    "fields": {
+      "cfo": [
+        7,
+        "Чистая сумма денежных средств от операционной",
+        "деятельности"
+      ],
+      "ppe": [
+        7,
+        "Платежи за приобретение основных средств"
+      ],
+      "intangibles": [
+        7,
+        "Платежи за приобретение нематериальных активов"
+      ],
+      "cash_interest_paid": [
+        7,
+        "Проценты по кредитам и займам уплаченные"
+      ],
+      "lease_interest": [
+        7,
+        "Выплата процентов по договорам аренды"
+      ],
+      "lease_payments_financing": [
+        8,
+        "Погашение основной части договора аренды"
+      ],
+      "dividends_paid": [
+        8,
+        "Дивиденды собственникам Общества"
+      ],
+      "supplier_factor_in": [
+        8,
+        "Поступления по договорам факторинга (финансирование",
+        "поставок)"
+      ],
+      "supplier_factor_out": [
+        8,
+        "Погашение по договорам факторинга (финансирование поставок)"
+      ],
+      "recourse_factor_in": [
+        8,
+        "Поступления по договорам факторинга (регрессный факторинг",
+        "дебиторской задолженности)"
+      ],
+      "recourse_factor_out": [
+        8,
+        "Погашение по договорам факторинга (регрессный факторинг",
+        "дебиторской задолженности)"
+      ],
+      "profit": [
+        5,
+        "Прибыль за период"
+      ],
+      "revenue": [
+        5,
+        "Выручка по договорам с покупателями"
+      ]
+    },
+    "continuation": [
+      8
+    ],
+    "key": "interim/1942883",
+    "ticker": "OZPH",
+    "issuer": "INN:6320080729",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942883",
+    "raw_sha256": "be9e64562d9ee993e79f4eb3417a4750c5a949084a11265eb2b1c29cd828b447",
+    "pdf_sha256": "7e5e53de150ed964b1732fccbb91c21dd20b2f9fbcae8507926bd842fb7977cf",
+    "id": "1942883"
+  },
+  {
+    "identity": "фикс прайс",
+    "period": "2025-12-31",
+    "scale": 6,
+    "basis": "native_ifrs_historical",
+    "ticker": "FIXR",
+    "issuer": "INN:7743462664",
+    "url": "https://investors.fix-price.ru/upload/iblock/cdf/ggyuhu24ecjy8clnrv9o7lumf13dakoz.pdf",
+    "listing": "https://investors.fix-price.ru/results_center/",
+    "fields": {
+      "cfo": [
+        11,
+        "Денежные средства, полученные от операционной деятельности"
+      ],
+      "ppe": [
+        11,
+        "Приобретение основных средств"
+      ],
+      "intangibles": [
+        11,
+        "Приобретение нематериальных активов"
+      ],
+      "cash_interest_paid": [
+        11,
+        "Проценты уплаченные"
+      ],
+      "lease_payments_financing": [
+        11,
+        "Арендные платежи"
+      ],
+      "dividends_paid": [
+        11,
+        "Дивиденды выплаченные"
+      ],
+      "profit": [
+        9,
+        "Прибыль за год"
+      ],
+      "revenue": [
+        9,
+        "Выручка"
+      ]
+    },
+    "raw_sha256": "ae63b8c48bcc72ad2625e3be75e663119455f47634607f2fa1723001125788e3",
+    "pdf_sha256": "ae63b8c48bcc72ad2625e3be75e663119455f47634607f2fa1723001125788e3",
+    "reviewed": "2026-12-25",
+    "id": "FIXRFY"
+  },
+  {
+    "identity": "фикс прайс",
+    "period": "2026-06-30",
+    "scale": 6,
+    "basis": "native_ifrs_historical",
+    "fields": {
+      "cfo": [
+        8,
+        "Денежные средства, полученные от операционной деятельности"
+      ],
+      "ppe": [
+        8,
+        "Приобретение основных средств"
+      ],
+      "intangibles": [
+        8,
+        "Приобретение нематериальных активов"
+      ],
+      "cash_interest_paid": [
+        8,
+        "Проценты уплаченные"
+      ],
+      "lease_payments_financing": [
+        8,
+        "Арендные платежи"
+      ],
+      "dividends_paid": [
+        8,
+        "Дивиденды выплаченные"
+      ],
+      "profit": [
+        6,
+        "Прибыль за период"
+      ],
+      "revenue": [
+        6,
+        "Выручка"
+      ]
+    },
+    "key": "interim/1943108",
+    "ticker": "FIXR",
+    "issuer": "INN:7743462664",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943108",
+    "raw_sha256": "609a5376e1f17040b23a13af9c9ee4a1b72436f3b1c9ca7f6ab85a9e0c47c7e0",
+    "pdf_sha256": "cc8b2950c4597960637df92269a63a0ff3e74eb27f5b2387e06aa84251c8d57e",
+    "id": "1943108"
+  },
+  {
+    "identity": "полюс",
+    "period": "2025-12-31",
+    "scale": 6,
+    "basis": "qualified_disclosure",
+    "fields": {
+      "cfo": [
+        13,
+        "Денежные средства, полученные от операционной деятельности, нетто"
+      ],
+      "purchases": [
+        13,
+        "Приобретение объектов основных средств и нематериальных активов"
+      ],
+      "financing_interest": [
+        13,
+        "Проценты уплаченные"
+      ],
+      "lease_payments_financing": [
+        13,
+        "Погашение обязательств по аренде"
+      ]
+    },
+    "key": "fy/INN:7703389295/2025/1914520",
+    "ticker": "PLZL",
+    "issuer": "INN:7703389295",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914520",
+    "raw_sha256": "4b47e2873798a87437f06501350adaf5cbd2cadfcf10940d420567187b626c02",
+    "pdf_sha256": "7c365ea6b8760a219c8a3d4f3a4ba7de3de323392dccbfbf763677de60a0cc2a",
+    "id": "1914520"
+  },
+  {
+    "identity": "полюс",
+    "period": "2026-06-30",
+    "scale": 6,
+    "basis": "qualified_disclosure",
+    "fields": {
+      "revenue": [
+        6,
+        "Итого выручка"
+      ],
+      "gold_revenue": [
+        6,
+        "Выручка от реализации золота"
+      ],
+      "profit": [
+        6,
+        "Прибыль за период"
+      ],
+      "owner_profit": [
+        6,
+        "Акционерам Компании"
+      ],
+      "minority_profit": [
+        6,
+        "Неконтролирующим акционерам"
+      ],
+      "assets": [
+        7,
+        "ИТОГО АКТИВЫ"
+      ],
+      "owner_equity": [
+        7,
+        "Капитал акционеров материнской компании"
+      ],
+      "minority_equity": [
+        7,
+        "Доля неконтролирующих акционеров"
+      ],
+      "long_debt": [
+        7,
+        "Кредиты и займы"
+      ],
+      "short_debt": [
+        7,
+        "Кредиты и займы"
+      ],
+      "liabilities": [
+        7,
+        "ИТОГО ОБЯЗАТЕЛЬСТВА"
+      ]
+    },
+    "key": "interim/1943701",
+    "ticker": "PLZL",
+    "issuer": "INN:7703389295",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943701",
+    "raw_sha256": "b68192705392b5c9a61cf60666b2729f92bd008d675377e7f3e7a9371903931a",
+    "pdf_sha256": "9f8437351a4091e6813a07d579d5d3d4a4f9fe876b92f4009c65738b41fda261",
+    "id": "1943701"
+  },
+  {
+    "ticker": "UPRO",
+    "issuer": "INN:8602067092",
+    "period": "2026-06-30",
+    "url": "https://www.unipro.energy/files/28608/",
+    "listing": "https://www.unipro.energy/shareholders/reports/finance_reports/2026/",
+    "posted": "2026-09-21",
+    "reviewed": "2026-12-25",
+    "identity": "юнипро",
+    "scale": null,
+    "currency": "RUB",
+    "partial": true,
+    "raw_sha256": "f21f23a9d90a16319ac5d44f5476a05598608b1431852a146f06437ef68043f9",
+    "pdf_sha256": "f21f23a9d90a16319ac5d44f5476a05598608b1431852a146f06437ef68043f9",
+    "fields": {},
+    "basis": "partial_redacted",
+    "id": "UPRO"
+  }
+]

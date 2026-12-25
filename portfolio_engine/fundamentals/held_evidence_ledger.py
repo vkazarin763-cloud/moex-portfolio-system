@@ -17,9 +17,9 @@ FILES={
  'fresh':'fresh-primary-sources.json','primary':'held-primary-source-pilot.json',
  'cash':'held-cash-bridge.json','large':'large-issuer-cash-debt.json',
  'financial':'held-financial-sector.json','grid_cash':'grid-cashflow-forecast.json',
- 'grid_balance':'grid-valuation-inputs.json','ocr':'portfolio-ocr-review.json'}
+ 'grid_balance':'grid-valuation-inputs.json','ocr':'portfolio-ocr-review.json','priority':'priority-corporate-cash.json'}
 CATALOGS={'fresh':'fresh_primary_catalog_2026_12_25.json','cash':'held_cash_bridge_catalog_2026_12_25.json',
- 'large':'large_issuer_cash_debt_catalog.json','financial':'held_financial_sector_catalog.json'}
+ 'large':'large_issuer_cash_debt_catalog.json','financial':'held_financial_sector_catalog.json','priority':'priority_corporate_catalog.json'}
 CURRENT={'cash':'historical_primary_rows','large':'historical_primary_rows','financial':'historical_financial_inputs'}
 
 def assert_research(r):
@@ -93,6 +93,9 @@ def rows_from(name,data,state,coverage):
             if name=='fresh':
                 expected='primary_partial_disclosure_only' if spec['partial'] else 'primary_historical_fields_only'
                 if d['status']!=expected or set(d['fields'])!=set(spec['fields']):raise ValueError('fresh source field/scope mismatch')
+            elif name=='priority':
+                status={'partial_redacted':'partial_redacted_confirmed','qualified_disclosure':'historical_qualified','limited_disclosure':'historical_disclosure_limited','native_ifrs_historical':'historical_primary_rows'}[spec['basis']]
+                if d.get('basis')!=spec['basis'] or d['status']!=status:raise ValueError('priority disclosure basis')
             elif d['status']!=CURRENT[name]:raise ValueError('unexpected document status')
             success[k]=d
         if name=='fresh':
@@ -125,7 +128,18 @@ def rows_from(name,data,state,coverage):
                     x=a['fields_rub_million'][k];y=d['fields_rub_million'][k]
                     if num(v)!=num(x[0])+num(y[0])-num(y[1]):raise ValueError('TTM arithmetic conflict '+k)
             kind='financial_historical' if name=='financial' else 'primary_historical'
-            pairs.append((r['issuer'],r['ticker'],stamp(kind,r['period'],refs,r['fields_rub_million'],'RUB million; pct fields are percentages',ttm,r['status'],r.get('limitations'))))
+            if name=='priority':
+                if r.get('basis')!=d['basis'] or r['status']!=d['status']:raise ValueError('issuer disclosure basis')
+                if d['basis']=='partial_redacted':
+                    if d['fields_rub_million'] or not d.get('current_redacted_labels') or r.get('current_redacted_labels')!=d['current_redacted_labels']:raise ValueError('partial disclosure numerical leak')
+                    pairs.append((r['issuer'],r['ticker'],dict(kind='partial_disclosure',period=r['period'],source_refs=refs,fields={},unit='none',status=r['status'],redacted_labels=d['current_redacted_labels'],limitations=r.get('limitations',[]))));continue
+                kind={'qualified_disclosure':'qualified_historical','limited_disclosure':'limited_scope_historical','native_ifrs_historical':'primary_historical'}[d['basis']]
+            e=stamp(kind,r['period'],refs,r['fields_rub_million'],'RUB million; pct fields are percentages',ttm,r['status'],r.get('limitations'))
+            if name=='priority' and r.get('annual_context_rub_million') is not None:
+                a=success.get((r['ticker'],'2025-12-31'))
+                if a is None or a['fields_rub_million']!=r['annual_context_rub_million']:raise ValueError('annual context revision')
+                e['annual_context_only']=dict(fields=verify_numeric(a['fields_rub_million']),source_ref={k:a[k] for k in ('period','url','raw_sha256','pdf_sha256')})
+            pairs.append((r['issuer'],r['ticker'],e))
         return pairs
     for r in data['rows']:
         issuer,ticker=r['issuer'],r['ticker']
@@ -154,6 +168,7 @@ def rows_from(name,data,state,coverage):
 def action(row,kinds,ttm):
     route=row['route_candidate']
     if 'qualified_historical' in kinds:return 'resolve_qualified_disclosure_and_annual_bridge'
+    if 'limited_scope_historical' in kinds:return 'resolve_limited_reporting_basis_and_forward_drivers'
     if 'partial_disclosure' in kinds and not kinds & {'primary_historical','financial_historical','grid_historical'}:return 'recover_complete_primary_disclosure'
     if route in ('bank_or_bank_group','financial_or_holding') and kinds & {'financial_historical','primary_historical'}:
         if 'financial_historical' not in kinds:return 'complete_financial_sector_inputs'
@@ -212,8 +227,8 @@ def build(state,coverage,inputs,cutoff):
         # not a stale status copied from a missing optional artifact.
         archive_current=bool(r['latest_period'] and 0<=(cutoff-date.fromisoformat(r['latest_period'])).days<=210 and r['latest_period']==latest)
         period_current=bool(current and (archive_current or evidence))
-        numeric=bool(kinds & {'primary_historical','financial_historical','grid_historical','grid_balance','qualified_historical'})
-        tier=('historical_qualified' if 'qualified_historical' in kinds else 'historical_primary_numeric' if numeric else
+        numeric=bool(kinds & {'primary_historical','financial_historical','grid_historical','grid_balance','qualified_historical','limited_scope_historical'})
+        tier=('historical_qualified' if 'qualified_historical' in kinds else 'historical_limited_scope' if 'limited_scope_historical' in kinds else 'historical_primary_numeric' if numeric else
               'partial_primary' if 'partial_disclosure' in kinds else 'ocr_candidate_only' if 'ocr_candidate' in kinds else
               'archive_period_only' if period_current else 'no_current_period')
         row=dict(issuer=issuer,name=r['name'],tickers=r['tickers'],route_candidate=r['route_candidate'],gross_mark_rub=r['gross_mark_rub'],gross_weight_pct=r['gross_weight_pct'],position_count=r['position_count'],effective_period=latest,effective_period_current=period_current,evidence_tier=tier,primary_numeric=numeric,ttm_present=ttm,evidence=evidence,forward_drivers_required=r['forward_drivers_required'],archive_issues=r['archive_issues'],approved=False,eligible=False,valuation_packet_ready=False)
@@ -223,7 +238,8 @@ def build(state,coverage,inputs,cutoff):
     missing=[r for r in rows if not r['primary_numeric']]
     gross_numeric=sum((num(r['gross_mark_rub']) for r in numeric_rows),D(0))
     summary=dict(issuers=len(rows),positions=counts,gross_mark_rub=str(total),current_period_issuers=sum(r['effective_period_current'] for r in rows),
-                 numerical_primary_issuers=len(numeric_rows),numerical_primary_excluding_qualified=sum(r['evidence_tier']=='historical_primary_numeric' for r in rows),
+                 numerical_primary_issuers=len(numeric_rows),numerical_primary_excluding_qualified=sum(r['primary_numeric'] and r['evidence_tier']!='historical_qualified' for r in rows),
+                 numerical_primary_excluding_qualified_or_limited=sum(r['evidence_tier']=='historical_primary_numeric' for r in rows),
                  numerical_primary_gross_rub=str(gross_numeric),numerical_primary_gross_pct=str(gross_numeric/total*100 if total else 0),
                  ttm_issuers=sum(r['ttm_present'] for r in rows),tiers=dict(Counter(r['evidence_tier'] for r in rows)),next_actions=dict(Counter(r['next_action'] for r in rows)),verified_valuations=0,
                  unresolved_numeric_priority=[dict(tickers=r['tickers'],gross_mark_rub=r['gross_mark_rub'],next_action=r['next_action']) for r in missing])
