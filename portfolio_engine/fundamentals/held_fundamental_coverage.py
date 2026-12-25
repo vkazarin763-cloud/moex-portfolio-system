@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 
 from .manual_filing_report import DEFAULT_EVIDENCE, review, require_paper
-from .held_primary_source_pilot import UWGN, UWGN_HASH
+from .held_primary_source_pilot import UWGN, UWGN_HASH, VTB, VTB_PDF
 
 # Identity-bound research templates, not a sector classification authority.
 ROUTES={
@@ -50,6 +50,7 @@ LEADS={'INN:7705522866':{'listing':'https://www.uniwagon.com/about/dopolnitelnye
  'latest_consolidated':'https://www.uniwagon.com/media/documents/NPK_OVK_IFRS_Cons_FS_6m_2026_v3.pdf',
  'period':'2026-06-30','basis':'IFRS interim consolidated, not RAS 9M'},
  'INN:7702070139':{'listing':'https://www.vtb.ru/ir/statements/results/',
+ 'latest_consolidated':'https://www.vtb.ru/media-files/vtb.ru/sitepages/ir/statements/results/rus-vtb-group-ifrs-as-of-30-september-2026.pdf',
  'period':'2026-09-30','basis':'issuer listing, PDF not yet fetched; IFRS 9M'},
 }
 
@@ -180,10 +181,13 @@ def attach_recovered(result,recovered):
                     or extra.get('review_qualified') is not True or extra.get('period_end')!='2026-06-30'
                     or not 0<=(date.fromisoformat(result['as_of'])-date(2026,6,30)).days<=210):raise ValueError('recovered source metadata')
             row['next_action']='resolve_qualified_disclosure_and_annual_bridge'
+        elif extra['status']=='primary_annual_recovered_stale':
+            if row['issuer']!='INN:7702070139' or extra.get('period_end')!='2025-12-31' or extra.get('source_url')!=VTB or extra.get('pdf_sha256')!=VTB_PDF:raise ValueError('VTB recovery metadata')
+            row['next_action']='fetch_newer_primary_bank_report'
         elif extra['status']=='primary_cash_bridge_only':
             row['next_action']='review_forward_cash_bridge_and_sector_drivers'
     result['summary']['actions']=dict(Counter(r['next_action'] for r in result['rows']))
-    result['summary']['with_archive_or_recovered_primary']=sum(r['position_count'] for r in result['rows'] if r['archive_doc_count'] or r.get('primary_pilot_status')=='primary_interim_recovered_qualified_review')
+    result['summary']['with_archive_or_recovered_primary']=sum(r['position_count'] for r in result['rows'] if r['archive_doc_count'] or r.get('primary_pilot_status') in ('primary_interim_recovered_qualified_review','primary_annual_recovered_stale'))
     result['summary']['fresh_archive_or_recovered_primary']=sum(r['position_count'] for r in result['rows'] if r['fresh_archive'] or r.get('primary_pilot_status')=='primary_interim_recovered_qualified_review')
     return result
 

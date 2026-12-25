@@ -52,6 +52,13 @@ class Coverage(unittest.TestCase):
         self.assertEqual(r['summary']['positions'],2);self.assertEqual(r['summary']['issuers'],1)
         self.assertEqual(r['rows'][0]['gross_mark_rub'],'300')
         self.assertIsNone(r['rows'][0]['route_candidate'])
+    def test_vtb_old_source_not_fresh(self):
+        r=m.build({'index':[],'progress':{}},paper({'VTBR':pos('INN:7702070139')}),CUTOFF,E)
+        x=dict(issuer='INN:7702070139',status='primary_annual_recovered_stale',approved=False,eligible=False,valuation_packet_ready=False,source_url=s.VTB,pdf_sha256=s.VTB_PDF,period_end='2025-12-31')
+        m.attach_recovered(r,dict(research_only=True,trading_enabled=False,as_of=CUTOFF.isoformat(),rows=[x]))
+        self.assertEqual(r['summary']['with_archive_or_recovered_primary'],1)
+        self.assertEqual(r['summary']['fresh_archive_or_recovered_primary'],0)
+        self.assertEqual(r['rows'][0]['next_action'],'fetch_newer_primary_bank_report')
     def test_recovered_gate(self):
         r=m.build({'index':[],'progress':{}},paper({'UWGN':pos('INN:7705522866')}),CUTOFF,E)
         x=dict(issuer='INN:7705522866',status='primary_interim_recovered_qualified_review',approved=False,eligible=False,valuation_packet_ready=False,source_url=s.UWGN,pdf_sha256=s.UWGN_HASH,review_qualified=True,period_end='2026-06-30')
@@ -67,6 +74,7 @@ class SourcePilot(unittest.TestCase):
     def test_hash_revision_blocks(self):
         with self.assertRaisesRegex(ValueError,'source revision'):s.read_uwgn(b'not PDF')
         with self.assertRaisesRegex(ValueError,'archive hash'):s.read_phor(b'wrong',{},'1925210')
+        with self.assertRaisesRegex(ValueError,'VTB archive revision'):s.read_vtb(b'wrong')
     def test_phor_bridge(self):
         a={k:[x,0] for k,x in dict(cfo=93114,purchases=-67296,capitalized_interest=-9280,rou_advances=-1545).items()}
         b=dict(cfo=[44590,108981],purchases=[-59442,-47676],capitalized_interest=[-6018,-7421],rou_advances=[-142,-410])

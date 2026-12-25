@@ -42,11 +42,12 @@ jobs:
           q=r['summary']
           assert q['positions']==41 and q['issuers']==41 and q['routed']==41 and q['with_archive']==39 and q['fresh_archive']==29
           assert q['bank_or_holding_fcf_review']==4 and q['archive_cash_ttm']==1 and q['manual_cash_ttm']==2
-          assert q['verified_valuations']==0 and q['with_archive_or_recovered_primary']==40 and q['fresh_archive_or_recovered_primary']==30
+          assert q['verified_valuations']==0 and q['with_archive_or_recovered_primary']==41 and q['fresh_archive_or_recovered_primary']==30
           assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] for x in r['rows']+s['rows'])
           d={x['ticker']:x for x in s['rows']}
           assert d['PHOR']['historical_ttm']['after_capitalized_interest_and_rou_advances']==-59493
           assert d['UWGN']['review_qualified'] and d['UWGN']['fields']['cfo_less_investing_purchases']==[-11935,8247]
+          assert d['VTBR']['status']=='primary_annual_recovered_stale' and d['VTBR']['fields']['group_profit'][0]=='502.1'
           print('VERIFIED COVERAGE',q)
           print('PHOR CASH BRIDGE',d['PHOR']['historical_ttm'])
           print('UWGN QUALIFIED REVIEW',d['UWGN']['fields'])
