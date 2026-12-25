@@ -32,6 +32,9 @@ ROUTES = {
 }
 # The issuer identity matters more than a generic industry label.
 OVERRIDES = {('ENPG', 'INN:3906382033'): 'holding_sotp_nav'}
+# This research model is only for ordinary shares. Identity-bound known
+# preferred holdings cannot be assigned its per-ordinary-share output.
+PREFERRED_CLASSES = {('TRNFP','INN:7706061801'), ('SBERP','INN:7707083893')}
 DRIVER_OVERRIDES = {
     ('ENPG','INN:3906382033'): ['aluminium_segment','power_segment','associates','currency','parent_debt','minorities'],
     ('MGKL','INN:7707600245'): ['pawn_credit_risk','resale_and_metals_margin','subsidiary_values','parent_debt','minorities'],
@@ -124,6 +127,10 @@ def scope_blockers(row, cutoff):
     a=scope.get('assessment') or {}
     period=row.get('effective_period')
     blockers=[]
+    if any((t,row['issuer']) in PREFERRED_CLASSES for t in row['tickers']):
+        blockers.append('held_preferred_share_class_requires_separate_model')
+    if len(row['tickers'])!=1:
+        blockers.append('multiple_held_share_classes_require_separate_models')
     if not period or not row.get('effective_period_current') or not 0<=(cutoff-date.fromisoformat(period)).days<=210:
         blockers.append('missing_or_stale_current_source')
     if row.get('primary_numeric') is not True: blockers.append('missing_primary_numeric_rows')
@@ -144,7 +151,9 @@ def validate_packet(row, model, packet, cutoff, ledger_hash, drivers):
     period=date.fromisoformat(row['effective_period'])
     ref=row['current_reporting_scope']['source_ref']
     expected_scope=[row['issuer'],'IFRS','RUB','million','ordinary']
-    if (packet['issuer']!=row['issuer'] or packet['model']!=model or packet['as_of']!=cutoff.isoformat()
+    if (len(row['tickers'])!=1 or any((t,row['issuer']) in PREFERRED_CLASSES for t in row['tickers'])
+        or packet['ordinary_share_ticker']!=row['tickers'][0]
+        or packet['issuer']!=row['issuer'] or packet['model']!=model or packet['as_of']!=cutoff.isoformat()
         or packet['period_end']!=row['effective_period'] or packet['ledger_sha256']!=ledger_hash
         or packet['reporting_pdf_sha256']!=ref['pdf_sha256'] or packet['scope']!=expected_scope):
         raise ValueError('packet_identity_period_or_lineage')
@@ -285,7 +294,8 @@ def build(ledger, audit, cutoff, ledger_sha256, audit_sha256, packets=None):
                 limitations=['historical fields are not normalized inputs or forecasts',
                    'source metadata and matching hashes do not independently prove their contents',
                    'all numerical scenarios are explicit hypotheses only; not fair prices, ranks, or decisions',
-                   'no valuation on qualified or limited current reporting scope'])
+                   'no valuation on qualified or limited current reporting scope',
+                   'known preferred or multiple held share classes withheld until separate class-specific model'])
 
 
 def main():

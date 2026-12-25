@@ -39,6 +39,7 @@ jobs:
           assert s['verified_valuations']==0 and s['conditional_issuers']==0
           rows={t:x for x in r['rows'] for t in x['tickers']}
           assert all(rows[t]['model']=='holding_sotp_nav' for t in ('ENPG','MGKL','SFIN'))
+          assert 'held_preferred_share_class_requires_separate_model' in rows['TRNFP']['blockers']
           assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] and not x['conditional_scenarios'] and x['verified_fair_value_rub'] is None for x in r['rows'])
           print('VERIFIED 41 MODEL ROUTES AND WITHHOLDING GATES; NO FAIR VALUES')
           PY

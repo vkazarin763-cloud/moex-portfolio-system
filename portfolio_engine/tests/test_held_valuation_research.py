@@ -57,7 +57,7 @@ def packet(r,model='corporate_fcff'):
     for name,rev,term in [('downside','95','10'),('base','100','15'),('upside','105','20')]:
         cases[name]=dict(status='explicit_hypothesis_not_forecast',rationale='test scenario',values=dict(v,revenue=rev,terminal_next_fcff=term))
     return dict(research_only=True,trading_enabled=False,issuer=r['issuer'],model=model,as_of=CUT.isoformat(),
-        period_end=PERIOD,scope=scope,ledger_sha256=LH,reporting_pdf_sha256=HASH,
+        period_end=PERIOD,scope=scope,ledger_sha256=LH,reporting_pdf_sha256=HASH,ordinary_share_ticker=r['tickers'][0],
         confirmations={k:source(confirmed=True,reporting_pdf_sha256=HASH) for k in COMMON_CONFIRMATIONS+CONFIRMATIONS[model]},
         forward_driver_sources={'margin':source()},
         facts={k:source(CUT.isoformat() if k in ('shares','diluted_shares') else PERIOD,
@@ -104,6 +104,20 @@ class HeldValuationTests(unittest.TestCase):
     def test_limited_basis_never_uses_packet(self):
         r=row();r['current_reporting_scope']['assessment']['basis']='summary_disclosure';l,a=artifacts(r)
         self.assertIn('reporting_basis_or_disclosure_limited',build(l,a,CUT,LH,AH,{ISSUER:packet(r)})['rows'][0]['blockers'])
+
+    def test_preferred_held_class_never_gets_ordinary_scenario(self):
+        r=row('transport','INN:7706061801','TRNFP')
+        l,a=artifacts(r)
+        p=packet(r)
+        report=build(l,a,CUT,LH,AH,{r['issuer']:p})
+        v=report['rows'][0]
+        self.assertIn('held_preferred_share_class_requires_separate_model',v['blockers'])
+        self.assertEqual(v['conditional_scenarios'],[])
+        with self.assertRaisesRegex(ValueError,'packet_identity'):validate_packet(r,'corporate_fcff',p,CUT,LH,['margin'])
+
+    def test_wrong_ordinary_share_class_rejected(self):
+        r=row();p=packet(r);p['ordinary_share_ticker']='OTHER'
+        with self.assertRaisesRegex(ValueError,'packet_identity'):validate_packet(r,'corporate_fcff',p,CUT,LH,['margin'])
 
     def test_wrong_hash_and_audit_scope_rejected(self):
         l,a=artifacts(row())
