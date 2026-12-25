@@ -34,9 +34,32 @@ class BridgeTests(unittest.TestCase):
         self.paper.frame.assert_called_with("S",101,None,False,True)
     def test_invalid_delta(self):
         self.seed()
-        with self.assertRaises(ValueError):
-            self.bridge.frame("S",False,[row("buy_size","100",3,101)],101)
+        self.bridge.frame("S",False,[row("buy_size","100",3,101)],101)
         self.paper.frame.assert_called_with("S",101,None,False,False)
+        self.assertIn("S",self.bridge.quarantined)
+        self.bridge.frame("S",False,[row("buy_size","100",2,102)],102)
+        self.assertFalse(self.probe.usable())
+        self.assertEqual(self.probe.stats["quarantine_delta_ignored"],1)
+        self.seed(103)
+        self.paper.frame.assert_any_call("S",103,None,False,False)
+        self.assertNotIn("S",self.bridge.quarantined)
+        self.assertEqual(self.probe.stats["quarantine_recovered"],1)
+        self.bridge.frame("S",False,[row("buy_size","100",2,104)],104)
+        self.paper.frame.assert_called_with("S",104,(104,100.,101.),False,True)
     def test_empty_snapshot(self):
         self.bridge.frame("S",True,[],100)
         self.paper.frame.assert_called_with("S",100,None,True,False)
+
+    def test_isolation(self):
+        second=BookProbe()
+        self.bridge.books["T"]=second
+        self.seed()
+        self.bridge.frame("T",True,[row("buy_size","49",0,100),row("sell_size","51",0,100)],100)
+        self.bridge.frame("S",False,[row("buy_size","100",3,101)],101)
+        self.assertIn("S",self.bridge.quarantined)
+        self.bridge.frame("T",False,[row("buy_size","50",2,102)],102)
+        self.assertTrue(second.usable())
+        self.paper.frame.assert_called_with("T",102,(102,50.,51.),False,True)
+        self.bridge.reset()
+        self.assertEqual(self.bridge.quarantined,set())
+        self.assertFalse(second.usable())
