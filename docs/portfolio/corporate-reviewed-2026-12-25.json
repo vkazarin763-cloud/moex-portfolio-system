@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "research_only": true,
+  "trading_enabled": false,
+  "as_of": "2026-12-25",
+  "note": "Two primary issuer shareholder decisions reviewed against the archived Finam future calendar. No holder entitlement, settlement cutoff, payment, tax or actual broker receipt verified.",
+  "events": [
+    {
+      "id": "FIXR-2026-9M-approved-dividend",
+      "ticker": "FIXR",
+      "issuer_key": "INN:7743462664",
+      "kind": "dividend",
+      "approved": true,
+      "published_date": "2026-12-18",
+      "record_date": "2026-12-28",
+      "per_share": "0.10",
+      "currency": "RUB",
+      "source_url": "https://media.fix-price.com/news/pao-fiks-prays-obyavlyaet-rezultaty-golosovaniya-na-vosa11/?back=13647",
+      "source_sha256": "38d61111808ecdb30d3e2242cd3c762fc57237347370de561e66ccc609d46cc5",
+      "source_note": "Issuer publication of approved 16 Dec shareholder meeting resolution; direct HTML bytes captured 25 Dec; dynamic page can change."
+    },
+    {
+      "id": "OZPH-2026-9M-approved-dividend",
+      "ticker": "OZPH",
+      "issuer_key": "INN:6320080729",
+      "kind": "dividend",
+      "approved": true,
+      "published_date": "2026-12-23",
+      "record_date": "2026-12-29",
+      "per_share": "0.51",
+      "currency": "RUB",
+      "source_url": "https://ozonpharm.ru/wp-content/uploads/2026/12/otchet-itogi-golosovaniya231226.pdf",
+      "source_sha256": "f6ff0d600bb3c468919a8458364c2307aa802babd7ed8af3cd59753dcc4e5be6",
+      "crosscheck_source_url": "https://www.e-disclosure.ru/portal/event.aspx?EventId=bnba-CeB4HUWZn4UPlplF8A-B-B",
+      "source_note": "Signed shareholder voting report p2 (scan; public search extraction corroborated by official issuer disclosure); PDF bytes captured 25 Dec."
+    }
+  ]
+}

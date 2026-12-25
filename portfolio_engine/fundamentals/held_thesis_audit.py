@@ -126,6 +126,7 @@ PROXY_KEYS = {
     "cash": ("cfo_less_purchases",),
     "large": ("cfo_less_purchases",),
     "priority": ("cfo_less_reported_purchases",),
+    "remaining": ("cfo_less_reported_purchases",),
     "fresh": ("cfo_less_purchases",),
 }
 
@@ -152,7 +153,10 @@ def observations(row):
                 "cbr_bank_n1_0_pct", "cbr_group_n20_0_pct",
                 "cash_after_reported_purchases_and_interest",
                 "cfo_less_purchases_and_acquisitions",
-                "cfo_less_purchases_and_financing_lease_payments") if k in fields}
+                "cfo_less_purchases_and_financing_lease_payments",
+                "cfo_less_purchases_and_separate_payments", "creation_intangibles",
+                "potentially_callable_debt", "short_debt_if_reclassified",
+                "dividend_payable_reported") if k in fields}
             proxy = next(((k, vals(fields, k)) for k in PROXY_KEYS.get(mod, ()) if k in fields), None)
             if mod == "grid_cash":
                 metrics["cfo"] = vals(fields, "cfo_anchor")

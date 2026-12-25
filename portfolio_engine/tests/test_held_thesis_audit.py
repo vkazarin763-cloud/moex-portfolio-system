@@ -139,3 +139,14 @@ class TestHeldThesisAudit(unittest.TestCase):
             write(paths[0],{**paper,"extra":"tamper"})
             with self.assertRaisesRegex(ValueError,"artifact hash mismatch"):
                 a.run(*paths,DAY)
+
+class TestCurrentCorporateCashProxy(unittest.TestCase):
+    def test_creation_cash_proxy_and_debt_kept_separate(self):
+        f=fixture()
+        e=f[2]['rows'][0]['evidence'][0]
+        e.update(module='remaining',fields={'cfo':['3','4'],'creation_intangibles':['-2','-1'],
+                 'cfo_less_reported_purchases':['-1','2'],'cfo_less_purchases_and_separate_payments':['-2','1']})
+        row=a.build(*f,DAY)['rows'][0]
+        self.assertEqual(row['historical_cash_claim_review']['status'],'counterpoint_needs_review')
+        self.assertEqual(row['historical_observations'][0]['metrics']['creation_intangibles'],['-2','-1'])
+        self.assertEqual(row['historical_observations'][0]['metrics']['cash_after_reported_purchases_proxy'],['-1','2'])

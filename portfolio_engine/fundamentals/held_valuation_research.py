@@ -64,7 +64,7 @@ HYPOTHESES = {
 }
 HISTORICAL = {
     'corporate_fcff': ['revenue','operating_profit','group_profit','owner_profit','profit','cfo','purchases','cash_purchases','ppe','intangibles',
-                      'reported_purchase_rows','cfo_less_purchases','after_purchases','cash_after_reported_purchases_and_interest',
+                      'reported_purchase_rows','cfo_less_purchases','cfo_less_reported_purchases','creation_intangibles','after_purchases','cash_after_reported_purchases_and_interest',
                       'cfo_less_purchases_and_separate_payments','cfo_less_purchases_and_financing_lease_payments',
                       'cash','long_debt','short_debt','borrowings_less_cash','borrowings_and_leases_less_cash',
                       'owner_equity','owner_profit','short_debt_if_reclassified','potentially_callable_debt'],
