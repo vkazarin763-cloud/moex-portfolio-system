@@ -1,0 +1,854 @@
+[
+  {
+    "ticker": "YDEX",
+    "issuer": "INN:3900019850",
+    "period": "2026-06-30",
+    "url": "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REVIEW_6M2026.pdf",
+    "listing": "https://ir.yandex.ru/MKPAO/financials",
+    "posted": null,
+    "reviewed": "2026-12-25",
+    "identity": "яндекс",
+    "scale": 6,
+    "currency": "RUB",
+    "partial": false,
+    "raw_sha256": "3c877dd9c2526aac7d15b2e2c6db4704c3795dfc5fd7b147dc614130e4242b97",
+    "pdf_sha256": "3c877dd9c2526aac7d15b2e2c6db4704c3795dfc5fd7b147dc614130e4242b97",
+    "fields": {
+      "revenue": {
+        "page": 5,
+        "label": "Выручка",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "operating_profit": {
+        "page": 5,
+        "label": "Операционная прибыль",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "owner_profit": {
+        "page": 5,
+        "label": "акционерам Компании",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": "Чистая прибыль, относящаяся к",
+        "percentage_columns": false
+      },
+      "assets": {
+        "page": 4,
+        "label": "ИТОГО АКТИВЫ",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "equity": {
+        "page": 4,
+        "label": "Итого собственный капитал",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "cfo": {
+        "page": 7,
+        "label": "Чистый приток денежных средств от операционной деятельности",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "purchases": {
+        "page": 7,
+        "label": "Приобретение основных средств и нематериальных активов",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      }
+    }
+  },
+  {
+    "ticker": "YDEXFY",
+    "issuer": "INN:3900019850",
+    "period": "2025-12-31",
+    "url": "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf",
+    "listing": "https://ir.yandex.ru/MKPAO/financials",
+    "posted": null,
+    "reviewed": "2026-12-25",
+    "identity": "яндекс",
+    "scale": 6,
+    "currency": "RUB",
+    "partial": false,
+    "raw_sha256": "c71f47bd010cb2b67d8d7aea4c118405792ffc45ff343fcad978884fe3fdedd5",
+    "pdf_sha256": "c71f47bd010cb2b67d8d7aea4c118405792ffc45ff343fcad978884fe3fdedd5",
+    "fields": {
+      "revenue": {
+        "page": 8,
+        "label": "Выручка",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "operating_profit": {
+        "page": 8,
+        "label": "Операционная прибыль",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "owner_profit": {
+        "page": 8,
+        "label": "Чистая прибыль, относящаяся к акционерам Компании",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "cfo": {
+        "page": 10,
+        "label": "деятельности",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": "Чистый приток денежных средств от операционной",
+        "percentage_columns": false
+      },
+      "purchases": {
+        "page": 10,
+        "label": "Приобретение основных средств и нематериальных активов",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      }
+    }
+  },
+  {
+    "ticker": "TRNFP",
+    "issuer": "INN:7706061801",
+    "period": "2026-09-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951360",
+    "listing": "https://www.e-disclosure.ru/portal/files.aspx?id=636&type=4",
+    "posted": "2026-11-27",
+    "reviewed": "2026-12-25",
+    "identity": "транснефть",
+    "scale": 6,
+    "currency": "RUB",
+    "partial": false,
+    "raw_sha256": "49d52b01a0f185ee948d8c0548f57c982ab7222910bbf0dffadb9eac077aa69e",
+    "pdf_sha256": "2e6daa4b836959a68909e253e697b890db726370abfebf74c48d6a7528f01384",
+    "fields": {
+      "revenue": {
+        "page": 6,
+        "label": "Выручка",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "operating_profit": {
+        "page": 6,
+        "label": "Операционная прибыль",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "group_profit": {
+        "page": 6,
+        "label": "Прибыль за отчетный период",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "assets": {
+        "page": 5,
+        "label": "Итого активов",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "cfo": {
+        "page": 7,
+        "label": "полученных от операционной деятельности",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": "Чистая сумма денежных средств,",
+        "percentage_columns": false
+      },
+      "purchases": {
+        "page": 7,
+        "label": "и нематериальных активов",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": "Приобретение основных средств",
+        "percentage_columns": false
+      }
+    }
+  },
+  {
+    "ticker": "UPRO",
+    "issuer": "INN:8602067092",
+    "period": "2026-06-30",
+    "url": "https://www.unipro.energy/files/28608/",
+    "listing": "https://www.unipro.energy/shareholders/reports/finance_reports/2026/",
+    "posted": "2026-09-21",
+    "reviewed": "2026-12-25",
+    "identity": "юнипро",
+    "scale": null,
+    "currency": "RUB",
+    "partial": true,
+    "raw_sha256": "f21f23a9d90a16319ac5d44f5476a05598608b1431852a146f06437ef68043f9",
+    "pdf_sha256": "f21f23a9d90a16319ac5d44f5476a05598608b1431852a146f06437ef68043f9",
+    "fields": {}
+  },
+  {
+    "ticker": "SIBN",
+    "issuer": "INN:5504036333",
+    "period": "2026-09-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951379",
+    "listing": "https://www.e-disclosure.ru/portal/files.aspx?id=347&type=4",
+    "posted": "2026-11-27",
+    "reviewed": "2026-12-25",
+    "identity": "газпром нефть",
+    "scale": 6,
+    "currency": "RUB",
+    "partial": false,
+    "raw_sha256": "63cb23de022730a477f2e9f3811ab6469ddf06297d3b37ccdd464c96e0aa5c8a",
+    "pdf_sha256": "110f6e198cdaace7e25c6d98075c59cda8306c48e622b8da62f823f1ce650858",
+    "fields": {
+      "revenue": {
+        "page": 6,
+        "label": "Итого выручка",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "operating_profit": {
+        "page": 6,
+        "label": "Операционная прибыль",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "cfo": {
+        "page": 8,
+        "label": "деятельности",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": "Чистые денежные средства, полученные от операционной",
+        "percentage_columns": false
+      },
+      "ppe_purchases": {
+        "page": 8,
+        "label": "Приобретение основных средств",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      }
+    }
+  },
+  {
+    "ticker": "VSEH",
+    "issuer": "INN:3300010559",
+    "period": "2026-09-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950475",
+    "listing": "https://www.e-disclosure.ru/portal/files.aspx?id=39131&type=4",
+    "posted": "2026-11-17",
+    "reviewed": "2026-12-25",
+    "identity": "ви.ру",
+    "scale": 3,
+    "currency": "RUB",
+    "partial": false,
+    "raw_sha256": "d2ed8ead4ac5f30f2e4d18f03d3c6c1b2667fd02fde017b44317715fed22acf4",
+    "pdf_sha256": "57d9335e0b5abc6124cecb880c9f513276a22b5054090dac0cb00595ba61cca4",
+    "fields": {
+      "assets": {
+        "page": 3,
+        "label": "Итого активы",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "equity": {
+        "page": 3,
+        "label": "Итого собственный капитал",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "group_profit": {
+        "page": 5,
+        "label": "Прибыль за отчетный период",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "cfo": {
+        "page": 5,
+        "label": "операционной деятельности",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": "Чистый поток денежных средств от",
+        "percentage_columns": false
+      },
+      "purchases": {
+        "page": 5,
+        "label": "нематериальных активов",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": "Приобретение основных средств и",
+        "percentage_columns": false
+      }
+    }
+  },
+  {
+    "ticker": "AFLT",
+    "issuer": "INN:7712040126",
+    "period": "2026-09-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1953708",
+    "listing": "https://www.e-disclosure.ru/portal/files.aspx?id=1480&type=4",
+    "posted": "2026-12-24",
+    "reviewed": "2026-12-25",
+    "identity": "аэрофлот",
+    "scale": 6,
+    "currency": "RUB",
+    "partial": false,
+    "raw_sha256": "92a39b7c86eddff2eb3b1246f67277aa6ca196ceaab995286bdead41cc0c764e",
+    "pdf_sha256": "10d0d7cf5fbd4aa49021129c0e8c0a1ef204f47e77e6a1f0d7e1b1fff974f317",
+    "fields": {
+      "group_profit": {
+        "page": 6,
+        "label": "Прибыль за период",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "assets": {
+        "page": 7,
+        "label": "ИТОГО АКТИВЫ",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "equity": {
+        "page": 7,
+        "label": "ИТОГО КАПИТАЛ",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "cfo": {
+        "page": 8,
+        "label": "деятельности",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": "Чистая сумма денежных средств от операционной",
+        "percentage_columns": false
+      },
+      "purchases_including_rou_repairs": {
+        "page": 9,
+        "label": "капитализированные затраты на ремонты",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": "пользования, нематериальных активов и",
+        "percentage_columns": false
+      }
+    }
+  },
+  {
+    "ticker": "UGLD",
+    "issuer": "INN:7424024375",
+    "period": "2026-06-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943319",
+    "listing": "https://www.e-disclosure.ru/portal/files.aspx?id=11794&type=4",
+    "posted": "2026-08-28",
+    "reviewed": "2026-12-25",
+    "identity": "южуралзолото группа компаний",
+    "scale": 6,
+    "currency": "RUB",
+    "partial": false,
+    "raw_sha256": "613aa4968b85717575221c46e5809a4af66202b86fb9e57e2569ff2c05f996c2",
+    "pdf_sha256": "9e3ccbcef060af11651011ae60e30c880912122c39dc5771b1e269f3a7908eb7",
+    "fields": {
+      "revenue": {
+        "page": 6,
+        "label": "Выручка",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "operating_profit": {
+        "page": 6,
+        "label": "Операционная прибыль",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "assets": {
+        "page": 7,
+        "label": "ИТОГО АКТИВЫ",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "equity": {
+        "page": 7,
+        "label": "Итого капитал",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "cfo": {
+        "page": 9,
+        "label": "Чистые денежные средства, полученные от операционной деятельности",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "ppe_purchases": {
+        "page": 9,
+        "label": "Приобретение основных средств",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      }
+    }
+  },
+  {
+    "ticker": "SLEN",
+    "issuer": "INN:6500000024",
+    "period": "2026-06-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943508",
+    "listing": "https://www.e-disclosure.ru/portal/files.aspx?id=4842&type=4",
+    "posted": "2026-08-31",
+    "reviewed": "2026-12-25",
+    "identity": "сахалинэнерго",
+    "scale": 6,
+    "currency": "RUB",
+    "partial": false,
+    "raw_sha256": "98c0b87f32bfa800a42f426cbf8b3b15b5ce008e2e01b93dea705871768bf618",
+    "pdf_sha256": "75b3775ee8c9e03a30ecff583e26e718a1b4c82e8e71d5cfa6dca410a95ea2cf",
+    "fields": {
+      "revenue": {
+        "page": 5,
+        "label": "Выручка",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "group_profit": {
+        "page": 5,
+        "label": "Прибыль за период",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "cfo": {
+        "page": 7,
+        "label": "деятельности",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": "Итого поступление денежных средств от операционной",
+        "percentage_columns": false
+      },
+      "ppe_purchases": {
+        "page": 7,
+        "label": "Приобретение основных средств",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      }
+    }
+  },
+  {
+    "ticker": "SVAV",
+    "issuer": "INN:3528079131",
+    "period": "2026-06-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943434",
+    "listing": "https://www.e-disclosure.ru/portal/files.aspx?id=1324&type=4",
+    "posted": "2026-08-28",
+    "reviewed": "2026-12-25",
+    "identity": "соллерс",
+    "scale": 6,
+    "currency": "RUB",
+    "partial": false,
+    "raw_sha256": "f12d8b8fbfd36a26954d3a45cdcdcaf065bc14ad342d32b7792c173ab2c9ccd0",
+    "pdf_sha256": "731cdf8f3627f5a855dad51ee783b8b0c94ddfeabba24e8f08cf93c0ad0c7e8d",
+    "fields": {
+      "revenue": {
+        "page": 6,
+        "label": "Выручка",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "operating_profit": {
+        "page": 6,
+        "label": "Операционный (убыток) / прибыль",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "group_profit": {
+        "page": 6,
+        "label": "Убыток прибыль за период",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "cfo": {
+        "page": 7,
+        "label": "операционной деятельности",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": "Чистые денежные потоки, полученные от",
+        "percentage_columns": false
+      },
+      "ppe_purchases_including_interest": {
+        "page": 7,
+        "label": "капитализированные проценты",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": "Приобретение основных средств, включая авансы и",
+        "percentage_columns": false
+      },
+      "rnd": {
+        "page": 7,
+        "label": "Затраты на опытно-конструкторские разработки",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "other_long_lived_purchases": {
+        "page": 7,
+        "label": "долгосрочных активов",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": "Приобретение нематериальных активов и прочих",
+        "percentage_columns": false
+      }
+    }
+  },
+  {
+    "ticker": "T",
+    "issuer": "INN:2540283195",
+    "period": "2026-09-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949653",
+    "listing": "https://t-technologies.e-disclosure.ru/portal/files.aspx?id=39055&type=4",
+    "posted": "2026-11-10",
+    "reviewed": "2026-12-25",
+    "identity": "т-технологии",
+    "scale": 9,
+    "currency": "RUB",
+    "partial": false,
+    "raw_sha256": "34f868b94ab385b1793d502e4703437652aa43edace52ec44b5255c0a4453714",
+    "pdf_sha256": "cdfb2f77f78cc6d8d658c1ddc43921a639b7d6a7a80778fa0fafd2e1f86a67d5",
+    "fields": {
+      "revenue": {
+        "page": 4,
+        "label": "Выручка",
+        "n": 4,
+        "indices": [
+          0,
+          2
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "group_profit": {
+        "page": 4,
+        "label": "ПРИБЫЛЬ ЗА ПЕРИОД",
+        "n": 4,
+        "indices": [
+          0,
+          2
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "assets": {
+        "page": 6,
+        "label": "ИТОГО АКТИВЫ",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "owners_equity": {
+        "page": 6,
+        "label": "Итого капитал, относящийся к Акционерам Компании",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      },
+      "total_equity": {
+        "page": 6,
+        "label": "ИТОГО КАПИТАЛ",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "prior_line": null,
+        "percentage_columns": false
+      }
+    }
+  },
+  {
+    "ticker": "VTBR",
+    "issuer": "INN:7702070139",
+    "period": "2026-06-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1940008",
+    "listing": "https://e-disclosure.ru/portal/files.aspx?attempt=1&id=1210&type=4",
+    "posted": "2026-07-28",
+    "reviewed": "2026-12-25",
+    "identity": "банк втб",
+    "scale": 9,
+    "currency": "RUB",
+    "partial": false,
+    "raw_sha256": "792ee8fdb76b78b175b5b9ecebf09a8b513a3e0d824b136568be24fdb79b6153",
+    "pdf_sha256": "2f05e896cab2c8e2818580aae6610643664b457c212ce0b832f592bdba79f7e9",
+    "fields": {
+      "net_interest_income": {
+        "page": 5,
+        "label": "Чистые процентные доходы",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": null,
+        "percentage_columns": true
+      },
+      "net_fee_income": {
+        "page": 5,
+        "label": "Чистые комиссионные доходы",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": null,
+        "percentage_columns": true
+      },
+      "group_profit": {
+        "page": 5,
+        "label": "Чистая прибыль",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": null,
+        "percentage_columns": true
+      },
+      "parent_profit": {
+        "page": 5,
+        "label": "Акционеров материнского банка",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": null,
+        "percentage_columns": true
+      },
+      "minority_profit": {
+        "page": 5,
+        "label": "Неконтрольные доли участия",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "prior_line": null,
+        "percentage_columns": true
+      }
+    }
+  }
+]

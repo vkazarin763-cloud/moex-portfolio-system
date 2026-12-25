@@ -1,0 +1,77 @@
+name: Portfolio fresh primary source research
+on:
+  push:
+    branches: [research/portfolio-fresh-primary-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_THREAD_LIMIT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0bba966d04938625055be25c68568f56fac7f46b
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: 51809195444
+          github-token: ${{ github.token }}
+          path: previous-paper
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-held-fundamental-coverage
+          run-id: 51827785521
+          github-token: ${{ github.token }}
+          path: verified-prior-pilot
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - name: Pinned OCR model and PDF tools
+        run: |
+          command -v pdftoppm && command -v tesseract && command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr)
+          mkdir -p "$RUNNER_TEMP/tessdata"
+          curl -fLsS --max-time 30 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/rus.traineddata -o "$RUNNER_TEMP/tessdata/rus.traineddata"
+          echo "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225  $RUNNER_TEMP/tessdata/rus.traineddata" | sha256sum -c -
+      - name: Primary source recovery and held coverage
+        run: |
+          echo "93227f17e0d0e921a315470b51e4754c58201abff661c529f1e370f6ea1f80ad  verified-prior-pilot/held-primary-source-pilot.json" | sha256sum -c
+          cp verified-prior-pilot/held-primary-source-pilot.json held-primary-source-pilot.json
+          python -m portfolio_engine.fundamentals.fresh_primary_sources --state financial-state/progress.json --paper previous-paper/experimental-paper.json --as-of 2026-12-25 --output fresh-primary-sources.json --cache "$RUNNER_TEMP/fresh-cache" --data "$RUNNER_TEMP/tessdata"
+          python -m portfolio_engine.fundamentals.held_fundamental_coverage --state financial-state/progress.json --paper previous-paper/experimental-paper.json --as-of 2026-12-25 --output held-fundamental-coverage.json --recovered held-primary-source-pilot.json --fresh fresh-primary-sources.json
+          python - <<'PY'
+          import json
+          r=json.load(open('held-fundamental-coverage.json')); f=json.load(open('fresh-primary-sources.json'))
+          assert r['research_only'] and not r['trading_enabled'] and r['summary']['verified_valuations']==0
+          assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] for x in r['rows']+f['rows'])
+          q=r['summary']
+          assert q['positions']==41 and q['fresh_new_recovered_sources']==11 and q['fresh_new_partial_sources']==1
+          assert q['fresh_period_sources_including_partial']==41 and q['fresh_period_sources_excluding_new_partial']==40
+          d={x['ticker']:x for x in f['rows']}
+          assert len(d)==12 and not any(x['status']=='blocked' for x in f['rows'])
+          assert d['YDEX']['historical_ttm']['cfo_less_purchases']=='178028'
+          assert d['VTBR']['fields']['group_profit'][0]=='225.2'
+          assert d['UPRO']['status']=='primary_partial_disclosure_only' and d['UPRO']['fields']=={}
+          print('VERIFIED FRESH COVERAGE',q)
+          print('YDEX HISTORICAL TTM',d['YDEX']['historical_ttm'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-fresh-primary-research
+          path: |
+            held-fundamental-coverage.json
+            held-primary-source-pilot.json
+            fresh-primary-sources.json
+          if-no-files-found: warn
+          retention-days: 7

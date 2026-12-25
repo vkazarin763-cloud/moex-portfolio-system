@@ -11,6 +11,7 @@ import re
 
 from .manual_filing_report import DEFAULT_EVIDENCE, review, require_paper
 from .held_primary_source_pilot import UWGN, UWGN_HASH, VTB, VTB_PDF
+from .fresh_primary_sources import CATALOG
 
 # Identity-bound research templates, not a sector classification authority.
 ROUTES={
@@ -191,15 +192,52 @@ def attach_recovered(result,recovered):
     result['summary']['fresh_archive_or_recovered_primary']=sum(r['position_count'] for r in result['rows'] if r['fresh_archive'] or r.get('primary_pilot_status')=='primary_interim_recovered_qualified_review')
     return result
 
+def attach_fresh(result, fresh):
+    require_paper(fresh)
+    if fresh['as_of']!=result['as_of']:raise ValueError('fresh source date mismatch')
+    cutoff=date.fromisoformat(result['as_of'])
+    catalog={r['ticker']:r for r in json.loads(CATALOG.read_text())}
+    found={}
+    for r in fresh['rows']:
+        if r.get('approved') is not False or r.get('eligible') is not False or r.get('valuation_packet_ready') is not False:raise ValueError('fresh source approval')
+        if r['ticker']=='YDEXFY' or r['status']=='blocked':continue
+        spec=catalog.get(r['ticker'])
+        if spec is None or any(r.get(k)!=spec[k] for k in ('issuer','period','url','raw_sha256','pdf_sha256','reviewed','partial','scale','currency')):raise ValueError('fresh source metadata mismatch')
+        if not date.fromisoformat(r['reviewed'])<=cutoff or not 0<=(cutoff-date.fromisoformat(r['period'])).days<=210:raise ValueError('fresh source age')
+        expected='primary_partial_disclosure_only' if spec['partial'] else 'primary_historical_fields_only'
+        if r['status']!=expected or set(r.get('fields',{}))!=set(spec['fields']):raise ValueError('fresh source fields or status')
+        if r['issuer'] in found:raise ValueError('duplicate current source')
+        found[r['issuer']]=r
+    for row in result['rows']:
+        r=found.get(row['issuer'])
+        if not r or r['ticker'] not in row['tickers']:continue
+        if row['latest_period'] and row['latest_period']>r['period']:continue
+        row['fresh_recovered_period']=r['period'];row['fresh_recovered_status']=r['status']
+        row['fresh_recovered_fields']=sorted(r['fields']);row['fresh_recovered_url']=r['url']
+        row['next_action']=('review_partial_disclosure' if r['partial'] else 'bank_capital_and_earnings' if row['route_candidate']=='bank_or_bank_group' else 'review_historical_inputs_and_forward_drivers')
+    def has_base(r):
+        return r['fresh_archive'] or r.get('primary_pilot_status')=='primary_interim_recovered_qualified_review'
+    def has_extra(r):
+        return r.get('fresh_recovered_status') in ('primary_historical_fields_only','primary_partial_disclosure_only')
+    s=result['summary']
+    s['fresh_new_recovered_sources']=sum(r['position_count'] for r in result['rows'] if has_extra(r))
+    s['fresh_new_partial_sources']=sum(r['position_count'] for r in result['rows'] if r.get('fresh_recovered_status')=='primary_partial_disclosure_only')
+    s['fresh_period_sources_including_partial']=sum(r['position_count'] for r in result['rows'] if has_base(r) or has_extra(r))
+    s['fresh_period_sources_excluding_new_partial']=sum(r['position_count'] for r in result['rows'] if has_base(r) or r.get('fresh_recovered_status')=='primary_historical_fields_only')
+    s['actions']=dict(Counter(r['next_action'] for r in result['rows']))
+    return result
+
 def main():
     p=argparse.ArgumentParser()
     for k in ('state','paper','output'):p.add_argument('--'+k,type=Path,required=True)
-    p.add_argument('--as-of',type=date.fromisoformat,required=True);p.add_argument('--recovered',type=Path)
+    p.add_argument('--as-of',type=date.fromisoformat,required=True);p.add_argument('--recovered',type=Path);p.add_argument('--fresh',type=Path)
     a=p.parse_args();s=a.state.read_bytes();u=a.paper.read_bytes()
     r=build(json.loads(s),json.loads(u),a.as_of,json.loads(DEFAULT_EVIDENCE.read_text()))
     r['state_sha256']=sha256(s).hexdigest();r['paper_sha256']=sha256(u).hexdigest()
     if a.recovered:
         raw=a.recovered.read_bytes();attach_recovered(r,json.loads(raw));r['recovered_sha256']=sha256(raw).hexdigest()
+    if a.fresh:
+        raw=a.fresh.read_bytes();attach_fresh(r,json.loads(raw));r['fresh_sha256']=sha256(raw).hexdigest()
     a.output.write_text(json.dumps(r,ensure_ascii=False,indent=2,default=str)+'\n')
     print('HELD FUNDAMENTAL COVERAGE',r['summary'],flush=True)
 
