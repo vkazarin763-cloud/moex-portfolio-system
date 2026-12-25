@@ -50,15 +50,15 @@ def recover(root):
         (folder / ".ready").touch()
 
 
-def run(root, seconds):
+def run(root, seconds, *, depth_research=False):
     import fcntl
     with (root / ".continuous.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         recover(root)
-        run_locked(root, seconds)
+        run_locked(root, seconds, depth_research=depth_research)
 
 
-def run_locked(root, seconds):
+def run_locked(root, seconds, *, depth_research=False):
     deadline = time.monotonic() + seconds
     delay = 2
     while time.monotonic() < deadline:
@@ -75,17 +75,24 @@ def run_locked(root, seconds):
                       mode="indicative_only", carry_included=False,
                       partial_execution_verified=False)
         models = {}
+        depth_study = None
         count = 0
         checkpoint = time.monotonic()
 
         def ready(metadata):
+            nonlocal depth_study
             models.update({name: StreamingModel(units)
                            for name, units in metadata["units"].items()})
+            if depth_research:
+                from arbitrage.depth_research import ParallelDepthStudy
+                depth_study = ParallelDepthStudy(metadata)
             snapshot()
 
         def snapshot():
             report.update(models={name: model.result() for name, model in models.items()},
                           strict_rows=count)
+            if depth_study is not None:
+                report["depth_research"] = depth_study.result()
             atomic_json(forward / "checkpoint.json", dict(
                 version=1, report=report,
                 model_state={name: model.checkpoint() for name, model in models.items()},
@@ -100,13 +107,16 @@ def run_locked(root, seconds):
                 closed=sum(t["state"] == "closed" for t in tickets),
                 unresolved=sum(t["state"] != "closed" for t in tickets),
                 active=sum(m.position is not None and not m.halted for m in models.values()),
-                models={name: dict(model.stats) for name, model in models.items()}))
+                models={name: dict(model.stats) for name, model in models.items()},
+                **({"depth_research": depth_study.result()} if depth_study is not None else {})))
 
         def observation(row):
             nonlocal count, checkpoint
             count += 1
             if row["pair"] in models:
                 models[row["pair"]].feed(row)
+                if depth_study is not None:
+                    depth_study.feed(row)
             if time.monotonic() - checkpoint >= 60:
                 disk = os.statvfs(root)
                 if disk.f_bavail * disk.f_frsize < 1024**3:
@@ -154,11 +164,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--seconds", type=int, required=True)
+    parser.add_argument("--depth-research", action="store_true", help="separate unverified paper hypotheses; never affect primary journal")
     args = parser.parse_args()
     if not 1 <= args.seconds <= 86400:
         parser.error("invalid session duration")
     args.root.mkdir(parents=True, exist_ok=True)
-    run(args.root, args.seconds)
+    run(args.root, args.seconds, depth_research=args.depth_research)
 
 
 if __name__ == "__main__":

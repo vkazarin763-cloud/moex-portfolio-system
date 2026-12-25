@@ -1,0 +1,65 @@
+name: Arbitrage paired depth research v2
+on:
+  push:
+    branches: [research/arbitrage-depth-units-v2]
+    paths:
+      - 'arbitrage/**'
+      - '.github/workflows/arbitrage-depth-research-v2.yml'
+permissions:
+  contents: read
+concurrency:
+  group: arbitrage-depth-unit-research-v2
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s arbitrage/tests -v
+      - run: python -m unittest -v arbitrage.test_streaming_paper arbitrage.test_continuous arbitrage.test_depth_research
+      - run: python -m arbitrage.depth_reset_shadow_replay --self-test
+  observe:
+    needs: offline
+    if: github.event.head_commit.message == 'Run depth research v2 read-only pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'websockets>=14,<17'
+      - name: Gate one-time market observation
+        id: gate
+        run: |
+          python - <<'PY2'
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          import os
+          t=datetime.now(ZoneInfo("Europe/Moscow"))
+          allowed=t.date().isoformat()=="2026-12-25" and 7<=t.hour<=18
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print("observe="+str(allowed).lower(),file=out)
+          print("market-hours gate",allowed,t.isoformat())
+          PY2
+      - if: steps.gate.outputs.observe == 'true'
+        env:
+          FINAM_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: python -m arbitrage.depth_live_probe --root depth-study-v2 --seconds 120
+      - if: always() && hashFiles('depth-study-v2/depth-audit.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: arbitrage-depth-study-v2
+          path: |
+            depth-study-v2/depth-audit.json
+            depth-study-v2/vps-stream-*/forward/report.json
+            depth-study-v2/live-status.json
+          retention-days: 7
