@@ -1,0 +1,71 @@
+name: Portfolio held reporting basis and qualification audit
+on:
+  push:
+    branches: [research/portfolio-held-reporting-basis-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_THREAD_LIMIT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0bba966d04938625055be25c68568f56fac7f46b
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-priority-corporate-cash
+          run-id: 51839175194
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-fresh-primary-research
+          run-id: 51829426973
+          github-token: ${{ github.token }}
+          path: evidence
+      - name: Pinned OCR model
+        run: |
+          command -v pdftoppm && command -v tesseract && command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr)
+          mkdir -p "$RUNNER_TEMP/tessdata"
+          curl -fLsS --max-time 30 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/rus.traineddata -o "$RUNNER_TEMP/tessdata/rus.traineddata"
+          echo "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225  $RUNNER_TEMP/tessdata/rus.traineddata" | sha256sum -c -
+      - name: Independent reporting basis audit
+        run: |
+          python -m portfolio_engine.fundamentals.held_reporting_basis --state financial-state/progress.json --coverage evidence/held-fundamental-coverage.json --ledger evidence/held-evidence-ledger.json --output held-reporting-basis.json --reviewed-ledger held-evidence-ledger-reviewed.json --as-of 2026-12-25 --data "$RUNNER_TEMP/tessdata" --cache "$RUNNER_TEMP/reporting-basis" --workers 5
+          python - <<'PY'
+          import json
+          r=json.load(open('held-reporting-basis.json')); l=json.load(open('held-evidence-ledger-reviewed.json'))
+          assert r['research_only'] and not r['trading_enabled'] and r['summary']['verified_valuations']==0
+          assert r['summary']['issuers']==41 and r['summary']['assessed']>=38
+          rows={x['ticker']:x for x in r['rows']}
+          for k in ('TRNFP','SIBN','NMTP','PLZL'):assert rows[k]['assessment']['basis']=='explicit_not_ifrs'
+          assert rows['GMKN']['assessment']['basis']=='restricted_or_incomplete_disclosure'
+          assert rows['PHOR']['assessment']['review']=='qualified_opinion_or_review_text'
+          assert rows['UPRO']['assessment']['basis']=='redacted_current_disclosure'
+          assert l['summary']['numerical_primary_issuers']==29
+          assert l['summary']['reporting_basis_audit']['assessed']==r['summary']['assessed']
+          assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] for x in r['rows']+l['rows'])
+          print('VERIFIED REPORTING SCOPE AUDIT AND LEDGER; NO APPROVAL')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-held-reporting-basis
+          path: |
+            held-reporting-basis.json
+            held-evidence-ledger-reviewed.json
+          retention-days: 7
