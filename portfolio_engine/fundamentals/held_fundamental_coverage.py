@@ -183,7 +183,7 @@ def attach_recovered(result,recovered):
             row['next_action']='resolve_qualified_disclosure_and_annual_bridge'
         elif extra['status']=='primary_annual_recovered_stale':
             if row['issuer']!='INN:7702070139' or extra.get('period_end')!='2025-12-31' or extra.get('source_url')!=VTB or extra.get('pdf_sha256')!=VTB_PDF:raise ValueError('VTB recovery metadata')
-            row['next_action']='fetch_newer_primary_bank_report'
+            if not row['fresh_archive']:row['next_action']='fetch_newer_primary_bank_report'
         elif extra['status']=='primary_cash_bridge_only':
             row['next_action']='review_forward_cash_bridge_and_sector_drivers'
     result['summary']['actions']=dict(Counter(r['next_action'] for r in result['rows']))

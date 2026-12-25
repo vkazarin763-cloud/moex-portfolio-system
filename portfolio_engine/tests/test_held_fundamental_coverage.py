@@ -59,6 +59,10 @@ class Coverage(unittest.TestCase):
         self.assertEqual(r['summary']['with_archive_or_recovered_primary'],1)
         self.assertEqual(r['summary']['fresh_archive_or_recovered_primary'],0)
         self.assertEqual(r['rows'][0]['next_action'],'fetch_newer_primary_bank_report')
+        recent=rec('INN:7702070139',2026,9)
+        r=m.build({'index':[],'progress':{'recent':recent}},paper({'VTBR':pos('INN:7702070139')}),CUTOFF,E)
+        m.attach_recovered(r,dict(research_only=True,trading_enabled=False,as_of=CUTOFF.isoformat(),rows=[x]))
+        self.assertEqual(r['rows'][0]['next_action'],'bank_capital_and_earnings')
     def test_recovered_gate(self):
         r=m.build({'index':[],'progress':{}},paper({'UWGN':pos('INN:7705522866')}),CUTOFF,E)
         x=dict(issuer='INN:7705522866',status='primary_interim_recovered_qualified_review',approved=False,eligible=False,valuation_packet_ready=False,source_url=s.UWGN,pdf_sha256=s.UWGN_HASH,review_qualified=True,period_end='2026-06-30')
