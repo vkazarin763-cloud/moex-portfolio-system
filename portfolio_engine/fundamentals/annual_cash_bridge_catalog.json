@@ -396,5 +396,392 @@
     "limitations": [
       "both disclosures explicitly not IFRS financial statements; sensitive items excluded; same displayed cashflow rows only; no preferred-share valuation; interest received and deposits investing and excluded from cash proxy"
     ]
+  },
+  {
+    "id": "GMKN-FY",
+    "ticker": "GMKN",
+    "issuer": "INN:8401005730",
+    "period": "2025-12-31",
+    "reviewed": "2026-12-25",
+    "basis": "limited_disclosure",
+    "raw_sha256": "d64a7690b13e6aab13cf8399e9dc6f021a610a1bcbcb5f080d819c6c349e7e70",
+    "pdf_sha256": "d64a7690b13e6aab13cf8399e9dc6f021a610a1bcbcb5f080d819c6c349e7e70",
+    "scale": 6,
+    "identity_pages": [
+      1,
+      9,
+      12
+    ],
+    "identity": [
+      "Норильский никель",
+      "31 декабря 2025",
+      "не содержит всей необходимой"
+    ],
+    "fields": {
+      "cfo": [
+        9,
+        "Денежные средства, полученные от",
+        "операционной деятельности, нетто"
+      ],
+      "ppe": [
+        9,
+        "Приобретение основных средств"
+      ],
+      "intangibles": [
+        9,
+        "Приобретение нематериальных активов"
+      ],
+      "interest_received": [
+        9,
+        "Проценты полученные"
+      ],
+      "financing_interest": [
+        10,
+        "Проценты уплаченные"
+      ],
+      "lease_principal": [
+        10,
+        "Погашение обязательств по аренде"
+      ]
+    },
+    "wide_columns": 3,
+    "direct_source": true,
+    "url": "https://nornik-upload.storage.yandexcloud.net/iblock/9d7/9d72fcb984cb825687cbc1fea1f241e2/ifrs_rus_rub_consolidation_reporting.pdf"
+  },
+  {
+    "id": "GMKN-Q",
+    "ticker": "GMKN",
+    "issuer": "INN:8401005730",
+    "period": "2026-06-30",
+    "reviewed": "2026-12-25",
+    "basis": "limited_disclosure",
+    "raw_sha256": "3aae19a60883b7313dce78ad218d9c7396085abbead589149bb64487c209e1fb",
+    "pdf_sha256": "4301079a5aa76b0513d3f229a4591e5f074e2765e0f41d921e461c14b85d4eb6",
+    "scale": 6,
+    "identity_pages": [
+      1,
+      9,
+      12
+    ],
+    "identity": [
+      "Норильский никель",
+      "30 июня 2026 года",
+      "исключения и агрегирования сведений"
+    ],
+    "fields": {
+      "cfo": [
+        9,
+        "Денежные средства, полученные от",
+        "операционной деятельности, нетто"
+      ],
+      "ppe": [
+        9,
+        "Приобретение основных средств"
+      ],
+      "intangibles": [
+        9,
+        "Приобретение нематериальных активов"
+      ],
+      "interest_received": [
+        9,
+        "Проценты полученные"
+      ],
+      "financing_interest": [
+        10,
+        "Проценты уплаченные"
+      ],
+      "lease_principal": [
+        10,
+        "Погашение обязательств по аренде"
+      ]
+    },
+    "limitations": [
+      "exact issuer RUB full-year presentation, not translated USD; both disclosures aggregate or exclude sensitive data, with potential changes in perimeter; financing interest and lease principal separate from CFO; no normalized forecast"
+    ],
+    "key": "interim/1940604",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1940604"
+  },
+  {
+    "id": "UGLD-FY",
+    "ticker": "UGLD",
+    "issuer": "INN:7424024375",
+    "period": "2025-12-31",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "raw_sha256": "d3372b5d00a3e8784f2c9c8b628339ec46cc89ff5dde840eaf8d5b2172bd0a08",
+    "pdf_sha256": "0680c7668537e07f8e063be36bd4440f6ea3e91a01b4350d8da300bd90ea2525",
+    "scale": 6,
+    "identity_pages": [
+      1,
+      4,
+      13
+    ],
+    "identity": [
+      "Южуралзолото Группа Компаний",
+      "31 декабря 2025 года",
+      "МСФО"
+    ],
+    "fields": {
+      "cfo": [
+        13,
+        "Чистые денежные средства, полученные от операционной",
+        "деятельности"
+      ],
+      "purchases": [
+        13,
+        "Приобретение основных средств"
+      ],
+      "exploration": [
+        13,
+        "Расходы по активам, связанным с разведкой и оценкой"
+      ],
+      "interest_paid": [
+        13,
+        "Проценты уплаченные"
+      ],
+      "interest_received": [
+        13,
+        "Проценты полученные"
+      ],
+      "lease_principal": [
+        13,
+        "Погашение обязательств по аренде"
+      ]
+    },
+    "key": "fy/INN:7424024375/2025/1924831",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924831"
+  },
+  {
+    "id": "UGLD-Q",
+    "ticker": "UGLD",
+    "issuer": "INN:7424024375",
+    "period": "2026-06-30",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "raw_sha256": "613aa4968b85717575221c46e5809a4af66202b86fb9e57e2569ff2c05f996c2",
+    "pdf_sha256": "9e3ccbcef060af11651011ae60e30c880912122c39dc5771b1e269f3a7908eb7",
+    "scale": 6,
+    "identity_pages": [
+      1,
+      4,
+      9
+    ],
+    "identity": [
+      "Южуралзолото Группа Компаний",
+      "30 июня 2026 года",
+      "МСФО"
+    ],
+    "fields": {
+      "cfo": [
+        9,
+        "Чистые денежные средства, полученные от операционной деятельности"
+      ],
+      "purchases": [
+        9,
+        "Приобретение основных средств"
+      ],
+      "exploration": [
+        9,
+        "Расходы по активам, связанным с разведкой и оценкой"
+      ],
+      "interest_paid": [
+        9,
+        "Проценты уплаченные"
+      ],
+      "interest_received": [
+        9,
+        "Проценты полученные"
+      ],
+      "lease_principal": [
+        9,
+        "Погашение обязательств по аренде"
+      ]
+    },
+    "direct_source": true,
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943319",
+    "limitations": [
+      "separate exploration and appraisal cash payments and lease principal; CFO includes interest; change in perimeter and controlling shareholder matters require review; no normalized forecast"
+    ]
+  },
+  {
+    "id": "SIBN-FY",
+    "ticker": "SIBN",
+    "issuer": "INN:5504036333",
+    "period": "2025-12-31",
+    "reviewed": "2026-12-25",
+    "basis": "limited_disclosure",
+    "raw_sha256": "2fd5d14f6f919abb5251112ffdf564ffb9f08dc636e66f024fde68a2b11ec115",
+    "pdf_sha256": "7816130b3affacbb8c2afedbf04341a7edb04dace72791f9a1cc41875f3a6209",
+    "scale": 6,
+    "identity_pages": [
+      1,
+      8,
+      9
+    ],
+    "identity": [
+      "Газпром нефть",
+      "31 декабря 2025",
+      "не является финансовой отчетностью",
+      "не содержит всю информацию"
+    ],
+    "fields": {
+      "cfo": [
+        8,
+        "Чистые денежные средства, полученные от операционной",
+        "деятельности"
+      ],
+      "purchases": [
+        8,
+        "Приобретение основных средств"
+      ],
+      "construction_principal": [
+        8,
+        "Погашение обязательств по финансированию строительства"
+      ]
+    },
+    "key": "fy/INN:5504036333/2025/1920820",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920820"
+  },
+  {
+    "id": "SIBN-Q",
+    "ticker": "SIBN",
+    "issuer": "INN:5504036333",
+    "period": "2026-09-30",
+    "reviewed": "2026-12-25",
+    "basis": "limited_disclosure",
+    "raw_sha256": "63cb23de022730a477f2e9f3811ab6469ddf06297d3b37ccdd464c96e0aa5c8a",
+    "pdf_sha256": "110f6e198cdaace7e25c6d98075c59cda8306c48e622b8da62f823f1ce650858",
+    "scale": 6,
+    "identity_pages": [
+      1,
+      8,
+      9
+    ],
+    "identity": [
+      "Газпром нефть",
+      "30 сентября 2026",
+      "не является промежуточной финансовой отчетностью",
+      "не содержит всю информацию"
+    ],
+    "fields": {
+      "cfo": [
+        8,
+        "Чистые денежные средства, полученные от операционной",
+        "деятельности"
+      ],
+      "purchases": [
+        8,
+        "Приобретение основных средств"
+      ],
+      "construction_principal": [
+        8,
+        "Погашение обязательств по финансированию строительства"
+      ]
+    },
+    "direct_source": true,
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951379",
+    "limitations": [
+      "both explicitly not IFRS disclosures; only PPE purchases reported, other investing and financing rows aggregated; separate construction obligation repayment sensitivity, not CAPEX or complete FCF"
+    ]
+  },
+  {
+    "id": "AFLT-FY",
+    "ticker": "AFLT",
+    "issuer": "INN:7712040126",
+    "period": "2025-12-31",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "raw_sha256": "b5f5c30bc2737744eaa46143b9cf9bcb5cdef248feefef9ee3f7d131c737d7f2",
+    "pdf_sha256": "b5f5c30bc2737744eaa46143b9cf9bcb5cdef248feefef9ee3f7d131c737d7f2",
+    "scale": 6,
+    "identity_pages": [
+      1,
+      12,
+      13,
+      18
+    ],
+    "identity": [
+      "АЭРОФЛОТ",
+      "за 2025 год",
+      "международными стандартами финансовой отчетности"
+    ],
+    "fields": {
+      "cfo": [
+        12,
+        "Чистая сумма денежных средств от операционной",
+        "деятельности"
+      ],
+      "purchases": [
+        13,
+        "Приобретение основных средств, активов в форме права",
+        "капитализированные затраты на ремонты"
+      ],
+      "financing_interest": [
+        13,
+        "Проценты уплаченные, за исключением процентов по",
+        "договорам аренды"
+      ],
+      "financing_lease_interest": [
+        13,
+        "Проценты, уплаченные по договорам аренды"
+      ],
+      "lease_principal": [
+        13,
+        "Выплаты основной суммы долга по аренде"
+      ]
+    },
+    "direct_source": true,
+    "url": "https://disclosure.skrin.ru/disclosure_docs/7712040126/1f8fa2ead9e841e8a250cd8bd5c100cf/%D0%9A%D0%BE%D0%BD%D1%81%D0%BE%D0%BB%D0%B8%D0%B4%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%BE%D1%82%D1%87%D0%B5%D1%82%D0%BD%D0%BE%D1%81%D1%82%D1%8C_12%D0%BC2025.pdf"
+  },
+  {
+    "id": "AFLT-Q",
+    "ticker": "AFLT",
+    "issuer": "INN:7712040126",
+    "period": "2026-09-30",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "raw_sha256": "92a39b7c86eddff2eb3b1246f67277aa6ca196ceaab995286bdead41cc0c764e",
+    "pdf_sha256": "10d0d7cf5fbd4aa49021129c0e8c0a1ef204f47e77e6a1f0d7e1b1fff974f317",
+    "scale": 6,
+    "identity_pages": [
+      1,
+      8,
+      9
+    ],
+    "identity": [
+      "АЭРОФЛОТ",
+      "30 сентября 2026 года",
+      "консолидированный промежуточный отчет"
+    ],
+    "fields": {
+      "cfo": [
+        8,
+        "Чистая сумма денежных средств от операционной",
+        "деятельности"
+      ],
+      "purchases": [
+        9,
+        "Приобретение основных средств, активов в форме права",
+        "капитализированные затраты на ремонты"
+      ],
+      "financing_interest": [
+        9,
+        "Проценты уплаченные, за исключением процентов по",
+        "договорам аренды"
+      ],
+      "financing_lease_interest": [
+        9,
+        "Проценты, уплаченные по договорам аренды"
+      ],
+      "lease_principal": [
+        9,
+        "Выплаты основной суммы долга по аренде"
+      ]
+    },
+    "direct_source": true,
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1953708",
+    "limitations": [
+      "cash purchase row explicitly includes rights-of-use assets, intangible assets and capitalized repairs; principal and both interest rows separately financing; noncash lease additions excluded; no normalized cashflow or forecast"
+    ]
   }
 ]

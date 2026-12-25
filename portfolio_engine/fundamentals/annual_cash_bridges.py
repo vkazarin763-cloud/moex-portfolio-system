@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
-from .fresh_primary_sources import page, units, get_raw
+from .fresh_primary_sources import page, units, get_raw, cells
 from .held_cash_bridge import read_row
 from .large_issuer_cash_debt import extract as extract_large
 from ..cashflows.statements import normalized, unpack_pdf
@@ -36,8 +36,27 @@ def extract(raw,s,data):
             marker='от инвестиционной деятельности'
             if text.count(marker)!=1:raise ValueError('ambiguous operational cashflow section')
             text=text.split(marker,1)[0]
-        result[k]=read_row(text,loc,s['scale'])
-    if any(v>0 for k in ('purchases','interest_paid','lease_interest','lease_principal') if k in result for v in result[k]):raise ValueError('cash payment sign')
+        if s.get('wide_columns'):
+            # Annual Norilsk Nickel report prints 2025, 2024, 2023 in that
+            # order; only the first two columns are the annual/current prior.
+            n=s['wide_columns']
+            if '2025' not in text[:600] or '2024' not in text[:600] or '2023' not in text[:600]:raise ValueError('annual column years')
+            result[k]=[v*D(10)**(s['scale']-6) for v in cells(text,dict(label=loc[-1],prior_line=loc[1] if len(loc)==3 else None,n=n,indices=[0,1],percentage_columns=False),s['scale'])]
+        else:
+            if s['ticker']=='GMKN' and k=='cfo':
+                lines=text.splitlines()
+                from re import split
+                hits=[i for i,l in enumerate(lines[:-1]) if normalized(l)==normalized(loc[1]) and normalized(split(r'\s{2,}',lines[i+1].strip())[0])==normalized(loc[2])]
+                if len(hits)!=1:raise ValueError('ambiguous net CFO')
+                text='\n'.join(lines[hits[0]:hits[0]+2])
+            if s['ticker']=='AFLT' and k=='purchases':
+                from re import split
+                lines=text.splitlines()
+                hits=[i for i,l in enumerate(lines[:-2]) if normalized(l)==normalized(loc[1]) and normalized(lines[i+1])=='пользования, нематериальных активов и' and normalized(split(r'\s{2,}',lines[i+2].strip())[0])==normalized(loc[2])]
+                if len(hits)!=1:raise ValueError('airline cash purchase combined row')
+                text=lines[hits[0]+2];loc=[loc[0],loc[2]]
+            result[k]=read_row(text,loc,s['scale'])
+    if any(v>0 for k in ('purchases','ppe','intangibles','exploration','interest_paid','lease_interest','lease_principal','financing_interest','financing_lease_interest','construction_principal') if k in result for v in result[k]):raise ValueError('cash payment sign')
     return result
 
 def source_check(s,state,cutoff):
@@ -53,14 +72,21 @@ def source_check(s,state,cutoff):
 
 def derived(fields):
     r=dict(fields)
+    if 'purchases' not in r and 'ppe' in r and 'intangibles' in r:r['purchases']=[a+b for a,b in zip(r['ppe'],r['intangibles'])]
     r['cfo_less_purchases']=[a+b for a,b in zip(r['cfo'],r['purchases'])]
     if 'lease_principal' in r:r['cfo_less_purchases_and_lease_principal']=[a+b for a,b in zip(r['cfo_less_purchases'],r['lease_principal'])]
+    if 'exploration' in r:
+        r['cfo_less_purchases_and_exploration']=[a+b for a,b in zip(r['cfo_less_purchases'],r['exploration'])]
+        if 'lease_principal' in r:r['cfo_less_purchases_exploration_and_lease']=[a+b for a,b in zip(r['cfo_less_purchases_and_exploration'],r['lease_principal'])]
+    if 'financing_interest' in r and 'lease_principal' in r:
+        r['cfo_less_purchases_and_financing_payments']=[sum(v) for v in zip(r['cfo_less_purchases'],r['financing_interest'],r['lease_principal'],r.get('financing_lease_interest',[D(0),D(0)]))]
+    if 'construction_principal' in r:r['cfo_less_purchases_and_construction_principal']=[a+b for a,b in zip(r['cfo_less_purchases'],r['construction_principal'])]
     if all(k in r for k in ('long_term_advances_received','short_term_advances_received')):
         r['cfo_less_purchases_ex_customer_advance_changes']=[a-b-c for a,b,c in zip(r['cfo_less_purchases'],r['long_term_advances_received'],r['short_term_advances_received'])]
     return r
 
 def roll(annual,current):
-    if not all(k in annual and k in current for k in ('cfo','purchases')):raise ValueError('missing common cash rows')
+    if not all('cfo' in f and ('purchases' in f or {'ppe','intangibles'}<=set(f)) for f in (annual,current)):raise ValueError('missing common cash rows')
     # Only common, identically defined explicitly selected rows.
     a=derived(annual);b=derived(current)
     return {k:a[k][0]+b[k][0]-b[k][1] for k in sorted(a.keys() & b.keys())}

@@ -22,3 +22,12 @@ class AnnualCashBridgeTest(unittest.TestCase):
     def test_direct_source_no_future_review(self):
         s=json.loads(CATALOG.read_text())[0]
         with self.assertRaisesRegex(ValueError,'future review'):source_check(s,{},date(2026,12,24))
+
+    def test_explicit_mining_and_airline_financing_payments(self):
+        a=dict(cfo=[D(30),D(10)],ppe=[D(-10),D(-3)],intangibles=[D(-2),D(-1)],exploration=[D(-3),D(-1)],lease_principal=[D(-4),D(-2)])
+        x=derived(a)
+        self.assertEqual(x['cfo_less_purchases_exploration_and_lease'],[D(11),D(3)])
+        b=dict(cfo=[D(30),D(10)],purchases=[D(-10),D(-3)],financing_interest=[D(-8),D(-3)],financing_lease_interest=[D(-4),D(-1)],lease_principal=[D(-9),D(-2)])
+        self.assertEqual(derived(b)['cfo_less_purchases_and_financing_payments'],[D(-1),D(1)])
+        c=dict(cfo=[D(30),D(10)],purchases=[D(-10),D(-3)],construction_principal=[D(-21),D(-5)])
+        self.assertEqual(derived(c)['cfo_less_purchases_and_construction_principal'],[D(-1),D(2)])

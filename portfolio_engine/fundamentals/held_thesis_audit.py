@@ -157,6 +157,7 @@ def observations(row):
                 "cfo_less_purchases_and_financing_lease_payments",
                 "cfo_less_purchases_and_separate_payments", "creation_intangibles",
                 "potentially_callable_debt", "short_debt_if_reclassified", "cfo_less_purchases_ex_customer_advance_changes", "cfo_less_purchases_and_lease_principal",
+                "cfo_less_purchases_and_financing_payments", "cfo_less_purchases_and_construction_principal", "cfo_less_purchases_exploration_and_lease", "construction_principal", "exploration",
                 "dividend_payable_reported") if k in fields}
             proxy = next(((k, vals(fields, k)) for k in PROXY_KEYS.get(mod, ()) if k in fields), None)
             if mod == "grid_cash":
