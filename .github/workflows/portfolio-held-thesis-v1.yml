@@ -1,0 +1,48 @@
+name: Held thesis audit research
+on:
+  push:
+    branches: [research/portfolio-held-thesis-v1]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: 51809195444
+          github-token: ${{ github.token }}
+          path: paper
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-fresh-primary-research
+          run-id: 51829426973
+          github-token: ${{ github.token }}
+          path: coverage
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-held-reporting-basis
+          run-id: 51840673625
+          github-token: ${{ github.token }}
+          path: basis
+      - name: Audit exact historical paper snapshot and reporting basis
+        run: |
+          python -m portfolio_engine.fundamentals.held_thesis_audit --paper paper/experimental-paper.json --coverage coverage/held-fundamental-coverage.json --ledger basis/held-evidence-ledger-reviewed.json --basis basis/held-reporting-basis.json --news paper/experimental-held-news.json --as-of 2026-12-25 --output held-thesis-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: held-thesis-audit
+          path: held-thesis-audit.json
+          if-no-files-found: error
+          retention-days: 7
