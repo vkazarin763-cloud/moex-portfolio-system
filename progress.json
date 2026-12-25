@@ -36677,6 +36677,31 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1924258": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7707083893",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {},
+   "pdf_sha256": "4b1449f839cf082693be57f6ecbfad634bebab9ec6c4f4b83aa49c803ea0e071",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T16:54:13.995420+00:00",
+    "sha256": "66abea1207fb73da1a46b9bc79e991699627a08c3cc9518b228c7f8c7304b8bb",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924258"
+   },
+   "ticker": "SBER",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1924308": {
    "approved": false,
    "attempts": 1,
@@ -36791,7 +36816,7 @@
   },
   "interim/1927253": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
    "error": "ambiguous or oversized archive",
    "issuer": "INN:7707049388",
@@ -38254,6 +38279,31 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1940144": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7707083893",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "5b3a3de88ae6c96b6441054cd8e65dd5e45c170666d6d493534c400cdcd01a08",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T16:54:11.927006+00:00",
+    "sha256": "b6a623fa2a5dd18981877b5adccbc6bc8ff6ba1759478020ebfe50a5ce847e02",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1940144"
+   },
+   "ticker": "SBER",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1940294": {
    "approved": false,
    "attempts": 1,
@@ -38673,7 +38723,7 @@
   },
   "interim/1941659": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
    "error": "ambiguous or oversized archive",
    "issuer": "INN:7707049388",
@@ -40731,6 +40781,18 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943157": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "error": "ambiguous or oversized archive",
+   "issuer": "INN:9703024202",
+   "lane": "interim",
+   "retry": true,
+   "ticker": "SGZH",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943157",
+   "version": 1
+  },
   "interim/1943164": {
    "approved": false,
    "attempts": 1,
@@ -41057,6 +41119,40 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943230"
    },
    "ticker": "MAGE",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943232": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "селигдар",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:1402047184",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежный поток от операционной деятельности",
+     "page": 9,
+     "prior": -13966060,
+     "scale": 3,
+     "value": -8727422
+    }
+   },
+   "pdf_sha256": "5cb750eff85aae462a58053c370f5186ef7acfc17f5519a33703db3e1e2d057e",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T16:54:16.929272+00:00",
+    "sha256": "379620458e07fa8978403fe1aac9df8b9969afc382b002fcbfaab20e211fd310",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943232"
+   },
+   "ticker": "SELG",
    "version": 1,
    "year": 2026
   },
@@ -42779,6 +42875,33 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943471": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "эсэфай",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:6164077483",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "b650d3f3b4d2ffb70aa87dfb87160732d71002f8eba734fefd7d307dcef8f866",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T16:54:17.777457+00:00",
+    "sha256": "27ddb979de722e8669b8d389296b04b414252e17ad7f3a27c198a5dda6b0104f",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943471"
+   },
+   "ticker": "SFIN",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943472": {
    "approved": false,
    "attempts": 1,
@@ -44254,6 +44377,31 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1948483": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7707083893",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "pdf_sha256": "bfb59dab3fe2cea96c2c4a6a91395f8f9686e4b91c7bea70e809b4e43be0fc2f",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T16:54:10.478686+00:00",
+    "sha256": "4e88bc8426759834883520fb265c64f8b099940c6ba69b234039f3a14ce5ae66",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948483"
+   },
+   "ticker": "SBER",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1948604": {
    "approved": false,
    "attempts": 1,
@@ -44441,7 +44589,7 @@
   },
   "interim/1949979": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
    "error": "ambiguous or oversized archive",
    "issuer": "INN:7707049388",
@@ -44685,6 +44833,40 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950945"
    },
    "ticker": "CARM",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1950998": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "селигдар",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:1402047184",
+   "issues": [],
+   "lane": "interim",
+   "months": 9,
+   "observations": {
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежный поток от операционной деятельности",
+     "page": 9,
+     "prior": -19353397,
+     "scale": 3,
+     "value": -10390866
+    }
+   },
+   "pdf_sha256": "78caf5e18be2f4acf27193cef312a302e6a8f9a8a1c3d780107ab7ae2d2c4c1b",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T16:54:15.546258+00:00",
+    "sha256": "ac1498edc423a2c2a8ab0ddd97d945994db1bbc034475d4086a8bc035c582d7c",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950998"
+   },
+   "ticker": "SELG",
    "version": 1,
    "year": 2026
   },
@@ -45717,6 +45899,79 @@
   },
   {
    "approved": false,
+   "available_by": "2026-12-25T09:35:27.829616+00:00",
+   "currency": "USD",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "USD",
+     "end": "2025-12-31",
+     "issuer_key": "INN:3906394938",
+     "method": "чистый приток денежных средств от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group RUAL",
+     "source": {
+      "retrieved_at": "2026-12-21T02:44:36.655727+00:00",
+      "sha256": "5bcf69ca455e251e5732e73b334e60e1efb1c5ea730c7b69fbc125517749d0f1",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915098"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 1676
+     }
+    },
+    {
+     "currency": "USD",
+     "end": "2026-06-30",
+     "issuer_key": "INN:3906394938",
+     "method": "чистый приток денежных средств от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group RUAL",
+     "source": {
+      "retrieved_at": "2026-12-25T09:35:27.829616+00:00",
+      "sha256": "d2f6e025e3015246df64501ab7408d0e842c6fed59d697ed1013275088dc002e",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942437"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "cfo": 400
+     }
+    },
+    {
+     "currency": "USD",
+     "end": "2025-06-30",
+     "issuer_key": "INN:3906394938",
+     "method": "чистый приток денежных средств от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group RUAL",
+     "source": {
+      "retrieved_at": "2026-12-25T09:35:27.829616+00:00",
+      "sha256": "d2f6e025e3015246df64501ab7408d0e842c6fed59d697ed1013275088dc002e",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942437"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 888
+     }
+    }
+   ],
+   "issuer_key": "INN:3906394938",
+   "method": "чистый приток денежных средств от операционной деятельности",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 6,
+   "scope": "provisional group RUAL",
+   "standard": "IFRS",
+   "values": {
+    "cfo": "1188"
+   }
+  },
+  {
+   "approved": false,
    "available_by": "2026-12-24T15:58:25.630837+00:00",
    "currency": "RUB",
    "eligible": false,
@@ -46374,75 +46629,148 @@
   },
   {
    "approved": false,
-   "available_by": "2026-12-25T09:35:27.829616+00:00",
-   "currency": "USD",
+   "available_by": "2026-12-25T16:54:15.546258+00:00",
+   "currency": "RUB",
    "eligible": false,
    "formula": "FY + current YTD - prior YTD",
    "inputs": [
     {
-     "currency": "USD",
+     "currency": "RUB",
      "end": "2025-12-31",
-     "issuer_key": "INN:3906394938",
-     "method": "чистый приток денежных средств от операционной деятельности",
-     "scale": 6,
-     "scope": "provisional group RUAL",
+     "issuer_key": "INN:1402047184",
+     "method": "денежный поток от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group SELG",
      "source": {
-      "retrieved_at": "2026-12-21T02:44:36.655727+00:00",
-      "sha256": "5bcf69ca455e251e5732e73b334e60e1efb1c5ea730c7b69fbc125517749d0f1",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915098"
+      "retrieved_at": "2026-12-21T03:12:56.528077+00:00",
+      "sha256": "21898ac5ca4043502e98611c7a7aa1d4dbdd5491829215d7f0ea2c240364efbc",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924224"
      },
      "standard": "IFRS",
      "start": "2025-01-01",
      "values": {
-      "cfo": 1676
+      "cfo": -24299913
      }
     },
     {
-     "currency": "USD",
-     "end": "2026-06-30",
-     "issuer_key": "INN:3906394938",
-     "method": "чистый приток денежных средств от операционной деятельности",
-     "scale": 6,
-     "scope": "provisional group RUAL",
+     "currency": "RUB",
+     "end": "2026-09-30",
+     "issuer_key": "INN:1402047184",
+     "method": "денежный поток от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group SELG",
      "source": {
-      "retrieved_at": "2026-12-25T09:35:27.829616+00:00",
-      "sha256": "d2f6e025e3015246df64501ab7408d0e842c6fed59d697ed1013275088dc002e",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942437"
+      "retrieved_at": "2026-12-25T16:54:15.546258+00:00",
+      "sha256": "ac1498edc423a2c2a8ab0ddd97d945994db1bbc034475d4086a8bc035c582d7c",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950998"
      },
      "standard": "IFRS",
      "start": "2026-01-01",
      "values": {
-      "cfo": 400
+      "cfo": -10390866
      }
     },
     {
-     "currency": "USD",
-     "end": "2025-06-30",
-     "issuer_key": "INN:3906394938",
-     "method": "чистый приток денежных средств от операционной деятельности",
-     "scale": 6,
-     "scope": "provisional group RUAL",
+     "currency": "RUB",
+     "end": "2025-09-30",
+     "issuer_key": "INN:1402047184",
+     "method": "денежный поток от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group SELG",
      "source": {
-      "retrieved_at": "2026-12-25T09:35:27.829616+00:00",
-      "sha256": "d2f6e025e3015246df64501ab7408d0e842c6fed59d697ed1013275088dc002e",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942437"
+      "retrieved_at": "2026-12-25T16:54:15.546258+00:00",
+      "sha256": "ac1498edc423a2c2a8ab0ddd97d945994db1bbc034475d4086a8bc035c582d7c",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950998"
      },
      "standard": "IFRS",
      "start": "2025-01-01",
      "values": {
-      "cfo": 888
+      "cfo": -19353397
      }
     }
    ],
-   "issuer_key": "INN:3906394938",
-   "method": "чистый приток денежных средств от операционной деятельности",
-   "period_end": "2026-06-30",
-   "period_start": "2025-07-01",
-   "scale": 6,
-   "scope": "provisional group RUAL",
+   "issuer_key": "INN:1402047184",
+   "method": "денежный поток от операционной деятельности",
+   "period_end": "2026-09-30",
+   "period_start": "2025-10-01",
+   "scale": 3,
+   "scope": "provisional group SELG",
    "standard": "IFRS",
    "values": {
-    "cfo": "1188"
+    "cfo": "-15337382"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-25T16:54:16.929272+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:1402047184",
+     "method": "денежный поток от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group SELG",
+     "source": {
+      "retrieved_at": "2026-12-21T03:12:56.528077+00:00",
+      "sha256": "21898ac5ca4043502e98611c7a7aa1d4dbdd5491829215d7f0ea2c240364efbc",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924224"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": -24299913
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:1402047184",
+     "method": "денежный поток от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group SELG",
+     "source": {
+      "retrieved_at": "2026-12-25T16:54:16.929272+00:00",
+      "sha256": "379620458e07fa8978403fe1aac9df8b9969afc382b002fcbfaab20e211fd310",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943232"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "cfo": -8727422
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:1402047184",
+     "method": "денежный поток от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group SELG",
+     "source": {
+      "retrieved_at": "2026-12-25T16:54:16.929272+00:00",
+      "sha256": "379620458e07fa8978403fe1aac9df8b9969afc382b002fcbfaab20e211fd310",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943232"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": -13966060
+     }
+    }
+   ],
+   "issuer_key": "INN:1402047184",
+   "method": "денежный поток от операционной деятельности",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group SELG",
+   "standard": "IFRS",
+   "values": {
+    "cfo": "-19061275"
    }
   }
  ]
