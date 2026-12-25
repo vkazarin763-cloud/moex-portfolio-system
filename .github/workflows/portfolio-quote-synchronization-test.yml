@@ -1,0 +1,56 @@
+name: Portfolio quote synchronization research
+on:
+  push:
+    branches: [research/portfolio-quote-synchronization-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: 51809195444
+          github-token: ${{ github.token }}
+          path: readiness
+      - name: Replay the exact archived quote synchronization
+        run: |
+          echo "2e6e6d09b632d0c08fe0fa3b039fbb219fbedecd12e5e7ba82e90a4712fd5cb9  readiness/experimental-paper.json" | sha256sum -c -
+          echo "106bc41cd4457d927202c27ba8f7f17beb1109a0caadcc1ed6d1402c42bb6be9  readiness/experimental-quotes.json" | sha256sum -c -
+          echo "b26ca2b43876de0b7a7b4b9afdadf3ebf5d72c0f9c7f44dac8c69abfa1caca8f  readiness/portfolio-quality.json" | sha256sum -c -
+          python -m portfolio_engine.paper.quote_synchronization --root readiness --output quote-synchronization.json
+          python - <<'PY'
+          import json
+          r=json.load(open('quote-synchronization.json'));s=r['summary']
+          assert r['research_only'] and not r['trading_enabled'] and not r['execution_allowed']
+          assert s['positions']==41 and s['strict_quote_at_cycle']==31
+          assert s['model_mark_quality']=={'execution_fresh':31,'valuation_only':5,'stale':5}
+          assert s['noneligible_causes']=={'source_already_stale_at_capture':9,'fresh_but_wide_spread':1}
+          assert s['archive_quality_accepted']==39 and s['archive_orderbook_accepted_not_raw_reverified']==8
+          assert s['indicative_coverage_including_archive']==40 and s['unresolved_after_indicative']==['PRFN']
+          assert not s['archive_quality_policy_complete'] and not s['independent_full_sync_verified']
+          w=r['wide_intervals']['SLEN']
+          assert w['signed_mark_interval_rub']==['283.00','286.00']
+          assert not w['execution_allowed'] and not w['strict_synchronized_mark']
+          assert r['full_synchronized_equity'] is None
+          assert r['refresh_plan']['status']=='plan_only_no_requests'
+          assert [x['ticker'] for x in r['refresh_plan']['items'][:2]]==['PRFN','SLEN']
+          print('VERIFIED ARCHIVED SOURCE-AGE CAUSES, STRICT AND INDICATIVE COVERAGE; NO LIVE CALLS')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-quote-synchronization
+          path: quote-synchronization.json
+          retention-days: 7
