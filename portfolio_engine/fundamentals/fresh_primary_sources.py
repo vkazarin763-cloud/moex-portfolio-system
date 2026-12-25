@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 
 from ..cashflows.statements import unpack_pdf, normalized
+from ..cashflows.raw_source_cache import acquire
 from ..cashflows.ocr_cashflow_review import MODEL_SHA
 from .manual_filing_report import require_paper
 
@@ -91,13 +92,11 @@ def extract(raw,s,data):
 def get_raw(s,local,cache):
     if local:return (local/(s['ticker']+'.raw')).read_bytes()
     p=cache/(s['raw_sha256']+'.raw') if cache else None
-    if p and p.exists():return p.read_bytes()
-    with urlopen(s['url'],timeout=25) as r:
-        if r.geturl()!=s['url']:raise ValueError('unexpected redirect')
-        b=r.read(30_000_001)
-    if len(b)>30_000_000 or sha256(b).hexdigest()!=s['raw_sha256']:raise ValueError('source revision/size')
-    if p:p.write_bytes(b)
-    return b
+    def download():
+        with urlopen(s['url'],timeout=25) as r:
+            if r.geturl()!=s['url']:raise ValueError('unexpected redirect')
+            return r.read(30_000_001)
+    return acquire(s['raw_sha256'],30_000_000,p,download,role=cache.name if cache else 'fresh-primary')
 
 def report(state,paper,cutoff,local,cache,data):
     require_paper(paper)

@@ -19,6 +19,7 @@ from .held_evidence_ledger import assert_research, hash_file, source_ref, CATALO
 from .held_primary_source_pilot import UWGN, UWGN_HASH
 from ..cashflows.ocr_cashflow_review import MODEL_SHA
 from ..cashflows.statements import normalized, unpack_pdf
+from ..cashflows.raw_source_cache import acquire
 
 HERE=Path(__file__).parent
 VERSION='basis-audit-v1'
@@ -152,15 +153,19 @@ def fetch(s,local,cache):
     ref=s['ref'];key=ref.get('raw_sha256') or ref['pdf_sha256']
     p=cache/(key+'.raw') if cache else None
     if local:raw=(local/(s['ticker']+'.raw')).read_bytes()
-    elif p and p.exists():raw=p.read_bytes()
     else:
-        with urlopen(ref['url'],timeout=25) as r:
-            if r.geturl()!=ref['url']:raise ValueError('redirect changed source')
-            raw=r.read(LIMIT+1)
+        def download():
+            with urlopen(ref['url'],timeout=25) as r:
+                if r.geturl()!=ref['url']:raise ValueError('redirect changed source')
+                return r.read(LIMIT+1)
+        if ref.get('raw_sha256'):
+            raw=acquire(ref['raw_sha256'],LIMIT,p,download,role=cache.name if cache else 'reporting-basis')
+        elif p and p.exists():raw=p.read_bytes()
+        else:raw=download()
     if not 0<len(raw)<=LIMIT or (ref.get('raw_sha256') and sha256(raw).hexdigest()!=ref['raw_sha256']):raise ValueError('raw source revision')
     pdf=unpack_pdf(raw)
     if sha256(pdf).hexdigest()!=ref['pdf_sha256']:raise ValueError('PDF revision')
-    if p and not p.exists():p.write_bytes(raw)
+    if p and not ref.get('raw_sha256') and not p.exists():p.write_bytes(raw)
     return pdf
 def apply_scope(s,a):
     # Separate basis and auditor status; no conversion of historical data to fair value.

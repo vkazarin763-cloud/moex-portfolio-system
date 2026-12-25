@@ -14,6 +14,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import monotonic
 from urllib.request import urlopen
+from .raw_source_cache import acquire
 
 from .statements import unpack_pdf, normalized
 
@@ -181,12 +182,11 @@ def fetch(source, directory):
     url=source['url']
     if not SOURCE.fullmatch(url) or not re.fullmatch('[a-f0-9]{64}',source['sha256']):raise ValueError('unsupported source')
     file=directory/(source['sha256']+'.raw')
-    if file.exists():return file.read_bytes()
-    with urlopen(url,timeout=25) as response:
-        if not SOURCE.fullmatch(response.geturl()):raise ValueError('unexpected redirect')
-        raw=response.read(LIMIT+1)
-    if len(raw)>LIMIT or sha256(raw).hexdigest()!=source['sha256']:raise ValueError('archive changed or oversized')
-    file.write_bytes(raw);return raw
+    def download():
+        with urlopen(url,timeout=25) as response:
+            if not SOURCE.fullmatch(response.geturl()):raise ValueError('unexpected redirect')
+            return response.read(LIMIT+1)
+    return acquire(source['sha256'],LIMIT,file,download,role=directory.name)
 
 
 def candidates(state,paper,limit,today=None):
