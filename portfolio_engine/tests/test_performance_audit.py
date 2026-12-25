@@ -66,6 +66,8 @@ class PerformanceAuditTests(unittest.TestCase):
     def test_baseline_after_prior_incomplete_index_data_not_since_inception(self):
         p,j,q,c=snap()
         q["benchmarks"]["IMOEX"]["complete_marks"]=False
+        p["book"]["stale_marks"]=["A"]
+        p["book"]["valuation_complete"]=False
         old=compare(p,j,q,c)
         self.assertIsNone(old["anchor"])
         after=compare(*snap(1,"120",("2","1")),previous=old)
@@ -73,6 +75,27 @@ class PerformanceAuditTests(unittest.TestCase):
         r=compare(*snap(2,"130",("3","2")),previous=after)
         self.assertEqual(D(r["benchmarks"]["IMOEX"]["index_return_pct"]),(D("1.03")/D("1.02")-1)*100)
         self.assertEqual(r["anchor"]["at"],(BASE+timedelta(days=1)).isoformat())
+
+    def test_old_quality_reference_incomplete_does_not_poison_new_anchor(self):
+        p,j,q,c=snap(1,"120",("2","1"))
+        for row in q["benchmarks"].values():
+            row["baseline"]["valuation_complete"]=False
+            row["baseline"]["index_at"]=(BASE-timedelta(minutes=10)).isoformat()
+            row["baseline"]["offset_seconds"]=600
+            row["complete_marks"]=False
+            row["synchronous"]=False
+        newer=compare(p,j,q,c)
+        self.assertEqual(newer["comparison_status"],"baseline_established_no_return_yet")
+        p,j,q,c=snap(2,"130",("3","2"))
+        for row in q["benchmarks"].values():
+            row["baseline"]["valuation_complete"]=False
+            row["baseline"]["index_at"]=(BASE-timedelta(minutes=10)).isoformat()
+            row["baseline"]["offset_seconds"]=600
+            row["complete_marks"]=False
+            row["synchronous"]=False
+        r=compare(p,j,q,c,previous=newer)
+        self.assertEqual(r["comparison_status"],"comparable_price_and_ofz_index_observation")
+        self.assertEqual(D(r["benchmarks"]["IMOEX"]["index_return_pct"]),(D("1.03")/D("1.02")-1)*100)
 
     def test_unavailable_index_cannot_fabricate_or_reset_anchor(self):
         old=compare(*snap())

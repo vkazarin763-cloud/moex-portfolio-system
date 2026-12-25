@@ -201,10 +201,13 @@ def valid_index(row, observed, ledger):
         if (not math.isfinite(stated_offset) or not math.isfinite(stated_base)
                 or abs(offset-stated_offset) > .01 or abs(base_offset-stated_base) > .01):
             return None, "offset_mismatch"
-        if max(offset,base_offset) > MAX_OFFSET or row.get("synchronous") is not True:
+        # The quality report's old reference is used ONLY to normalise index
+        # levels. Its historical portfolio NAV and mark coverage do not enter
+        # the return formula. The reference factor cancels when we divide two
+        # index observations sharing the same reference hash. Require alignment
+        # at the NEW anchor/current observation, independently of old marks.
+        if offset > MAX_OFFSET:
             return None, "index_time_unaligned"
-        if row.get("complete_marks") is not True or base.get("valuation_complete") is not True:
-            return None, "quality_baseline_or_current_incomplete"
         factor = 1+dec(row["index_return_pct"])/100
         if factor <= 0 or dec(base["price"]) <= 0:
             return None, "invalid_index_return"
@@ -287,6 +290,7 @@ def compare(paper, journal, quality, risk, previous=None, source_run=None):
                 cost_policy=COST_POLICY, model=model, comparison_status=status, comparison_blockers=blockers,
                 anchor=anchor, history_note=history_note, elapsed_seconds=elapsed, benchmarks=indexes,
                 limitations=["same_observation_and_common_baseline_required",
+                             "old_quality_reference_is_only_index_denominator_not_portfolio_anchor",
                              "no_annualization_or_extrapolation_from_short_history",
                              "not_since_model_inception_unless_anchor_matches_inception",
                              "portfolio_dividends_splits_tax_actual_margin_and_extra_slippage_not_complete",
