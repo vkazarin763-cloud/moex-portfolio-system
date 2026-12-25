@@ -15,13 +15,13 @@ jobs:
   ocr:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 22
+    timeout-minutes: 26
     env:
       OMP_THREAD_LIMIT: '1'
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 818e6a0f638b58c76ebba2cedf3c1fddec89201b
+          ref: 57ac910c8c9734b0a0e8bfc81a3ce4ad9c5e1131
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -106,6 +106,22 @@ jobs:
         with:
           path: forecast-results
           key: portfolio-forecast-v1-818e6a0-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: bank-results
+          key: portfolio-bank-v1-57ac910-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-bank-v1-57ac910-
+      - name: Sber historical bank inputs (read only, isolated)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          python -m portfolio_engine.fundamentals.bank_financial_inputs --state financial-state/progress.json --as-of "$(TZ=Europe/Moscow date +%F)" --output bank-financial-inputs.json --cache bank-results
+      - uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: bank-results
+          key: portfolio-bank-v1-57ac910-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-filing-diagnostics
@@ -114,6 +130,7 @@ jobs:
             portfolio-ocr-review.json
             grid-valuation-inputs.json
             grid-cashflow-forecast.json
+            bank-financial-inputs.json
             financial-state-sha.txt
             portfolio-source-run.txt
           if-no-files-found: error
