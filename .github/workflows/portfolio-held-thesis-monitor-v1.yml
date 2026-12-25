@@ -1,0 +1,58 @@
+name: Held longitudinal thesis research
+on:
+  push:
+    branches: [research/portfolio-held-thesis-monitor-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: 51809195444
+          github-token: ${{ github.token }}
+          path: paper
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-held-reporting-basis
+          run-id: 51840673625
+          github-token: ${{ github.token }}
+          path: prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: held-thesis-audit
+          run-id: 51842545486
+          github-token: ${{ github.token }}
+          path: prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-five-improvements
+          run-id: 51842954976
+          github-token: ${{ github.token }}
+          path: current
+      - name: Baseline, real dated artifact comparison and exact duplicate
+        run: |
+          python -m portfolio_engine.fundamentals.held_thesis_change_monitor --ledger prior/held-evidence-ledger-reviewed.json --thesis prior/held-thesis-audit.json --news paper/experimental-held-news.json --reviewed-at 2026-12-25T20:19:53+00:00 --output baseline.json
+          python -m portfolio_engine.fundamentals.held_thesis_change_monitor --ledger current/held-evidence-ledger-reviewed.json --thesis current/held-thesis-audit.json --news paper/experimental-held-news.json --reviewed-at 2026-12-25T20:25:30+00:00 --previous baseline.json --output held-thesis-change-monitor.json
+          python -m portfolio_engine.fundamentals.held_thesis_change_monitor --ledger current/held-evidence-ledger-reviewed.json --thesis current/held-thesis-audit.json --news paper/experimental-held-news.json --reviewed-at 2026-12-25T20:25:31+00:00 --previous held-thesis-change-monitor.json --output duplicate.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: held-thesis-change-monitor
+          path: |
+            baseline.json
+            held-thesis-change-monitor.json
+            duplicate.json
+          if-no-files-found: error
+          retention-days: 7
