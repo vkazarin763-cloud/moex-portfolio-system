@@ -1,0 +1,58 @@
+name: Portfolio held financial sector research
+on:
+  push:
+    branches: [research/portfolio-held-financial-sector-v1]
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_THREAD_LIMIT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0bba966d04938625055be25c68568f56fac7f46b
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - name: Pinned OCR model
+        run: |
+          command -v pdftoppm && command -v tesseract && command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr)
+          mkdir -p "$RUNNER_TEMP/tessdata"
+          curl -fLsS --max-time 30 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/rus.traineddata -o "$RUNNER_TEMP/tessdata/rus.traineddata"
+          echo "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225  $RUNNER_TEMP/tessdata/rus.traineddata" | sha256sum -c -
+      - name: Reconcile seven financial-sector reports
+        run: |
+          python -m portfolio_engine.fundamentals.held_financial_sector --state financial-state/progress.json --as-of 2026-12-25 --data "$RUNNER_TEMP/tessdata" --output held-financial-sector.json --cache "$RUNNER_TEMP/held-financial-sector"
+          python - <<'PY'
+          import json
+          from decimal import Decimal as D
+          r=json.load(open('held-financial-sector.json'))
+          assert r['research_only'] and not r['trading_enabled'] and r['verified_valuations']==0
+          assert len(r['documents'])==7 and all(d['status']=='historical_financial_inputs' for d in r['documents'])
+          assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] for x in r['documents']+r['issuers'])
+          rows={x['ticker']:x for x in r['issuers']}
+          assert D(rows['DOMRF']['historical_ttm_rub_million']['owner_profit'])==D(112690)
+          assert D(rows['MBNK']['fields_rub_million']['cbr_bank_n1_0_pct'][0])==D('12.07')
+          assert D(rows['MBNK']['fields_rub_million']['group_profit'][1])==D(9466)
+          assert D(rows['T']['fields_rub_million']['owner_profit'][0])==D(145200)
+          assert D(rows['VTBR']['fields_rub_million']['cbr_group_n20_0_pct'][0])==D('10.7')
+          assert D(rows['SFIN']['fields_rub_million']['owner_profit'][0])==D('-2961.471')
+          assert D(rows['MGKL']['fields_rub_million']['owner_profit'][0])==D('553.335')
+          print('VERIFIED FINANCIAL INPUTS',[(k,v['period']) for k,v in rows.items()])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-held-financial-sector
+          path: held-financial-sector.json
+          retention-days: 7

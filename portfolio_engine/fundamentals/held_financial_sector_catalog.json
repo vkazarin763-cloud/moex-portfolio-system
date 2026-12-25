@@ -1,0 +1,903 @@
+[
+  {
+    "identity": "дом.рф",
+    "period": "2025-12-31",
+    "scale": 6,
+    "native": {
+      "assets": {
+        "page": 8,
+        "label": "Итого активы",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "liabilities": {
+        "page": 8,
+        "label": "Итого обязательства",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "owner_equity": {
+        "page": 8,
+        "label": "ПАО ДОМ.РФ",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "minority_equity": {
+        "page": 8,
+        "label": "Неконтрольные доли участия",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "total_equity": {
+        "page": 8,
+        "label": "Итого собственные средства",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "loans_net": {
+        "page": 8,
+        "label": "Кредиты клиентам",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "customer_funds": {
+        "page": 8,
+        "label": "Средства клиентов",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "group_profit": {
+        "page": 6,
+        "label": "Чистая прибыль",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "owner_profit": {
+        "page": 6,
+        "label": "Акционеров ПАО ДОМ.РФ",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "minority_profit": {
+        "page": 6,
+        "label": "Неконтрольные доли участия",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "net_interest": {
+        "page": 6,
+        "label": "Чистые процентные доходы",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "fee_income": {
+        "page": 6,
+        "label": "Комиссионные доходы",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "fee_cost": {
+        "page": 6,
+        "label": "Комиссионные расходы",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      }
+    },
+    "key": "fy/INN:7729355614/2025/1912126",
+    "ticker": "DOMRF",
+    "issuer": "INN:7729355614",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912126",
+    "raw_sha256": "f3d21464255a0e36134bb90652c7e49f7103d3c3c0608ff2a5b2e87f66fdc707",
+    "pdf_sha256": "b0aabace375f1bb40859b96d49c299297bcfde29253031bdc0409f1c920b20de",
+    "id": "1912126"
+  },
+  {
+    "identity": "дом.рф",
+    "period": "2026-09-30",
+    "scale": 6,
+    "native": {
+      "assets": {
+        "page": 7,
+        "label": "Итого активы",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "liabilities": {
+        "page": 7,
+        "label": "Итого обязательства",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "owner_equity": {
+        "page": 7,
+        "label": "ПАО ДОМ.РФ",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "minority_equity": {
+        "page": 7,
+        "label": "Неконтрольные доли участия",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "total_equity": {
+        "page": 7,
+        "label": "Итого собственные средства",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "loans_net": {
+        "page": 7,
+        "label": "Кредиты клиентам",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "customer_funds": {
+        "page": 7,
+        "label": "Средства клиентов",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "group_profit": {
+        "page": 5,
+        "label": "Чистая прибыль",
+        "n": 4,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "owner_profit": {
+        "page": 5,
+        "label": "Акционеров ПАО ДОМ.РФ",
+        "n": 4,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "minority_profit": {
+        "page": 5,
+        "label": "Неконтрольные доли участия",
+        "n": 4,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "net_interest": {
+        "page": 5,
+        "label": "Чистые процентные доходы",
+        "n": 4,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "fee_income": {
+        "page": 5,
+        "label": "Комиссионные доходы",
+        "n": 4,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "fee_cost": {
+        "page": 5,
+        "label": "Комиссионные расходы",
+        "n": 4,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      }
+    },
+    "key": "interim/1948604",
+    "ticker": "DOMRF",
+    "issuer": "INN:7729355614",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948604",
+    "raw_sha256": "19e2d29ab440f3f9e076675f639f430ee497388ca497ad0f5b2821e56cdba0d9",
+    "pdf_sha256": "e7180633f4f7f8d78d2e2f66d897d0eb3f69651b00067080c2c98a08322e88ed",
+    "id": "1948604"
+  },
+  {
+    "identity": "мтс-банк",
+    "period": "2026-09-30",
+    "scale": 6,
+    "native": {
+      "regulatory_basic_capital": {
+        "page": 64,
+        "label": "Базовый капитал",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "regulatory_core_capital": {
+        "page": 64,
+        "label": "Основной капитал",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "regulatory_total_capital": {
+        "page": 64,
+        "label": "Собственные средства (капитал)",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      }
+    },
+    "ocr": {
+      "3": {
+        "kind": "profit",
+        "dpi": [
+          260,
+          280
+        ],
+        "bounds": [
+          0.49,
+          0.6,
+          0.72,
+          0.85,
+          0.96
+        ],
+        "rows": {
+          "group_profit": "прибыль за период",
+          "owner_profit": "акционерам материнского банка",
+          "minority_profit": "неконтрольным долям владения"
+        }
+      },
+      "5": {
+        "kind": "balance",
+        "dpi": [
+          200,
+          300
+        ],
+        "bounds": [
+          0.71,
+          0.84,
+          0.96
+        ],
+        "rows": {
+          "assets": "итого активы",
+          "liabilities": "итого обязательства",
+          "owner_equity": "итого капитал, относящийся к акционерам материнского банка",
+          "minority_equity": "неконтрольные доли владения",
+          "total_equity": "итого капитал",
+          "perpetual": "бессрочные облигации"
+        }
+      }
+    },
+    "key": "interim/1950795",
+    "ticker": "MBNK",
+    "issuer": "INN:7702045051",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950795",
+    "raw_sha256": "e472aa6c8ef3423364f00c60afbeb9fb37bb7a53657a5f76bac664a600101d00",
+    "pdf_sha256": "32ac65f8a90f791e37d73370344576623ca845a494f30c43dbcb049f55c1cee6",
+    "id": "1950795"
+  },
+  {
+    "identity": "эсэфай",
+    "period": "2026-06-30",
+    "scale": 3,
+    "native": {
+      "group_profit": {
+        "page": 6,
+        "label": "Чистый (убыток)/прибыль за период",
+        "n": 4,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "owner_profit": {
+        "page": 6,
+        "label": "Акционеров",
+        "n": 4,
+        "indices": [
+          0,
+          1
+        ],
+        "section": "Чистый (убыток)/прибыль, приходящаяся на:",
+        "percent": false
+      },
+      "minority_profit": {
+        "page": 6,
+        "label": "Неконтролирующие доли участия",
+        "n": 4,
+        "indices": [
+          0,
+          1
+        ],
+        "section": "Чистый (убыток)/прибыль, приходящаяся на:",
+        "percent": false
+      },
+      "continuing_profit": {
+        "page": 6,
+        "label": "Чистый (убыток)/прибыль от продолжающейся деятельности",
+        "n": 4,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "discontinued_profit": {
+        "page": 6,
+        "label": "Чистая прибыль/(убыток) от прекращенной деятельности",
+        "n": 4,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "associate_impairment": {
+        "page": 6,
+        "label": "Обесценения инвестиций в ассоциированные компании",
+        "n": 4,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "credit_loss": {
+        "page": 6,
+        "label": "Расходы по ожидаемым кредитным убыткам (ОКУ)",
+        "n": 4,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "owner_equity": {
+        "page": 7,
+        "label": "30 июня 2026 года (неаудировано)",
+        "n": 9,
+        "indices": [
+          6,
+          6
+        ],
+        "section": null,
+        "percent": false
+      },
+      "minority_equity": {
+        "page": 7,
+        "label": "30 июня 2026 года (неаудировано)",
+        "n": 9,
+        "indices": [
+          7,
+          7
+        ],
+        "section": null,
+        "percent": false
+      },
+      "total_equity": {
+        "page": 7,
+        "label": "30 июня 2026 года (неаудировано)",
+        "n": 9,
+        "indices": [
+          8,
+          8
+        ],
+        "section": null,
+        "percent": false
+      },
+      "owner_equity_begin": {
+        "page": 7,
+        "label": "на 1 января 2026 года",
+        "n": 9,
+        "indices": [
+          6,
+          6
+        ],
+        "section": null,
+        "percent": false
+      },
+      "minority_equity_begin": {
+        "page": 7,
+        "label": "на 1 января 2026 года",
+        "n": 9,
+        "indices": [
+          7,
+          7
+        ],
+        "section": null,
+        "percent": false
+      },
+      "total_equity_begin": {
+        "page": 7,
+        "label": "на 1 января 2026 года",
+        "n": 9,
+        "indices": [
+          8,
+          8
+        ],
+        "section": null,
+        "percent": false
+      }
+    },
+    "key": "interim/1943471",
+    "ticker": "SFIN",
+    "issuer": "INN:6164077483",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943471",
+    "raw_sha256": "27ddb979de722e8669b8d389296b04b414252e17ad7f3a27c198a5dda6b0104f",
+    "pdf_sha256": "b650d3f3b4d2ffb70aa87dfb87160732d71002f8eba734fefd7d307dcef8f866",
+    "id": "1943471"
+  },
+  {
+    "identity": "т-технологии",
+    "period": "2026-09-30",
+    "scale": 9,
+    "native": {
+      "group_profit": {
+        "page": 5,
+        "label": "ПРИБЫЛЬ ЗА ПЕРИОД",
+        "n": 4,
+        "indices": [
+          0,
+          2
+        ],
+        "section": null,
+        "percent": false
+      },
+      "owner_profit": {
+        "page": 5,
+        "label": "- Акционеров Компании",
+        "n": 4,
+        "indices": [
+          0,
+          2
+        ],
+        "section": "Прибыль/(убыток), приходящийся на:",
+        "percent": false
+      },
+      "minority_profit": {
+        "page": 5,
+        "label": "- Неконтролирующую долю участия",
+        "n": 4,
+        "indices": [
+          0,
+          2
+        ],
+        "section": "Прибыль/(убыток), приходящийся на:",
+        "percent": false
+      },
+      "assets": {
+        "page": 6,
+        "label": "ИТОГО АКТИВЫ",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "liabilities": {
+        "page": 6,
+        "label": "ИТОГО ОБЯЗАТЕЛЬСТВА",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "owner_equity": {
+        "page": 6,
+        "label": "Итого капитал, относящийся к Акционерам Компании",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "minority_equity": {
+        "page": 6,
+        "label": "Неконтролирующая доля участия",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "total_equity": {
+        "page": 6,
+        "label": "ИТОГО КАПИТАЛ",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "basel_cet1": {
+        "page": 80,
+        "label": "Базовый собственный капитал 1-го уровня (CET1)",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "basel_total_capital": {
+        "page": 80,
+        "label": "Итого Капитал",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      },
+      "basel_rwa": {
+        "page": 80,
+        "label": "Итого активы, взвешенные с учетом риска (RWA)",
+        "n": 2,
+        "indices": [
+          0,
+          1
+        ],
+        "section": null,
+        "percent": false
+      }
+    },
+    "ticker": "T",
+    "issuer": "INN:2540283195",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949653",
+    "raw_sha256": "34f868b94ab385b1793d502e4703437652aa43edace52ec44b5255c0a4453714",
+    "pdf_sha256": "cdfb2f77f78cc6d8d658c1ddc43921a639b7d6a7a80778fa0fafd2e1f86a67d5",
+    "posted": "2026-11-10",
+    "id": "1949653"
+  },
+  {
+    "identity": "банк втб",
+    "period": "2026-06-30",
+    "scale": 9,
+    "native": {
+      "group_profit": {
+        "page": 5,
+        "label": "Чистая прибыль",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "section": null,
+        "percent": true
+      },
+      "owner_profit": {
+        "page": 5,
+        "label": "Акционеров материнского банка",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "section": null,
+        "percent": true
+      },
+      "minority_profit": {
+        "page": 5,
+        "label": "Неконтрольные доли участия",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "section": null,
+        "percent": true
+      },
+      "net_interest": {
+        "page": 5,
+        "label": "Чистые процентные доходы",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "section": null,
+        "percent": true
+      },
+      "net_fees": {
+        "page": 5,
+        "label": "Чистые комиссионные доходы",
+        "n": 4,
+        "indices": [
+          2,
+          3
+        ],
+        "section": null,
+        "percent": true
+      },
+      "owner_equity": {
+        "page": 8,
+        "label": "На 30 июня 2026 г.",
+        "n": 9,
+        "indices": [
+          6,
+          6
+        ],
+        "section": null,
+        "percent": false
+      },
+      "minority_equity": {
+        "page": 8,
+        "label": "На 30 июня 2026 г.",
+        "n": 9,
+        "indices": [
+          7,
+          7
+        ],
+        "section": null,
+        "percent": false
+      },
+      "total_equity": {
+        "page": 8,
+        "label": "На 30 июня 2026 г.",
+        "n": 9,
+        "indices": [
+          8,
+          8
+        ],
+        "section": null,
+        "percent": false
+      },
+      "owner_equity_begin": {
+        "page": 8,
+        "label": "На 1 января 2026 г.",
+        "n": 9,
+        "indices": [
+          6,
+          6
+        ],
+        "section": null,
+        "percent": false
+      },
+      "minority_equity_begin": {
+        "page": 8,
+        "label": "На 1 января 2026 г.",
+        "n": 9,
+        "indices": [
+          7,
+          7
+        ],
+        "section": null,
+        "percent": false
+      },
+      "total_equity_begin": {
+        "page": 8,
+        "label": "На 1 января 2026 г.",
+        "n": 9,
+        "indices": [
+          8,
+          8
+        ],
+        "section": null,
+        "percent": false
+      },
+      "perpetual": {
+        "page": 8,
+        "label": "На 30 июня 2026 г.",
+        "n": 9,
+        "indices": [
+          2,
+          2
+        ],
+        "section": null,
+        "percent": false
+      },
+      "perpetual_begin": {
+        "page": 8,
+        "label": "На 1 января 2026 г.",
+        "n": 9,
+        "indices": [
+          2,
+          2
+        ],
+        "section": null,
+        "percent": false
+      }
+    },
+    "ticker": "VTBR",
+    "issuer": "INN:7702070139",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1940008",
+    "raw_sha256": "792ee8fdb76b78b175b5b9ecebf09a8b513a3e0d824b136568be24fdb79b6153",
+    "pdf_sha256": "2f05e896cab2c8e2818580aae6610643664b457c212ce0b832f592bdba79f7e9",
+    "posted": "2026-07-28",
+    "id": "1940008"
+  },
+  {
+    "identity": "мгкл",
+    "period": "2026-06-30",
+    "scale": 3,
+    "ocr": {
+      "5": {
+        "kind": "balance",
+        "dpi": [
+          200,
+          300
+        ],
+        "bounds": [
+          0.7,
+          0.84,
+          0.96
+        ],
+        "rows": {
+          "assets": "итого активов",
+          "liabilities": "итого обязательств",
+          "equity_pair": "итого капитал",
+          "minority_equity": "доля неконтролирующих акционеров"
+        }
+      },
+      "6": {
+        "kind": "profit",
+        "dpi": [
+          260,
+          280
+        ],
+        "bounds": [
+          0.65,
+          0.78,
+          0.94
+        ],
+        "rows": {
+          "revenue": "выручка",
+          "group_profit": "итого чистая прибыль (убыток)",
+          "owner_profit": "итого чистая и совокупная прибыль (убыток) на долю акционеров",
+          "minority_profit": "на долю меньшинства"
+        }
+      }
+    },
+    "key": "interim/1943236",
+    "ticker": "MGKL",
+    "issuer": "INN:7707600245",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943236",
+    "raw_sha256": "537690c0fc0b314eb937abb9f1bc76c288b69128af39c1e996f19641d2bdbd19",
+    "pdf_sha256": "8a4170ec5dcd27d98c95fe651d053ed89ff5c6367d344dd0e0c50a051eb61d8b",
+    "id": "1943236"
+  }
+]
