@@ -17,7 +17,7 @@ FILES={
  'fresh':'fresh-primary-sources.json','primary':'held-primary-source-pilot.json',
  'cash':'held-cash-bridge.json','large':'large-issuer-cash-debt.json',
  'financial':'held-financial-sector.json','grid_cash':'grid-cashflow-forecast.json',
- 'grid_balance':'grid-valuation-inputs.json','ocr':'portfolio-ocr-review.json','priority':'priority-corporate-cash.json'}
+ 'grid_balance':'grid-valuation-inputs.json','ocr':'portfolio-ocr-review.json','priority':'priority-corporate-cash.json','remaining':'remaining-corporate-sources.json'}
 CATALOGS={'fresh':'fresh_primary_catalog_2026_12_25.json','cash':'held_cash_bridge_catalog_2026_12_25.json',
  'large':'large_issuer_cash_debt_catalog.json','financial':'held_financial_sector_catalog.json','priority':'priority_corporate_catalog.json'}
 CURRENT={'cash':'historical_primary_rows','large':'historical_primary_rows','financial':'historical_financial_inputs'}
@@ -76,6 +76,28 @@ def stamp(kind,period,refs,fields,unit,ttm=None,status=None,limitations=None):
 
 def rows_from(name,data,state,coverage):
     pairs=[]
+    if name=='remaining':
+        specs={s['ticker']:s for s in json.loads((HERE/'remaining_corporate_catalog.json').read_text())}
+        seen=set()
+        for d in data['rows']:
+            if d.get('status')=='blocked':continue
+            t=d['ticker'];s=specs[t]
+            if t in seen:raise ValueError('duplicate current document')
+            seen.add(t);verify_pinned(d,s)
+            a=source_ref(state,s['key'],s['issuer'],t)
+            if any(a[k]!=s[k] for k in ('period','url','raw_sha256','pdf_sha256')):raise ValueError('state revision conflict')
+            if d['currency']!=s['currency'] or d['basis']!=s['basis'] or d['status']!='historical_'+s['basis']:raise ValueError('presentation currency or scope')
+            fields=verify_numeric(d['fields_million'])
+            if not set(s['fields'])<=set(fields) or any(not isinstance(v,list) or len(v)!=2 for v in fields.values()):raise ValueError('missing current/prior row')
+            vals={k:[num(x) for x in v] for k,v in fields.items()}
+            if 'cfo' in vals:
+                p=vals.get('purchases') or [a+b for a,b in zip(vals['ppe'],vals['intangibles'])]
+                if vals['cfo_less_reported_purchases']!=[a+b for a,b in zip(vals['cfo'],p)]:raise ValueError('cash bridge')
+            if t=='RNFT':
+                if vals['potentially_callable_debt']!=[D(114428),D(42509)] or vals['short_debt_if_reclassified']!=[a+b for a,b in zip(vals['short_debt'],vals['potentially_callable_debt'])] or vals['long_debt_if_reclassified']!=[a-b for a,b in zip(vals['long_debt'],vals['potentially_callable_debt'])]:raise ValueError('qualified debt reclassification')
+            kind={'results_excerpt':'limited_scope_historical','native_rows':'primary_historical','qualified_rows':'qualified_historical'}[s['basis']]
+            pairs.append((d['issuer'],t,stamp(kind,d['period'],[a],fields,s['currency']+' million',status=d['status'],limitations=s['limitations'])))
+        return pairs
     if name in CATALOGS:
         specs=json.loads((HERE/CATALOGS[name]).read_text())
         by_key={(s['ticker'],s['period']):s for s in specs}

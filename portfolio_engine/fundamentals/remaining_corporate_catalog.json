@@ -1,0 +1,230 @@
+[
+  {
+    "ticker": "ELFV",
+    "key": "interim/1949775",
+    "issuer": "INN:6671156423",
+    "period": "2026-09-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949775",
+    "raw_sha256": "ab842c7a4aa9928492f30de526b41d57641b561184934cf026c1bd0e296ef379",
+    "pdf_sha256": "ae22bf43572fa855c0464ec7ffa3030402df4ecd801af47391766cc90010f83b",
+    "currency": "RUB",
+    "scale": 3,
+    "basis": "results_excerpt",
+    "identity_pages": [
+      1,
+      2
+    ],
+    "identity": [
+      "ЭЛ5-Энерго",
+      "Неаудированные финансовые результаты",
+      "за 9 месяцев 2026 года"
+    ],
+    "fields": {
+      "assets": [
+        1,
+        "Итого активы"
+      ],
+      "group_equity": [
+        1,
+        "Всего капитала"
+      ],
+      "cash": [
+        1,
+        "Денежные средства и их эквиваленты"
+      ],
+      "revenue": [
+        2,
+        "Выручка"
+      ],
+      "operating_profit": [
+        2,
+        "Прибыль от операционной деятельности"
+      ],
+      "profit": [
+        2,
+        "(Убыток)/Прибыль за отчетный период"
+      ]
+    },
+    "limitations": [
+      "three-page unaudited results excerpt, no current cashflow statement; balance expansion requires perimeter review"
+    ]
+  },
+  {
+    "ticker": "SELG",
+    "key": "interim/1950998",
+    "issuer": "INN:1402047184",
+    "period": "2026-09-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950998",
+    "raw_sha256": "ac1498edc423a2c2a8ab0ddd97d945994db1bbc034475d4086a8bc035c582d7c",
+    "pdf_sha256": "78caf5e18be2f4acf27193cef312a302e6a8f9a8a1c3d780107ab7ae2d2c4c1b",
+    "currency": "RUB",
+    "scale": 3,
+    "basis": "native_rows",
+    "identity_pages": [
+      1,
+      2,
+      9
+    ],
+    "identity": [
+      "Селигдар",
+      "консолидированная финансовая отчетность",
+      "30 сентября 2026 года",
+      "МСФО"
+    ],
+    "fields": {
+      "cfo": [
+        9,
+        "Денежный поток от операционной деятельности"
+      ],
+      "purchases": [
+        9,
+        "Приобретение основных средств и НМА"
+      ],
+      "capitalized_interest": [
+        9,
+        "Капитализированные проценты уплаченные"
+      ],
+      "pretax_profit": [
+        9,
+        "Прибыль/(убыток) до налогообложения"
+      ]
+    },
+    "limitations": [
+      "only native cashflow page; scanned balance/income pages still unverified; loan flows and financing must not be conflated with recurring FCF"
+    ]
+  },
+  {
+    "ticker": "ENPG",
+    "key": "interim/1942641",
+    "issuer": "INN:3906382033",
+    "period": "2026-06-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942641",
+    "raw_sha256": "f76fb65bb508889b0fb5330ddda504893ae8365cf87ae311ed337ea64b32c72b",
+    "pdf_sha256": "38d1b25a768116608179737771d93a15aa9c5b8f6f42f132f0e2820a3b4296b8",
+    "currency": "USD",
+    "scale": 6,
+    "basis": "native_rows",
+    "identity_pages": [
+      1,
+      2,
+      6
+    ],
+    "identity": [
+      "ЭН+ ГРУП",
+      "Консолидированная промежуточная",
+      "30 июня 2026 г."
+    ],
+    "fields": {
+      "revenue": [
+        6,
+        "Выручка"
+      ],
+      "gross_profit": [
+        6,
+        "Валовая прибыль"
+      ],
+      "assets": [
+        8,
+        "Итого активов"
+      ],
+      "group_equity": [
+        8,
+        "Итого собственного капитала"
+      ],
+      "cash": [
+        8,
+        "Денежные средства и их эквиваленты"
+      ],
+      "cfo": [
+        9,
+        "Денежные потоки от операционной деятельности"
+      ],
+      "ppe": [
+        9,
+        "Приобретение основных средств"
+      ],
+      "intangibles": [
+        9,
+        "Приобретение нематериальных активов"
+      ],
+      "financing_interest": [
+        10,
+        "Проценты уплаченные"
+      ]
+    },
+    "limitations": [
+      "USD presentation currency, no RUB conversion; mixed energy/metals/associates, NCI and financing interest require separate normalization"
+    ],
+    "sections": {
+      "cfo": [
+        "Налог на прибыль уплаченный",
+        "Инвестиционная деятельность"
+      ]
+    }
+  },
+  {
+    "ticker": "RNFT",
+    "key": "interim/1943001",
+    "issuer": "INN:7717133960",
+    "period": "2026-06-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943001",
+    "raw_sha256": "b084c70b8fe0b55cb9c2a8b6421edce4b1240c6d5c16c13d774e659bd03b3e94",
+    "pdf_sha256": "581ba439a235daac89dd26abd1a9496f4c139623d19c935dbb21a7279ac7378d",
+    "currency": "RUB",
+    "scale": 6,
+    "basis": "qualified_rows",
+    "identity_pages": [
+      1,
+      2,
+      3,
+      6
+    ],
+    "identity": [
+      "РуссНефть",
+      "30 июня 2026 года",
+      "консолидированная финансовая отчетность",
+      "Основание для вывода с оговоркой"
+    ],
+    "fields": {
+      "assets": [
+        6,
+        "Итого активы"
+      ],
+      "group_equity": [
+        6,
+        "Итого капитал"
+      ],
+      "cash": [
+        6,
+        "Денежные средства и их эквиваленты"
+      ],
+      "long_debt": [
+        6,
+        "Долгосрочные кредиты и займы"
+      ],
+      "short_debt": [
+        6,
+        "Краткосрочные кредиты и займы"
+      ],
+      "cfo": [
+        8,
+        "Чистые денежные средства − операционная деятельность"
+      ],
+      "purchases": [
+        8,
+        "Приобретение основных средств и прочих внеоборотных активов"
+      ],
+      "financing_interest": [
+        8,
+        "Проценты уплаченные"
+      ],
+      "lease_principal": [
+        8,
+        "Погашение обязательств по аренде"
+      ]
+    },
+    "limitations": [
+      "qualified review: covenant breaches mean 114428m RUB potentially callable at 30 June 2026; reclassification scenario not actual acceleration; current earnings page scanned, no normalized forecast"
+    ]
+  }
+]
