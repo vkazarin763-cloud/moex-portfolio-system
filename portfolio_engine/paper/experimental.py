@@ -414,7 +414,8 @@ def cycle(previous, preflight, quotes, selection, now):
         b["max_drawdown"]=str(min(D(b["max_drawdown"]),equity/D(b["peak"])-1))
     free=available_cash()
     b.update(last=now.isoformat(),equity=str(equity),unrealized=str(unrealized),net_realized=str(net),
-             drawdown=str(equity/D(b["peak"])-1),performance=str(equity/D(b["initial"])-1),
+             drawdown=str(min(D(0),equity/D(b["peak"])-1)),drawdown_provisional=bool(stale),
+             performance=str(equity/D(b["initial"])-1),
              turnover_ratio=str(D(b["turnover"])/D(b["initial"])),valuation_complete=not stale,
              stale_marks=stale,delayed_long_marks=sorted(t for t,p in b["positions"].items() if p.get("mark_quality")=="valuation_only"),indicative=True,available_cash=str(free),short_liability=str(short_liability()),
              short_reserved_cash=str(reserved_cash()),stale_short_extra_reserve=str(reserved_cash()-2*short_liability()),reserve_deficit=free<0,

@@ -40,6 +40,13 @@ class AuditTests(unittest.TestCase):
     def test_minimum_exchange(self):
         self.assertEqual(exchange_est(D(".01")),D(".02"))
 
+    def test_old_provisional_positive_drawdown_is_not_reported_as_gain(self):
+        p,j=fixture()
+        p["book"]["drawdown"]=".0028"
+        r=audit(p,j)
+        self.assertEqual(D(r["risk"]["current_drawdown_pct"]),D(0))
+        self.assertTrue(r["risk"]["drawdown_provisional"])
+
     def test_no_double_count(self):
         p,j=fixture();p["book"]["exchange"]="10"
         self.assertEqual(D(audit(p,j)["costs"]["additional_exchange"]),0)

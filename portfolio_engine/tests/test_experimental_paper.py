@@ -143,6 +143,19 @@ class PilotTests(unittest.TestCase):
             with self.subTest(rows=rows,choice=choice),self.assertRaises(ValueError):
                 cycle(initial(D("100000")),envelope(rows=rows),quotes(),choice,NOW)
 
+    def test_incomplete_valuation_does_not_create_positive_drawdown(self):
+        names=["TEST","NEXT"]
+        rows=[gate(ticker=t,issuer_key=t) for t in names]
+        q=envelope(quotes={t:dict(timestamp=NOW.isoformat(),bid="99.9",ask="100") for t in names})
+        b,_=cycle(initial(D("100000")),envelope(rows=rows),q,
+                  dict(open=[dict(ITEM,ticker=t) for t in names],close=[]),NOW)
+        later=NOW+timedelta(minutes=1)
+        result,_=cycle(b,envelope(rows=rows),quotes(later,"105","105.1"),WAIT,later)
+        self.assertFalse(result["valuation_complete"])
+        self.assertTrue(result["drawdown_provisional"])
+        self.assertEqual(D(result["drawdown"]),D(0))
+        self.assertEqual(result["peak"],b["peak"])
+
     def test_invalid_selection_and_real_flag(self):
         batch=[dict(ticker="TEST",open_candidate=False,held=False)]
         with self.assertRaises(ValueError):
