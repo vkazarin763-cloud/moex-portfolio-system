@@ -91,11 +91,11 @@ def rows_from(name,data,state,coverage):
             if not set(s['fields'])<=set(fields) or any(not isinstance(v,list) or len(v)!=2 for v in fields.values()):raise ValueError('missing current/prior row')
             vals={k:[num(x) for x in v] for k,v in fields.items()}
             if 'cfo' in vals:
-                p=vals.get('purchases') or [a+b for a,b in zip(vals['ppe'],vals['intangibles'])]
+                p=vals.get('purchases') or [a+b+c for a,b,c in zip(vals['ppe'],vals['intangibles'],vals.get('creation_intangibles',[D(0),D(0)]))]
                 if vals['cfo_less_reported_purchases']!=[a+b for a,b in zip(vals['cfo'],p)]:raise ValueError('cash bridge')
             if t=='RNFT':
                 if vals['potentially_callable_debt']!=[D(114428),D(42509)] or vals['short_debt_if_reclassified']!=[a+b for a,b in zip(vals['short_debt'],vals['potentially_callable_debt'])] or vals['long_debt_if_reclassified']!=[a-b for a,b in zip(vals['long_debt'],vals['potentially_callable_debt'])]:raise ValueError('qualified debt reclassification')
-            kind={'results_excerpt':'limited_scope_historical','native_rows':'primary_historical','reviewed_scan_rows':'primary_historical','qualified_rows':'qualified_historical'}[s['basis']]
+            kind={'results_excerpt':'limited_scope_historical','summary_rows':'limited_scope_historical','native_rows':'primary_historical','reviewed_scan_rows':'primary_historical','qualified_rows':'qualified_historical'}[s['basis']]
             pairs.append((d['issuer'],t,stamp(kind,d['period'],[a],fields,s['currency']+' million',status=d['status'],limitations=s['limitations'])))
         return pairs
     if name in CATALOGS:

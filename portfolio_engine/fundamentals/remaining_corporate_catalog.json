@@ -368,5 +368,320 @@
     "limitations": [
       "exact scanned page 7 visual review corrected prior CFO OCR 190296 to 790296 thousand RUB; both periods reconcile from operating subtotal, tax and interest; no annual bridge"
     ]
+  },
+  {
+    "ticker": "HNFG",
+    "key": "interim/1942980",
+    "issuer": "INN:5047265516",
+    "period": "2026-06-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942980",
+    "raw_sha256": "6aed5b71b44eb80d14a9ab1cfb61f339635dee280ca5b1cc2f96695181ed0917",
+    "pdf_sha256": "90450b472a7169edf865188a161d4dd4e9eb5b892e4defba2bc67b53e7fcf82a",
+    "currency": "RUB",
+    "scale": 3,
+    "basis": "native_rows",
+    "identity_pages": [
+      1,
+      6,
+      7
+    ],
+    "identity": [
+      "ХЭНДЕРСОН ФЭШН ГРУПП",
+      "консолидированный отчет",
+      "30 июня 2026 г."
+    ],
+    "fields": {
+      "revenue": [
+        6,
+        "Выручка"
+      ],
+      "operating_profit": [
+        6,
+        "Операционная прибыль"
+      ],
+      "profit": [
+        6,
+        "Прибыль за период"
+      ],
+      "cfo": [
+        7,
+        "Чистое поступление денежных средств по операционной",
+        "деятельности"
+      ],
+      "ppe": [
+        7,
+        "Приобретение основных средств"
+      ],
+      "intangibles": [
+        7,
+        "Приобретение нематериальных активов"
+      ],
+      "lease_principal": [
+        7,
+        "Платежи в счет основной суммы обязательств по аренде"
+      ],
+      "cash_interest_paid": [
+        7,
+        "Проценты уплаченные"
+      ]
+    },
+    "limitations": [
+      "interim native cashflow and earnings, balance scanned; CFO already includes interest; cash lease principal separate, no annual bridge"
+    ]
+  },
+  {
+    "ticker": "ASTR",
+    "key": "interim/1951169",
+    "issuer": "INN:7726476459",
+    "period": "2026-09-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951169",
+    "raw_sha256": "bd63a425bd071acb4149f40ae450241d1a50d4d3c4d85c44f7b9675a0c6c6263",
+    "pdf_sha256": "d3271b0d682f6adf6a73055a6ee2048ae755ecb7545e4b2002ca8a78e446c747",
+    "currency": "RUB",
+    "scale": 3,
+    "basis": "native_rows",
+    "identity_pages": [
+      1,
+      6
+    ],
+    "identity": [
+      "Группа Астра",
+      "консолидированная финансовая отчетность",
+      "30 сентября 2026 года"
+    ],
+    "fields": {
+      "pretax_profit": [
+        6,
+        "Прибыль до налогообложения"
+      ],
+      "cfo": [
+        6,
+        "Чистая сумма денежных средств, поступивших от операционной",
+        "деятельности"
+      ],
+      "ppe": [
+        6,
+        "Приобретение основных средств"
+      ],
+      "intangibles": [
+        6,
+        "Приобретение нематериальных активов"
+      ],
+      "creation_intangibles": [
+        6,
+        "Создание нематериальных активов"
+      ],
+      "lease_principal": [
+        6,
+        "Платежи по обязательствам по аренде"
+      ],
+      "acquisitions": [
+        6,
+        "Приобретение дочерних компаний, за вычетом полученных денежных средств"
+      ]
+    },
+    "limitations": [
+      "explicit separate capitalized intangible creation included in cash purchases; equity-based compensation and acquisitions require normalization; nine-month unaudited"
+    ]
+  },
+  {
+    "ticker": "BTBR",
+    "key": "interim/1942820",
+    "issuer": "INN:9718151838",
+    "period": "2026-06-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942820",
+    "raw_sha256": "42c6cf8e637a1a5c6cf913a1bd826a4a720b382ea6558172caa39248840d75ef",
+    "pdf_sha256": "449cdbf87c3c152aeb57c7cc6fb2ca407afcde7ab9c21e1446d2f67bf80be4ad",
+    "currency": "RUB",
+    "scale": 3,
+    "basis": "summary_rows",
+    "identity_pages": [
+      1,
+      3,
+      14,
+      18
+    ],
+    "identity": [
+      "B2B-РТС",
+      "обобщенной промежуточной",
+      "30 июня 2026 г."
+    ],
+    "fields": {
+      "revenue": [
+        18,
+        "Итого выручка"
+      ],
+      "cash": [
+        14,
+        "Итого денежные средства и их эквиваленты"
+      ],
+      "dividend_payable_reported": [
+        18,
+        "Обязательство по выплате дивидендов"
+      ]
+    },
+    "limitations": [
+      "issuer summary disclosure; native note rows only, no current cashflow reconciliation; dividend payable balance is not portfolio entitlement or actual receipts"
+    ]
+  },
+  {
+    "ticker": "DATA",
+    "key": "interim/1943520",
+    "issuer": "INN:9717163245",
+    "period": "2026-06-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943520",
+    "raw_sha256": "4b7844520bb24de50befa56b491691de27097974f14cdf43798507875677aef1",
+    "pdf_sha256": "6040710921bff7260756d9931c4f5b7ff45014d2a1d219e6181434896cafa704",
+    "currency": "RUB",
+    "scale": 3,
+    "basis": "native_rows",
+    "identity_pages": [
+      1,
+      5,
+      7,
+      10
+    ],
+    "identity": [
+      "Группа Аренадата",
+      "консолидированный отчет",
+      "30 июня 2026 г."
+    ],
+    "fields": {
+      "revenue": [
+        5,
+        "Выручка по договорам с покупателями"
+      ],
+      "operating_profit": [
+        5,
+        "Операционный убыток"
+      ],
+      "profit": [
+        5,
+        "Убыток за период"
+      ],
+      "assets": [
+        7,
+        "Итого активы"
+      ],
+      "cfo": [
+        10,
+        "Чистые денежные потоки, полученные от",
+        "операционной деятельности"
+      ],
+      "ppe": [
+        11,
+        "Приобретение основных средств"
+      ],
+      "intangibles": [
+        11,
+        "Приобретение нематериальных активов"
+      ],
+      "lease_principal": [
+        11,
+        "Погашение обязательств по аренде, не включая проценты"
+      ],
+      "acquisitions": [
+        11,
+        "Приобретение дочерней организации, за вычетом полученных",
+        "денежных средств"
+      ]
+    },
+    "continuation": [
+      11
+    ],
+    "limitations": [
+      "CFO includes received and paid interest and working capital movements; acquisition payments separate; interim not normalized; balance liabilities page scanned"
+    ]
+  },
+  {
+    "ticker": "IVAT",
+    "key": "interim/1943398",
+    "issuer": "INN:1683020450",
+    "period": "2026-06-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943398",
+    "raw_sha256": "433c661c4a89e513e051479b7ec72988bcbdfe72ede27ab4916c124c176e812b",
+    "pdf_sha256": "5147fccc7e461e28ef8964f90cfd27da8ced7e348751224d8ebe662fa5966f52",
+    "currency": "RUB",
+    "scale": 3,
+    "basis": "reviewed_scan_rows",
+    "identity": [
+      "ПАО «ИВА»",
+      "стандартами МСФО",
+      "30 июня",
+      "2026 года"
+    ],
+    "fields": {
+      "cfo": [
+        8,
+        "Денежные средства, полученные от"
+      ],
+      "ppe": [
+        8,
+        "Приобретение основных средств"
+      ],
+      "intangibles": [
+        8,
+        "Создание и покупка нематериальных активов"
+      ],
+      "lease_principal": [
+        8,
+        "Платежи по договорам аренды"
+      ]
+    },
+    "scan": {
+      "page": 8,
+      "dpi": [
+        260,
+        300
+      ],
+      "rounding_tolerance_million": "0.001",
+      "tokens": {
+        "cfo": [
+          "Денежные средства, полученные от",
+          "556717",
+          "911285"
+        ],
+        "ppe": [
+          "Приобретение основных средств",
+          "(173534)",
+          "(3979)"
+        ],
+        "intangibles": [
+          "Создание и покупка нематериальных активов",
+          "(756767)",
+          "(969231)"
+        ],
+        "lease_principal": [
+          "Платежи по договорам аренды",
+          "(50100)",
+          "(29060)",
+          "1(50100)(29060)",
+          "15(50100)(29060)"
+        ],
+        "pretax_operating_cash": [
+          "Поступления денежных средств от основной",
+          "670441",
+          "928254"
+        ],
+        "operating_interest": [
+          "Проценты уплаченные",
+          "(46258)",
+          "(34909)"
+        ],
+        "operating_interest_received": [
+          "Проценты полученные",
+          "596",
+          "17940"
+        ],
+        "income_tax_paid": [
+          "Налог на прибыль уплаченный",
+          "(68063)",
+          "-"
+        ]
+      }
+    },
+    "limitations": [
+      "exact scanned cashflow page 8 visual review, two agreeing renders; 1 thousand RUB rounding in current subtotal, preserved reported CFO; explicit IFRS basis assertion on this specific page, full reporting-basis and review caveats remain; lease payment row separate; no annual bridge"
+    ]
   }
 ]

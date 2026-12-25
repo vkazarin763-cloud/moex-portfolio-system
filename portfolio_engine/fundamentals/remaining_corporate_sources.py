@@ -51,7 +51,9 @@ def verify_scanned_text(text,s):
         f[k]=[v*D(10)**(s['scale']-6) for v in vals]
     # PRFN prior CFO OCR repeatedly read 190296 instead of 790296. Exact
     # primary page visually reviewed, arithmetic validates both periods.
-    if f['cfo']!=[a+b+c for a,b,c in zip(f['pretax_operating_cash'],f['operating_interest'],f['income_tax_paid'])]:raise ValueError('scan CFO reconciliation')
+    expected=[sum(v) for v in zip(f['pretax_operating_cash'],f['operating_interest'],f['income_tax_paid'],f.get('operating_interest_received',[D(0),D(0)]))]
+    tolerance=D(str(scan.get('rounding_tolerance_million',0)))
+    if any(abs(a-b)>tolerance for a,b in zip(f['cfo'],expected)):raise ValueError('scan CFO reconciliation')
     return {k:v for k,v in f.items() if k in s['fields']}
 
 def extract(raw,s,data=None):
@@ -66,10 +68,11 @@ def extract(raw,s,data=None):
     pages={n:page(pdf,n) for n in {v[0] for v in s['fields'].values()}}
     for n,p in pages.items():
         valid=units(p,s['scale']) if s['currency']=='RUB' else 'млн долл. сша' in normalized(p)[:800]
-        if not valid:raise ValueError('wrong presentation currency/scale '+str(n))
+        if not valid:
+            if n not in s.get('continuation',[]) or 'продолжение' not in normalized(p)[:400] or not units(page(pdf,n-1),s['scale']):raise ValueError('wrong presentation currency/scale '+str(n))
     out={}
     for k,loc in s['fields'].items():
-        p=pages[loc[0]]
+        p=pages[loc[0]].replace('─','–')
         if k in s.get('sections',{}):
             start,end=s['sections'][k]
             if p.count(start)!=1:raise ValueError('section missing/ambiguous '+k)
@@ -78,15 +81,16 @@ def extract(raw,s,data=None):
                 if p.count(end)!=1:raise ValueError('end section missing/ambiguous '+k)
                 p=p.split(end,1)[0]
         out[k]=read_row(p,loc,s['scale'])
-        if k in ('purchases','ppe','intangibles','financing_interest','capitalized_interest','lease_principal') and any(v>0 for v in out[k]):raise ValueError('payment sign '+k)
+        if k in ('purchases','ppe','intangibles','financing_interest','capitalized_interest','lease_principal','creation_intangibles','acquisitions') and any(v>0 for v in out[k]):raise ValueError('payment sign '+k)
     return combine(out,s,pdf)
 
 def combine(out,s,pdf):
     if 'cfo' in out:
-        p=out.get('purchases') or [a+b for a,b in zip(out['ppe'],out['intangibles'])]
+        p=out.get('purchases') or [a+b+c for a,b,c in zip(out['ppe'],out['intangibles'],out.get('creation_intangibles',[D(0),D(0)]))]
         out['cfo_less_reported_purchases']=[a+b for a,b in zip(out['cfo'],p)]
         adjustments=[out[k] for k in ('capitalized_interest','financing_interest','lease_principal') if k in out]
         if adjustments:out['cfo_less_purchases_and_separate_payments']=[sum(v) for v in zip(out['cfo_less_reported_purchases'],*adjustments)]
+        if 'acquisitions' in out:out['cfo_less_purchases_and_acquisitions']=[a+b for a,b in zip(out['cfo_less_reported_purchases'],out['acquisitions'])]
     if 'short_debt' in out:
         out['borrowings_less_cash']=[a+b-c for a,b,c in zip(out['short_debt'],out['long_debt'],out['cash'])]
     if s['ticker']=='RNFT':
