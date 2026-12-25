@@ -1,0 +1,46 @@
+name: Portfolio bounded held quote research
+on:
+  push:
+    branches: [research/portfolio-bounded-quote-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: 51809195444
+          github-token: ${{ github.token }}
+          path: previous-paper
+      - name: Replay actual archived first observations without live calls
+        run: |
+          python -m portfolio_engine.paper.bounded_quote_collector --root previous-paper --output bounded-quote-retry.json
+          python - <<'PY2'
+          import json
+          r=json.load(open('bounded-quote-retry.json'))
+          s=r['archive_summary']
+          assert r['research_only'] and not r['trading_enabled'] and not r['execution_allowed']
+          assert s['positions']==41 and s['strict_quote_at_cycle']==31
+          assert s['archive_quality_accepted']==39 and s['indicative_coverage_including_archive']==40
+          assert r['planned_retry_requests']==10 and sum(r['endpoint_counts'].values())==10
+          assert r['live_retry_requests']==0 and r['live_recovered_marks'] is None
+          assert all(x['identical_retry_simulation']!='conflict' for x in r['rows'])
+          print('VERIFIED ARCHIVED FIRST QUOTES, NO LIVE RETRY OR EXECUTION')
+          PY2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-bounded-quote-retry
+          path: bounded-quote-retry.json
+          retention-days: 7
