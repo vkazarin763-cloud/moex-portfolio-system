@@ -15,13 +15,13 @@ jobs:
   ocr:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 32
+    timeout-minutes: 38
     env:
       OMP_THREAD_LIMIT: '1'
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4cc85c415c3632489532e9b6d230ade6fee0ff41
+          ref: 7bece60ae60b91c19d87c579afaa982900fdefe7
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -138,12 +138,29 @@ jobs:
         with:
           path: held-source-results
           key: portfolio-held-source-v1-4cc85c4-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: fresh-primary-results
+          key: portfolio-fresh-primary-v1-7bece60-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-fresh-primary-v1-7bece60-
+      - name: Recover recent primary issuer filings (read only, isolated)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          python -m portfolio_engine.fundamentals.fresh_primary_sources --state financial-state/progress.json --paper previous-paper/experimental-paper.json --as-of "$(TZ=Europe/Moscow date +%F)" --output fresh-primary-sources.json --cache fresh-primary-results --data "$RUNNER_TEMP/tessdata"
+      - uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: fresh-primary-results
+          key: portfolio-fresh-primary-v1-7bece60-${{ github.run_id }}-${{ github.run_attempt }}
       - name: All held issuer fundamentals coverage (read only, isolated)
         continue-on-error: true
         timeout-minutes: 2
         run: |
           args=()
           if [ -f held-primary-source-pilot.json ]; then args+=(--recovered held-primary-source-pilot.json); fi
+          if [ -f fresh-primary-sources.json ]; then args+=(--fresh fresh-primary-sources.json); fi
           python -m portfolio_engine.fundamentals.held_fundamental_coverage --state financial-state/progress.json --paper previous-paper/experimental-paper.json --as-of "$(TZ=Europe/Moscow date +%F)" --output held-fundamental-coverage.json "${args[@]}"
       - uses: actions/upload-artifact@v4
         with:
@@ -156,6 +173,7 @@ jobs:
             bank-financial-inputs.json
             held-primary-source-pilot.json
             held-fundamental-coverage.json
+            fresh-primary-sources.json
             financial-state-sha.txt
             portfolio-source-run.txt
           if-no-files-found: error
