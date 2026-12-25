@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 45615a9b24dd040e3c841339f6e915f90b5cd6bb
+          ref: 70e841fe4a5b837e1c674c297a8a82fb695a1243
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -385,6 +385,11 @@ jobs:
         timeout-minutes: 2
         run: |
           python -m portfolio_engine.paper.quote_synchronization --root previous-paper --output quote-synchronization.json
+      - name: Bounded quote retry plan from archived first observations (read only)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          python -m portfolio_engine.paper.bounded_quote_collector --root previous-paper --output bounded-quote-retry.json
       - name: Summarize verified public filing reuse
         continue-on-error: true
         timeout-minutes: 2
@@ -440,6 +445,7 @@ jobs:
             portfolio-structure.json
             portfolio-corporate-accounting-audit.json
             quote-synchronization.json
+            bounded-quote-retry.json
             financial-state-sha.txt
             portfolio-source-run.txt
           if-no-files-found: error
