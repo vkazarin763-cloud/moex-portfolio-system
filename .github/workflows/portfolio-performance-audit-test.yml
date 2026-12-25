@@ -1,0 +1,46 @@
+name: Portfolio net performance audit research
+on:
+  push:
+    branches: [research/portfolio-performance-audit-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: 51809195444
+          github-token: ${{ github.token }}
+          path: snapshot
+      - name: Evaluate actual linked paper snapshot read-only
+        run: |
+          python -m portfolio_engine.paper.performance_audit --root snapshot --output portfolio-performance-audit.json --source-run 51809195444
+          python - <<'PY'
+          import json
+          from decimal import Decimal as D
+          r=json.load(open('portfolio-performance-audit.json')); m=r['model']
+          assert r['research_only'] and not r['trading_enabled']
+          assert m['open_count']==41 and m['closed_count']==0 and D(m['closed_net_journal_rub'])==0
+          assert D(m['journal_residual_rub'])==0
+          assert D(m['cost_adjusted_pnl_rub'])==D('265.7007') and D(m['liquidation_pnl_estimate_rub'])==D('154.6707')
+          assert r['comparison_status']=='blocked' and r['anchor'] is None
+          assert all(x['excess_pct_points'] is None for x in r['benchmarks'].values())
+          print('VERIFIED COST-ADJUSTED PAPER PNL AND BLOCKED NONCOMPARABLE BENCHMARKS')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-performance-audit
+          path: portfolio-performance-audit.json
+          retention-days: 7
