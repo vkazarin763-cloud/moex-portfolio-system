@@ -1,0 +1,55 @@
+name: Portfolio grid forecast research
+on:
+  push:
+    branches: [research/portfolio-grid-forecast-v1]
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_THREAD_LIMIT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0bba966d04938625055be25c68568f56fac7f46b
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - name: Pinned public OCR model
+        run: |
+          command -v pdftoppm && command -v tesseract || (sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr)
+          mkdir -p "$RUNNER_TEMP/tessdata"
+          curl -fLsS --max-time 30 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/rus.traineddata -o "$RUNNER_TEMP/tessdata/rus.traineddata"
+          echo "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225  $RUNNER_TEMP/tessdata/rus.traineddata" | sha256sum -c -
+      - name: Reconcile four original filings and conditional cashflow sensitivities
+        run: |
+          python -m portfolio_engine.fundamentals.grid_cashflow_forecast --state financial-state/progress.json --data "$RUNNER_TEMP/tessdata" --output grid-cashflow-forecast.json --as-of 2026-12-25 --cache "$RUNNER_TEMP/forecast-cache"
+          python - <<'PY'
+          import json
+          r=json.load(open('grid-cashflow-forecast.json')); assert r['research_only'] and not r['trading_enabled']
+          want={'MRKP': (174715193, 156790877, 52653336, 30892424, 12644867), 'MRKU': (139969960, 130658735, 43091107, 22216700, 15146417)}
+          keys=['revenue','transmission','pre_tax_interest_cash','cash_capex','historical_cash_after_capex_before_interest']
+          assert set(x['ticker'] for x in r['rows'])==set(want)
+          for x in r['rows']:
+              assert x['status']=='conditional_sensitivity_only' and not x['valuation_packet_ready'] and not x['approved'] and not x['eligible'] and not x['forecast_verified']
+              assert len(x['sources'])==2 and all(not z['blockers'] for z in x['sources'])
+              v=tuple(x['historical_ttm_thousand_rub'][k] for k in keys);assert v==want[x['ticker']],(x['ticker'],v)
+              assert len(x['conditional_scenarios'])==3 and all(not s['eligible'] and not s['approved'] for s in x['conditional_scenarios'])
+              print('REAL TTM',x['ticker'],v,'CONDITIONAL',[(s['name'],s['cash_after_tax_capex_before_interest_proxy']) for s in x['conditional_scenarios']])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-grid-forecast-research
+          path: grid-cashflow-forecast.json
+          if-no-files-found: warn
+          retention-days: 7
