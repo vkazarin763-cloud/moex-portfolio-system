@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c5287c6b7aec832bae660a0090f680f2190c4583
+          ref: 45615a9b24dd040e3c841339f6e915f90b5cd6bb
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -38,6 +38,14 @@ jobs:
         run: |
           echo "PORTFOLIO_SHARED_RAW_CACHE=$PWD/portfolio-raw-sources" >> "$GITHUB_ENV"
           echo "PORTFOLIO_RAW_CACHE_LOG=$RUNNER_TEMP/portfolio-raw-cache-events.jsonl" >> "$GITHUB_ENV"
+          echo "PORTFOLIO_OCR_CACHE=$PWD/portfolio-ocr-tsv" >> "$GITHUB_ENV"
+          echo "PORTFOLIO_OCR_CACHE_LOG=$RUNNER_TEMP/portfolio-ocr-events.jsonl" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: portfolio-ocr-tsv
+          key: portfolio-ocr-tsv-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-ocr-tsv-v1-
       - uses: actions/cache/restore@v4
         id: sharedraw
         continue-on-error: true
@@ -388,6 +396,19 @@ jobs:
         with:
           path: portfolio-raw-sources
           key: portfolio-shared-raw-v1-${{ hashFiles('financial-state/progress.json', 'portfolio_engine/fundamentals/*catalog*.json') }}
+      - name: Summarize revision-bound full-page OCR reuse
+        id: ocrmetrics
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          python -m portfolio_engine.cashflows.ocr_page_cache --log "$PORTFOLIO_OCR_CACHE_LOG" --output portfolio-ocr-cache-metrics.json
+          if jq -e '.computed > 0' portfolio-ocr-cache-metrics.json >/dev/null; then echo "save=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/cache/save@v4
+        if: steps.ocrmetrics.outputs.save == 'true'
+        continue-on-error: true
+        with:
+          path: portfolio-ocr-tsv
+          key: portfolio-ocr-tsv-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-filing-diagnostics
@@ -410,6 +431,7 @@ jobs:
             remaining-corporate-sources.json
             annual-cash-bridges.json
             portfolio-raw-cache-metrics.json
+            portfolio-ocr-cache-metrics.json
             held-thesis-audit.json
             held-valuation-research.json
             portfolio-stress.json
