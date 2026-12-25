@@ -18,27 +18,34 @@ def checkpoint():
 
 
 def fresh(stamp, now, seconds=120):
-    if not stamp:
+    try:
+        parsed = datetime.fromisoformat(stamp)
+        return bool(parsed.tzinfo and now.tzinfo and 0 <= (now - parsed).total_seconds() <= seconds)
+    except (TypeError, ValueError, AttributeError, OverflowError):
         return False
-    parsed = datetime.fromisoformat(stamp)
-    return bool(parsed.tzinfo and 0 <= (now - parsed).total_seconds() <= seconds)
 
 
 def timestamp(row):
     # SYSTIME alone may be fresh for an old quote.
-    system = _parse_moex_time(row.get("SYSTIME"))
-    update = row.get("UPDATETIME")
-    if system and update:
-        day = system.astimezone(MOSCOW).date()
-        observed = _parse_moex_time(f"{day} {update}")
-        if observed <= system:
-            return observed.isoformat()
+    try:
+        system = _parse_moex_time(row.get("SYSTIME"))
+        update = row.get("UPDATETIME")
+        if system and update:
+            day = system.astimezone(MOSCOW).date()
+            observed = _parse_moex_time(f"{day} {update}")
+            if observed is not None and observed <= system:
+                return observed.isoformat()
+    except (MoexISSError, TypeError, ValueError, AttributeError, OverflowError):
+        # One malformed instrument has no usable timestamp; do not throw
+        # away unrelated instruments in the same response.
+        return None
 
 
 def eligible(q, now):
-    return (q["open"] and fresh(q["at"], now) and q["level"] in (1, 2, 3)
-            and type(q["lot"]) is int and q["lot"] > 0
-            and all(type(q[k]) in (int, float) and isfinite(q[k]) and q[k] > 0
+    return (isinstance(q, dict) and q.get("open") is True
+            and fresh(q.get("at"), now) and type(q.get("level")) is int and q["level"] in (1, 2, 3)
+            and type(q.get("lot")) is int and q["lot"] > 0
+            and all(type(q.get(k)) in (int, float) and isfinite(q[k]) and q[k] > 0
                     for k in ("bid", "ask", "turnover", "tick"))
             and q["turnover"] >= 10_000_000 and 1 <= q["ask"]/q["bid"] <= 1.005)
 

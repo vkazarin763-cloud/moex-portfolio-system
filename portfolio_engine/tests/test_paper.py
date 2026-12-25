@@ -104,6 +104,20 @@ class Paper(unittest.TestCase):
         self.assertEqual(decisions["VEON-RX"]["reason"],"issuer_unresolved")
         self.assertEqual(sum(d["reason"] == "missing_verified_report" for d in decisions.values()),259)
 
+    def test_bad_quote_fails_closed_without_parsing_other_instruments(self):
+        from portfolio_engine.paper.market import eligible, fresh, timestamp
+        valid=self.market["quotes"]["SBER"]
+        self.assertTrue(eligible(valid,self.now))
+        for value in (None,"bad","2026-12-20T00:00:00",123):
+            self.assertFalse(fresh(value,self.now))
+            self.assertFalse(eligible(dict(valid,at=value),self.now))
+        self.assertFalse(eligible(dict(valid,open="false"),self.now))
+        self.assertFalse(eligible(dict(valid,level=True),self.now))
+        self.assertFalse(eligible({"open":True},self.now))
+        self.assertIsNone(timestamp({"SYSTIME":"bad","UPDATETIME":"12:00:00"}))
+        self.assertIsNone(timestamp({"SYSTIME":"2026-12-20 12:00:00","UPDATETIME":"bad"}))
+        self.assertIsNotNone(timestamp({"SYSTIME":"2026-12-20 12:00:00","UPDATETIME":"11:59:59"}))
+
     def test_cas_replay_and_cash_tampering(self):
         self.book = self.step()
         with self.assertRaisesRegex(ValueError,"out_of_order"):
