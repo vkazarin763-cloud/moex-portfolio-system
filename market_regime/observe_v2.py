@@ -11,6 +11,14 @@ from .observe import request, number, RESERVE
 from .multigroup import ALL_SYMBOLS, EXPIRIES, START_HOUR, FINAL_START_HOUR, current_cut, classify_all, guidance
 
 
+# Finam H1 history is limited to 30 days; leave a safety margin.
+LOOKBACK_DAYS=28
+
+def bars_query(cut):
+    return urlencode({"timeframe":"TIME_FRAME_H1","interval.start_time":(cut-timedelta(days=LOOKBACK_DAYS)).isoformat(),
+                      "interval.end_time":cut.isoformat()})
+
+
 def parse_bars(raw, now):
     if not isinstance(raw,list): raise ValueError("bad bars")
     out={}
@@ -50,15 +58,14 @@ def run():
             errors[symbol]="time_budget"
             break
         try:
-            params=urlencode({"timeframe":"TIME_FRAME_H1","interval.start_time":(cut-timedelta(days=35)).isoformat(),
-                              "interval.end_time":cut.isoformat()})
+            params=bars_query(cut)
             calls+=1
             r=request("instruments/"+quote(symbol,safe="@")+"/bars?"+params,token=token)
             if r.get("symbol",symbol)!=symbol: raise ValueError("identity_mismatch")
             data[symbol]=parse_bars(r["bars"],cut)
         except HTTPError as e:
             errors[symbol]="HTTP_"+str(e.code)
-            if e.code in (401,403,429): break
+            if e.code in (400,401,403,429): break
         except Exception as e:
             errors[symbol]=type(e).__name__
     report=classify_all(data,cut)
