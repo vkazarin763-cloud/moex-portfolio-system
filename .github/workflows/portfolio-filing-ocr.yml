@@ -15,13 +15,13 @@ jobs:
   ocr:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 58
+    timeout-minutes: 65
     env:
       OMP_THREAD_LIMIT: '1'
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 28088f9e867f000fd437ab81d1ccb5ec063fc467
+          ref: 8bdf01bd9b15ce8fb199362b7727040184c9c993
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -233,6 +233,17 @@ jobs:
         timeout-minutes: 2
         run: |
           python -m portfolio_engine.fundamentals.held_evidence_ledger --state financial-state/progress.json --directory . --as-of "$REVIEW_DAY" --output held-evidence-ledger.json
+      - uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: held-reporting-basis-results
+          key: portfolio-held-basis-v1-8bdf01b-${{ hashFiles('financial-state/progress.json') }}
+          restore-keys: portfolio-held-basis-v1-8bdf01b-
+      - name: Current reporting scope and audit qualification (read only, isolated)
+        continue-on-error: true
+        timeout-minutes: 7
+        run: |
+          python -m portfolio_engine.fundamentals.held_reporting_basis --state financial-state/progress.json --coverage held-fundamental-coverage.json --ledger held-evidence-ledger.json --output held-reporting-basis.json --reviewed-ledger held-evidence-ledger-reviewed.json --as-of "$REVIEW_DAY" --data "$RUNNER_TEMP/tessdata" --cache held-reporting-basis-results --workers 5
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-filing-diagnostics
@@ -250,6 +261,8 @@ jobs:
             held-financial-sector.json
             held-evidence-ledger.json
             priority-corporate-cash.json
+            held-reporting-basis.json
+            held-evidence-ledger-reviewed.json
             financial-state-sha.txt
             portfolio-source-run.txt
           if-no-files-found: error
