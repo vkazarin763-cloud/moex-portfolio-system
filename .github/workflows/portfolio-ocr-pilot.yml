@@ -1,0 +1,63 @@
+name: Portfolio OCR cashflow pilot
+on:
+  push:
+    branches: [research/portfolio-ocr-review-v1]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    if: github.ref == 'refs/heads/research/portfolio-ocr-review-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_THREAD_LIMIT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: portfolio/financial-state-v2
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - name: Prepare pinned OCR data
+        run: |
+          command -v pdftoppm && command -v tesseract || (sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr)
+          mkdir -p "$RUNNER_TEMP/tessdata"
+          curl -fLsS --max-time 30 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/rus.traineddata -o "$RUNNER_TEMP/tessdata/rus.traineddata"
+          echo "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225  $RUNNER_TEMP/tessdata/rus.traineddata" | sha256sum -c -
+          tesseract --version | head -1
+      - name: Reproduce three previously visually checked scans and two additional filings
+        run: |
+          python -m portfolio_engine.cashflows.ocr_cashflow_review --state financial-state/progress.json --data "$RUNNER_TEMP/tessdata" --cache "$RUNNER_TEMP/ocr-cache" --output portfolio-ocr-review.json --keys interim/1951240 interim/1951443 interim/1943322 interim/1948230 interim/1943033 --limit 5
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('portfolio-ocr-review.json').read_text())
+          known={i['key']:i for i in json.loads(Path('portfolio_engine/fundamentals/manual_cashflow_evidence_2026_12_25.json').read_text())['rows']}
+          x={i['key']:i for i in r['rows']}
+          assert r['research_only'] and not r['trading_enabled']
+          assert len(x)==5
+          for k in ('interim/1951240','interim/1951443','interim/1943322'):
+              a,b=x[k],known[k]
+              assert a['status']=='two_render_candidate', (k,a['status'])
+              assert a['pdf_sha256']==b['pdf_sha256']
+              assert not a['eligible'] and not a['approved'] and not a['perimeter_verified']
+              assert all(a['fields'][f][c]==b['fields'][f][c] for f in ('cfo','signed_purchases') for c in ('value','prior','page')),k
+          print('VERIFIED AGAINST PREVIOUS VISUAL TRANSCRIPTION',3, 'reports', 12, 'numeric cells')
+          print('ADDITIONAL DOCUMENTS',[(x[k]['ticker'],x[k]['status']) for k in ('interim/1948230','interim/1943033')])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-ocr-review-pilot
+          path: portfolio-ocr-review.json
+          if-no-files-found: warn
+          retention-days: 7
