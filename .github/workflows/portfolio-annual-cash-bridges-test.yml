@@ -1,0 +1,227 @@
+name: Portfolio rolling cash bridges
+on:
+  push:
+    branches: [research/portfolio-annual-cash-bridges-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_THREAD_LIMIT: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0bba966d04938625055be25c68568f56fac7f46b
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-fresh-primary-research
+          run-id: 51829426973
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-held-cash-bridge
+          run-id: 51832382813
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-large-issuer-cash-debt
+          run-id: 51833691705
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-held-financial-sector
+          run-id: 51835606365
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-grid-forecast-research
+          run-id: 51823403247
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-grid-valuation-inputs
+          run-id: 51821301278
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-ocr-review-pilot
+          run-id: 51817076083
+          github-token: ${{ github.token }}
+          path: evidence
+      - name: Pinned OCR model
+        run: |
+          command -v pdftoppm && command -v tesseract && command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr)
+          mkdir -p "$RUNNER_TEMP/tessdata"
+          curl -fLsS --max-time 30 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/rus.traineddata -o "$RUNNER_TEMP/tessdata/rus.traineddata"
+          echo "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225  $RUNNER_TEMP/tessdata/rus.traineddata" | sha256sum -c -
+      - name: Reconcile nine report originals and redacted cells
+        run: |
+          python -m portfolio_engine.fundamentals.priority_corporate_cash --state financial-state/progress.json --data "$RUNNER_TEMP/tessdata" --as-of 2026-12-25 --output evidence/priority-corporate-cash.json --cache "$RUNNER_TEMP/priority-cash"
+          python - <<'PY2'
+          import json
+          from decimal import Decimal as D
+          r=json.load(open('evidence/priority-corporate-cash.json'))
+          assert r['research_only'] and not r['trading_enabled'] and r['verified_valuations']==0
+          assert len(r['documents'])==9 and all(d['status']!='blocked' for d in r['documents'])
+          assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] for x in r['documents']+r['issuers'])
+          rows={x['ticker']:x for x in r['issuers']}
+          assert rows['UPRO']['status']=='partial_redacted_confirmed' and rows['UPRO']['fields_rub_million']=={}
+          assert rows['PLZL']['status']=='historical_qualified' and 'ttm_rub_million' not in rows['PLZL']
+          assert rows['NMTP']['status']=='historical_disclosure_limited'
+          assert D(rows['NMTP']['ttm_rub_million']['cfo_less_purchases_and_financing_lease_payments'])==D(4237)
+          assert D(rows['FIXR']['ttm_rub_million']['cfo_less_purchases_and_financing_lease_payments'])==D(14382)
+          assert D(rows['OZPH']['ttm_rub_million']['cfo_less_purchases_and_financing_lease_payments'])==D('2928.712')
+          print('VERIFIED PRIORITY CASH AND DISCLOSURE LIMITATIONS')
+          PY2
+      - name: Verify remaining exact primary sources and currency
+        run: |
+          python -m portfolio_engine.fundamentals.remaining_corporate_sources --state financial-state/progress.json --as-of 2026-12-25 --output evidence/remaining-corporate-sources.json --data "$RUNNER_TEMP/tessdata" --cache "$RUNNER_TEMP/remaining-cash"
+          python - <<'PY2'
+          import json
+          from decimal import Decimal as D
+          r=json.load(open('evidence/remaining-corporate-sources.json')); rows={x['ticker']:x for x in r['rows']}
+          assert len(rows)==11 and all(x['status']!='blocked' for x in rows.values())
+          assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] for x in rows.values())
+          assert rows['ELFV']['basis']=='results_excerpt' and 'cfo' not in rows['ELFV']['fields_million']
+          assert D(rows['SELG']['fields_million']['cfo_less_purchases_and_separate_payments'][0])==D('-20553.871')
+          assert rows['ENPG']['currency']=='USD' and D(rows['ENPG']['fields_million']['cfo_less_purchases_and_separate_payments'][0])==D(-362)
+          assert D(rows['RNFT']['fields_million']['short_debt_if_reclassified'][0])==D(114466)
+          assert D(rows['BELU']['fields_million']['cfo_less_purchases_and_separate_payments'][0])==D(-2724)
+          assert rows['PRFN']['fields_million']['cfo']==['-321.744','-790.296']
+          assert D(rows['HNFG']['fields_million']['cfo_less_purchases_and_separate_payments'][0])==D('-608.954')
+          assert D(rows['ASTR']['fields_million']['cfo_less_reported_purchases'][0])==D('-1403.969')
+          assert D(rows['BTBR']['fields_million']['dividend_payable_reported'][0])==D('927.817')
+          assert D(rows['DATA']['fields_million']['cfo_less_purchases_and_acquisitions'][0])==D('272.384')
+          assert D(rows['IVAT']['fields_million']['cfo_less_purchases_and_separate_payments'][0])==D('-423.684')
+          print('VERIFIED ELEVEN CURRENT SOURCES; RUB AND USD SEPARATE; NO VALUATIONS')
+          PY2
+      - name: Verify annual and current cash rows for four issuers
+        run: |
+          python -m portfolio_engine.fundamentals.annual_cash_bridges --state financial-state/progress.json --as-of 2026-12-25 --data "$RUNNER_TEMP/tessdata" --output evidence/annual-cash-bridges.json --cache "$RUNNER_TEMP/annual-cash"
+          python - <<'PY2'
+          import json
+          from decimal import Decimal as D
+          r=json.load(open('evidence/annual-cash-bridges.json'))
+          assert len(r['documents'])==8 and all(x['status']=='historical_primary_rows' for x in r['documents'])
+          assert len(r['issuers'])==4 and all(x['status']=='historical_cash_bridge_only' for x in r['issuers'])
+          rows={x['ticker']:x for x in r['issuers']}
+          assert D(rows['MRKV']['ttm_rub_million']['cfo_less_purchases'])==D('-1206.639')
+          assert D(rows['MSRS']['ttm_rub_million']['cfo_less_purchases_and_lease_principal'])==D('487.901')
+          assert D(rows['MSRS']['ttm_rub_million']['cfo_less_purchases_ex_customer_advance_changes'])==D('-27801.693')
+          assert D(rows['MSNG']['ttm_rub_million']['cfo_less_purchases_and_lease_principal'])==D('-13936')
+          assert rows['TRNFP']['basis']=='limited_disclosure' and D(rows['TRNFP']['ttm_rub_million']['cfo_less_purchases_and_lease_principal'])==D('34346')
+          assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] for x in r['documents']+r['issuers'])
+          print('VERIFIED FOUR ROLLING CASH BRIDGES; NO FAIR VALUES')
+          PY2
+      - name: Reconcile historical evidence against one portfolio snapshot
+        run: |
+          echo "12aa322cb982bd52499661e7c75408f1aecc509f5301ca8bf62fb3f6babb6429  evidence/fresh-primary-sources.json" | sha256sum -c -
+          echo "93227f17e0d0e921a315470b51e4754c58201abff661c529f1e370f6ea1f80ad  evidence/held-primary-source-pilot.json" | sha256sum -c -
+          echo "db58c34a316826e204ce51fc8d15f541f519b326dca4a2adb220f582d1a5ded6  evidence/held-cash-bridge.json" | sha256sum -c -
+          echo "024296349b852e1ebec15437b5119217b91ed40dab515097ffa7a13e6afef957  evidence/large-issuer-cash-debt.json" | sha256sum -c -
+          echo "6322ab5eedc64db6e054bbca04023287bd589289f23390793c50fd568196ca55  evidence/held-financial-sector.json" | sha256sum -c -
+          echo "3f65f4afeaef54cde9d79d4174b3485fd730a2783c4e4a7b8efa1eae1cddb9db  evidence/grid-cashflow-forecast.json" | sha256sum -c -
+          echo "9ddff0bd6d656416bc11891d365c909569559a63a376ca736137123d1a57ceab  evidence/grid-valuation-inputs.json" | sha256sum -c -
+          echo "62ab15f8056a80bbeb9aa3f9fb307290598ea28500f4eeae43974cbc71895e2d  evidence/portfolio-ocr-review.json" | sha256sum -c -
+          python -m portfolio_engine.fundamentals.held_evidence_ledger --state financial-state/progress.json --directory evidence --as-of 2026-12-25 --output held-evidence-ledger.json
+          python - <<'PY'
+          import json
+          from decimal import Decimal as D
+          r=json.load(open('held-evidence-ledger.json'));s=r['summary']
+          assert all(m['status']=='consumed' for m in r['modules'].values())
+          assert r['research_only'] and not r['trading_enabled'] and s['verified_valuations']==0
+          assert s['issuers']==41 and s['current_period_issuers']==41 and s['numerical_primary_issuers']==40
+          assert s['numerical_primary_excluding_qualified_or_limited']==33 and s['ttm_issuers']==15
+          assert D(s['numerical_primary_gross_pct'])>D('97')
+          assert [x['tickers'][0] for x in s['unresolved_numeric_priority'][:3]]==['UPRO']
+          assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] for x in r['rows'])
+          print('VERIFIED UNIFIED LEDGER; NO VALUATIONS APPROVED')
+          PY
+      - name: Independent scope review with extended evidence
+        run: |
+          python -m portfolio_engine.fundamentals.held_reporting_basis --state financial-state/progress.json --coverage evidence/held-fundamental-coverage.json --ledger held-evidence-ledger.json --output held-reporting-basis.json --reviewed-ledger held-evidence-ledger-reviewed.json --as-of 2026-12-25 --data "$RUNNER_TEMP/tessdata" --cache "$RUNNER_TEMP/reporting-basis" --workers 5
+          python - <<'PY2'
+          import json
+          r=json.load(open('held-evidence-ledger-reviewed.json'))
+          assert r['summary']['numerical_primary_issuers']==40
+          assert r['summary']['verified_valuations']==0 and r['summary']['ttm_issuers']==15
+          assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] for x in r['rows'])
+          print('VERIFIED EXTENDED LEDGER')
+          PY2
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: 51809195444
+          github-token: ${{ github.token }}
+          path: previous-paper
+      - name: Review every thesis and sector valuation route
+        run: |
+          args=()
+          if [ -f previous-paper/experimental-held-news.json ]; then args+=(--news previous-paper/experimental-held-news.json); fi
+          python -m portfolio_engine.fundamentals.held_thesis_audit --paper previous-paper/experimental-paper.json --coverage evidence/held-fundamental-coverage.json --ledger held-evidence-ledger-reviewed.json --basis held-reporting-basis.json --as-of 2026-12-25 --output held-thesis-audit.json "${args[@]}"
+          python -m portfolio_engine.fundamentals.held_valuation_research --ledger held-evidence-ledger-reviewed.json --audit held-reporting-basis.json --as-of 2026-12-25 --output held-valuation-research.json
+      - name: Stress and cost-adjusted performance
+        run: |
+          python -m portfolio_engine.paper.stress_report --root previous-paper --output portfolio-stress.json
+          python -m portfolio_engine.paper.performance_audit --root previous-paper --output portfolio-performance-audit.json --source-run 51809195444
+          python - <<'PY2'
+          import json
+          for p in ('held-thesis-audit.json','held-valuation-research.json','portfolio-stress.json','portfolio-performance-audit.json'):
+              r=json.load(open(p))
+              assert r['research_only'] and not r['trading_enabled']
+          print('VERIFIED ALL FIVE DIAGNOSTIC AREAS; NO TRADES')
+          PY2
+      - name: Longitudinal baseline, portfolio structure and corporate accounting
+        run: |
+          news=()
+          if [ -f previous-paper/experimental-held-news.json ]; then news+=(--news previous-paper/experimental-held-news.json); fi
+          python -m portfolio_engine.fundamentals.held_thesis_change_monitor --ledger held-evidence-ledger-reviewed.json --thesis held-thesis-audit.json --output held-thesis-change-monitor.json "${news[@]}"
+          python -m portfolio_engine.paper.structure_report --root previous-paper --ledger held-evidence-ledger-reviewed.json --output portfolio-structure.json
+          python -m portfolio_engine.paper.corporate_accounting_audit --root previous-paper --output portfolio-corporate-accounting-audit.json --source-run 51809195444 --reviewed docs/portfolio/corporate-reviewed-2026-12-25.json
+          python -m portfolio_engine.paper.quote_synchronization --root previous-paper --output quote-synchronization.json
+          python - <<'PY2'
+          import json
+          for p in ('held-thesis-change-monitor.json','portfolio-structure.json','portfolio-corporate-accounting-audit.json','quote-synchronization.json'):
+              r=json.load(open(p))
+              assert r['research_only'] and not r['trading_enabled']
+          print('VERIFIED FOUR ADDITIONAL DIAGNOSTICS; NO TRADES')
+          PY2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-annual-cash-bridges
+          path: |
+            held-evidence-ledger.json
+            evidence/priority-corporate-cash.json
+            evidence/remaining-corporate-sources.json
+            evidence/annual-cash-bridges.json
+            held-reporting-basis.json
+            held-evidence-ledger-reviewed.json
+            held-thesis-audit.json
+            held-valuation-research.json
+            portfolio-stress.json
+            portfolio-performance-audit.json
+            held-thesis-change-monitor.json
+            portfolio-structure.json
+            portfolio-corporate-accounting-audit.json
+            quote-synchronization.json
+          retention-days: 7

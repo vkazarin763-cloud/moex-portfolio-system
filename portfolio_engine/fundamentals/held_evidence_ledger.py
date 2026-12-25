@@ -17,7 +17,7 @@ FILES={
  'fresh':'fresh-primary-sources.json','primary':'held-primary-source-pilot.json',
  'cash':'held-cash-bridge.json','large':'large-issuer-cash-debt.json',
  'financial':'held-financial-sector.json','grid_cash':'grid-cashflow-forecast.json',
- 'grid_balance':'grid-valuation-inputs.json','ocr':'portfolio-ocr-review.json','priority':'priority-corporate-cash.json','remaining':'remaining-corporate-sources.json'}
+ 'grid_balance':'grid-valuation-inputs.json','ocr':'portfolio-ocr-review.json','priority':'priority-corporate-cash.json','remaining':'remaining-corporate-sources.json','annual':'annual-cash-bridges.json'}
 CATALOGS={'fresh':'fresh_primary_catalog_2026_12_25.json','cash':'held_cash_bridge_catalog_2026_12_25.json',
  'large':'large_issuer_cash_debt_catalog.json','financial':'held_financial_sector_catalog.json','priority':'priority_corporate_catalog.json'}
 CURRENT={'cash':'historical_primary_rows','large':'historical_primary_rows','financial':'historical_financial_inputs'}
@@ -76,6 +76,34 @@ def stamp(kind,period,refs,fields,unit,ttm=None,status=None,limitations=None):
 
 def rows_from(name,data,state,coverage):
     pairs=[]
+    if name=='annual':
+        from .annual_cash_bridges import source_check, derived, roll
+        specs={(s['ticker'],s['period']):s for s in json.loads((HERE/'annual_cash_bridge_catalog.json').read_text())}
+        good={}
+        for d in data['documents']:
+            if d.get('status')=='blocked':continue
+            k=(d['ticker'],d['period']);spec=specs[k]
+            if k in good:raise ValueError('duplicate annual bridge source')
+            verify_pinned(d,spec);source_check(spec,state,date.fromisoformat(data['as_of']))
+            if d.get('basis')!=spec['basis'] or d['status']!='historical_primary_rows':raise ValueError('annual scope')
+            expected=set(spec.get('fields',{})) or {k for loc in spec['ocr_large']['ocr'].values() for k in loc['rows']}
+            fields=verify_numeric(d['fields_rub_million'])
+            if set(fields)!=expected or any(not isinstance(v,list) or len(v)!=2 for v in fields.values()):raise ValueError('annual fields')
+            good[k]={**d,'fields_rub_million':{k:[num(x) for x in v] for k,v in fields.items()}}
+        seen=set()
+        for r in data['issuers']:
+            if r.get('status')=='blocked':continue
+            t=r['ticker'];k=(t,r['period'])
+            if t in seen:raise ValueError('duplicate rolling issuer')
+            seen.add(t);b=good[k];a=good[t,'2025-12-31'];spec=specs[k]
+            if r['issuer']!=b['issuer'] or r['basis']!=b['basis'] or r['status']!='historical_cash_bridge_only':raise ValueError('annual issuer scope')
+            fields={k:[num(x) for x in v] for k,v in r['fields_rub_million'].items()}
+            tt={k:num(v) for k,v in r['ttm_rub_million'].items()}
+            if fields!=derived(b['fields_rub_million']) or tt!=roll(a['fields_rub_million'],b['fields_rub_million']):raise ValueError('annual bridge arithmetic')
+            refs=[{k:d[k] for k in ('period','url','raw_sha256','pdf_sha256')} for d in (a,b)]
+            kind='limited_scope_historical' if b['basis']=='limited_disclosure' else 'primary_historical'
+            pairs.append((r['issuer'],t,stamp(kind,r['period'],refs,r['fields_rub_million'],'RUB million',r['ttm_rub_million'],r['status'],spec['limitations'])))
+        return pairs
     if name=='remaining':
         specs={s['ticker']:s for s in json.loads((HERE/'remaining_corporate_catalog.json').read_text())}
         seen=set()

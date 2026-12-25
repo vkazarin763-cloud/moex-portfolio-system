@@ -1,0 +1,400 @@
+[
+  {
+    "id": "MRKV-FY",
+    "ticker": "MRKV",
+    "issuer": "INN:6450925977",
+    "period": "2025-12-31",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "raw_sha256": "606af5b93a7fd2495299b1f8bafa1ad8b72429e5b84a8c6c1e51069b4e41893a",
+    "pdf_sha256": "606af5b93a7fd2495299b1f8bafa1ad8b72429e5b84a8c6c1e51069b4e41893a",
+    "identity_pages": [
+      1,
+      10,
+      11
+    ],
+    "identity": [
+      "Россети Волга",
+      "31 декабря 2025 года",
+      "международными стандартами финансовой отчетности"
+    ],
+    "scale": 3,
+    "fields": {
+      "cfo": [
+        10,
+        "Чистые денежные средства, полученные от операционной",
+        "деятельности"
+      ],
+      "purchases": [
+        11,
+        "Приобретение основных средств и нематериальных активов"
+      ],
+      "interest_paid": [
+        10,
+        "Проценты уплаченные"
+      ],
+      "lease_interest": [
+        10,
+        "Проценты уплаченные по договорам аренды"
+      ]
+    },
+    "direct_source": true,
+    "url": "https://www.rossetivolga.ru/i/files/2026/3/17/otchetnost_po_msfo_12mes2025_rosseti_volga.pdf"
+  },
+  {
+    "id": "MRKV-Q",
+    "ticker": "MRKV",
+    "issuer": "INN:6450925977",
+    "period": "2026-09-30",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "raw_sha256": "24317f6344bb552476dd953659dbaa036015d9345000046e777b8dbe6b84b0c7",
+    "pdf_sha256": "07f12030a9e11e535f04faed520fd024e49c867b03943f2ae53e71b6857b037f",
+    "ocr_large": {
+      "identity": "россети волга",
+      "period": "2026-09-30",
+      "scale": 3,
+      "ocr": {
+        "5": {
+          "kind": "flow",
+          "left": 0.64,
+          "split": 0.8,
+          "rows": {
+            "cfo": "чистые денежные средства, полученные от операционной деятельности",
+            "interest_paid": "проценты уплаченные",
+            "lease_interest": "проценты уплаченные по договорам аренды"
+          }
+        },
+        "6": {
+          "kind": "flow",
+          "left": 0.64,
+          "split": 0.8,
+          "rows": {
+            "purchases": "приобретение основных средств и нематериальных активов"
+          }
+        }
+      },
+      "id": "1951170",
+      "key": "interim/1951170",
+      "ticker": "MRKV",
+      "issuer": "INN:6450925977",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951170",
+      "raw_sha256": "24317f6344bb552476dd953659dbaa036015d9345000046e777b8dbe6b84b0c7",
+      "pdf_sha256": "07f12030a9e11e535f04faed520fd024e49c867b03943f2ae53e71b6857b037f"
+    },
+    "scale": 3,
+    "limitations": [
+      "annual cash statement from official issuer publication; current cash rows independently extracted by dual OCR; CFO includes interest and lease interest; lease principal not captured for comparable quarters; independent perimeter review still required"
+    ],
+    "key": "interim/1951170",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951170"
+  },
+  {
+    "id": "MSRS-FY",
+    "ticker": "MSRS",
+    "issuer": "INN:5036065113",
+    "period": "2025-12-31",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "raw_sha256": "63263417200de318a227e4cd7849ae8d7927c00ca92fccbb00ab69d0944ed5d5",
+    "pdf_sha256": "85e9567c0bc16e7581bd22adfd44ec7741d62d2a95f050fe8af3b72001f913b3",
+    "identity_pages": [
+      1,
+      11,
+      12
+    ],
+    "identity": [
+      "Россети Московский регион",
+      "31 декабря 2025 года",
+      "консолидированный отчет о движении денежных средств"
+    ],
+    "scale": 3,
+    "continuation": [
+      12
+    ],
+    "fields": {
+      "cfo": [
+        11,
+        "Чистые денежные потоки, полученные от операционной",
+        "деятельности"
+      ],
+      "purchases": [
+        12,
+        "Приобретение объектов основных средств и нематериальных",
+        "активов"
+      ],
+      "interest_paid": [
+        11,
+        "Проценты уплаченные"
+      ],
+      "lease_interest": [
+        11,
+        "Проценты, уплаченные по договорам аренды"
+      ],
+      "long_term_advances_received": [
+        11,
+        "Изменение долгосрочных авансов полученных"
+      ],
+      "short_term_advances_received": [
+        11,
+        "Изменение краткосрочных авансов полученных"
+      ],
+      "lease_principal": [
+        12,
+        "Платежи по обязательствам по аренде"
+      ]
+    },
+    "key": "fy/INN:5036065113/2025/1915330",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915330"
+  },
+  {
+    "id": "MSRS-Q",
+    "ticker": "MSRS",
+    "issuer": "INN:5036065113",
+    "period": "2026-09-30",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "raw_sha256": "14a129cceee396ecc9abe83c0c12728cfd51735ecf2e79d06dcafdc023f7993f",
+    "pdf_sha256": "6df251175834bb7e4cc52e08db9c06527e7055fba3b0eadc6b907f5dc32ec3c2",
+    "identity_pages": [
+      1,
+      5,
+      6
+    ],
+    "identity": [
+      "Россети Московский регион",
+      "30 сентября 2026 года",
+      "консолидированный отчет о движении денежных средств"
+    ],
+    "scale": 3,
+    "fields": {
+      "cfo": [
+        5,
+        "Чистые денежные потоки, полученные от операционной",
+        "деятельности"
+      ],
+      "purchases": [
+        6,
+        "Приобретение объектов основных средств и",
+        "нематериальных активов"
+      ],
+      "interest_paid": [
+        5,
+        "Проценты уплаченные"
+      ],
+      "lease_interest": [
+        5,
+        "Проценты, уплаченные по договорам аренды"
+      ],
+      "long_term_advances_received": [
+        5,
+        "Изменение долгосрочных авансов полученных"
+      ],
+      "short_term_advances_received": [
+        5,
+        "Изменение краткосрочных авансов полученных"
+      ],
+      "lease_principal": [
+        6,
+        "Платежи по обязательствам по аренде"
+      ]
+    },
+    "limitations": [
+      "CFO includes cash interest; customer advance movement shown separately, ex-advance sensitivity not normalized recurring FCF; not all working-capital changes removed"
+    ],
+    "key": "interim/1951070",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951070"
+  },
+  {
+    "id": "MSNG-FY",
+    "ticker": "MSNG",
+    "issuer": "INN:7705035012",
+    "period": "2025-12-31",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "raw_sha256": "704a6a11677211e02310733b39977f6add2c91e8645574dd24395da92bc5230f",
+    "pdf_sha256": "366f715ca2fe2d28732e9c9fd9cc51d31fcf5b94342d9fd243ff377ffbce8602",
+    "identity_pages": [
+      1,
+      3,
+      11
+    ],
+    "identity": [
+      "Мосэнерго",
+      "31 декабря 2025 года",
+      "международными стандартами финансовой отчетности"
+    ],
+    "scale": 6,
+    "fields": {
+      "cfo": [
+        11,
+        "Чистые денежные средства от операционной деятельности"
+      ],
+      "purchases": [
+        11,
+        "Приобретение основных средств и нематериальных активов"
+      ],
+      "interest_paid": [
+        11,
+        "Проценты уплаченные"
+      ],
+      "interest_received": [
+        11,
+        "Проценты полученные"
+      ],
+      "lease_principal": [
+        11,
+        "Погашение обязательств по аренде"
+      ]
+    },
+    "key": "fy/INN:7705035012/2025/1931655",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1931655"
+  },
+  {
+    "id": "MSNG-Q",
+    "ticker": "MSNG",
+    "issuer": "INN:7705035012",
+    "period": "2026-09-30",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "raw_sha256": "17bcd7482690244c2541fd3daf7d00e7bfd163f2a9e077de725c0febc3879fb5",
+    "pdf_sha256": "bba6808bc046490d7bfebe75b33ae1831c259531048dbf2736a8082cd991f34e",
+    "identity_pages": [
+      1,
+      5,
+      10
+    ],
+    "identity": [
+      "Мосэнерго",
+      "30 сентября 2026 года",
+      "не оказала влияния на чистые денежные средства от операционной деятельности"
+    ],
+    "scale": 6,
+    "fields": {
+      "cfo": [
+        5,
+        "Чистые денежные средства от операционной деятельности"
+      ],
+      "purchases": [
+        5,
+        "Приобретение основных средств и нематериальных активов"
+      ],
+      "interest_paid": [
+        5,
+        "Проценты уплаченные"
+      ],
+      "interest_received": [
+        5,
+        "Проценты полученные"
+      ],
+      "lease_principal": [
+        5,
+        "Погашение обязательств по аренде"
+      ]
+    },
+    "limitations": [
+      "change from revaluation to cost in 2026; the issuer note 2.3 explicitly says comparative noncash adjustments did not affect CFO; cash purchases use same reported row; no mixed-basis earnings or balance TTM; interest received is investing"
+    ],
+    "key": "interim/1949042",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949042"
+  },
+  {
+    "id": "TRNFP-FY",
+    "ticker": "TRNFP",
+    "issuer": "INN:7706061801",
+    "period": "2025-12-31",
+    "reviewed": "2026-12-25",
+    "basis": "limited_disclosure",
+    "raw_sha256": "3a73eda6e5d7805f8b38e2f66c8b915ea767c47a1d5937a4d725342fffe07eb7",
+    "pdf_sha256": "5f1888ef178fb68462692bb71c1dfa9dd26976ac0c387bf855247402c8395fab",
+    "identity_pages": [
+      1,
+      7,
+      9
+    ],
+    "identity": [
+      "Транснефть",
+      "31 декабря 2025",
+      "не является финансовой отчетностью",
+      "не содержит всю информацию"
+    ],
+    "scale": 6,
+    "fields": {
+      "cfo": [
+        7,
+        "Чистая сумма денежных средств,",
+        "полученных от операционной деятельности"
+      ],
+      "purchases": [
+        7,
+        "Приобретение основных средств",
+        "и нематериальных активов"
+      ],
+      "interest_paid": [
+        7,
+        "Проценты уплаченные"
+      ],
+      "interest_received": [
+        7,
+        "Проценты полученные"
+      ],
+      "lease_principal": [
+        7,
+        "Погашение обязательств по аренде"
+      ]
+    },
+    "key": "fy/INN:7706061801/2025/1917086",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917086"
+  },
+  {
+    "id": "TRNFP-Q",
+    "ticker": "TRNFP",
+    "issuer": "INN:7706061801",
+    "period": "2026-09-30",
+    "reviewed": "2026-12-25",
+    "basis": "limited_disclosure",
+    "raw_sha256": "49d52b01a0f185ee948d8c0548f57c982ab7222910bbf0dffadb9eac077aa69e",
+    "pdf_sha256": "2e6daa4b836959a68909e253e697b890db726370abfebf74c48d6a7528f01384",
+    "identity_pages": [
+      1,
+      7,
+      9
+    ],
+    "identity": [
+      "Транснефть",
+      "30 сентября 2026",
+      "не является промежуточной финансовой отчетностью",
+      "не содержит всю информацию"
+    ],
+    "scale": 6,
+    "fields": {
+      "cfo": [
+        7,
+        "Чистая сумма денежных средств,",
+        "полученных от операционной деятельности"
+      ],
+      "purchases": [
+        7,
+        "Приобретение основных средств",
+        "и нематериальных активов"
+      ],
+      "interest_paid": [
+        7,
+        "Проценты уплаченные"
+      ],
+      "interest_received": [
+        7,
+        "Проценты полученные"
+      ],
+      "lease_principal": [
+        7,
+        "Погашение обязательств по аренде"
+      ]
+    },
+    "direct_source": true,
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951360",
+    "limitations": [
+      "both disclosures explicitly not IFRS financial statements; sensitive items excluded; same displayed cashflow rows only; no preferred-share valuation; interest received and deposits investing and excluded from cash proxy"
+    ]
+  }
+]

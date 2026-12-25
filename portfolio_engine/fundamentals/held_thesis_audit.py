@@ -127,6 +127,7 @@ PROXY_KEYS = {
     "large": ("cfo_less_purchases",),
     "priority": ("cfo_less_reported_purchases",),
     "remaining": ("cfo_less_reported_purchases",),
+    "annual": ("cfo_less_purchases",),
     "fresh": ("cfo_less_purchases",),
 }
 
@@ -155,7 +156,7 @@ def observations(row):
                 "cfo_less_purchases_and_acquisitions",
                 "cfo_less_purchases_and_financing_lease_payments",
                 "cfo_less_purchases_and_separate_payments", "creation_intangibles",
-                "potentially_callable_debt", "short_debt_if_reclassified",
+                "potentially_callable_debt", "short_debt_if_reclassified", "cfo_less_purchases_ex_customer_advance_changes", "cfo_less_purchases_and_lease_principal",
                 "dividend_payable_reported") if k in fields}
             proxy = next(((k, vals(fields, k)) for k in PROXY_KEYS.get(mod, ()) if k in fields), None)
             if mod == "grid_cash":
