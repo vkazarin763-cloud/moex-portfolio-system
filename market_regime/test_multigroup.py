@@ -2,7 +2,12 @@ import unittest
 from datetime import datetime, timedelta
 from .model import MSK
 from .multigroup import GROUPS, ALL_SYMBOLS, classify_all, classify_group, current_cut, guidance
-from .observe_v2 import parse_bars
+from .observe_v2 import parse_bars, bars_query, run
+from unittest.mock import patch
+from urllib.parse import parse_qs
+from urllib.error import HTTPError
+from datetime import timezone
+import os
 
 NOW=datetime(2026,12,24,14,15,tzinfo=MSK)
 
@@ -73,5 +78,22 @@ class MultiGroupTests(unittest.TestCase):
         self.assertEqual(guidance("PANIC")["watch"],[])
         self.assertEqual(guidance("MIXED")["bias"],"OBSERVE")
         self.assertIn("ORB LONG",guidance("TREND_UP")["watch"])
+
+    def test_history_request_within_finam_limit(self):
+        q=parse_qs(bars_query(NOW.astimezone(timezone.utc)))
+        start=datetime.fromisoformat(q['interval.start_time'][0])
+        end=datetime.fromisoformat(q['interval.end_time'][0])
+        self.assertEqual(end-start,timedelta(days=28))
+        self.assertEqual(q['timeframe'],['TIME_FRAME_H1'])
+
+    def test_invalid_request_stops_batch(self):
+        error=HTTPError('https://api.finam.ru/v1/instruments/test/bars',400,'bad request',None,None)
+        with patch.dict(os.environ,{'FINAM_API_SECRET':'test-secret'}), patch('market_regime.observe_v2.datetime') as clock, patch('market_regime.observe_v2.request',side_effect=[{'token':'test-token'},{'quotas':[{'name':'MarketDataService.bars','remaining':100}]},error]) as request:
+            clock.now.return_value=NOW.astimezone(timezone.utc)
+            result=run()
+        self.assertEqual(result['bars_calls'],1)
+        self.assertEqual(result['valid_groups'],0)
+        self.assertEqual(request.call_count,3)
+        self.assertEqual(list(result['errors'].values()),['HTTP_400'])
 
 if __name__=="__main__":unittest.main()
