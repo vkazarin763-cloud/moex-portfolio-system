@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dd0d01b468921c6a2f692a31dd7828330d8e19ea
+          ref: 56fec23e1c138bcff5b8e6d12a3cc3b1044b3350
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install requests openpyxl
-      - run: python -m unittest portfolio_engine.tests.test_linked_cycle portfolio_engine.tests.test_archive_replay_queue portfolio_engine.tests.test_quality_report portfolio_engine.tests.test_risk_cost_report portfolio_engine.tests.test_experimental_paper portfolio_engine.tests.test_advisory_review portfolio_engine.tests.test_groq_pacing
+      - run: python -m unittest portfolio_engine.tests.test_linked_cycle portfolio_engine.tests.test_archive_replay_queue portfolio_engine.tests.test_quality_report portfolio_engine.tests.test_risk_cost_report portfolio_engine.tests.test_experimental_paper portfolio_engine.tests.test_advisory_review portfolio_engine.tests.test_groq_pacing portfolio_engine.tests.test_valuation_refresh portfolio_engine.tests.test_paper
       - id: latest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -204,7 +204,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           id=$(gh run list -w portfolio-readiness.yml -b main -s success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-          if [[ -z "$id" ]]; then id=50980726458; fi
+          if [[ -z "$id" ]]; then echo "No successful paper ledger; stop rather than restore an old seed" >&2; exit 1; fi
           [[ "$id" =~ ^[0-9]+$ ]]
           gh run download "$id" -n linked-readiness -D previous-paper
           test -s previous-paper/experimental-paper.json
@@ -1099,6 +1099,7 @@ jobs:
           FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
         run: python -m portfolio_engine.paper.risk_cost_report
       - uses: actions/cache/save@v4
+        continue-on-error: true
         with:
           path: |
             report.json
@@ -1125,6 +1126,7 @@ jobs:
           print("ADVISORY REVIEW",result["status"],[(r["ticker"],r["verdict"],r["independence_confirmed"],r["reason"],r["check"]) for r in result["reviews"]],"pending",result["pending"],"error",result.get("error"))
           PY
       - name: Summarize reported daily synthesis tokens
+        continue-on-error: true
         run: |
           python - <<'PY'
           import json,os
@@ -1181,6 +1183,7 @@ jobs:
           retention-days: 30
           if-no-files-found: error
       - name: Send evening virtual portfolio summary
+        continue-on-error: true
         if: github.event_name == 'schedule' && github.event.schedule == '21 14 * * 1-5' && success()
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -1215,11 +1218,11 @@ jobs:
               q=json.loads(quality.read_text())
               if q.get("research_only") is True and q.get("trading_enabled") is False:
                   v=q["valuation"]
-                  message+=f"\nСвежая отдельная оценка: {v[\'count\']}/{v[\'total\']} (не для исполнения)"
+                  message+=f"\nСвежая отдельная оценка: {v['count']}/{v['total']} (не для исполнения)"
                   for index, row in q["benchmarks"].items():
                       if row.get("status")=="indicative":
                           desc="с момента сопоставимого среза" if row.get("complete_marks") and row.get("synchronous") else "ориентировочно, разная свежесть"
-                          message+=f"\n{index}: {Decimal(row[\'index_return_pct\']):+.2f}%; портфель {Decimal(row[\'model_return_pct\']):+.2f}% ({desc})"
+                          message+=f"\n{index}: {Decimal(row['index_return_pct']):+.2f}%; портфель {Decimal(row['model_return_pct']):+.2f}% ({desc})"
           usage=Path("experimental-token-usage.json")
           if usage.exists():
               u=json.loads(usage.read_text())
