@@ -38830,6 +38830,33 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1941970": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "росгосстрах",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7707067683",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "eb55078e5aecbbf2bc99a2ca5a0e29ac64f45e1f5e639bbb153a23303aae6886",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T01:56:37.093124+00:00",
+    "sha256": "740ce39ef3c6fe1b8c78c8e7f5f853f8f03f9679a04651bbf21f219de8a370a7",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941970"
+   },
+   "ticker": "RGSS",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1942424": {
    "approved": false,
    "attempts": 1,
@@ -39708,6 +39735,73 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943001": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "русснефть",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7717133960",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 6,
+     "scale": 6,
+     "value": 371948
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 6,
+     "value": 1773
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 114466
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 6,
+     "scale": 6,
+     "value": 156867
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 6,
+     "scale": 6,
+     "value": 114428
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 6,
+     "scale": 6,
+     "value": 38
+    }
+   },
+   "pdf_sha256": "581ba439a235daac89dd26abd1a9496f4c139623d19c935dbb21a7279ac7378d",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T01:56:48.094848+00:00",
+    "sha256": "b084c70b8fe0b55cb9c2a8b6421edce4b1240c6d5c16c13d774e659bd03b3e94",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943001"
+   },
+   "ticker": "RNFT",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943017": {
    "approved": false,
    "attempts": 1,
@@ -40371,6 +40465,40 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943153": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:5018033937",
+   "issues": [
+    "identity",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "full_pages": [
+     12,
+     13
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "f66f7be12c73775fe7a7e90a2a1841c4c362c2a047081dcf8039299e1f47fc74",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T01:56:40.225020+00:00",
+    "sha256": "32ff1efbdf681b6f297538209c805a273bcf7cd83aa3589a1723ef881aa852f8",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943153"
+   },
+   "ticker": "RKKE",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943164": {
    "approved": false,
    "attempts": 1,
@@ -40697,6 +40825,40 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943230"
    },
    "ticker": "MAGE",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943233": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "русолово",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7706774915",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежный поток от операционной деятельности",
+     "page": 7,
+     "prior": -3506050,
+     "scale": 3,
+     "value": 900875
+    }
+   },
+   "pdf_sha256": "8190795f80ced2525c4cff4c039d9135467f8e328d2721426894ac802b204fc2",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T01:56:48.854976+00:00",
+    "sha256": "b916aee18a6d539cabf17bd41c4d48e34312ad8aa53276f4651042c90375db86",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943233"
+   },
+   "ticker": "ROLO",
    "version": 1,
    "year": 2026
   },
@@ -41137,6 +41299,33 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943257"
    },
    "ticker": "MRKP",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943270": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "газпром газораспределение ростов на дону",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:6163000368",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "62a553a42ee8e0ec7549a5605af0be777fa5b2add94cc9516c8a789edb92cc15",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T01:56:57.884182+00:00",
+    "sha256": "e13af48e41314b40b8c880e77835b11890401cb358badb504b21af87dfa9996b",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943270"
+   },
+   "ticker": "RTGZ",
    "version": 1,
    "year": 2026
   },
@@ -41956,7 +42145,7 @@
   },
   "interim/1943410": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
    "error": "ambiguous or oversized archive",
    "issuer": "INN:7718011918",
@@ -42968,6 +43157,33 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943549": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "роснефть",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7706107510",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "2ba747d1e10ee229867128b3b41c42e7e1e62a7f18df30624d33bea20c7b7769",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T01:56:51.017091+00:00",
+    "sha256": "9ef22918506133cae1717811eb75b98ca14ecdae90741685d09bdd1ea6ab3c50",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943549"
+   },
+   "ticker": "ROSN",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943568": {
    "approved": false,
    "attempts": 1,
@@ -43401,9 +43617,77 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943710": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "росинтер ресторантс",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7722514880",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 8,
+     "scale": 3,
+     "value": 8924062
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 8,
+     "scale": 3,
+     "value": 57583
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 3,
+     "value": 1962235
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 8,
+     "scale": 3,
+     "value": 1298906
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 12,
+     "prior": -192418,
+     "scale": 3,
+     "value": -53343
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 8,
+     "scale": 3,
+     "value": 663329
+    }
+   },
+   "pdf_sha256": "c6e24c50ea506b9f4ffe140a61bb54c811a2489ca2233f294caf96f05cb6e454",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T01:56:54.624185+00:00",
+    "sha256": "ffaa7439ce0f1d08ff6b86174367ad585567349b0f1a8310aea099e7f303c7ec",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943710"
+   },
+   "ticker": "ROST",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943711": {
    "approved": false,
-   "attempts": 2,
+   "attempts": 3,
    "eligible": false,
    "error": "ambiguous or oversized archive",
    "issuer": "INN:7713011336",
@@ -44807,6 +45091,33 @@
    "ticker": "NSVZ",
    "version": 1,
    "year": 2026
+  },
+  "interim/1952329": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "роснефть",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7706107510",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "pdf_sha256": "8224ff68c85246af10f82b9713910479421a60e677dea643e44345b51ae72cd3",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T01:56:49.670423+00:00",
+    "sha256": "20a590cd3bc5d1fdd470d7f0887ade3e79c8dfec1ee50886eaae98bc9970ce5d",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1952329"
+   },
+   "ticker": "ROSN",
+   "version": 1,
+   "year": 2026
   }
  },
  "ttm": [
@@ -45469,6 +45780,79 @@
   },
   {
    "approved": false,
+   "available_by": "2026-12-24T21:40:48.737777+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:9702034818",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group PRMD",
+     "source": {
+      "retrieved_at": "2026-12-21T03:12:19.680741+00:00",
+      "sha256": "ac0cbd12663ff2d97ad4834c1837a0f7b7e714d8cea9119d6c6877557174c1e4",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922285"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 37574035
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:9702034818",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group PRMD",
+     "source": {
+      "retrieved_at": "2026-12-24T21:40:48.737777+00:00",
+      "sha256": "6f1a0f8733375b20cf3205caa40799c3733774540def55865d836fc953fcbdb0",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943523"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "revenue": 22796823
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:9702034818",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group PRMD",
+     "source": {
+      "retrieved_at": "2026-12-24T21:40:48.737777+00:00",
+      "sha256": "6f1a0f8733375b20cf3205caa40799c3733774540def55865d836fc953fcbdb0",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943523"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 12974689
+     }
+    }
+   ],
+   "issuer_key": "INN:9702034818",
+   "method": "выручка",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group PRMD",
+   "standard": "IFRS",
+   "values": {
+    "revenue": "47396169"
+   }
+  },
+  {
+   "approved": false,
    "available_by": "2026-12-21T07:50:25.886673+00:00",
    "currency": "RUB",
    "eligible": false,
@@ -45615,7 +45999,7 @@
   },
   {
    "approved": false,
-   "available_by": "2026-12-24T21:40:48.737777+00:00",
+   "available_by": "2026-12-25T01:56:48.854976+00:00",
    "currency": "RUB",
    "eligible": false,
    "formula": "FY + current YTD - prior YTD",
@@ -45623,67 +46007,67 @@
     {
      "currency": "RUB",
      "end": "2025-12-31",
-     "issuer_key": "INN:9702034818",
-     "method": "выручка",
+     "issuer_key": "INN:7706774915",
+     "method": "денежный поток от операционной деятельности",
      "scale": 3,
-     "scope": "provisional group PRMD",
+     "scope": "provisional group ROLO",
      "source": {
-      "retrieved_at": "2026-12-21T03:12:19.680741+00:00",
-      "sha256": "ac0cbd12663ff2d97ad4834c1837a0f7b7e714d8cea9119d6c6877557174c1e4",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922285"
+      "retrieved_at": "2026-12-21T03:12:36.985385+00:00",
+      "sha256": "ee153f2add8f5a2a641e08ce5fcf9a01b5508318c8a1da4eda6ea4ef1d65748a",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924217"
      },
      "standard": "IFRS",
      "start": "2025-01-01",
      "values": {
-      "revenue": 37574035
+      "cfo": -4842025
      }
     },
     {
      "currency": "RUB",
      "end": "2026-06-30",
-     "issuer_key": "INN:9702034818",
-     "method": "выручка",
+     "issuer_key": "INN:7706774915",
+     "method": "денежный поток от операционной деятельности",
      "scale": 3,
-     "scope": "provisional group PRMD",
+     "scope": "provisional group ROLO",
      "source": {
-      "retrieved_at": "2026-12-24T21:40:48.737777+00:00",
-      "sha256": "6f1a0f8733375b20cf3205caa40799c3733774540def55865d836fc953fcbdb0",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943523"
+      "retrieved_at": "2026-12-25T01:56:48.854976+00:00",
+      "sha256": "b916aee18a6d539cabf17bd41c4d48e34312ad8aa53276f4651042c90375db86",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943233"
      },
      "standard": "IFRS",
      "start": "2026-01-01",
      "values": {
-      "revenue": 22796823
+      "cfo": 900875
      }
     },
     {
      "currency": "RUB",
      "end": "2025-06-30",
-     "issuer_key": "INN:9702034818",
-     "method": "выручка",
+     "issuer_key": "INN:7706774915",
+     "method": "денежный поток от операционной деятельности",
      "scale": 3,
-     "scope": "provisional group PRMD",
+     "scope": "provisional group ROLO",
      "source": {
-      "retrieved_at": "2026-12-24T21:40:48.737777+00:00",
-      "sha256": "6f1a0f8733375b20cf3205caa40799c3733774540def55865d836fc953fcbdb0",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943523"
+      "retrieved_at": "2026-12-25T01:56:48.854976+00:00",
+      "sha256": "b916aee18a6d539cabf17bd41c4d48e34312ad8aa53276f4651042c90375db86",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943233"
      },
      "standard": "IFRS",
      "start": "2025-01-01",
      "values": {
-      "revenue": 12974689
+      "cfo": -3506050
      }
     }
    ],
-   "issuer_key": "INN:9702034818",
-   "method": "выручка",
+   "issuer_key": "INN:7706774915",
+   "method": "денежный поток от операционной деятельности",
    "period_end": "2026-06-30",
    "period_start": "2025-07-01",
    "scale": 3,
-   "scope": "provisional group PRMD",
+   "scope": "provisional group ROLO",
    "standard": "IFRS",
    "values": {
-    "revenue": "47396169"
+    "cfo": "-435100"
    }
   }
  ]
