@@ -15,13 +15,13 @@ jobs:
   ocr:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 53
+    timeout-minutes: 58
     env:
       OMP_THREAD_LIMIT: '1'
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 9956ffafff1fa24e7c47f2c88d5e0f58d0369a87
+          ref: 28088f9e867f000fd437ab81d1ccb5ec063fc467
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -212,6 +212,22 @@ jobs:
           if [ -f held-primary-source-pilot.json ]; then args+=(--recovered held-primary-source-pilot.json); fi
           if [ -f fresh-primary-sources.json ]; then args+=(--fresh fresh-primary-sources.json); fi
           python -m portfolio_engine.fundamentals.held_fundamental_coverage --state financial-state/progress.json --paper previous-paper/experimental-paper.json --as-of "$REVIEW_DAY" --output held-fundamental-coverage.json "${args[@]}"
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: priority-corporate-cash-results
+          key: portfolio-priority-corporate-v1-28088f9-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-priority-corporate-v1-28088f9-
+      - name: Priority corporate cash and disclosure scope (read only, isolated)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          python -m portfolio_engine.fundamentals.priority_corporate_cash --state financial-state/progress.json --as-of "$REVIEW_DAY" --data "$RUNNER_TEMP/tessdata" --output priority-corporate-cash.json --cache priority-corporate-cash-results
+      - uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: priority-corporate-cash-results
+          key: portfolio-priority-corporate-v1-28088f9-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Unified held evidence and research queue (read only, isolated)
         continue-on-error: true
         timeout-minutes: 2
@@ -233,6 +249,7 @@ jobs:
             large-issuer-cash-debt.json
             held-financial-sector.json
             held-evidence-ledger.json
+            priority-corporate-cash.json
             financial-state-sha.txt
             portfolio-source-run.txt
           if-no-files-found: error
