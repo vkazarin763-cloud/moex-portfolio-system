@@ -105,6 +105,44 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(D(result["equity"]),D("100096.92"))
         self.assertEqual(D(result["net_realized"]),D("96.92"))
 
+    def test_close_cannot_use_quote_older_than_latest_mark(self):
+        first=self.run_cycle()
+        newer=NOW+timedelta(seconds=80)
+        marked=self.run_cycle(prev=first,q=quotes(newer,"101","101.1"),choice=WAIT,now=newer)
+        later=NOW+timedelta(seconds=90)
+        replay=quotes(NOW+timedelta(seconds=20),"102","102.1")
+        result,decisions=cycle(marked,envelope(rows=[gate()]),replay,CLOSE,later)
+        self.assertIn("TEST",result["positions"])
+        self.assertEqual(len(result["fills"]),1)
+        self.assertIn("quote_older_than_position_mark",decisions[0]["blockers"])
+
+    def test_same_timestamp_conflicting_mark_cannot_close(self):
+        first=self.run_cycle()
+        newer=NOW+timedelta(seconds=60)
+        marked=self.run_cycle(prev=first,q=quotes(newer,"101","101.1"),choice=WAIT,now=newer)
+        later=newer+timedelta(seconds=1)
+        result,decisions=cycle(marked,envelope(rows=[gate()]),quotes(newer,"102","102.1"),CLOSE,later)
+        self.assertIn("conflicting_same_time_quote",decisions[0]["blockers"])
+        self.assertEqual(result["positions"]["TEST"]["mark"],"101")
+        self.assertFalse(result["valuation_complete"])
+
+    def test_reopen_cannot_replay_older_quote(self):
+        first=self.run_cycle()
+        later=NOW+timedelta(seconds=80)
+        closed=self.run_cycle(prev=first,q=quotes(later,"101","101.1"),choice=CLOSE,now=later)
+        result,decisions=cycle(closed,envelope(rows=[gate()]),quotes(NOW+timedelta(seconds=30)),
+                               OPEN,later+timedelta(seconds=10))
+        self.assertEqual(len(result["fills"]),2)
+        self.assertFalse(result["positions"])
+        self.assertIn("quote_not_newer_than_last_fill",decisions[0]["blockers"])
+
+    def test_paper_cycle_rejects_duplicate_or_live_flag_inputs(self):
+        for rows,choice in (([gate(),gate()],WAIT),
+                            ([gate(execution_allowed=True)],WAIT),
+                            ([gate()],dict(open=[ITEM],close=[ITEM]))):
+            with self.subTest(rows=rows,choice=choice),self.assertRaises(ValueError):
+                cycle(initial(D("100000")),envelope(rows=rows),quotes(),choice,NOW)
+
     def test_invalid_selection_and_real_flag(self):
         batch=[dict(ticker="TEST",open_candidate=False,held=False)]
         with self.assertRaises(ValueError):

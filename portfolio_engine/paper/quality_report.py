@@ -96,6 +96,17 @@ def benchmarks(book, observed_at, indices, previous):
         except (KeyError, ValueError, TypeError, ArithmeticError, AssertionError):
             output[ticker] = dict(baseline=baseline, status="index_unavailable")
             continue
+        # A first observation can be provisional (stale holdings or delayed
+        # index). Retain that history, but establish a genuinely comparable
+        # baseline once both sides are complete and aligned. Otherwise the
+        # first stale report permanently poisons all future comparisons.
+        provisional = None
+        paired_now = book.get("valuation_complete") is True and offset <= 120
+        if baseline is not None and paired_now and not (
+                baseline.get("valuation_complete") is True
+                and baseline.get("offset_seconds", MAX_INDEX_OFFSET) <= 120):
+            provisional = baseline
+            baseline = None
         if baseline is None and ledger:
             baseline = dict(ledger=ledger, at=observed.isoformat(), index_at=stamp.isoformat(),
                             price=str(price), equity=str(equity),
@@ -115,6 +126,12 @@ def benchmarks(book, observed_at, indices, previous):
             complete_marks=(baseline.get("valuation_complete") is True and book.get("valuation_complete") is True),
             synchronous=(max(offset,baseline.get("offset_seconds",MAX_INDEX_OFFSET))<=120),
             source="https://www.moex.com/ru/index/"+ticker)
+        if provisional is not None:
+            output[ticker]["prior_provisional_baseline"] = provisional
+            output[ticker]["baseline_reset_reason"] = "first_complete_synchronous_observation"
+        elif prior.get(ticker,{}).get("prior_provisional_baseline") and prior.get(ticker,{}).get("baseline")==baseline:
+            output[ticker]["prior_provisional_baseline"] = prior[ticker]["prior_provisional_baseline"]
+            output[ticker]["baseline_reset_reason"] = "first_complete_synchronous_observation"
     return output
 
 

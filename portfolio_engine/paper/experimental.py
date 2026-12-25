@@ -25,26 +25,36 @@ def require_paper(obj):
     if obj.get("research_only") is not True or obj.get("trading_enabled") is not False:
         raise ValueError("paper_only")
 
-def validate_selection(data, batch):
+def validate_selection_shape(data, limit):
+    """Revalidate serialized decisions at the paper execution boundary."""
     if not isinstance(data, dict) or set(data) != {"open", "close"}:
         raise ValueError("selection_envelope")
-    by = {r["ticker"]: r for r in batch}
     seen = set()
-    for action, permission in (("open", "open_candidate"), ("close", "held")):
+    for action in ("open", "close"):
         items = data[action]
-        if not isinstance(items, list) or len(items) > len(batch):
+        if not isinstance(items, list) or len(items) > limit:
             raise ValueError("selection_count")
         for item in items:
             if not isinstance(item, dict) or set(item) != {"ticker", "reason", "risk"}:
                 raise ValueError("selection_fields")
             t = item["ticker"]
-            if not isinstance(t, str) or t in seen or not by.get(t, {}).get(permission):
+            if not isinstance(t, str) or not t.strip() or t in seen:
                 raise ValueError("selection_identity")
             seen.add(t)
             for field in ("reason", "risk"):
                 v = item[field]
                 if not isinstance(v, str) or not v.strip() or len(v) > 260:
                     raise ValueError("selection_text")
+    return data
+
+def validate_selection(data, batch):
+    validate_selection_shape(data, len(batch))
+    by = {r["ticker"]: r for r in batch}
+    if len(by) != len(batch):
+        raise ValueError("duplicate_ticker")
+    for action, permission in (("open", "open_candidate"), ("close", "held")):
+        if any(not by.get(item["ticker"], {}).get(permission) for item in data[action]):
+            raise ValueError("selection_identity")
     return data
 
 def financial_counterpoints(metrics, direction):
@@ -229,9 +239,40 @@ def cycle(previous, preflight, quotes, selection, now):
         raise ValueError("pilot_ledger")
     if b.get("last") and now <= datetime.fromisoformat(b["last"]):
         raise ValueError("out_of_order")
-    gates = {r["ticker"]: r for r in preflight["rows"]}
+    rows = preflight["rows"]
+    if not isinstance(rows, list) or any(r.get("execution_allowed") is not False for r in rows):
+        raise ValueError("paper_only_preflight_row")
+    gates = {r["ticker"]: r for r in rows}
+    if len(gates) != len(rows):
+        raise ValueError("duplicate_preflight_ticker")
+    validate_selection_shape(selection, len(gates) + len(b["positions"]))
     qmap = quotes["quotes"]
     decisions = []
+    last_fill_quote = {}
+    for f in b["fills"]:
+        stamp = datetime.fromisoformat(f["quote"])
+        if stamp.tzinfo is None:
+            raise ValueError("naive_fill_quote")
+        last_fill_quote[f["ticker"]] = max(stamp, last_fill_quote.get(f["ticker"], stamp))
+
+    def fill_quote_blocker(t, q, position=None):
+        if q is None:
+            return "fresh_two_sided_quote_missing"
+        stamp = datetime.fromisoformat(q[2])
+        prior = last_fill_quote.get(t)
+        if prior is not None and stamp <= prior:
+            return "quote_not_newer_than_last_fill"
+        if position is not None:
+            try:
+                marked_at = datetime.fromisoformat(position["mark_at"])
+                if stamp < marked_at:
+                    return "quote_older_than_position_mark"
+                reference = q[0] if position["qty"] > 0 else q[1]
+                if stamp == marked_at and reference != D(position["mark"]):
+                    return "conflicting_same_time_quote"
+            except (KeyError, ValueError, TypeError, ArithmeticError):
+                return "invalid_prior_mark"
+        return None
     def fee_for(qty,price):
         return (abs(qty)*price*D(".0028")).quantize(D(".01"),rounding=ROUND_CEILING) if qty<0 else D(0)
     def record(t, qty, price, stamp, reason, risk, action, direction, borrow_cost=D(0)):
@@ -255,11 +296,13 @@ def cycle(previous, preflight, quotes, selection, now):
                 # A delayed LONG valuation is not an executable quote.
                 # Never replace a newer accepted mark with an older observation.
                 try:
-                    newer_or_equal=datetime.fromisoformat(q[2])>=datetime.fromisoformat(p["mark_at"])
-                except (KeyError,ValueError,TypeError):
+                    stamp, old_stamp = datetime.fromisoformat(q[2]), datetime.fromisoformat(p["mark_at"])
+                    reference = q[0] if p["qty"]>0 else q[1]
+                    newer_or_equal = stamp > old_stamp or (stamp == old_stamp and reference == D(p["mark"]))
+                except (KeyError,ValueError,TypeError,ArithmeticError):
                     newer_or_equal=False
                 if newer_or_equal:
-                    p.update(mark=str(q[0] if p["qty"]>0 else q[1]),mark_at=q[2],mark_fresh=True,
+                    p.update(mark=str(reference),mark_at=q[2],mark_fresh=True,
                              mark_quality="execution_fresh" if execution_quote else "valuation_only")
                     continue
             p["mark_fresh"]=False
@@ -297,12 +340,16 @@ def cycle(previous, preflight, quotes, selection, now):
         p = b["positions"].get(t)
         g = gates.get(t,{})
         q = quote_at(qmap.get(t,{}),now)
-        if not p or not q or not g.get("listing_pass") or not g.get("broker_identity_pass"):
-            decisions.append(dict(ticker=t,status="close_deferred"))
+        blockers=[]
+        if not p: blockers.append("position_missing")
+        if not g.get("listing_pass"): blockers.append("listing_unconfirmed")
+        if not g.get("broker_identity_pass"): blockers.append("broker_identity_unconfirmed")
+        quote_blocker = fill_quote_blocker(t, q, p)
+        if quote_blocker: blockers.append(quote_blocker)
+        if blockers:
+            decisions.append(dict(ticker=t,status="close_deferred",blockers=blockers))
             continue
         bid,ask,stamp = q
-        if any(f["ticker"]==t and f["quote"]==stamp for f in b["fills"]):
-            continue
         direction="LONG" if p["qty"]>0 else "SHORT"
         price=bid if p["qty"]>0 else ask
         add(b,"gross_realized",(price-D(p["avg"]))*p["qty"])
@@ -317,7 +364,10 @@ def cycle(previous, preflight, quotes, selection, now):
         direction="SHORT" if short else "LONG"
         blockers=[]
         if t in b["positions"]: blockers.append("already_held")
-        if not q: blockers.append("fresh_two_sided_quote_missing")
+        quote_blocker = fill_quote_blocker(t, q)
+        if quote_blocker: blockers.append(quote_blocker)
+        if not isinstance(g.get("issuer_key"), str) or not g["issuer_key"].strip():
+            blockers.append("issuer_identity_missing")
         if g.get("hypothesis") not in ("LONG_RESEARCH","SHORT_RESEARCH"): blockers.append("direction_missing")
         if short and g.get("short_model_pass") is not True: blockers.append("short_model_unconfirmed")
         if g.get("broker_direction_pass") is not True: blockers.append("broker_direction_unconfirmed")
@@ -346,8 +396,6 @@ def cycle(previous, preflight, quotes, selection, now):
         required=(2*abs(qty)*ask-value+fee_for(qty,price)) if short else value
         if required>available_cash() or abs(qty)*ask>D(b["initial"])*D(".10"):
             decisions.append(dict(ticker=t,status="lot_exceeds_pilot_budget",direction=direction,blockers=(["insufficient_available_cash"] if required>available_cash() else [])+(["lot_exceeds_10pct_initial"] if abs(qty)*ask>D(b["initial"])*D(".10") else [])))
-            continue
-        if any(f["ticker"]==t and f["quote"]==stamp for f in b["fills"]):
             continue
         record(t,qty,price,stamp,item["reason"],item["risk"],"open",direction)
         b["positions"][t]=dict(qty=qty,avg=str(price),issuer=g["issuer_key"],sector=g.get("sector"),

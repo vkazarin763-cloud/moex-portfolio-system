@@ -1,0 +1,87 @@
+name: Portfolio audit v1 paper checks
+on:
+  push:
+    branches: [fix/portfolio-audit-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - name: Validate embedded workflow Python
+        run: |
+          python - <<'PY'
+          import yaml,re
+          from pathlib import Path
+          w=yaml.load(Path(".github/workflows/portfolio-readiness.yml").read_text(),Loader=yaml.BaseLoader)
+          n=0
+          for job,data in w["jobs"].items():
+              for i,step in enumerate(data.get("steps",[]),1):
+                  for src in re.findall(r"python3?\s+-\s+(?:[^\n]*?)<<['\"]?PY['\"]?\n(.*?)\nPY(?:\n|$)",step.get("run",""),re.S):
+                      compile(src,f"{job}:{i}","exec"); n+=1
+          assert n>=20
+          print("COMPILED WORKFLOW BLOCKS",n)
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: 51657528839
+          github-token: ${{ github.token }}
+          path: previous-paper
+      - name: Verify backwards compatibility with last successful ledger
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime,timedelta
+          from pathlib import Path
+          from portfolio_engine.paper.experimental import cycle,require_paper
+          p=json.loads(Path("previous-paper/experimental-paper.json").read_text())
+          require_paper(p)
+          b=p["book"]
+          start=datetime.fromisoformat(b["last"])
+          result,decision=cycle(b,dict(research_only=True,trading_enabled=False,rows=[]),
+                    dict(research_only=True,trading_enabled=False,quotes={}),dict(open=[],close=[]),
+                    start+timedelta(seconds=1))
+          assert len(result["fills"])==len(b["fills"])
+          assert set(result["positions"])==set(b["positions"]) and not decision
+          print("OLD LEDGER COMPATIBILITY",len(b["positions"]),len(b["fills"]),result["equity"])
+          PY
+  observe:
+    needs: offline
+    if: github.event.head_commit.message == 'Run portfolio audit read-only valuation pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: 51657528839
+          github-token: ${{ github.token }}
+          path: previous-paper
+      - name: Bounded quote-only valuation pilot
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: python -m portfolio_engine.paper.valuation_refresh --paper previous-paper/experimental-paper.json --source-run 51657528839
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-mark-refresh
+          path: portfolio-mark-refresh.json
+          if-no-files-found: error
+          retention-days: 7
