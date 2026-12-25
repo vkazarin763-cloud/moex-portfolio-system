@@ -15,13 +15,13 @@ jobs:
   ocr:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 38
+    timeout-minutes: 41
     env:
       OMP_THREAD_LIMIT: '1'
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7bece60ae60b91c19d87c579afaa982900fdefe7
+          ref: 71228157133dc8e8bd46c9e3508516e376a0d577
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -154,6 +154,22 @@ jobs:
         with:
           path: fresh-primary-results
           key: portfolio-fresh-primary-v1-7bece60-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: held-cash-bridge-results
+          key: portfolio-held-cash-bridge-v1-7122815-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-held-cash-bridge-v1-7122815-
+      - name: Held corporate historical cash bridges (read only, isolated)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          python -m portfolio_engine.fundamentals.held_cash_bridge --state financial-state/progress.json --as-of "$(TZ=Europe/Moscow date +%F)" --output held-cash-bridge.json --cache held-cash-bridge-results
+      - uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: held-cash-bridge-results
+          key: portfolio-held-cash-bridge-v1-7122815-${{ github.run_id }}-${{ github.run_attempt }}
       - name: All held issuer fundamentals coverage (read only, isolated)
         continue-on-error: true
         timeout-minutes: 2
@@ -174,6 +190,7 @@ jobs:
             held-primary-source-pilot.json
             held-fundamental-coverage.json
             fresh-primary-sources.json
+            held-cash-bridge.json
             financial-state-sha.txt
             portfolio-source-run.txt
           if-no-files-found: error
