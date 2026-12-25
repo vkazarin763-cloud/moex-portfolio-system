@@ -36816,7 +36816,7 @@
   },
   "interim/1927253": {
    "approved": false,
-   "attempts": 2,
+   "attempts": 3,
    "eligible": false,
    "error": "ambiguous or oversized archive",
    "issuer": "INN:7707049388",
@@ -37631,6 +37631,58 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930415"
    },
    "ticker": "ASTR",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1930641": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "газпром нефть",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:5504036333",
+   "issues": [
+    "duplicate:profit"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства, полученные от операционной деятельности",
+     "page": 8,
+     "prior": 100070,
+     "scale": 6,
+     "value": 122990
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 8,
+     "prior": -128224,
+     "scale": 6,
+     "value": -132739
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "итого выручка",
+     "page": 6,
+     "prior": 890916,
+     "scale": 6,
+     "value": 857970
+    }
+   },
+   "pdf_sha256": "82933b40681165a7f81f893f2d5e94749127a23e19b99783cb501f74fc16309e",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T22:14:28.212666+00:00",
+    "sha256": "663cd51d5c25726189fcf38d93d8e96f42d38b324f645a5a5eea61832fbcba6b",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930641"
+   },
+   "ticker": "SIBN",
    "version": 1,
    "year": 2026
   },
@@ -38723,7 +38775,7 @@
   },
   "interim/1941659": {
    "approved": false,
-   "attempts": 2,
+   "attempts": 3,
    "eligible": false,
    "error": "ambiguous or oversized archive",
    "issuer": "INN:7707049388",
@@ -40423,6 +40475,96 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943078": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "софтлайн",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7736227885",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 5,
+     "scale": 6,
+     "value": 103161
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 5,
+     "scale": 6,
+     "value": 3175
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные потоки, использованные в операционной деятельности",
+     "page": 6,
+     "prior": -6111,
+     "scale": 6,
+     "value": -11462
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 32936
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 5,
+     "scale": 6,
+     "value": 30357
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 5,
+     "scale": 6,
+     "value": 72804
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 5,
+     "scale": 6,
+     "value": 8656
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 6,
+     "prior": -1198,
+     "scale": 6,
+     "value": -810
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 5,
+     "scale": 6,
+     "value": 24280
+    }
+   },
+   "pdf_sha256": "e3416d248c0a05574efd9215d695c96ec4f45b970133455ec14f51488f21949f",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T22:14:32.782445+00:00",
+    "sha256": "304ba78d9573a18bc887b45043692c75db5439554a04f0a8045f96fd35abac6b",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943078"
+   },
+   "ticker": "SOFL",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943083": {
    "approved": false,
    "attempts": 1,
@@ -40783,7 +40925,7 @@
   },
   "interim/1943157": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
    "error": "ambiguous or oversized archive",
    "issuer": "INN:9703024202",
@@ -41630,6 +41772,68 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943261": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "самолет",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:9731004688",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активов",
+     "page": 5,
+     "scale": 6,
+     "value": 1031026
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 5,
+     "scale": 6,
+     "value": 9853
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 11,
+     "prior": -3282,
+     "scale": 6,
+     "value": -1338
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого собственного капитала",
+     "page": 6,
+     "scale": 6,
+     "value": 23002
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательств",
+     "page": 6,
+     "scale": 6,
+     "value": 1008024
+    }
+   },
+   "pdf_sha256": "bb41b7c10719ff1ceb75bc06b41370dbe00d18e79d3221e2409845fa7088e580",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T22:14:31.413309+00:00",
+    "sha256": "c48ad4488fd9dc43c2f8b72fa3000ea9de6fd17a01e0ec1178fd6490bd72f4c0",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943261"
+   },
+   "ticker": "SMLT",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943270": {
    "approved": false,
    "attempts": 1,
@@ -42402,6 +42606,48 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943385": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "газпром нефть",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:5504036333",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства, полученные от операционной деятельности",
+     "page": 8,
+     "prior": 249378,
+     "scale": 6,
+     "value": 293233
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 8,
+     "prior": -222112,
+     "scale": 6,
+     "value": -242489
+    }
+   },
+   "pdf_sha256": "46e04cd3818f7c1b9e19fb9cfb8b628de8362b3acb034e79d12952e712cecfce",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T22:14:26.889108+00:00",
+    "sha256": "7045fd1ad5ce34cbfe00dff92244e884cb94b041b537e8b5eb1075f8afed056c",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943385"
+   },
+   "ticker": "SIBN",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943390": {
    "approved": false,
    "attempts": 1,
@@ -43040,6 +43286,56 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943484"
    },
    "ticker": "MSTT",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943508": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "сахалинэнерго",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:6500000024",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 7,
+     "prior": -2857,
+     "scale": 6,
+     "value": -4427
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 5,
+     "prior": 2583,
+     "scale": 6,
+     "value": 3725
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 5,
+     "prior": 8942,
+     "scale": 6,
+     "value": 10250
+    }
+   },
+   "pdf_sha256": "75b3775ee8c9e03a30ecff583e26e718a1b4c82e8e71d5cfa6dca410a95ea2cf",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T22:14:29.535297+00:00",
+    "sha256": "98c0b87f32bfa800a42f426cbf8b3b15b5ce008e2e01b93dea705871768bf618",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943508"
+   },
+   "ticker": "SLEN",
    "version": 1,
    "year": 2026
   },
@@ -44589,7 +44885,7 @@
   },
   "interim/1949979": {
    "approved": false,
-   "attempts": 2,
+   "attempts": 3,
    "eligible": false,
    "error": "ambiguous or oversized archive",
    "issuer": "INN:7707049388",
@@ -45458,6 +45754,48 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1951379": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "газпром нефть",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:5504036333",
+   "issues": [],
+   "lane": "interim",
+   "months": 9,
+   "observations": {
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства, полученные от операционной деятельности",
+     "page": 8,
+     "prior": 445474,
+     "scale": 6,
+     "value": 704651
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 8,
+     "prior": -350035,
+     "scale": 6,
+     "value": -370338
+    }
+   },
+   "pdf_sha256": "110f6e198cdaace7e25c6d98075c59cda8306c48e622b8da62f823f1ce650858",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-25T22:14:25.209458+00:00",
+    "sha256": "63cb23de022730a477f2e9f3811ab6469ddf06297d3b37ccdd464c96e0aa5c8a",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951379"
+   },
+   "ticker": "SIBN",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1951415": {
    "approved": false,
    "attempts": 1,
@@ -46118,6 +46456,79 @@
   },
   {
    "approved": false,
+   "available_by": "2026-12-25T16:54:16.929272+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:1402047184",
+     "method": "денежный поток от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group SELG",
+     "source": {
+      "retrieved_at": "2026-12-21T03:12:56.528077+00:00",
+      "sha256": "21898ac5ca4043502e98611c7a7aa1d4dbdd5491829215d7f0ea2c240364efbc",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924224"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": -24299913
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:1402047184",
+     "method": "денежный поток от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group SELG",
+     "source": {
+      "retrieved_at": "2026-12-25T16:54:16.929272+00:00",
+      "sha256": "379620458e07fa8978403fe1aac9df8b9969afc382b002fcbfaab20e211fd310",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943232"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "cfo": -8727422
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:1402047184",
+     "method": "денежный поток от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group SELG",
+     "source": {
+      "retrieved_at": "2026-12-25T16:54:16.929272+00:00",
+      "sha256": "379620458e07fa8978403fe1aac9df8b9969afc382b002fcbfaab20e211fd310",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943232"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": -13966060
+     }
+    }
+   ],
+   "issuer_key": "INN:1402047184",
+   "method": "денежный поток от операционной деятельности",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group SELG",
+   "standard": "IFRS",
+   "values": {
+    "cfo": "-19061275"
+   }
+  },
+  {
+   "approved": false,
    "available_by": "2026-12-25T01:56:48.854976+00:00",
    "currency": "RUB",
    "eligible": false,
@@ -46698,79 +47109,6 @@
    "standard": "IFRS",
    "values": {
     "cfo": "-15337382"
-   }
-  },
-  {
-   "approved": false,
-   "available_by": "2026-12-25T16:54:16.929272+00:00",
-   "currency": "RUB",
-   "eligible": false,
-   "formula": "FY + current YTD - prior YTD",
-   "inputs": [
-    {
-     "currency": "RUB",
-     "end": "2025-12-31",
-     "issuer_key": "INN:1402047184",
-     "method": "денежный поток от операционной деятельности",
-     "scale": 3,
-     "scope": "provisional group SELG",
-     "source": {
-      "retrieved_at": "2026-12-21T03:12:56.528077+00:00",
-      "sha256": "21898ac5ca4043502e98611c7a7aa1d4dbdd5491829215d7f0ea2c240364efbc",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924224"
-     },
-     "standard": "IFRS",
-     "start": "2025-01-01",
-     "values": {
-      "cfo": -24299913
-     }
-    },
-    {
-     "currency": "RUB",
-     "end": "2026-06-30",
-     "issuer_key": "INN:1402047184",
-     "method": "денежный поток от операционной деятельности",
-     "scale": 3,
-     "scope": "provisional group SELG",
-     "source": {
-      "retrieved_at": "2026-12-25T16:54:16.929272+00:00",
-      "sha256": "379620458e07fa8978403fe1aac9df8b9969afc382b002fcbfaab20e211fd310",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943232"
-     },
-     "standard": "IFRS",
-     "start": "2026-01-01",
-     "values": {
-      "cfo": -8727422
-     }
-    },
-    {
-     "currency": "RUB",
-     "end": "2025-06-30",
-     "issuer_key": "INN:1402047184",
-     "method": "денежный поток от операционной деятельности",
-     "scale": 3,
-     "scope": "provisional group SELG",
-     "source": {
-      "retrieved_at": "2026-12-25T16:54:16.929272+00:00",
-      "sha256": "379620458e07fa8978403fe1aac9df8b9969afc382b002fcbfaab20e211fd310",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943232"
-     },
-     "standard": "IFRS",
-     "start": "2025-01-01",
-     "values": {
-      "cfo": -13966060
-     }
-    }
-   ],
-   "issuer_key": "INN:1402047184",
-   "method": "денежный поток от операционной деятельности",
-   "period_end": "2026-06-30",
-   "period_start": "2025-07-01",
-   "scale": 3,
-   "scope": "provisional group SELG",
-   "standard": "IFRS",
-   "values": {
-    "cfo": "-19061275"
    }
   }
  ]
