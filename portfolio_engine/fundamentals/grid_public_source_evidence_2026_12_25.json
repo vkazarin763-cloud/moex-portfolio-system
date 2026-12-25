@@ -1,0 +1,91 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "review_date": "2026-12-25",
+  "filings": [
+    {
+      "key": "interim/1951240",
+      "ticker": "MRKP",
+      "issuer": "INN:5260200603",
+      "archive_sha256": "b130438d8ec5fb53e0f4aaa945ed40fec9a8124296da31a0d01a0af29cfb54dc",
+      "pdf_sha256": "c552a102a0e8c376b75f1d07f73e36432264684b8d689148607ef93b5771778d",
+      "listed_posting_date": "2026-11-26",
+      "listing_url": "https://e-disclosure.ru/portal/files.aspx?id=12093&type=4",
+      "linked_file_url": "https://e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951240",
+      "evidence_kind": "public_listing_exact_file_link_seen_2026-12-25",
+      "approved": false
+    },
+    {
+      "key": "interim/1951443",
+      "ticker": "MRKU",
+      "issuer": "INN:6671163413",
+      "archive_sha256": "74747d7a5ca7218fd35aeaf4aaea1398c46b34e2d813b9efe7408ece93bf8732",
+      "pdf_sha256": "d077df91bc3e8a56ee8bd7075c0ae49f0a33b688553b7275dcf948242c47ebe6",
+      "listed_posting_date": "2026-11-30",
+      "listing_url": "https://e-disclosure.ru/portal/files.aspx?id=12105&type=4",
+      "linked_file_url": "https://e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951443",
+      "evidence_kind": "public_listing_exact_file_link_seen_2026-12-25",
+      "approved": false
+    },
+    {
+      "key": "fy/INN:5260200603/2025/1915122",
+      "ticker": "MRKP",
+      "issuer": "INN:5260200603",
+      "archive_sha256": "3ccd3c6a68b4fd7584ea823d0b4e715003fd17897a1c9df751d8301dfaf8f5a2",
+      "pdf_sha256": "211be01bfc6770aa1028e9e9cb469721387ae50e1cd94f4218b8a92492944166",
+      "listed_posting_date": "2026-03-18",
+      "listing_url": "https://e-disclosure.ru/portal/files.aspx?id=12093&type=4",
+      "linked_file_url": "https://e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915122",
+      "evidence_kind": "public_listing_exact_file_link_seen_2026-12-25",
+      "approved": false
+    },
+    {
+      "key": "fy/INN:6671163413/2025/1915188",
+      "ticker": "MRKU",
+      "issuer": "INN:6671163413",
+      "archive_sha256": "56c7b58e6e4004ba7c292ed7f785574a1a63afb608f3e4eda758e823045641e5",
+      "pdf_sha256": "2369da46d17952c201da73f74f46b24f1bfbc8d08e6bd2b2e63912714d138078",
+      "listed_posting_date": "2026-03-18",
+      "listing_url": "https://e-disclosure.ru/portal/files.aspx?id=12105&type=4",
+      "linked_file_url": "https://e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915188",
+      "evidence_kind": "public_listing_exact_file_link_seen_2026-12-25",
+      "approved": false
+    }
+  ],
+  "plan": {
+    "ticker": "MRKU",
+    "source_url": "https://report2025.rosseti-ural.ru/investiczionnaya-deyatelnost/",
+    "seen_date": "2026-12-25",
+    "source_kind": "issuer_annual_report_2025_long_term_plan_table",
+    "publication_date": null,
+    "raw_sha256": null,
+    "approved": false,
+    "rows": [
+      {
+        "year": 2026,
+        "financing_incl_vat_million_rub": 23945,
+        "investment_accrual_ex_vat_million_rub": 21490
+      },
+      {
+        "year": 2027,
+        "financing_incl_vat_million_rub": 16862,
+        "investment_accrual_ex_vat_million_rub": 11945
+      },
+      {
+        "year": 2028,
+        "financing_incl_vat_million_rub": 17315,
+        "investment_accrual_ex_vat_million_rub": 14556
+      },
+      {
+        "year": 2029,
+        "financing_incl_vat_million_rub": 16318,
+        "investment_accrual_ex_vat_million_rub": 12456
+      }
+    ],
+    "limitations": [
+      "issuer plan reported in annual report; latest revision and publication date unverified",
+      "accrual investment and VAT-inclusive financing are not cash FCFF CAPEX",
+      "annual periods are not rolling next-12-month forecast"
+    ]
+  }
+}

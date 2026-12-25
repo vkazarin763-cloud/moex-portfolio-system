@@ -1,0 +1,57 @@
+name: Portfolio grid valuation input review
+on:
+  push:
+    branches: [research/portfolio-grid-inputs-v1]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_THREAD_LIMIT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0bba966d04938625055be25c68568f56fac7f46b
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - name: Pinned public OCR model
+        run: |
+          command -v pdftoppm && command -v tesseract || (sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr)
+          mkdir -p "$RUNNER_TEMP/tessdata"
+          curl -fLsS --max-time 30 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/rus.traineddata -o "$RUNNER_TEMP/tessdata/rus.traineddata"
+          echo "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225  $RUNNER_TEMP/tessdata/rus.traineddata" | sha256sum -c -
+      - name: Check two current primary PDFs without trading
+        run: |
+          python -m portfolio_engine.fundamentals.grid_valuation_inputs --state financial-state/progress.json --data "$RUNNER_TEMP/tessdata" --output grid-valuation-inputs.json --as-of 2026-12-25 --cache "$RUNNER_TEMP/grid-cache"
+          python - <<'PY'
+          import json
+          r=json.load(open('grid-valuation-inputs.json')); assert r['research_only'] and not r['trading_enabled']
+          by={x['ticker']:x for x in r['rows']}
+          want={'MRKP':(30279484,29660642,904647,112697817043,8086664),'MRKU':(28343064,13188779,93127,87402583629,5370675)}
+          names=['reported_borrowings_thousand_rub','reported_cash_thousand_rub','restricted_cash','ordinary_shares_at_period_end','historical_dividends_paid_thousand_rub']
+          for t,x in by.items():
+              assert x['status']=='balanced_candidate' and not x['valuation_packet_ready'] and not x['approved'] and not x['eligible']
+              o=x['observations'];v=(o[names[0]],o[names[1]],x['fields']['restricted_cash']['value'],o[names[3]],o[names[4]])
+              assert v==want[t],(t,v)
+              print('PRIMARY GRID',t,v)
+          assert len(r['public_listed_postings'])==4
+          assert r['cb_curve']['same_day'] and r['cb_curve']['ofz10y']=='0.1729'
+          print('VERIFIED SOURCE INPUTS',len(by),r['cb_curve']['observed_date'],r['cb_curve']['ofz10y'],r['plan_check'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-grid-valuation-inputs
+          path: grid-valuation-inputs.json
+          if-no-files-found: warn
+          retention-days: 7
