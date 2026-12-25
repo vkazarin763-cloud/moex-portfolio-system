@@ -1,0 +1,45 @@
+name: Portfolio valuation quality independent checks
+on:
+  push:
+    branches: [research/portfolio-valuation-quality-v1]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0bba966d04938625055be25c68568f56fac7f46b
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - name: Reproduce actual financial archive research report
+        run: |
+          python -m portfolio_engine.fundamentals.valuation_quality --state financial-state/progress.json --as-of 2026-12-25 > valuation-quality.json
+          python - <<'PY'
+          import json
+          r=json.load(open('valuation-quality.json'))
+          assert r['research_only'] and not r['trading_enabled']
+          assert set(x['ticker'] for x in r['rows'])=={'MRKP','MRKU','SBER'}
+          assert all(not x['eligible'] and not x['approved'] and not x['valuation_verified'] and not x['scenarios'] for x in r['rows'])
+          assert r['archive_counts']['documents']==528
+          by={x['ticker']:x for x in r['rows']}
+          assert by['MRKP']['archive_ttm_thousand_rub']['fcf_proxy']==7569190
+          assert by['MRKU']['archive_ttm_thousand_rub']['fcf_proxy']==10486908
+          print('REAL ARCHIVE',r['archive_counts'])
+          print('RESEARCH ONLY',[(x['ticker'],x['blockers']) for x in r['rows']])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-valuation-quality
+          path: valuation-quality.json
+          retention-days: 7
