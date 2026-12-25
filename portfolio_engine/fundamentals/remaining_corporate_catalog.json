@@ -226,5 +226,147 @@
     "limitations": [
       "qualified review: covenant breaches mean 114428m RUB potentially callable at 30 June 2026; reclassification scenario not actual acceleration; current earnings page scanned, no normalized forecast"
     ]
+  },
+  {
+    "ticker": "BELU",
+    "key": "interim/1943063",
+    "issuer": "INN:7705634425",
+    "period": "2026-06-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943063",
+    "raw_sha256": "945c6fd443b908a11617a8bb31769bc05d1d0c33feda02202419e24a56aaa69a",
+    "pdf_sha256": "8216be973feeb421533b1f5d81485ffe473101fd49b8c40faabd11bb42e773ea",
+    "currency": "RUB",
+    "scale": 6,
+    "basis": "reviewed_scan_rows",
+    "identity": [
+      "НОВАБЕВ ГРУПП",
+      "30 июня 2026 года",
+      "денежных"
+    ],
+    "fields": {
+      "cfo": [
+        8,
+        "Чистые денежные средства, полученные от операционной"
+      ],
+      "purchases": [
+        8,
+        "Приобретение основных средств и нематериальных активов"
+      ],
+      "lease_principal": [
+        8,
+        "Погашение арендных обязательств"
+      ]
+    },
+    "scan": {
+      "page": 8,
+      "dpi": [
+        320,
+        360
+      ],
+      "tokens": {
+        "cfo": [
+          "Чистые денежные средства, полученные от операционной",
+          "1198",
+          "4370"
+        ],
+        "purchases": [
+          "Приобретение основных средств и нематериальных активов",
+          "(1959)",
+          "(1466)"
+        ],
+        "lease_principal": [
+          "Погашение арендных обязательств 8",
+          "(1963)",
+          "(1887)"
+        ],
+        "pretax_operating_cash": [
+          "Денежные средства, полученные от операционной деятельности",
+          "7131",
+          "8739"
+        ],
+        "operating_interest": [
+          "плаченные проценты и оплата расходов на привлечение",
+          "(4447)",
+          "(3540)"
+        ],
+        "income_tax_paid": [
+          "Налог на прибыль уплаченный",
+          "(1486)",
+          "(829)"
+        ]
+      }
+    },
+    "limitations": [
+      "scanned page 8 visual review with two exact renders; CFO includes interest; separate lease principal is not CAPEX; no annual bridge"
+    ]
+  },
+  {
+    "ticker": "PRFN",
+    "key": "interim/1943568",
+    "issuer": "INN:7447014976",
+    "period": "2026-06-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943568",
+    "raw_sha256": "070b2bf37183e6897f1e57460956783ee541526cbbcca80abfcb2ef4af5d1a73",
+    "pdf_sha256": "27fe06de0c61e56c0a9e43bd743df23886ef0ddb4f4409df6e4dd78d8a618240",
+    "currency": "RUB",
+    "scale": 3,
+    "basis": "reviewed_scan_rows",
+    "identity": [
+      "ТЕПЛАНТ ВОСТОК",
+      "30 июня 2026 года",
+      "денежных"
+    ],
+    "fields": {
+      "cfo": [
+        7,
+        "Чистые денежные средства, полученные от /"
+      ],
+      "purchases": [
+        7,
+        "Приобретение основных средств"
+      ]
+    },
+    "scan": {
+      "page": 7,
+      "dpi": [
+        180,
+        260
+      ],
+      "tokens": {
+        "cfo": [
+          "Чистые денежные средства, полученные от /",
+          "(321744)",
+          "(790296)",
+          "(321744)(190296)"
+        ],
+        "purchases": [
+          "Приобретение основных средств",
+          "(66000)",
+          "(176572)"
+        ],
+        "pretax_operating_cash": [
+          "Итого потоки денежных средств, полученных",
+          "(303911)",
+          "(659728)",
+          "от(303911)(659728)",
+          "мт(303911)(659728)у"
+        ],
+        "operating_interest": [
+          "Проценты уплаченные",
+          "-",
+          "(29920)",
+          "_(29920)",
+          "—(29920)"
+        ],
+        "income_tax_paid": [
+          "Налог на прибыль уплаченный",
+          "(17833)",
+          "(100648)"
+        ]
+      }
+    },
+    "limitations": [
+      "exact scanned page 7 visual review corrected prior CFO OCR 190296 to 790296 thousand RUB; both periods reconcile from operating subtotal, tax and interest; no annual bridge"
+    ]
   }
 ]

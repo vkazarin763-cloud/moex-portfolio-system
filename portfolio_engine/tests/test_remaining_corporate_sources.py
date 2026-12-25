@@ -3,7 +3,7 @@ import unittest
 from datetime import date
 from decimal import Decimal as D
 from unittest.mock import patch
-from portfolio_engine.fundamentals.remaining_corporate_sources import CATALOG, extract, report
+from portfolio_engine.fundamentals.remaining_corporate_sources import CATALOG, extract, report, verify_scanned_text
 from portfolio_engine.fundamentals.held_evidence_ledger import rows_from
 SPECS=json.loads(CATALOG.read_text())
 def fixture(s):
@@ -34,3 +34,16 @@ class RemainingTest(unittest.TestCase):
         self.assertEqual(e['unit'],'USD million')
         fields['cfo_less_reported_purchases'][0]=274
         with self.assertRaisesRegex(ValueError,'cash bridge'):rows_from('remaining',{'rows':[row]},fixture(s),{})
+
+    def test_scanned_prior_cfo_reconciliation_and_exact_reviewed_correction(self):
+        s=SPECS[-1]
+        text="""ПАО ТЕПЛАНТ ВОСТОК 30 июня 2026 года
+отчет о движении денежных средств (в тысячах российских рублей)
+Чистые денежные средства, полученные от/ (321 744) (190 296)
+Приобретение основных средств (66 000) (176 572)
+Итого потоки денежных средств, полученных от (303 911) (659 728)
+Проценты уплаченные - (29 920)
+Налог на прибыль уплаченный (17 833) (100 648)
+"""
+        self.assertEqual(verify_scanned_text(text,s)['cfo'],[D('-321.744'),D('-790.296')])
+        with self.assertRaisesRegex(ValueError,'scan row values'):verify_scanned_text(text.replace('190 296','191 296'),s)

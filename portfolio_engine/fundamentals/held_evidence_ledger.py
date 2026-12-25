@@ -95,7 +95,7 @@ def rows_from(name,data,state,coverage):
                 if vals['cfo_less_reported_purchases']!=[a+b for a,b in zip(vals['cfo'],p)]:raise ValueError('cash bridge')
             if t=='RNFT':
                 if vals['potentially_callable_debt']!=[D(114428),D(42509)] or vals['short_debt_if_reclassified']!=[a+b for a,b in zip(vals['short_debt'],vals['potentially_callable_debt'])] or vals['long_debt_if_reclassified']!=[a-b for a,b in zip(vals['long_debt'],vals['potentially_callable_debt'])]:raise ValueError('qualified debt reclassification')
-            kind={'results_excerpt':'limited_scope_historical','native_rows':'primary_historical','qualified_rows':'qualified_historical'}[s['basis']]
+            kind={'results_excerpt':'limited_scope_historical','native_rows':'primary_historical','reviewed_scan_rows':'primary_historical','qualified_rows':'qualified_historical'}[s['basis']]
             pairs.append((d['issuer'],t,stamp(kind,d['period'],[a],fields,s['currency']+' million',status=d['status'],limitations=s['limitations'])))
         return pairs
     if name in CATALOGS:
