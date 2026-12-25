@@ -15,13 +15,13 @@ jobs:
   ocr:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 75
     env:
       OMP_THREAD_LIMIT: '1'
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8bdf01bd9b15ce8fb199362b7727040184c9c993
+          ref: 3b5697925cf4c4448f33fbb956b41e6f43609108
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -228,6 +228,22 @@ jobs:
         with:
           path: priority-corporate-cash-results
           key: portfolio-priority-corporate-v1-28088f9-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: remaining-corporate-results
+          key: portfolio-remaining-corporate-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-remaining-corporate-v1-
+      - name: Remaining corporate source and scan diagnostics (read only, isolated)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          python -m portfolio_engine.fundamentals.remaining_corporate_sources --state financial-state/progress.json --as-of "$REVIEW_DAY" --data "$RUNNER_TEMP/tessdata" --output remaining-corporate-sources.json --cache remaining-corporate-results
+      - uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: remaining-corporate-results
+          key: portfolio-remaining-corporate-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Unified held evidence and research queue (read only, isolated)
         continue-on-error: true
         timeout-minutes: 2
@@ -244,6 +260,43 @@ jobs:
         timeout-minutes: 7
         run: |
           python -m portfolio_engine.fundamentals.held_reporting_basis --state financial-state/progress.json --coverage held-fundamental-coverage.json --ledger held-evidence-ledger.json --output held-reporting-basis.json --reviewed-ledger held-evidence-ledger-reviewed.json --as-of "$REVIEW_DAY" --data "$RUNNER_TEMP/tessdata" --cache held-reporting-basis-results --workers 5
+      - name: Investment thesis evidence review (read only, isolated)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          args=()
+          if [ -f previous-paper/experimental-held-news.json ]; then args+=(--news previous-paper/experimental-held-news.json); fi
+          python -m portfolio_engine.fundamentals.held_thesis_audit --paper previous-paper/experimental-paper.json --coverage held-fundamental-coverage.json --ledger held-evidence-ledger-reviewed.json --basis held-reporting-basis.json --as-of "$REVIEW_DAY" --output held-thesis-audit.json "${args[@]}"
+      - name: Sector-specific valuation research (read only, isolated)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          python -m portfolio_engine.fundamentals.held_valuation_research --ledger held-evidence-ledger-reviewed.json --audit held-reporting-basis.json --as-of "$REVIEW_DAY" --output held-valuation-research.json
+      - name: Paper book stress sensitivities (read only, isolated)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          python -m portfolio_engine.paper.stress_report --root previous-paper --output portfolio-stress.json
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: performance-results
+          key: portfolio-performance-audit-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-performance-audit-v1-
+      - name: Cost-adjusted paired benchmark (read only, isolated)
+        id: performance
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          mkdir -p performance-results
+          python -m portfolio_engine.paper.performance_audit --root previous-paper --output portfolio-performance-audit.json --source-run '${{ steps.source.outputs.run }}' --previous performance-results/previous.json
+          cp portfolio-performance-audit.json performance-results/previous.json
+      - uses: actions/cache/save@v4
+        if: steps.performance.outcome == 'success'
+        continue-on-error: true
+        with:
+          path: performance-results
+          key: portfolio-performance-audit-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-filing-diagnostics
@@ -263,6 +316,11 @@ jobs:
             priority-corporate-cash.json
             held-reporting-basis.json
             held-evidence-ledger-reviewed.json
+            remaining-corporate-sources.json
+            held-thesis-audit.json
+            held-valuation-research.json
+            portfolio-stress.json
+            portfolio-performance-audit.json
             financial-state-sha.txt
             portfolio-source-run.txt
           if-no-files-found: error
