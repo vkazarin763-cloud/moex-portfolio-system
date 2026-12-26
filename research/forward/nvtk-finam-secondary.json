@@ -1,0 +1,23 @@
+{
+  "id": "nvtk-finam-secondary-20261226",
+  "registered_at": "2026-12-26T09:37:32Z",
+  "entry_date": "2026-12-28",
+  "exit_date": "2027-01-28",
+  "window_msk": ["19:00", "19:20"],
+  "stock_symbol": "NVTK@MISX",
+  "index_symbol": "MCFTR@RTSX",
+  "underlying_registration_sha256": "206c65b45c81703ea129d3937c99e7ae1662954fbadd41be5ad4ca20fbdf2456",
+  "data_source": "FinamTrade read-only quote snapshots",
+  "quote_max_age_seconds": 900,
+  "pair_max_skew_seconds": 900,
+  "spread_max_fraction": "0.005",
+  "weight_nav_bp": 50,
+  "commission_bp_each_way": 4,
+  "stress_sell_commission_bp": 28,
+  "entry_reference": "ask",
+  "exit_reference": "bid",
+  "index_reference": "last (gross total-return index)",
+  "secondary_method": true,
+  "count_as_independent_hypothesis": false,
+  "trade_enabled": false
+}

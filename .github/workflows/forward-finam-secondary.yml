@@ -1,0 +1,21 @@
+name: NVTK secondary read-only observation
+on:
+  push:
+    branches: [research/portfolio-nvtk-finam-observation-v1]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          echo "2d1d9963387e0e5331b08cbb22ae136dfec12e19083fdb298e7d07d3bed91d04  research/forward/nvtk-finam-secondary.json" | sha256sum -c -
+          python -m unittest discover -s tests -p test_finam_forward_observation.py -v
+          python -m unittest discover -s tests -p test_forward_event.py -v
