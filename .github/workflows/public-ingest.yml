@@ -1,0 +1,20 @@
+name: Public issuer ingest
+on:
+  push:
+    branches: [research/portfolio-predictive-ai-v2]
+    paths: ['portfolio_engine/fundamentals/public_ingest.py', '.github/workflows/public-ingest.yml', 'tests/test_public_ingest.py']
+permissions:
+  contents: read
+jobs:
+  public:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m portfolio_engine.fundamentals.public_ingest ingest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-ingest
+          path: ingest.json
