@@ -172,7 +172,7 @@ def inspect(key):
         if key == "list":
             ids = discover(raw)
             row.update(status="listed", ids=ids,
-                       pending_review=sorted(set(ids)-{"7511", "7704", "7923"}))
+                       pending_review=sorted(set(ids)-INDEX))
         elif key in DATES:
             row.update(facts=parse(key, extract(raw, key == "xpdf"), retrieved), status="validated")
         else:
@@ -221,29 +221,122 @@ def snapshot(rows, asof):
     def scenarios(anchor, known):
         return {k: str(known+anchor*(1+rate)) for k, rate in
                 [("seasonal", D(0)), ("stress", -growth), ("base", growth), ("high", upper)]}
-    return dict(asof=asof, sources=selected, scope=SCOPE, unit=UNIT,
+    result = dict(asof=asof, sources=selected, scope=SCOPE, unit=UNIT,
                 method="seasonal carry, reverse 9M growth, repeat 9M growth, repeat Q3 growth",
                 consensus=None, ticker="NVTK", trading=False,
                 FY2026_nowcast=scenarios(D(fy["production"])-D(nine["prior"]), D(nine["production"])),
                 Q1_2027_forecast=scenarios(D(first["production"]), D(0)))
 
 
+    if digest(result) != PIN:
+        raise ValueError("not original observation")
+    return result
+
+
+PIN = "b690309ee5932e929b86ea06735270222900b2d7b5358853c8950a9b13dd489f"
+FILE = Path(__file__).resolve().parents[2]/"research/nvtk-20261226.json"
+INDEX = {"7704", "7805", "7923"}
+
+
+def frozen():
+    raw = FILE.read_bytes()
+    record = strict_json(raw)
+    if hashlib.sha256(raw).hexdigest() != PIN or canonical(record).encode() != raw:
+        raise ValueError("noncanonical archive")
+    return snapshot(record["sources"].values(), record["asof"])
+
+
+def report(rows):
+    original = frozen()["sources"]
+    changes = {}
+    for row in rows:
+        k = row["key"]
+        if k in changes or row["url"] != URLS[k]:
+            raise ValueError("identity conflict")
+        if row["status"] != "validated":
+            changes[k] = row["status"]
+            continue
+        old = original.get("x5" if k == "xpdf" else k)
+        if old is None or old["facts"] != row["facts"]:
+            changes[k] = "facts_changed"
+        elif k == "xpdf":
+            changes[k] = ("same_pdf" if row["sha256"] ==
+                          "7762079d095b3094ef49804ebae6e6575adb8f2905828f1c36ee38e557c148a8"
+                          else "pdf_changed_same_headline")
+        else:
+            changes[k] = "same" if old["sha256"] == row["sha256"] else "bytes_changed_same_fields"
+    return dict(rows=rows, changes=changes, vintage=PIN,
+                validated=sum(r["status"] == "validated" for r in rows))
+
+
+PERIODS = {"FY2026_nowcast": ("2026-12-31", "за 12 месяцев 2026 года"),
+           "Q1_2027_forecast": ("2027-03-31", "за первый квартал 2027 года")}
+
+
+def score(actual, raw, now):
+    # Manual first-release approval plus independent checks on the original HTML.
+    record = frozen()
+    target = actual["target"]
+    end, phrase = PERIODS[target]
+    published, seen = parse_clock(actual["published"]), parse_clock(actual["observed"])
+    if not (parse_clock(record["asof"]).date() < date.fromisoformat(end) < published.date()
+            and published <= seen <= now):
+        raise ValueError("actual not yet observable")
+    if (actual["vintage"] != PIN or actual["first_release"] is not True
+            or actual["scope"] != SCOPE or actual["unit"] != UNIT
+            or not re.fullmatch(r"https://www\.novatek\.ru/ru/investors/events/\?id_4=\d{4,8}", actual["url"])
+            or not actual["url"].endswith("="+actual["release_id"])
+            or actual["release_id"] in INDEX | {"7511"}
+            or actual["sha256"] != hashlib.sha256(raw).hexdigest()):
+        raise ValueError("unmatched release")
+    t = extract(raw, False).replace("ё", "е")
+    require(t, "новатэк", "предварительные производственные показатели", phrase, TABLE)
+    months = "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split()
+    require(t, f"москва, {published.day} {months[published.month-1]} {published.year} года")
+    table = t.split(TABLE, 1)[1]
+    match = re.search(re.escape(LABEL)+r" (\d{1,4}(?:,\d{1,3})?) (\d{1,4}(?:,\d{1,3})?)(?= )", table)
+    if not match:
+        raise ValueError("missing production row")
+    value, prior = (D(x.replace(",", ".")) for x in match.groups())
+    expected = D(record["sources"]["fy" if target == "FY2026_nowcast" else "n1"]["facts"]["production"])
+    if prior != expected or value <= 0:
+        raise ValueError("restatement or invalid production")
+    f = record[target]
+    return dict(evidence=actual, value=str(value), evaluated_at=now.isoformat(),
+                base_error=str(abs(value-D(f["base"]))), seasonal_error=str(abs(value-D(f["seasonal"]))),
+                inside=D(f["stress"]) <= value <= D(f["high"]))
+
+
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument("dest", type=Path)
+    cli.add_argument("--replay", action="store_true")
+    cli.add_argument("--actual", type=Path)
     args = cli.parse_args()
+    record = frozen()
+    print("canonical bytes", len(canonical(record).encode()), PIN)
+    if args.actual:
+        if args.replay:
+            cli.error("choose one mode")
+        info = strict_json(args.actual.read_bytes())
+        if not re.fullmatch("[a-f0-9]{64}", info["sha256"]):
+            raise ValueError("hash")
+        path = args.actual.parent/info["sha256"]
+        if path.stat().st_size > MAX:
+            raise ValueError("file size")
+        result = score(info, path.read_bytes(), datetime.now(timezone.utc))
+        atomic_new(args.dest/(info["target"]+".json"), result)
+        return
+    if args.replay:
+        atomic_new(args.dest, record)
+        return
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         rows = list(pool.map(inspect, URLS))
+    result = report(rows)
     for r in rows:
-        print(r, flush=True)
-    atomic_new(args.dest, rows)
-    try:
-        record = snapshot(rows, datetime.now(timezone.utc).isoformat())
-    except ValueError as exc:
-        print("blocked", exc)
-        return
-    print("canonical", canonical(record))
-    print("bytes", len(canonical(record).encode()), digest(record))
+        print(r["key"], r["status"], r.get("reason"), r.get("code"), r.get("pending_review"))
+    print("validated", result["validated"], result["changes"])
+    atomic_new(args.dest, result)
 
 
 if __name__ == "__main__":
