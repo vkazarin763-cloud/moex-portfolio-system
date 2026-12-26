@@ -43756,6 +43756,18 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943359": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "error": "ConnectionError",
+   "issuer": "INN:7706061801",
+   "lane": "interim",
+   "retry": true,
+   "ticker": "TRNFP",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943359",
+   "version": 1
+  },
   "interim/1943370": {
    "approved": false,
    "attempts": 1,
@@ -47297,6 +47309,18 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1951360": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "error": "ConnectionError",
+   "issuer": "INN:7706061801",
+   "lane": "interim",
+   "retry": true,
+   "ticker": "TRNFP",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951360",
+   "version": 1
+  },
   "interim/1951379": {
    "approved": false,
    "attempts": 1,
@@ -48583,6 +48607,152 @@
   },
   {
    "approved": false,
+   "available_by": "2026-12-26T15:57:23.306795+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:7606053324",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group TGKB",
+     "source": {
+      "retrieved_at": "2026-12-21T03:13:19.767122+00:00",
+      "sha256": "aff51a3cd62ecb71093961d7e9adfe477f45cd23d1dec7e72cc163a704d05a17",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917693"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 65025577
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:7606053324",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group TGKB",
+     "source": {
+      "retrieved_at": "2026-12-26T15:57:23.306795+00:00",
+      "sha256": "b92a7c4fc12662e6aafeaefcc67480323a5501b9d8ae05c6b407392491d59159",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943291"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "revenue": 45915221
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:7606053324",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group TGKB",
+     "source": {
+      "retrieved_at": "2026-12-26T15:57:23.306795+00:00",
+      "sha256": "b92a7c4fc12662e6aafeaefcc67480323a5501b9d8ae05c6b407392491d59159",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943291"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 34720184
+     }
+    }
+   ],
+   "issuer_key": "INN:7606053324",
+   "method": "выручка",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group TGKB",
+   "standard": "IFRS",
+   "values": {
+    "revenue": "76220614"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-26T15:57:23.306795+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:7606053324",
+     "method": "чистые денежные потоки, полученные от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group TGKB",
+     "source": {
+      "retrieved_at": "2026-12-21T03:13:19.767122+00:00",
+      "sha256": "aff51a3cd62ecb71093961d7e9adfe477f45cd23d1dec7e72cc163a704d05a17",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917693"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 17031668
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:7606053324",
+     "method": "чистые денежные потоки, полученные от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group TGKB",
+     "source": {
+      "retrieved_at": "2026-12-26T15:57:23.306795+00:00",
+      "sha256": "b92a7c4fc12662e6aafeaefcc67480323a5501b9d8ae05c6b407392491d59159",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943291"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "cfo": 3145579
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:7606053324",
+     "method": "чистые денежные потоки, полученные от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group TGKB",
+     "source": {
+      "retrieved_at": "2026-12-26T15:57:23.306795+00:00",
+      "sha256": "b92a7c4fc12662e6aafeaefcc67480323a5501b9d8ae05c6b407392491d59159",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943291"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 4197586
+     }
+    }
+   ],
+   "issuer_key": "INN:7606053324",
+   "method": "чистые денежные потоки, полученные от операционной деятельности",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group TGKB",
+   "standard": "IFRS",
+   "values": {
+    "cfo": "15979661"
+   }
+  },
+  {
+   "approved": false,
    "available_by": "2026-12-22T23:59:19.621641+00:00",
    "currency": "RUB",
    "eligible": false,
@@ -49017,152 +49187,6 @@
    "standard": "IFRS",
    "values": {
     "cfo": "-15337382"
-   }
-  },
-  {
-   "approved": false,
-   "available_by": "2026-12-26T15:57:23.306795+00:00",
-   "currency": "RUB",
-   "eligible": false,
-   "formula": "FY + current YTD - prior YTD",
-   "inputs": [
-    {
-     "currency": "RUB",
-     "end": "2025-12-31",
-     "issuer_key": "INN:7606053324",
-     "method": "выручка",
-     "scale": 3,
-     "scope": "provisional group TGKB",
-     "source": {
-      "retrieved_at": "2026-12-21T03:13:19.767122+00:00",
-      "sha256": "aff51a3cd62ecb71093961d7e9adfe477f45cd23d1dec7e72cc163a704d05a17",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917693"
-     },
-     "standard": "IFRS",
-     "start": "2025-01-01",
-     "values": {
-      "revenue": 65025577
-     }
-    },
-    {
-     "currency": "RUB",
-     "end": "2026-06-30",
-     "issuer_key": "INN:7606053324",
-     "method": "выручка",
-     "scale": 3,
-     "scope": "provisional group TGKB",
-     "source": {
-      "retrieved_at": "2026-12-26T15:57:23.306795+00:00",
-      "sha256": "b92a7c4fc12662e6aafeaefcc67480323a5501b9d8ae05c6b407392491d59159",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943291"
-     },
-     "standard": "IFRS",
-     "start": "2026-01-01",
-     "values": {
-      "revenue": 45915221
-     }
-    },
-    {
-     "currency": "RUB",
-     "end": "2025-06-30",
-     "issuer_key": "INN:7606053324",
-     "method": "выручка",
-     "scale": 3,
-     "scope": "provisional group TGKB",
-     "source": {
-      "retrieved_at": "2026-12-26T15:57:23.306795+00:00",
-      "sha256": "b92a7c4fc12662e6aafeaefcc67480323a5501b9d8ae05c6b407392491d59159",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943291"
-     },
-     "standard": "IFRS",
-     "start": "2025-01-01",
-     "values": {
-      "revenue": 34720184
-     }
-    }
-   ],
-   "issuer_key": "INN:7606053324",
-   "method": "выручка",
-   "period_end": "2026-06-30",
-   "period_start": "2025-07-01",
-   "scale": 3,
-   "scope": "provisional group TGKB",
-   "standard": "IFRS",
-   "values": {
-    "revenue": "76220614"
-   }
-  },
-  {
-   "approved": false,
-   "available_by": "2026-12-26T15:57:23.306795+00:00",
-   "currency": "RUB",
-   "eligible": false,
-   "formula": "FY + current YTD - prior YTD",
-   "inputs": [
-    {
-     "currency": "RUB",
-     "end": "2025-12-31",
-     "issuer_key": "INN:7606053324",
-     "method": "чистые денежные потоки, полученные от операционной деятельности",
-     "scale": 3,
-     "scope": "provisional group TGKB",
-     "source": {
-      "retrieved_at": "2026-12-21T03:13:19.767122+00:00",
-      "sha256": "aff51a3cd62ecb71093961d7e9adfe477f45cd23d1dec7e72cc163a704d05a17",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917693"
-     },
-     "standard": "IFRS",
-     "start": "2025-01-01",
-     "values": {
-      "cfo": 17031668
-     }
-    },
-    {
-     "currency": "RUB",
-     "end": "2026-06-30",
-     "issuer_key": "INN:7606053324",
-     "method": "чистые денежные потоки, полученные от операционной деятельности",
-     "scale": 3,
-     "scope": "provisional group TGKB",
-     "source": {
-      "retrieved_at": "2026-12-26T15:57:23.306795+00:00",
-      "sha256": "b92a7c4fc12662e6aafeaefcc67480323a5501b9d8ae05c6b407392491d59159",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943291"
-     },
-     "standard": "IFRS",
-     "start": "2026-01-01",
-     "values": {
-      "cfo": 3145579
-     }
-    },
-    {
-     "currency": "RUB",
-     "end": "2025-06-30",
-     "issuer_key": "INN:7606053324",
-     "method": "чистые денежные потоки, полученные от операционной деятельности",
-     "scale": 3,
-     "scope": "provisional group TGKB",
-     "source": {
-      "retrieved_at": "2026-12-26T15:57:23.306795+00:00",
-      "sha256": "b92a7c4fc12662e6aafeaefcc67480323a5501b9d8ae05c6b407392491d59159",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943291"
-     },
-     "standard": "IFRS",
-     "start": "2025-01-01",
-     "values": {
-      "cfo": 4197586
-     }
-    }
-   ],
-   "issuer_key": "INN:7606053324",
-   "method": "чистые денежные потоки, полученные от операционной деятельности",
-   "period_end": "2026-06-30",
-   "period_start": "2025-07-01",
-   "scale": 3,
-   "scope": "provisional group TGKB",
-   "standard": "IFRS",
-   "values": {
-    "cfo": "15979661"
    }
   }
  ]
