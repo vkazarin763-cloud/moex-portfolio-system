@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5a4cfe61f51d6b85428e9f992d45cceadada6c07
+          ref: 060fef0f4ba48221471cb659de3da1bcd57f5fc6
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -51,8 +51,11 @@ jobs:
         continue-on-error: true
         with:
           path: portfolio-raw-sources
-          key: portfolio-shared-raw-v1-${{ hashFiles('financial-state/progress.json', 'portfolio_engine/fundamentals/*catalog*.json') }}
-          restore-keys: portfolio-shared-raw-v1-
+          key: portfolio-shared-raw-v2-${{ hashFiles('financial-state/progress.json', 'portfolio_engine/fundamentals/*catalog*.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            portfolio-shared-raw-v2-${{ hashFiles('financial-state/progress.json', 'portfolio_engine/fundamentals/*catalog*.json') }}-
+            portfolio-shared-raw-v2-
+            portfolio-shared-raw-v1-
       - name: Choose only successful main portfolio snapshot
         id: source
         env:
@@ -391,16 +394,18 @@ jobs:
         run: |
           python -m portfolio_engine.paper.bounded_quote_collector --root previous-paper --output bounded-quote-retry.json
       - name: Summarize verified public filing reuse
+        id: rawmetrics
         continue-on-error: true
         timeout-minutes: 2
         run: |
           python -m portfolio_engine.cashflows.raw_source_cache --log "$PORTFOLIO_RAW_CACHE_LOG" --output portfolio-raw-cache-metrics.json
+          if jq -e '.verified_network_fetches + .legacy_hits > 0' portfolio-raw-cache-metrics.json >/dev/null; then echo "save=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/cache/save@v4
-        if: steps.sharedraw.outputs.cache-hit != 'true'
+        if: steps.rawmetrics.outputs.save == 'true'
         continue-on-error: true
         with:
           path: portfolio-raw-sources
-          key: portfolio-shared-raw-v1-${{ hashFiles('financial-state/progress.json', 'portfolio_engine/fundamentals/*catalog*.json') }}
+          key: portfolio-shared-raw-v2-${{ hashFiles('financial-state/progress.json', 'portfolio_engine/fundamentals/*catalog*.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Summarize revision-bound full-page OCR reuse
         id: ocrmetrics
         continue-on-error: true
