@@ -1,0 +1,50 @@
+name: Portfolio regional tariff history
+on:
+  push:
+    branches: [research/portfolio-grid-regional-history-v1]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - name: Verify primary archive and tariff book
+        run: |
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          mkdir -p "$RUNNER_TEMP/reports"
+          for entry in MRKU:1934131 MRKP:1933490; do
+            name=${entry%:*}
+            fid=${entry#*:}
+            curl -fLsS --retry 1 --max-time 100 "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=$fid" -o "$RUNNER_TEMP/reports/$name-ar.raw"
+          done
+          python -m portfolio_engine.fundamentals.grid_regional_tariff_history --as-of 2026-12-26 --local-dir "$RUNNER_TEMP/reports" --output grid-regional-history.json
+          python - <<'PY2'
+          import json
+          from decimal import Decimal as D
+          r=json.load(open('grid-regional-history.json'))
+          assert r['research_only'] and not r['trading_enabled']
+          assert r['summary']=={'companies':2,'verified_historical_regulatory_books':2,'verified_2027_tariff_books':0,'approved_valuations':0}
+          a,b=r['rows']
+          assert a['ticker']=='MRKU' and b['ticker']=='MRKP'
+          assert len(a['branches'])==3 and len(b['branches'])==9
+          assert a['aggregate']['own'][2]=='53244.000' and b['aggregate']['own'][2]=='79159.800'
+          assert a['aggregate']['gross'][2]=='123745.000' and b['aggregate']['gross'][2]=='148161.300'
+          assert a['physical_actual_volume_million_kwh']=='60267.000' and b['physical_actual_volume_million_kwh']=='51156.800'
+          lo,hi=map(D,b['volume_rounding_interval_million_kwh'])
+          assert lo<=D(50292)<=hi
+          assert all(not x['verified_2027_tariff'] and not x['verified_corporate_ifrs_forecast'] for x in r['rows'])
+          print('VERIFIED 12 REGIONAL BRANCHES, EXACT HISTORICAL NVV AND PHYSICAL VOLUME')
+          PY2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grid-regional-history
+          path: grid-regional-history.json
