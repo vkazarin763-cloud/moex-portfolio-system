@@ -60,7 +60,17 @@ jobs:
           success=[k for k in keys if 'source' in new['progress'][k] and 'pdf_sha256' in new['progress'][k]]
           print('EXACT ARCHIVES RECOVERED',len(success),'OF',len(keys),'STATUS',[(k,new['progress'][k].get('error'),new['progress'][k].get('issues')) for k in keys])
           assert len(keys)==7
-          assert any(k.endswith('/1923811') for k in success)
+          assert len(success)==7
+          rows={new['progress'][k]['ticker']:new['progress'][k] for k in success}
+          assert all(r['observations'] for r in rows.values())
+          assert rows['GMKN']['observations']['cfo']['value']==497767
+          assert rows['GMKN']['observations']['cash_capex']['value']==217095
+          assert rows['UWGN']['observations']['cfo']['value']==3659
+          assert rows['UWGN']['observations']['after_purchases_and_lease_principal']['value']==732
+          assert 'limited reporting scope' in rows['GMKN']['issues']
+          assert 'special-purpose reporting scope' in rows['UWGN']['issues']
+          assert 'audit qualification observed' in rows['UWGN']['issues']
+          print('VERIFIED SEVEN EXACT ANNUAL NUMERIC CANDIDATES WITHOUT APPROVAL')
           PY2
       - uses: actions/upload-artifact@v4
         with:

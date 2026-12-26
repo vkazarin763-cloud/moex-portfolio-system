@@ -63,7 +63,12 @@ def examine(task,cache,names,model,ocr_path=None,text_path=None):
     # tables. For a known OCR-lane candidate with missing cash rows, inspect
     # scanned pages too; preserve the original substantive native text.
     native_values,native_issues=extract_rows(pages,task["year"],task["months"])
-    if not any(p.strip() for p in pages) or (task.get("lane")=="ocr" and not {"cfo","cash_capex"}<=native_values.keys()):
+    from .reviewed_annual_cash_rows import review as exact_cash_review
+    exact=exact_cash_review(task,raw,pages,model)
+    if exact:
+        result["reviewed_cash_rows"]={k:v for k,v in exact.items() if k not in ("values","issues","identity")}
+        if "ocr" in exact:result["ocr"]=exact["ocr"]
+    if exact is None and (not any(p.strip() for p in pages) or (task.get("lane")=="ocr" and not {"cfo","cash_capex"}<=native_values.keys())):
         o=ocr_report(raw,model,digest,ocr_path)
         pages=list(pages)
         max_page=max([len(pages),20]+[int(i) for i in list(o["headers"])+list(o["pages"])])
@@ -76,10 +81,14 @@ def examine(task,cache,names,model,ocr_path=None,text_path=None):
                 if n+1 not in filled:filled.append(n+1)
         result.update(ocr=dict(model=MODEL,headers=len(o["headers"]),full_pages=list(map(int,o["pages"])),filled_sparse_pages=filled))
     who=identity(pages,task["issuer"].split(":")[1],names[task["issuer"]])
+    if exact and not who:who=dict(alias=exact["identity"],inn=None)
     result["identity_candidate"]=who
     result["ifrs_indicator"]=bool(re.search(r"\bмсфо\b|\bifrs\b|международн\w+ стандарт\w+ финансовой отчетности|international financial reporting standards",
                                                normalized(" ".join(pages[:15]))))
-    values,issues=(extract_rows(pages,task["year"],task["months"]) if "ocr" in result else (native_values,native_issues))
+    values,issues=(extract_rows(pages,task["year"],task["months"]) if "ocr" in result and exact is None else (native_values,native_issues))
+    if exact:
+        values={**values,**exact["values"]}
+        issues=list(dict.fromkeys(issues+exact["issues"]))
     if not who:
         issues.append("identity")
     if not result["ifrs_indicator"]:
@@ -113,7 +122,7 @@ def examine(task,cache,names,model,ocr_path=None,text_path=None):
                 values["cash_capex"]=dict(src,value=-sum(primary["signed_purchases"].values()),method="negative sum of signed purchases")
     if values and "no unambiguous rows" in issues:
         issues.remove("no unambiguous rows")
-    result.update(observations=values,issues=issues)
+    result.update(observations=values,issues=list(dict.fromkeys(issues)))
     return result
 
 
