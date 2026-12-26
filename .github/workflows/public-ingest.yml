@@ -13,6 +13,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: PDF reader
+        run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+        continue-on-error: true
       - run: python3 -m portfolio_engine.fundamentals.public_ingest ingest.json
       - uses: actions/upload-artifact@v4
         with:
