@@ -17,6 +17,7 @@ from paper_coordinator import PaperCoordinator
 from market_state import MarketState
 from book_probe import BookProbe
 from live_snapshot import save_snapshot
+from live_health import LiveHealth
 
 BASE_SYMBOLS = ("VKCO@MISX", "SBER@MISX", "YDEX@MISX")
 UNIVERSES = {"3": BASE_SYMBOLS, "10": BASE_SYMBOLS + tuple(s + "@MISX" for s in ("GAZP", "LKOH", "T", "OZON", "VTBR", "GMKN", "ROSN"))}
@@ -195,6 +196,14 @@ def main():
             last_seen = {}
             age_ranges = {}
             detector = ImpulseDetector()
+            health = LiveHealth()
+            transport = os.environ.get("IMPULSE_BOOK_TRANSPORT", "grpc")
+            if transport not in ("grpc", "ws", "ws_all"):
+                raise ValueError("unsupported book transport")
+
+            def diagnostics():
+                current = time.time()
+                return health.snapshot(current, transport, detector.diagnostics(current), SYMBOLS)
             impulses = Counter()
             catalyst = CatalystWorker(emit)
             paper = PaperCoordinator(emit, started.timestamp() + DURATION)
@@ -309,6 +318,7 @@ def main():
                 counts["quotes"] += 1
                 age = delay(observed, stamp)
                 price = fields.get('last')
+                health.quote(symbol, observed.timestamp(), age, snapshot)
                 for field in ("last", "bid", "ask", "volume"):
                     counts[field + ("_present" if field in present else "_absent")] += 1
                 if "last" not in present:
@@ -366,7 +376,7 @@ def main():
             def snapshot_worker():
                 while not snapshot_stop.is_set():
                     try:
-                        save_snapshot(snapshot_root, run_id, paper)
+                        save_snapshot(snapshot_root, run_id, paper, diagnostics=diagnostics())
                     except Exception as exc:
                         emit("snapshot_error", code=type(exc).__name__)
                     snapshot_stop.wait(60)
@@ -378,15 +388,13 @@ def main():
                 )
                 worker.start()
 
-            transport = os.environ.get("IMPULSE_BOOK_TRANSPORT", "grpc")
-            if transport not in ("grpc", "ws", "ws_all"):
-                raise ValueError("unsupported book transport")
             def shared_worker():
                 from impulse_hunter.ws_book_bridge import BookBridge
                 from impulse_hunter.ws_transport import observe
                 bridge = BookBridge(books, paper)
                 from impulse_hunter.ws_quote_adapter import normalize_quote
                 def reset():
+                    health.book_reset()
                     bridge.reset()
                     if transport == "ws_all":
                         detector.reset()
@@ -399,9 +407,13 @@ def main():
                     if any(not math.isfinite(v) for v in fields.values()):
                         raise ValueError("nonfinite quote")
                     handle_quote(symbol, stamp, snapshot, fields, set(fields), datetime.fromtimestamp(observed, timezone.utc))
+                def tracked_book(symbol, snapshot, rows, observed):
+                    bridge.frame(symbol, snapshot, rows, observed)
+                    health.book(symbol, observed, books[symbol].usable() and symbol not in bridge.quarantined)
                 return asyncio.run(observe(SYMBOLS, client.get_token, max(.01, deadline-time.monotonic()),
-                                           bridge.frame, reset, stop=STOP,
-                                           on_quote=quote_frame if transport == "ws_all" else None))
+                                           tracked_book, reset, stop=STOP,
+                                           on_quote=quote_frame if transport == "ws_all" else None,
+                                           on_health=health.transport))
             try:
                 with ThreadPoolExecutor(max_workers=3 if transport != "grpc" else 2 + len(SYMBOLS)) as pool:
                     nf = pool.submit(observe_stream, "news", client.news.SubscribeNews,
@@ -431,7 +443,7 @@ def main():
                 try:
                     save_snapshot(
                         snapshot_root, run_id, paper,
-                        phase="interrupted" if STOP.is_set() else "finished"
+                        phase="interrupted" if STOP.is_set() else "finished", diagnostics=diagnostics()
                     )
                 except Exception as exc:
                     emit("snapshot_error", code=type(exc).__name__)
