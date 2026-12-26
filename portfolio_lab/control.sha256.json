@@ -1,0 +1,9 @@
+{
+  "models.py": "a3cf267ccf5dcb03accf572967ebffc4f37ae0c3da1c704769d8830fc4fbaf04",
+  "portfolio_manager.py": "f8af6fbb451f0095eb519dce3d686ecbef9bdf716d17c161bbb19f621cb029e5",
+  "paper/strategy.py": "21a1948d177b1e9e460eee452412e1e20d84a11a0229813ee9caf571af4b60a3",
+  "paper/market.py": "308fbe3636dba5aef6b38e937faf7965cc0a44ae1b6124ae94eb1a68e8ff9d55",
+  "fundamentals/cashflow_quality.py": "64cc028464cb038802d1287253193a8ce226a63b3710d4f05b317fe212af61ca",
+  "data/moex_iss.py": "fc7b0282f7f433242a11c000797aa7ffc0e101bb214b95cc3dbf1acc528445bd",
+  "data/public_research_checkpoint_2026_12_20.json": "2f1c9cdc76e29b2e5ee9c4a846012b26b0c2b06a829018dd0403552f8934c18d"
+}
