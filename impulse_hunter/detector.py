@@ -1,6 +1,7 @@
 
 """Research-only rolling price excursion detector; no trade instructions."""
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
+from threading import RLock
 from math import isfinite
 
 WINDOWS = ((60, 0.7), (300, 1.5), (900, 3.0))
@@ -11,10 +12,25 @@ class ImpulseDetector:
         self.history = defaultdict(deque)
         self.active = set()
         self.windows = WINDOWS
+        self._lock = RLock()
+        self._diagnostics = defaultdict(Counter)
+        self._last_source = {}
+        self._last_age = {}
 
     def reset(self):
-        self.history.clear()
-        self.active.clear()
+        with self._lock:
+            self.history.clear()
+            self.active.clear()
+            for c in self._diagnostics.values():
+                c['transport_resets'] += 1
+
+    def diagnostics(self, now):
+        with self._lock:
+            return {s: {'counts': dict(c),
+                        'latest_accepted_source': self._last_source.get(s),
+                        'latest_accepted_age_seconds': max(0, now-self._last_source[s]) if s in self._last_source else None,
+                        'latest_receive_lag_seconds': self._last_age.get(s)}
+                    for s,c in self._diagnostics.items()}
 
     def _reset_symbol(self, symbol):
         self.history.pop(symbol, None)
@@ -22,31 +38,49 @@ class ImpulseDetector:
 
     def update(self, symbol, source_ts, observed_ts, price, snapshot=False):
         """UTC epoch seconds; event time, not receipt time, determines window."""
+        with self._lock:
+            return self._update(symbol, source_ts, observed_ts, price, snapshot)
+
+    def _update(self, symbol, source_ts, observed_ts, price, snapshot):
+        c = self._diagnostics[symbol]
+        c['received'] += 1
         if snapshot or price is None or not isfinite(price) or price <= 0:
+            c['snapshot' if snapshot else 'missing_or_invalid_last'] += 1
             return []
         if not all(isfinite(x) for x in (source_ts, observed_ts)):
+            c['invalid_time'] += 1
             return []
         if not -0.25 <= observed_ts - source_ts <= 30:
+            c['time_rejected'] += 1
             return []
         points = self.history[symbol]
         if points and source_ts <= points[-1][0]:
+            c['nonmonotonic'] += 1
             return []
         if points and source_ts - points[-1][0] > 30:
+            c['gap_reset'] += 1
             self._reset_symbol(symbol)
             points = self.history[symbol]
+        c['accepted'] += 1
+        self._last_source[symbol] = source_ts
+        self._last_age[symbol] = observed_ts - source_ts
         points.append((source_ts, price))
         while len(points) > 1 and points[1][0] <= source_ts - 915:
             points.popleft()
         if source_ts > observed_ts:
+            c['future_suppressed'] += 1
             return []
         events = []
         for seconds, threshold in self.windows:
             cutoff = source_ts - seconds
             base = next((p for p in reversed(points) if p[0] <= cutoff), None)
             if base is None or cutoff - base[0] > 15:
+                c[f'window_{seconds}_missing_base'] += 1
                 continue
+            c[f'window_{seconds}_covered'] += 1
             change = 100 * (price / base[1] - 1)
             direction = "UP" if change >= threshold - 1e-9 else "DOWN" if change <= -threshold + 1e-9 else None
+            c[f'window_{seconds}_threshold' if direction else f'window_{seconds}_below_threshold'] += 1
             for side in ("UP", "DOWN"):
                 key = (symbol, seconds, side)
                 if side != direction:
@@ -54,6 +88,7 @@ class ImpulseDetector:
             if direction:
                 key = (symbol, seconds, direction)
                 if key not in self.active:
+                    c['candidate_emitted'] += 1
                     self.active.add(key)
                     events.append(dict(symbol=symbol, direction=direction, window_seconds=seconds,
                         change_pct=round(change, 5), threshold_pct=threshold, reference_price=base[1],
