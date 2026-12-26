@@ -12,6 +12,15 @@ from .cycle import cycle
 from .demo import fixture
 
 
+from .sessions import MSK, digest
+
+
+def open_calendar():
+    from datetime import datetime
+    day = datetime.now(MSK).date().isoformat()
+    return dict(source="fixture", days={day:[day+"T00:00:00+03:00", day+"T23:59:59.999999+03:00"]})
+
+
 class Multi(unittest.TestCase):
     def setUp(self):
         d = tempfile.TemporaryDirectory()
@@ -98,7 +107,7 @@ class Multi(unittest.TestCase):
     def test_outage(self):
         client = Mock()
         client._get.side_effect = MoexISSError("failure")
-        r = cycle(client, ["AAA","BBB"], self.db)
+        r = cycle(client, ["AAA","BBB"], self.db, calendar=open_calendar())
         client._get.assert_called_once()
         self.assertEqual(r["missing_quotes"], ["AAA","BBB"])
         self.assertEqual(r["models"]["control"]["reason"], "api_failure")
@@ -116,13 +125,16 @@ class Multi(unittest.TestCase):
             marketdata=block("SECID BOARDID BID OFFER BIDDEPTH OFFERDEPTH SYSTIME UPDATETIME TRADINGSTATUS",
                 [[k,"TQBR",100,100.1,8,5,t,t[11:],"T"] for k in symbols]))
         packet = fixture(0, symbols)
-        packet.update(mode="offline", prepared_at=t)
+        packet.update(mode="offline", prepared_at=t, depth_unit="lots")
         packet["tariff"].update(source="test-only", at=t, expires=(now+timedelta(minutes=5)).isoformat())
+        packet["tariff"]["hash"] = digest({k:v for k,v in packet["tariff"].items() if k != "verified"})
         for k,a in packet["assets"].items():
             a["assessment"]["symbol"] = k
-            for e in a["evidence"].values():
+            for kind, e in a["evidence"].items():
+                content = dict(symbol=k, value=a.get(kind, packet.get(kind, "test")))
+                e.update(content=content, hash=digest(content))
                 e.update(source="test-only", received=t, published=t)
-        r = cycle(client, symbols, self.db, packet)
+        r = cycle(client, symbols, self.db, packet, open_calendar())
         self.assertEqual(r["models"]["control"]["status"], "planned", r)
         self.assertEqual(r["models"]["control"]["targets"], {"AAA":90,"BBB":90})
         client._get.assert_called_once()

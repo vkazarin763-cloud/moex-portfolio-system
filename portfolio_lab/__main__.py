@@ -11,17 +11,26 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from portfolio_engine.models import Assessment, Direction, Evidence
+from .sessions import digest, transition
+from .bridge import check_support
 from .book import START, LIMITS, allocate, correlations, simulate
 
 NAMES = ("control", "v2", "adaptive", "defensive")
 INDICES = ("IMOEX", "MCFTR", "RGBITR")
 
 
-def stamp(x):
+def parse_time(x):
     t = datetime.fromisoformat(x)
-    if not t.tzinfo or t > datetime.now(timezone.utc):
+    if not t.tzinfo:
         raise ValueError("clock")
     return t.astimezone(timezone.utc)
+
+
+def stamp(x):
+    t = parse_time(x)
+    if t > datetime.now(timezone.utc):
+        raise ValueError("future clock")
+    return t
 
 
 def blocked(reason):
@@ -100,6 +109,9 @@ def prepare(s, assets, now, state):
         return "api_failure", {}, {}, None, None
     if s["mode"] == "offline" and (datetime.now(timezone.utc)-now).total_seconds() > 180:
         return "stale_snapshot", {}, {}, None, None
+    problem = check_support(s, assets)
+    if problem:
+        return problem, {}, {}, None, None
     tariff = s.get("tariff")
     if tariff is None and s["mode"] == "synthetic" and "fee_bps" in s:
         rates = [s["fee_bps"]]*2
@@ -149,16 +161,22 @@ def run(path, db, calls=0):
     now = stamp(s["as_of"])
     key = now.isoformat()
     assets = s["assets"] if "assets" in s else {s["symbol"]: s}
-    identity = ["lab/2", s["mode"], sorted(assets), key[:10]]
+    identity = ["lab/3", s["mode"], sorted(assets), digest(s.get("calendar"))]
+    if not s.get("calendar") and s["mode"] == "synthetic":
+        identity.append(key[:10])
     if (s["mode"] not in ("synthetic", "offline") or not 1 <= len(assets) <= 50
             or any(not re.fullmatch("[A-Z0-9]{1,12}", k) for k in assets)):
         raise ValueError("invalid experiment")
     with sqlite3.connect(db, isolation_level=None) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if conn.execute("PRAGMA user_version").fetchone()[0] != 3:
+            if conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone():
+                raise ValueError("new lab/3 database required, legacy DB untouched")
+            conn.execute("PRAGMA user_version=3")
         conn.execute("CREATE TABLE IF NOT EXISTS events(t TEXT PRIMARY KEY, raw BLOB, state TEXT, report TEXT)")
         for operation in ("UPDATE", "DELETE"):
             conn.execute(f"CREATE TRIGGER IF NOT EXISTS deny_{operation} BEFORE {operation} "
                          "ON events BEGIN SELECT RAISE(ABORT,'append only'); END")
-        conn.execute("BEGIN IMMEDIATE")
         duplicate = conn.execute("SELECT raw,report FROM events WHERE t=?", (key,)).fetchone()
         if duplicate:
             if duplicate[0] != raw:
@@ -170,19 +188,36 @@ def run(path, db, calls=0):
             state, previous = map(json.loads, last[1:])
             if now <= stamp(last[0]) or state["identity"] != identity:
                 raise ValueError("out of order or mixed experiment")
+        session, gate = transition(s, assets, now, state, parse_time)
+        if session["changed"]:
+            previous = {}
+        weights, rejected, corr, rates = {}, {}, None, None
         try:
-            gate, weights, rejected, corr, rates = prepare(s, assets, now, state)
+            if not gate:
+                gate, weights, rejected, corr, rates = prepare(s, assets, now, state)
         except (KeyError, TypeError, ValueError, ArithmeticError, AttributeError):
             gate, weights, rejected, corr, rates = "invalid_input", {}, {}, None, None
+        if not gate and state.get("valued_day") != session["date"]:
+            state["valued_day"] = session["date"]
+            state["valued_sessions"] = state.get("valued_sessions", 0) + 1
+        if not gate and state.get("observed_sessions") and "origin_session" not in state:
+            state["origin_session"] = state["observed_sessions"] + state.get("missed", 0)
+        elapsed = None
+        if "origin_session" in state:
+            elapsed = state["observed_sessions"] + state.get("missed", 0) - state["origin_session"]
+        session.update(elapsed_since_start=elapsed, observed=state.get("observed_sessions", 0),
+                       valued=state.get("valued_sessions", 0), missed_total=state.get("missed", 0))
         rows = {}
         for m in NAMES:
             old = state.setdefault(m, [START, {}, START, 0, 0])
             if gate or m == "v2":
                 rows[m] = blocked("uncalibrated" if m == "v2" else gate)
+                rows[m].update(cash_rub=old[0]/100, shares=old[1],
+                               last_drawdown=old[3], turnover=old[4]/START)
             else:
                 rows[m], state[m] = simulate(m, old, assets, weights,
                     previous.get("models", {}).get(m), now, rates, s["regime"] == "stress", stamp)
-            rows[m]["model_version"] = m + "/2"
+            rows[m]["model_version"] = m + "/3"
         state["identity"] = identity
         returns = dict.fromkeys((*INDICES, "cash"))
         if not isinstance(gate, str):
@@ -191,15 +226,21 @@ def run(path, db, calls=0):
             if (isinstance(b, dict) and b.get("at") == s["as_of"] and
                     b.get("source") == ("fixture" if s["mode"] == "synthetic" else "MOEX_ISS") and b.get("unit") == "points"):
                 for i in INDICES:
-                    if positive(b.get(i)):
+                    if positive(b.get(i)) and (s["mode"] == "synthetic" or
+                            (b.get("observed", {}).get(i) and
+                             all(stamp(a["quote"]["at"]).isoformat() == b["observed"][i]
+                                 for a in assets.values()))):
                         if state["origin"] == key:
                             state[i] = b[i]
                         elif state.get(i):
                             returns[i] = b[i]/state[i]-1
             if key != state["origin"]:
                 returns["cash"] = 0
-        report = dict(version="paper-lab/2", initial_rub=100000, mode=s["mode"], as_of=key, start=state.get("origin"),
+        report = dict(version="paper-lab/3", session=session, initial_rub=100000, mode=s["mode"], as_of=key, start=state.get("origin"),
                       evidence_sha256=hashlib.sha256(raw).hexdigest(), models=rows, benchmarks=returns,
+                      calendar_sha256=identity[3], source_status=s.get("main_cycle", {}).get("status"),
+                      source_sha256=s.get("main_cycle", {}).get("sha256"),
+                      missing_quotes=sorted(k for k,a in assets.items() if not a.get("quote")),
                       correlation=corr, limits=LIMITS, rejected=rejected, symbols=len(assets),
                       baseline="construct_target_only", ranked_weights={k:float(v) for k,v in weights.items()},
                       resources=dict(bytes=len(raw), external_calls=calls,

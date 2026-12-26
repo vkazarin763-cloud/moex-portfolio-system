@@ -2,12 +2,15 @@
 import argparse
 import json
 import re
+import zipfile
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
 from portfolio_engine.data.moex_iss import MoexISSClient, MoexISSError, _parse_moex_time, _rows
-from .__main__ import run, stamp
+from .__main__ import run, stamp, parse_time, INDICES
+from .bridge import load_cycle
+from .sessions import windows, MSK
 
 
 def kopecks(value):
@@ -50,31 +53,64 @@ def batch(client, symbols):
     return quotes
 
 
-def cycle(client, symbols, db, packet=None):
+def benchmarks(client):
+    response = client._get("engines/stock/markets/index/securities.json", {"iss.only":"marketdata"})
+    result = dict(source="MOEX_ISS", unit="points", observed={})
+    for row in _rows(response, "marketdata"):
+        k = row["SECID"]
+        if k in INDICES and row.get("CURRENTVALUE") and row.get("UPDATETIME"):
+            at = _parse_moex_time(row["SYSTIME"][:10]+" "+row["UPDATETIME"])
+            result[k] = kopecks(row["CURRENTVALUE"])
+            result["observed"][k] = at.isoformat()
+    return result
+
+
+def cycle(client, symbols, db, packet=None, calendar=None, main_cycle=None, indices=False):
     if not 1 <= len(symbols) <= 50 or len(set(symbols)) != len(symbols) or any(
             not re.fullmatch("[A-Z0-9]{1,12}", k) for k in symbols):
         raise ValueError("invalid universe")
+    before = datetime.now(timezone.utc)
+    window = windows(calendar, parse_time).get(before.astimezone(MSK).date().isoformat()) if calendar else None
+    active = bool(window and window[0] <= before < window[1])
+    calls = int(active)
     try:
-        quotes = batch(client, symbols)
-        ok = True
+        quotes = batch(client, symbols) if active else {}
+        ok = active
     except (MoexISSError, ValueError, KeyError, TypeError):
         quotes, ok = {}, False
+    levels = {}
+    if ok and indices:
+        calls += 1
+        try:
+            levels = benchmarks(client)
+        except (MoexISSError, ValueError, KeyError, TypeError, ArithmeticError):
+            levels = {}
     now = datetime.now(timezone.utc)
     s = dict(mode="offline", as_of=now.isoformat(), api_ok=ok, currency="RUB",
              unit="kopeck/share", assets={k:dict(quote=quotes.get(k)) for k in symbols})
+    s["calendar"] = calendar
+    if levels:
+        s["indices"] = dict(levels, at=s["as_of"])
+    if main_cycle:
+        try:
+            s["main_cycle"] = load_cycle(main_cycle, symbols, now)
+        except (ValueError, KeyError, TypeError, OSError, zipfile.BadZipFile):
+            s["import_error"] = True
     if packet:
-        if (packet["mode"] != "offline" or set(packet["assets"]) != set(symbols)
-                or not 0 <= (now-stamp(packet["prepared_at"])).total_seconds() <= 180):
-            raise ValueError("incompatible evidence packet")
-        for key in ("regime", "tariff"):
+        try:
+            if (packet["mode"] != "offline" or set(packet["assets"]) != set(symbols)
+                    or not 0 <= (now-stamp(packet["prepared_at"])).total_seconds() <= 180):
+                s["import_error"] = True
+        except (ValueError, KeyError, TypeError):
+            s["import_error"] = True
+    if packet and not s.get("import_error"):
+        for key in ("regime", "tariff", "depth_unit"):
             s[key] = packet.get(key)
         for k in symbols:
             for key in ("assessment", "evidence", "history", "volatility_bps"):
                 if key in packet["assets"][k]:
                     s["assets"][k][key] = packet["assets"][k][key]
-    result = run(json.dumps(s).encode(), db, calls=1)
-    result["missing_quotes"] = sorted(set(symbols)-quotes.keys())
-    return result
+    return run(json.dumps(s).encode(), db, calls=calls)
 
 
 if __name__ == "__main__":
@@ -82,9 +118,13 @@ if __name__ == "__main__":
     parser.add_argument("--symbols", required=True)
     parser.add_argument("--db", required=True)
     parser.add_argument("--packet", type=Path)
+    parser.add_argument("--calendar", required=True, type=Path)
+    parser.add_argument("--main-cycle", type=Path)
+    parser.add_argument("--indices", action="store_true")
     args = parser.parse_args()
     client = MoexISSClient(timeout=8)
     client.http.trust_env = False
     client.http.max_redirects = 0
     print(json.dumps(cycle(client, args.symbols.split(","), args.db,
-                           json.loads(args.packet.read_bytes()) if args.packet else None)))
+                           json.loads(args.packet.read_bytes()) if args.packet else None,
+                           json.loads(args.calendar.read_bytes()), args.main_cycle, args.indices)))
