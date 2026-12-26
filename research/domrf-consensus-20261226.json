@@ -1,0 +1,110 @@
+{
+  "archived_pdf_sha256": [
+    "e7180633f4f7f8d78d2e2f66d897d0eb3f69651b00067080c2c98a08322e88ed",
+    "b0aabace375f1bb40859b96d49c299297bcfde29253031bdc0409f1c920b20de"
+  ],
+  "as_of": "2026-12-26T09:21:09+00:00",
+  "consensus_history": {
+    "actual_minus_published_mean_mln": "-18",
+    "actual_mln": "86307",
+    "in_range": true,
+    "mean_mln_exact": "86325.07692307692307692307692",
+    "median_mln": "86329",
+    "period": "2026-09-30",
+    "published_rounded_mean_mln": "86325",
+    "range_mln": [
+      85405,
+      87134
+    ],
+    "sample_count": 13,
+    "scope": "IFRS consolidated group net profit, RUB million",
+    "status": "historical_comparison_not_bot_prediction",
+    "surprise_pct": "-0.0208514335360556038227628100"
+  },
+  "forward_group_profit_nowcast": {
+    "as_of": "2026-12-26T09:21:09+00:00",
+    "calibration": null,
+    "december_needed_for_guidance_mln": "9904",
+    "december_recent_mean_mln": "10394.5",
+    "evaluation_status": "future_actual_pending",
+    "event_specific_market_consensus": null,
+    "fy26_scenarios_mln": {
+      "base": "117490.5",
+      "stress": "115411.60",
+      "upside": "119569.40"
+    },
+    "fy26_seasonal_naive_mln": "117382",
+    "illustrative_stress_fraction": "0.2",
+    "m10_actual_mln": "96854",
+    "m11_actual_mln": "107096",
+    "management_guidance_is_consensus": false,
+    "management_guidance_mln": "117000",
+    "nov_increment_mln": "10242",
+    "oct_increment_mln": "10547",
+    "period": "FY2026",
+    "scope": "IFRS consolidated group net profit, RUB million",
+    "seasonal_december_prior_mln": "10286",
+    "status": "frozen_unfinished_period_nowcast"
+  },
+  "limitations": [
+    "Web transcription reviewed; source HTML returned HTTP 403 to local fetch.",
+    "FY25 group profit derived only from hash-pinned TTM bridge.",
+    "Group profit and owner profit are distinct; share count and reported EPS are not common-equity rights verification.",
+    "The FY26 nowcast uses latest cumulative disclosure, not actual year-end results or price forecast.",
+    "No portfolio weights, positions, price targets, or securities orders."
+  ],
+  "research_only": true,
+  "share_class_diagnostic": {
+    "fair_value": null,
+    "group_vs_owner_diff_mln": "124",
+    "issuer_reported_m11_eps": "595.3",
+    "issuer_reported_q3_eps": "479.8",
+    "m11_group_profit_per_share": "595.3458404211875032652131081",
+    "ordinary_profit_and_common_equity_verified": false,
+    "ordinary_shares_exchange_q3": 179888718,
+    "q3_group_profit_per_share": "479.7799492906497893881260525",
+    "q3_owner_equity_mln": "505013",
+    "q3_owner_profit_per_share": "479.0906342442220306445232436",
+    "regulatory_capital_verified": false
+  },
+  "source_review_mode": "issuer_disclosure_web_transcription_and_hash_pinned_archived_financials",
+  "sources": {
+    "consensus": {
+      "kind": "issuer_published_independent_consensus",
+      "message_id": "3818165",
+      "published": "2026-10-26T13:31:00+03:00",
+      "raw_sha256": null,
+      "url": "https://www.e-disclosure.ru/portal/event.aspx?eventid=AzTKIpDwj0mB-AaH07HfgSQ-B-B"
+    },
+    "m10": {
+      "kind": "issuer_results",
+      "message_id": "3829132",
+      "published": "2026-11-25T09:49:00+03:00",
+      "raw_sha256": null,
+      "url": "https://www.e-disclosure.ru/portal/event.aspx?EventId=cLB-ALJY3aU6vHUtGrixTqw-B-B"
+    },
+    "m11": {
+      "kind": "issuer_results_and_management_guidance",
+      "message_id": "3839613",
+      "published": "2026-12-22T10:05:00+03:00",
+      "raw_sha256": null,
+      "url": "https://www.e-disclosure.ru/portal/event.aspx?eventid=wcaUZUA7y0W5psf5EZAM-CA-B-B"
+    },
+    "q3": {
+      "kind": "issuer_results",
+      "message_id": "3819705",
+      "published": "2026-10-29T10:08:00+03:00",
+      "raw_sha256": null,
+      "url": "https://e-disclosure.ru/portal/event.aspx?EventId=DzHiZY5B3E2t35bhlcPFUw-B-B"
+    },
+    "shares": {
+      "as_of": "2026-09-30",
+      "kind": "exchange_security_listing",
+      "raw_sha256": null,
+      "url": "https://www.moex.com/a9444"
+    }
+  },
+  "sources_raw_html_verified": false,
+  "ticker": "DOMRF",
+  "trading_enabled": false
+}

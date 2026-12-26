@@ -1,0 +1,46 @@
+name: Portfolio DOMRF consensus research
+on:
+  push:
+    branches: [research/portfolio-domrf-consensus-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-annual-cash-bridges-v4
+          run-id: 51874430965
+          github-token: ${{ github.token }}
+          path: evidence
+      - run: |
+          echo "29808f46efbb08a358cdb1485eb2be972a673bf47ff1ad8d75c985997eca9c6c  evidence/held-evidence-ledger-reviewed.json" | sha256sum -c -
+          python -m portfolio_engine.fundamentals.domrf_consensus_research --ledger evidence/held-evidence-ledger-reviewed.json --output domrf-consensus-research.json
+          python -m portfolio_engine.fundamentals.domrf_consensus_research --ledger evidence/held-evidence-ledger-reviewed.json --output domrf-consensus-research.json
+          cmp domrf-consensus-research.json research/domrf-consensus-20261226.json
+          python - <<'PY2'
+          import json
+          r=json.load(open('domrf-consensus-research.json'))
+          assert r['research_only'] and not r['trading_enabled']
+          assert r['consensus_history']['actual_minus_published_mean_mln']=='-18'
+          assert r['forward_group_profit_nowcast']['fy26_scenarios_mln']['base']=='117490.5'
+          assert not r['share_class_diagnostic']['ordinary_profit_and_common_equity_verified']
+          assert 'gross_mark_rub' not in str(r) and 'position_count' not in str(r)
+          print('VERIFIED 13 HISTORICAL CONSENSUS FORECASTS, ONE FROZEN NOWCAST, ZERO TRADING')
+          PY2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: domrf-consensus-research
+          path: domrf-consensus-research.json
+          retention-days: 7
