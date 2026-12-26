@@ -1,0 +1,40 @@
+name: Portfolio business-driver scenario models
+on:
+  push:
+    branches: [research/portfolio-business-driver-scenarios-v1]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - name: Run three business-driver models
+        run: |
+          python -m portfolio_engine.fundamentals.business_driver_scenarios --as-of 2026-12-26 --output business-driver-scenarios.json
+          python -m portfolio_engine.fundamentals.business_driver_comparison --snapshot business-driver-scenarios.json --output business-driver-comparison-records.json
+          echo "e31a8efac23c4bbc0c1ee510e7621fb324ba545e6d448c21ca06afa7195bc1ea  business-driver-scenarios.json" | sha256sum -c -
+          echo "962dc9039a0adcdc9b4282e40de5d18effcf4b342feb4a3c3bcc272c88417c76  business-driver-comparison-records.json" | sha256sum -c -
+          python - <<'PY2'
+          import json
+          r=json.load(open('business-driver-scenarios.json'))
+          assert r['research_only'] and not r['trading_enabled']
+          assert r['summary']=={'issuers':3,'scenario_issuers':3,'case_count':9,'approved_valuations':0,'verified_expected_returns':0}
+          assert all(x['status']=='explicit_hypothesis_not_forecast' and not x['approved'] and not x['eligible'] for x in r['rows'])
+          assert len(json.load(open('business-driver-comparison-records.json'))['forecast_records'])==18
+          print('VERIFIED 3 INDEPENDENT BUSINESS MODELS, 9 HYPOTHETICAL CASES, NO TRADES')
+          PY2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-business-driver-scenarios
+          path: |
+            business-driver-scenarios.json
+            business-driver-comparison-records.json
