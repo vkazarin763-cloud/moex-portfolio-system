@@ -1,0 +1,30 @@
+name: Candidate relative research
+on:
+  push:
+    branches: [research/portfolio-candidate-relative-v1]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m unittest discover -s tests -p test_candidate_relative_report.py -v
+          PYTHONPATH=. python3 tests/test_candidate_relative_report.py synthetic-input.json
+          python3 -m portfolio_engine.paper.candidate_relative_report --input synthetic-input.json --output synthetic-result.json
+          python3 -m portfolio_engine.paper.candidate_relative_report --input synthetic-input.json --output repeat.json
+          cmp synthetic-result.json repeat.json
+          python3 -c 'import json; d=json.load(open("synthetic-input.json")); d["kind"]="real_source_missing"; json.dump(d,open("blocked-input.json","w"))'
+          python3 -m portfolio_engine.paper.candidate_relative_report --input blocked-input.json --output blocked-result.json
+          python3 -c 'import json; a=json.load(open("synthetic-result.json")); b=json.load(open("blocked-result.json")); assert a["conditional_candidates"] == 1 and not a["orders"]; assert b["conditional_candidates"] == 0 and not b["orders"]'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-relative-research
+          path: |
+            synthetic-result.json
+            blocked-result.json
+          if-no-files-found: error
