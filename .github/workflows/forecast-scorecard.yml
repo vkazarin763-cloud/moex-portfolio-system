@@ -18,10 +18,8 @@ jobs:
           python3 -m portfolio_engine.fundamentals.forecast_scorecard history report.json
           python3 -m portfolio_engine.fundamentals.forecast_scorecard history repeat.json
           cmp report.json repeat.json
-          python3 -m portfolio_engine.paper.iss_schema_check
+          python3 -m portfolio_engine.fundamentals.forecast_scorecard history scorecard.json --schema
       - uses: actions/upload-artifact@v4
         with:
           name: scorecard
-          path: |
-            schema.json
-            report.json
+          path: scorecard.json

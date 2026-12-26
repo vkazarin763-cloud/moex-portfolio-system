@@ -111,3 +111,33 @@ class Intake(unittest.TestCase):
         self.assertEqual(r["review_candidates"],0)
         with self.assertRaises(ValueError):
             s.receipt(self.m,[first],annual,self.raw,s.parse_clock("2027-01-21T14:30:00Z"))
+
+    def test_primary_nvtk(self):
+        html = ("новатэк предварительные производственные показатели за 12 месяцев 2026 года "
+                "москва, 20 января 2027 года "+s.nv.TABLE+" "+s.nv.LABEL+" 695,0 673 3,3%").encode()
+        target=next(r["target"] for r in self.m.values() if r["local"]=="FY2026_nowcast")
+        actual=dict(self.a,pin=s.nv.PIN,target=target, value="695",
+                    url="https://www.novatek.ru/ru/investors/events/?id_4=99999",
+                    release_id="99999",sha256=s.sha256(html).hexdigest())
+        out=s.receipt(self.m,[],actual,html,self.now)
+        self.assertEqual(out["score"]["absolute_error"],"0.0717")
+        self.assertEqual(out["score"]["naive_errors"]["seasonal"],"5.7")
+        with self.assertRaises(ValueError):
+            s.receipt(self.m,[],dict(actual,value="700"),html,self.now)
+
+    def test_domrf(self):
+        html="20.01.2027 ДОМ.РФ МСФО 2026 Чистая прибыль 117 000".encode()
+        target=next(r["target"] for r in self.m.values() if r["source"]=="DOMRF")
+        actual=dict(self.a,pin=s.market.DOM_PIN,target=target,value="117000",sha256=s.sha256(html).hexdigest())
+        out=s.receipt(self.m,[],actual,html,self.now)
+        self.assertEqual(out["score"]["absolute_error"],"490.5")
+        self.assertEqual(out["score"]["naive_errors"],{"seasonal":"382"})
+
+    def test_v2(self):
+        row=next(r for r in self.m.values() if r["target"]["ticker"]=="YDEX")
+        html=b"reviewed synthetic test document 2027 GTV 1300"
+        actual=dict(self.a,target=row["target"],pin=s.v2.PIN,value="1300",
+                    sha256=s.sha256(html).hexdigest(),url="https://ir.yandex.ru/synthetic",
+                    published="2027-10-21T15:00:00Z",observed="2027-10-22T15:00:00Z")
+        out=s.receipt(self.m,[],actual,html,s.parse_clock(actual["observed"]))
+        self.assertEqual(out["score"]["naive_errors"],{"flat":"32.2"})

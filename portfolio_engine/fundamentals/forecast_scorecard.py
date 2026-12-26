@@ -14,6 +14,7 @@ from . import sber_disclosure as sb
 from .forecast_registry import atomic_new, digest, explicit_decimal, strict_json, parse_clock, parse_day
 
 MIN_PERIODS = 12
+MANIFEST_PIN = "dfa86c598b4dbd2d20f2002085acc5713d319c82a4a87fb703986a5d45d746cd"
 SOURCES = dict(zip(("V2","NVTK","SBER","DOMRF"), [["73e3db4dbac4eac98bd8a4839a7b12a2b0479ba5","2026-12-26T09:09:03Z"],["2ae8601e0b32de1ee518f292f6e66bb33f030354","2026-12-26T09:15:32Z"],["f92398eac5b0ae33141b6139d75579408f89b5ee","2026-12-26T09:22:32Z"],["dc3a215d6d17349fda23b2314faddf2be7733e52","2026-12-26T09:22:38Z"]], strict=True))
 PINS = {"V2": v2.PIN, "NVTK": nv.PIN, "SBER": sb.PIN, "DOMRF": market.DOM_PIN}
 
@@ -62,6 +63,8 @@ def manifest():
     t = market.target("DOMRF","net_profit","group_IFRS","million","RUB")
     register("DOMRF","FY2026",housing["as_of"],t,d["base"],d["stress"],d["upside"],
              seasonal=housing["fy26_seasonal_naive_mln"])
+    if digest(ledger) != MANIFEST_PIN:
+        raise ValueError("registration drift")
     return ledger
 
 
@@ -110,6 +113,9 @@ def review(pairs):
 
 
 def validate(row, actual, raw, now):
+    if (not isinstance(actual.get("locator"),str) or not isinstance(actual.get("url"),str)
+            or urlsplit(actual["url"]).username is not None):
+        raise ValueError("public URL and locator required")
     if (actual["pin"] != row["pin"] or actual["target"] != row["target"]
             or actual["first_release"] is not True or actual["same_basis"] is not True
             or type(actual["revision"]) is not int or actual["revision"] != 0
@@ -123,6 +129,8 @@ def validate(row, actual, raw, now):
     value = num(actual["value"])
     source = row["source"]
     if source == "V2":
+        if actual["url"] in {o["url"] for o in v2.freeze()["observations"]}:
+            raise ValueError("prior source reused")
         forecast, = [f for f in v2.freeze()["forecasts"] if f["forecast_id"] == row["local"]]
         v2.score_forecast(v2.freeze(),dict(actual, forecast_id=row["local"],target=forecast["target"],
                           published_at=actual["published"],observed_at=actual["observed"],
@@ -222,6 +230,7 @@ def main():
     cli.add_argument("output",type=Path)
     cli.add_argument("--actual",type=Path)
     cli.add_argument("--expected-head")
+    cli.add_argument("--schema", action="store_true", help="probe 2026-12-25 only, no prices retained")
     args = cli.parse_args()
     if args.output.exists() or args.directory.resolve() in args.output.resolve().parents:
         raise ValueError("fresh report outside journal required")
@@ -240,6 +249,10 @@ def main():
         atomic_new(args.directory/"receipts"/f"{len(rows)+1:06}.json",row)
         rows.append(row)
     report = summary(ledger,rows)
+    if args.schema:
+        from ..paper.iss_schema_check import probe, FIELDS
+        report["schema_only"] = [probe(symbol) for symbol in FIELDS]
+        print("schema only", report["schema_only"])
     atomic_new(args.output,report)
     print("scorecard",report["head"],report["registered"],report["scored"],report["review_candidates"])
 
