@@ -1,0 +1,27 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "curve_date": "2026-12-25",
+  "currency": "RUB",
+  "rate_unit": "percent_effective_annual",
+  "source_url": "https://www.cbr.ru/hd_base/zcyc_params/zcyc/?DateTo=25.12.2026",
+  "raw_sha256": "18db459bfbe920c2c53d23faee402522a44b1e6cb45dcb734654f3b2d3ea2fac",
+  "canonical_table_sha256": "84817f283e2d8127850b51be5f530546d486391a9dd4d513e1540a3c9b20913e",
+  "retrieved_at": "2026-12-26T02:55:22.778351+00:00",
+  "source_status": "primary_html_verified_at_retrieval",
+  "convention_source_url": "https://bondguide.moex.com/articles/debt-market/46",
+  "yield_pct": {
+    "0.25": "13.81",
+    "0.50": "13.90",
+    "0.75": "14.10",
+    "1.00": "14.34",
+    "2.00": "15.32",
+    "3.00": "16.02",
+    "5.00": "16.79",
+    "7.00": "17.12",
+    "10.00": "17.29",
+    "15.00": "17.36",
+    "20.00": "17.42",
+    "30.00": "17.55"
+  }
+}

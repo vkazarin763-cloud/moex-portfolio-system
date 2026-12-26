@@ -1,0 +1,56 @@
+name: Portfolio OFZ horizon hurdle research
+on:
+  push:
+    branches: [research/portfolio-ofz-hurdle-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-annual-cash-bridges-v4
+          run-id: 51874430965
+          github-token: ${{ github.token }}
+          path: valuation
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: 51809195444
+          github-token: ${{ github.token }}
+          path: paper
+      - name: Compare exact historical portfolio date to official archived OFZ reference
+        run: |
+          echo "7ef8b88db5ea17d6a5ff68ab3762f2c89886a9997b3f3644b4084d5ad2d9fabf  valuation/held-valuation-research.json" | sha256sum -c -
+          echo "2e6e6d09b632d0c08fe0fa3b039fbb219fbedecd12e5e7ba82e90a4712fd5cb9  paper/experimental-paper.json" | sha256sum -c -
+          python -m portfolio_engine.fundamentals.ofz_hurdle_research --valuation valuation/held-valuation-research.json --paper paper/experimental-paper.json --curve portfolio_engine/fundamentals/cbr_zero_curve_2026_12_25.json --output portfolio-ofz-hurdle-research.json
+          python - <<'PY2'
+          import json
+          r=json.load(open('portfolio-ofz-hurdle-research.json'))
+          assert r['research_only'] and not r['trading_enabled']
+          assert r['market_date']=='2026-12-25'
+          assert r['summary']=={'issuers':41,'conditional_comparisons':0,'withheld':41,'verified_expected_returns':0}
+          assert all(x['expected_return_pct'] is None and not x['eligible'] and not x['conditional_cases'] for x in r['rows'])
+          horizons={x['horizon_years']:x for x in r['horizon_matched_reference']}
+          assert horizons[1]['government_zero_yield_pct']=='14.3400'
+          assert horizons[3]['government_zero_yield_pct']=='16.0200'
+          assert horizons[1]['hurdle_sensitivities'][1]['hurdle_annual_pct']=='19.3400'
+          assert horizons[3]['hurdle_sensitivities'][1]['required_net_terminal_multiplier']=='1.7724'
+          print('VERIFIED DATE-MATCHED GOVERNMENT YIELD HORIZONS; NO EQUITY RETURN CLAIM')
+          PY2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-ofz-hurdle-research-v1
+          path: portfolio-ofz-hurdle-research.json
+          retention-days: 7
