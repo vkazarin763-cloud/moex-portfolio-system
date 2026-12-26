@@ -1,0 +1,142 @@
+{
+  "INN:7743462664/2025/1913210": {
+    "ticker": "FIXR",
+    "issuer": "INN:7743462664",
+    "group_name": "ФИКС ПРАЙС",
+    "year": 2025,
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913210",
+    "published_at": null,
+    "eligible": false,
+    "attempts": 1,
+    "archive": {
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913210",
+      "sha256": "1e7694017bbc223bb4133008d3b0df973b686fd722bd002b7b5d23a058575373",
+      "retrieved_at": "2026-12-26T02:38:22.048867+00:00"
+    },
+    "pdf_sha256": "3b8bff15ac68a4c72aef00411ae67a8ac5abaa7e51ac7a351edb22c92777e6c6",
+    "available_by": "2026-12-26T02:38:22.048867+00:00",
+    "blocked": null,
+    "discovery": "provider_link_recovered_exact_archive_candidate",
+    "reviewed": false
+  },
+  "INN:8401005730/2025/1911516": {
+    "ticker": "GMKN",
+    "issuer": "INN:8401005730",
+    "group_name": "ГМК Норникель",
+    "year": 2025,
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1911516",
+    "published_at": null,
+    "eligible": false,
+    "attempts": 1,
+    "archive": {
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1911516",
+      "sha256": "7bc8054dc819884b1849657b91990c2b66ff6ab56ca85f4fab14d36632bd41cf",
+      "retrieved_at": "2026-12-26T02:38:26.260884+00:00"
+    },
+    "pdf_sha256": "fb9b1529ad2da3fbe5513ef6ba3629baa70e536e6d3258fcf428d55dd653d73a",
+    "available_by": "2026-12-26T02:38:26.260884+00:00",
+    "blocked": null,
+    "discovery": "provider_link_recovered_exact_archive_candidate",
+    "reviewed": false
+  },
+  "INN:5047265516/2025/1923811": {
+    "ticker": "HNFG",
+    "issuer": "INN:5047265516",
+    "group_name": "Henderson (Хэндерсон фэшн групп)",
+    "year": 2025,
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923811",
+    "published_at": null,
+    "eligible": false,
+    "attempts": 1,
+    "archive": {
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923811",
+      "sha256": "8d47252c95f14a39a8d285cb878aa56653b862fcb9088f566ebe94efb4e2e3c7",
+      "retrieved_at": "2026-12-26T02:32:59.111628+00:00"
+    },
+    "pdf_sha256": "cc06faecf1d3a908057f9377410a18118648944a4d0c211ff28e822c6657ec58",
+    "available_by": "2026-12-26T02:32:59.111628+00:00",
+    "blocked": null,
+    "discovery": "provider_link_recovered_exact_archive_candidate",
+    "reviewed": false
+  },
+  "INN:7702045051/2025/1913471": {
+    "ticker": "MBNK",
+    "issuer": "INN:7702045051",
+    "group_name": "МТС Банк",
+    "year": 2025,
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913471",
+    "published_at": null,
+    "eligible": false,
+    "attempts": 1,
+    "archive": {
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913471",
+      "sha256": "59db7e033c1c46cfa2e309a122caa63786bb7a62df4842ab88e71ffb2e8e75ac",
+      "retrieved_at": "2026-12-26T02:37:09.420589+00:00"
+    },
+    "pdf_sha256": "04adbe93ae7d03d9c22fdb28195bcd798484d5cfc03bebe4888605385c228d9c",
+    "available_by": "2026-12-26T02:37:09.420589+00:00",
+    "blocked": null,
+    "discovery": "provider_link_recovered_exact_archive_candidate",
+    "reviewed": false
+  },
+  "INN:6450925977/2025/1914819": {
+    "ticker": "MRKV",
+    "issuer": "INN:6450925977",
+    "group_name": "Россети Волга",
+    "year": 2025,
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914819",
+    "published_at": null,
+    "eligible": false,
+    "attempts": 1,
+    "archive": {
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914819",
+      "sha256": "0f65188168d1d00773c0fb923d94f310dc56572270d9bd2b6cfe6f2f0ea77569",
+      "retrieved_at": "2026-12-26T02:38:30.636900+00:00"
+    },
+    "pdf_sha256": "606af5b93a7fd2495299b1f8bafa1ad8b72429e5b84a8c6c1e51069b4e41893a",
+    "available_by": "2026-12-26T02:38:30.636900+00:00",
+    "blocked": null,
+    "discovery": "provider_link_recovered_exact_archive_candidate",
+    "reviewed": false
+  },
+  "INN:7705522866/2025/1923683": {
+    "ticker": "UWGN",
+    "issuer": "INN:7705522866",
+    "group_name": "ОВК",
+    "year": 2025,
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923683",
+    "published_at": null,
+    "eligible": false,
+    "attempts": 1,
+    "archive": {
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923683",
+      "sha256": "33d3cbf8f84721b2328499d42cdb413811e397f2afe1888cd416e602dc66a5d3",
+      "retrieved_at": "2026-12-26T02:38:32.584908+00:00"
+    },
+    "pdf_sha256": "0876a6c18b07882a591d86294e0abc7e06b35c38b814419a084903232e36155d",
+    "available_by": "2026-12-26T02:38:32.584908+00:00",
+    "blocked": "no text layer",
+    "discovery": "provider_link_recovered_exact_archive_candidate",
+    "reviewed": false
+  },
+  "INN:3900019850/2025/1915751": {
+    "ticker": "YDEX",
+    "issuer": "INN:3900019850",
+    "group_name": "Яндекс",
+    "year": 2025,
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915751",
+    "published_at": null,
+    "eligible": false,
+    "attempts": 1,
+    "archive": {
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915751",
+      "sha256": "75d0e9ad7be7c260dd97fe5fc615c7885a092a6389d345658c86d08794cec647",
+      "retrieved_at": "2026-12-26T02:38:34.864917+00:00"
+    },
+    "pdf_sha256": "9dac79fca518279c8227eb91151747e5ae75fbcbb8ff101d2dc54b8f4315e7a9",
+    "available_by": "2026-12-26T02:38:34.864917+00:00",
+    "blocked": null,
+    "discovery": "provider_link_recovered_exact_archive_candidate",
+    "reviewed": false
+  }
+}

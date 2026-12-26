@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from hashlib import sha256
 from html import unescape
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
@@ -40,6 +41,29 @@ def numeric(raw):
     return Decimal(s)
 
 
+class _FilingLinks(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.ids=set()
+
+    def handle_starttag(self,tag,attrs):
+        if tag!='a':
+            return
+        hrefs=[v for k,v in attrs if k=='href' and isinstance(v,str)]
+        if len(hrefs)!=1:
+            return
+        m=re.fullmatch(r"https://(?:www\.)?e-disclosure\.ru/portal/FileLoad\.ashx\?Fileid=([0-9]+)",hrefs[0])
+        if m:
+            self.ids.add(m[1])
+
+
+def canonical_filing_link(fragment):
+    """Allow only exact HTTPS archive links; both provider host aliases."""
+    p=_FilingLinks()
+    p.feed(fragment)
+    return FILE+next(iter(p.ids)) if len(p.ids)==1 else None
+
+
 def parse_if(html, ticker, standard, year):
     label = {"msfo":"МСФО","rsbu":"РСБУ"}[standard]
     tables = [t for t in re.findall(r"<table\b[^>]*>(.*?)</table>",html,re.S)
@@ -68,9 +92,7 @@ def parse_if(html, ticker, standard, year):
                 rec["report_date"]=datetime.strptime(dt,"%d.%m.%Y").date().isoformat()
         currency=clean(fields["Валюта отчета"][col]) if "Валюта отчета" in fields else None
         if "Финансовый отчет" in fields:
-            ids=re.findall('href="'+re.escape(FILE)+r'([0-9]+)"',fields["Финансовый отчет"][col])
-            if len(ids)==1:
-                rec["document"]=FILE+ids[0]
+            rec["document"]=canonical_filing_link(fields["Финансовый отчет"][col])
         for field,key in LABELS.items():
             if field not in fields:
                 continue

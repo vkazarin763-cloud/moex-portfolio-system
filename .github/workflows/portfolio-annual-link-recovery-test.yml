@@ -1,0 +1,36 @@
+name: Portfolio annual archive link recovery
+on:
+  push:
+    branches: [research/portfolio-annual-link-recovery-v1]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0bba966d04938625055be25c68568f56fac7f46b
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - name: Confirm recovered sources enter existing archive queue without approval
+        run: |
+          python -S - <<'PY2'
+          import json
+          from portfolio_engine.cashflows.tasks import pending_keys
+          s=json.load(open('financial-state/progress.json'))
+          candidates=[(k,t) for k,t in pending_keys(s['index'],s['progress']) if t.get('discovery')=='provider_link_recovered_exact_archive_candidate']
+          assert len(candidates)==7
+          assert all(t['eligible'] is False and t['reviewed'] is False for k,t in candidates)
+          assert all(t['archive']['url']==t['url'] for k,t in candidates)
+          print('PENDING EXACT ANNUAL FILING CANDIDATES',[(k,t['ticker'],t['lane']) for k,t in candidates])
+          PY2

@@ -8,7 +8,17 @@ VERSION=1
 
 
 def annual():
-    for key,r in json.loads((DATA/"queue.json").read_text()).items():
+    base=json.loads((DATA/"queue.json").read_text())
+    extra=json.loads((DATA/"recovered-annual-links-2026-12-26.json").read_text())
+    for key,r in extra.items():
+        if key in base:
+            # The existing archived revision remains authoritative; never
+            # replace an already processed or conflicting original.
+            continue
+        if key!=f"{r['issuer']}/{r['year']}/{r['url'].split('=')[-1]}" or r.get('eligible') is not False or r.get('reviewed') is not False or not re.fullmatch(re.escape(FILE)+r"\d+",r['url']):
+            raise ValueError("invalid recovered filing candidate")
+        base[key]=r
+    for key,r in base.items():
         if "archive" not in r:
             continue
         yield "fy/"+key,dict(r,lane={
