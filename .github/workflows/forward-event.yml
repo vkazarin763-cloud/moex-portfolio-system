@@ -1,0 +1,24 @@
+name: Forward observation
+on:
+  push:
+    branches: [research/portfolio-predictive-ai-v2]
+    paths: ['portfolio_engine/fundamentals/sber_disclosure.py', 'portfolio_engine/paper/forward_event.py', 'research/forward/**', 'tests/test_forward_event.py', '.github/workflows/forward-event.yml']
+permissions:
+  contents: read
+jobs:
+  study:
+    timeout-minutes: 4
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sha256sum research/forward/nvtk.json
+          python3 -m portfolio_engine.fundamentals.sber_disclosure sber.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forward-observation
+          path: |
+            sber.json
+            research/forward
