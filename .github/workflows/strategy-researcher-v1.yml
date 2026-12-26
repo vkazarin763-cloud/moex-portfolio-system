@@ -19,6 +19,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest strategy_researcher.test_researcher strategy_researcher.test_ledger strategy_researcher.test_composite strategy_researcher.test_finam strategy_researcher.test_paper strategy_researcher.test_observer strategy_researcher.test_queue -v
+      - name: Validate deployment syntax
+        run: bash -n strategy_researcher/deploy/install.sh
       - uses: actions/checkout@v4
         with:
           ref: 3dd037f99aecb8bfcfdad0b70b8aa2e77abf5ed6
