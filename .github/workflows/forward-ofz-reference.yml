@@ -1,0 +1,22 @@
+name: NVTK OFZ benchmark companion
+on:
+  push:
+    branches: [research/portfolio-nvtk-ofz-reference-v1]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          echo "2b7b228b7236f783a7bfca6bd66f314de63cf4eabe186903c01689a996c338e4  research/forward/nvtk-ofz-companion.json" | sha256sum -c -
+          python -m unittest discover -s tests -p test_nvtk_ofz_reference.py -v
+          python -m unittest discover -s tests -p test_finam_forward_observation.py -v
+          python -m unittest discover -s tests -p test_forward_event.py -v

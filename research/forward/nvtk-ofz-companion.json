@@ -1,0 +1,15 @@
+{
+  "registered_at": "2026-12-26T09:47:58Z",
+  "secondary_registration": "2d1d9963387e0e5331b08cbb22ae136dfec12e19083fdb298e7d07d3bed91d04",
+  "symbol": "RGBITR@RTSX",
+  "index_source": "https://www.moex.com/ru/index/RGBITR",
+  "index_type": "MOEX Government Bond Total Return Index, duration over one year",
+  "quote_source": "FinamTrade",
+  "window_msk": ["19:00", "19:20"],
+  "max_age_seconds": 900,
+  "max_skew_seconds": 900,
+  "weight_nav_bp": 50,
+  "benchmark_frictionless": true,
+  "not_risk_free_or_guaranteed": true,
+  "trade_enabled": false
+}
