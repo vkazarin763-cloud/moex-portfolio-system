@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e2373c7ee98c41f89a805e267f9a17c1f204fb86
+          ref: bae98740a569367cd6c7c3bfad693e4f9ea37f66
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -341,6 +341,17 @@ jobs:
           else
             echo "Business-driver initial prospective vintage closed; no retrospective forecasts generated"
           fi
+      - name: Public leading macro revisions initial vintage (read only)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          if [[ "$REVIEW_DAY" < "2027-01-01" && ! "$REVIEW_DAY" < "2026-12-26" ]]; then
+            curl -fLsS --retry 1 --max-time 35 'https://www.cbr.ru/content/document/file/193892/survey_pdf.pdf' -o "$RUNNER_TEMP/anticipatory-survey.pdf"
+            curl -fLsS --retry 1 --max-time 35 'https://www.cbr.ru/press/PR?file=18122026_133000key.htm' -o "$RUNNER_TEMP/anticipatory-calendar.html"
+            python -m portfolio_engine.fundamentals.anticipatory_macro_context --ledger held-evidence-ledger-reviewed.json --survey "$RUNNER_TEMP/anticipatory-survey.pdf" --calendar "$RUNNER_TEMP/anticipatory-calendar.html" --as-of "$REVIEW_DAY" --output anticipatory-macro-context.json
+          else
+            echo "Initial macro vintage closed; review a new source before generating the next context"
+          fi
       - name: Same-date government yield hurdle (read only)
         continue-on-error: true
         timeout-minutes: 2
@@ -532,6 +543,7 @@ jobs:
             grid-regional-history.json
             business-driver-scenarios.json
             business-driver-comparison-records.json
+            anticipatory-macro-context.json
             portfolio-ofz-hurdle-research.json
             portfolio-budgeted-rebalance.json
             forecast-actuals-watch.json
