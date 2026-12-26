@@ -1,6 +1,6 @@
 """One bounded forward market-data cycle on the VPS; actual timestamps only."""
 from datetime import datetime,date,time,timedelta,timezone
-import argparse,json,os,subprocess,sys,urllib.request,urllib.error,shutil
+import argparse,json,os,re,subprocess,sys,urllib.request,urllib.error,shutil
 from pathlib import Path
 from .finam import Finam,MSK,DataError,parse_bars,parse_quote,NoRedirect
 from .paper import Paper
@@ -39,6 +39,12 @@ def quota_ok(quotas,method,needed):
     candidates=[v for k,v in quotas.items() if k in ('MarketDataService.'+method,'MarketDataService.'+('LastQuote' if method=='last_quote' else 'Bars'))]
     return len(candidates)==1 and candidates[0]>=needed+20
 
+def diagnostic(exc):
+    if isinstance(exc,DataError): return str(exc)
+    allowed={'wrong bar response','future candle','duplicate D1 session','prior session missing: exchange-day mapping unverified','wrong quote response','wrong quote instrument','missed observation window','invalid/thin/wide book','stale or future quote/side timestamp','invalid decimal wrapper','timestamp missing','timezone required','unaligned sessions; no price forward fill','insufficient history','window elapsed','not preregistered before prior session','missed entry window','observed before decision','missed exit window'}
+    if isinstance(exc,ValueError) and str(exc) in allowed:return str(exc)
+    return type(exc).__name__
+
 def atomic(path,value):
     tmp=path.with_suffix('.tmp')
     with tmp.open('w') as f:json.dump(value,f,ensure_ascii=False,allow_nan=False);f.flush();os.fsync(f.fileno())
@@ -60,9 +66,10 @@ def cycle(paper,day,window,previous,prior_open,calendar,client_factory,load_mani
     due=[t for t in active if t['payload']['due']==d]
     try:
         client=client_factory();client.connect(); quotas=client.quota()
+        result['market_data_quota']={k:v for k,v in sorted(quotas.items()) if re.fullmatch(r'MarketDataService\.[A-Za-z_]{1,60}',k)}
         if not quota_ok(quotas,'last_quote',len(due)+max(1,len(eligible))) or not quota_ok(quotas,'bars',len(UNIVERSE) if eligible else 1):raise DataError('reserve or unknown quota')
     except (DataError,ValueError,KeyError,TypeError) as exc:
-        result['errors']['source']=str(exc) if isinstance(exc,DataError) else type(exc).__name__
+        result['errors']['source']=diagnostic(exc)
         result['status']='DATA_UNAVAILABLE'
         for t in due:paper.unresolved(t,d,'data source unavailable')
         return result
@@ -73,7 +80,7 @@ def cycle(paper,day,window,previous,prior_open,calendar,client_factory,load_mani
             q=get_quote(t['symbol']);r=paper.close(t,d,q,clock(),window_start=start,window_end=end)
             if r:result['exits']+=1
         except (DataError,ValueError,KeyError,TypeError) as exc:
-            paper.unresolved(t,d,'no valid timely exit quote');result['errors']['exit:'+t['symbol']]=type(exc).__name__
+            paper.unresolved(t,d,'no valid timely exit quote');result['errors']['exit:'+t['symbol']]=diagnostic(exc)
     symbols=UNIVERSE if eligible else UNIVERSE[:1];panel={}
     try:
         for symbol in symbols:
@@ -87,7 +94,7 @@ def cycle(paper,day,window,previous,prior_open,calendar,client_factory,load_mani
         max_lookback=max(h.lookback for h in eligible.values())
         if any(len(b)<=max_lookback for b in panel.values()):raise ValueError('insufficient history')
     except (DataError,ValueError,KeyError,TypeError) as exc:
-        result['errors']['data']=str(exc) if isinstance(exc,DataError) else type(exc).__name__
+        result['errors']['data']=diagnostic(exc)
         result['status']='DATA_UNAVAILABLE';return result
     busy={t['hypothesis'] for t in paper.active()}
     for id,h in sorted(eligible.items()):
@@ -98,7 +105,7 @@ def cycle(paper,day,window,previous,prior_open,calendar,client_factory,load_mani
         try:
             due_day,_=adjacent(day,1,h.hold_sessions,calendar); q=get_quote(symbol)
             if paper.enter(id,symbol,d,due_day.isoformat(),q,decision,clock(),prior_open=prior_open,window_start=start,window_end=end):result['entries']+=1
-        except (DataError,ValueError,KeyError,TypeError) as exc:result['errors']['entry:'+id[:12]]=type(exc).__name__
+        except (DataError,ValueError,KeyError,TypeError) as exc:result['errors']['entry:'+id[:12]]=diagnostic(exc)
     result['status']='OBSERVED' if not result['errors'] else 'PARTIAL'
     return result
 
