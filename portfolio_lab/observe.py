@@ -88,7 +88,7 @@ def unpack(blob, artifact):
         return z.read("current_market_cycle.json")
 
 
-def latest(fetch, now, symbols, metadata):
+def latest(fetch, now, symbols, metadata, cache=None):
     path = f"workflows/{WORKFLOW}/runs?branch=main&status=success&per_page=1"
     runs = json.loads(fetch(path, 500000))["workflow_runs"]
     require(len(runs) == 1, "missing_run")
@@ -119,16 +119,21 @@ def latest(fetch, now, symbols, metadata):
                     created_at=created.isoformat(), age_s=int((now-created).total_seconds()))
     require(item["expired"] is False and parse_time(item["expires_at"]) > now, "expired")
     require((now-created).total_seconds() <= AGE, "stale_artifact")
+    key = metadata["zip_sha256"]
+    if cache is not None and cache.execute("SELECT 1 FROM seen WHERE sha=?", (key,)).fetchone():
+        raise Blocked("duplicate_artifact")
     raw = unpack(fetch(f"artifacts/{aid}/zip", LIMIT), item)
     source = load_cycle(raw, symbols, now)
     observed = parse_time(source["observed_at"])
     require(start <= observed <= created, "snapshot_clock")
     metadata.update(json_sha256=source["sha256"], observed_at=observed.isoformat(),
                     status=source["status"])
+    if cache is not None:
+        cache.execute("INSERT INTO seen VALUES (?)", (key,))
     return source
 
 
-def observe(symbols, calendar=None):
+def observe(symbols, calendar=None, cache=None):
     now = datetime.now(timezone.utc)
     token = os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
     metadata, source, calls = {}, {}, 0
@@ -136,12 +141,20 @@ def observe(symbols, calendar=None):
 
     def fetch(path, maximum):
         nonlocal calls
-        calls += 1
-        return read(ROOT+path, token, maximum, deadline)
+        for attempt in range(2):
+            require(calls < 4, "request_limit")
+            calls += 1
+            try:
+                return read(ROOT+path, token, maximum, deadline)
+            except (requests.Timeout, requests.ConnectionError) as exc:
+                if attempt or calls >= 4 or isinstance(exc, requests.exceptions.SSLError):
+                    raise
+                time.sleep(.25)
+
 
     try:
         require(token, "auth_unavailable")
-        source = latest(fetch, now, symbols, metadata)
+        source = latest(fetch, now, symbols, metadata, cache)
         reason = source["status"]
     except Blocked as e:
         reason = str(e)

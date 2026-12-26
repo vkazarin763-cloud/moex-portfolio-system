@@ -174,14 +174,15 @@ def benchmark_clock(assets, observed, now):
     return None
 
 
-def run(path, db, calls=0):
+def run(path, db, calls=0, *, exact=None):
     start = time.monotonic()
     raw = path if isinstance(path, bytes) else path.read_bytes()
     s = json.loads(raw)
     now = stamp(s["as_of"])
     key = now.isoformat()
     assets = s["assets"] if "assets" in s else {s["symbol"]: s}
-    identity = ["lab/3", s["mode"], sorted(assets), digest(s.get("calendar"))]
+    version = 4 if exact else 3
+    identity = [f"lab/{version}", s["mode"], sorted(assets), digest(s.get("calendar"))]
     if not s.get("calendar") and s["mode"] == "synthetic":
         identity.append(key[:10])
     if (s["mode"] not in ("synthetic", "offline") or not 1 <= len(assets) <= 50
@@ -189,10 +190,10 @@ def run(path, db, calls=0):
         raise ValueError("invalid experiment")
     with sqlite3.connect(db, isolation_level=None) as conn:
         conn.execute("BEGIN IMMEDIATE")
-        if conn.execute("PRAGMA user_version").fetchone()[0] != 3:
+        if conn.execute("PRAGMA user_version").fetchone()[0] != version:
             if conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone():
-                raise ValueError("new lab/3 database required, legacy DB untouched")
-            conn.execute("PRAGMA user_version=3")
+                raise ValueError(f"new lab/{version} database required, legacy DB untouched")
+            conn.execute(f"PRAGMA user_version={version}")
         conn.execute("CREATE TABLE IF NOT EXISTS events(t TEXT PRIMARY KEY, raw BLOB, state TEXT, report TEXT)")
         for operation in ("UPDATE", "DELETE"):
             conn.execute(f"CREATE TRIGGER IF NOT EXISTS deny_{operation} BEFORE {operation} "
@@ -201,7 +202,10 @@ def run(path, db, calls=0):
         if duplicate:
             if duplicate[0] != raw:
                 raise ValueError("immutable timestamp conflict")
-            return json.loads(duplicate[1])
+            saved = json.loads(duplicate[1])
+            if exact:
+                saved["duplicate"] = True
+            return saved
         last = conn.execute("SELECT t,state,report FROM events ORDER BY t DESC LIMIT 1").fetchone()
         state, previous = {}, {}
         if last:
@@ -217,6 +221,9 @@ def run(path, db, calls=0):
                 gate, weights, rejected, corr, rates = prepare(s, assets, now, state)
         except (KeyError, TypeError, ValueError, ArithmeticError, AttributeError):
             gate, weights, rejected, corr, rates = "invalid_input", {}, {}, None, None
+        control_weights = weights
+        if exact and not gate:
+            gate, control_weights = exact(s, state)
         if not gate and state.get("valued_day") != session["date"]:
             state["valued_day"] = session["date"]
             state["valued_sessions"] = state.get("valued_sessions", 0) + 1
@@ -235,7 +242,7 @@ def run(path, db, calls=0):
                 rows[m].update(risk_cost=None,cash_rub=old[0]/100, shares=old[1],
                                last_drawdown=old[3], turnover=old[4]/START)
             else:
-                rows[m], state[m] = simulate(m, old, assets, weights,
+                rows[m], state[m] = simulate(m, old, assets, control_weights if m == "control" else weights,
                     previous.get("models", {}).get(m), now, rates, s["regime"] == "stress", stamp)
             rows[m]["model_version"] = m + "/3"
         state["identity"] = identity
@@ -268,6 +275,10 @@ def run(path, db, calls=0):
                       baseline="construct_target_only", ranked_weights={k:float(v) for k,v in weights.items()},
                       resources=dict(bytes=len(raw), external_calls=calls,
                       quote_age_limit_s=180, elapsed_ms=round((time.monotonic()-start)*1000, 3)))
+        if exact:
+            from .control import MODEL
+            report.update(version="paper-lab/4", baseline=MODEL, duplicate=False)
+            rows["control"]["model_version"] = MODEL
         conn.execute("INSERT INTO events VALUES(?,?,?,?)", (key, raw, json.dumps(state), json.dumps(report)))
         return report
 
