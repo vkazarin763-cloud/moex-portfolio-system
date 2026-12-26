@@ -36,6 +36,20 @@ class Disclosure(unittest.TestCase):
             with self.assertRaises(ValueError):
                 s.parse("fy", text.replace(k, "?").encode(), row["observed"])
 
+    def test_conditional_result(self):
+        raw = ("20.01.2027 ПАО Сбербанк по РПБУ за 12 месяцев 2026 года млрд руб "
+               "12М 2026 (без учета СПОД) декабрь 2026 (без учета СПОД) "
+               "Чистая прибыль 1 976,6 140,0 0%").encode()
+        meta = dict(url="https://www.e-disclosure.ru/portal/event.aspx?EventId=synthetic",
+                    first_release=True, same_basis=True, pin=s.PIN, published="2027-01-20T16:00:00Z",
+                    observed="2027-01-21T12:00:00Z", sha256=s.hashlib.sha256(raw).hexdigest())
+        now=s.parse_clock(meta["observed"])
+        self.assertEqual(s.score(meta,raw,now)["december_errors"]["base"],"1.2598")
+        for old in ["СПОД","РПБУ","1 976,6"]:
+            bad=raw.replace(old.encode(),b"invalid")
+            with self.assertRaises(ValueError):
+                s.score(dict(meta,sha256=s.hashlib.sha256(bad).hexdigest()),bad,now)
+
     def test_domain(self):
         with self.assertRaises(ValueError):
             s.fetch("https://www.e-disclosure.ru/portal/unknown")

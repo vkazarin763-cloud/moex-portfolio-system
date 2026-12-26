@@ -128,6 +128,9 @@ def pdf_status():
         return type(getattr(exc, "reason", exc)).__name__
 
 
+PIN = "1d44719b8c8deef5fdbd3ffd4611cf63867803ba2eced478af31e1f8a03cf85a"
+
+
 def reviewed():
     rows = []
     for item in strict_json((ROOT/"sber-excerpts.json").read_bytes()):
@@ -137,14 +140,52 @@ def reviewed():
                          status="validated", excerpt_sha256=hashlib.sha256(raw).hexdigest(),
                          facts=parse(k, raw, item["observed"])))
     record = build(rows, "2026-12-26T09:19:40Z")
-    return dict(record, provenance="reviewed_public_web_excerpts_only", raw_original_verified=False)
+    result = dict(record, provenance="reviewed_public_web_excerpts_only", raw_original_verified=False)
+
+    if digest(result) != PIN:
+        raise ValueError("modified nowcast")
+    return result
+
+
+def score(info, raw, now):
+    """Conditional on the same condensed basis. Never infer missing December profit."""
+    from .forecast_registry import explicit_decimal
+    m = reviewed()
+    url = urlsplit(info["url"])
+    when = parse_clock(info["published"])
+    if (url.scheme != "https" or url.netloc not in ("www.e-disclosure.ru","e-disclosure.ru")
+            or url.path != "/portal/event.aspx" or not re.fullmatch(r"eventid=[a-z0-9-]+",url.query,re.I)
+            or url.query.lower() in [urlsplit(u).query.lower() for u in URLS.values()]
+            or not datetime(2027,1,1,tzinfo=timezone.utc) <= when <= parse_clock(info["observed"]) <= now
+            or info["first_release"] is not True or info["same_basis"] is not True
+            or info["pin"] != PIN or hashlib.sha256(raw).hexdigest() != info["sha256"]):
+        raise ValueError("unverified actual")
+    t = extract(raw, False).replace("ё","е")
+    require(t, when.strftime("%d.%m.%Y"), "пао сбербанк по рпбу за 12 месяцев 2026 года",
+            "12м 2026 (без учета спод)", "декабрь 2026 (без учета спод)", "млрд руб")
+    match, = re.findall(r"чистая прибыль\s+(-?\d[\d ]*,\d) (-?\d+,\d) ", t)
+    annual, dec = [D(explicit_decimal(v.replace(" ","").replace(",","."))) for v in match]
+    if abs(annual-dec-D("1836.6")) > D("0.1"):
+        raise ValueError("reconcile year to date")
+    def errors(k, actual):
+        return {name:str(abs(actual-D(m[k][name]))) for name in ("base","seasonal","recent")}
+    return dict(source=info, observed_at=now.isoformat(), december=str(dec), annual=str(annual),
+                december_errors=errors("december_nowcast",dec), annual_errors=errors("FY_nowcast",annual))
 
 
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument("output", type=Path)
     cli.add_argument("--offline", action="store_true")
+    cli.add_argument("--actual", type=Path)
     args = cli.parse_args()
+    if args.actual:
+        info = strict_json(args.actual.read_bytes())
+        path = args.actual.with_suffix(".source")
+        if path.stat().st_size > MAX:
+            raise ValueError("oversize")
+        atomic_new(args.output, score(info, path.read_bytes(), datetime.now(timezone.utc)))
+        return
     model = reviewed()
     print("excerpt model", digest(model), model["december_nowcast"], model["FY_nowcast"])
     if args.offline:
