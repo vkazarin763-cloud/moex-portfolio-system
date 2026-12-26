@@ -144,9 +144,13 @@ def roll(annual,current,annual_currency='RUB',current_currency='RUB'):
     a=derived(annual);b=derived(current)
     return {k:a[k][0]+b[k][0]-b[k][1] for k in sorted(a.keys() & b.keys())}
 
-def report(state,cutoff,data,local=None,cache=None):
+def report(state,cutoff,data,local=None,cache=None,tickers=None):
     if cache:cache.mkdir(parents=True,exist_ok=True)
     catalog=json.loads(CATALOG.read_text())
+    if tickers is not None:
+        selected=set(tickers)
+        if not selected or selected-{x['ticker'] for x in catalog}:raise ValueError('unknown annual issuer selection')
+        catalog=[s for s in catalog if s['ticker'] in selected]
     def one(s):
         out={k:s[k] for k in ('ticker','issuer','period','url','raw_sha256','pdf_sha256','basis','id')}
         out.update(status='blocked',approved=False,eligible=False,valuation_packet_ready=False,currency=document_currency(s))
@@ -176,8 +180,8 @@ def report(state,cutoff,data,local=None,cache=None):
 def main():
     p=argparse.ArgumentParser()
     for k in ('state','data','output'):p.add_argument('--'+k,type=Path,required=True)
-    p.add_argument('--as-of',type=date.fromisoformat,required=True);p.add_argument('--cache',type=Path);p.add_argument('--local-archive-dir',type=Path)
-    a=p.parse_args();r=report(json.loads(a.state.read_text()),a.as_of,a.data,a.local_archive_dir,a.cache)
+    p.add_argument('--as-of',type=date.fromisoformat,required=True);p.add_argument('--cache',type=Path);p.add_argument('--local-archive-dir',type=Path);p.add_argument('--tickers',nargs='+')
+    a=p.parse_args();r=report(json.loads(a.state.read_text()),a.as_of,a.data,a.local_archive_dir,a.cache,a.tickers)
     a.output.write_text(json.dumps(r,default=str,ensure_ascii=False,indent=2)+'\n')
     print('ANNUAL CASH BRIDGES',[(x['ticker'],x['period'],x['status'],x.get('blocker')) for x in r['documents']])
 if __name__=='__main__':main()

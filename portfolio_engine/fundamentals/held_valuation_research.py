@@ -65,12 +65,12 @@ HYPOTHESES = {
 HISTORICAL = {
     'corporate_fcff': ['revenue','operating_profit','group_profit','owner_profit','profit','cfo','purchases','cash_purchases','ppe','intangibles',
                       'reported_purchase_rows','cfo_less_purchases','cfo_less_reported_purchases','creation_intangibles','after_purchases','cash_after_reported_purchases_and_interest',
-                      'cfo_less_purchases_and_separate_payments','cfo_less_purchases_and_financing_lease_payments','cfo_less_purchases_and_lease_principal','cfo_less_purchases_ex_customer_advance_changes','cfo_less_purchases_and_financing_payments','cfo_less_purchases_and_construction_principal','cfo_less_purchases_exploration_and_lease','construction_principal','exploration',
+                      'cfo_less_purchases_and_separate_payments','cfo_less_purchases_and_financing_lease_payments','cfo_less_purchases_and_lease_principal','cfo_less_purchases_ex_customer_advance_changes','cfo_less_purchases_ex_three_working_capital_changes','cfo_less_purchases_and_financing_payments','cfo_less_purchases_and_construction_principal','cfo_less_purchases_exploration_and_lease','construction_principal','exploration',
                       'cash','long_debt','short_debt','borrowings_less_cash','borrowings_and_leases_less_cash',
                       'owner_equity','owner_profit','short_debt_if_reclassified','potentially_callable_debt'],
     'regulated_grid_fcff': ['transmission','revenue','opex','accrual_opex_ex_da','cash_tax','cfo_anchor','cash_capex',
                             'historical_cash_after_capex_before_interest','cfo','purchases','cfo_less_purchases',
-                            'cash','borrow_short','borrow_long','restricted_cash','outstanding_end','cfo_less_purchases_and_lease_principal','cfo_less_purchases_ex_customer_advance_changes','cfo_less_purchases_and_financing_payments','cfo_less_purchases_and_construction_principal','cfo_less_purchases_exploration_and_lease','construction_principal','exploration','purchases'],
+                            'cash','borrow_short','borrow_long','restricted_cash','outstanding_end','cfo_less_purchases_and_lease_principal','cfo_less_purchases_ex_customer_advance_changes','cfo_less_purchases_ex_three_working_capital_changes','cfo_less_purchases_and_financing_payments','cfo_less_purchases_and_construction_principal','cfo_less_purchases_exploration_and_lease','construction_principal','exploration','purchases'],
     'bank_ri_ddm': ['owner_profit','parent_profit','group_profit','owner_equity','owners_equity','perpetual',
                      'regulatory_total_capital','cbr_bank_n1_0_pct','cbr_group_n20_0_pct','basel_total_capital'],
     'holding_sotp_nav': ['owner_profit','group_profit','owner_equity','associate_impairment','discontinued_profit',
@@ -127,6 +127,11 @@ def scope_blockers(row, cutoff):
     a=scope.get('assessment') or {}
     period=row.get('effective_period')
     blockers=[]
+    # Issuer-reported completed acquisition/issuance confirmed in the exact
+    # primary PDF by bank_ownership_events on 26 Dec. A later period alone
+    # does not prove a reconciled acquisition or current share denominator.
+    if cutoff>=date(2026,12,26) and row['issuer']=='INN:2540283195' and 'T' in row['tickers']:
+        blockers.append('post_reporting_acquisition_and_share_issue_requires_pro_forma')
     if any((t,row['issuer']) in PREFERRED_CLASSES for t in row['tickers']):
         blockers.append('held_preferred_share_class_requires_separate_model')
     if len(row['tickers'])!=1:

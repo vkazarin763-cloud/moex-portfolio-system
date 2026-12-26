@@ -162,3 +162,13 @@ class HeldValuationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'incompatible'):scenario('holding_sotp_nav',f,{'parts':[a,dict(b,unit='million USD')]})
 
 if __name__=='__main__':unittest.main()
+
+class StructuralEventTests(unittest.TestCase):
+    def test_t_acquisition_does_not_clear_by_calendar_or_ticker_only(self):
+        target=row('bank_or_bank_group','INN:2540283195','T')
+        blocker='post_reporting_acquisition_and_share_issue_requires_pro_forma'
+        self.assertNotIn(blocker,scope_blockers(target,date(2026,12,25)))
+        self.assertIn(blocker,scope_blockers(target,date(2026,12,26)))
+        target['effective_period']='2026-12-31'
+        self.assertIn(blocker,scope_blockers(target,date(2027,3,1)))
+        self.assertNotIn(blocker,scope_blockers(row('bank_or_bank_group',ISSUER,'T'),date(2026,12,26)))

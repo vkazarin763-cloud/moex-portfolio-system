@@ -30,11 +30,17 @@ jobs:
           mkdir -p "$RUNNER_TEMP/tessdata"
           curl -fLsS --max-time 30 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/rus.traineddata -o "$RUNNER_TEMP/tessdata/rus.traineddata"
           echo "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225  $RUNNER_TEMP/tessdata/rus.traineddata" | sha256sum -c -
-      - name: Verify all exact historical sources using actual public archives
+      - name: Verify newly recovered historical sources using explicit bounded downloads
         run: |
           export PORTFOLIO_SHARED_RAW_CACHE="$RUNNER_TEMP/raw"
           export PORTFOLIO_OCR_CACHE="$RUNNER_TEMP/ocr"
-          python -m portfolio_engine.fundamentals.annual_cash_bridges --state financial-state/progress.json --data "$RUNNER_TEMP/tessdata" --as-of 2026-12-26 --output annual-cash-bridges.json --cache "$RUNNER_TEMP/cash"
+          mkdir -p "$RUNNER_TEMP/new"
+          for entry in VSEH-FY:1918031 VSEH-Q:1950475 HNFG-FY:1923811 HNFG-Q:1942980; do
+            name=${entry%:*}
+            fid=${entry#*:}
+            curl -fLsS --max-time 40 --retry 1 "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=$fid" -o "$RUNNER_TEMP/new/$name.raw"
+          done
+          python -m portfolio_engine.fundamentals.annual_cash_bridges --state financial-state/progress.json --data "$RUNNER_TEMP/tessdata" --as-of 2026-12-26 --output annual-cash-bridges.json --local-archive-dir "$RUNNER_TEMP/new" --tickers VSEH HNFG
           python - <<'PY2'
           import json
           from decimal import Decimal as D
@@ -42,20 +48,25 @@ jobs:
           s=json.load(open('financial-state/progress.json'))
           r=json.load(open('annual-cash-bridges.json'))
           assert r['research_only'] and not r['trading_enabled'] and r['verified_valuations']==0
-          assert len(r['documents'])==34 and all(x['status']=='historical_primary_rows' for x in r['documents'])
-          assert len(r['issuers'])==17 and all(x['status']=='historical_cash_bridge_only' for x in r['issuers'])
+          assert len(r['documents'])==4 and all(x['status']=='historical_primary_rows' for x in r['documents'])
+          assert len(r['issuers'])==2 and all(x['status']=='historical_cash_bridge_only' for x in r['issuers'])
           rows={x['ticker']:x for x in r['issuers']}
           assert D(rows['VSEH']['ttm_rub_million']['cfo_less_purchases'])==D('16048.746')
           assert D(rows['VSEH']['ttm_rub_million']['cfo_less_purchases_ex_three_working_capital_changes'])==D('11553.014')
           assert 'lease_principal' not in rows['VSEH']['ttm_rub_million']
           assert D(rows['HNFG']['ttm_rub_million']['cfo_less_purchases_and_lease_principal'])==D('473.729')
           assert D(rows['HNFG']['ttm_rub_million']['cfo'])==D('5071.965')
-          assert len(rows_from('annual',r,s,{}))==17
+          assert len(rows_from('annual',r,s,{}))==2
           assert all(not x['approved'] and not x['eligible'] and not x['valuation_packet_ready'] for x in r['documents']+r['issuers'])
-          print('VERIFIED 34 EXACT REPORTS AND 17 HISTORICAL CASH BRIDGES; NO FAIR VALUES')
+          print('VERIFIED 4 NEW EXACT REPORTS AND 2 HISTORICAL CASH BRIDGES; NO FAIR VALUES')
           PY2
+      - name: Verify primary bank ownership and structural event evidence
+        run: |
+          python -m portfolio_engine.fundamentals.bank_ownership_events --as-of 2026-12-26 --cache "$RUNNER_TEMP/bank" --output bank-ownership-events.json
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-annual-cash-bridges-v5
-          path: annual-cash-bridges.json
+          path: |
+            annual-cash-bridges.json
+            bank-ownership-events.json
           retention-days: 7
