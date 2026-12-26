@@ -48,3 +48,32 @@ class AnnualCashBridgeTest(unittest.TestCase):
         state['progress']['conflict']=dict(issuer=s['issuer'],year=2026,months=6,source={'sha256':'0'*64},pdf_sha256='0'*64)
         with self.assertRaisesRegex(ValueError,'conflicting archived revision'):
             source_check(s,state,date(2026,12,25))
+
+    def test_currency_roll_rejects_mixed_inputs(self):
+        a=dict(cfo=[D(30),D(10)],purchases=[D(-10),D(-3)])
+        with self.assertRaisesRegex(ValueError,'cross-currency'):roll(a,a,'RUB','USD')
+        self.assertEqual(roll(a,a,'USD','USD')['cfo_less_purchases'],D(33))
+
+    def test_ledger_preserves_usd_and_rejects_mislabeled_rows(self):
+        from copy import deepcopy
+        specs=[x for x in json.loads(CATALOG.read_text()) if x['ticker']=='ENPG']
+        a,b=specs
+        state={'progress':{}}
+        docs=[]
+        for s in specs:
+            d=date.fromisoformat(s['period'])
+            state['progress'][s['key']]=dict(issuer=s['issuer'],ticker=s['ticker'],year=d.year,months=d.month,approved=False,eligible=False,source=dict(url=s['url'],sha256=s['raw_sha256'],retrieved_at='2026-12-25T00:00:00Z'),pdf_sha256=s['pdf_sha256'])
+            fields={k:[D(30),D(10)] if k=='cfo' else [D(-5),D(-3)] for k in s['fields']}
+            docs.append(dict(**{k:s[k] for k in ('ticker','issuer','period','url','raw_sha256','pdf_sha256','basis')},currency='USD',status='historical_primary_rows',fields_usd_million=fields))
+        report=dict(as_of='2026-12-25',documents=docs,issuers=[dict(ticker=b['ticker'],issuer=b['issuer'],period=b['period'],basis=b['basis'],status='historical_cash_bridge_only',currency='USD',fields_usd_million=derived(docs[1]['fields_usd_million']),ttm_usd_million=roll(docs[0]['fields_usd_million'],docs[1]['fields_usd_million'],'USD','USD'))])
+        result=rows_from('annual',report,state,{})
+        self.assertEqual(result[0][2]['unit'],'USD million')
+        bad=deepcopy(report);bad['documents'][0]['currency']='RUB'
+        with self.assertRaisesRegex(ValueError,'currency mismatch'):rows_from('annual',bad,state,{})
+        bad=deepcopy(report);bad['issuers'][0]['ttm_rub_million']=bad['issuers'][0]['ttm_usd_million']
+        with self.assertRaisesRegex(ValueError,'currency mismatch'):rows_from('annual',bad,state,{})
+
+    def test_software_creation_and_acquisitions_not_double_counted(self):
+        x=derived(dict(cfo=[D(20),D(10)],ppe=[D(-5),D(-3)],intangibles=[D(-2),D(-1)],creation_intangibles=[D(-2),D(-1)],acquisitions=[D(-3),D(-2)]))
+        self.assertEqual(x['purchases'],[D(-9),D(-5)])
+        self.assertEqual(x['cfo_less_purchases_and_acquisitions'],[D(8),D(3)])
