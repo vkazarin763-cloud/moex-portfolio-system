@@ -159,7 +159,8 @@ def cached(root, directory):
     report = audit(root)
     status = publish(report,directory)
     tmp = directory/(key+"."+str(os.getpid()))
-    tmp.write_text(digest(report))
+    with tmp.open("x") as stream:
+        stream.write(digest(report))
     tmp.replace(index)
     return report, status
 

@@ -10,6 +10,7 @@ import subprocess
 import time
 
 from . import audit, risk
+from .private import workspace
 from .__main__ import run, NAMES, START
 from .control import MODEL, Snapshot, plan_snapshot, planner, require
 from .demo import fixture
@@ -53,6 +54,9 @@ def exact_weights(s, state, source):
         for k,a in s["assets"].items():
             q = a["quote"]
             other = slots["market"]["quotes"][k]
+            tick = Decimal(str(other["tick"]))
+            require(tick > 0 and all(Decimal(str(other[x])) % tick == 0 for x in ("bid","ask")),
+                    "tick")
             require(q["at"] == other["at"] and q["lot"] == other["lot"] and
                     all(Decimal(str(other[x]))*100 == q[x] for x in ("bid","ask")), "clock")
         body = dict(schema="exact-control/1",strategy=demo.PIN,units=demo.UNITS,mode="synthetic",
@@ -150,15 +154,20 @@ if __name__ == "__main__":
     args = parser.parse_args()
     start = time.monotonic()
     try:
-        if args.archive or args.observe:
-            report = diagnostic(args)
-        else:
-            source = Path(os.environ["CONTROL_SOURCE"]) if os.getenv("CONTROL_SOURCE") else None
-            args.private.mkdir(mode=0o700,parents=True,exist_ok=True)
-            raw = args.synthetic.read_bytes() if args.synthetic else json.dumps(example(args.demo,source)).encode()
-            report = synthetic(raw,args.private/"synthetic-v4.sqlite",source)
-    except (OSError,ImportError,subprocess.CalledProcessError,AttributeError,ValueError,KeyError,TypeError,sqlite3.Error,ArithmeticError):
+        with workspace(args.private) as args.private:
+            if args.archive or args.observe:
+                report = diagnostic(args)
+            else:
+                source = Path(os.environ["CONTROL_SOURCE"]) if os.getenv("CONTROL_SOURCE") else None
+                args.private.mkdir(mode=0o700,parents=True,exist_ok=True)
+                raw = args.synthetic.read_bytes() if args.synthetic else json.dumps(example(args.demo,source)).encode()
+                report = synthetic(raw,args.private/"synthetic-v4.sqlite",source)
+        code = 3 if report["status"] == "blocked" else 0
+    except Exception:
+        # Never include paths, tokens or raw payloads in the public error.
+        code = 1
         report = base("invalid_input")
-        report.update(queue={"invalid_source_or_state":1})
+        report.update(status="error",queue={"invalid_source_or_state":1})
     report["elapsed_ms"] = round((time.monotonic()-start)*1000)
     print(json.dumps(report,allow_nan=False))
+    raise SystemExit(code)

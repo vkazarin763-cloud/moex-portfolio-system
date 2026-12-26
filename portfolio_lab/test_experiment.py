@@ -22,15 +22,18 @@ class Experiment(unittest.TestCase):
     def step(self,s):
         path = self.root/"input.json"
         path.write_text(json.dumps(s))
-        return json.loads(subprocess.check_output([sys.executable,"-B","-m","portfolio_lab.experiment",
-            "--private",self.root,"--synthetic",path]))
+        proc = subprocess.run([sys.executable,"-B","-m","portfolio_lab.experiment",
+            "--private",self.root,"--synthetic",path],capture_output=True)
+        report = json.loads(proc.stdout)
+        self.assertEqual(proc.returncode,{"synthetic_only":0,"error":1,"blocked":3}[report["status"]])
+        return report
 
     def test_restart_and_rollback(self):
         initial = self.step(example(0,SOURCE))
         self.assertEqual(initial["status"],"synthetic_only")
         with sqlite3.connect(self.root/"synthetic-v4.sqlite") as db:
             db.execute("CREATE TRIGGER stop BEFORE INSERT ON events BEGIN SELECT RAISE(ABORT,'stop'); END")
-            self.assertEqual(self.step(example(1,SOURCE))["status"],"blocked")
+            self.assertEqual(self.step(example(1,SOURCE))["status"],"error")
             self.assertEqual(db.execute("SELECT COUNT(*) FROM events").fetchone()[0],1)
             db.execute("DROP TRIGGER stop")
         r = self.step(example(1,SOURCE))

@@ -89,7 +89,7 @@ class Snapshot:
             return dict(pairs)
         data = json.loads(raw, object_pairs_hook=unique)
         require(data.get("schema") == "exact-control/1" and data.get("strategy") == PIN, "schema_or_pin")
-        require(data["units"] == UNITS and data["mode"] in ("synthetic","archive"), "units_or_mode")
+        require(data["units"] == UNITS and data["mode"] == "synthetic", "units_or_mode")
         clock = datetime.fromisoformat(data["as_of"])
         require(clock.tzinfo and clock <= datetime.now(timezone.utc), "clock")
         require(data["sha256"] == digest({k:v for k,v in data.items() if k != "sha256"}), "snapshot_hash")
