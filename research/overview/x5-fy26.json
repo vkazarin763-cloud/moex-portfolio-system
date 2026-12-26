@@ -1,0 +1,83 @@
+{
+  "asof": "2026-12-26T09:42:21Z",
+  "target": {
+    "ticker": "X5",
+    "start": "2026-01-01",
+    "end": "2026-12-31",
+    "metric": "revenue",
+    "scope": "consolidated_group_pre_IFRS16",
+    "unit": "million",
+    "currency": "RUB"
+  },
+  "kind": "unfinished_nowcast",
+  "evidence_mode": "issuer_web_review_no_raw_hash",
+  "sources": [
+    {
+      "published": "2026-03-20",
+      "url": "https://www.x5.ru/ru/news/x5-predstavila-prognozy-i-orientiry-na-2026-god",
+      "revenue_growth_pct": [
+        "12",
+        "16"
+      ],
+      "capex_pct": [
+        "4.5",
+        "4.7"
+      ],
+      "adj_ebitda_margin_min_pct": "6",
+      "basis": "not_explicit_in_web_release"
+    },
+    {
+      "published": "2026-04-29",
+      "url": "https://www.x5.ru/ru/news/x5-obyavlyaet-o-roste-vyruchki-na-113-v-1-kv-2026-g-rentabelnost-skorr-ebitda-do-primeneniya-msfo-ifrs-16-sostavila-54/",
+      "q1_pct": "11.3"
+    },
+    {
+      "published": "2026-08-13",
+      "url": "https://www.x5.ru/api/news/x5-obyavlyaet-o-roste-vyruchki-na-99-vo-2-kv-2026-g-rentabelnost-skorr-ebitda-do-primeneniya-msfo-ifrs-16-sostavila-60/media/86bece32-1290-4dc4-9b77-eee37285571a",
+      "pages": [
+        3,
+        20
+      ],
+      "q2_pct": "9.9",
+      "q2": [
+        "1289907",
+        "1174206"
+      ],
+      "h1": [
+        "2480513",
+        "2243992"
+      ],
+      "fy25": "4642034"
+    },
+    {
+      "published": "2026-10-29",
+      "url": "https://www.x5.ru/api/news/x5-reports-13-0-revenue-growth-in-q3-2026-6-7-adj-ebitda-margin-pre-ifrs-16/media/3a0ce87c-ea2e-41cf-9ada-cb2ed340edb2",
+      "pages": [
+        3,
+        13
+      ],
+      "q3_pct": "13.0",
+      "q3": [
+        "1311009",
+        "1160078"
+      ],
+      "m9": [
+        "3791522",
+        "3404069"
+      ],
+      "growth_approx_pct": "12",
+      "capex_approx_pct": "4",
+      "basis": "pre_IFRS16"
+    }
+  ],
+  "method": "FY25 minus 9M25 as seasonal Q4; repeat min, median, max of reported rounded Q1-Q3 YoY total revenue growth",
+  "q4_prior": "1237965",
+  "base": "5169377.045",
+  "low": "5152045.535",
+  "high": "5190422.450",
+  "baselines": {
+    "seasonal": "5029487"
+  },
+  "market_consensus": null,
+  "trading": false
+}
