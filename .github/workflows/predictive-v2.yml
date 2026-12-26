@@ -1,0 +1,31 @@
+name: Predictive V2 offline
+on:
+  push:
+    branches: [research/portfolio-predictive-ai-v2]
+permissions:
+  contents: read
+jobs:
+  predictive:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect public observations and forward simulation
+        run: |
+          python3 -m unittest discover -s tests -p test_predictive_v2.py -v
+          python3 -m portfolio_engine.fundamentals.predictive_v2 report
+          sha256sum report/paper/20261226.json > before
+          python3 -m portfolio_engine.fundamentals.predictive_v2 report
+          sha256sum -c before
+          python3 -m portfolio_engine.fundamentals.predictive_v2 report --synthetic
+          PYTHONPATH=. python3 tests/test_predictive_v2.py fixture.json
+          python3 -m portfolio_engine.fundamentals.predictive_v2 report --synthetic --actuals fixture.json
+          if python3 -m portfolio_engine.fundamentals.predictive_v2 report --synthetic --actuals fixture.json 2>error; then exit 1; fi
+          grep 'output exists' error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: predictive-v2
+          path: report
+          if-no-files-found: error
