@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: afc1bcbb50d73cbc834592de43e65252d5c6ab60
+          ref: e2373c7ee98c41f89a805e267f9a17c1f204fb86
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -404,6 +404,44 @@ jobs:
         with:
           path: thesis-monitor-results
           key: portfolio-thesis-monitor-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: research-dispatch-results
+          key: portfolio-research-dispatch-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-research-dispatch-v1-
+      - name: Bounded issuer research dispatch (read only, isolated)
+        id: research_dispatch
+        if: steps.thesis_monitor.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p research-dispatch-results
+          # A lost cache is not proof of no earlier dispatch. Recover the last
+          # successful diagnostic artifact where possible.
+          if [ ! -f research-dispatch-results/previous.json ]; then
+            prior=$(gh run list --repo "${{ github.repository }}" --workflow portfolio-filing-ocr.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
+            if [[ "$prior" =~ ^[0-9]+$ ]]; then
+              mkdir -p dispatch-recovery
+              if gh run download "$prior" --repo "${{ github.repository }}" --name portfolio-filing-diagnostics --dir dispatch-recovery && [ -f dispatch-recovery/portfolio-research-dispatch.json ]; then
+                cp dispatch-recovery/portfolio-research-dispatch.json research-dispatch-results/previous.json
+              fi
+            fi
+          fi
+          args=()
+          if [ -f grid-regional-history.json ]; then args+=(--grid grid-regional-history.json); fi
+          if [ -f business-driver-scenarios.json ]; then args+=(--business business-driver-scenarios.json); fi
+          if [ -f research-dispatch-results/previous.json ]; then args+=(--previous research-dispatch-results/previous.json); fi
+          python -m portfolio_engine.fundamentals.portfolio_research_dispatch --ledger held-evidence-ledger-reviewed.json --thesis held-thesis-audit.json --valuation held-valuation-research.json --monitor held-thesis-change-monitor.json --review-day "$REVIEW_DAY" --output portfolio-research-dispatch.json "${args[@]}"
+          cp portfolio-research-dispatch.json research-dispatch-results/previous.json
+      - uses: actions/cache/save@v4
+        if: steps.research_dispatch.outcome == 'success'
+        continue-on-error: true
+        with:
+          path: research-dispatch-results
+          key: portfolio-research-dispatch-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Hypothetical portfolio concentration comparison (read only, isolated)
         continue-on-error: true
         timeout-minutes: 2
@@ -501,6 +539,7 @@ jobs:
             portfolio-stress.json
             portfolio-performance-audit.json
             held-thesis-change-monitor.json
+            portfolio-research-dispatch.json
             portfolio-structure.json
             portfolio-corporate-accounting-audit.json
             quote-synchronization.json
