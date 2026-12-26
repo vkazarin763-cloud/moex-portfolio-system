@@ -1,4 +1,4 @@
-"""Offline one-name paper pilot, integer kopecks."""
+"""Multi-asset paper lab, integer kopecks."""
 import argparse
 import hashlib
 import json
@@ -11,10 +11,9 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from portfolio_engine.models import Assessment, Direction, Evidence
-from portfolio_engine.portfolio_manager import construct_target
+from .book import START, LIMITS, allocate, correlations, simulate
 
 NAMES = ("control", "v2", "adaptive", "defensive")
-START = 10_000_000
 INDICES = ("IMOEX", "MCFTR", "RGBITR")
 
 
@@ -61,8 +60,6 @@ def validate(s, now):
     q = s["quote"]
     if s["currency"] != "RUB" or s["unit"] != "kopeck/share":
         return "units"
-    if not positive(s["fee_bps"]) or s["fee_bps"] > 100:
-        return "commission"
     if q["source"] != ("fixture" if s["mode"] == "synthetic" else "MOEX_ISS"):
         return "source"
     if not 0 <= (now - stamp(q["at"])).total_seconds() <= 180:
@@ -81,6 +78,8 @@ def validate(s, now):
         e = s["evidence"][key]
         if e["status"] != "verified":
             return key + "_unverified_or_revised"
+        if s["mode"] == "offline" and e["source"] == "fixture":
+            return "fixture_forbidden"
         item = Evidence(e["source"], stamp(e["published"]), stamp(e["received"]),
                         e["reference"], e["hash"])
         if (not item.is_point_in_time_valid(now) or item.retrieved_at < item.published_at
@@ -93,52 +92,66 @@ def validate(s, now):
         return "short_disabled_no_borrow_cost_model"
     idea = Assessment(s["symbol"], Direction.LONG, D(str(a["score"])),
                       D(str(a["confidence"])), D(str(a["quality"])), a["thesis"], tuple(evidence))
-    target = construct_target([idea], now)
-    return target.positions[0].weight if target.positions else "quality_gate"
+    return idea
 
 
-def fee(amount, rate):
-    return (amount * rate + 9999) // 10000
+def prepare(s, assets, now, state):
+    if s.get("api_ok") is not True:
+        return "api_failure", {}, {}, None, None
+    if s["mode"] == "offline" and (datetime.now(timezone.utc)-now).total_seconds() > 180:
+        return "stale_snapshot", {}, {}, None, None
+    tariff = s.get("tariff")
+    if tariff is None and s["mode"] == "synthetic" and "fee_bps" in s:
+        rates = [s["fee_bps"]]*2
+    elif (tariff and tariff["verified"] is True and tariff["source"]
+          and stamp(tariff["at"]) <= now < datetime.fromisoformat(tariff["expires"])
+          and (s["mode"] == "synthetic" or tariff["source"] != "fixture")):
+        rates = [tariff["buy_bps"], tariff["sell_bps"]]
+    else:
+        return "unverified_tariff", {}, {}, None, None
+    if not all(positive(v) and v <= 100 for v in rates):
+        return "commission", {}, {}, None, None
+    ideas, rejected, lots = [], {}, {}
+    if any(not a.get("quote") for a in assets.values()):
+        return "missing_quote", {}, {k:"missing_quote" for k,a in assets.items() if not a.get("quote")}, None, None
+    for k, asset in assets.items():
+        if s["mode"] == "offline" and asset.get("assessment", {}).get("symbol") != k:
+            return "assessment_identity", {}, {k:"assessment_identity"}, None, None
+        item = dict(asset, symbol=k, mode=s["mode"], api_ok=True, regime=s["regime"],
+                    unit=s["unit"], currency=s["currency"])
+        result = validate(item, now)
+        if isinstance(result, str):
+            if result.startswith("short_disabled"):
+                rejected[k] = result
+            else:
+                return result, {}, {k: result}, None, None
+        else:
+            ideas.append(result)
+        lots[k] = asset["quote"]["lot"]
+    observations = [stamp(a["quote"]["at"]) for a in assets.values()]
+    if (max(observations)-min(observations)).total_seconds() > 60:
+        return "quote_skew", {}, {}, None, None
+    if state.get("lots", lots) != lots:
+        return "lot_changed", {}, {}, None, None
+    corr = correlations(assets, now, stamp)
+    weights, skipped = allocate(ideas, now, corr)
+    rejected.update(skipped)
+    if not weights:
+        return "no_eligible_long", {}, rejected, corr, None
+    state["lots"] = lots
+    return None, weights, rejected, corr, rates
 
 
-def step(model, old, s, gate, previous):
-    if model == "v2" or isinstance(gate, str):
-        return blocked("uncalibrated" if model == "v2" else gate), old
-    cash, qty, peak, worst, volume = old or [START, 0, START, 0, 0]
-    q, rate = s["quote"], s["fee_bps"]
-    lot = q["lot"]
-    delta = 0
-    if previous and previous["status"] == "planned" and stamp(q["at"]) > stamp(previous["at"]):
-        change = previous["target_shares"] - qty
-        amount = abs(change) * (q["ask"] if change > 0 else q["bid"])
-        if (abs(change) <= lot*q["depth_lots"] and
-                (change <= 0 or (amount + fee(amount, rate) <= cash and
-                 (qty+change)*q["ask"]*10 <= cash + qty*q["bid"]))):
-            cash -= (amount if change > 0 else -amount) + fee(amount, rate)
-            qty += change
-            volume += amount
-            delta = change
-    equity = cash + qty*q["bid"] - fee(qty*q["bid"], rate)
-    peak = max(peak, equity)
-    worst = max(worst, 1-equity/peak)
-    stress = s["regime"] == "stress"
-    cap = {"control": gate, "adaptive": D(0) if stress else gate,
-           "defensive": D(0) if stress else gate/2}[model]
-    target = int(equity*cap) // (lot*q["ask"]) * lot
-    row = dict(status="planned", reason=model+"_"+s["regime"], at=stamp(s["as_of"]).isoformat(),
-               target_shares=target, simulated_delta=delta, cash_rub=cash/100,
-               net_pnl_rub=(equity-START)/100, max_drawdown=worst,
-               turnover=volume/START, shock_minus30_rub=-qty*q["bid"]*.003)
-    return row, [cash, qty, peak, worst, volume]
-
-
-def run(path, db):
+def run(path, db, calls=0):
     start = time.monotonic()
-    raw = path.read_bytes()
+    raw = path if isinstance(path, bytes) else path.read_bytes()
     s = json.loads(raw)
     now = stamp(s["as_of"])
     key = now.isoformat()
-    if s["mode"] not in ("synthetic", "offline") or not re.fullmatch("[A-Z0-9]{1,12}", s["symbol"]):
+    assets = s["assets"] if "assets" in s else {s["symbol"]: s}
+    identity = ["lab/2", s["mode"], sorted(assets), key[:10]]
+    if (s["mode"] not in ("synthetic", "offline") or not 1 <= len(assets) <= 50
+            or any(not re.fullmatch("[A-Z0-9]{1,12}", k) for k in assets)):
         raise ValueError("invalid experiment")
     with sqlite3.connect(db, isolation_level=None) as conn:
         conn.execute("CREATE TABLE IF NOT EXISTS events(t TEXT PRIMARY KEY, raw BLOB, state TEXT, report TEXT)")
@@ -155,30 +168,28 @@ def run(path, db):
         state, previous = {}, {}
         if last:
             state, previous = map(json.loads, last[1:])
-            if now <= stamp(last[0]) or state["identity"] != [s["mode"], s["symbol"]]:
+            if now <= stamp(last[0]) or state["identity"] != identity:
                 raise ValueError("out of order or mixed experiment")
         try:
-            gate = validate(s, now)
-            if s["mode"] == "offline" and (datetime.now(timezone.utc)-now).total_seconds() > 180:
-                gate = "stale_snapshot"
-            if not isinstance(gate, str) and state.get("lot", s["quote"]["lot"]) != s["quote"]["lot"]:
-                gate = "lot_changed"
+            gate, weights, rejected, corr, rates = prepare(s, assets, now, state)
         except (KeyError, TypeError, ValueError, ArithmeticError, AttributeError):
-            gate = "invalid_input"
+            gate, weights, rejected, corr, rates = "invalid_input", {}, {}, None, None
         rows = {}
         for m in NAMES:
-            rows[m], state[m] = step(m, state.get(m), s, gate, previous.get("models", {}).get(m))
-            rows[m]["model_version"] = m + "/1"
-            if state[m] is None:
-                state[m] = [START, 0, START, 0, 0]
-        state["identity"] = [s["mode"], s["symbol"]]
+            old = state.setdefault(m, [START, {}, START, 0, 0])
+            if gate or m == "v2":
+                rows[m] = blocked("uncalibrated" if m == "v2" else gate)
+            else:
+                rows[m], state[m] = simulate(m, old, assets, weights,
+                    previous.get("models", {}).get(m), now, rates, s["regime"] == "stress", stamp)
+            rows[m]["model_version"] = m + "/2"
+        state["identity"] = identity
         returns = dict.fromkeys((*INDICES, "cash"))
         if not isinstance(gate, str):
-            state["lot"] = s["quote"]["lot"]
             state.setdefault("origin", key)
             b = s.get("indices", {})
             if (isinstance(b, dict) and b.get("at") == s["as_of"] and
-                    b.get("source") == s["quote"]["source"] and b.get("unit") == "points"):
+                    b.get("source") == ("fixture" if s["mode"] == "synthetic" else "MOEX_ISS") and b.get("unit") == "points"):
                 for i in INDICES:
                     if positive(b.get(i)):
                         if state["origin"] == key:
@@ -187,9 +198,11 @@ def run(path, db):
                             returns[i] = b[i]/state[i]-1
             if key != state["origin"]:
                 returns["cash"] = 0
-        report = dict(version="paper-lab/1", initial_rub=100000, mode=s["mode"], as_of=key, start=state.get("origin"),
+        report = dict(version="paper-lab/2", initial_rub=100000, mode=s["mode"], as_of=key, start=state.get("origin"),
                       evidence_sha256=hashlib.sha256(raw).hexdigest(), models=rows, benchmarks=returns,
-                      correlation=None, resources=dict(bytes=len(raw), external_calls=0,
+                      correlation=corr, limits=LIMITS, rejected=rejected, symbols=len(assets),
+                      baseline="construct_target_only", ranked_weights={k:float(v) for k,v in weights.items()},
+                      resources=dict(bytes=len(raw), external_calls=calls,
                       quote_age_limit_s=180, elapsed_ms=round((time.monotonic()-start)*1000, 3)))
         conn.execute("INSERT INTO events VALUES(?,?,?,?)", (key, raw, json.dumps(state), json.dumps(report)))
         return report
