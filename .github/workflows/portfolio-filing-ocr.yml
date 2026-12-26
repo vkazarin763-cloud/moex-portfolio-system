@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 98ea5111ae803241cb60f7d9030b16e7547adee5
+          ref: fe2b9af2748a64e2effa82712f86462828762394
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -315,6 +315,11 @@ jobs:
         timeout-minutes: 2
         run: |
           python -m portfolio_engine.fundamentals.held_valuation_research --ledger held-evidence-ledger-reviewed.json --audit held-reporting-basis.json --as-of "$REVIEW_DAY" --output held-valuation-research.json
+      - name: Regional tariff book historical evidence (read only)
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          python -m portfolio_engine.fundamentals.grid_regional_tariff_history --as-of "$REVIEW_DAY" --cache grid-regional-results --output grid-regional-history.json
       - name: Prospective forward scenarios for initial research vintage (read only)
         continue-on-error: true
         timeout-minutes: 4
@@ -474,6 +479,7 @@ jobs:
             held-thesis-audit.json
             held-valuation-research.json
             forward-scenarios.json
+            grid-regional-history.json
             portfolio-ofz-hurdle-research.json
             portfolio-budgeted-rebalance.json
             forecast-actuals-watch.json
