@@ -1,0 +1,126 @@
+{
+  "archived_cash_ttm_mln": {
+    "after_lease": "-13936",
+    "after_purchases": "-13599",
+    "cfo": "14579",
+    "purchases": "-28178"
+  },
+  "as_of": "2026-12-26",
+  "expected_stock_return": null,
+  "fair_value": null,
+  "issuer_reporting_verified_raw_on_new_source": false,
+  "limitations": [
+    "Physical parent volumes are not group sales; no realized price inferred, power and capacity are combined.",
+    "Accounting policy change in 2026: matched restated comparative; no mixed-basis earnings TTM.",
+    "Source reviewed via publicly available web transcription; new direct HTML/PDF requests returned 403, not bypassed.",
+    "Fuel shock holds other variables fixed; scenario profit proxy excludes tax/financing/working capital and does not predict stock prices."
+  ],
+  "operating_bridge": {
+    "currency": "RUB million",
+    "current": {
+      "fuel": 150989,
+      "heat": 89801,
+      "operating_profit": 3253,
+      "opex": 220344,
+      "other": 3070,
+      "power_capacity": 132353,
+      "revenue": 225224
+    },
+    "fuel_cost_change_mln": "26396",
+    "fuel_fraction_of_current_opex": "0.6852421667937406963656827506",
+    "fuel_fraction_of_opex_change": "0.7485678634223810334070670977",
+    "fuel_only_5pct_increment_mln": "7549.45",
+    "fuel_only_5pct_operating_profit_proxy_mln": "-4296.45",
+    "opex_change_mln": "35262",
+    "period": "9M2026 vs restated 9M2025",
+    "prior": {
+      "fuel": 124593,
+      "heat": 69270,
+      "operating_profit": 7147,
+      "opex": 185082,
+      "other": 2911,
+      "power_capacity": 121205,
+      "revenue": 193386
+    },
+    "residual_other_operating_net_held_fixed_mln": "-1627",
+    "revenue_increment_required_to_break_even_mln": "4296.45",
+    "scenarios": {
+      "base_anchor": "matched_9M2026",
+      "naive_flat_operating_profit_mln": "3253",
+      "rows": {
+        "base": {
+          "fuel_mln": "166087.90",
+          "operating_profit_proxy_mln": "-6542.02",
+          "other_opex_mln": "73516.30",
+          "revenue_mln": "234689.18",
+          "scenario_changes_fraction": {
+            "fuel": ".10",
+            "heat": ".03",
+            "other": ".05",
+            "other_opex": ".06",
+            "power_capacity": ".05"
+          }
+        },
+        "stress": {
+          "fuel_mln": "173637.35",
+          "operating_profit_proxy_mln": "-36587.51",
+          "other_opex_mln": "76290.50",
+          "revenue_mln": "214967.34",
+          "scenario_changes_fraction": {
+            "fuel": ".15",
+            "heat": "-.07",
+            "other": "0",
+            "other_opex": ".10",
+            "power_capacity": "-.03"
+          }
+        },
+        "upside": {
+          "fuel_mln": "158538.45",
+          "operating_profit_proxy_mln": "15298.25",
+          "other_opex_mln": "72129.20",
+          "revenue_mln": "247592.90",
+          "scenario_changes_fraction": {
+            "fuel": ".05",
+            "heat": ".10",
+            "other": ".05",
+            "other_opex": ".04",
+            "power_capacity": ".10"
+          }
+        }
+      },
+      "status": "illustrative_unweighted_shocks_not_calibrated_forecast",
+      "target": "9M2027"
+    }
+  },
+  "parent_operational_quantities": {
+    "9m25_electricity_produced_bln_kwh": "46.55",
+    "9m25_heat_dispatched_mln_gcal": "50.9",
+    "electricity_produced_bln_kwh_9m26": "45.22",
+    "heat_dispatched_mln_gcal_9m26": "56.3"
+  },
+  "research_only": true,
+  "sources": {
+    "archive": {
+      "note": "same period archived cash statement and scope, separately hash verified",
+      "pdf_sha256": "bba6808bc046490d7bfebe75b33ae1831c259531048dbf2736a8082cd991f34e",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949042"
+    },
+    "operations": {
+      "notes": "parent operational quantities; not group sold volumes; source search excerpt reviewed, cross-reference date from contemporaneous release",
+      "published": "2026-10-21",
+      "url": "https://www.mosenergo.ru/press/news/2026/10/806/"
+    },
+    "release": {
+      "notes": "group P&L, operating profit and EBITDA",
+      "published": "2026-11-02",
+      "url": "https://www.mosenergo.ru/press/news/2026/11/813/"
+    },
+    "statements": {
+      "notes": "13,14; comparative restated; issuer PDF web transcription; raw direct URL not obtained",
+      "published": "2026-11-02",
+      "url": "https://www.mosenergo.ru/d/textpage/ce/206/fs_me_2609ru.pdf"
+    }
+  },
+  "ticker": "MSNG",
+  "trading_enabled": false
+}

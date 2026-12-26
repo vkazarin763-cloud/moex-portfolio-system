@@ -1,0 +1,46 @@
+name: Portfolio MSNG operating sensitivities
+on:
+  push:
+    branches: [research/portfolio-msng-operating-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-annual-cash-bridges-v4
+          run-id: 51874430965
+          github-token: ${{ github.token }}
+          path: evidence
+      - run: |
+          echo "29808f46efbb08a358cdb1485eb2be972a673bf47ff1ad8d75c985997eca9c6c  evidence/held-evidence-ledger-reviewed.json" | sha256sum -c -
+          python -m portfolio_engine.fundamentals.msng_operating_research --ledger evidence/held-evidence-ledger-reviewed.json --output msng-operating-research.json
+          python -m portfolio_engine.fundamentals.msng_operating_research --ledger evidence/held-evidence-ledger-reviewed.json --output msng-operating-research.json
+          cmp msng-operating-research.json research/msng-operating-20261226.json
+          python - <<'PY2'
+          import json
+          r=json.load(open('msng-operating-research.json'))
+          assert r['research_only'] and not r['trading_enabled']
+          assert r['operating_bridge']['fuel_cost_change_mln']=='26396'
+          assert r['operating_bridge']['fuel_only_5pct_operating_profit_proxy_mln']=='-4296.45'
+          assert r['expected_stock_return'] is None
+          assert 'gross_mark_rub' not in str(r)
+          print('VERIFIED MATCHED OPERATING EXPENSE BRIDGE AND THREE EXPLICIT SCENARIOS')
+          PY2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: msng-operating-research
+          path: msng-operating-research.json
+          retention-days: 7
