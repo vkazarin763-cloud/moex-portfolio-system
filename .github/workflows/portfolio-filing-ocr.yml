@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 060fef0f4ba48221471cb659de3da1bcd57f5fc6
+          ref: 0ea79d2c47b1e4a5133582262cd5ec5e84e39e0c
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -305,6 +305,11 @@ jobs:
           args=()
           if [ -f previous-paper/experimental-held-news.json ]; then args+=(--news previous-paper/experimental-held-news.json); fi
           python -m portfolio_engine.fundamentals.held_thesis_audit --paper previous-paper/experimental-paper.json --coverage held-fundamental-coverage.json --ledger held-evidence-ledger-reviewed.json --basis held-reporting-basis.json --as-of "$REVIEW_DAY" --output held-thesis-audit.json "${args[@]}"
+      - name: Bank ordinary share earnings and structural events (read only, isolated)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          python -m portfolio_engine.fundamentals.bank_ownership_events --as-of "$REVIEW_DAY" --cache bank-ownership-results --output bank-ownership-events.json
       - name: Sector-specific valuation research (read only, isolated)
         continue-on-error: true
         timeout-minutes: 2
@@ -444,6 +449,7 @@ jobs:
             portfolio-ocr-cache-metrics.json
             held-thesis-audit.json
             held-valuation-research.json
+            bank-ownership-events.json
             portfolio-stress.json
             portfolio-performance-audit.json
             held-thesis-change-monitor.json
