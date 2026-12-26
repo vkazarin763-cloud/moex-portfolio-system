@@ -41,7 +41,8 @@ def probe(symbol):
             raise ValueError("unexpected row")
         row.update(status="verified",board=mark["BOARDID"])
     except Exception as exc:
-        row.update(error=type(exc).__name__, code=getattr(exc,"code",None))
+        row.update(error=type(exc).__name__, code=getattr(exc,"code",None),
+                   reason=type(getattr(exc,"reason",exc)).__name__)
     return row
 
 
