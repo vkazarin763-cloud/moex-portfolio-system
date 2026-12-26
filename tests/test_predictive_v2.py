@@ -112,6 +112,23 @@ class Forward(unittest.TestCase):
         with self.assertRaises(ValueError):
             v.evaluate(self.r, self.b, self.end)
 
+    def test_passive_cash_protocol(self):
+        # Constructed closes, never exported into the public experiment.
+        p = v.freeze()["portfolio"]
+        m = dict(synthetic=False, at=v.END, observed=v.END, series="MCFTR",
+                 start_at=v.ASOF, index_start="100", index_end="105")
+        for key, year in [("index_start", 2026), ("index_end", 2027)]:
+            m[key+"_source"] = dict(url="https://iss.moex.com/MCFTR",
+                                    close_at=f"{year}-12-24T16:00:00Z",
+                                    published_at=f"{year}-12-24T17:00:00Z", source_sha256="a"*64)
+        self.assertEqual(feed.number(v.benchmark(p, m, self.end)["vs_passive_bp"]), -500)
+        m["index_start_source"]["published_at"] = v.END
+        with self.assertRaises(ValueError):
+            v.benchmark(p, m, self.end)
+
+    def test_public_pin(self):
+        self.assertEqual(v.freeze()["vintage"], v.PIN)
+
     def test_modes(self):
         with self.assertRaises(ValueError):
             v.evaluate(v.freeze(), self.b, self.end)

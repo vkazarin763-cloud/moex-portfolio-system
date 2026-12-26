@@ -2,11 +2,14 @@
 import argparse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from hashlib import sha256
 from urllib.parse import urlparse
 
 from . import predictive_inputs as feed
 from .forecast_registry import atomic_new, digest, parse_clock, parse_day, strict_json
 
+# Public CI 51926067204, prior to first outcome. Pin beyond artifact retention.
+PIN = "052e929a8e9990d0b3827e7bb2e1a11faa0fa93d78a595662cc3c71fd3751442"
 ASOF = feed.CUTOFF
 END = "2027-12-26T09:05:25Z"
 
@@ -65,7 +68,10 @@ def freeze(sim=False):
                   context=feed.context(), forecasts=forecasts, missing=missing,
                   exclusions={"PHOR": "no matched physical series", "X5": "quarter only"},
                   portfolio=portfolio(forecasts, fixture() if sim else None))
-    return dict(record, vintage=digest(record))
+    vintage = digest(record)
+    if not sim and vintage != PIN:
+        raise ValueError("public vintage drift")
+    return dict(record, vintage=vintage)
 
 
 def unique(records):
@@ -115,8 +121,28 @@ def benchmark(book, marks, cutoff):
         raise ValueError("benchmark timing or mode")
     if parse_clock(marks["start_at"]) != parse_clock(ASOF):
         raise ValueError("benchmark start")
-    if marks["series"] != "MCFTR" or not book["synthetic"]:
-        raise ValueError("synthetic total-return fixture only; no reviewed index marks")
+    if marks["series"] != "MCFTR":
+        raise ValueError("gross total return index required")
+    if not book["synthetic"]:
+        # Passive comparator only. Historical closes never enter the model.
+        for name, boundary in (("index_start", parse_clock(ASOF)), ("index_end", horizon)):
+            doc = marks[name+"_source"]
+            url = urlparse(doc["url"])
+            close = parse_clock(doc["close_at"])
+            if (url.scheme != "https" or url.hostname not in ("iss.moex.com", "www.moex.com")
+                    or "MCFTR" not in doc["url"].upper()
+                    or not feed.registry.HEX.fullmatch(doc["source_sha256"])
+                    or not timedelta() <= boundary-close <= timedelta(days=4)
+                    or not close <= parse_clock(doc["published_at"]) <= boundary):
+                raise ValueError("unverified passive close")
+        if book["control_bp"] or book["shadow_bp"]:
+            raise ValueError("unpriced portfolio")
+        start, finish = (feed.number(marks[k]) for k in ("index_start", "index_end"))
+        if min(start, finish) <= 0:
+            raise ValueError("invalid index level")
+        market = 10000*(finish/start-1)
+        return dict(control_bp="0", net_bp="0", passive_bp=str(market),
+                    vs_control_bp="0", vs_passive_bp=str(-market), marks=marks)
     start, finish, total = (feed.number(marks[k]) for k in
                             ("index_start", "index_end", "asset_with_distributions_kopecks"))
     if min(start, finish, total) <= 0:
@@ -161,8 +187,10 @@ def main():
             raise ValueError("wrong directory")
         now = parse_clock(END) if args.synthetic else datetime.now(timezone.utc)
         if not args.synthetic:
-            for row in bundle["actuals"]:
-                from hashlib import sha256
+            sources = list(bundle["actuals"])
+            if bundle.get("marks"):
+                sources.extend(bundle["marks"][key+"_source"] for key in ("index_start", "index_end"))
+            for row in sources:
                 if not feed.registry.HEX.fullmatch(row["source_sha256"]):
                     raise ValueError("invalid hash")
                 raw = (args.actuals.parent / row["source_sha256"]).read_bytes()
@@ -173,8 +201,10 @@ def main():
             raise ValueError("empty result")
         if args.synthetic:
             atomic_new(directory / "evaluation.json", result)
+        elif result["portfolio"] and not result["scores"]:
+            atomic_new(directory / "benchmark.json", result)
         else:
-            if len(result["scores"]) != 1:
+            if result["portfolio"] or len(result["scores"]) != 1:
                 raise ValueError("one reviewed publication per invocation")
             identifier = next(iter(result["scores"]))
             atomic_new(directory / (identifier+".json"), result)
