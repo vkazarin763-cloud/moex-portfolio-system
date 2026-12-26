@@ -1,0 +1,36 @@
+name: X5 first-release pipeline
+on:
+  push:
+    branches: [research/portfolio-x5-actuals-pipeline-v1]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m unittest discover -s tests -p test_x5_actuals_pipeline.py -v
+          python3 -m unittest discover -s tests -p test_research_overview.py -v
+          python3 -m portfolio_engine.fundamentals.x5_actuals_pipeline fixture fixture.json
+          python3 -m portfolio_engine.fundamentals.x5_actuals_pipeline discover candidates.json
+          python3 -m portfolio_engine.fundamentals.research_overview overview.json
+          python3 - <<'PY'
+          import json
+          f=json.load(open('fixture.json'))
+          o=json.load(open('overview.json'))
+          assert f['synthetic'] and f['scorecard']['scored']==1
+          assert o['scorecard']['scored']==0 and not o['trading']
+          print('synthetic score:', f['x5']['score'])
+          print('live discovery:', json.load(open('candidates.json')))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x5-research-pipeline
+          path: |
+            fixture.json
+            candidates.json
+            overview.json
