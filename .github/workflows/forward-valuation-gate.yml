@@ -1,0 +1,26 @@
+name: Forward valuation research
+on:
+  push:
+    branches: [research/portfolio-forward-fair-value-v1]
+permissions:
+  contents: read
+jobs:
+  valuation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m unittest discover -s tests -p test_forward_valuation_gate.py -v
+          python3 -m unittest discover -s tests -p test_research_overview.py
+          python3 -m portfolio_engine.fundamentals.forward_valuation_gate gate.json --synthetic
+          python3 -m portfolio_engine.fundamentals.forward_valuation_gate repeat.json --synthetic
+          cmp gate.json repeat.json
+          python3 -c 'import json; d=json.load(open("gate.json")); print(d["synthetic_examples"]); assert d["verified_fair_values"]==0 and not d["trading"]'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forward-valuation-gate
+          path: gate.json
+          if-no-files-found: error
