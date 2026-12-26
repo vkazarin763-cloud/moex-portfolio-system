@@ -31,3 +31,20 @@ class AnnualCashBridgeTest(unittest.TestCase):
         self.assertEqual(derived(b)['cfo_less_purchases_and_financing_payments'],[D(-1),D(1)])
         c=dict(cfo=[D(30),D(10)],purchases=[D(-10),D(-3)],construction_principal=[D(-21),D(-5)])
         self.assertEqual(derived(c)['cfo_less_purchases_and_construction_principal'],[D(-1),D(2)])
+
+    def test_capitalized_interest_and_rnd_sensitivities_once(self):
+        a=dict(cfo=[D(-10),D(5)],purchases=[D(-8),D(-7)],capitalized_interest=[D(-2),D(-1)],interest_paid=[D(-4),D(-3)])
+        d=derived(a)
+        self.assertEqual(d['cfo_less_purchases_and_capitalized_interest'],[D(-20),D(-3)])
+        b=dict(cfo=[D(20),D(10)],purchases=[D(-5),D(-3)],rnd=[D(-2),D(-1)],other_long_assets=[D(-1),D(-1)])
+        self.assertEqual(derived(b)['cfo_less_reported_purchases_rnd_other_assets'],[D(12),D(5)])
+
+    def test_fresh_catalog_exact_revision_and_conflict(self):
+        s=next(x for x in json.loads(CATALOG.read_text()) if x.get('fresh_catalog_source'))
+        state={'progress':{}}
+        source_check(s,state,date(2026,12,25))
+        with self.assertRaisesRegex(ValueError,'fresh source revision'):
+            source_check(dict(s,pdf_sha256='0'*64),state,date(2026,12,25))
+        state['progress']['conflict']=dict(issuer=s['issuer'],year=2026,months=6,source={'sha256':'0'*64},pdf_sha256='0'*64)
+        with self.assertRaisesRegex(ValueError,'conflicting archived revision'):
+            source_check(s,state,date(2026,12,25))

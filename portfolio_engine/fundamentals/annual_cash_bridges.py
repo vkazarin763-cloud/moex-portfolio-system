@@ -8,6 +8,7 @@ from datetime import date
 from decimal import Decimal as D
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -32,11 +33,16 @@ def extract(raw,s,data):
     result={}
     for k,loc in s['fields'].items():
         text=pages[loc[0]]
+        if s['ticker']=='SELG':
+            # Printed prior annual cell has whitespace before closing parenthesis.
+            text=re.sub(r'(?<=\d) +\)',')',text)
         if s['ticker']=='TRNFP' and k=='cfo':
             marker='от инвестиционной деятельности'
             if text.count(marker)!=1:raise ValueError('ambiguous operational cashflow section')
             text=text.split(marker,1)[0]
-        if s.get('wide_columns'):
+        if s.get('cell_rows'):
+            result[k]=[v*D(10)**(s['scale']-6) for v in cells(text,dict(label=loc[-1],prior_line=loc[1] if len(loc)==3 else None,n=2,indices=[0,1],percentage_columns=False),s['scale'])]
+        elif s.get('wide_columns'):
             # Annual Norilsk Nickel report prints 2025, 2024, 2023 in that
             # order; only the first two columns are the annual/current prior.
             n=s['wide_columns']
@@ -56,7 +62,7 @@ def extract(raw,s,data):
                 if len(hits)!=1:raise ValueError('airline cash purchase combined row')
                 text=lines[hits[0]+2];loc=[loc[0],loc[2]]
             result[k]=read_row(text,loc,s['scale'])
-    if any(v>0 for k in ('purchases','ppe','intangibles','exploration','interest_paid','lease_interest','lease_principal','financing_interest','financing_lease_interest','construction_principal') if k in result for v in result[k]):raise ValueError('cash payment sign')
+    if any(v>0 for k in ('purchases','ppe','intangibles','exploration','interest_paid','lease_interest','lease_principal','financing_interest','financing_lease_interest','construction_principal','capitalized_interest','rnd','other_long_assets') if k in result for v in result[k]):raise ValueError('cash payment sign')
     return result
 
 def source_check(s,state,cutoff):
@@ -65,15 +71,28 @@ def source_check(s,state,cutoff):
     if 'key' in s:
         v=state['progress'][s['key']]
         if (v['issuer'],v['ticker'],v['year'],v['months'])!=(s['issuer'],s['ticker'],period.year,period.month) or v['source']['url']!=s['url'] or v['source']['sha256']!=s['raw_sha256'] or v['pdf_sha256']!=s['pdf_sha256'] or v['approved'] is not False or v['eligible'] is not False or date.fromisoformat(v['source']['retrieved_at'][:10])>cutoff:raise ValueError('archive identity or revision')
+    elif s.get('fresh_catalog_source'):
+        # Exact already reviewed source revision: independent period/listing binding,
+        # not a general bypass for arbitrary unarchived files.
+        from .fresh_primary_sources import CATALOG as FRESH
+        matches=[a for a in json.loads(FRESH.read_text()) if (a['issuer'],a['ticker'],a['period'])==(s['issuer'],s['ticker'],s['period'])]
+        if len(matches)!=1:raise ValueError('fresh source identity')
+        a=matches[0]
+        if any(a[k]!=s[k] for k in ('url','raw_sha256','pdf_sha256','scale')) or a['currency']!='RUB' or a['partial'] or date.fromisoformat(a['reviewed'])>cutoff or not date.fromisoformat(a['period'])<=date.fromisoformat(a['posted'])<=cutoff:raise ValueError('fresh source revision')
+        # If a newer archive now contains this specific report, refuse conflicting revisions.
+        existing=[x for x in state['progress'].values() if (x.get('issuer'),x.get('year'),x.get('months'))==(s['issuer'],period.year,period.month)]
+        if existing and not any(x.get('source',{}).get('sha256')==s['raw_sha256'] and x.get('pdf_sha256')==s['pdf_sha256'] for x in existing):raise ValueError('conflicting archived revision')
     elif not s.get('direct_source'):raise ValueError('missing archive or direct issuer source')
     if period.month!=12:
         if not 0<=(cutoff-period).days<=210:raise ValueError('stale period')
-        if any(v['issuer']==s['issuer'] and (v['year'],v['months'])>(period.year,period.month) for v in state['progress'].values()):raise ValueError('newer archive report')
+        if any(v.get('issuer')==s['issuer'] and type(v.get('year')) is int and type(v.get('months')) is int and (v['year'],v['months'])>(period.year,period.month) for v in state['progress'].values()):raise ValueError('newer archive report')
 
 def derived(fields):
     r=dict(fields)
     if 'purchases' not in r and 'ppe' in r and 'intangibles' in r:r['purchases']=[a+b for a,b in zip(r['ppe'],r['intangibles'])]
     r['cfo_less_purchases']=[a+b for a,b in zip(r['cfo'],r['purchases'])]
+    if 'capitalized_interest' in r:r['cfo_less_purchases_and_capitalized_interest']=[a+b for a,b in zip(r['cfo_less_purchases'],r['capitalized_interest'])]
+    if 'rnd' in r and 'other_long_assets' in r:r['cfo_less_reported_purchases_rnd_other_assets']=[sum(v) for v in zip(r['cfo_less_purchases'],r['rnd'],r['other_long_assets'])]
     if 'lease_principal' in r:r['cfo_less_purchases_and_lease_principal']=[a+b for a,b in zip(r['cfo_less_purchases'],r['lease_principal'])]
     if 'exploration' in r:
         r['cfo_less_purchases_and_exploration']=[a+b for a,b in zip(r['cfo_less_purchases'],r['exploration'])]

@@ -783,5 +783,266 @@
     "limitations": [
       "cash purchase row explicitly includes rights-of-use assets, intangible assets and capitalized repairs; principal and both interest rows separately financing; noncash lease additions excluded; no normalized cashflow or forecast"
     ]
+  },
+  {
+    "id": "1924224",
+    "ticker": "SELG",
+    "period": "2025-12-31",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "identity_pages": [
+      1,
+      11
+    ],
+    "identity": [
+      "Селигдар",
+      "31 декабря 2025 года",
+      "подготовленный в соответствии с МСФО"
+    ],
+    "fields": {
+      "cfo": [
+        11,
+        "Денежный поток от операционной деятельности"
+      ],
+      "purchases": [
+        11,
+        "Приобретение основных средств и НМА"
+      ],
+      "capitalized_interest": [
+        11,
+        "Капитализированные проценты уплаченные"
+      ],
+      "interest_paid": [
+        11,
+        "Проценты уплаченные"
+      ]
+    },
+    "scale": 3,
+    "issuer": "INN:1402047184",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924224",
+    "raw_sha256": "21898ac5ca4043502e98611c7a7aa1d4dbdd5491829215d7f0ea2c240364efbc",
+    "pdf_sha256": "1174412894bb7d9013ffbedf572888608714b0c5ac20fbaa3167e5fa29c08d31",
+    "key": "fy/INN:1402047184/2025/1924224",
+    "cell_rows": true
+  },
+  {
+    "id": "1950998",
+    "ticker": "SELG",
+    "period": "2026-09-30",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "identity_pages": [
+      1,
+      9
+    ],
+    "identity": [
+      "Селигдар",
+      "30 сентября 2026 года",
+      "подготовленный в соответствии с МСФО"
+    ],
+    "fields": {
+      "cfo": [
+        9,
+        "Денежный поток от операционной деятельности"
+      ],
+      "purchases": [
+        9,
+        "Приобретение основных средств и НМА"
+      ],
+      "capitalized_interest": [
+        9,
+        "Капитализированные проценты уплаченные"
+      ],
+      "interest_paid": [
+        9,
+        "Проценты уплаченные"
+      ]
+    },
+    "scale": 3,
+    "issuer": "INN:1402047184",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950998",
+    "raw_sha256": "ac1498edc423a2c2a8ab0ddd97d945994db1bbc034475d4086a8bc035c582d7c",
+    "pdf_sha256": "78caf5e18be2f4acf27193cef312a302e6a8f9a8a1c3d780107ab7ae2d2c4c1b",
+    "key": "interim/1950998",
+    "limitations": [
+      "CFO already includes paid interest and tax; separately reported capitalized interest remains an additional outflow",
+      "annual and interim group acquisitions/disposals not normalized; no comparable separately verified annual lease-payment row; not FCFF"
+    ],
+    "cell_rows": true
+  },
+  {
+    "id": "1922128",
+    "ticker": "SVAV",
+    "period": "2025-12-31",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "identity_pages": [
+      1,
+      12
+    ],
+    "identity": [
+      "СОЛЛЕРС",
+      "31 декабря 2025 года",
+      "международные стандарты финансовой отчетности"
+    ],
+    "fields": {
+      "cfo": [
+        12,
+        "Чистые денежные потоки, полученные в операционной",
+        "деятельности"
+      ],
+      "purchases": [
+        12,
+        "Приобретение основных средств"
+      ],
+      "rnd": [
+        12,
+        "Затраты на опытно-конструкторские разработки"
+      ],
+      "other_long_assets": [
+        12,
+        "Приобретение прочих долгосрочных активов"
+      ]
+    },
+    "scale": 6,
+    "issuer": "INN:3528079131",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922128",
+    "raw_sha256": "247f984d6897a90f0a990b465d2f4f8e9d3e2b0f7ee20daf21faec72a168fa23",
+    "pdf_sha256": "2666e3ff97713fb6b04a1daa5ffe3a744ac41fd1def643d92c1a596e50a2a6de",
+    "key": "fy/INN:3528079131/2025/1922128"
+  },
+  {
+    "id": "1943434",
+    "ticker": "SVAV",
+    "period": "2026-06-30",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "identity_pages": [
+      1,
+      7
+    ],
+    "identity": [
+      "Соллерс",
+      "30 июня 2026",
+      "стандартами МСФО"
+    ],
+    "fields": {
+      "cfo": [
+        7,
+        "Чистые денежные потоки, полученные от",
+        "операционной деятельности"
+      ],
+      "purchases": [
+        7,
+        "Приобретение основных средств, включая авансы и",
+        "капитализированные проценты"
+      ],
+      "rnd": [
+        7,
+        "Затраты на опытно-конструкторские разработки"
+      ],
+      "other_long_assets": [
+        7,
+        "Приобретение нематериальных активов и прочих",
+        "долгосрочных активов"
+      ]
+    },
+    "scale": 6,
+    "issuer": "INN:3528079131",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943434",
+    "raw_sha256": "f12d8b8fbfd36a26954d3a45cdcdcaf065bc14ad342d32b7792c173ab2c9ccd0",
+    "pdf_sha256": "731cdf8f3627f5a855dad51ee783b8b0c94ddfeabba24e8f08cf93c0ad0c7e8d",
+    "fresh_catalog_source": true,
+    "cell_rows": true,
+    "limitations": [
+      "reported purchase captions differ: interim explicitly includes advances/capitalized interest, annual narrower caption; rolled reported-row cash sensitivity only, comparability not independently established",
+      "annual 2025 acquisition/perimeter change; R&D and other long-term asset purchases shown separately; net interest already present in CFO; financing lease captions differ so no lease principal bridge"
+    ]
+  },
+  {
+    "id": "1920699",
+    "ticker": "SLEN",
+    "period": "2025-12-31",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "identity_pages": [
+      1,
+      12
+    ],
+    "identity": [
+      "Сахалинэнерго",
+      "31 декабря 2025 года",
+      "подготовленная в соответствии с МСФО"
+    ],
+    "fields": {
+      "cfo": [
+        12,
+        "Итого поступление денежных средств от операционной",
+        "деятельности"
+      ],
+      "purchases": [
+        12,
+        "Приобретение основных средств"
+      ],
+      "lease_principal": [
+        12,
+        "Погашение обязательств по аренде"
+      ],
+      "financing_interest": [
+        12,
+        "Проценты уплаченные"
+      ]
+    },
+    "scale": 6,
+    "issuer": "INN:6500000024",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920699",
+    "raw_sha256": "165ece15fb5ef76d4b6e4114ecb071821960c218c7e605404097d7fcc0d3a7c5",
+    "pdf_sha256": "48f064a9b6c9b3966e9961af2ceb0b3217debf96ca8d44dbf95ce810fb462ea4",
+    "key": "fy/INN:6500000024/2025/1920699"
+  },
+  {
+    "id": "1943508",
+    "ticker": "SLEN",
+    "period": "2026-06-30",
+    "reviewed": "2026-12-25",
+    "basis": "cash_rows_only",
+    "identity_pages": [
+      1,
+      7
+    ],
+    "identity": [
+      "Сахалинэнерго",
+      "30 июня 2026 года",
+      "МСФО (IAS) 34"
+    ],
+    "fields": {
+      "cfo": [
+        7,
+        "Итого поступление денежных средств от операционной",
+        "деятельности"
+      ],
+      "purchases": [
+        7,
+        "Приобретение основных средств"
+      ],
+      "lease_principal": [
+        7,
+        "Погашение обязательств по аренде"
+      ],
+      "financing_interest": [
+        7,
+        "Проценты уплаченные"
+      ]
+    },
+    "scale": 6,
+    "issuer": "INN:6500000024",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943508",
+    "raw_sha256": "98c0b87f32bfa800a42f426cbf8b3b15b5ce008e2e01b93dea705871768bf618",
+    "pdf_sha256": "75b3775ee8c9e03a30ecff583e26e718a1b4c82e8e71d5cfa6dca410a95ea2cf",
+    "fresh_catalog_source": true,
+    "limitations": [
+      "CFO after tax, interest and lease principal reported in financing; both separately deducted in sensitivity",
+      "regulated utility cashflow not normalized tariff/RAB forecast; only reported property purchases, no independent valuation"
+    ]
   }
 ]
