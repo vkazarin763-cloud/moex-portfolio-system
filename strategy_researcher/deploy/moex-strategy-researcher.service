@@ -1,0 +1,23 @@
+[Unit]
+Description=MOEX Strategy Researcher (read-only indicative paper observation)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+User=moex
+Group=moex
+WorkingDirectory=@RELEASE@
+EnvironmentFile=/etc/moex/strategy-researcher.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m strategy_researcher.observer --root /opt/moex/runtime/strategy-researcher
+TimeoutStartSec=180
+Nice=10
+CPUQuota=20%
+MemoryMax=128M
+TasksMax=16
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/moex/runtime/strategy-researcher

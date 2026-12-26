@@ -1,0 +1,9 @@
+[Unit]
+Description=Bounded daily MOEX Strategy Researcher sampling window
+[Timer]
+OnCalendar=*-*-* *:00/5:00 Europe/Moscow
+AccuracySec=15s
+Persistent=false
+Unit=moex-strategy-researcher.service
+[Install]
+WantedBy=timers.target

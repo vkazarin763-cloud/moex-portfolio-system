@@ -2,7 +2,7 @@ name: Strategy Researcher V1 isolated archive triage
 on:
   push:
     branches: ['research/strategy-researcher-v1']
-    paths: ['strategy_researcher/**', '.github/workflows/strategy-researcher-v1.yml']
+    paths: ['strategy_researcher/*.py', 'strategy_researcher/batch_*.json', 'strategy_researcher/queue.json', 'strategy_researcher/seeds.json', 'strategy_researcher/deploy/**', '.github/workflows/strategy-researcher-v1.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest strategy_researcher.test_researcher strategy_researcher.test_ledger strategy_researcher.test_composite -v
+      - run: python -m unittest strategy_researcher.test_researcher strategy_researcher.test_ledger strategy_researcher.test_composite strategy_researcher.test_finam strategy_researcher.test_paper strategy_researcher.test_observer strategy_researcher.test_queue -v
       - uses: actions/checkout@v4
         with:
           ref: 3dd037f99aecb8bfcfdad0b70b8aa2e77abf5ed6
@@ -40,7 +40,9 @@ jobs:
           set -euo pipefail
           stamp=$(git show -s --format=%cI HEAD)
           python -m strategy_researcher.archive --legacy-checkout legacy --archive-sha256 "$ARCHIVE_HASH" --registered-at "$stamp" --out results/archive.json
-          python -m strategy_researcher.archive --legacy-checkout legacy --archive-sha256 "$ARCHIVE_HASH" --registered-at "$stamp" --proposals strategy_researcher/batch_20261226.json --out results/composite.json
+          python -m strategy_researcher.archive --legacy-checkout legacy --archive-sha256 "$ARCHIVE_HASH" --registered-at "$stamp" --proposals "$(python -m strategy_researcher.queue)" --out results/composite.json
+      - name: Verify the artifact and compact decision
+        run: python -m strategy_researcher.review --artifact results/composite.json --batch "$(python -m strategy_researcher.queue)" --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --out results/review.json
       - uses: actions/upload-artifact@v4
         with:
           name: strategy-researcher-archive-diagnostic
