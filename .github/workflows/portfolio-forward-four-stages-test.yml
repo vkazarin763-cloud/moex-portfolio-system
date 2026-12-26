@@ -1,0 +1,112 @@
+name: Portfolio four forward research stages
+on:
+  push:
+    branches: [research/portfolio-forward-four-stages-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_THREAD_LIMIT: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0bba966d04938625055be25c68568f56fac7f46b
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-annual-cash-bridges-v4
+          run-id: 51874430965
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: linked-readiness
+          run-id: 51809195444
+          github-token: ${{ github.token }}
+          path: previous-paper
+      - name: Confirm exact archived inputs
+        run: |
+          echo "29808f46efbb08a358cdb1485eb2be972a673bf47ff1ad8d75c985997eca9c6c  evidence/held-evidence-ledger-reviewed.json" | sha256sum -c -
+          echo "7ef8b88db5ea17d6a5ff68ab3762f2c89886a9997b3f3644b4084d5ad2d9fabf  evidence/held-valuation-research.json" | sha256sum -c -
+          echo "2e6e6d09b632d0c08fe0fa3b039fbb219fbedecd12e5e7ba82e90a4712fd5cb9  previous-paper/experimental-paper.json" | sha256sum -c -
+      - name: Primary report ownership-profit anchors and OCR revision
+        run: |
+          command -v pdftoppm && command -v tesseract && command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr)
+          mkdir -p "$RUNNER_TEMP/tessdata" "$RUNNER_TEMP/reports"
+          curl -fLsS --max-time 30 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/rus.traineddata -o "$RUNNER_TEMP/tessdata/rus.traineddata"
+          echo "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225  $RUNNER_TEMP/tessdata/rus.traineddata" | sha256sum -c -
+          for entry in MRKP-FY:1915122 MRKP-Q:1951240 MRKU-FY:1915188 MRKU-Q:1951443 PHOR-FY:1925210 PHOR-Q:1948230; do
+            name=${entry%:*}
+            fid=${entry#*:}
+            curl -fLsS --retry 1 --max-time 40 "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=$fid" -o "$RUNNER_TEMP/reports/$name.raw"
+          done
+          python -m portfolio_engine.fundamentals.portfolio_forward_scenarios --ledger evidence/held-evidence-ledger-reviewed.json --as-of 2026-12-26 --data "$RUNNER_TEMP/tessdata" --local-dir "$RUNNER_TEMP/reports" --output forward-scenarios.json
+          python - <<'PY2'
+          import json
+          r=json.load(open('forward-scenarios.json'))
+          assert r['research_only'] and not r['trading_enabled']
+          assert r['summary']['selected_issuers']==r['summary']['scenario_issuers']==5
+          assert r['summary']['forecast_records']==234 and r['summary']['verified_fair_values']==0
+          assert 0<float(r['summary']['top_gross_pct'])<=100
+          rows={x['ticker']:x for x in r['rows']}
+          assert rows['MRKP']['anchor']['owner_profit']=='27923.805'
+          assert rows['MRKU']['anchor']['owner_profit']=='17379.715'
+          assert rows['PHOR']['anchor']['owner_profit']=='49828.000'
+          assert all(not x['approved'] and not x['eligible'] for x in r['rows'])
+          assert all(row['status']=='explicit_hypothesis_not_forecast' for row in r['forecast_records'])
+          print('VERIFIED FIVE HISTORICAL ANCHORS; 234 EXPLICIT SCENARIO METRIC RECORDS')
+          PY2
+      - name: Government benchmark, risk budget and actuals queue
+        run: |
+          python -m portfolio_engine.fundamentals.ofz_hurdle_research --valuation evidence/held-valuation-research.json --paper previous-paper/experimental-paper.json --curve portfolio_engine/fundamentals/cbr_zero_curve_2026_12_25.json --output portfolio-ofz-hurdle-research.json
+          python -m portfolio_engine.paper.budgeted_rebalance_report --root previous-paper --ledger evidence/held-evidence-ledger-reviewed.json --valuation evidence/held-valuation-research.json --output portfolio-budgeted-rebalance.json
+          python -m portfolio_engine.fundamentals.forecast_actuals_watch --state financial-state/progress.json --as-of 2026-12-26 --output forecast-actuals-watch.json
+          python - <<'PY2'
+          import json
+          from decimal import Decimal as D
+          a=json.load(open('portfolio-ofz-hurdle-research.json'));b=json.load(open('portfolio-budgeted-rebalance.json'));c=json.load(open('forecast-actuals-watch.json'))
+          assert all(r['research_only'] and not r['trading_enabled'] for r in (a,b,c))
+          assert a['summary']=={'issuers':41,'conditional_comparisons':0,'withheld':41,'verified_expected_returns':0}
+          assert a['curve']['yield_pct']['3.00']=='16.02'
+          assert b['position_count']==41 and b['strict_quote_at_cycle_count']==31 and not b['execution_allowed']
+          assert b['fundamental_return_tilt']['status']=='blocked_no_verified_forward_return_and_common_benchmark'
+          assert D(b['scenarios'][2]['actual_path_turnover_rub'])<=D(b['scenarios'][2]['budget_rub'])
+          assert c['summary']['pending_horizon']==15 and c['summary']['independently_verified_actuals']==0
+          print('VERIFIED BENCHMARK AND RISK BUDGET, NO ACTUAL OR RECOMMENDED TRADES')
+          PY2
+      - name: End-to-end registry rehearsal on exact source artifact
+        run: |
+          # New CI-local register validates intake and evaluation only.
+          # The distinct first real baseline is retained privately by owner.
+          python -m portfolio_engine.fundamentals.forecast_registry --forecast forward-scenarios.json --source-artifact evidence/held-evidence-ledger-reviewed.json --output forecast-test-registry.json --evaluation forecast-test-evaluation.json
+          python - <<'PY2'
+          import json
+          r=json.load(open('forecast-test-evaluation.json'))
+          assert (r['forecast_count'],r['pending_horizon_count'],r['evaluated_hypothesis_count'],r['distinct_actual_count'])==(234,234,0,0)
+          assert r['research_only'] and not r['trading_enabled']
+          print('VERIFIED 234 PROSPECTIVE HYPOTHESES, ZERO OUTCOME SCORES')
+          PY2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-forward-four-stages
+          path: |
+            forward-scenarios.json
+            portfolio-ofz-hurdle-research.json
+            portfolio-budgeted-rebalance.json
+            forecast-actuals-watch.json
+            forecast-test-registry.json
+            forecast-test-evaluation.json
+          retention-days: 7
