@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 from .registry import Hypothesis,register
 from .screen import Bar,evaluate
+from .triage import controls,verdict
 
 
 def main():
@@ -25,10 +26,11 @@ def main():
     periods=[('full','2023-01-01','2026-12-03')]+[(str(y),f'{y}-01-01',f'{y}-12-31') for y in range(2023,2027)]
     report={'research_only':True,'trade_enabled':False,'archive_sha256':args.archive_sha256,'audit':audit,
             'data_limitations':['calendar fallback in legacy archive','unverified split/dividend adjustments','survivorship bias','historic sample already observed','hypothetical fills, no market impact or lot rounding'],
-            'cost_note':'15, 30 and 60 bp per side are stress assumptions, not broker tariff', 'runs':[]}
+            'cost_note':'15, 30 and 60 bp per side are stress assumptions, not broker tariff', 'runs':[], 'controls':{k:controls(panel,s,e,30) for k,s,e in periods}}
     for r in records:
         h=Hypothesis(**r['rules']); r['status']='HISTORICAL_DIAGNOSTIC_ONLY'
         r['results']={k:[evaluate(h,panel,s,e,c) for c in (15,30,60)] for k,s,e in periods}
+        r['triage']=verdict(r['results'],report['controls']['full'])
         report['runs'].append(r)
     args.out.parent.mkdir(parents=True,exist_ok=True)
     with args.out.open('x') as out: json.dump(report,out,indent=2,ensure_ascii=False,allow_nan=False)

@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest strategy_researcher.test_researcher strategy_researcher.test_ledger -v
+      - run: python -m unittest strategy_researcher.test_researcher strategy_researcher.test_ledger strategy_researcher.test_composite -v
       - uses: actions/checkout@v4
         with:
           ref: 3dd037f99aecb8bfcfdad0b70b8aa2e77abf5ed6
@@ -32,13 +32,18 @@ jobs:
           cd legacy
           gh release download market-data --repo "$GITHUB_REPOSITORY" --pattern market-data.zip --dir reports
           hash=$(sha256sum reports/market-data.zip | cut -d' ' -f1)
+          test "$hash" = 49432023e800e050cc1467f3983e6b44349d059d5dad7d952759249bcfe30ff4
           echo "ARCHIVE_HASH=$hash" >> "$GITHUB_ENV"
           unzip -q -o reports/market-data.zip -d .
       - name: Historical diagnostic only
-        run: python -m strategy_researcher.archive --legacy-checkout legacy --archive-sha256 "$ARCHIVE_HASH" --registered-at "$(git show -s --format=%cI HEAD)" --out results/archive.json
+        run: |
+          set -euo pipefail
+          stamp=$(git show -s --format=%cI HEAD)
+          python -m strategy_researcher.archive --legacy-checkout legacy --archive-sha256 "$ARCHIVE_HASH" --registered-at "$stamp" --out results/archive.json
+          python -m strategy_researcher.archive --legacy-checkout legacy --archive-sha256 "$ARCHIVE_HASH" --registered-at "$stamp" --proposals strategy_researcher/batch_20261226.json --out results/composite.json
       - uses: actions/upload-artifact@v4
         with:
           name: strategy-researcher-archive-diagnostic
-          path: results/archive.json
+          path: results/*.json
           if-no-files-found: error
           retention-days: 30

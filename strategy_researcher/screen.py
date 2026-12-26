@@ -46,6 +46,23 @@ def score(h, bars, i):
     prev = prior[-1]; q = h.threshold_bp / 10000
     lo = min(x.low for x in prior); hi = max(x.high for x in prior)
     r = b.close/prior[0].close-1; gap = b.open/prev.close-1
+    if h.family=='composite':
+        med_range=median(x.high-x.low for x in prior)
+        features={
+            'return_bp':r*10000,'gap_bp':gap*10000,'intraday_bp':(b.close/b.open-1)*10000,
+            'close_high_bp':(b.close/hi-1)*10000,'close_low_bp':(b.close/lo-1)*10000,
+            'low_low_bp':(b.low/lo-1)*10000,'daily_return_bp':(b.close/prev.close-1)*10000,
+            'close_median_bp':(b.close/median(x.close for x in prior)-1)*10000,
+            'volume_ratio_bp':(b.volume/median(x.volume for x in prior)-1)*10000,
+            'range_ratio_bp':((b.high-b.low)/med_range-1)*10000 if med_range else None,
+            'close_location_bp':(b.close-b.low)/(b.high-b.low)*10000 if b.high>b.low else None,
+        }
+        for c in h.conditions:
+            value=features[c.feature]
+            if value is None or not (value>c.threshold if c.op=='gt' else value<c.threshold): return None
+        rank=features[h.rank_feature]
+        if rank is None:return None
+        return rank if h.rank_high else -rank
     if h.family == 'failed_breakout' and b.low < lo*(1-q) and b.close > lo: return b.close/lo-1
     if h.family == 'expansion_breakout' and b.close > hi*(1+q) and b.high-b.low > median(x.high-x.low for x in prior): return b.close/hi-1
     if h.family == 'gap_fade' and gap < -q and b.close > b.open: return -gap
