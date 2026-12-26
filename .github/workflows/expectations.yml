@@ -1,0 +1,27 @@
+name: Expectations ledger
+on:
+  push:
+    branches: [research/portfolio-predictive-ai-v2]
+    paths: ['research/expectations/**', 'portfolio_engine/fundamentals/expectations.py', 'tests/test_expectations.py', '.github/workflows/expectations.yml']
+permissions:
+  contents: read
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sha256sum research/expectations/*.json
+          python3 -m unittest discover -s tests -p test_expectations.py -v
+          python3 -m portfolio_engine.fundamentals.expectations expectations.json
+          python3 -m portfolio_engine.fundamentals.expectations repeat.json
+          cmp expectations.json repeat.json
+          if python3 -m portfolio_engine.fundamentals.expectations repeat.json 2>error; then exit 1; fi
+          grep 'output exists' error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expectations
+          path: expectations.json
