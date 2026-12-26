@@ -17,6 +17,13 @@ class Ledger(unittest.TestCase):
         with self.assertRaises(ValueError):
             e.surprise(self.rows,self.t,e.OBSERVED)
 
+    def test_reconstructed_publication(self):
+        cutoff = "2026-10-29T10:09:00+03:00"
+        self.assertIsNone(e.surprise(self.rows, self.t, cutoff))
+        historical = e.surprise(self.rows, self.t, cutoff, historical=True)
+        self.assertEqual(historical["delta"], "-18")
+        self.assertTrue(historical["historical_only"])
+
     def test_channel_separation(self):
         items=e.report()["current"]
         f=next(i for i in items if i["target"]==self.rows[2]["target"])

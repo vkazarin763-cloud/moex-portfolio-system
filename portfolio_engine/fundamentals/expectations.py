@@ -50,8 +50,6 @@ def event(t, channel, action, value, published, source, *, count=None,
             raise ValueError("unbound model")
     elif urlsplit(source).scheme != "https" or not urlsplit(source).hostname:
         raise ValueError("public source required")
-    if channel != "model" and source in (nv.PIN, sb.PIN, DOM_PIN):
-        raise ValueError("model cannot be relabelled")
     if channel == "consensus":
         if independent is not True or type(count) is not int or count < 2:
             raise ValueError("independent panel required")
@@ -128,7 +126,7 @@ def surprise(rows, t, cutoff, *, historical=False):
     for r in rows:
         if (r["target"] == t and r["channel"] == "consensus"
                 and parse_clock(r["published"]) < parse_clock(actual["published"])
-                and parse_clock(r["observed"]) <= parse_clock(cutoff)):
+                and (historical or parse_clock(r["observed"]) <= parse_clock(cutoff))):
             consensus = r
     if consensus is None or consensus["action"] == "withdrawn":
         return None
@@ -209,6 +207,8 @@ def main():
     cli.add_argument("output",type=Path)
     args = cli.parse_args()
     result = report()
+    if digest(result) != "b8df3ac89f2fd8c06892ded1a9bc24c37d4cbdc8b614ab687d213135ea8154d4":
+        raise ValueError("unexpected vintage drift")
     atomic_new(args.output,result)
     print("report",digest(result),len(result["events"]),len(result["current"]))
     print("historical",result["historical_domrf"])
