@@ -1,0 +1,62 @@
+name: Portfolio V2 observation diagnostics (isolated)
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/portfolio-v2-observation-integration-v1]
+    paths: ['.github/workflows/portfolio-v2-observation-diagnostics.yml']
+permissions:
+  contents: read
+concurrency:
+  group: portfolio-v2-observation-diagnostics
+  cancel-in-progress: false
+jobs:
+  v2-observation:
+    # Main permits an explicit manual observation only after reviewed adoption.
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && ((github.event_name == 'push' && github.ref == 'refs/heads/research/portfolio-v2-observation-integration-v1') || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/research/portfolio-v2-observation-integration-v1')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout pinned offline-only diagnostic sidecar
+        uses: actions/checkout@v4
+        with:
+          ref: f52bb99f6493be8efdc37c36c602b5fbe436cb06
+          path: shadow-research
+          persist-credentials: false
+      - name: Check revision, observation CLI and isolation
+        working-directory: shadow-research
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = f52bb99f6493be8efdc37c36c602b5fbe436cb06
+          python3 -B -m unittest discover -s tests -p test_v2_shadow_observation.py -v
+          python3 -B -m unittest discover -s tests -p test_research_overview.py -v
+          python3 -B -m portfolio_engine.fundamentals.research_overview "$RUNNER_TEMP/portfolio-v2-overview.json"
+          sha256sum "$RUNNER_TEMP/portfolio-v2-overview.json" > "$RUNNER_TEMP/before.sha"
+          python3 -B -m portfolio_engine.fundamentals.v2_shadow_observation "$RUNNER_TEMP/portfolio-v2-overview.json" > "$RUNNER_TEMP/portfolio-v2-shadow.json"
+          sha256sum -c "$RUNNER_TEMP/before.sha"
+          test -z "$(git status --porcelain)"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          r=json.loads((Path(os.environ["RUNNER_TEMP"])/"portfolio-v2-shadow.json").read_text())
+          assert r["schema"]=="portfolio.v2.shadow-observation/1"
+          assert r["research_only"] is True
+          for flag in ("trading","live_execution","recommendation","allocation_changes"):
+              assert r[flag] is False
+          assert r["provenance"]["source_freshness_verified"] is False
+          assert r["coverage"]["pending"]==10 and r["coverage"]["scored"]==0
+          assert r["market_observation"]["status"]=="not_loaded"
+          assert not any(key in r for key in ("orders","target_weights","positions","forecasts"))
+          manifest=json.loads(Path("research/overview/stage-status-20261226.json").read_text())
+          assert manifest["research_only"] is True and manifest["live_execution"] is False
+          assert manifest["production_deployed"] is False
+          print("validated_shadow:",r)
+          PY
+      - name: Publish only public observation and stage evidence manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-v2-observation-diagnostics
+          path: |
+            ${{ runner.temp }}/portfolio-v2-shadow.json
+            shadow-research/research/overview/stage-status-20261226.json
+          if-no-files-found: error
+          retention-days: 30
