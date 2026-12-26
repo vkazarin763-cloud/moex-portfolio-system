@@ -1,0 +1,43 @@
+{
+  "mode": "archive_diagnostic",
+  "evidence_sha256": "164ee3d728083c94ce0d64c9ba2585e6f655a517b7eabf649a7075df08144cd5",
+  "as_of": "2026-12-25T15:53:36.990484+00:00",
+  "positions": 41,
+  "strict": 31,
+  "stale": 5,
+  "started": false,
+  "models": {
+    "control": {
+      "status": "blocked",
+      "reason": "no_verified_joint_snapshot",
+      "net_pnl_rub": null,
+      "max_drawdown": null,
+      "turnover": null,
+      "simulated_delta": 0
+    },
+    "v2": {
+      "status": "blocked",
+      "reason": "no_verified_joint_snapshot",
+      "net_pnl_rub": null,
+      "max_drawdown": null,
+      "turnover": null,
+      "simulated_delta": 0
+    },
+    "adaptive": {
+      "status": "blocked",
+      "reason": "no_verified_joint_snapshot",
+      "net_pnl_rub": null,
+      "max_drawdown": null,
+      "turnover": null,
+      "simulated_delta": 0
+    },
+    "defensive": {
+      "status": "blocked",
+      "reason": "no_verified_joint_snapshot",
+      "net_pnl_rub": null,
+      "max_drawdown": null,
+      "turnover": null,
+      "simulated_delta": 0
+    }
+  }
+}

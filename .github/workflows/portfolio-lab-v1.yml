@@ -1,0 +1,24 @@
+name: Portfolio Lab offline pilot
+on:
+  workflow_dispatch:
+# Inactive template only
+#  schedule:
+#    - cron: '15 15 * * 1-5'
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/research/portfolio-lab-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B -m unittest portfolio_lab.test_lab
+          python3 -B -m portfolio_lab portfolio_lab/synthetic.json --db "$RUNNER_TEMP/lab.db" > "$RUNNER_TEMP/synthetic.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-only
+          path: ${{ runner.temp }}/synthetic.json

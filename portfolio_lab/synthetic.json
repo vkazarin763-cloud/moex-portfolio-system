@@ -1,0 +1,68 @@
+{
+  "mode": "synthetic",
+  "symbol": "TEST",
+  "as_of": "2025-01-15T10:00:00+00:00",
+  "api_ok": true,
+  "currency": "RUB",
+  "unit": "kopeck/share",
+  "fee_bps": 5,
+  "quote": {
+    "source": "fixture",
+    "at": "2025-01-15T10:00:00+00:00",
+    "bid": 10000,
+    "ask": 10010,
+    "lot": 10,
+    "depth_lots": 100
+  },
+  "indices": {
+    "source": "fixture",
+    "at": "2025-01-15T10:00:00+00:00",
+    "unit": "points",
+    "IMOEX": 100,
+    "MCFTR": 100,
+    "RGBITR": 100
+  },
+  "regime": "normal",
+  "volatility_bps": 2000,
+  "assessment": {
+    "score": 80,
+    "quality": 90,
+    "confidence": 80,
+    "direction": "LONG",
+    "thesis": "Synthetic test only"
+  },
+  "evidence": {
+    "report": {
+      "status": "verified",
+      "source": "fixture",
+      "reference": "report",
+      "hash": "845e91831319e89c4d656bdb80c278ac09a7230d61e5dfd2e1b1fbb436ac8917",
+      "published": "2025-01-15T10:00:00+00:00",
+      "received": "2025-01-15T10:00:00+00:00"
+    },
+    "news": {
+      "status": "verified",
+      "source": "fixture",
+      "reference": "news",
+      "hash": "19fba0e995b9794fc2c26217bf3b725c2f0d9eeda16719fe75e3ba23ca73bfc4",
+      "published": "2025-01-15T10:00:00+00:00",
+      "received": "2025-01-15T10:00:00+00:00"
+    },
+    "regime": {
+      "status": "verified",
+      "source": "fixture",
+      "reference": "regime",
+      "hash": "6ac98b1ff4e11fb492a7584d0b6b8df6ba3e1738e804e893577411eb0e597da1",
+      "published": "2025-01-15T10:00:00+00:00",
+      "received": "2025-01-15T10:00:00+00:00"
+    },
+    "assessment": {
+      "status": "verified",
+      "source": "fixture",
+      "reference": "assessment",
+      "hash": "89c08f7a02989db85066486407e81228ddadae03a30b293e5298cd050bd92db7",
+      "published": "2025-01-15T10:00:00+00:00",
+      "received": "2025-01-15T10:00:00+00:00"
+    }
+  }
+}
