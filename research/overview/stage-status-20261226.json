@@ -1,0 +1,94 @@
+{
+  "schema": "portfolio.research-stage-status/1",
+  "as_of": "2026-12-26",
+  "historical_snapshot": true,
+  "scope": "separate_research_commits_only",
+  "research_only": true,
+  "live_execution": false,
+  "allocation_changes": false,
+  "production_deployed": false,
+  "stages": [
+    {
+      "stage": "fundamental_coverage",
+      "branch": "research/portfolio-three-issuer-operating-v1",
+      "commit": "823265d9dca1e3402a64cf2afaf0d4461aa988a5",
+      "ci_run": 51954012255,
+      "ci": "success",
+      "evidence": "pinned_public_archival_sources",
+      "status": "three_issuer_research_completed",
+      "limitations": [
+        "MRKV/MSRS/GMKN only; not full market coverage",
+        "archival inputs do not establish forward fair value"
+      ]
+    },
+    {
+      "stage": "fair_value",
+      "branch": "research/portfolio-forward-fair-value-v1",
+      "commit": "8ea9d611f2c4b4eae94f297ff776ea336553ed18",
+      "ci_run": 51953974608,
+      "ci": "success",
+      "status": "verified_gate_no_verified_ranges",
+      "evidence": "public forecast manifest; separate synthetic valuation examples",
+      "limitations": [
+        "source-backed valuation remains pending",
+        "synthetic ranges not real fair values"
+      ]
+    },
+    {
+      "stage": "relative_rebalance",
+      "branch": "research/portfolio-candidate-relative-v1",
+      "commit": "fd85a787613b5c8ddd517f2bef4823d4610f1dc4",
+      "ci_run": 51954030020,
+      "ci": "success",
+      "status": "synthetic_positive_real_source_gate_blocked",
+      "evidence": "synthetic and deliberately blocked input",
+      "limitations": [
+        "no verified real proposals, orders or portfolio changes"
+      ]
+    },
+    {
+      "stage": "market_regime_stress",
+      "branch": "research/portfolio-market-regime-stress-v1",
+      "commit": "10ec3b91b63dba80f678c4500e04eebdec19c9cb",
+      "ci_run": 51954027267,
+      "ci": "success",
+      "status": "synthetic_sensitivity_passed",
+      "evidence": "synthetic group exposures and regime fixture",
+      "limitations": [
+        "not calibrated actual portfolio risk or expected return"
+      ]
+    },
+    {
+      "stage": "future_actuals",
+      "branch": "research/portfolio-x5-actuals-pipeline-v1",
+      "commit": "d01c0baf704910420e5983fe2b9153f2cfa8b398",
+      "ci_run": 51954039987,
+      "ci": "success",
+      "status": "pipeline_tested_future_release_pending",
+      "evidence": "synthetic positive fixture and official-calendar discovery",
+      "limitations": [
+        "no FY2026 actual publication scored",
+        "first comparable disclosures remain pending"
+      ]
+    },
+    {
+      "stage": "v2_observation",
+      "branch": "research/portfolio-v2-shadow-adapter-v1",
+      "commit": "0c04b9f0c16cb6c883023ef4bb635b53cf69e572",
+      "ci_run": 51954016172,
+      "ci": "success",
+      "status": "offline_observation_only",
+      "evidence": "pinned verified public report",
+      "limitations": [
+        "10 pending, 0 scored",
+        "no live source freshness verification",
+        "not deployed; no cross-branch payload merging"
+      ]
+    }
+  ],
+  "notes": [
+    "No results from independent branches are automatically ingested or converted to actions.",
+    "CI confirms implementation behavior at the pinned commit, not strategy profitability.",
+    "This snapshot is not a current deployment or portfolio status check. New verified results require a new version."
+  ]
+}
