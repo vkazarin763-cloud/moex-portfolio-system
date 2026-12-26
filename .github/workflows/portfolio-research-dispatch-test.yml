@@ -41,7 +41,7 @@ jobs:
           echo "29808f46efbb08a358cdb1485eb2be972a673bf47ff1ad8d75c985997eca9c6c  evidence/held-evidence-ledger-reviewed.json" | sha256sum -c -
           echo "7ef8b88db5ea17d6a5ff68ab3762f2c89886a9997b3f3644b4084d5ad2d9fabf  evidence/held-valuation-research.json" | sha256sum -c -
           echo "e31a8efac23c4bbc0c1ee510e7621fb324ba545e6d448c21ca06afa7195bc1ea  business/business-driver-scenarios.json" | sha256sum -c -
-          args=(--ledger evidence/held-evidence-ledger-reviewed.json --thesis evidence/held-thesis-audit.json --valuation evidence/held-valuation-research.json --monitor evidence/held-thesis-change-monitor.json --grid grid/grid-regional-history.json --business business/business-driver-scenarios.json)
+          args=(--review-day 2026-12-26 --ledger evidence/held-evidence-ledger-reviewed.json --thesis evidence/held-thesis-audit.json --valuation evidence/held-valuation-research.json --monitor evidence/held-thesis-change-monitor.json --grid grid/grid-regional-history.json --business business/business-driver-scenarios.json)
           python -m portfolio_engine.fundamentals.portfolio_research_dispatch "${args[@]}" --output portfolio-research-dispatch.json
           python -m portfolio_engine.fundamentals.portfolio_research_dispatch "${args[@]}" --previous portfolio-research-dispatch.json --output portfolio-research-dispatch-replay.json
           python - <<'PY2'

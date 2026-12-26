@@ -1,4 +1,5 @@
 import copy
+from datetime import date
 import unittest
 from portfolio_engine.fundamentals import portfolio_research_dispatch as d
 from portfolio_engine.fundamentals import held_thesis_change_monitor as m
@@ -68,3 +69,8 @@ class DispatchTests(unittest.TestCase):
         issuer=f[0]['rows'][0]['issuer']
         self.assertIn(issuer,n['selected_issuer_ids'])
         self.assertLessEqual(n['summary']['selected'],5)
+    def test_explicit_review_day_later_than_evidence(self):
+        r=d.build(*fixture(),review_day=date(2026,12,27))
+        self.assertEqual(r['evidence_as_of'],DAY)
+        self.assertEqual(r['as_of'],'2026-12-27')
+        with self.assertRaises(ValueError):d.build(*fixture(),review_day=date(2026,12,25))

@@ -123,9 +123,11 @@ def proof_profiles(grid,business,day):
             if r['status']=='explicit_hypothesis_not_forecast' and r['approved'] is False and r['eligible'] is False:result[r['ticker']]='conditional_business_scenarios_available'
     return result
 
-def build(ledger,lh,thesis,th,valuation,vh,monitor,*,grid=None,business=None,previous=None):
+def build(ledger,lh,thesis,th,valuation,vh,monitor,*,grid=None,business=None,previous=None,review_day=None):
     L,V,T,C,total=validate_inputs(ledger,lh,thesis,th,valuation,vh,monitor)
-    day=ledger['as_of'];cutoff=date.fromisoformat(day);profiles=proof_profiles(grid,business,day)
+    cutoff=review_day or date.fromisoformat(ledger['as_of'])
+    if not 0<=(cutoff-date.fromisoformat(ledger['as_of'])).days<=7:raise ValueError('review predates data or snapshot too old')
+    day=cutoff.isoformat();profiles=proof_profiles(grid,business,day)
     top={x['issuer'] for x in sorted(L.values(),key=lambda x:(-number(x['gross_mark_rub']),x['issuer']))[:5]}
     old={};count=0
     if previous is not None:
@@ -143,7 +145,7 @@ def build(ledger,lh,thesis,th,valuation,vh,monitor,*,grid=None,business=None,pre
         cues=same_statement_cues(r,ts[0]);negative_cues=[x for x in cues if x['cue']!='reported_negative_or_zero_to_positive']
         # One work item per issuer, not one per ticker or headline.
         new_fin=sorted({x['status'] for c in cs for x in c['financial_changes']})
-        news=sorted({e['identity'] for c in cs for key in ('newly_observed_leads','revised_leads','explicitly_deleted_leads','integrity_issues') for e in c['news_changes'][key]})
+        news=sorted({hashed([e['identity'],key,e.get('current'),e.get('status')]) for c in cs for key in ('newly_observed_leads','revised_leads','explicitly_deleted_leads','integrity_issues') for e in c['news_changes'][key]})
         individual=next((INDIVIDUAL[t,issuer] for t in r['tickers'] if (t,issuer) in INDIVIDUAL),None)
         profile=next((profiles[t] for t in r['tickers'] if t in profiles),None)
         source_basis=dict(period=r['effective_period'],scope=scope_extract(r),primary_numeric=r['primary_numeric'],current=r['effective_period_current'],
@@ -189,7 +191,7 @@ def build(ledger,lh,thesis,th,valuation,vh,monitor,*,grid=None,business=None,pre
         r.update(dispatch_status='selected_for_research',dispatch_sequence=count+i,last_dispatched_day=day)
         tasks[r['issuer']]['last_dispatched_day']=day
     state=dict(as_of=day,paper_observed_at=ledger['paper_observed_at'],daily_dispatched=count+len(selected),tasks=tasks)
-    return dict(research_only=True,trading_enabled=False,version=VERSION,as_of=day,paper_observed_at=ledger['paper_observed_at'],
+    return dict(research_only=True,trading_enabled=False,version=VERSION,as_of=day,evidence_as_of=ledger['as_of'],paper_observed_at=ledger['paper_observed_at'],
                 input_sha256=dict(ledger=lh,thesis=th,valuation=vh,monitor_snapshot=monitor['snapshot_sha256']),
                 daily_budget=DAILY_LIMIT,cooldown_days=COOLDOWN_DAYS,state=state,state_sha256=hashed(state),
                 rows=sorted(rows,key=lambda x:(x['priority'],-number(x['gross_mark_rub']),x['issuer'])),
@@ -207,11 +209,12 @@ def main():
     p=argparse.ArgumentParser()
     for k in ('ledger','thesis','valuation','monitor','output'):p.add_argument('--'+k,type=Path,required=True)
     for k in ('grid','business','previous'):p.add_argument('--'+k,type=Path)
+    p.add_argument('--review-day',type=date.fromisoformat)
     a=p.parse_args()
     l,lh=load(a.ledger);t,th=load(a.thesis);v,vh=load(a.valuation);m,_=load(a.monitor)
     if a.output.resolve() in {x.resolve() for x in (a.ledger,a.thesis,a.valuation,a.monitor,a.grid,a.business,a.previous) if x}:raise ValueError('output cannot replace inputs')
     kwargs={k:load(getattr(a,k))[0] for k in ('grid','business','previous') if getattr(a,k)}
-    r=build(l,lh,t,th,v,vh,m,**kwargs)
+    r=build(l,lh,t,th,v,vh,m,review_day=a.review_day,**kwargs)
     a.output.write_text(json.dumps(r,ensure_ascii=False,indent=2,allow_nan=False)+'\n')
     print('PORTFOLIO RESEARCH DISPATCH',r['summary'],'selected',r['selected_issuer_ids'])
 if __name__=='__main__':main()
