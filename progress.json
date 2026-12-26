@@ -25651,6 +25651,18 @@
    "version": 1,
    "year": 2024
   },
+  "fy/INN:3900019850/2025/1915751": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "error": "ConnectTimeout",
+   "issuer": "INN:3900019850",
+   "lane": "additional_fields",
+   "retry": true,
+   "ticker": "YDEX",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915751",
+   "version": 1
+  },
   "fy/INN:3900020125/2024/1872365": {
    "approved": false,
    "attempts": 1,
@@ -27294,6 +27306,18 @@
    "ticker": "HNFG",
    "version": 1,
    "year": 2024
+  },
+  "fy/INN:5047265516/2025/1923811": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "error": "ConnectionError",
+   "issuer": "INN:5047265516",
+   "lane": "additional_fields",
+   "retry": true,
+   "ticker": "HNFG",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923811",
+   "version": 1
   },
   "fy/INN:5252000350/2024/1894452": {
    "approved": false,
@@ -29070,6 +29094,18 @@
    "version": 1,
    "year": 2024
   },
+  "fy/INN:6450925977/2025/1914819": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "error": "ConnectionError",
+   "issuer": "INN:6450925977",
+   "lane": "additional_fields",
+   "retry": true,
+   "ticker": "MRKV",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914819",
+   "version": 1
+  },
   "fy/INN:6451114900/2024/1877443": {
    "approved": false,
    "attempts": 1,
@@ -30786,6 +30822,18 @@
    "version": 1,
    "year": 2025
   },
+  "fy/INN:7702045051/2025/1913471": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "error": "ConnectionError",
+   "issuer": "INN:7702045051",
+   "lane": "additional_fields",
+   "retry": true,
+   "ticker": "MBNK",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913471",
+   "version": 1
+  },
   "fy/INN:7702060116/2024/1867810": {
    "approved": false,
    "attempts": 1,
@@ -31588,6 +31636,18 @@
    "ticker": "MSNG",
    "version": 1,
    "year": 2025
+  },
+  "fy/INN:7705522866/2025/1923683": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "error": "ConnectionError",
+   "issuer": "INN:7705522866",
+   "lane": "ocr",
+   "retry": true,
+   "ticker": "UWGN",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923683",
+   "version": 1
   },
   "fy/INN:7705541227/2024/1878425": {
    "approved": false,
@@ -34846,6 +34906,18 @@
    "version": 1,
    "year": 2024
   },
+  "fy/INN:7743462664/2025/1913210": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "error": "ConnectionError",
+   "issuer": "INN:7743462664",
+   "lane": "additional_fields",
+   "retry": true,
+   "ticker": "FIXR",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913210",
+   "version": 1
+  },
   "fy/INN:7802312751/2024/1869101": {
    "approved": false,
    "attempts": 1,
@@ -35286,6 +35358,18 @@
    "ticker": "GMKN",
    "version": 1,
    "year": 2024
+  },
+  "fy/INN:8401005730/2025/1911516": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "error": "ConnectionError",
+   "issuer": "INN:8401005730",
+   "lane": "additional_fields",
+   "retry": true,
+   "ticker": "GMKN",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1911516",
+   "version": 1
   },
   "fy/INN:8602067092/2025/1913013": {
    "approved": false,
@@ -40925,9 +41009,9 @@
   },
   "interim/1943157": {
    "approved": false,
-   "attempts": 2,
+   "attempts": 3,
    "eligible": false,
-   "error": "ambiguous or oversized archive",
+   "error": "ConnectionError",
    "issuer": "INN:9703024202",
    "lane": "interim",
    "retry": true,
@@ -42889,6 +42973,18 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943434": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "error": "ConnectionError",
+   "issuer": "INN:3528079131",
+   "lane": "interim",
+   "retry": true,
+   "ticker": "SVAV",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943434",
+   "version": 1
+  },
   "interim/1943441": {
    "approved": false,
    "attempts": 1,
@@ -43031,6 +43127,18 @@
    "ticker": "CBOM",
    "version": 1,
    "year": 2026
+  },
+  "interim/1943454": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "error": "ConnectionError",
+   "issuer": "INN:7801268965",
+   "lane": "interim",
+   "retry": true,
+   "ticker": "SPBE",
+   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943454",
+   "version": 1
   },
   "interim/1943459": {
    "approved": false,
