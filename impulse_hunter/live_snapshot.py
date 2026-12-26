@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-def save_snapshot(root, run_id, paper, phase="running"):
+def save_snapshot(root, run_id, paper, phase="running", *, diagnostics=None):
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
 
@@ -18,6 +18,9 @@ def save_snapshot(root, run_id, paper, phase="running"):
         "phase": phase,
         **paper.snapshot()
     }
+
+    if diagnostics is not None:
+        data["diagnostics"] = diagnostics
 
     assert data["trade_enabled"] is False
 
