@@ -10,6 +10,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 from arbitrage.forward import capture
+from arbitrage.finam_probe import http_diagnostic
 from arbitrage.streaming_paper import StreamingModel
 
 
@@ -94,14 +95,20 @@ def run_locked(root, seconds):
                 resumable=False))
             tickets = [ticket for model in models.values()
                        for ticket in model.tickets]
-            atomic_json(root / "live-status.json", dict(
+            live = dict(
                 version=1, run=run_id, saved_at=datetime.now(timezone.utc).isoformat(),
                 phase="finalizing" if report["status"] != "error" else "checkpoint",
                 trade_enabled=False, strict_rows=count,
                 closed=sum(t["state"] == "closed" for t in tickets),
                 unresolved=sum(t["state"] != "closed" for t in tickets),
                 active=sum(m.position is not None and not m.halted for m in models.values()),
-                models={name: dict(model.stats) for name, model in models.items()}))
+                models={name: dict(model.stats) for name, model in models.items()})
+            if report.get("error") == "HTTPError":
+                for key in ("error", "http_status", "http_stage", "http_category",
+                            "http_retry_floor_seconds"):
+                    if key in report:
+                        live[key] = report[key]
+            atomic_json(root / "live-status.json", live)
 
         def observation(row):
             nonlocal count, checkpoint
@@ -124,9 +131,13 @@ def run_locked(root, seconds):
             raise
         except HTTPError as exc:
             report["error"] = "HTTPError"
-            report["http_status"] = int(exc.code)
-            print("HTTP_STATUS", int(exc.code), flush=True)
-            delay = max(delay, 30)
+            diagnostic = http_diagnostic(exc)
+            report.update(diagnostic)
+            print("HTTP_STATUS", diagnostic["http_status"],
+                  "STAGE", diagnostic["http_stage"], "CATEGORY",
+                  diagnostic["http_category"], "BACKOFF",
+                  diagnostic["http_retry_floor_seconds"], flush=True)
+            delay = max(delay, diagnostic["http_retry_floor_seconds"])
         except (OSError, TimeoutError) as exc:
             report["error"] = type(exc).__name__
         except Exception as exc:
