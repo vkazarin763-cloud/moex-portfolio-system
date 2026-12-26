@@ -37648,6 +37648,64 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1928103": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "россети томск",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7017114672",
+   "issues": [
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {},
+   "ocr": {
+    "filled_sparse_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "full_pages": [
+     6,
+     7
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "1f11e0e963f7ccb669bce7ec25c36e1166cc816ea2449cf62a75887a15df8c1d",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T15:57:43.240784+00:00",
+    "sha256": "93d0dbb71ae27b9d3411d2f60fefcaca8bdec9f7106dc78e5792f1d0b391c42a",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1928103"
+   },
+   "ticker": "TORS",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1928684": {
    "approved": false,
    "attempts": 1,
@@ -38248,6 +38306,97 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930415"
    },
    "ticker": "ASTR",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1930461": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "тгк 1",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7841312071",
+   "issues": [],
+   "lane": "interim",
+   "months": 3,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 3,
+     "scale": 6,
+     "value": 205358
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 3,
+     "scale": 6,
+     "value": 1852
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства от операционной деятельности",
+     "page": 5,
+     "prior": 3965,
+     "scale": 6,
+     "value": 6206
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 36508
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 3,
+     "scale": 6,
+     "value": 68807
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 3,
+     "scale": 6,
+     "value": 29598
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 4,
+     "prior": 2161,
+     "scale": 6,
+     "value": 4595
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 4,
+     "prior": 40413,
+     "scale": 6,
+     "value": 48739
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 3,
+     "scale": 6,
+     "value": 6910
+    }
+   },
+   "pdf_sha256": "bff4f283107e750511ee78f585ae184ddf27aaceb0759783d17c16b1df8ad5cc",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T15:57:22.402815+00:00",
+    "sha256": "78f31d7def84819c86119a79e3b4d70740186355f98cc4663b61320e6c31d75b",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930461"
+   },
+   "ticker": "TGKA",
    "version": 1,
    "year": 2026
   },
@@ -39264,6 +39413,80 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1940945"
    },
    "ticker": "BAZA",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1941017": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7841312071",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 5,
+     "scale": 6,
+     "value": 203095
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 5,
+     "scale": 6,
+     "value": 831
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства от операционной деятельности",
+     "page": 7,
+     "prior": 9293,
+     "scale": 6,
+     "value": 10020
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 36466
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 5,
+     "scale": 6,
+     "value": 63721
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 5,
+     "scale": 6,
+     "value": 29598
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 5,
+     "scale": 6,
+     "value": 6868
+    }
+   },
+   "pdf_sha256": "430967b4223169808d69c8e728e722e3c08cffd3b34c4dcf0f3c74958907b9ed",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T15:57:21.607831+00:00",
+    "sha256": "9dd8893a2c1accc68475cf0a2da1364907cc0c08bf1ffc8e52fa3343fe40ab93",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941017"
+   },
+   "ticker": "TGKA",
    "version": 1,
    "year": 2026
   },
@@ -41039,6 +41262,33 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943049": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "тнс энерго",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7705541227",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "e5db1603b71aae7563844b0713d9a6e6583a9b33b96b7db90d63c3d93509acce",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T15:57:26.813754+00:00",
+    "sha256": "c76878f76ab57422800a994d36775ea0e8b0cd2796060a5eecacc0b55632b4fd",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943049"
+   },
+   "ticker": "TNSE",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943059": {
    "approved": false,
    "attempts": 1,
@@ -41285,6 +41535,62 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943083"
    },
    "ticker": "MRKS",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943088": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7017114672",
+   "issues": [
+    "identity",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "filled_sparse_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "full_pages": [
+     8,
+     9
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "27fe9eb5777c96cb5daaf8d05a2a3e98b8c84282a028110c1a941c7894be3739",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T15:57:36.664264+00:00",
+    "sha256": "392f86ecbc44fb8cfc6cf818707e7a27fedd73e934c21b3b27416372b543b605",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943088"
+   },
+   "ticker": "TORS",
    "version": 1,
    "year": 2026
   },
@@ -42221,6 +42527,83 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943244": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7710373095",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 6,
+     "scale": 6,
+     "value": 545858
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 6,
+     "value": 81458
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 6,
+     "scale": 6,
+     "value": 9460
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 9,
+     "prior": -449,
+     "scale": 6,
+     "value": -764
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 6,
+     "scale": 6,
+     "value": 536398
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 9,
+     "prior": -8867,
+     "scale": 6,
+     "value": -6307
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка от реализации",
+     "page": 5,
+     "prior": 236989,
+     "scale": 6,
+     "value": 149436
+    }
+   },
+   "pdf_sha256": "6673a0f7ba0063bbfe5c04ecd6de1849242f2133bc2648cbc1316860c704c64c",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T15:57:48.163045+00:00",
+    "sha256": "0f1f04517b927e734ea604aebcd943dc09586b1f2b1d06cf8d84cd4241780451",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943244"
+   },
+   "ticker": "TRMK",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943246": {
    "approved": false,
    "attempts": 1,
@@ -42756,6 +43139,104 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943289"
    },
    "ticker": "KFBA",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943291": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "тгк 2",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7606053324",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 6,
+     "scale": 3,
+     "value": 62671596
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 3,
+     "value": 3738103
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of combined",
+     "scale": 3,
+     "value": 1668731
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные потоки, полученные от операционной деятельности",
+     "page": 8,
+     "prior": 4197586,
+     "scale": 3,
+     "value": 3145579
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 8,
+     "prior": -1243427,
+     "scale": 3,
+     "value": -1668731
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 6,
+     "scale": 3,
+     "value": 23405274
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 3,
+     "value": 1476848
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 6,
+     "scale": 3,
+     "value": 39266322
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 7,
+     "prior": 2920287,
+     "scale": 3,
+     "value": 3239404
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 7,
+     "prior": 34720184,
+     "scale": 3,
+     "value": 45915221
+    }
+   },
+   "pdf_sha256": "db9343904fe593be8b16aaf50d8047d697046568b77d4245d977266416da9c4e",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T15:57:23.306795+00:00",
+    "sha256": "b92a7c4fc12662e6aafeaefcc67480323a5501b9d8ae05c6b407392491d59159",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943291"
+   },
+   "ticker": "TGKB",
    "version": 1,
    "year": 2026
   },
@@ -44653,6 +45134,40 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943557": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "тгк 14",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7534018889",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 8,
+     "prior": -2539531,
+     "scale": 3,
+     "value": -1808653
+    }
+   },
+   "pdf_sha256": "f573e304b9854ead61047a17d2aa4fd08c5da97d7964c711aff07f13f822a7e0",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T15:57:24.406921+00:00",
+    "sha256": "40302e05e105edfd17ddd882714d07dae7456de80dc2ddf4513ca536c3cf6637",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943557"
+   },
+   "ticker": "TGKN",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943568": {
    "approved": false,
    "attempts": 1,
@@ -45711,6 +46226,61 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1949763": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7841312071",
+   "issues": [
+    "identity",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "ocr": {
+    "filled_sparse_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "full_pages": [
+     5
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "8a2a45be48a6f3779d0f7426629501cbdd6a67c7eac7a48fa6ad7332811f17b4",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T15:57:15.712727+00:00",
+    "sha256": "37d3eb785c18b78977c660660dd00830c8c4a82b64b44496543cef85e388086e",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949763"
+   },
+   "ticker": "TGKA",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1949766": {
    "approved": false,
    "attempts": 1,
@@ -45876,6 +46446,64 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950080"
    },
    "ticker": "SVCB",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1950576": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "россети томск",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7017114672",
+   "issues": [
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "ocr": {
+    "filled_sparse_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "full_pages": [
+     6,
+     7
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "0f07c4dd30bb48319e9b56ea5fae7e1b58246478bbeafeeeb80a7317aa3ee91e",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T15:57:29.004160+00:00",
+    "sha256": "d9e9bdf98c7af3757014baa7d6d0c1dde2ce7d3077df871444e82d24499ef21a",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950576"
+   },
+   "ticker": "TORS",
    "version": 1,
    "year": 2026
   },
@@ -48174,6 +48802,79 @@
   },
   {
    "approved": false,
+   "available_by": "2026-12-26T09:10:01.904847+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:1644003838",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group TATN",
+     "source": {
+      "retrieved_at": "2026-12-21T02:35:14.795177+00:00",
+      "sha256": "0ba9d8b7113fa45949bed94d01378225baa6a57267d145dec4cd5a16689dc065",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1916361"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 261795
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:1644003838",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group TATN",
+     "source": {
+      "retrieved_at": "2026-12-26T09:10:01.904847+00:00",
+      "sha256": "f30d994aed9b96c1a33211bc6c13b33cb3c6939744127eb19537dc3b899cf359",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943628"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "cfo": 207908
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:1644003838",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group TATN",
+     "source": {
+      "retrieved_at": "2026-12-26T09:10:01.904847+00:00",
+      "sha256": "f30d994aed9b96c1a33211bc6c13b33cb3c6939744127eb19537dc3b899cf359",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943628"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 104665
+     }
+    }
+   ],
+   "issuer_key": "INN:1644003838",
+   "method": "чистые денежные средства, полученные от операционной деятельности",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 6,
+   "scope": "provisional group TATN",
+   "standard": "IFRS",
+   "values": {
+    "cfo": "365038"
+   }
+  },
+  {
+   "approved": false,
    "available_by": "2026-12-24T15:58:24.252313+00:00",
    "currency": "RUB",
    "eligible": false,
@@ -48320,7 +49021,7 @@
   },
   {
    "approved": false,
-   "available_by": "2026-12-26T09:10:01.904847+00:00",
+   "available_by": "2026-12-26T15:57:23.306795+00:00",
    "currency": "RUB",
    "eligible": false,
    "formula": "FY + current YTD - prior YTD",
@@ -48328,67 +49029,140 @@
     {
      "currency": "RUB",
      "end": "2025-12-31",
-     "issuer_key": "INN:1644003838",
-     "method": "чистые денежные средства, полученные от операционной деятельности",
-     "scale": 6,
-     "scope": "provisional group TATN",
+     "issuer_key": "INN:7606053324",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group TGKB",
      "source": {
-      "retrieved_at": "2026-12-21T02:35:14.795177+00:00",
-      "sha256": "0ba9d8b7113fa45949bed94d01378225baa6a57267d145dec4cd5a16689dc065",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1916361"
+      "retrieved_at": "2026-12-21T03:13:19.767122+00:00",
+      "sha256": "aff51a3cd62ecb71093961d7e9adfe477f45cd23d1dec7e72cc163a704d05a17",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917693"
      },
      "standard": "IFRS",
      "start": "2025-01-01",
      "values": {
-      "cfo": 261795
+      "revenue": 65025577
      }
     },
     {
      "currency": "RUB",
      "end": "2026-06-30",
-     "issuer_key": "INN:1644003838",
-     "method": "чистые денежные средства, полученные от операционной деятельности",
-     "scale": 6,
-     "scope": "provisional group TATN",
+     "issuer_key": "INN:7606053324",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group TGKB",
      "source": {
-      "retrieved_at": "2026-12-26T09:10:01.904847+00:00",
-      "sha256": "f30d994aed9b96c1a33211bc6c13b33cb3c6939744127eb19537dc3b899cf359",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943628"
+      "retrieved_at": "2026-12-26T15:57:23.306795+00:00",
+      "sha256": "b92a7c4fc12662e6aafeaefcc67480323a5501b9d8ae05c6b407392491d59159",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943291"
      },
      "standard": "IFRS",
      "start": "2026-01-01",
      "values": {
-      "cfo": 207908
+      "revenue": 45915221
      }
     },
     {
      "currency": "RUB",
      "end": "2025-06-30",
-     "issuer_key": "INN:1644003838",
-     "method": "чистые денежные средства, полученные от операционной деятельности",
-     "scale": 6,
-     "scope": "provisional group TATN",
+     "issuer_key": "INN:7606053324",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group TGKB",
      "source": {
-      "retrieved_at": "2026-12-26T09:10:01.904847+00:00",
-      "sha256": "f30d994aed9b96c1a33211bc6c13b33cb3c6939744127eb19537dc3b899cf359",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943628"
+      "retrieved_at": "2026-12-26T15:57:23.306795+00:00",
+      "sha256": "b92a7c4fc12662e6aafeaefcc67480323a5501b9d8ae05c6b407392491d59159",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943291"
      },
      "standard": "IFRS",
      "start": "2025-01-01",
      "values": {
-      "cfo": 104665
+      "revenue": 34720184
      }
     }
    ],
-   "issuer_key": "INN:1644003838",
-   "method": "чистые денежные средства, полученные от операционной деятельности",
+   "issuer_key": "INN:7606053324",
+   "method": "выручка",
    "period_end": "2026-06-30",
    "period_start": "2025-07-01",
-   "scale": 6,
-   "scope": "provisional group TATN",
+   "scale": 3,
+   "scope": "provisional group TGKB",
    "standard": "IFRS",
    "values": {
-    "cfo": "365038"
+    "revenue": "76220614"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-26T15:57:23.306795+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:7606053324",
+     "method": "чистые денежные потоки, полученные от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group TGKB",
+     "source": {
+      "retrieved_at": "2026-12-21T03:13:19.767122+00:00",
+      "sha256": "aff51a3cd62ecb71093961d7e9adfe477f45cd23d1dec7e72cc163a704d05a17",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1917693"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 17031668
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:7606053324",
+     "method": "чистые денежные потоки, полученные от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group TGKB",
+     "source": {
+      "retrieved_at": "2026-12-26T15:57:23.306795+00:00",
+      "sha256": "b92a7c4fc12662e6aafeaefcc67480323a5501b9d8ae05c6b407392491d59159",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943291"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "cfo": 3145579
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:7606053324",
+     "method": "чистые денежные потоки, полученные от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group TGKB",
+     "source": {
+      "retrieved_at": "2026-12-26T15:57:23.306795+00:00",
+      "sha256": "b92a7c4fc12662e6aafeaefcc67480323a5501b9d8ae05c6b407392491d59159",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943291"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 4197586
+     }
+    }
+   ],
+   "issuer_key": "INN:7606053324",
+   "method": "чистые денежные потоки, полученные от операционной деятельности",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group TGKB",
+   "standard": "IFRS",
+   "values": {
+    "cfo": "15979661"
    }
   }
  ]
