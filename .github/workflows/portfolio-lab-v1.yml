@@ -22,7 +22,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/env"
           source "$RUNNER_TEMP/env/bin/activate"
           python3 -m pip install 'requests>=2.31,<3'
-          python3 -B -m unittest portfolio_lab.test_lab portfolio_lab.test_multi portfolio_lab.test_sessions -v
+          python3 -B -m unittest portfolio_lab.test_lab portfolio_lab.test_multi portfolio_lab.test_sessions portfolio_lab.test_observe -v
           python3 -B -m portfolio_lab.demo --forward > "$RUNNER_TEMP/forward.json"
           python3 -B -m portfolio_lab.demo > "$RUNNER_TEMP/multi.json"
           python3 -B -m portfolio_lab portfolio_lab/synthetic.json --db "$RUNNER_TEMP/lab.db" > "$RUNNER_TEMP/synthetic.json"

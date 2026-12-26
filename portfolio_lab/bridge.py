@@ -11,7 +11,9 @@ from .sessions import digest
 
 
 def load_cycle(path, symbols, now):
-    if path.suffix == ".zip":
+    if isinstance(path, bytes):
+        raw = path
+    elif path.suffix == ".zip":
         with ZipFile(path) as z:
             name = "current_market_cycle.json"
             if z.namelist().count(name) != 1 or z.getinfo(name).file_size > 16_000_000:

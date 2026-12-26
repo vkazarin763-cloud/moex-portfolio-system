@@ -11,7 +11,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from portfolio_engine.models import Assessment, Direction, Evidence
-from .sessions import digest, transition
+from .sessions import MSK, digest, transition
 from .bridge import check_support
 from .book import START, LIMITS, allocate, correlations, simulate
 
@@ -121,7 +121,10 @@ def prepare(s, assets, now, state):
         rates = [tariff["buy_bps"], tariff["sell_bps"]]
     else:
         return "unverified_tariff", {}, {}, None, None
-    if not all(positive(v) and v <= 100 for v in rates):
+    zero_buy = (type(rates[0]) is int and rates[0] == 0 and tariff
+                and tariff.get("hash") == digest({k:v for k,v in tariff.items()
+                                                if k not in ("verified", "hash")}))
+    if not ((zero_buy or positive(rates[0])) and positive(rates[1]) and max(rates) <= 100):
         return "commission", {}, {}, None, None
     ideas, rejected, lots = [], {}, {}
     if any(not a.get("quote") for a in assets.values()):
@@ -152,6 +155,21 @@ def prepare(s, assets, now, state):
         return "no_eligible_long", {}, rejected, corr, None
     state["lots"] = lots
     return None, weights, rejected, corr, rates
+
+
+def benchmark_clock(assets, observed, now):
+    """No forward sampling. Index must precede even the earliest share mark."""
+    try:
+        mark = parse_time(observed)
+        quotes = [parse_time(a["quote"]["at"]) for a in assets.values()]
+        age = (now-mark).total_seconds()
+        lag = (max(quotes)-mark).total_seconds()
+        if (mark <= min(quotes) <= max(quotes) <= now and 0 <= age <= 180
+                and lag <= 30 and mark.astimezone(MSK).date() == now.astimezone(MSK).date()):
+            return dict(age_s=age, lag_s=lag)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        pass
+    return None
 
 
 def run(path, db, calls=0):
@@ -219,6 +237,7 @@ def run(path, db, calls=0):
                     previous.get("models", {}).get(m), now, rates, s["regime"] == "stress", stamp)
             rows[m]["model_version"] = m + "/3"
         state["identity"] = identity
+        clocks = {}
         returns = dict.fromkeys((*INDICES, "cash"))
         if not isinstance(gate, str):
             state.setdefault("origin", key)
@@ -226,10 +245,12 @@ def run(path, db, calls=0):
             if (isinstance(b, dict) and b.get("at") == s["as_of"] and
                     b.get("source") == ("fixture" if s["mode"] == "synthetic" else "MOEX_ISS") and b.get("unit") == "points"):
                 for i in INDICES:
-                    if positive(b.get(i)) and (s["mode"] == "synthetic" or
-                            (b.get("observed", {}).get(i) and
-                             all(stamp(a["quote"]["at"]).isoformat() == b["observed"][i]
-                                 for a in assets.values()))):
+                    if s["mode"] == "offline":
+                        clock = benchmark_clock(assets, b.get("observed", {}).get(i), now)
+                        if not clock:
+                            continue
+                        clocks[i] = clock
+                    if positive(b.get(i)):
                         if state["origin"] == key:
                             state[i] = b[i]
                         elif state.get(i):
@@ -237,7 +258,7 @@ def run(path, db, calls=0):
             if key != state["origin"]:
                 returns["cash"] = 0
         report = dict(version="paper-lab/3", session=session, initial_rub=100000, mode=s["mode"], as_of=key, start=state.get("origin"),
-                      evidence_sha256=hashlib.sha256(raw).hexdigest(), models=rows, benchmarks=returns,
+                      evidence_sha256=hashlib.sha256(raw).hexdigest(), models=rows, benchmarks=returns, benchmark_clock=clocks,
                       calendar_sha256=identity[3], source_status=s.get("main_cycle", {}).get("status"),
                       source_sha256=s.get("main_cycle", {}).get("sha256"),
                       missing_quotes=sorted(k for k,a in assets.items() if not a.get("quote")),
