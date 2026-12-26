@@ -1,0 +1,65 @@
+name: Portfolio automatic research dispatch
+on:
+  push:
+    branches: [research/portfolio-research-dispatch-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-annual-cash-bridges-v4
+          run-id: 51874430965
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: grid-regional-history
+          run-id: 51890138240
+          github-token: ${{ github.token }}
+          path: grid
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-business-driver-scenarios
+          run-id: 51893252371
+          github-token: ${{ github.token }}
+          path: business
+      - name: End-to-end archived 41-issuer portfolio replay, no order transport
+        run: |
+          echo "29808f46efbb08a358cdb1485eb2be972a673bf47ff1ad8d75c985997eca9c6c  evidence/held-evidence-ledger-reviewed.json" | sha256sum -c -
+          echo "7ef8b88db5ea17d6a5ff68ab3762f2c89886a9997b3f3644b4084d5ad2d9fabf  evidence/held-valuation-research.json" | sha256sum -c -
+          echo "e31a8efac23c4bbc0c1ee510e7621fb324ba545e6d448c21ca06afa7195bc1ea  business/business-driver-scenarios.json" | sha256sum -c -
+          args=(--ledger evidence/held-evidence-ledger-reviewed.json --thesis evidence/held-thesis-audit.json --valuation evidence/held-valuation-research.json --monitor evidence/held-thesis-change-monitor.json --grid grid/grid-regional-history.json --business business/business-driver-scenarios.json)
+          python -m portfolio_engine.fundamentals.portfolio_research_dispatch "${args[@]}" --output portfolio-research-dispatch.json
+          python -m portfolio_engine.fundamentals.portfolio_research_dispatch "${args[@]}" --previous portfolio-research-dispatch.json --output portfolio-research-dispatch-replay.json
+          python - <<'PY2'
+          import json
+          first=json.load(open('portfolio-research-dispatch.json'));second=json.load(open('portfolio-research-dispatch-replay.json'))
+          s=first['summary']
+          assert s['issuers']==s['routed']==41 and s['individual_profile_count']==5 and s['individual_evidence_available']==5
+          assert s['selected']==s['dispatched_today']==5 and s['verified_valuations']==0
+          assert second['summary']['selected']==0 and second['summary']['dispatched_today']==5
+          assert all(not x['execution_allowed'] and not x['eligible'] for r in (first,second) for x in r['rows'])
+          assert all(x['same_pending_work'] for x in second['rows'])
+          print('VERIFIED 41 ROUTES, 5 INDIVIDUAL PROFILES, BOUNDED 5 TASKS, ZERO DUPLICATE DISPATCHES')
+          print('SELECTED',[(x['tickers'],x['action']) for x in first['rows'] if x['dispatch_status']=='selected_for_research'])
+          PY2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-research-dispatch
+          path: |
+            portfolio-research-dispatch.json
+            portfolio-research-dispatch-replay.json
+          retention-days: 7
