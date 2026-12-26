@@ -1,0 +1,42 @@
+[
+  {
+    "key": "fy",
+    "url": "https://www.e-disclosure.ru/portal/event.aspx?eventid=vPzcbRgWtEuiZdbBpLpPAg-B-B",
+    "published": "20.01.2026 09:50",
+    "basis": "ПАО Сбербанк по РПБУ за 12 месяцев 2025 года",
+    "columns": "12М 2025 (без учета СПОД) декабрь 2025 (без учета СПОД)",
+    "unit": "млрд руб.",
+    "profit": "Чистая прибыль 1 694,2 125,9 8,4% 7,1%",
+    "observed": "2026-12-26T09:19:25Z"
+  },
+  {
+    "key": "sep",
+    "url": "https://e-disclosure.ru/portal/event.aspx?EventId=hMBdXAM3lEyQA6bf7CazAw-B-B",
+    "published": "09.10.2026 09:50",
+    "basis": "ПАО Сбербанк по РПБУ за девять месяцев 2026 года",
+    "columns": "9М 2026 сентябрь 2026",
+    "unit": "млрд руб.",
+    "profit": "Чистая прибыль 1 501,2 168,5 18,2% 12,1%",
+    "observed": "2026-12-26T09:19:25Z"
+  },
+  {
+    "key": "oct",
+    "url": "https://www.e-disclosure.ru/portal/event.aspx?eventid=wmhgYaonPki6ALAZnYNibg-B-B",
+    "published": "11.11.2026 09:50",
+    "basis": "ПАО Сбербанк по РПБУ за десять месяцев 2026 года",
+    "columns": "10М 2026 октябрь 2026",
+    "unit": "млрд руб.",
+    "profit": "Чистая прибыль 1 669,7 168,5 17,6% 12,6%",
+    "observed": "2026-12-26T09:19:25Z"
+  },
+  {
+    "key": "nov",
+    "url": "https://www.e-disclosure.ru/portal/event.aspx?EventId=aUUX0NgN2kO3dBzbmoyLOw-B-B",
+    "published": "09.12.2026 09:50",
+    "basis": "ПАО Сбербанк по РПБУ за одиннадцать месяцев 2026 года",
+    "columns": "11М 2026 ноябрь 2026",
+    "unit": "млрд руб.",
+    "profit": "Чистая прибыль 1 836,6 166,9 17,1% 12,2%",
+    "observed": "2026-12-26T09:19:25Z"
+  }
+]

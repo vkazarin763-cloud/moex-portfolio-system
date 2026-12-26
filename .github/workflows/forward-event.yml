@@ -14,11 +14,18 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          sha256sum research/forward/nvtk.json
+          sha256sum research/forward/*.json
+          python3 -m unittest discover -s tests -p test_forward_event.py -v
+          python3 -m portfolio_engine.fundamentals.sber_disclosure nowcast.json --offline
+          python3 -m portfolio_engine.paper.forward_event observation
+          python3 -m portfolio_engine.paper.forward_event observation
+          test "$(find observation -name registration.json | wc -l)" = 1
           python3 -m portfolio_engine.fundamentals.sber_disclosure sber.json
       - uses: actions/upload-artifact@v4
         with:
           name: forward-observation
           path: |
             sber.json
+            nowcast.json
+            observation
             research/forward

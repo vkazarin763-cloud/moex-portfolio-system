@@ -113,18 +113,50 @@ def build(rows, cutoff):
                 FY_nowcast={k:str(v+ytd) for k,v in dec.items()})
 
 
+PDF = "https://www.sberbank.com/common/img/uploaded/files/info/2026_rsbu/year/ras_for_11months2026_hue38jri_ru.pdf"
+ROOT = Path(__file__).resolve().parents[2]/"research/forward"
+
+
+def pdf_status():
+    # Availability only. A financial statement cannot silently replace a condensed release.
+    try:
+        with urllib.request.build_opener(NoRedirect()).open(PDF, timeout=10) as r:
+            if r.status == 200 and r.geturl() == PDF and r.read(5) == b"%PDF-":
+                return "pdf_header_only"
+            return "unexpected_response"
+    except OSError as exc:
+        return type(getattr(exc, "reason", exc)).__name__
+
+
+def reviewed():
+    rows = []
+    for item in strict_json((ROOT/"sber-excerpts.json").read_bytes()):
+        k = item["key"]
+        raw = " ".join(item[field] for field in ("published","basis","columns","unit","profit")).encode()
+        rows.append(dict(key=k, url=item["url"], retrieved=item["observed"],
+                         status="validated", excerpt_sha256=hashlib.sha256(raw).hexdigest(),
+                         facts=parse(k, raw, item["observed"])))
+    record = build(rows, "2026-12-26T09:19:40Z")
+    return dict(record, provenance="reviewed_public_web_excerpts_only", raw_original_verified=False)
+
+
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument("output", type=Path)
+    cli.add_argument("--offline", action="store_true")
     args = cli.parse_args()
+    model = reviewed()
+    print("excerpt model", digest(model), model["december_nowcast"], model["FY_nowcast"])
+    if args.offline:
+        atomic_new(args.output, model)
+        return
     rows = [inspect(k) for k in URLS]
     for row in rows:
         print(row)
-    atomic_new(args.output, rows)
-    if all(r["status"] == "validated" for r in rows):
-        record = build(rows, datetime.now(timezone.utc).isoformat())
-        print("canonical", canonical(record))
-        print("bytes", len(canonical(record).encode()), digest(record))
+    pdf = pdf_status()
+    print("PDF", pdf)
+    atomic_new(args.output, dict(documents=rows, pdf_header_check=pdf,
+                                 original_documents_validated=sum(r["status"]=="validated" for r in rows)))
 
 
 if __name__ == "__main__":
