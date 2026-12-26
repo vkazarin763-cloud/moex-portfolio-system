@@ -74,3 +74,14 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual(r['evidence_as_of'],DAY)
         self.assertEqual(r['as_of'],'2026-12-27')
         with self.assertRaises(ValueError):d.build(*fixture(),review_day=date(2026,12,25))
+    def test_known_redaction_waits_for_new_primary(self):
+        f=fixture();l,lh,t,th,v,vh,_=f
+        r=next(x for x in l['rows'] if x['tickers']==['UPRO'])
+        r['primary_numeric']=False;r['evidence']=[]
+        tr=next(x for x in t['rows'] if x['ticker']=='UPRO')
+        tr.update(primary_numeric=False,historical_observations=[])
+        monitor=m.build(m.current_snapshot(l,t,None,lh,th,None),DAY+'T12:00:00+00:00')
+        out=d.build(l,lh,t,th,v,vh,monitor)
+        u=next(x for x in out['rows'] if x['tickers']==['UPRO'])
+        self.assertEqual(u['dispatch_status'],'waiting_for_source')
+        self.assertNotIn(u['issuer'],out['selected_issuer_ids'])

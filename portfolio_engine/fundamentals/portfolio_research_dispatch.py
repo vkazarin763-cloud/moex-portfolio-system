@@ -30,6 +30,7 @@ INDIVIDUAL={
 FINANCIAL={'bank_or_bank_group','financial_or_holding'}
 COMPARATIVE_OPERATING=('revenue','operating_profit','owner_profit','group_profit','parent_profit','cfo')
 COMPARATIVE_FINANCIAL=('owner_profit','group_profit','parent_profit','owner_equity','net_interest')
+WAIT_SCOPE={'verify_auditor_qualification_and_perimeter','review_missing_or_qualified','historical_scope_limited','reporting_basis_or_disclosure_limited'}
 STRUCTURAL={'post_reporting_acquisition_and_share_issue_requires_pro_forma','held_preferred_share_class_requires_separate_model',
             'multiple_held_share_classes_require_separate_models','verify_auditor_qualification_and_perimeter',
             'sector_metric_mismatch','sector_cash_definition_needs_review','review_missing_or_qualified',
@@ -158,7 +159,15 @@ def build(ledger,lh,thesis,th,valuation,vh,monitor,*,grid=None,business=None,pre
             new_fin=sorted(set(new_fin)|set(last['pending_financial_changes']))
             news=sorted(set(news)|set(last['pending_news_leads']))[:64]
         source_missing=not (r['effective_period_current'] and r['primary_numeric'])
-        if source_missing:priority=0;action='recover_or_reconcile_primary_report'
+        # Known redacted statements and already-modeled qualified scopes need
+        # new primary evidence, not repeated parsing of the same source.
+        no_new_information=not (new_fin or news or negative_cues)
+        known_redacted=(issuer=='INN:8602067092' and 'UPRO' in r['tickers'] and source_missing)
+        modeled_scope_wait=(individual and (profile or (r['effective_period'] and r['effective_period']<='2026-09-30'))
+                            and structural and set(structural)<=WAIT_SCOPE)
+        waiting=bool(no_new_information and (known_redacted or modeled_scope_wait))
+        if waiting:priority=6;action='wait_for_new_primary_or_regulatory_disclosure'
+        elif source_missing:priority=0;action='recover_or_reconcile_primary_report'
         elif structural:priority=1;action='resolve_scope_share_class_or_structural_event'
         elif negative_cues:priority=2;action='review_reported_comparative_change'
         elif new_fin:priority=2;action='review_changed_source_or_reporting_scope'
@@ -169,7 +178,7 @@ def build(ledger,lh,thesis,th,valuation,vh,monitor,*,grid=None,business=None,pre
         fingerprint=hashed(dict(source_signature=signature,lifecycle=lifecycle,action=action,news=news,financial_changes=new_fin))
         previous_same=bool(last and last['fingerprint']==fingerprint)
         dispatched=last.get('last_dispatched_day') if previous_same else None
-        eligible_for_review=not dispatched or (cutoff-date.fromisoformat(dispatched)).days>=COOLDOWN_DAYS
+        eligible_for_review=not waiting and (not dispatched or (cutoff-date.fromisoformat(dispatched)).days>=COOLDOWN_DAYS)
         item=dict(issuer=issuer,tickers=r['tickers'],sector_candidate=r['route_candidate'],valuation_research_model=v['model'],
                   individual_profile=individual,profile_status=profile or ('profile_evidence_not_supplied' if individual else 'sector_template_only'),
                   gross_mark_rub=r['gross_mark_rub'],gross_weight_pct=str((number(r['gross_mark_rub'])*100/total).quantize(D('.001'))),
@@ -179,7 +188,7 @@ def build(ledger,lh,thesis,th,valuation,vh,monitor,*,grid=None,business=None,pre
                   new_or_pending_financial_changes=new_fin,new_or_pending_headline_id_count=len(news),
                   sector_driver_requirements=v['sector_driver_requirements'],reviewed_confirmation_requirements=v['reviewed_confirmation_requirements'],
                   review_fingerprint=fingerprint,same_pending_work=previous_same,last_dispatched_day=dispatched,
-                  eligible_for_research_dispatch=eligible_for_review,dispatch_status='pending_cooldown' if not eligible_for_review else 'queued',
+                  eligible_for_research_dispatch=eligible_for_review,dispatch_status='waiting_for_source' if waiting else 'pending_cooldown' if not eligible_for_review else 'queued',
                   approved=False,eligible=False,execution_allowed=False,verified_fair_value_rub=None)
         rows.append(item)
         tasks[issuer]=dict(lifecycle=lifecycle,source_signature=signature,fingerprint=fingerprint,pending_financial_changes=new_fin,pending_news_leads=news,last_dispatched_day=dispatched)
@@ -199,10 +208,11 @@ def build(ledger,lh,thesis,th,valuation,vh,monitor,*,grid=None,business=None,pre
                 summary=dict(issuers=len(rows),routed=sum(x['sector_candidate'] is not None for x in rows),individual_profile_count=sum(x['individual_profile'] is not None for x in rows),
                              individual_evidence_available=sum(x['profile_status'] in ('historical_grid_book_verified','conditional_business_scenarios_available') for x in rows),
                              comparative_cue_issuers=sum(bool(x['reported_comparative_cues']) for x in rows),selected=len(selected),
-                             dispatched_today=state['daily_dispatched'],pending=len(rows)-len(selected),actions=dict(Counter(x['action'] for x in rows)),verified_valuations=0),
+                             dispatched_today=state['daily_dispatched'],pending=len(rows)-len(selected),waiting_for_new_disclosure=sum(x['dispatch_status']=='waiting_for_source' for x in rows),actions=dict(Counter(x['action'] for x in rows)),verified_valuations=0),
                 limitations=['operational work priority only, no signals or orders; selected is not completed',
                  'reported same-statement pairs are comparison cues, not independently normalized changes; source changes and headline matches are not verified economic events',
                  'sector profile and individual evidence are diagnostic only; unresolved work persists until evidence signature changes or cooldown permits another review',
+                 'already modeled or explicitly redacted scopes wait for a new primary source unless a new review cue appears',
                  'no trade execution, no real account access, no API or LLM usage in this dispatcher'])
 
 def main():
