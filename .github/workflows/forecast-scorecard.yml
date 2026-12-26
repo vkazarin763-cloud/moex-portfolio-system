@@ -1,0 +1,20 @@
+name: Forecast scorecard
+on:
+  push:
+    branches: [research/portfolio-predictive-ai-v2]
+    paths: ['portfolio_engine/fundamentals/forecast_scorecard.py', 'portfolio_engine/paper/iss_schema_check.py', 'tests/test_scorecard.py', 'research/scorecard/**', '.github/workflows/forecast-scorecard.yml']
+permissions:
+  contents: read
+jobs:
+  scorecard:
+    timeout-minutes: 4
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m portfolio_engine.paper.iss_schema_check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scorecard
+          path: schema.json
