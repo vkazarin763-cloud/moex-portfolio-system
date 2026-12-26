@@ -1,0 +1,44 @@
+name: Portfolio regime stress offline diagnostic
+on:
+  push:
+    branches: [research/portfolio-market-regime-stress-v1]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m unittest -v market_regime.test_model market_regime.test_multigroup
+          python3 -m unittest discover -s tests -p test_portfolio_regime_stress.py -v
+      - name: Synthetic CLI fixture
+        run: |
+          python3 - <<'PY'
+          import json
+          from market_regime.test_multigroup import NOW, sample
+          from market_regime.multigroup import classify_all
+          from pathlib import Path
+          Path("regime.synthetic.json").write_text(json.dumps(classify_all(sample(), NOW)))
+          Path("exposures.synthetic.json").write_text(json.dumps([
+            {"id":"synthetic_a","group":"equities","sensitivity_pct_nav":40},
+            {"id":"synthetic_b","group":"metals","sensitivity_pct_nav":10},
+            {"id":"synthetic_c","group":"energy","sensitivity_pct_nav":-15},
+            {"id":"synthetic_d","group":"fx","sensitivity_pct_nav":5}
+          ]))
+          PY
+          python3 -m portfolio_engine.fundamentals.regime_stress --regime regime.synthetic.json --exposures exposures.synthetic.json --decision-at 2026-12-24T14:15:00+03:00 > report.synthetic.json
+          python3 - <<'PY'
+          import json
+          p=json.load(open("report.synthetic.json"))
+          assert p["combined_status"]=="DIVERGENT" and p["static_scenario_pnl_pct_nav"]["broad_down"]==-2 and p["weight_changes"] is False
+          print(json.dumps(p, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-market-regime-synthetic-report
+          path: report.synthetic.json
+          if-no-files-found: error
