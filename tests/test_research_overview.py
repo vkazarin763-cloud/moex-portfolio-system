@@ -82,3 +82,13 @@ class Overview(unittest.TestCase):
             result=o.overview(root,now=now)
             self.assertEqual(result["scorecard"]["scored"],1)
             self.assertEqual(result["scorecard"]["original_head"],o.sc.MANIFEST_PIN)
+
+    def test_refresh_does_not_rewrite(self):
+        def unavailable(key):
+            return dict(key=key,status="unavailable",url=o.nv.URLS[key],retrieved="2026-12-26T10:00:00Z")
+        with patch.object(o.nv,"inspect",side_effect=unavailable):
+            refreshed=o.overview(refresh=True)
+        offline=o.overview()
+        self.assertEqual(refreshed["forecasts"],offline["forecasts"])
+        self.assertEqual(refreshed["scorecard"],offline["scorecard"])
+        self.assertEqual(refreshed["sources"]["public_ingest"]["status"]["n9"],"unavailable")

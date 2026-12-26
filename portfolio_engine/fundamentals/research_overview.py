@@ -3,7 +3,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from decimal import Decimal as D
-from hashlib import sha1, sha256
+from hashlib import sha256
 from pathlib import Path
 from statistics import median
 from urllib.parse import urlsplit
@@ -15,7 +15,8 @@ from .forecast_registry import atomic_new, digest, parse_clock, strict_json
 from ..paper.forward_event import registration
 
 X5_COMMIT = "81b2dd106e9fb0fe546ca2abfb73e0ab51bee6ed"
-X5_BLOB = "ccef56df14a1e627565a912908626654615c36ed"
+X5_PIN = "1c0514010899a0eb7eb4c73d2f076d4caea3c29ab3e8aa02754eac8ed1913a4a"
+EXTENDED_PIN = "f40de75cb0c0acf59181a4da9d727a3c6d2809b74d7a28f074692e4c280177fe"
 X5_REGISTERED = "2026-12-26T09:42:42Z"
 EX_PIN = "b8df3ac89f2fd8c06892ded1a9bc24c37d4cbdc8b614ab687d213135ea8154d4"
 ROOT = Path(__file__).resolve().parents[2]/"research/overview"
@@ -50,7 +51,8 @@ def compute(packet):
     if D(packet["baselines"]["seasonal"]) != current+residual:
         raise ValueError("seasonal baseline")
     growth = 100*(D(packet["base"])/fy-1)
-    return dict(growth_pct=str(growth.quantize(D("0.001"))),
+    return dict(registered=X5_REGISTERED,q4_prior_mln=packet["q4_prior"],
+                method=packet["method"],growth_pct=str(growth.quantize(D("0.001"))),
                 difference_vs_approx_guidance_pp=str((growth-D(third["growth_approx_pct"])).quantize(D("0.001"))),
                 market_consensus=None,
                 guidance_history=dict(march=march["published"],october=third["published"],
@@ -61,7 +63,7 @@ def compute(packet):
 
 def extension():
     raw = (ROOT/"x5-fy26.json").read_bytes()
-    if sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest() != X5_BLOB:
+    if sha256(raw).hexdigest() != X5_PIN:
         raise ValueError("X5 git blob changed")
     packet = strict_json(raw)
     comparison = compute(packet)
@@ -116,6 +118,8 @@ def overview(folder=None, refresh=False, now=None, expected_head=None):
     old = sc.manifest()
     x, comparison = extension()
     combined = unique([*old.values(),x])
+    if digest(combined) != EXTENDED_PIN:
+        raise ValueError("extended manifest drift")
     if any(parse_clock(r["registered"]) > now for r in combined.values()):
         raise ValueError("future registration")
     if folder is not None and not folder.is_dir():
@@ -127,6 +131,8 @@ def overview(folder=None, refresh=False, now=None, expected_head=None):
     results = {r["key"]:r["score"] for r in previous}
     if folder is not None and (folder/"x5"/"first.json").exists():
         actual = strict_json((folder/"x5"/"first.json").read_bytes())
+        if actual["url"] in {s["url"] for s in strict_json((ROOT/"x5-fy26.json").read_bytes())["sources"]}:
+            raise ValueError("anchor reused as actual")
         raw = sc.document(folder/"documents"/sc.sha256_path(actual["sha256"]))
         results[digest(x["target"])] = score_x5(x,actual,raw,now)
     expectations = ex.report()
@@ -141,7 +147,7 @@ def overview(folder=None, refresh=False, now=None, expected_head=None):
         if internal is not None and D(internal) != D(row["base"]):
             raise ValueError("inconsistent model vintages")
         mgmt = channels.get("management",{}).get("value")
-        forecasts.append(dict(id=key,source=row["source"],target=t,kind=row["kind"],
+        forecasts.append(dict(id=key,source=row["source"],target=t,kind=row["kind"],registered=row["registered"],
                               base=row["base"],bounds=[row["low"],row["high"]],naive=row["baselines"],
                               status="scored" if key in results else "pending",score=results.get(key),
                               consensus=channels.get("consensus",{}).get("value"),
@@ -150,6 +156,7 @@ def overview(folder=None, refresh=False, now=None, expected_head=None):
     if SECONDARY["parent"] != event["registration_sha256"]:
         raise ValueError("unmatched external registration")
     return dict(version=1, research_only=True,trading=False,
+                registered_commits={**{k:v[0] for k,v in sc.SOURCES.items()},"X5":X5_COMMIT},
                 input_mode="journal_replay" if folder is not None else "frozen_registrations_only",
                 pins=dict(sc.PINS,X5=x["pin"],expectations=EX_PIN),
                 scorecard=dict(original_pin=sc.MANIFEST_PIN,original_head=base["head"],
@@ -163,7 +170,9 @@ def overview(folder=None, refresh=False, now=None, expected_head=None):
                     surprise_status="blocked_missing_matched_consensus",
                     guidance=[dict(ticker=i["target"]["ticker"],metric=i["target"]["metric"],
                                    status=i["channels"]["management"]["status"],
-                                   value=i["channels"]["management"]["value"],unit=i["target"]["unit"])
+                                   value=i["channels"]["management"]["value"],unit=i["target"]["unit"],
+                                   approximate=i["channels"]["management"]["value"] is not None,
+                                   period="FY2026",scope=i["target"]["scope"])
                               for i in states.values() if i["target"]["ticker"] in ("YDEX","X5")]),
                 sources=dict(public_ingest=check_sources(refresh),SBER="web_excerpts_only_HTTP403_CI",
                              DOMRF="pinned_web_review",X5_extension="issuer_web_review_no_raw_hash",
