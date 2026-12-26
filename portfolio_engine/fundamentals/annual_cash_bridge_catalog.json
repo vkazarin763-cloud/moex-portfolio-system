@@ -1440,5 +1440,221 @@
       "reported CFO includes paid/received interest; acquisitions and lease principal separately disclosed; acquisition/perimeter change not normalized",
       "no independently verified forecast or valuation"
     ]
+  },
+  {
+    "reviewed": "2026-12-26",
+    "basis": "cash_rows_only",
+    "scale": 3,
+    "ticker": "VSEH",
+    "issuer": "INN:3300010559",
+    "cell_rows": false,
+    "id": "VSEH-FY",
+    "period": "2025-12-31",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1918031",
+    "raw_sha256": "e42d78e3beae041d507d90d45946df9bd24d8b559aac00a51128438283ea1e2d",
+    "pdf_sha256": "9d38b933f9005bcf48c9e2f033568eb298876a79b2022924de76cc108cab8c21",
+    "identity_pages": [
+      1,
+      9
+    ],
+    "identity": [
+      "ПАО «ВИ.РУ»",
+      "консолидированная финансовая отчетность",
+      "31 декабря 2025"
+    ],
+    "fields": {
+      "cfo": [
+        9,
+        "Чистый поток денежных средств от",
+        "операционной деятельности"
+      ],
+      "purchases": [
+        9,
+        "Приобретение основных средств и",
+        "нематериальных активов"
+      ],
+      "interest_paid": [
+        9,
+        "Проценты уплаченные"
+      ],
+      "inventory_change": [
+        9,
+        "Запасы"
+      ],
+      "receivables_change": [
+        9,
+        "Торговая и прочая дебиторская",
+        "задолженность и прочие активы"
+      ],
+      "payables_change": [
+        9,
+        "Торговая и прочая кредиторская",
+        "договорам"
+      ]
+    },
+    "limitations": [
+      "FY interest received was reclassified to investing; reported CFO comparatives follow new presentation; paid interest is already in CFO.",
+      "Working capital sensitivity subtracts three reported signed movements, not normalized FCFF.",
+      "FY lease principal includes sale-and-leaseback financing obligations, interim heading lease only: do not combine mechanically."
+    ],
+    "key": "fy/INN:3300010559/2025/1918031"
+  },
+  {
+    "reviewed": "2026-12-26",
+    "basis": "cash_rows_only",
+    "scale": 3,
+    "ticker": "VSEH",
+    "issuer": "INN:3300010559",
+    "cell_rows": false,
+    "id": "VSEH-Q",
+    "period": "2026-09-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950475",
+    "raw_sha256": "d2ed8ead4ac5f30f2e4d18f03d3c6c1b2667fd02fde017b44317715fed22acf4",
+    "pdf_sha256": "57d9335e0b5abc6124cecb880c9f513276a22b5054090dac0cb00595ba61cca4",
+    "identity_pages": [
+      1,
+      5
+    ],
+    "identity": [
+      "ПАО «ВИ.РУ»",
+      "консолидированная финансовая отчетность",
+      "30 сентября 2026"
+    ],
+    "fields": {
+      "cfo": [
+        5,
+        "Чистый поток денежных средств от",
+        "операционной деятельности"
+      ],
+      "purchases": [
+        5,
+        "Приобретение основных средств и",
+        "нематериальных активов"
+      ],
+      "interest_paid": [
+        5,
+        "Проценты уплаченные"
+      ],
+      "inventory_change": [
+        5,
+        "Запасы"
+      ],
+      "receivables_change": [
+        5,
+        "Торговая и прочая дебиторская",
+        "задолженность и прочие активы"
+      ],
+      "payables_change": [
+        5,
+        "Торговая и прочая кредиторская",
+        "договорам"
+      ]
+    },
+    "limitations": [
+      "FY interest received was reclassified to investing; reported CFO comparatives follow new presentation; paid interest is already in CFO.",
+      "Working capital sensitivity subtracts three reported signed movements, not normalized FCFF.",
+      "FY lease principal includes sale-and-leaseback financing obligations, interim heading lease only: do not combine mechanically."
+    ],
+    "fresh_catalog_source": true
+  },
+  {
+    "reviewed": "2026-12-26",
+    "basis": "cash_rows_only",
+    "scale": 3,
+    "ticker": "HNFG",
+    "issuer": "INN:5047265516",
+    "id": "HNFG-FY",
+    "period": "2025-12-31",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923811",
+    "raw_sha256": "8d47252c95f14a39a8d285cb878aa56653b862fcb9088f566ebe94efb4e2e3c7",
+    "pdf_sha256": "cc06faecf1d3a908057f9377410a18118648944a4d0c211ff28e822c6657ec58",
+    "identity_pages": [
+      1,
+      10
+    ],
+    "identity": [
+      "ХЭНДЕРСОН ФЭШН ГРУПП",
+      "консолидированный отчет",
+      "31 декабря 2025"
+    ],
+    "fields": {
+      "cfo": [
+        10,
+        "Чистое поступление денежных средств по",
+        "операционной деятельности"
+      ],
+      "ppe": [
+        10,
+        "Приобретение основных средств"
+      ],
+      "intangibles": [
+        10,
+        "Приобретение нематериальных активов"
+      ],
+      "interest_paid": [
+        10,
+        "Проценты уплаченные"
+      ],
+      "lease_principal": [
+        10,
+        "Платежи в счет основной суммы обязательств по аренде"
+      ]
+    },
+    "limitations": [
+      "Interest paid already deducted within operating cash flow.",
+      "Lease principal separate; distribution-center expansion and other working capital changes not normalized. Historical only."
+    ],
+    "direct_source": true,
+    "listing": "https://www.e-disclosure.ru/portal/files.aspx?id=38967&type=4",
+    "posted": "2026-04-28"
+  },
+  {
+    "reviewed": "2026-12-26",
+    "basis": "cash_rows_only",
+    "scale": 3,
+    "ticker": "HNFG",
+    "issuer": "INN:5047265516",
+    "id": "HNFG-Q",
+    "period": "2026-06-30",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942980",
+    "raw_sha256": "6aed5b71b44eb80d14a9ab1cfb61f339635dee280ca5b1cc2f96695181ed0917",
+    "pdf_sha256": "90450b472a7169edf865188a161d4dd4e9eb5b892e4defba2bc67b53e7fcf82a",
+    "identity_pages": [
+      1,
+      7
+    ],
+    "identity": [
+      "ХЭНДЕРСОН ФЭШН ГРУПП",
+      "консолидированный отчет",
+      "30 июня 2026"
+    ],
+    "fields": {
+      "cfo": [
+        7,
+        "Чистое поступление денежных средств по операционной",
+        "деятельности"
+      ],
+      "ppe": [
+        7,
+        "Приобретение основных средств"
+      ],
+      "intangibles": [
+        7,
+        "Приобретение нематериальных активов"
+      ],
+      "interest_paid": [
+        7,
+        "Проценты уплаченные"
+      ],
+      "lease_principal": [
+        7,
+        "Платежи в счет основной суммы обязательств по аренде"
+      ]
+    },
+    "limitations": [
+      "Interest paid already deducted within operating cash flow.",
+      "Lease principal separate; distribution-center expansion and other working capital changes not normalized. Historical only."
+    ],
+    "key": "interim/1942980"
   }
 ]

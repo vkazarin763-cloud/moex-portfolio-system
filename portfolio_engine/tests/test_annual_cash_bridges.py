@@ -77,3 +77,23 @@ class AnnualCashBridgeTest(unittest.TestCase):
         x=derived(dict(cfo=[D(20),D(10)],ppe=[D(-5),D(-3)],intangibles=[D(-2),D(-1)],creation_intangibles=[D(-2),D(-1)],acquisitions=[D(-3),D(-2)]))
         self.assertEqual(x['purchases'],[D(-9),D(-5)])
         self.assertEqual(x['cfo_less_purchases_and_acquisitions'],[D(8),D(3)])
+
+    def test_working_capital_sensitivity_not_a_forecast(self):
+        f=derived(dict(cfo=[D(20),D(10)],purchases=[D(-5),D(-3)],
+          inventory_change=[D(-2),D(1)],receivables_change=[D(-3),D(2)],payables_change=[D(8),D(1)]))
+        self.assertEqual(f['cfo_less_purchases_ex_three_working_capital_changes'],[D(12),D(3)])
+        del f['inventory_change']
+        f.pop('cfo_less_purchases_ex_three_working_capital_changes')
+        self.assertNotIn('cfo_less_purchases_ex_three_working_capital_changes',derived(f))
+
+    def test_hnfg_fy_listing_publication_and_conflict(self):
+        s=next(x for x in json.loads(CATALOG.read_text()) if x['id']=='HNFG-FY')
+        cutoff=date(2026,12,26)
+        source_check(s,{'progress':{}},cutoff)
+        with self.assertRaisesRegex(ValueError,'future review'):
+            source_check(s,{'progress':{}},date(2026,12,25))
+        with self.assertRaisesRegex(ValueError,'publication date'):
+            source_check(dict(s,posted='2026-12-27'),{'progress':{}},cutoff)
+        state={'progress':{'conflict':dict(issuer=s['issuer'],year=2025,months=12,source={'sha256':'0'*64},pdf_sha256='0'*64)}}
+        with self.assertRaisesRegex(ValueError,'conflicting archived revision'):
+            source_check(s,state,cutoff)

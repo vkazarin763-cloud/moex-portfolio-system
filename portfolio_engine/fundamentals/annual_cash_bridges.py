@@ -54,6 +54,14 @@ def extract(raw,s,data):
             marker='от инвестиционной деятельности'
             if text.count(marker)!=1:raise ValueError('ambiguous operational cashflow section')
             text=text.split(marker,1)[0]
+        if s['ticker']=='VSEH' and k=='payables_change':
+            lines=text.splitlines()
+            hits=[i for i in range(len(lines)-2)
+                  if normalized(lines[i])=='торговая и прочая кредиторская'
+                  and normalized(lines[i+1])=='задолженность и обязательства по'
+                  and normalized(re.split(r'\s{2,}',lines[i+2].strip())[0])=='договорам']
+            if len(hits)!=1:raise ValueError('working capital payable row')
+            text='\n'.join((lines[hits[0]],lines[hits[0]+2]))
         if s['ticker']=='ENPG' and s['period']=='2025-12-31' and k=='financing_interest':
             if 'проценты уплаченные, в т.ч. зачет с поступлениями по процентной составляющей кросс-валютных процентных свопов' not in normalized(text):raise ValueError('interest swap row mismatch')
         if s.get('cell_rows'):
@@ -100,6 +108,10 @@ def source_check(s,state,cutoff):
         existing=[x for x in state['progress'].values() if (x.get('issuer'),x.get('year'),x.get('months'))==(s['issuer'],period.year,period.month)]
         if existing and not any(x.get('source',{}).get('sha256')==s['raw_sha256'] and x.get('pdf_sha256')==s['pdf_sha256'] for x in existing):raise ValueError('conflicting archived revision')
     elif not s.get('direct_source'):raise ValueError('missing archive or direct issuer source')
+    elif s.get('listing'):
+        if not period<=date.fromisoformat(s['posted'])<=cutoff:raise ValueError('direct source publication date')
+        existing=[x for x in state['progress'].values() if (x.get('issuer'),x.get('year'),x.get('months'))==(s['issuer'],period.year,period.month)]
+        if existing and not any(x.get('source',{}).get('sha256')==s['raw_sha256'] and x.get('pdf_sha256')==s['pdf_sha256'] for x in existing):raise ValueError('conflicting archived revision')
     if period.month!=12:
         if not 0<=(cutoff-period).days<=210:raise ValueError('stale period')
         if any(v.get('issuer')==s['issuer'] and type(v.get('year')) is int and type(v.get('months')) is int and (v['year'],v['months'])>(period.year,period.month) for v in state['progress'].values()):raise ValueError('newer archive report')
@@ -121,6 +133,8 @@ def derived(fields):
     if 'construction_principal' in r:r['cfo_less_purchases_and_construction_principal']=[a+b for a,b in zip(r['cfo_less_purchases'],r['construction_principal'])]
     if all(k in r for k in ('long_term_advances_received','short_term_advances_received')):
         r['cfo_less_purchases_ex_customer_advance_changes']=[a-b-c for a,b,c in zip(r['cfo_less_purchases'],r['long_term_advances_received'],r['short_term_advances_received'])]
+    if {'inventory_change','receivables_change','payables_change'}<=r.keys():
+        r['cfo_less_purchases_ex_three_working_capital_changes']=[a-b-c-d for a,b,c,d in zip(r['cfo_less_purchases'],r['inventory_change'],r['receivables_change'],r['payables_change'])]
     return r
 
 def roll(annual,current,annual_currency='RUB',current_currency='RUB'):
