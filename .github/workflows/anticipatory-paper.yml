@@ -1,0 +1,31 @@
+name: Anticipatory paper V1
+on:
+  push:
+    branches: [research/portfolio-anticipatory-analyst-v1]
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m unittest discover -s tests -p test_anticipatory.py -v
+          python3 -m portfolio_engine.paper.anticipatory --output archive.json
+          python3 -m portfolio_engine.paper.anticipatory --synthetic --output synthetic.json
+          if python3 -m portfolio_engine.paper.anticipatory --output archive.json; then exit 1; fi
+          python3 - <<'PY'
+          import json
+          r=json.load(open('archive.json'))
+          assert not r['synthetic'] and r['shadow']==r['control']
+          assert 'missing_consensus_bp' in r['blockers'] and r['surprise_bp'] is None
+          assert json.load(open('synthetic.json'))['shadow']['delta_bp']==50
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-anticipatory-v1
+          path: |
+            archive.json
+            synthetic.json
