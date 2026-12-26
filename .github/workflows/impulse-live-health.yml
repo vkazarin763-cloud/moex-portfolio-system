@@ -1,0 +1,20 @@
+name: Impulse observation health tests
+on:
+  push:
+    branches: [research/impulse-live-health-v1]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          export PYTHONPATH="$PWD/impulse_hunter:$PWD"
+          python3 -m compileall -q impulse_hunter
+          python3 -m unittest impulse_hunter.test_ws_book_bridge impulse_hunter.test_ws_transport impulse_hunter.test_ws_book_adapter impulse_hunter.test_ws_quote_adapter impulse_hunter.test_live_health
+          python3 -m impulse_hunter.detector
+          python3 -m impulse_hunter.paper_coordinator
