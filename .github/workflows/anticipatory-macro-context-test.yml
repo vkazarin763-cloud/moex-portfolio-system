@@ -1,0 +1,51 @@
+name: Anticipatory public macro context
+on:
+  push:
+    branches: [research/portfolio-anticipatory-analyst-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - run: python -m unittest discover -s tests -p test_anticipatory.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-annual-cash-bridges-v4
+          run-id: 51874430965
+          github-token: ${{ github.token }}
+          path: evidence
+      - name: Confirm exact public survey and calendar, route archived 41-issuer book
+        run: |
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          echo "29808f46efbb08a358cdb1485eb2be972a673bf47ff1ad8d75c985997eca9c6c  evidence/held-evidence-ledger-reviewed.json" | sha256sum -c -
+          curl -fLsS --retry 1 --max-time 35 'https://www.cbr.ru/content/document/file/193892/survey_pdf.pdf' -o survey.pdf
+          curl -fLsS --retry 1 --max-time 35 'https://www.cbr.ru/press/PR?file=18122026_133000key.htm' -o calendar.html
+          python -m portfolio_engine.fundamentals.anticipatory_macro_context --ledger evidence/held-evidence-ledger-reviewed.json --survey survey.pdf --calendar calendar.html --as-of 2026-12-26 --output anticipatory-macro-context.json
+          python - <<'PY2'
+          import json
+          r=json.load(open('anticipatory-macro-context.json'))
+          s=r['summary']
+          assert s['issuers']==s['routed']==41 and s['event_specific_consensus_verified']==s['proposed_weight_changes']==0
+          assert r['survey']['metrics']['policy_rate_annual_mean_pct']['change']=='0.700'
+          assert r['sensitivity_per_1bn_rub_repriced_annual_million']=='7.000'
+          assert r['calendar']['events'][1]['day']=='2027-02-12'
+          assert all(x['proposed_weight_change_bp']==0 and not x['execution_allowed'] and not x['eligible'] for x in r['rows'])
+          print('VERIFIED 7 MACRO REVISIONS, 41 ISSUER CONTEXTS, ZERO WEIGHT CHANGES')
+          print('BORROWING SENSITIVITIES',[(x['tickers'],x['borrowing_sensitivity']['gross_reported_borrowings_rub_million']) for x in r['rows'] if x['borrowing_sensitivity']['status']=='conditional_sensitivity_only'])
+          PY2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anticipatory-macro-context
+          path: anticipatory-macro-context.json
+          retention-days: 7

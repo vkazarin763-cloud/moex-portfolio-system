@@ -1,6 +1,6 @@
 import unittest
 
-from portfolio_engine.paper.anticipatory import AS_OF, MEETING, decide, settle, synthetic
+from portfolio_engine.paper.anticipatory import AS_OF, MEETING, decide, settle, synthetic, deduplicate_decisions
 
 
 class Experiment(unittest.TestCase):
@@ -60,3 +60,11 @@ class Experiment(unittest.TestCase):
         r["shadow"]["delta_bp"] = 100
         with self.assertRaises(ValueError):
             settle(r, o, mark)
+
+    def test_cross_file_deduplication(self):
+        r = decide(None, synthetic())
+        self.assertEqual(len(deduplicate_decisions([r, r])), 1)
+        other = synthetic()
+        other["driver_bp"]["value"] = -50
+        with self.assertRaises(ValueError):
+            deduplicate_decisions([r, decide(None, other)])

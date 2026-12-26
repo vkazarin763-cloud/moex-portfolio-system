@@ -134,6 +134,22 @@ def decide(book, sample=None):
     return json.loads(json.dumps(dict(record, decision_sha256=digest(record))))
 
 
+def deduplicate_decisions(records):
+    """Deduplicate copies of one frozen paper decision, reject conflicting keys."""
+    unique = {}
+    for record in records:
+        if record.get("paper_only") is not True:
+            raise ValueError("not a paper decision")
+        if record != decide(record["book"], record["inputs"] if record["synthetic"] else None):
+            raise ValueError("changed decision")
+        key = tuple(record["allocation_key"])
+        old = unique.get(key)
+        if old is not None and old["decision_sha256"] != record["decision_sha256"]:
+            raise ValueError("conflicting duplicate allocation key")
+        unique[key] = record
+    return list(unique.values())
+
+
 def settle(record, outcome, reviewed_at):
     """Separate result row. Rebuild frozen decision before attribution."""
     if record != decide(record["book"], record["inputs"] if record["synthetic"] else None):
