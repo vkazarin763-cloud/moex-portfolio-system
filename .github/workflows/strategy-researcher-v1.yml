@@ -1,0 +1,44 @@
+name: Strategy Researcher V1 isolated archive triage
+on:
+  push:
+    branches: ['research/strategy-researcher-v1']
+    paths: ['strategy_researcher/**', '.github/workflows/strategy-researcher-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  triage:
+    if: github.ref == 'refs/heads/research/strategy-researcher-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest strategy_researcher.test_researcher -v
+      - uses: actions/checkout@v4
+        with:
+          ref: 3dd037f99aecb8bfcfdad0b70b8aa2e77abf5ed6
+          path: legacy
+          persist-credentials: false
+      - name: Restore persisted archive without new market API calls
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd legacy
+          gh release download market-data --repo "$GITHUB_REPOSITORY" --pattern market-data.zip --dir reports
+          hash=$(sha256sum reports/market-data.zip | cut -d' ' -f1)
+          echo "ARCHIVE_HASH=$hash" >> "$GITHUB_ENV"
+          unzip -q -o reports/market-data.zip -d .
+      - name: Historical diagnostic only
+        run: python -m strategy_researcher.archive --legacy-checkout legacy --archive-sha256 "$ARCHIVE_HASH" --registered-at "$(git show -s --format=%cI HEAD)" --out results/archive.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strategy-researcher-archive-diagnostic
+          path: results/archive.json
+          if-no-files-found: error
+          retention-days: 30

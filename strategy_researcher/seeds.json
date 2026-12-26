@@ -1,0 +1,8 @@
+[
+  {"family":"failed_breakout","lookback":20,"threshold_bp":15,"hold_sessions":3,"rationale":"Failed downside auction may trap sellers and reverse the next sessions."},
+  {"family":"expansion_breakout","lookback":20,"threshold_bp":20,"hold_sessions":5,"rationale":"Wide range and decisive close could indicate information-driven repricing."},
+  {"family":"gap_fade","lookback":2,"threshold_bp":100,"hold_sessions":1,"rationale":"Rejected negative overnight gap can reflect temporary inventory imbalance."},
+  {"family":"gap_continuation","lookback":2,"threshold_bp":100,"hold_sessions":2,"rationale":"Gap holding into close may indicate slow information diffusion."},
+  {"family":"relative_strength","lookback":60,"threshold_bp":300,"hold_sessions":5,"rationale":"Medium-term strength may persist across liquid equities."},
+  {"family":"pullback","lookback":30,"threshold_bp":200,"hold_sessions":3,"rationale":"Temporary weakness inside a positive trend may reverse."}
+]
