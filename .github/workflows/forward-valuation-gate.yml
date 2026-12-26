@@ -15,6 +15,10 @@ jobs:
       - run: |
           python3 -m unittest discover -s tests -p test_forward_valuation_gate.py -v
           python3 -m unittest discover -s tests -p test_research_overview.py
+          python3 -m unittest discover -s tests -p test_x5_forward_cash_scenario.py -v
+          python3 -m portfolio_engine.fundamentals.x5_forward_cash_scenario x5.json
+          python3 -m portfolio_engine.fundamentals.x5_forward_cash_scenario x5-repeat.json
+          cmp x5.json x5-repeat.json
           python3 -m portfolio_engine.fundamentals.forward_valuation_gate gate.json --synthetic
           python3 -m portfolio_engine.fundamentals.forward_valuation_gate repeat.json --synthetic
           cmp gate.json repeat.json
@@ -22,5 +26,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: forward-valuation-gate
-          path: gate.json
+          path: |
+            gate.json
+            x5.json
           if-no-files-found: error
