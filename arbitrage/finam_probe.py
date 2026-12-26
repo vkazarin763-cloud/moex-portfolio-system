@@ -23,6 +23,51 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def http_endpoint_class(path):
+    """Fixed labels only; never export URL, cursor, or account identifier."""
+    if path == "/v1/sessions":
+        return "auth"
+    if path == "/v1/sessions/details":
+        return "session_details"
+    if path.startswith("/v1/assets/all?"):
+        return "catalog"
+    if path.startswith("/v1/assets/"):
+        return "asset_params" if "/params?" in path else "asset_spec"
+    if path.startswith("/v1/instruments/") and path.endswith("/orderbook"):
+        return "orderbook"
+    return "unknown"
+
+
+def http_diagnostic(exc):
+    """Only numeric HTTP status, known endpoint category and bounded backoff.
+
+    Retrying is read-only and bounded by the surrounding session deadline.
+    Only delta-seconds Retry-After is accepted; never export header contents.
+    The maximum session is 86400 seconds, so longer waits exhaust the session.
+    """
+    code = int(exc.code)
+    endpoint = getattr(exc, "market_endpoint_class", "unknown")
+    if endpoint not in ("auth", "session_details", "catalog", "asset_spec",
+                        "asset_params", "orderbook"):
+        endpoint = "unknown"
+    if code in (401, 403):
+        category, floor = "auth_or_permission", 120
+    elif code == 429:
+        category, floor = "rate_limited", 60
+    elif 500 <= code <= 599:
+        category, floor = "upstream_server", 30
+    else:
+        category, floor = "other_http", 30
+    if code in (429, 503) and exc.headers is not None:
+        retry = exc.headers.get("Retry-After")
+        if isinstance(retry, str) and re.fullmatch(r"[0-9]+", retry.strip()):
+            raw = retry.strip().lstrip("0") or "0"
+            seconds = 86400 if len(raw) > 5 else min(86400, int(raw))
+            floor = max(floor, seconds)
+    return dict(http_status=code, http_stage=endpoint, http_category=category,
+                http_retry_floor_seconds=floor)
+
+
 def request(path, *, token=None, secret=None):
     if secret is not None:
         if path != "/v1/sessions" or token is not None:
@@ -42,8 +87,12 @@ def request(path, *, token=None, secret=None):
     req = Request(BASE + path, data=data, headers=headers,
                   method="POST" if data is not None else "GET")
     started = time.monotonic()
-    with build_opener(NoRedirect()).open(req, timeout=15) as response:
-        payload = json.loads(response.read(20_000_001))
+    try:
+        with build_opener(NoRedirect()).open(req, timeout=15) as response:
+            payload = json.loads(response.read(20_000_001))
+    except HTTPError as exc:
+        exc.market_endpoint_class = http_endpoint_class(path)
+        raise
     return payload, round((time.monotonic() - started) * 1000)
 
 
