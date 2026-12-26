@@ -25653,15 +25653,62 @@
   },
   "fy/INN:3900019850/2025/1915751": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
-   "error": "ConnectTimeout",
+   "identity_candidate": {
+    "alias": "яндекс",
+    "inn": null
+   },
+   "ifrs_indicator": true,
    "issuer": "INN:3900019850",
+   "issues": [],
    "lane": "additional_fields",
-   "retry": true,
+   "months": 12,
+   "observations": {
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of combined",
+     "scale": 6,
+     "value": 145868
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистый приток денежных средств от операционной деятельности",
+     "page": 10,
+     "scale": 6,
+     "value": 282330
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 10,
+     "scale": 6,
+     "value": -145868
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 6,
+     "value": 136462
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 8,
+     "scale": 6,
+     "value": 1441098
+    }
+   },
+   "pdf_sha256": "9dac79fca518279c8227eb91151747e5ae75fbcbb8ff101d2dc54b8f4315e7a9",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T03:09:36.105828+00:00",
+    "sha256": "75d0e9ad7be7c260dd97fe5fc615c7885a092a6389d345658c86d08794cec647",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915751"
+   },
    "ticker": "YDEX",
-   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915751",
-   "version": 1
+   "version": 1,
+   "year": 2025
   },
   "fy/INN:3900020125/2024/1872365": {
    "approved": false,
@@ -27309,15 +27356,57 @@
   },
   "fy/INN:5047265516/2025/1923811": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
-   "error": "ConnectionError",
+   "identity_candidate": {
+    "alias": "хэндерсон фэшн групп",
+    "inn": null
+   },
+   "ifrs_indicator": true,
    "issuer": "INN:5047265516",
+   "issues": [],
    "lane": "additional_fields",
-   "retry": true,
+   "months": 12,
+   "observations": {
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 10,
+     "scale": 3,
+     "value": -377668
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 10,
+     "scale": 3,
+     "value": -3094342
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за год",
+     "page": 9,
+     "scale": 3,
+     "value": 2290922
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 9,
+     "scale": 3,
+     "value": 23937648
+    }
+   },
+   "pdf_sha256": "cc06faecf1d3a908057f9377410a18118648944a4d0c211ff28e822c6657ec58",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T03:09:31.922349+00:00",
+    "sha256": "8d47252c95f14a39a8d285cb878aa56653b862fcb9088f566ebe94efb4e2e3c7",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923811"
+   },
    "ticker": "HNFG",
-   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923811",
-   "version": 1
+   "version": 1,
+   "year": 2025
   },
   "fy/INN:5252000350/2024/1894452": {
    "approved": false,
@@ -29096,15 +29185,90 @@
   },
   "fy/INN:6450925977/2025/1914819": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
-   "error": "ConnectionError",
+   "identity_candidate": {
+    "alias": "россети волга",
+    "inn": null
+   },
+   "ifrs_indicator": true,
    "issuer": "INN:6450925977",
+   "issues": [],
    "lane": "additional_fields",
-   "retry": true,
+   "months": 12,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 9,
+     "scale": 3,
+     "value": 100409512
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 9,
+     "scale": 3,
+     "value": 6333840
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of combined",
+     "scale": 3,
+     "value": 16617539
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства, полученные от операционной деятельности",
+     "page": 10,
+     "scale": 3,
+     "value": 19104397
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 11,
+     "scale": 3,
+     "value": -16617539
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 9,
+     "scale": 3,
+     "value": 54590495
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 3,
+     "value": 2486858
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 9,
+     "scale": 3,
+     "value": 45819017
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные заемные средства",
+     "page": 9,
+     "scale": 3,
+     "value": 8042593
+    }
+   },
+   "pdf_sha256": "606af5b93a7fd2495299b1f8bafa1ad8b72429e5b84a8c6c1e51069b4e41893a",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T03:09:34.066340+00:00",
+    "sha256": "0f65188168d1d00773c0fb923d94f310dc56572270d9bd2b6cfe6f2f0ea77569",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914819"
+   },
    "ticker": "MRKV",
-   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914819",
-   "version": 1
+   "version": 1,
+   "year": 2025
   },
   "fy/INN:6451114900/2024/1877443": {
    "approved": false,
@@ -30824,15 +30988,59 @@
   },
   "fy/INN:7702045051/2025/1913471": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
-   "error": "ConnectionError",
+   "identity_candidate": {
+    "alias": "мтс банк",
+    "inn": null
+   },
+   "ifrs_indicator": true,
    "issuer": "INN:7702045051",
+   "issues": [
+    "duplicate:profit"
+   ],
    "lane": "additional_fields",
-   "retry": true,
+   "months": 12,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 754498
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 6,
+     "value": 72138
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 7,
+     "scale": 6,
+     "value": 126339
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 7,
+     "scale": 6,
+     "value": 628159
+    }
+   },
+   "pdf_sha256": "04adbe93ae7d03d9c22fdb28195bcd798484d5cfc03bebe4888605385c228d9c",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T03:09:33.212787+00:00",
+    "sha256": "59db7e033c1c46cfa2e309a122caa63786bb7a62df4842ab88e71ffb2e8e75ac",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913471"
+   },
    "ticker": "MBNK",
-   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913471",
-   "version": 1
+   "version": 1,
+   "year": 2025
   },
   "fy/INN:7702060116/2024/1867810": {
    "approved": false,
@@ -31639,15 +31847,105 @@
   },
   "fy/INN:7705522866/2025/1923683": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
-   "error": "ConnectionError",
+   "identity_candidate": {
+    "alias": "объединенная вагонная компания",
+    "inn": null
+   },
+   "ifrs_indicator": true,
    "issuer": "INN:7705522866",
+   "issues": [
+    "OCR requires independent review",
+    "special-purpose reporting scope",
+    "audit qualification observed",
+    "2024 restated comparative; OCR pre-tax subtotal conflict; only 2025 used"
+   ],
    "lane": "ocr",
-   "retry": true,
+   "months": 12,
+   "observations": {
+    "after_purchases_and_lease_principal": {
+     "currency": "RUB",
+     "method": "cfo - reported purchases + signed lease principal",
+     "scale": 6,
+     "value": 732
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of reported purchase rows",
+     "scale": 6,
+     "value": 2797
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "net operating cash flow",
+     "page": 12,
+     "scale": 6,
+     "value": 3659
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - reported purchase rows",
+     "scale": 6,
+     "value": 862
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "purchase of intangible assets",
+     "page": 12,
+     "scale": 6,
+     "value": -223
+    },
+    "lease_principal": {
+     "currency": "RUB",
+     "label": "repayment of lease liabilities",
+     "page": 13,
+     "scale": 6,
+     "value": -130
+    },
+    "ppe_and_other_noncurrent_assets": {
+     "currency": "RUB",
+     "label": "purchase of property and other non-current assets",
+     "page": 12,
+     "scale": 6,
+     "value": -2574
+    }
+   },
+   "ocr": {
+    "dpi": [
+     220,
+     300
+    ],
+    "full_pages": [
+     12,
+     13
+    ],
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "0876a6c18b07882a591d86294e0abc7e06b35c38b814419a084903232e36155d",
+   "perimeter_verified": false,
+   "reviewed_cash_rows": {
+    "method": "two_render_exact_special_purpose_cash_rows",
+    "ocr": {
+     "dpi": [
+      220,
+      300
+     ],
+     "full_pages": [
+      12,
+      13
+     ],
+     "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+    }
+   },
+   "source": {
+    "retrieved_at": "2026-12-26T03:09:35.598658+00:00",
+    "sha256": "33d3cbf8f84721b2328499d42cdb413811e397f2afe1888cd416e602dc66a5d3",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923683"
+   },
    "ticker": "UWGN",
-   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923683",
-   "version": 1
+   "version": 1,
+   "year": 2025
   },
   "fy/INN:7705541227/2024/1878425": {
    "approved": false,
@@ -34908,15 +35206,124 @@
   },
   "fy/INN:7743462664/2025/1913210": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
-   "error": "ConnectionError",
+   "identity_candidate": {
+    "alias": "фикс прайс",
+    "inn": null
+   },
+   "ifrs_indicator": true,
    "issuer": "INN:7743462664",
+   "issues": [],
    "lane": "additional_fields",
-   "retry": true,
+   "months": 12,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 10,
+     "scale": 6,
+     "value": 142611
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 10,
+     "scale": 6,
+     "value": 9505
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of intangibles,ppe",
+     "scale": 6,
+     "value": 10125
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "денежные средства, полученные от операционной деятельности",
+     "page": 11,
+     "scale": 6,
+     "value": 31681
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 12567
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого собственный капитал",
+     "page": 10,
+     "scale": 6,
+     "value": 60847
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 6,
+     "value": 21556
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 11,
+     "scale": 6,
+     "value": -1316
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 10,
+     "scale": 6,
+     "value": 81764
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 10,
+     "scale": 6,
+     "value": 3436
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 11,
+     "scale": 6,
+     "value": -8809
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за год",
+     "page": 9,
+     "scale": 6,
+     "value": 11176
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 9,
+     "scale": 6,
+     "value": 313330
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 10,
+     "scale": 6,
+     "value": 9131
+    }
+   },
+   "pdf_sha256": "3b8bff15ac68a4c72aef00411ae67a8ac5abaa7e51ac7a351edb22c92777e6c6",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T03:09:29.079089+00:00",
+    "sha256": "1e7694017bbc223bb4133008d3b0df973b686fd722bd002b7b5d23a058575373",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913210"
+   },
    "ticker": "FIXR",
-   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913210",
-   "version": 1
+   "version": 1,
+   "year": 2025
   },
   "fy/INN:7802312751/2024/1869101": {
    "approved": false,
@@ -35361,15 +35768,89 @@
   },
   "fy/INN:8401005730/2025/1911516": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
-   "error": "ConnectionError",
+   "identity_candidate": {
+    "alias": "гмк норильский никель",
+    "inn": null
+   },
+   "ifrs_indicator": true,
    "issuer": "INN:8401005730",
+   "issues": [
+    "limited reporting scope"
+   ],
    "lane": "additional_fields",
-   "retry": true,
+   "months": 12,
+   "observations": {
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of reported purchase rows",
+     "scale": 6,
+     "value": 217095
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "net operating cash flow",
+     "page": 9,
+     "scale": 6,
+     "value": 497767
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - reported purchase rows",
+     "scale": 6,
+     "value": 280672
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "purchase of intangible assets",
+     "page": 9,
+     "scale": 6,
+     "value": -4816
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "purchase of PPE",
+     "page": 9,
+     "scale": 6,
+     "value": -212279
+    }
+   },
+   "pdf_sha256": "fb9b1529ad2da3fbe5513ef6ba3629baa70e536e6d3258fcf428d55dd653d73a",
+   "perimeter_verified": false,
+   "reviewed_cash_rows": {
+    "comparison": {
+     "cfo": [
+      497767,
+      414134,
+      495364
+     ],
+     "intangibles": [
+      -4816,
+      -4948,
+      -4374
+     ],
+     "ppe": [
+      -212279,
+      -222745,
+      -253442
+     ],
+     "years": [
+      2025,
+      2024,
+      2023
+     ]
+    },
+    "method": "native_exact_three_annual_columns"
+   },
+   "source": {
+    "retrieved_at": "2026-12-26T03:09:30.951090+00:00",
+    "sha256": "7bc8054dc819884b1849657b91990c2b66ff6ab56ca85f4fab14d36632bd41cf",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1911516"
+   },
    "ticker": "GMKN",
-   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1911516",
-   "version": 1
+   "version": 1,
+   "year": 2025
   },
   "fy/INN:8602067092/2025/1913013": {
    "approved": false,
@@ -46487,6 +46968,298 @@
    "standard": "IFRS",
    "values": {
     "cfo": "60004"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-26T03:09:31.922349+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:5047265516",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group HNFG",
+     "source": {
+      "retrieved_at": "2026-12-26T03:09:31.922349+00:00",
+      "sha256": "8d47252c95f14a39a8d285cb878aa56653b862fcb9088f566ebe94efb4e2e3c7",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1923811"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 23937648
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:5047265516",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group HNFG",
+     "source": {
+      "retrieved_at": "2026-12-21T23:50:44.968513+00:00",
+      "sha256": "6aed5b71b44eb80d14a9ab1cfb61f339635dee280ca5b1cc2f96695181ed0917",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942980"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "revenue": 11203599
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:5047265516",
+     "method": "выручка",
+     "scale": 3,
+     "scope": "provisional group HNFG",
+     "source": {
+      "retrieved_at": "2026-12-21T23:50:44.968513+00:00",
+      "sha256": "6aed5b71b44eb80d14a9ab1cfb61f339635dee280ca5b1cc2f96695181ed0917",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942980"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 10814084
+     }
+    }
+   ],
+   "issuer_key": "INN:5047265516",
+   "method": "выручка",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group HNFG",
+   "standard": "IFRS",
+   "values": {
+    "revenue": "24327163"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-26T03:09:34.066340+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:6450925977",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group MRKV",
+     "source": {
+      "retrieved_at": "2026-12-26T03:09:34.066340+00:00",
+      "sha256": "0f65188168d1d00773c0fb923d94f310dc56572270d9bd2b6cfe6f2f0ea77569",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1914819"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 19104397
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:6450925977",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group MRKV",
+     "source": {
+      "retrieved_at": "2026-12-23T14:28:13.662698+00:00",
+      "sha256": "9bdad0c47712f62b2b7ec8a69cc10c21f9ce6368c526936e3e01437323650b76",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943089"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "cfo": 8650685
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:6450925977",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
+     "scale": 3,
+     "scope": "provisional group MRKV",
+     "source": {
+      "retrieved_at": "2026-12-23T14:28:13.662698+00:00",
+      "sha256": "9bdad0c47712f62b2b7ec8a69cc10c21f9ce6368c526936e3e01437323650b76",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943089"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 6391461
+     }
+    }
+   ],
+   "issuer_key": "INN:6450925977",
+   "method": "чистые денежные средства, полученные от операционной деятельности",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group MRKV",
+   "standard": "IFRS",
+   "values": {
+    "cfo": "21363621"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-26T03:09:29.079089+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:7743462664",
+     "method": "выручка",
+     "scale": 6,
+     "scope": "provisional group FIXR",
+     "source": {
+      "retrieved_at": "2026-12-26T03:09:29.079089+00:00",
+      "sha256": "1e7694017bbc223bb4133008d3b0df973b686fd722bd002b7b5d23a058575373",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913210"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 313330
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:7743462664",
+     "method": "выручка",
+     "scale": 6,
+     "scope": "provisional group FIXR",
+     "source": {
+      "retrieved_at": "2026-12-21T17:19:07.083531+00:00",
+      "sha256": "609a5376e1f17040b23a13af9c9ee4a1b72436f3b1c9ca7f6ab85a9e0c47c7e0",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943108"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "revenue": 155335
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:7743462664",
+     "method": "выручка",
+     "scale": 6,
+     "scope": "provisional group FIXR",
+     "source": {
+      "retrieved_at": "2026-12-21T17:19:07.083531+00:00",
+      "sha256": "609a5376e1f17040b23a13af9c9ee4a1b72436f3b1c9ca7f6ab85a9e0c47c7e0",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943108"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 148216
+     }
+    }
+   ],
+   "issuer_key": "INN:7743462664",
+   "method": "выручка",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 6,
+   "scope": "provisional group FIXR",
+   "standard": "IFRS",
+   "values": {
+    "revenue": "320449"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-26T03:09:29.079089+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:7743462664",
+     "method": "денежные средства, полученные от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group FIXR",
+     "source": {
+      "retrieved_at": "2026-12-26T03:09:29.079089+00:00",
+      "sha256": "1e7694017bbc223bb4133008d3b0df973b686fd722bd002b7b5d23a058575373",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1913210"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 31681
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:7743462664",
+     "method": "денежные средства, полученные от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group FIXR",
+     "source": {
+      "retrieved_at": "2026-12-21T17:19:07.083531+00:00",
+      "sha256": "609a5376e1f17040b23a13af9c9ee4a1b72436f3b1c9ca7f6ab85a9e0c47c7e0",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943108"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "cfo": 18531
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:7743462664",
+     "method": "денежные средства, полученные от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group FIXR",
+     "source": {
+      "retrieved_at": "2026-12-21T17:19:07.083531+00:00",
+      "sha256": "609a5376e1f17040b23a13af9c9ee4a1b72436f3b1c9ca7f6ab85a9e0c47c7e0",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943108"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 12650
+     }
+    }
+   ],
+   "issuer_key": "INN:7743462664",
+   "method": "денежные средства, полученные от операционной деятельности",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 6,
+   "scope": "provisional group FIXR",
+   "standard": "IFRS",
+   "values": {
+    "cfo": "37562"
    }
   },
   {
