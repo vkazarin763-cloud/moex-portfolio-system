@@ -37495,6 +37495,31 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1927465": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:4401116480",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {},
+   "pdf_sha256": "abc65f2f75ac4bf1fee05399da6178d7b078d0e165d198322d6ad5c2e1d6d6b8",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T09:09:56.190143+00:00",
+    "sha256": "e14b7684b9dd94b41d6acd50525498f8b358f56cd176716f309bbc4625176098",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1927465"
+   },
+   "ticker": "SVCB",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1927472": {
    "approved": false,
    "attempts": 1,
@@ -37620,6 +37645,33 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1927519"
    },
    "ticker": "AKRN",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1928684": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "т технологии",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:2540283195",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {},
+   "pdf_sha256": "6ac85944afbf4e9f2462fc4c17756069904a06f80675cbbef47ded5c5d30d18d",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T09:09:59.247441+00:00",
+    "sha256": "05d7ce42a80a3f4cf0c17a0d4206aacc22a15a575fa3f32c989e9136fe91548c",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1928684"
+   },
+   "ticker": "T",
    "version": 1,
    "year": 2026
   },
@@ -39311,6 +39363,33 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1941483": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "т технологии",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:2540283195",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "fd08eacf4ed7e57c4c2f7bec258218fb030ebfe92415561a839d9d6247f4f5e7",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T09:09:58.149820+00:00",
+    "sha256": "4f64980f9ebd65ff222363dd4101f275d2209293dc6382f9c05217012743fccd",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941483"
+   },
+   "ticker": "T",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1941566": {
    "approved": false,
    "attempts": 1,
@@ -39349,6 +39428,33 @@
    "ticker": "RTKM",
    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941659",
    "version": 1
+  },
+  "interim/1941812": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "совкомбанк",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:4401116480",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "4505def34e176c1f29503114f122d2981bbf60ab406928546ac4c97d15e80a18",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T09:09:54.729128+00:00",
+    "sha256": "6236f757f285acf489b008fbf20ae4c7668fe181809d6370b3fdfd93fcf4445b",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941812"
+   },
+   "ticker": "SVCB",
+   "version": 1,
+   "year": 2026
   },
   "interim/1941815": {
    "approved": false,
@@ -39545,6 +39651,31 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941970"
    },
    "ticker": "RGSS",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1941990": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:6829010210",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "7e255f9a88c8cea964a0c5ebbc60dc53ba724cc0c4d790f9cec7dd4ff07a739a",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T09:10:01.436285+00:00",
+    "sha256": "d2e9fdbad6b062321604a0d21f8fd55f4a3ddce3e9d8ef8e303a917fc1bca8d1",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941990"
+   },
+   "ticker": "TASB",
    "version": 1,
    "year": 2026
   },
@@ -43456,15 +43587,45 @@
   },
   "interim/1943434": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
-   "error": "ConnectionError",
+   "identity_candidate": {
+    "alias": "соллерс",
+    "inn": null
+   },
+   "ifrs_indicator": true,
    "issuer": "INN:3528079131",
+   "issues": [],
    "lane": "interim",
-   "retry": true,
+   "months": 6,
+   "observations": {
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные потоки, полученные от операционной деятельности",
+     "page": 7,
+     "prior": 21377,
+     "scale": 6,
+     "value": 7700
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 6,
+     "prior": 25517,
+     "scale": 6,
+     "value": 32985
+    }
+   },
+   "pdf_sha256": "731cdf8f3627f5a855dad51ee783b8b0c94ddfeabba24e8f08cf93c0ad0c7e8d",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T09:09:52.132326+00:00",
+    "sha256": "f12d8b8fbfd36a26954d3a45cdcdcaf065bc14ad342d32b7792c173ab2c9ccd0",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943434"
+   },
    "ticker": "SVAV",
-   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943434",
-   "version": 1
+   "version": 1,
+   "year": 2026
   },
   "interim/1943441": {
    "approved": false,
@@ -43611,15 +43772,58 @@
   },
   "interim/1943454": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
-   "error": "ConnectionError",
+   "identity_candidate": {
+    "alias": "спб биржа",
+    "inn": null
+   },
+   "ifrs_indicator": true,
    "issuer": "INN:7801268965",
+   "issues": [],
    "lane": "interim",
-   "retry": true,
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "активы всего",
+     "page": 7,
+     "scale": 3,
+     "value": 91876812
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 3,
+     "value": 14231069
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 9,
+     "prior": -153639,
+     "scale": 3,
+     "value": -120190
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 7,
+     "scale": 3,
+     "value": 69739964
+    }
+   },
+   "pdf_sha256": "67fe921838c7e5e550a69853b7cc6869a231ec32500471de33663f1ea74dd7bf",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T09:09:50.388824+00:00",
+    "sha256": "a4a1ff5d0385b1ef447b83e15520f0496d33010f2459e790858646b10d12f252",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943454"
+   },
    "ticker": "SPBE",
-   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943454",
-   "version": 1
+   "version": 1,
+   "year": 2026
   },
   "interim/1943459": {
    "approved": false,
@@ -44592,6 +44796,76 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943628": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "татнефть",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:1644003838",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of intangibles,ppe",
+     "scale": 6,
+     "value": 62453
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства, полученные от операционной деятельности",
+     "page": 9,
+     "prior": 104665,
+     "scale": 6,
+     "value": 207908
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 6,
+     "value": 145455
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 9,
+     "prior": -2162,
+     "scale": 6,
+     "value": -2700
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 9,
+     "prior": -65617,
+     "scale": 6,
+     "value": -59753
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 5,
+     "prior": 54210,
+     "scale": 6,
+     "value": 165463
+    }
+   },
+   "pdf_sha256": "d989323f1faae5d1ddaffc02a390c6adde044b771020aa5fb575808b8856223e",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T09:10:01.904847+00:00",
+    "sha256": "f30d994aed9b96c1a33211bc6c13b33cb3c6939744127eb19537dc3b899cf359",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943628"
+   },
+   "ticker": "TATN",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943636": {
    "approved": false,
    "attempts": 1,
@@ -45410,6 +45684,33 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1949653": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "т технологии",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:2540283195",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "pdf_sha256": "cdfb2f77f78cc6d8d658c1ddc43921a639b7d6a7a80778fa0fafd2e1f86a67d5",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T09:09:56.900718+00:00",
+    "sha256": "34f868b94ab385b1793d502e4703437652aa43edace52ec44b5255c0a4453714",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949653"
+   },
+   "ticker": "T",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1949766": {
    "approved": false,
    "attempts": 1,
@@ -45550,6 +45851,31 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1949995"
    },
    "ticker": "OZON",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1950080": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:4401116480",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {},
+   "pdf_sha256": "636a320c87f165521acd62ac2333dd06eb214996ff4037fe82f3994ab3ff30ca",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-26T09:09:53.685366+00:00",
+    "sha256": "095186fa569f969f786faec1e6e6963d9ec4741ba8f9607092f07e3f3978585b",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950080"
+   },
+   "ticker": "SVCB",
    "version": 1,
    "year": 2026
   },
@@ -47990,6 +48316,79 @@
    "standard": "IFRS",
    "values": {
     "cfo": "-15337382"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-26T09:10:01.904847+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:1644003838",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group TATN",
+     "source": {
+      "retrieved_at": "2026-12-21T02:35:14.795177+00:00",
+      "sha256": "0ba9d8b7113fa45949bed94d01378225baa6a57267d145dec4cd5a16689dc065",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1916361"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 261795
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:1644003838",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group TATN",
+     "source": {
+      "retrieved_at": "2026-12-26T09:10:01.904847+00:00",
+      "sha256": "f30d994aed9b96c1a33211bc6c13b33cb3c6939744127eb19537dc3b899cf359",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943628"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "cfo": 207908
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:1644003838",
+     "method": "чистые денежные средства, полученные от операционной деятельности",
+     "scale": 6,
+     "scope": "provisional group TATN",
+     "source": {
+      "retrieved_at": "2026-12-26T09:10:01.904847+00:00",
+      "sha256": "f30d994aed9b96c1a33211bc6c13b33cb3c6939744127eb19537dc3b899cf359",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943628"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "cfo": 104665
+     }
+    }
+   ],
+   "issuer_key": "INN:1644003838",
+   "method": "чистые денежные средства, полученные от операционной деятельности",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 6,
+   "scope": "provisional group TATN",
+   "standard": "IFRS",
+   "values": {
+    "cfo": "365038"
    }
   }
  ]
