@@ -1,0 +1,30 @@
+name: Public research overview
+on:
+  push:
+    branches: [research/portfolio-predictive-ai-v2]
+    paths: ['portfolio_engine/fundamentals/research_overview.py','tests/test_research_overview.py','research/overview/**','.github/workflows/research-overview.yml']
+permissions:
+  contents: read
+jobs:
+  overview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sha256sum research/overview/x5-fy26.json
+          python3 -m unittest discover -s tests -p test_research_overview.py -v
+          python3 -m unittest discover -s tests -p test_scorecard.py
+          python3 -m unittest discover -s tests -p test_expectations.py
+          python3 -m portfolio_engine.fundamentals.research_overview overview.json
+          python3 -m portfolio_engine.fundamentals.research_overview repeat.json
+          cmp overview.json repeat.json
+          if python3 -m portfolio_engine.fundamentals.research_overview overview.json 2>error; then exit 1; fi
+          grep 'output exists' error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-overview
+          path: overview.json
+          if-no-files-found: error
