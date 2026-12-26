@@ -1,0 +1,40 @@
+name: Portfolio V2 observation-only adapter
+on:
+  push:
+    branches: [research/portfolio-v2-shadow-adapter-v1]
+    paths:
+      - portfolio_engine/fundamentals/v2_shadow_observation.py
+      - tests/test_v2_shadow_observation.py
+      - .github/workflows/portfolio-v2-shadow-observation.yml
+permissions:
+  contents: read
+jobs:
+  observation:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate offline research adapter and regressions
+        run: |
+          python3 -m unittest discover -s tests -p test_v2_shadow_observation.py -v
+          python3 -m unittest discover -s tests -p test_research_overview.py -v
+          python3 -m unittest discover -s tests -p test_scorecard.py -v
+          python3 -m unittest discover -s tests -p test_expectations.py -v
+          python3 -m portfolio_engine.fundamentals.research_overview overview.json
+          sha256sum overview.json > before.sha
+          python3 -m portfolio_engine.fundamentals.v2_shadow_observation overview.json > shadow.json
+          sha256sum -c before.sha
+          python3 - <<'PY'
+          import json
+          r=json.load(open("shadow.json"))
+          print(r)
+          assert r["research_only"] and not r["trading"] and not r["allocation_changes"]
+          assert r["coverage"]["pending"] == 10 and r["coverage"]["scored"] == 0
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-v2-shadow-diagnostics
+          path: shadow.json
+          if-no-files-found: error
