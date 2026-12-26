@@ -5,5 +5,7 @@
   "paper/market.py": "308fbe3636dba5aef6b38e937faf7965cc0a44ae1b6124ae94eb1a68e8ff9d55",
   "fundamentals/cashflow_quality.py": "64cc028464cb038802d1287253193a8ce226a63b3710d4f05b317fe212af61ca",
   "data/moex_iss.py": "fc7b0282f7f433242a11c000797aa7ffc0e101bb214b95cc3dbf1acc528445bd",
-  "data/public_research_checkpoint_2026_12_20.json": "2f1c9cdc76e29b2e5ee9c4a846012b26b0c2b06a829018dd0403552f8934c18d"
+  "data/public_research_checkpoint_2026_12_20.json": "2f1c9cdc76e29b2e5ee9c4a846012b26b0c2b06a829018dd0403552f8934c18d",
+  "paper/book.py": "4f856ce5c8e8b4c3e20cf05e5a6441de36fa52ccc8e2d9e05b2db594291c99a3",
+  "execution/guardrails.py": "18a56421910682ab329101cc6adb1e192b8a323aa344e9ba9fb177a4238c0b04"
 }

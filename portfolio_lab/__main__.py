@@ -75,6 +75,8 @@ def validate(s, now):
         return "stale_or_future_quote"
     if not all(positive(q[k]) for k in ("bid", "ask", "lot", "depth_lots")):
         return "quote"
+    if q.get("multiplier", 1) != 1:
+        return "unsupported_multiplier"
     if not q["bid"] <= q["ask"] <= q["bid"] * 1.005:
         return "spread"
     if s["regime"] not in ("normal", "stress"):
@@ -230,7 +232,7 @@ def run(path, db, calls=0):
             old = state.setdefault(m, [START, {}, START, 0, 0])
             if gate or m == "v2":
                 rows[m] = blocked("uncalibrated" if m == "v2" else gate)
-                rows[m].update(cash_rub=old[0]/100, shares=old[1],
+                rows[m].update(risk_cost=None,cash_rub=old[0]/100, shares=old[1],
                                last_drawdown=old[3], turnover=old[4]/START)
             else:
                 rows[m], state[m] = simulate(m, old, assets, weights,

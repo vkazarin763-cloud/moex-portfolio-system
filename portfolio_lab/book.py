@@ -110,6 +110,24 @@ def simulate(model, old, assets, weights, previous, now, rates, stress, stamp):
                max_drawdown=worst, turnover=volume/START,
                max_weight=max(gross.values(), default=0)/equity if equity else None,
                shock_minus30_rub=-sum(gross.values())*.003)
+    sectors = {}
+    unknown = 0
+    for k, value in gross.items():
+        sector = assets[k].get("sector")
+        if isinstance(sector, str) and sector:
+            sectors[sector] = sectors.get(sector, 0) + value
+        else:
+            unknown += value
+    total = sum(gross.values())
+    row["risk_cost"] = dict(gross_kop=total, net_kop=total, mark="bid",
+        gross_ratio=total/equity if equity else None, unknown_sector_kop=unknown,
+        max_sector_ratio=max(sectors.values(), default=0)/equity if equity and not unknown else None,
+        sector_breach=any(v*4 > equity for v in sectors.values()) if not unknown else None,
+        paid_fee_kop=sum(f["fee_kop"] for f in fills.values()),
+        close_fee_kop=sum(fee(v,sells) for v in gross.values()),
+        unfilled_shares=sum(abs(f["unfilled"]) for f in fills.values()),
+        slippage_kop=None, short="locked", financing="cash_only",
+        adverse_20_kop=-total/5)
     if len(assets) == 1:
         k = next(iter(assets))
         row.update(target_shares=targets[k], simulated_delta=fills.get(k, {}).get("shares", 0))
