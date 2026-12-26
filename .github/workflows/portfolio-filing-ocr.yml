@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: fe2b9af2748a64e2effa82712f86462828762394
+          ref: afc1bcbb50d73cbc834592de43e65252d5c6ab60
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -329,6 +329,18 @@ jobs:
           else
             echo "Initial 2027–29 vintage closed; no retrospective forecasts generated"
           fi
+      - name: Business-driver scenarios initial prospective vintage (read only)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          if [[ "$REVIEW_DAY" < "2027-01-01" && ! "$REVIEW_DAY" < "2026-12-26" ]]; then
+            python -m portfolio_engine.fundamentals.business_driver_scenarios --as-of 2026-12-26 --output business-driver-scenarios.json
+            python -m portfolio_engine.fundamentals.business_driver_comparison --snapshot business-driver-scenarios.json --output business-driver-comparison-records.json
+            echo "e31a8efac23c4bbc0c1ee510e7621fb324ba545e6d448c21ca06afa7195bc1ea  business-driver-scenarios.json" | sha256sum -c -
+            echo "962dc9039a0adcdc9b4282e40de5d18effcf4b342feb4a3c3bcc272c88417c76  business-driver-comparison-records.json" | sha256sum -c -
+          else
+            echo "Business-driver initial prospective vintage closed; no retrospective forecasts generated"
+          fi
       - name: Same-date government yield hurdle (read only)
         continue-on-error: true
         timeout-minutes: 2
@@ -480,6 +492,8 @@ jobs:
             held-valuation-research.json
             forward-scenarios.json
             grid-regional-history.json
+            business-driver-scenarios.json
+            business-driver-comparison-records.json
             portfolio-ofz-hurdle-research.json
             portfolio-budgeted-rebalance.json
             forecast-actuals-watch.json
