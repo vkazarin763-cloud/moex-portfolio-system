@@ -59,23 +59,38 @@ def examine(task,cache,names,model,ocr_path=None,text_path=None):
     result=dict(pdf_sha256=digest,source=meta,eligible=False,approved=False,version=VERSION,
                 issuer=task["issuer"],ticker=task["ticker"],year=task["year"],months=task["months"],
                 lane=task["lane"],perimeter_verified=False)
-    if not any(p.strip() for p in pages):
+    # A mixed PDF can carry native auditor notes but only scan statement
+    # tables. For a known OCR-lane candidate with missing cash rows, inspect
+    # scanned pages too; preserve the original substantive native text.
+    native_values,native_issues=extract_rows(pages,task["year"],task["months"])
+    if not any(p.strip() for p in pages) or (task.get("lane")=="ocr" and not {"cfo","cash_capex"}<=native_values.keys()):
         o=ocr_report(raw,model,digest,ocr_path)
-        pages=[""]*20
+        pages=list(pages)
+        max_page=max([len(pages),20]+[int(i) for i in list(o["headers"])+list(o["pages"])])
+        pages+=[""]*(max_page-len(pages))
+        filled=[]
         for i,p in list(o["headers"].items())+list(o["pages"].items()):
-            pages[int(i)-1]=p
-        result.update(ocr=dict(model=MODEL,headers=len(o["headers"]),full_pages=list(map(int,o["pages"]))))
+            n=int(i)-1
+            if len(re.findall(r"[А-Яа-яA-Za-z]",pages[n]))<100 or n+1 in filled:
+                pages[n]=p
+                if n+1 not in filled:filled.append(n+1)
+        result.update(ocr=dict(model=MODEL,headers=len(o["headers"]),full_pages=list(map(int,o["pages"])),filled_sparse_pages=filled))
     who=identity(pages,task["issuer"].split(":")[1],names[task["issuer"]])
     result["identity_candidate"]=who
     result["ifrs_indicator"]=bool(re.search(r"\bмсфо\b|\bifrs\b|международн\w+ стандарт\w+ финансовой отчетности|international financial reporting standards",
                                                normalized(" ".join(pages[:15]))))
-    values,issues=extract_rows(pages,task["year"],task["months"])
+    values,issues=(extract_rows(pages,task["year"],task["months"]) if "ocr" in result else (native_values,native_issues))
     if not who:
         issues.append("identity")
     if not result["ifrs_indicator"]:
         issues.append("standard")
     if "ocr" in result:
         issues.append("OCR requires independent review")
+    scope=normalized(" ".join(pages[:15]))
+    if "финансовой отчетности специального назначения" in scope:
+        issues.append("special-purpose reporting scope")
+    if re.search(r"мнения с оговоркой|мнение с оговоркой|вывода с оговоркой|вывод с оговоркой",scope):
+        issues.append("audit qualification observed")
     if not values:
         issues.append("no unambiguous rows")
     primary=task.get("primary",{})

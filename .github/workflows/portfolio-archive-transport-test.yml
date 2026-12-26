@@ -1,0 +1,69 @@
+name: Portfolio public archive bounded transport
+on:
+  push:
+    branches: [research/portfolio-archive-transport-v1]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_THREAD_LIMIT: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e9b018f48a5c05b5e288a9603723172ecdaad436
+          path: financial-state
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests openpyxl libarchive-c==5.3 pyyaml
+      - run: python -m unittest discover -s portfolio_engine/tests -v
+      - name: Confirm alternative transport with exact original source
+        run: |
+          python - <<'PY2'
+          import requests
+          from pathlib import Path
+          from hashlib import sha256
+          from unittest.mock import patch
+          from portfolio_engine.cashflows.disclosure import Cache
+          from portfolio_engine.cashflows.tasks import annual
+          task=next(t for _,t in annual() if t.get('discovery')=='provider_link_recovered_exact_archive_candidate' and t['ticker']=='HNFG')
+          c=Cache(Path('public-source-cache'))
+          # Simulate a transient client interruption only; the fallback network
+          # response is real, bounded, and must match the pinned original.
+          with patch.object(c,'request_bytes',side_effect=requests.ConnectionError('simulated transient interruption')):
+              raw,meta=c.read(task['url'])
+          assert sha256(raw).hexdigest()==task['archive']['sha256']==meta['sha256']
+          print('VERIFIED REAL EXACT PUBLIC ARCHIVE VIA ALTERNATE CLIENT')
+          PY2
+      - name: Original worker entry point with recovered filing candidates
+        run: |
+          command -v tesseract && command -v pdftotext && command -v pdftoppm || (sudo apt-get update && sudo apt-get install -y tesseract-ocr poppler-utils)
+          cp financial-state/progress.json recovery-progress.json
+          python - <<'PY2'
+          import json
+          from pathlib import Path
+          from portfolio_engine.cashflows.hourly import run
+          run(Path('recovery-progress.json'),Path('public-source-cache'),limit=7)
+          old=json.load(open('financial-state/progress.json'));new=json.load(open('recovery-progress.json'))
+          assert set(new)==set(old)
+          assert old['progress'].keys()<=new['progress'].keys()
+          assert all(new['progress'][k]==v for k,v in old['progress'].items() if not v.get('retry'))
+          assert all(v['approved'] is False and v['eligible'] is False for v in new['progress'].values())
+          keys=[k for k in old['progress'] if k.rsplit('/',1)[-1] in {'1913210','1911516','1923811','1913471','1914819','1923683','1915751'}]
+          success=[k for k in keys if 'source' in new['progress'][k] and 'pdf_sha256' in new['progress'][k]]
+          print('EXACT ARCHIVES RECOVERED',len(success),'OF',len(keys),'STATUS',[(k,new['progress'][k].get('error'),new['progress'][k].get('issues')) for k in keys])
+          assert len(keys)==7
+          assert any(k.endswith('/1923811') for k in success)
+          PY2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-recovered-annual-checkpoint
+          path: recovery-progress.json
+          retention-days: 7

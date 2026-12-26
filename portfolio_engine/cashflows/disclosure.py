@@ -9,6 +9,8 @@ import json
 from pathlib import Path
 import re
 import time
+import subprocess
+from tempfile import TemporaryDirectory
 
 import requests
 
@@ -115,6 +117,59 @@ class Cache:
         self.disabled=set()
         self.session=requests.Session()
         self.last=0
+        self.transport_failures={}
+
+    def pace(self):
+        time.sleep(max(0,1.1-time.monotonic()+self.last))
+        self.last=time.monotonic()
+
+    def status(self,host,status):
+        if status in (401,403,429):
+            self.disabled.add(host)
+        if status!=200:
+            raise RuntimeError("HTTP "+str(status))
+
+    def request_bytes(self,url,host,limit):
+        with self.session.get(url,timeout=(8,25),stream=True,allow_redirects=False) as r:
+            self.status(host,r.status_code)
+            raw=bytearray()
+            for chunk in r.iter_content(65536):
+                raw.extend(chunk)
+                if len(raw)>limit:raise ValueError("oversized")
+        return bytes(raw)
+
+    def curl_archive(self,url,host,limit):
+        """One same-URL alternate HTTP client for transport interruption only.
+
+        Never follow redirects, change identity, bypass TLS, retry HTTP denial,
+        or access hosts outside the existing public archive allowlist.
+        """
+        if not re.fullmatch(re.escape(FILE)+r"\d+",url) or not 0<limit<=35_000_000:
+            raise ValueError("unsupported archive fallback")
+        with TemporaryDirectory() as d:
+            dst=Path(d)/"archive"
+            try:
+                p=subprocess.run(["curl","--disable","--silent","--show-error","--fail","--proto","=https",
+                    "--max-redirs","0","--connect-timeout","8","--max-time","25",
+                    "--max-filesize",str(limit),"--output",str(dst),"--write-out","%{http_code}",url],
+                    capture_output=True,timeout=30,check=False)
+            except (OSError,subprocess.TimeoutExpired) as exc:
+                raise requests.ConnectionError("archive alternate client unavailable") from exc
+            code=p.stdout.decode("ascii",errors="replace").strip()
+            if re.fullmatch(r"[1-5]\d{2}",code):self.status(host,int(code))
+            if p.returncode==63:raise ValueError("oversized")
+            if p.returncode!=0 or code!="200":
+                raise requests.ConnectionError("archive alternate transport failed")
+            if not dst.is_file() or not 0<dst.stat().st_size<=limit:raise ValueError("archive response size")
+            with dst.open("rb") as f:raw=f.read(limit+1)
+            if len(raw)>limit:raise ValueError("oversized")
+            return raw
+
+    def transport_failure(self,host):
+        self.transport_failures[host]=self.transport_failures.get(host,0)+1
+        if self.transport_failures[host]>=2:
+            self.disabled.add(host)
+            print("PUBLIC ARCHIVE transport deferred after two failed requests",flush=True)
 
     def read(self,url):
         if not (re.fullmatch(re.escape(IF)+r"[a-z0-9-]+/reports/(msfo|rsbu)/20\d\d",url)
@@ -132,21 +187,25 @@ class Cache:
         if self.offline:
             raise RuntimeError("cache miss")
         host=url.split("/")[2]
-        if host in self.disabled:
-            raise RuntimeError("deferred")
-        time.sleep(max(0,1.1-time.monotonic()+self.last))
-        self.last=time.monotonic()
+        if host in self.disabled:raise RuntimeError("deferred")
+        self.pace()
         limit=35_000_000 if url.startswith(FILE) else 3_000_000
-        with self.session.get(url,timeout=(8,25),stream=True,allow_redirects=False) as r:
-            if r.status_code in (401,403,429):
-                self.disabled.add(host)
-            if r.status_code!=200:
-                raise RuntimeError("HTTP "+str(r.status_code))
-            raw=bytearray()
-            for chunk in r.iter_content(65536):
-                raw.extend(chunk)
-                if len(raw)>limit:
-                    raise ValueError("oversized")
+        try:
+            raw=self.request_bytes(url,host,limit)
+        except (requests.exceptions.SSLError,requests.exceptions.ProxyError):
+            # Do not try another client after certificate or proxy failures.
+            self.disabled.add(host)
+            raise
+        except (requests.ConnectionError,requests.Timeout,requests.exceptions.ChunkedEncodingError):
+            if not url.startswith(FILE):raise
+            self.pace()
+            try:
+                raw=self.curl_archive(url,host,limit)
+                print("PUBLIC ARCHIVE alternate transport succeeded",flush=True)
+            except (requests.ConnectionError,requests.Timeout):
+                self.transport_failure(host)
+                raise
+        self.transport_failures[host]=0
         if not raw or (url.startswith(FILE) and not raw.startswith((b"PK",b"%PDF-",bytes.fromhex("377abcaf271c"),b"Rar!\x1a\x07\x01"))):
             raise ValueError("unexpected file type")
         info=dict(url=url,sha256=sha256(raw).hexdigest(),retrieved_at=datetime.now(timezone.utc).isoformat())
