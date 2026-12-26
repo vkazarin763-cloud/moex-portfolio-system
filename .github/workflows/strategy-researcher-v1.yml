@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest strategy_researcher.test_researcher -v
+      - run: python -m unittest strategy_researcher.test_researcher strategy_researcher.test_ledger -v
       - uses: actions/checkout@v4
         with:
           ref: 3dd037f99aecb8bfcfdad0b70b8aa2e77abf5ed6
