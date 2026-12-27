@@ -38246,6 +38246,60 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1930192": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "ви ру",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:3300010559",
+   "issues": [],
+   "lane": "interim",
+   "months": 3,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 3,
+     "scale": 3,
+     "value": 66674816
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 3,
+     "scale": 3,
+     "value": 12471428
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого собственный капитал",
+     "page": 3,
+     "scale": 3,
+     "value": 5471693
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 3,
+     "scale": 3,
+     "value": 61203123
+    }
+   },
+   "pdf_sha256": "439571ee4d235839ce1e7d837e94ea7394cee425e91ffc01b20bab7c93589755",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T14:03:48.834945+00:00",
+    "sha256": "872fa64a8e19019bed46f8fe39079b7d0d7468877c8f3ed77df9d9edd491a174",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930192"
+   },
+   "ticker": "VSEH",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1930205": {
    "approved": false,
    "attempts": 1,
@@ -39214,6 +39268,31 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1940008": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7702070139",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "2f05e896cab2c8e2818580aae6610643664b457c212ce0b832f592bdba79f7e9",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T14:03:51.136783+00:00",
+    "sha256": "792ee8fdb76b78b175b5b9ecebf09a8b513a3e0d824b136568be24fdb79b6153",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1940008"
+   },
+   "ticker": "VTBR",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1940144": {
    "approved": false,
    "attempts": 1,
@@ -39826,6 +39905,39 @@
    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941659",
    "version": 1
   },
+  "interim/1941732": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:3900015862",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "revenue": {
+     "currency": "RUB",
+     "label": "итого выручка",
+     "page": 6,
+     "prior": 72567,
+     "scale": 6,
+     "value": 81043
+    }
+   },
+   "pdf_sha256": "3318308dbbd9266fa45326054cdaafe54eacabf13fb40dc67a1ff722a959f784",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T14:03:39.445148+00:00",
+    "sha256": "14bb8180bcafbb9359eace0b6b09b9da3923180adc9375b96b731d4f1b717827",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941732"
+   },
+   "ticker": "VKCO",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1941812": {
    "approved": false,
    "attempts": 1,
@@ -40074,6 +40186,60 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941970"
    },
    "ticker": "RGSS",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1941988": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "ви ру",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:3300010559",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 5,
+     "scale": 3,
+     "value": 76065771
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 5,
+     "scale": 3,
+     "value": 15957044
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого собственный капитал",
+     "page": 5,
+     "scale": 3,
+     "value": 5638144
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 5,
+     "scale": 3,
+     "value": 70427627
+    }
+   },
+   "pdf_sha256": "ac2a04911f3745668a98c50670f1422ab7db5fd4d64f8eb62c439c8767515b09",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T14:03:47.936139+00:00",
+    "sha256": "cf53c41c9fc77e7807f00ff81a567273703e9df060ab0c7c77842a6663cdd65d",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941988"
+   },
+   "ticker": "VSEH",
    "version": 1,
    "year": 2026
   },
@@ -41486,6 +41652,33 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943049"
    },
    "ticker": "TNSE",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943056": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "тнс энерго воронеж",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:3663050467",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "7eed640425dea5325966ba68ccec06ad0100f14685dc1f5240dfd97f2d9949f3",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T14:03:45.945669+00:00",
+    "sha256": "8b4dc46abc7072bdcb33f796c6d48b428a22a3b15774fe0fbce646db5bc50337",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943056"
+   },
+   "ticker": "VRSB",
    "version": 1,
    "year": 2026
   },
@@ -44888,6 +45081,48 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943452": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "ннк варьеганнефтегаз",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:8609000160",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "capex": {
+     "currency": "RUB",
+     "label": "капитальные затраты",
+     "page": 8,
+     "prior": -6873,
+     "scale": 6,
+     "value": -2142
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "итого выручка",
+     "page": 6,
+     "prior": 35821,
+     "scale": 6,
+     "value": 29981
+    }
+   },
+   "pdf_sha256": "e08ea27879adc11940c68415e192ef712dc7d1faaed573c2df5511de05319c5a",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T14:03:37.614715+00:00",
+    "sha256": "c66ee171699bb204ead949f2af613d251986dfbf7daec1515c1f563caff02643",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943452"
+   },
+   "ticker": "VJGZ",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943454": {
    "approved": false,
    "attempts": 2,
@@ -46127,6 +46362,31 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943637": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:3302000669",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "1f251a741492dc24b70013353c63c792291f006ab56123f05e44ee19f3298000",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T14:03:42.402362+00:00",
+    "sha256": "126922fc76319a085b24e5d0c377a069c61982ed140fc456f0bdeaae078ef2c4",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943637"
+   },
+   "ticker": "VLHZ",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943640": {
    "approved": false,
    "attempts": 1,
@@ -46157,6 +46417,34 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943640"
    },
    "ticker": "SAGO",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943648": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "всмпо ависма",
+    "inn": null
+   },
+   "ifrs_indicator": false,
+   "issuer": "INN:6607000556",
+   "issues": [
+    "standard",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "abd68f56651ee26c3277272a5ad008789636e929505e6e39fee220a02553f54b",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T14:03:49.880362+00:00",
+    "sha256": "988f292e5d8bd2c380c15649e1ded8d60f7de4b220c729865a40caa29a78b0bd",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943648"
+   },
+   "ticker": "VSMO",
    "version": 1,
    "year": 2026
   },
@@ -47243,6 +47531,60 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1950475": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "ви ру",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:3300010559",
+   "issues": [],
+   "lane": "interim",
+   "months": 9,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 3,
+     "scale": 3,
+     "value": 78858786
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 3,
+     "scale": 3,
+     "value": 15874074
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого собственный капитал",
+     "page": 3,
+     "scale": 3,
+     "value": 7885102
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 3,
+     "scale": 3,
+     "value": 70973684
+    }
+   },
+   "pdf_sha256": "57d9335e0b5abc6124cecb880c9f513276a22b5054090dac0cb00595ba61cca4",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T14:03:46.591696+00:00",
+    "sha256": "d2ed8ead4ac5f30f2e4d18f03d3c6c1b2667fd02fde017b44317715fed22acf4",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1950475"
+   },
+   "ticker": "VSEH",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1950576": {
    "approved": false,
    "attempts": 1,
@@ -47651,6 +47993,106 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951070"
    },
    "ticker": "MSRS",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1951165": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "вуш холдинг",
+    "inn": null
+   },
+   "ifrs_indicator": false,
+   "issuer": "INN:9703103060",
+   "issues": [
+    "standard"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активов",
+     "page": 1,
+     "scale": 3,
+     "value": 17733320
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 1,
+     "scale": 3,
+     "value": 1169915
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 3,
+     "value": 12033430
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого собственный капитал",
+     "page": 1,
+     "scale": 3,
+     "value": 3300697
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 3,
+     "prior": -230404,
+     "scale": 3,
+     "value": -175623
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 1,
+     "scale": 3,
+     "value": 14432623
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 1,
+     "scale": 3,
+     "value": 7909387
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 3,
+     "prior": -3200750,
+     "scale": 3,
+     "value": -644613
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 2,
+     "prior": 10765182,
+     "scale": 3,
+     "value": 10902243
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 1,
+     "scale": 3,
+     "value": 4124043
+    }
+   },
+   "pdf_sha256": "bba6fa85a485cac88501b15c5655e3c618ac3bccb6374bc3d658dd26241d9253",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T14:03:51.788427+00:00",
+    "sha256": "3b910ecaab9540998084c929911d9b2d782f7fed7370d3ce353f9d187cd467d2",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951165"
+   },
+   "ticker": "WUSH",
    "version": 1,
    "year": 2026
   },
@@ -50139,6 +50581,79 @@
    "standard": "IFRS",
    "values": {
     "cfo": "-15337382"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-27T14:03:37.614715+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:8609000160",
+     "method": "итого выручка",
+     "scale": 6,
+     "scope": "provisional group VJGZ",
+     "source": {
+      "retrieved_at": "2026-12-21T03:13:53.617464+00:00",
+      "sha256": "faa3594af3b95134010f61535d93d93f24808e361ae4e6fc19f30f47415b44ff",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925418"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 64240
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:8609000160",
+     "method": "итого выручка",
+     "scale": 6,
+     "scope": "provisional group VJGZ",
+     "source": {
+      "retrieved_at": "2026-12-27T14:03:37.614715+00:00",
+      "sha256": "c66ee171699bb204ead949f2af613d251986dfbf7daec1515c1f563caff02643",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943452"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "revenue": 29981
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:8609000160",
+     "method": "итого выручка",
+     "scale": 6,
+     "scope": "provisional group VJGZ",
+     "source": {
+      "retrieved_at": "2026-12-27T14:03:37.614715+00:00",
+      "sha256": "c66ee171699bb204ead949f2af613d251986dfbf7daec1515c1f563caff02643",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943452"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 35821
+     }
+    }
+   ],
+   "issuer_key": "INN:8609000160",
+   "method": "итого выручка",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 6,
+   "scope": "provisional group VJGZ",
+   "standard": "IFRS",
+   "values": {
+    "revenue": "58400"
    }
   }
  ]
