@@ -61,7 +61,7 @@ def positive(n):
     return type(n) is int and 0 < n <= 10**14
 
 
-def validate(s, now):
+def validate(s, now, signed=False):
     if s.get("api_ok") is not True:
         return "api_failure"
     if not s.get("quote"):
@@ -99,14 +99,14 @@ def validate(s, now):
             return key + "_invalid"
         evidence.append(item)
     a = s["assessment"]
-    if a["direction"] != "LONG":
+    if a["direction"] != "LONG" and not (signed and a["direction"]=="SHORT"):
         return "short_disabled_no_borrow_cost_model"
-    idea = Assessment(s["symbol"], Direction.LONG, D(str(a["score"])),
+    idea = Assessment(s["symbol"], Direction(a["direction"]), D(str(a["score"])),
                       D(str(a["confidence"])), D(str(a["quality"])), a["thesis"], tuple(evidence))
     return idea
 
 
-def prepare(s, assets, now, state):
+def prepare(s, assets, now, state, signed=False):
     if s.get("api_ok") is not True:
         return "api_failure", {}, {}, None, None
     if s["mode"] == "offline" and (datetime.now(timezone.utc)-now).total_seconds() > 180:
@@ -136,7 +136,7 @@ def prepare(s, assets, now, state):
             return "assessment_identity", {}, {k:"assessment_identity"}, None, None
         item = dict(asset, symbol=k, mode=s["mode"], api_ok=True, regime=s["regime"],
                     unit=s["unit"], currency=s["currency"])
-        result = validate(item, now)
+        result = validate(item, now, signed)
         if isinstance(result, str):
             if result.startswith("short_disabled"):
                 rejected[k] = result
@@ -152,8 +152,12 @@ def prepare(s, assets, now, state):
         return "lot_changed", {}, {}, None, None
     corr = correlations(assets, now, stamp)
     weights, skipped = allocate(ideas, now, corr)
+    if signed:
+        for idea in ideas:
+            if idea.direction == Direction.SHORT and idea.instrument in weights:
+                weights[idea.instrument] *= -1
     rejected.update(skipped)
-    if not weights:
+    if not weights and not signed:
         return "no_eligible_long", {}, rejected, corr, None
     state["lots"] = lots
     return None, weights, rejected, corr, rates
@@ -174,14 +178,18 @@ def benchmark_clock(assets, observed, now):
     return None
 
 
-def run(path, db, calls=0, *, exact=None):
+def run(path, db, calls=0, *, exact=None, signed=False):
     start = time.monotonic()
     raw = path if isinstance(path, bytes) else path.read_bytes()
     s = json.loads(raw)
     now = stamp(s["as_of"])
     key = now.isoformat()
     assets = s["assets"] if "assets" in s else {s["symbol"]: s}
-    version = 4 if exact else 3
+    if signed:
+        from . import signed as mechanics
+        if not exact or s["mode"]!="synthetic" or not s["calendar"]:
+            raise ValueError("isolated synthetic mode required")
+    version = 5 if signed else 4 if exact else 3
     identity = [f"lab/{version}", s["mode"], sorted(assets), digest(s.get("calendar"))]
     if not s.get("calendar") and s["mode"] == "synthetic":
         identity.append(key[:10])
@@ -218,12 +226,17 @@ def run(path, db, calls=0, *, exact=None):
         weights, rejected, corr, rates = {}, {}, None, None
         try:
             if not gate:
-                gate, weights, rejected, corr, rates = prepare(s, assets, now, state)
+                gate, weights, rejected, corr, rates = prepare(s, assets, now, state, signed)
+                if signed and not gate:
+                    gate = mechanics.gate(s,state,now,parse_time)
         except (KeyError, TypeError, ValueError, ArithmeticError, AttributeError):
             gate, weights, rejected, corr, rates = "invalid_input", {}, {}, None, None
         control_weights = weights
         if exact and not gate:
             gate, control_weights = exact(s, state)
+            if signed and not gate and any(v<0 and not s["control_inputs"]["verified"]["rows"][k].get("loan")
+                                           for k,v in control_weights.items()):
+                gate = "loan_locked"
         if not gate and state.get("valued_day") != session["date"]:
             state["valued_day"] = session["date"]
             state["valued_sessions"] = state.get("valued_sessions", 0) + 1
@@ -241,10 +254,15 @@ def run(path, db, calls=0, *, exact=None):
                 rows[m] = blocked("uncalibrated" if m == "v2" else gate)
                 rows[m].update(risk_cost=None,cash_rub=old[0]/100, shares=old[1],
                                last_drawdown=old[3], turnover=old[4]/START)
+            elif signed:
+                rows[m],state[m] = mechanics.simulate(m,old,assets,control_weights if m=="control" else weights,
+                    previous.get("models",{}).get(m),now,rates,s["regime"]=="stress",parse_time,s,state)
             else:
                 rows[m], state[m] = simulate(m, old, assets, control_weights if m == "control" else weights,
                     previous.get("models", {}).get(m), now, rates, s["regime"] == "stress", stamp)
-            rows[m]["model_version"] = m + "/3"
+            rows[m]["model_version"] = m + ("/5" if signed else "/3")
+        if signed and not gate:
+            mechanics.checkpoint(state,s)
         state["identity"] = identity
         clocks = {}
         returns = dict.fromkeys((*INDICES, "cash"))
@@ -277,7 +295,7 @@ def run(path, db, calls=0, *, exact=None):
                       quote_age_limit_s=180, elapsed_ms=round((time.monotonic()-start)*1000, 3)))
         if exact:
             from .control import MODEL
-            report.update(version="paper-lab/4", baseline=MODEL, duplicate=False)
+            report.update(version=f"paper-lab/{version}", baseline=MODEL, duplicate=False)
             rows["control"]["model_version"] = MODEL
         conn.execute("INSERT INTO events VALUES(?,?,?,?)", (key, raw, json.dumps(state), json.dumps(report)))
         return report

@@ -42,7 +42,7 @@ def example(step, source):
     return lab
 
 
-def exact_weights(s, state, source):
+def exact_weights(s, state, source, signed=False):
     try:
         require(s["mode"] == "synthetic" and s["calendar"], "mode")
         payload = s["control_inputs"]
@@ -66,11 +66,17 @@ def exact_weights(s, state, source):
         with planner(source) as strategy:
             plan = plan_snapshot(packet,strategy)
         targets = plan["targets"]
-        if any(r["direction"] != "LONG" for r in targets.values()):
+        if not signed and any(r["direction"] != "LONG" for r in targets.values()):
             return "short_locked", {}
-        if not targets or set(targets)|set(plan["neutral"]) != set(s["assets"]):
+        missing = set(s["assets"])-set(targets)-set(plan["neutral"])
+        # A revoked locate is an exit-only risk instruction, never a new strategy weight.
+        if signed:
+            missing = {k for k in missing if not (
+                plan["decisions"][k]["reason"]=="borrow_unverified" and k in state.get("loans",{})
+                and positions.get(k,0)<=0)}
+        if (not targets and not signed) or missing:
             return "control_incomplete", {}
-        return None, {k:Decimal(v["weight"]) for k,v in targets.items()}
+        return None, {k:Decimal(v["weight"])*(-1 if v["direction"]=="SHORT" else 1) for k,v in targets.items()}
     except (OSError, ImportError, subprocess.CalledProcessError):
         return "control_unavailable", {}
     except (KeyError, TypeError, ValueError, AttributeError, ArithmeticError):
@@ -85,15 +91,39 @@ def base(mode):
                                net_pnl_rub=None,risk_cost=None) for k in NAMES})
 
 
-def synthetic(raw, db, source):
+def short_example(step,source):
+    s = example(step,source)
+    s["regime"] = "normal"
+    s["tariff"].update(buy_bps=0,sell_bps=28,exchange_bps=1)
+    s["tariff"]["hash"] = digest({k:v for k,v in s["tariff"].items() if k!="verified"})
+    s["assets"]["GAZP"]["assessment"].update(direction="SHORT",thesis="declining cash flow fixture")
+    v = s["control_inputs"]["verified"]
+    v.update(dividends_complete=True,dividends=[])
+    for r in v["rows"].values():
+        r.update(multiplier=1)
+    r = v["rows"]["GAZP"]
+    r.update(cfo=0,fcf=-100,value_12m=50,borrow_apr="0.13",borrow_qty=60)
+    r["primary"].update(cfo=0,fcf=-100)
+    r["loan"] = dict(symbol="GAZP",isin=r["isin"],source="fixture",verified=True,
+                     day_count="ACT/365",margin_verified=True,dividends_complete=True,
+                     short_risk_bps=15000,collateral_bps=10000,initial_margin_bps=10000,
+                     until="2026-12-23T13:00:00Z",**{"from":demo.AT})
+    s["control_hash"] = digest(s["control_inputs"])
+    return s
+
+
+def synthetic(raw, db, source, signed=False):
     def unique(pairs):
         require(len(pairs) == len(dict(pairs)), "duplicate_key")
         return dict(pairs)
     data = json.loads(raw, object_pairs_hook=unique)
     require(data["mode"] == "synthetic" and data["calendar"] and data["assets"], "mode")
     digest(data)
-    result = run(raw,db,exact=lambda s,state:exact_weights(s,state,source))
+    result = run(raw,db,signed=signed,exact=lambda s,state:exact_weights(s,state,source,signed))
     report = base("synthetic")
+    if signed:
+        from .signed import public_scenario
+        report.update(public_scenario=public_scenario(),book="synthetic_signed",executable=False)
     report.update(calendar_hash=result["calendar_sha256"],journal=result["version"])
     models = report["models"]
     for k,row in result["models"].items():
@@ -151,6 +181,8 @@ if __name__ == "__main__":
     mode.add_argument("--archive",type=Path)
     mode.add_argument("--synthetic",type=Path)
     mode.add_argument("--demo",type=int,choices=(0,1,2))
+    mode.add_argument("--short-demo",type=int,choices=(0,1,2))
+    mode.add_argument("--short-synthetic",type=Path)
     args = parser.parse_args()
     start = time.monotonic()
     try:
@@ -160,8 +192,13 @@ if __name__ == "__main__":
             else:
                 source = Path(os.environ["CONTROL_SOURCE"]) if os.getenv("CONTROL_SOURCE") else None
                 args.private.mkdir(mode=0o700,parents=True,exist_ok=True)
-                raw = args.synthetic.read_bytes() if args.synthetic else json.dumps(example(args.demo,source)).encode()
-                report = synthetic(raw,args.private/"synthetic-v4.sqlite",source)
+                if args.short_demo is not None or args.short_synthetic:
+                    raw = (args.short_synthetic.read_bytes() if args.short_synthetic else
+                           json.dumps(short_example(args.short_demo,source)).encode())
+                    report = synthetic(raw,args.private/"signed-v5.sqlite",source,signed=True)
+                else:
+                    raw = args.synthetic.read_bytes() if args.synthetic else json.dumps(example(args.demo,source)).encode()
+                    report = synthetic(raw,args.private/"synthetic-v4.sqlite",source)
         code = 3 if report["status"] == "blocked" else 0
     except Exception:
         # Never include paths, tokens or raw payloads in the public error.

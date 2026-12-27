@@ -40,7 +40,7 @@ def transition(strategy, raw, previous, inputs):
             terms = row.get("loan",{})
             require(terms.get("symbol") == k and terms.get("verified") is True
                     and terms.get("day_count") == "ACT/365" and terms.get("dividends_complete") is True
-                    and terms.get("margin_verified") is True and 0 < D(str(terms["margin_ratio"])) <= 1
+                    and terms.get("margin_verified") is True and 0 < D(str(terms["margin_ratio"])) < D("Infinity")
                     and row.get("shortable") is True and row["borrow_qty"] >= max(1,-old)
                     and strategy.fresh(row["borrow_at"],now,900)
                     and 0 <= D(str(row["borrow_apr"])) <= 1, "loan_locked")
