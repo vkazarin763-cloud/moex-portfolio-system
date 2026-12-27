@@ -37468,6 +37468,64 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1927445": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "займер",
+    "inn": null
+   },
+   "ifrs_indicator": false,
+   "issuer": "INN:5406836941",
+   "issues": [
+    "standard",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {},
+   "ocr": {
+    "filled_sparse_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "full_pages": [
+     6
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "bcde1299972f410adc22d95eae079a9a072a3dd1ef545f556dac07e29bb05aa3",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T19:14:20.472162+00:00",
+    "sha256": "db8d4601198beabec6ce9511cdcfc736b4380a601834c750feb420f0ff6d546c",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1927445"
+   },
+   "ticker": "ZAYM",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1927450": {
    "approved": false,
    "attempts": 1,
@@ -39905,6 +39963,33 @@
    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941659",
    "version": 1
   },
+  "interim/1941729": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "корпоративный центр икс 5",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:9722079341",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "f8cdf6790982ff5c270f553859e37cca2bc7e510ced146916df649873ca972fd",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T19:14:08.243203+00:00",
+    "sha256": "8825462859de055efe62a570ef07b7cd4ced0f64742daccc2325d8327e128aa7",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941729"
+   },
+   "ticker": "X5",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1941732": {
    "approved": false,
    "attempts": 1,
@@ -40786,6 +40871,81 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1942690": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "яндекс",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:3900019850",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 4,
+     "scale": 6,
+     "value": 1492530
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 4,
+     "scale": 6,
+     "value": 296024
+    },
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of combined",
+     "scale": 6,
+     "value": 60092
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистый приток денежных средств от операционной деятельности",
+     "page": 7,
+     "prior": 81751,
+     "scale": 6,
+     "value": 136174
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 7,
+     "prior": -47235,
+     "scale": 6,
+     "value": -60092
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого собственный капитал",
+     "page": 4,
+     "scale": 6,
+     "value": 406268
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 6,
+     "value": 76082
+    }
+   },
+   "pdf_sha256": "fe165824b6ca1905391fc560839a59cc43b8cd5efabd42730c7900759182e4ed",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T19:14:10.685672+00:00",
+    "sha256": "da615300c4e2c946a782801a638e272350cb059b20aaa502b9ec590736486332",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942690"
+   },
+   "ticker": "YDEX",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1942755": {
    "approved": false,
    "attempts": 1,
@@ -40935,6 +41095,76 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942849"
    },
    "ticker": "SARE",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1942853": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "займер",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:5406836941",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of intangibles,ppe",
+     "scale": 3,
+     "value": 264275
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства, полученные от операционной деятельности",
+     "page": 8,
+     "prior": 528503,
+     "scale": 3,
+     "value": 2759634
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 3,
+     "value": 2495359
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 8,
+     "prior": -147416,
+     "scale": 3,
+     "value": -249794
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 8,
+     "prior": -6630,
+     "scale": 3,
+     "value": -14481
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 6,
+     "prior": 1861134,
+     "scale": 3,
+     "value": 920457
+    }
+   },
+   "pdf_sha256": "796787399df9b18d8790b2219bed968a8f5f19ddddbbaaa430ae48af5aa1ce29",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T19:14:18.907278+00:00",
+    "sha256": "5ca4e2a56713f93f71495f5752159afc197a47066f91cde246a2f30e33bcdaf0",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942853"
+   },
+   "ticker": "ZAYM",
    "version": 1,
    "year": 2026
   },
@@ -41655,6 +41885,33 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943051": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "тнс энерго ярославль",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7606052264",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "5bacc92d79e530b977600e480f223579dae7b599bc800aba6380fab9d94f8c0d",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T19:14:16.927689+00:00",
+    "sha256": "9c2388c8ba410acffd0f1052faeb0721848d56861c1688fb19cbd6ade9e0e840",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943051"
+   },
+   "ticker": "YRSB",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943056": {
    "approved": false,
    "attempts": 1,
@@ -41811,6 +42068,104 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943063"
    },
    "ticker": "BELU",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943072": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "вуш холдинг",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:9703103060",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активов",
+     "page": 5,
+     "scale": 3,
+     "value": 21302612
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 5,
+     "scale": 3,
+     "value": 3867176
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 3,
+     "value": 16468148
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого собственный капитал",
+     "page": 5,
+     "scale": 3,
+     "value": 2319137
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 7,
+     "prior": -155979,
+     "scale": 3,
+     "value": -124954
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 5,
+     "scale": 3,
+     "value": 18983475
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 5,
+     "scale": 3,
+     "value": 11125758
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 7,
+     "prior": -2255468,
+     "scale": 3,
+     "value": -493721
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 6,
+     "prior": 5368838,
+     "scale": 3,
+     "value": 5564227
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 5,
+     "scale": 3,
+     "value": 5342390
+    }
+   },
+   "pdf_sha256": "81d6c8100f461ecfec710cd2e8e3a491215b0f729f28c8582827581bc8bd40cf",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T19:14:06.850986+00:00",
+    "sha256": "a24a168b4a590c7f2672e294f742cf374e478b324b043115fe814866f820e323",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943072"
+   },
+   "ticker": "WUSH",
    "version": 1,
    "year": 2026
   },
@@ -44716,6 +45071,32 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943402": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": false,
+   "issuer": "INN:7725043886",
+   "issues": [
+    "identity",
+    "standard",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "8899b643f277cd862a3fd2c9a39a4df177fd7352b12d9b2b10e7dcb223441ea1",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T19:14:30.907891+00:00",
+    "sha256": "c46c677a8fd119c13f022aec5483e171a88e5df9b5ed9714b2201ebda5a6c66f",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943402"
+   },
+   "ticker": "ZILL",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943403": {
    "approved": false,
    "attempts": 1,
@@ -46420,6 +46801,64 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943642": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "звезда",
+    "inn": null
+   },
+   "ifrs_indicator": false,
+   "issuer": "INN:7811038760",
+   "issues": [
+    "standard",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "filled_sparse_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "full_pages": [
+     8
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "e6948fda5275e4d6ff4dc1afeddaf70ce07d4d41aa4debd4f7f84b544d945def",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T19:14:31.869588+00:00",
+    "sha256": "5ff48bbf46cee3256e77e050474f6c1d7c3edbff3d3cf9d41c51a6e46a581073",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943642"
+   },
+   "ticker": "ZVEZ",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943648": {
    "approved": false,
    "attempts": 1,
@@ -46556,6 +46995,92 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943669"
    },
    "ticker": "MVID",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943675": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "ятэк",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:1435032049",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активов",
+     "page": 5,
+     "scale": 6,
+     "value": 34849
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 5,
+     "scale": 6,
+     "value": 184
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого собственного капитала",
+     "page": 5,
+     "scale": 6,
+     "value": 20819
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 8,
+     "prior": -1,
+     "scale": 6,
+     "value": -12
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательств",
+     "page": 5,
+     "scale": 6,
+     "value": 14030
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 8,
+     "prior": -696,
+     "scale": 6,
+     "value": -1033
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за отчетный период",
+     "page": 6,
+     "prior": 1176,
+     "scale": 6,
+     "value": 1544
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 6,
+     "prior": 5621,
+     "scale": 6,
+     "value": 5780
+    }
+   },
+   "pdf_sha256": "542537c32eaf2c0595362390d8b84bc9b578f2003dc631ac7c65565efcda16e8",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T19:14:08.988592+00:00",
+    "sha256": "9a188011008d826eaf1a7988ac3112d8720801f0c944958251db2ff405ed26f8",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943675"
+   },
+   "ticker": "YAKG",
    "version": 1,
    "year": 2026
   },
@@ -47155,6 +47680,76 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948483"
    },
    "ticker": "SBER",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1948505": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "займер",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:5406836941",
+   "issues": [],
+   "lane": "interim",
+   "months": 9,
+   "observations": {
+    "cash_capex": {
+     "currency": "RUB",
+     "method": "negative sum of intangibles,ppe",
+     "scale": 3,
+     "value": 320556
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства, полученные от операционной деятельности",
+     "page": 6,
+     "prior": 3298712,
+     "scale": 3,
+     "value": 3384329
+    },
+    "fcf_proxy": {
+     "currency": "RUB",
+     "method": "cfo - cash_capex",
+     "scale": 3,
+     "value": 3063773
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 6,
+     "prior": -523210,
+     "scale": 3,
+     "value": -303101
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 6,
+     "prior": -6903,
+     "scale": 3,
+     "value": -17455
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 4,
+     "prior": 3237044,
+     "scale": 3,
+     "value": 1636042
+    }
+   },
+   "pdf_sha256": "19dfa79d9715de942a0c066a9fdd00a4734c9aa5b4a14075678143dd9218a65a",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T19:14:17.208002+00:00",
+    "sha256": "98c26e3439df97b66847e609073f1649b92d8ab1f9247950475fc132814ea921",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1948505"
+   },
+   "ticker": "ZAYM",
    "version": 1,
    "year": 2026
   },
@@ -50147,6 +50742,79 @@
   },
   {
    "approved": false,
+   "available_by": "2026-12-27T14:03:37.614715+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:8609000160",
+     "method": "итого выручка",
+     "scale": 6,
+     "scope": "provisional group VJGZ",
+     "source": {
+      "retrieved_at": "2026-12-21T03:13:53.617464+00:00",
+      "sha256": "faa3594af3b95134010f61535d93d93f24808e361ae4e6fc19f30f47415b44ff",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925418"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 64240
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:8609000160",
+     "method": "итого выручка",
+     "scale": 6,
+     "scope": "provisional group VJGZ",
+     "source": {
+      "retrieved_at": "2026-12-27T14:03:37.614715+00:00",
+      "sha256": "c66ee171699bb204ead949f2af613d251986dfbf7daec1515c1f563caff02643",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943452"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "revenue": 29981
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:8609000160",
+     "method": "итого выручка",
+     "scale": 6,
+     "scope": "provisional group VJGZ",
+     "source": {
+      "retrieved_at": "2026-12-27T14:03:37.614715+00:00",
+      "sha256": "c66ee171699bb204ead949f2af613d251986dfbf7daec1515c1f563caff02643",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943452"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "revenue": 35821
+     }
+    }
+   ],
+   "issuer_key": "INN:8609000160",
+   "method": "итого выручка",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 6,
+   "scope": "provisional group VJGZ",
+   "standard": "IFRS",
+   "values": {
+    "revenue": "58400"
+   }
+  },
+  {
+   "approved": false,
    "available_by": "2026-12-22T23:59:19.621641+00:00",
    "currency": "RUB",
    "eligible": false,
@@ -50585,7 +51253,7 @@
   },
   {
    "approved": false,
-   "available_by": "2026-12-27T14:03:37.614715+00:00",
+   "available_by": "2026-12-27T19:14:10.685672+00:00",
    "currency": "RUB",
    "eligible": false,
    "formula": "FY + current YTD - prior YTD",
@@ -50593,67 +51261,67 @@
     {
      "currency": "RUB",
      "end": "2025-12-31",
-     "issuer_key": "INN:8609000160",
-     "method": "итого выручка",
+     "issuer_key": "INN:3900019850",
+     "method": "чистый приток денежных средств от операционной деятельности",
      "scale": 6,
-     "scope": "provisional group VJGZ",
+     "scope": "provisional group YDEX",
      "source": {
-      "retrieved_at": "2026-12-21T03:13:53.617464+00:00",
-      "sha256": "faa3594af3b95134010f61535d93d93f24808e361ae4e6fc19f30f47415b44ff",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925418"
+      "retrieved_at": "2026-12-26T03:09:36.105828+00:00",
+      "sha256": "75d0e9ad7be7c260dd97fe5fc615c7885a092a6389d345658c86d08794cec647",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915751"
      },
      "standard": "IFRS",
      "start": "2025-01-01",
      "values": {
-      "revenue": 64240
+      "cfo": 282330
      }
     },
     {
      "currency": "RUB",
      "end": "2026-06-30",
-     "issuer_key": "INN:8609000160",
-     "method": "итого выручка",
+     "issuer_key": "INN:3900019850",
+     "method": "чистый приток денежных средств от операционной деятельности",
      "scale": 6,
-     "scope": "provisional group VJGZ",
+     "scope": "provisional group YDEX",
      "source": {
-      "retrieved_at": "2026-12-27T14:03:37.614715+00:00",
-      "sha256": "c66ee171699bb204ead949f2af613d251986dfbf7daec1515c1f563caff02643",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943452"
+      "retrieved_at": "2026-12-27T19:14:10.685672+00:00",
+      "sha256": "da615300c4e2c946a782801a638e272350cb059b20aaa502b9ec590736486332",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942690"
      },
      "standard": "IFRS",
      "start": "2026-01-01",
      "values": {
-      "revenue": 29981
+      "cfo": 136174
      }
     },
     {
      "currency": "RUB",
      "end": "2025-06-30",
-     "issuer_key": "INN:8609000160",
-     "method": "итого выручка",
+     "issuer_key": "INN:3900019850",
+     "method": "чистый приток денежных средств от операционной деятельности",
      "scale": 6,
-     "scope": "provisional group VJGZ",
+     "scope": "provisional group YDEX",
      "source": {
-      "retrieved_at": "2026-12-27T14:03:37.614715+00:00",
-      "sha256": "c66ee171699bb204ead949f2af613d251986dfbf7daec1515c1f563caff02643",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943452"
+      "retrieved_at": "2026-12-27T19:14:10.685672+00:00",
+      "sha256": "da615300c4e2c946a782801a638e272350cb059b20aaa502b9ec590736486332",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1942690"
      },
      "standard": "IFRS",
      "start": "2025-01-01",
      "values": {
-      "revenue": 35821
+      "cfo": 81751
      }
     }
    ],
-   "issuer_key": "INN:8609000160",
-   "method": "итого выручка",
+   "issuer_key": "INN:3900019850",
+   "method": "чистый приток денежных средств от операционной деятельности",
    "period_end": "2026-06-30",
    "period_start": "2025-07-01",
    "scale": 6,
-   "scope": "provisional group VJGZ",
+   "scope": "provisional group YDEX",
    "standard": "IFRS",
    "values": {
-    "revenue": "58400"
+    "cfo": "336753"
    }
   }
  ]
