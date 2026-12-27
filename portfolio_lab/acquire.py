@@ -21,7 +21,7 @@ import xml.etree.ElementTree as ET
 
 import requests
 import portfolio_engine.fundamentals as fundamentals
-from portfolio_engine.data.finam_news import normalize_news_item
+from .finam_source import news_window
 from portfolio_engine.data.moex_iss import MoexISSError, DEFAULT_ISS_URL
 from . import audit
 from .cycle import batch, benchmarks
@@ -189,61 +189,6 @@ def discovery(client):
     except ValueError:
         pass
     return results,list({r["id"]:r for r in releases}.values())[:100]
-
-
-def news_window(client,start,end,*,strict=False):
-    """Injected authorized Finam reader only. Never obtain credentials here."""
-    if not start < end <= utc() or end-start > timedelta(hours=6):
-        raise ValueError("window")
-    events, seen, cursor = {}, set(), ""
-    updates = {}
-    deadline = time.monotonic()+20
-    for _ in range(4):
-        if time.monotonic() >= deadline:
-            break
-        try:
-            page = client.get_news_history(start,end,page_size=100,cursor=cursor)
-            if not isinstance(page,dict) or not isinstance(page.get("items"),list) or len(page["items"])>100:
-                return dict(complete=False)
-            cursor = page.get("next_cursor","")
-            if not isinstance(cursor,str):
-                return dict(complete=False)
-            items = [normalize_news_item(row) for row in page["items"]]
-        except (ValueError,RuntimeError,requests.RequestException):
-            return dict(complete=False)
-        if time.monotonic() >= deadline:
-            return dict(complete=False)
-        for item,raw in zip(items,page["items"]):
-            key = (item.source,item.news_id)
-            if strict:
-                update = raw.get("updated_at")
-                if ((item.published_at and not start<=item.published_at<end)
-                        or (update and parse_time(update)>utc())
-                        or (item.received_at and item.received_at>utc())):
-                    return dict(complete=False)
-                version = (*key,item.version)
-                if version in updates and updates[version]!=(item,update):
-                    return dict(complete=False)
-                updates[version] = (item,update)
-            if not item.source or (not item.deleted and (not item.published_at or not start <= item.published_at <= end)):
-                return dict(complete=False)
-            if not strict and item.received_at and item.received_at > end:
-                return dict(complete=False)
-            if key in events and item.version == events[key].version and item != events[key]:
-                return dict(complete=False)
-            if key not in events or item.version > events[key].version:
-                events[key] = item
-        if not cursor:
-            return dict(complete=True,start=start.isoformat(),end=end.isoformat(),
-                        events=[dict(source=e.source,id=e.news_id,version=e.version,withdrawn=e.deleted,
-                                     published_at=e.published_at.isoformat() if e.published_at else None,
-                                     received_at=e.received_at.isoformat() if e.received_at else None,
-                                     updated_at=updates.get((e.source,e.news_id,e.version),(None,None))[1],
-                                     hash=sha256(repr(e).encode()).hexdigest()) for e in events.values()])
-        if cursor in seen:
-            break
-        seen.add(cursor)
-    return dict(complete=False)
 
 
 def headlines(client):

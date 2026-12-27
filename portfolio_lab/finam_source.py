@@ -7,9 +7,12 @@ import os
 import re
 import time
 
-import requests
+from http.client import HTTPSConnection, HTTPException
+import ssl
+from urllib.parse import urlencode
 
-from .__main__ import parse_time
+from portfolio_engine.data.finam_news import normalize_news_item
+
 from .sessions import MSK, digest, windows
 
 PILOT = ("SBER", "GAZP")
@@ -21,6 +24,72 @@ NEED = {"GetNewsHistory": 4, "Clock": 1, "GetAsset": 2, "Schedule": 2, "LastQuot
 
 def now():
     return datetime.now(timezone.utc)
+
+
+def parse_time(value):
+    stamp = datetime.fromisoformat(value)
+    if stamp.tzinfo is None:
+        raise ValueError("clock")
+    return stamp.astimezone(timezone.utc)
+
+
+def news_window(client,start,end,*,strict=False):
+    """Injected authorized Finam reader only. Never obtain credentials here."""
+    if not start < end <= now() or end-start > timedelta(hours=6):
+        raise ValueError("window")
+    events, seen, cursor = {}, set(), ""
+    updates = {}
+    deadline = time.monotonic()+20
+    for _ in range(4):
+        if time.monotonic() >= deadline:
+            break
+        try:
+            page = client.get_news_history(start,end,page_size=100,cursor=cursor)
+            if not isinstance(page,dict) or not isinstance(page.get("items"),list) or len(page["items"])>100:
+                return dict(complete=False)
+            cursor = page.get("next_cursor","")
+            if not isinstance(cursor,str):
+                return dict(complete=False)
+            items = [normalize_news_item(row) for row in page["items"]]
+        except Blocked as exc:
+            if str(exc) in ("network","rate_limit","http_error","budget"):
+                raise
+            return dict(complete=False)
+        except (ValueError,RuntimeError,OSError):
+            return dict(complete=False)
+        if time.monotonic() >= deadline:
+            return dict(complete=False)
+        for item,raw in zip(items,page["items"]):
+            key = (item.source,item.news_id)
+            if strict:
+                update = raw.get("updated_at")
+                if ((item.published_at and not start<=item.published_at<end)
+                        or (update and parse_time(update)>now())
+                        or (item.received_at and item.received_at>now())):
+                    return dict(complete=False)
+                version = (*key,item.version)
+                if version in updates and updates[version]!=(item,update):
+                    return dict(complete=False)
+                updates[version] = (item,update)
+            if not item.source or (not item.deleted and (not item.published_at or not start <= item.published_at <= end)):
+                return dict(complete=False)
+            if not strict and item.received_at and item.received_at > end:
+                return dict(complete=False)
+            if key in events and item.version == events[key].version and item != events[key]:
+                return dict(complete=False)
+            if key not in events or item.version > events[key].version:
+                events[key] = item
+        if not cursor:
+            return dict(complete=True,start=start.isoformat(),end=end.isoformat(),
+                        events=[dict(source=e.source,id=e.news_id,version=e.version,withdrawn=e.deleted,
+                                     published_at=e.published_at.isoformat() if e.published_at else None,
+                                     received_at=e.received_at.isoformat() if e.received_at else None,
+                                     updated_at=updates.get((e.source,e.news_id,e.version),(None,None))[1],
+                                     hash=sha256(repr(e).encode()).hexdigest()) for e in events.values()])
+        if cursor in seen:
+            break
+        seen.add(cursor)
+    return dict(complete=False)
 
 
 class Blocked(RuntimeError):
@@ -61,21 +130,29 @@ class Reader:
             options = dict(headers={"Authorization":"Bearer "+self.token},params=params)
         self.calls += 1
         body = bytearray()
+        # No URL input, ambient proxies, cookies, redirects or automatic retry.
+        conn = HTTPSConnection("api.finam.ru",timeout=5,context=ssl.create_default_context())
         try:
-            with requests.Session() as http:
-                http.trust_env = False
-                with http.request("POST" if method=="session" else "GET",
-                                  "https://api.finam.ru/v1/"+path, **options, timeout=(3,5),
-                                  verify=True,stream=True,allow_redirects=False) as response:
-                    if response.status_code != 200:
-                        raise Blocked("rate_limit" if response.status_code==429 else "http_error")
-                    for part in response.iter_content(16384):
-                        self.bytes += len(part)
-                        if self.bytes > 4_000_000 or len(body)+len(part)>1_000_000 or time.monotonic()>=self.deadline:
-                            raise Blocked("budget")
-                        body.extend(part)
-        except requests.RequestException:
+            target = "/v1/"+path
+            if method == "session":
+                conn.request("POST",target,body=json.dumps(options["json"]).encode(),
+                             headers={"Content-Type":"application/json"})
+            else:
+                if params:
+                    target += "?"+urlencode(params,doseq=True)
+                conn.request("GET",target,headers=options["headers"])
+            with conn.getresponse() as response:
+                if response.status != 200:
+                    raise Blocked("rate_limit" if response.status==429 else "http_error")
+                while part := response.read1(16384):
+                    self.bytes += len(part)
+                    if self.bytes > 4_000_000 or len(body)+len(part)>1_000_000 or time.monotonic()>=self.deadline:
+                        raise Blocked("budget")
+                    body.extend(part)
+        except (OSError,HTTPException):
             raise Blocked("network") from None
+        finally:
+            conn.close()
         if time.monotonic()>=self.deadline:
             raise Blocked("budget")
         data = json.loads(body)
@@ -87,10 +164,13 @@ class Reader:
 
     def connect(self):
         self.token = self._request("session")["token"]
-        if not isinstance(self.token,str) or not self.token.strip():
+        if not isinstance(self.token,str) or not re.fullmatch(r"[a-zA-Z0-9._~-]{1,8192}",self.token):
             raise Blocked("session")
         limits = {}
-        for q in self._request("usage")["quotas"]:
+        quotas = self._request("usage").get("quotas")
+        if not isinstance(quotas,list):
+            raise Blocked("quota")
+        for q in quotas:
             name = q["name"].rsplit("/",1)[-1].rsplit(".",1)[-1]
             if name not in NEED:
                 continue
@@ -168,7 +248,20 @@ def observe(calendar,identity,market,prior,read_window):
             raise Blocked("secret_absent")
         if not window or not window[0]<=end<window[1]:
             raise Blocked("closed_or_outside_window")
+        reader.deadline = min(reader.deadline,time.monotonic()+(window[1]-end).total_seconds())
         reader.connect()
+        packet["quota_ok"] = True
+        schedules = {}
+        for k in PILOT:
+            schedule = reader._request("Schedule",k)
+            active = [r for r in schedule["sessions"]
+                      if parse_time(r["interval"]["start_time"])<=end<parse_time(r["interval"]["end_time"])]
+            if (schedule["symbol"]!=k+"@MISX" or len(active)!=1
+                    or not isinstance(active[0]["type"],str) or not active[0]["type"].strip()
+                    or re.search("closed|break|halt|auction|clearing|unknown",active[0]["type"],re.I)):
+                raise Blocked("schedule")
+            schedules[k] = schedule
+        packet["schedule_count"] = len(schedules)
         # Adapted from 65fb7d29:portfolio_engine/paper/news_window.py.
         # Newest first, independent cursors, one second boundary overlap.
         deadline = reader.deadline
@@ -189,7 +282,8 @@ def observe(calendar,identity,market,prior,read_window):
         reader.deadline = deadline
         packet["news"] = dict(complete=True,start=(end-timedelta(hours=6)).isoformat(),
                               end=end.isoformat(),events=[merged[k] for k in sorted(merged)])
-        inputs = {k:[reader._request(m,k) for m in ("GetAsset","Schedule","LastQuote")] for k in PILOT}
+        inputs = {k:(reader._request("GetAsset",k),schedules[k],reader._request("LastQuote",k))
+                  for k in PILOT}
         clock = parse_time(reader._request("Clock")["timestamp"])
         if not window[0]<=clock<window[1] or not 0<=(now()-clock).total_seconds()<=10:
             raise Blocked("clock")
