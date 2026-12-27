@@ -20,10 +20,10 @@ def kopecks(value):
     return int(price)
 
 
-def batch(client, symbols):
+def batch(client, symbols, *, identity=None):
     payload = client._get("engines/stock/markets/shares/boards/TQBR/securities.json", {
         "securities": ",".join(symbols), "iss.only":"securities,marketdata",
-        "securities.columns":"SECID,BOARDID,LOTSIZE,CURRENCYID",
+        "securities.columns":"SECID,BOARDID,LOTSIZE,CURRENCYID,ISIN,MINSTEP",
         "marketdata.columns":"SECID,BOARDID,BID,OFFER,BIDDEPTH,OFFERDEPTH,SYSTIME,UPDATETIME,TRADINGSTATUS"})
     def index(block):
         rows = {}
@@ -44,6 +44,16 @@ def batch(client, symbols):
             system = _parse_moex_time(r["SYSTIME"])
             at = _parse_moex_time(r["SYSTIME"][:10]+" "+r["UPDATETIME"])
             if not 0 <= (system-at).total_seconds() <= 180:
+                continue
+            if identity is not None:
+                if (not identity.get(k) or identity[k]!=meta.get("ISIN")
+                        or type(meta["LOTSIZE"]) is not int or meta["LOTSIZE"]<=0
+                        or any(Decimal(str(r[side])) % Decimal(str(meta["MINSTEP"])) for side in ("BID","OFFER"))
+                        or Decimal(str(meta["MINSTEP"])) <= 0 or system > datetime.now(timezone.utc)):
+                    continue
+                quotes[k] = dict(source="MOEX_ISS",board="TQBR",isin=identity[k],at=at.isoformat(),
+                                 lot=meta["LOTSIZE"],bid=kopecks(r["BID"]),ask=kopecks(r["OFFER"]),
+                                 depth_raw=[r.get("BIDDEPTH"),r.get("OFFERDEPTH")],depth_lots=None)
                 continue
             quotes[k] = dict(source="MOEX_ISS", at=at.isoformat(), lot=meta["LOTSIZE"],
                              bid=kopecks(r["BID"]), ask=kopecks(r["OFFER"]),

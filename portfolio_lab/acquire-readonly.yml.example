@@ -1,0 +1,17 @@
+# Inactive. Dedicated isolated Linux worker with reviewed checkout and venv,
+# read-only archive, no production mounts or credentials. Never enable on PRs.
+name: Public source observation
+on: workflow_dispatch
+permissions: {}
+jobs:
+  collect:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-lab-v1'
+    runs-on: [self-hosted, lab-public-only]
+    timeout-minutes: 4
+    steps:
+      - working-directory: /opt/lab/reviewed
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          umask 077
+          env -i PATH=/usr/bin:/bin /opt/lab/venv/bin/python -B -m portfolio_lab.acquire --archive /opt/lab/input --private /opt/lab/cache
