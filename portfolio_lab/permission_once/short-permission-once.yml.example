@@ -1,0 +1,45 @@
+# Inactive. First creation push only, after review.
+name: Short permission once
+on:
+  push:
+    branches: ['research/short-permission-once']
+    paths: ['.github/workflows/short-permission-once.yml']
+permissions:
+  contents: read
+jobs:
+  observe:
+    if: >-
+      github.repository == 'vkazarin763-cloud/moex-portfolio-system' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/research/short-permission-once' &&
+      github.event.created && !github.event.deleted && !github.event.forced &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e0af5a5f2f6b1d16a382a572ae4cacbb9398f1c7
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify only the pinned pair
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = e0af5a5f2f6b1d16a382a572ae4cacbb9398f1c7
+          mkdir -m 700 "$RUNNER_TEMP/permission"
+          git archive HEAD:portfolio_lab/permission_once probe.py recipient.pem | tar -x -C "$RUNNER_TEMP/permission"
+          cd "$RUNNER_TEMP/permission"
+          sha256sum --check --status <<'SUMS'
+          7625dedfda9079f1c405d5603fa02a1a196e43d6143c1301ef76ebb1a6347cce  probe.py
+          8c0eaddaa0251f47cb5b39e2b6425b6597b9383ff4a41bd0aba1dbd27d2e46a7  recipient.pem
+          SUMS
+      - name: Read permission and seal
+        working-directory: ${{ runner.temp }}/permission
+        shell: bash
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: |
+          umask 077
+          ulimit -c 0
+          exec /usr/bin/python3 -I -S -B probe.py
