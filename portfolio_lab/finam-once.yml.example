@@ -1,0 +1,19 @@
+# INACTIVE. Review checkout, dependencies and disposable worker before use.
+# No secret binding. Only an already provisioned isolated runner may supply env.
+name: One Finam data observation
+on: workflow_dispatch
+permissions: {}
+jobs:
+  pilot:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-lab-v1'
+    runs-on: [self-hosted, portfolio-lab-reviewed-once]
+    timeout-minutes: 4
+    steps:
+      - working-directory: /opt/lab/reviewed
+        shell: bash
+        run: |
+          set -eu
+          umask 077
+          test "$(env -u FINAM_API_SECRET git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(env -u FINAM_API_SECRET git status --porcelain)"
+          /opt/lab/venv/bin/python -B -m portfolio_lab.acquire --archive /opt/lab/input --private /opt/lab/cache --finam-live

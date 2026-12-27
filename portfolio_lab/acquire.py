@@ -191,11 +191,12 @@ def discovery(client):
     return results,list({r["id"]:r for r in releases}.values())[:100]
 
 
-def news_window(client,start,end):
+def news_window(client,start,end,*,strict=False):
     """Injected authorized Finam reader only. Never obtain credentials here."""
     if not start < end <= utc() or end-start > timedelta(hours=6):
         raise ValueError("window")
     events, seen, cursor = {}, set(), ""
+    updates = {}
     deadline = time.monotonic()+20
     for _ in range(4):
         if time.monotonic() >= deadline:
@@ -212,11 +213,21 @@ def news_window(client,start,end):
             return dict(complete=False)
         if time.monotonic() >= deadline:
             return dict(complete=False)
-        for item in items:
+        for item,raw in zip(items,page["items"]):
             key = (item.source,item.news_id)
+            if strict:
+                update = raw.get("updated_at")
+                if ((item.published_at and not start<=item.published_at<end)
+                        or (update and parse_time(update)>utc())
+                        or (item.received_at and item.received_at>utc())):
+                    return dict(complete=False)
+                version = (*key,item.version)
+                if version in updates and updates[version]!=(item,update):
+                    return dict(complete=False)
+                updates[version] = (item,update)
             if not item.source or (not item.deleted and (not item.published_at or not start <= item.published_at <= end)):
                 return dict(complete=False)
-            if item.received_at and item.received_at > end:
+            if not strict and item.received_at and item.received_at > end:
                 return dict(complete=False)
             if key in events and item.version == events[key].version and item != events[key]:
                 return dict(complete=False)
@@ -227,6 +238,7 @@ def news_window(client,start,end):
                         events=[dict(source=e.source,id=e.news_id,version=e.version,withdrawn=e.deleted,
                                      published_at=e.published_at.isoformat() if e.published_at else None,
                                      received_at=e.received_at.isoformat() if e.received_at else None,
+                                     updated_at=updates.get((e.source,e.news_id,e.version),(None,None))[1],
                                      hash=sha256(repr(e).encode()).hexdigest()) for e in events.values()])
         if cursor in seen:
             break
@@ -299,7 +311,7 @@ def finam_reference(rows,identity,now):
     return result
 
 
-def collect(db,root,calendar,offset,news_reader=None,finam=None):
+def collect(db,root,calendar,offset,news_reader=None,finam=None,finam_live=False,observer=None):
     setup(db)
     client = Public(db)
     data = audit.audit(root)
@@ -318,6 +330,16 @@ def collect(db,root,calendar,offset,news_reader=None,finam=None):
                 jobs.setdefault(a["pdf"],(k,a))
     previous = db.execute("SELECT data FROM packets ORDER BY rowid DESC LIMIT 1").fetchone()
     prior = json.loads(previous[0]) if previous else {}
+    live = {}
+    if finam_live:
+        from .finam_source import observe
+        latest = {}
+        for raw, in db.execute("SELECT data FROM packets ORDER BY rowid DESC LIMIT 64"):
+            for k,row in json.loads(raw).get("pilot",{}).get("quotes",{}).items():
+                latest.setdefault(k,row)
+            if len(latest)==2:
+                break
+        live = (observer or observe)(calendar,identity,quotes,dict(quotes=latest),news_window)
     old = {r["id"]:r["revision"] for r in prior.get("issuer_releases",[])}
     changed = sum(r["id"] in old and old[r["id"]] != r["revision"] for r in releases)
     if offset is None:
@@ -356,7 +378,7 @@ def collect(db,root,calendar,offset,news_reader=None,finam=None):
                     archive_refs=len(r["documents"]),latest_confirmed=False,
                     discovery=indexes.get(k,{}).get("status","no_supported_index"))
              for k,r in data["rows"].items()}
-    packet = dict(version=1,finam_reference=extra,discovered=discovered,queue=queue,finam=window,indexes=indexes,issuer_releases=releases,pin=PIN,at=utc().isoformat(),reports=reports,checks=checks,
+    packet = dict(version=1,pilot=live,finam_reference=extra,discovered=discovered,queue=queue,finam=window,indexes=indexes,issuer_releases=releases,pin=PIN,at=utc().isoformat(),reports=reports,checks=checks,
                   universe=symbols,market=quotes,news=news,news_complete=window["complete"],receipts=client.receipts)
     fingerprint = digest(packet)
     with db:
@@ -364,7 +386,10 @@ def collect(db,root,calendar,offset,news_reader=None,finam=None):
     matched = set()
     for data_json, in db.execute("SELECT data FROM packets ORDER BY rowid DESC LIMIT 64"):
         matched.update(h for h,r in json.loads(data_json)["checks"].items() if r["state"]=="matched")
-    return dict(mode="acquisition_only",reference_count=len(extra),reference_stale=sum(x["stale"] for x in extra.values()),index_pdf_matches=sum(discovered.values()),recent_matched=len(matched),as_of=packet["at"],packet_sha256=fingerprint,
+    return dict(mode="acquisition_only",pilot_status=live.get("status","disabled"),
+                pilot_calls=live.get("calls",0),pilot_quotes=len(live.get("quotes",{})),
+                pilot_news_complete=live.get("news",{}).get("complete",False),
+                pilot_reasons=live.get("reasons",[]),reference_count=len(extra),reference_stale=sum(x["stale"] for x in extra.values()),index_pdf_matches=sum(discovered.values()),recent_matched=len(matched),as_of=packet["at"],packet_sha256=fingerprint,
                 queued=len(data["queue"]),supported_documents=len(jobs),requested_symbols=len(symbols),
                 primary={k:v["evidence_grade"] for k,v in reports.items()},
                 historical_checks=Counter(v["state"] for v in checks.values()),
@@ -383,7 +408,20 @@ if __name__ == "__main__":
     p.add_argument("--private",type=Path,required=True)
     p.add_argument("--offset",type=int,choices=range(68))
     p.add_argument("--finam-reference",type=Path)
+    p.add_argument("--finam-live",action="store_true")
     args = p.parse_args()
+    # Keep inherited API credentials out of git subprocesses and public collectors.
+    secret = os.environ.pop("FINAM_API_SECRET",None)
+
+    def isolated(*inputs):
+        from .finam_source import observe
+        try:
+            if secret:
+                os.environ["FINAM_API_SECRET"] = secret
+            return observe(*inputs)
+        finally:
+            os.environ.pop("FINAM_API_SECRET",None)
+
     cal = json.loads(Path(__file__).with_name("december-observation.json").read_bytes())
     with workspace(args.private) as folder, sqlite3.connect(folder/"sources.sqlite") as db:
-        print(json.dumps(collect(db,args.archive,cal,args.offset,finam=json.loads(args.finam_reference.read_bytes()) if args.finam_reference else None)))
+        print(json.dumps(collect(db,args.archive,cal,args.offset,finam_live=args.finam_live,observer=isolated,finam=json.loads(args.finam_reference.read_bytes()) if args.finam_reference else None)))
