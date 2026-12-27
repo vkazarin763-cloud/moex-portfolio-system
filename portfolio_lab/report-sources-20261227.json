@@ -1,0 +1,25 @@
+{
+  "schema": "report-source-pilot/1",
+  "mode": "historical_delivery_diagnostic",
+  "date_msk": "2026-12-27",
+  "universe": 41,
+  "archive_document_routes": 41,
+  "issuer_index_routes": 20,
+  "missing_issuer_index": 21,
+  "network": {"requests": 14, "http_200": 10, "http_403": 3, "http_503": 1, "issuers_with_200": 6},
+  "including_existing_cache": {
+    "issuers_observed_or_attempted": 14,
+    "issuers_with_report_or_index_http_200": 11,
+    "issuers_with_index_links": 3,
+    "issuers_with_matching_archival_pdf": 9,
+    "matching_documents": 10,
+    "matching_documents_inside_zip": 2,
+    "additional_candidate_pdfs": 5,
+    "issuers_with_candidate_pdfs": 2,
+    "issuers_all_routes_deferred_by_host": 32,
+    "missing_primary_group_pdf_matches": 1,
+    "missing_ttm_group_pdf_matches": 3
+  },
+  "latest_normalized_verified": 0,
+  "execution": false
+}

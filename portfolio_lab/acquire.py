@@ -61,10 +61,11 @@ class Public:
         self.end = time.monotonic()+85
         self.denied = set()
         self.receipts = {}
+        self.report_urls = None
 
     def get(self, url, ttl=0, **kwargs):
         p = urlsplit(url)
-        if p.scheme != "https" or p.netloc not in HOSTS:
+        if p.scheme != "https" or (url not in self.report_urls if self.report_urls is not None else p.netloc not in HOSTS):
             raise ValueError("destination")
         old = self.db.execute("SELECT at,status,hash,media FROM reads WHERE url=? ORDER BY at DESC LIMIT 1",
                               (url,)).fetchone()
@@ -156,7 +157,7 @@ def primary(client):
     return rows
 
 
-def discovery(client):
+def inventory(client):
     # Use main's index parser with the same bounded transport as the registry.
     with tempfile.TemporaryDirectory() as tmp:
         file = Path(tmp)/"inventory.py"
@@ -172,11 +173,16 @@ def discovery(client):
             raise ValueError("index unavailable")
         return url,r.content,inv.decode_html(r.content,None)
     inv.fetch = fetch
+    return inv
+
+
+def discovery(client):
+    inv = inventory(client)
     results = {k:inv.scan(k,inv.SOURCES[k],"2026-01-01") for k in ("MTSS","YDEX","PLZL","NVTK")}
     releases = []
     url = "https://ir.yandex.ru/press-releases?year="+str(utc().year)
     try:
-        _,_,html = fetch(url,None)
+        _,_,html = inv.fetch(url,None)
         links = inv.Links()
         links.feed(html)
         for href,label in links.links:
@@ -353,8 +359,11 @@ if __name__ == "__main__":
     p.add_argument("--private",type=Path,required=True)
     p.add_argument("--offset",type=int,choices=range(68))
     p.add_argument("--finam-reference",type=Path)
+    p.add_argument("--reports-only",action="store_true")
     p.add_argument("--finam-live",action="store_true")
     args = p.parse_args()
+    if args.reports_only and (args.finam_live or args.finam_reference or args.offset is not None):
+        p.error("reports-only cannot be combined with other modes")
     # Keep inherited API credentials out of git subprocesses and public collectors.
     secret = os.environ.pop("FINAM_API_SECRET",None)
 
@@ -369,4 +378,16 @@ if __name__ == "__main__":
 
     cal = json.loads(Path(__file__).with_name("december-observation.json").read_bytes())
     with workspace(args.private) as folder, sqlite3.connect(folder/"sources.sqlite") as db:
+        if args.reports_only:
+            import fcntl
+            from .reports import run
+            directory = os.open(folder,os.O_RDONLY|os.O_DIRECTORY)
+            try:
+                fcntl.flock(directory,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                setup(db)
+                client = Public(db)
+                print(json.dumps(run(client,inventory(client),audit.audit(args.archive),PIN)))
+            finally:
+                os.close(directory)
+            raise SystemExit(0)
         print(json.dumps(collect(db,args.archive,cal,args.offset,finam_live=args.finam_live,observer=isolated,finam=json.loads(args.finam_reference.read_bytes()) if args.finam_reference else None)))
