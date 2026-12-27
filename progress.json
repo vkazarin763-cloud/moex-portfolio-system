@@ -38591,6 +38591,95 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1930926": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7706061801",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активов",
+     "page": 5,
+     "scale": 6,
+     "value": 3728925
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 5,
+     "scale": 6,
+     "value": 111127
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 148884
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитала",
+     "page": 5,
+     "scale": 6,
+     "value": 3080261
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательств",
+     "page": 5,
+     "scale": 6,
+     "value": 648664
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 5,
+     "scale": 6,
+     "value": 72742
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за отчетный период",
+     "page": 6,
+     "prior": 84207,
+     "scale": 6,
+     "value": 76997
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 6,
+     "prior": 361599,
+     "scale": 6,
+     "value": 361222
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 5,
+     "scale": 6,
+     "value": 76142
+    }
+   },
+   "pdf_sha256": "5bda2395a4348e6dd4fad9070ecfd5edd22f9b13bdfd70556a17f764a1b252b4",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T00:12:53.333441+00:00",
+    "sha256": "0a76293853cf00476996b21913575145765e6670236942153d6ce36ef60c6426",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930926"
+   },
+   "ticker": "TRNFP",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1930986": {
    "approved": false,
    "attempts": 1,
@@ -41891,6 +41980,61 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943144": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:1681000024",
+   "issues": [
+    "identity",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "filled_sparse_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "full_pages": [
+     9
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "fdf3568417c4258d00f2952889093170f1cff3d3f2419690e894b4976dabc751",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T00:14:23.802097+00:00",
+    "sha256": "14ca4c88749d32e22f11b474aab8c1b50c99a0799a3816e5407b556ce9acecb7",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943144"
+   },
+   "ticker": "TTLK",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943153": {
    "approved": false,
    "attempts": 1,
@@ -42913,6 +43057,48 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943269": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "южный кузбасс",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:4214000608",
+   "issues": [],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 9,
+     "prior": -605121,
+     "scale": 3,
+     "value": -328309
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "убыток за период",
+     "page": 5,
+     "prior": -21107432,
+     "scale": 3,
+     "value": -6052408
+    }
+   },
+   "pdf_sha256": "251749e33e01b12accc7493719665ce13ae69cd50469b9ea524f33a574dfe259",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T00:15:58.984445+00:00",
+    "sha256": "93b6fa361d50bfbbb638fb6625b8a3e67a13b9feafb41518cf2042f14dbfa2ed",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943269"
+   },
+   "ticker": "UKUZ",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943270": {
    "approved": false,
    "attempts": 1,
@@ -43397,6 +43583,103 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943319": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7424024375",
+   "issues": [
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 175964
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 6,
+     "value": 3862
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства, полученные от операционной деятельности",
+     "page": 9,
+     "prior": 2491,
+     "scale": 6,
+     "value": 25567
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 50411
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 7,
+     "scale": 6,
+     "value": 75508
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 7,
+     "scale": 6,
+     "value": 100456
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 7,
+     "scale": 6,
+     "value": 3512
+    },
+    "ppe": {
+     "currency": "RUB",
+     "label": "приобретение основных средств",
+     "page": 9,
+     "prior": -10213,
+     "scale": 6,
+     "value": -6824
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 6,
+     "prior": 44156,
+     "scale": 6,
+     "value": 84124
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 7,
+     "scale": 6,
+     "value": 46899
+    }
+   },
+   "pdf_sha256": "9e3ccbcef060af11651011ae60e30c880912122c39dc5771b1e269f3a7908eb7",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T00:14:51.766011+00:00",
+    "sha256": "613aa4968b85717575221c46e5809a4af66202b86fb9e57e2569ff2c05f996c2",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943319"
+   },
+   "ticker": "UGLD",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943322": {
    "approved": false,
    "attempts": 1,
@@ -43758,15 +44041,76 @@
   },
   "interim/1943359": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
-   "error": "ConnectionError",
+   "identity_candidate": null,
+   "ifrs_indicator": true,
    "issuer": "INN:7706061801",
+   "issues": [
+    "identity"
+   ],
    "lane": "interim",
-   "retry": true,
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активов",
+     "page": 5,
+     "scale": 6,
+     "value": 3762057
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 5,
+     "scale": 6,
+     "value": 122406
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 157427
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитала",
+     "page": 5,
+     "scale": 6,
+     "value": 3004833
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательств",
+     "page": 5,
+     "scale": 6,
+     "value": 757224
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 5,
+     "scale": 6,
+     "value": 79286
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 5,
+     "scale": 6,
+     "value": 78141
+    }
+   },
+   "pdf_sha256": "c17b6b84d3b14908b052488d194937a334529b00a32822a9fac466c7925de91a",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T00:12:10.980571+00:00",
+    "sha256": "a03c1fbcd42cd8cb40c8c549489dbefa4dc6f27223de29c90c3d82ab396e87ad",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943359"
+   },
    "ticker": "TRNFP",
-   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943359",
-   "version": 1
+   "version": 1,
+   "year": 2026
   },
   "interim/1943370": {
    "approved": false,
@@ -45450,6 +45794,81 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943640"
    },
    "ticker": "SAGO",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943668": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7708619320",
+   "issues": [
+    "duplicate:profit",
+    "identity"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 2537014
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 6,
+     "value": 337438
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 734852
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 7,
+     "scale": 6,
+     "value": 100099
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 7,
+     "scale": 6,
+     "value": 264235
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 5,
+     "prior": 276315,
+     "scale": 6,
+     "value": 298346
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 7,
+     "scale": 6,
+     "value": 470617
+    }
+   },
+   "pdf_sha256": "dcf955b02378472631aa03b6e88d7b4ef2e3089c536d7a0a9a71583c7f187c74",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T00:19:48.284047+00:00",
+    "sha256": "5b2beb452687ac3400b9f5c6dbfdf64fb9f03ad5e2ccafe2e8184c2c4cb74918",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943668"
+   },
+   "ticker": "UNAC",
    "version": 1,
    "year": 2026
   },
@@ -47311,15 +47730,76 @@
   },
   "interim/1951360": {
    "approved": false,
-   "attempts": 1,
+   "attempts": 2,
    "eligible": false,
-   "error": "ConnectionError",
+   "identity_candidate": null,
+   "ifrs_indicator": true,
    "issuer": "INN:7706061801",
+   "issues": [
+    "identity"
+   ],
    "lane": "interim",
-   "retry": true,
+   "months": 9,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активов",
+     "page": 5,
+     "scale": 6,
+     "value": 3669422
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 5,
+     "scale": 6,
+     "value": 151048
+    },
+    "debt": {
+     "currency": "RUB",
+     "method": "short + long borrowings, excludes separately listed leases",
+     "scale": 6,
+     "value": 163983
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитала",
+     "page": 5,
+     "scale": 6,
+     "value": 3038561
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательств",
+     "page": 5,
+     "scale": 6,
+     "value": 630861
+    },
+    "long_borrowings": {
+     "currency": "RUB",
+     "label": "долгосрочные кредиты и займы",
+     "page": 5,
+     "scale": 6,
+     "value": 64756
+    },
+    "short_borrowings": {
+     "currency": "RUB",
+     "label": "краткосрочные кредиты и займы",
+     "page": 5,
+     "scale": 6,
+     "value": 99227
+    }
+   },
+   "pdf_sha256": "2e6daa4b836959a68909e253e697b890db726370abfebf74c48d6a7528f01384",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T00:11:30.629155+00:00",
+    "sha256": "49d52b01a0f185ee948d8c0548f57c982ab7222910bbf0dffadb9eac077aa69e",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951360"
+   },
    "ticker": "TRNFP",
-   "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951360",
-   "version": 1
+   "version": 1,
+   "year": 2026
   },
   "interim/1951379": {
    "approved": false,
@@ -49187,6 +49667,79 @@
    "standard": "IFRS",
    "values": {
     "cfo": "-15337382"
+   }
+  },
+  {
+   "approved": false,
+   "available_by": "2026-12-27T00:15:58.984445+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:4214000608",
+     "method": "убыток за период",
+     "scale": 3,
+     "scope": "provisional group UKUZ",
+     "source": {
+      "retrieved_at": "2026-12-21T03:13:35.797910+00:00",
+      "sha256": "363802df87c591157958848b20ddb6782981ddffcc8b16385ae5ce8e80a48045",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920944"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "profit": -28409396
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:4214000608",
+     "method": "убыток за период",
+     "scale": 3,
+     "scope": "provisional group UKUZ",
+     "source": {
+      "retrieved_at": "2026-12-27T00:15:58.984445+00:00",
+      "sha256": "93b6fa361d50bfbbb638fb6625b8a3e67a13b9feafb41518cf2042f14dbfa2ed",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943269"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "profit": -6052408
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:4214000608",
+     "method": "убыток за период",
+     "scale": 3,
+     "scope": "provisional group UKUZ",
+     "source": {
+      "retrieved_at": "2026-12-27T00:15:58.984445+00:00",
+      "sha256": "93b6fa361d50bfbbb638fb6625b8a3e67a13b9feafb41518cf2042f14dbfa2ed",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943269"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "profit": -21107432
+     }
+    }
+   ],
+   "issuer_key": "INN:4214000608",
+   "method": "убыток за период",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group UKUZ",
+   "standard": "IFRS",
+   "values": {
+    "profit": "-13354372"
    }
   }
  ]
