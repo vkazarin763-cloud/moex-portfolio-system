@@ -38400,6 +38400,34 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1930561": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "банк уралсиб",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:0274062111",
+   "issues": [
+    "special-purpose reporting scope",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 3,
+   "observations": {},
+   "pdf_sha256": "19318b94456ff9563d3c8e8337856c1db9de76423f385404bde6c0bcd44003f3",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T06:45:11.975760+00:00",
+    "sha256": "1ab9bebb8691e904742bda50ae61f7cf78c3c6461a6b377eb846bf1a0ccf69d2",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1930561"
+   },
+   "ticker": "USBN",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1930641": {
    "approved": false,
    "attempts": 1,
@@ -39675,6 +39703,63 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1941454": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "юнипро",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:8602067092",
+   "issues": [
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "filled_sparse_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "full_pages": [
+     7
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "1f1c642745e518df8b35c792398fb295647425c423e916ad8c353fe3c62b8d8f",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T06:41:45.532623+00:00",
+    "sha256": "085b6d489ec8813c16db31d164c64137208c9cdd5c599cdee435ca4af327a6f7",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941454"
+   },
+   "ticker": "UPRO",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1941483": {
    "approved": false,
    "attempts": 1,
@@ -39936,6 +40021,32 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941895"
    },
    "ticker": "ASSB",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1941898": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": false,
+   "issuer": "INN:3445071523",
+   "issues": [
+    "identity",
+    "standard",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "bd35d196e162bd84442e6fa5b72af7813407046973558a2760dbbc85e18455a0",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T06:48:40.221029+00:00",
+    "sha256": "9ca748dc3e5e0e819766019f1cd9c24c0667087a5c3ebea349d6b89c241f3fcd",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1941898"
+   },
+   "ticker": "VGSB",
    "version": 1,
    "year": 2026
   },
@@ -43426,6 +43537,70 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943293": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "банк уралсиб",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:0274062111",
+   "issues": [
+    "special-purpose reporting scope"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 6,
+     "scale": 3,
+     "value": 789908952
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 6,
+     "scale": 3,
+     "value": 72951684
+    },
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 11,
+     "prior": -227555,
+     "scale": 3,
+     "value": -498376
+    },
+    "equity": {
+     "currency": "RUB",
+     "label": "итого капитал",
+     "page": 6,
+     "scale": 3,
+     "value": 114714237
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 6,
+     "scale": 3,
+     "value": 675194715
+    }
+   },
+   "pdf_sha256": "980850427fe00b1ec167473dd208a291cb6c8dae3d53383d60e50dbc670a059a",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T06:43:17.027730+00:00",
+    "sha256": "b3aa5b76f87dca2e046e8935dd1c8808cb8a88fcf0da8593a13bc4d6a3245a3d",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943293"
+   },
+   "ticker": "USBN",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943302": {
    "approved": false,
    "attempts": 1,
@@ -43738,6 +43913,33 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943335"
    },
    "ticker": "LMBZ",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943340": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "уральская кузница",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:7420000133",
+   "issues": [
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "4d3fa127ba539050a01790246466a9c541f06058b2dfdaea65fc3b5ee7be416e",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T06:42:32.193186+00:00",
+    "sha256": "cdfcdd333a179d9a4feb0b3acc5fbaf5df729322c6b915a986bb746c35e956c1",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943340"
+   },
+   "ticker": "URKZ",
    "version": 1,
    "year": 2026
   },
@@ -44109,6 +44311,85 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943359"
    },
    "ticker": "TRNFP",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943369": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:7705522866",
+   "issues": [
+    "identity",
+    "audit qualification observed"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {
+    "assets": {
+     "currency": "RUB",
+     "label": "итого активы",
+     "page": 7,
+     "scale": 6,
+     "value": 87293
+    },
+    "cash": {
+     "currency": "RUB",
+     "label": "денежные средства и их эквиваленты",
+     "page": 7,
+     "scale": 6,
+     "value": 11714
+    },
+    "cfo": {
+     "currency": "RUB",
+     "label": "чистые денежные средства, полученные от операционной деятельности",
+     "page": 9,
+     "prior": 9370,
+     "scale": 6,
+     "value": -11167
+    },
+    "intangibles": {
+     "currency": "RUB",
+     "label": "приобретение нематериальных активов",
+     "page": 10,
+     "prior": -96,
+     "scale": 6,
+     "value": -127
+    },
+    "liabilities": {
+     "currency": "RUB",
+     "label": "итого обязательства",
+     "page": 7,
+     "scale": 6,
+     "value": 12887
+    },
+    "profit": {
+     "currency": "RUB",
+     "label": "прибыль за период",
+     "page": 6,
+     "prior": 21705,
+     "scale": 6,
+     "value": 987
+    },
+    "revenue": {
+     "currency": "RUB",
+     "label": "выручка",
+     "page": 6,
+     "prior": 49628,
+     "scale": 6,
+     "value": 4928
+    }
+   },
+   "pdf_sha256": "3ba0a8e59a525756c7b39af41690f486aa1f8de569d92d28d64de1b58c411036",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T06:46:41.685244+00:00",
+    "sha256": "1d85ea85d51f8cbdc125aa1f2b804f9bb36e0de75f519bb32892c09797b8c120",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943369"
+   },
+   "ticker": "UWGN",
    "version": 1,
    "year": 2026
   },
@@ -45135,6 +45416,63 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1943521": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": false,
+   "issuer": "INN:7204002873",
+   "issues": [
+    "identity",
+    "standard",
+    "OCR requires independent review",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "ocr": {
+    "filled_sparse_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "full_pages": [
+     11,
+     12
+    ],
+    "headers": 20,
+    "model": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+   },
+   "pdf_sha256": "e60a1fc96b7cd31b3ce3cff5994afe906ff96c581e3ead34e2e7fafaa0a092b5",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T06:46:15.025096+00:00",
+    "sha256": "d3e3b43a8c07b158716fd801de89808263917ac1aca4849a8e5da8975825d645",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943521"
+   },
+   "ticker": "UTAR",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1943523": {
    "approved": false,
    "attempts": 1,
@@ -45554,6 +45892,31 @@
     "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943568"
    },
    "ticker": "PRFN",
+   "version": 1,
+   "year": 2026
+  },
+  "interim/1943576": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": null,
+   "ifrs_indicator": true,
+   "issuer": "INN:5613000143",
+   "issues": [
+    "identity",
+    "no unambiguous rows"
+   ],
+   "lane": "interim",
+   "months": 6,
+   "observations": {},
+   "pdf_sha256": "bfdabce2836ac2399dbf27a4003f97b608c93ecf3d2771c0e196e0c5f0c3e863",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T06:41:27.107795+00:00",
+    "sha256": "0339a8bdb6757055ddd097973bd0f85ea8f7ab3231f6587b0e8cb5cb2a5e1273",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943576"
+   },
+   "ticker": "UNKL",
    "version": 1,
    "year": 2026
   },
@@ -47549,6 +47912,42 @@
    "version": 1,
    "year": 2026
   },
+  "interim/1951326": {
+   "approved": false,
+   "attempts": 1,
+   "eligible": false,
+   "identity_candidate": {
+    "alias": "банк уралсиб",
+    "inn": null
+   },
+   "ifrs_indicator": true,
+   "issuer": "INN:0274062111",
+   "issues": [
+    "special-purpose reporting scope"
+   ],
+   "lane": "interim",
+   "months": 9,
+   "observations": {
+    "combined": {
+     "currency": "RUB",
+     "label": "приобретение основных средств и нематериальных активов",
+     "page": 9,
+     "prior": -416447,
+     "scale": 3,
+     "value": -800720
+    }
+   },
+   "pdf_sha256": "779eca971a38d520f11bf86b9f11418c8f43c08621c8b9197874e36940ec61ba",
+   "perimeter_verified": false,
+   "source": {
+    "retrieved_at": "2026-12-27T06:42:57.022687+00:00",
+    "sha256": "4570fbc5fa6a1d375426c3562b84cc2cf42089c4a05f90fe36ce78b1421efa81",
+    "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1951326"
+   },
+   "ticker": "USBN",
+   "version": 1,
+   "year": 2026
+  },
   "interim/1951331": {
    "approved": false,
    "attempts": 1,
@@ -49014,6 +49413,79 @@
   },
   {
    "approved": false,
+   "available_by": "2026-12-27T00:15:58.984445+00:00",
+   "currency": "RUB",
+   "eligible": false,
+   "formula": "FY + current YTD - prior YTD",
+   "inputs": [
+    {
+     "currency": "RUB",
+     "end": "2025-12-31",
+     "issuer_key": "INN:4214000608",
+     "method": "убыток за период",
+     "scale": 3,
+     "scope": "provisional group UKUZ",
+     "source": {
+      "retrieved_at": "2026-12-21T03:13:35.797910+00:00",
+      "sha256": "363802df87c591157958848b20ddb6782981ddffcc8b16385ae5ce8e80a48045",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920944"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "profit": -28409396
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2026-06-30",
+     "issuer_key": "INN:4214000608",
+     "method": "убыток за период",
+     "scale": 3,
+     "scope": "provisional group UKUZ",
+     "source": {
+      "retrieved_at": "2026-12-27T00:15:58.984445+00:00",
+      "sha256": "93b6fa361d50bfbbb638fb6625b8a3e67a13b9feafb41518cf2042f14dbfa2ed",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943269"
+     },
+     "standard": "IFRS",
+     "start": "2026-01-01",
+     "values": {
+      "profit": -6052408
+     }
+    },
+    {
+     "currency": "RUB",
+     "end": "2025-06-30",
+     "issuer_key": "INN:4214000608",
+     "method": "убыток за период",
+     "scale": 3,
+     "scope": "provisional group UKUZ",
+     "source": {
+      "retrieved_at": "2026-12-27T00:15:58.984445+00:00",
+      "sha256": "93b6fa361d50bfbbb638fb6625b8a3e67a13b9feafb41518cf2042f14dbfa2ed",
+      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943269"
+     },
+     "standard": "IFRS",
+     "start": "2025-01-01",
+     "values": {
+      "profit": -21107432
+     }
+    }
+   ],
+   "issuer_key": "INN:4214000608",
+   "method": "убыток за период",
+   "period_end": "2026-06-30",
+   "period_start": "2025-07-01",
+   "scale": 3,
+   "scope": "provisional group UKUZ",
+   "standard": "IFRS",
+   "values": {
+    "profit": "-13354372"
+   }
+  },
+  {
+   "approved": false,
    "available_by": "2026-12-23T06:39:10.774801+00:00",
    "currency": "RUB",
    "eligible": false,
@@ -49667,79 +50139,6 @@
    "standard": "IFRS",
    "values": {
     "cfo": "-15337382"
-   }
-  },
-  {
-   "approved": false,
-   "available_by": "2026-12-27T00:15:58.984445+00:00",
-   "currency": "RUB",
-   "eligible": false,
-   "formula": "FY + current YTD - prior YTD",
-   "inputs": [
-    {
-     "currency": "RUB",
-     "end": "2025-12-31",
-     "issuer_key": "INN:4214000608",
-     "method": "убыток за период",
-     "scale": 3,
-     "scope": "provisional group UKUZ",
-     "source": {
-      "retrieved_at": "2026-12-21T03:13:35.797910+00:00",
-      "sha256": "363802df87c591157958848b20ddb6782981ddffcc8b16385ae5ce8e80a48045",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1920944"
-     },
-     "standard": "IFRS",
-     "start": "2025-01-01",
-     "values": {
-      "profit": -28409396
-     }
-    },
-    {
-     "currency": "RUB",
-     "end": "2026-06-30",
-     "issuer_key": "INN:4214000608",
-     "method": "убыток за период",
-     "scale": 3,
-     "scope": "provisional group UKUZ",
-     "source": {
-      "retrieved_at": "2026-12-27T00:15:58.984445+00:00",
-      "sha256": "93b6fa361d50bfbbb638fb6625b8a3e67a13b9feafb41518cf2042f14dbfa2ed",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943269"
-     },
-     "standard": "IFRS",
-     "start": "2026-01-01",
-     "values": {
-      "profit": -6052408
-     }
-    },
-    {
-     "currency": "RUB",
-     "end": "2025-06-30",
-     "issuer_key": "INN:4214000608",
-     "method": "убыток за период",
-     "scale": 3,
-     "scope": "provisional group UKUZ",
-     "source": {
-      "retrieved_at": "2026-12-27T00:15:58.984445+00:00",
-      "sha256": "93b6fa361d50bfbbb638fb6625b8a3e67a13b9feafb41518cf2042f14dbfa2ed",
-      "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1943269"
-     },
-     "standard": "IFRS",
-     "start": "2025-01-01",
-     "values": {
-      "profit": -21107432
-     }
-    }
-   ],
-   "issuer_key": "INN:4214000608",
-   "method": "убыток за период",
-   "period_end": "2026-06-30",
-   "period_start": "2025-07-01",
-   "scale": 3,
-   "scope": "provisional group UKUZ",
-   "standard": "IFRS",
-   "values": {
-    "profit": "-13354372"
    }
   }
  ]
