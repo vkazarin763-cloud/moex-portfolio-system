@@ -1,0 +1,17 @@
+name: Offline quality arbitrage
+on:
+  push:
+    branches: [research/arbitrage-depth-quality-v1]
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.ref == 'refs/heads/research/arbitrage-depth-quality-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: arbitrage
+      - run: python3 -B -S -m unittest arbitrage.depth_reset_diagnostic arbitrage.test_streaming_paper
