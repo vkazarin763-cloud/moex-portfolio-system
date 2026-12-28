@@ -7,14 +7,13 @@ from pathlib import Path
 from .archive import audit
 from .engine import run,signature
 from .fixture import demo
-from .observe import read_file,decode,import_cohort,cohort_summary,observe
+from .observe import read_file,decode,import_cohort,cohort_summary,observe,observe_external
 
 
 def save_private(path,result):
-    os.umask(0o077)
     expected=json.dumps(result,indent=2).encode()
     if path.exists() or path.is_symlink():
-        if path.is_symlink() or path.read_bytes()!=expected:
+        if path.is_symlink() or read_file(path,private=True)!=expected:
             raise ValueError("replay_conflict")
     else:
         fd,temp=tempfile.mkstemp(prefix=".swing-",dir=path.parent)
@@ -39,6 +38,8 @@ def main():
     o=sub.add_parser("observe")
     o.add_argument("--cohort",required=True,type=Path)
     o.add_argument("--packet",required=True,type=Path)
+    for flag in ("calendar","capture-receipt","receipt-pin"):
+        o.add_argument("--"+flag)
     x=p.parse_args()
     if x.action=="audit":
         result=audit(x.archive)
@@ -47,7 +48,13 @@ def main():
         save_private(x.output,cohort)
         result=cohort_summary(cohort)
     elif x.action=="observe":
-        result=observe(decode(read_file(x.cohort)),decode(read_file(x.packet)))
+        c,b=read_file(x.cohort),read_file(x.packet)
+        if any((x.calendar,x.capture_receipt,x.receipt_pin)):
+            if not all((x.calendar,x.capture_receipt,x.receipt_pin)):
+                raise ValueError("incomplete_capture")
+            result=observe_external(c,b,read_file(x.calendar),read_file(x.capture_receipt),x.receipt_pin)
+        else:
+            result=observe(decode(c),decode(b))
     else:
         result=run(demo())
         save_private(x.output,result)
@@ -56,4 +63,7 @@ def main():
     print(json.dumps(result,sort_keys=True))
 
 if __name__=="__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        raise SystemExit("offline_input_or_output_rejected") from None

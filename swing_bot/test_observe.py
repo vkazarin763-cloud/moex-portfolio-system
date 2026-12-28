@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from zipfile import ZipFile
 from .engine import RULES,signature
-from .observe import import_cohort,cohort_summary,observe,decode,calendar_table,expected_bars
+from .observe import import_cohort,cohort_summary,observe,decode,calendar_table,expected_bars,observe_external
 
 NOW=datetime(2026,12,28,12,1,tzinfo=timezone.utc)
 ASOF=NOW-timedelta(minutes=2)
@@ -113,7 +113,7 @@ class TestWatch(unittest.TestCase):
         self.assertTrue(all(v=={"watch_pattern_present":2} for v in r["modes"].values()),r)
     def test_external_not_verified(self):
         c=cohort();p=packet(c);p["source_kind"]="externally_captured"
-        r=observe(c,p);self.assertFalse(r["external_provenance_verified"])
+        r=observe_external(*capture(c,p));self.assertFalse(r["external_provenance_verified"])
         self.assertTrue(all(v=={"structure_valid_external_unverified":2} for v in r["modes"].values()))
     def test_future_availability(self):
         c=cohort();p=packet(c);p["frames"]["TESTL"]["intraday"][-1]["index_known_at"]=iso(NOW+timedelta(seconds=1))
@@ -158,4 +158,137 @@ class TestWatch(unittest.TestCase):
             (root/"watch.json").write_text("{}")
             self.assertNotEqual(subprocess.run(cmd,capture_output=True).returncode,0)
 
-if __name__=="__main__":unittest.main()
+
+class AuditWatch(unittest.TestCase):
+    def test_float_identity(self):
+        raw=zipped()
+        with self.assertRaises(ValueError):
+            import_cohort(raw,dict(receipt(raw),workflow_id=461639256.0),iso(NOW))
+
+    def test_mixed_clocks(self):
+        p,j=input_data()
+        j["observed_at"]=iso(NOW)
+        raw=zipped(p,j)
+        with self.assertRaises(ValueError):
+            import_cohort(raw,receipt(raw),iso(NOW))
+
+    def test_conflicting_position(self):
+        p,j=input_data()
+        p["book"]["positions"]["TESTL"]["direction"]="SHORT"
+        raw=zipped(p,j)
+        with self.assertRaises(ValueError):
+            import_cohort(raw,receipt(raw),iso(NOW))
+
+    def test_negative_sequence(self):
+        c=cohort(); p=packet(c)
+        for bar in p["frames"]["TESTL"]["intraday"]:
+            bar["seq"]-=100
+        self.assertIn("sequence_gap",observe(c,p)["modes"]["intraday"])
+
+    def test_overflow(self):
+        with self.assertRaises(ValueError):
+            decode(b'{"number":1e999}')
+
+    def test_public_replay(self):
+        from .__main__ import save_private
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"watch"
+            path.write_bytes(b"{}")
+            path.chmod(0o644)
+            with self.assertRaises(ValueError):
+                save_private(path,{})
+
+    def test_unpinned_external(self):
+        c=cohort(); p=packet(c)
+        p["source_kind"]="externally_captured"
+        with self.assertRaises(ValueError):
+            observe(c,p)
+
+    def test_capture_substitution(self):
+        args=list(capture(cohort()))
+        for i in range(4):
+            changed=args.copy()
+            changed[i]+=b" "
+            with self.assertRaises(ValueError):
+                observe_external(*changed)
+        for field,value in (("provider","OTHER"),("coverage",{}),("available_at",iso(NOW+timedelta(minutes=1)))):
+            with self.assertRaises(ValueError):
+                observe_external(*capture(cohort(),**{field:value}))
+
+    def test_external_index_alignment_and_time(self):
+        c=cohort(); p=packet(c)
+        p["frames"]["TESTL"]["intraday"][-1]["index_start"]=iso(NOW)
+        p["frames"]["TESTS"]["intraday"][-1]["known_at"]=iso(NOW)
+        r=observe_external(*capture(c,p,available_at=iso(NOW-timedelta(seconds=1))))
+        self.assertEqual(r["modes"]["intraday"],{"calendar_or_index_alignment":1,
+                                                "data_not_available_at_observation":1})
+        p["index_unit"]="rubles"
+        with self.assertRaises(ValueError):
+            observe_external(*capture(c,p))
+
+    def test_open_session_without_complete_hour(self):
+        c=cohort(); p=packet(c)
+        p["calendar"][-1]["intervals"][0][0]=iso(NOW-timedelta(minutes=10))
+        self.assertEqual(observe_external(*capture(c,p))["modes"]["short_1_5"],
+                         {"bar_session_mismatch":2})
+
+    def test_shifted_sequence(self):
+        c=cohort(); p=packet(c)
+        for bar in p["frames"]["TESTL"]["intraday"]:
+            bar["seq"]+=1
+        self.assertEqual(observe_external(*capture(c,p))["modes"]["intraday"]["sequence_origin"],1)
+
+    def test_external_cli(self):
+        with tempfile.TemporaryDirectory() as d:
+            *files,pin=capture(cohort())
+            cmd=[sys.executable,"-B","-m","swing_bot","observe","--receipt-pin",pin]
+            for key,raw in zip(("cohort","packet","calendar","capture-receipt"),files):
+                path=Path(d)/key
+                path.write_bytes(raw)
+                cmd.extend(["--"+key,str(path)])
+            output=subprocess.check_output(cmd)
+            self.assertNotIn(b"TESTL",output)
+            report=json.loads(output)
+            self.assertEqual((report["entry_eligible"],report["paper_fills"]),(0,0))
+            self.assertFalse(report["external_provenance_verified"])
+            path.write_bytes(b"private_marker")
+            failed=subprocess.run(cmd,capture_output=True)
+            self.assertNotEqual(failed.returncode,0)
+            self.assertEqual(failed.stderr+failed.stdout,b"offline_input_or_output_rejected\n")
+
+    def test_limits_and_symlink(self):
+        with self.assertRaises(ValueError):
+            decode(b" "*16_000_001)
+        from .__main__ import save_private
+        with tempfile.TemporaryDirectory() as d:
+            target=Path(d)/"target"
+            link=Path(d)/"link"
+            link.symlink_to(target)
+            with self.assertRaises(ValueError):
+                save_private(link,{})
+            self.assertFalse(target.exists())
+
+
+def capture(c,p=None,**overrides):
+    p=packet(c) if p is None else copy.deepcopy(p)
+    p.update(schema="swing-bars/2",source_kind="externally_captured")
+    p.setdefault("index_unit","index_points_e4")
+    del p["source_receipt_sha256"]
+    cal=dict(schema="swing-calendar/1",sessions=p.pop("calendar"))
+    for modes in p["frames"].values():
+        for bars in modes.values():
+            for bar in bars:
+                bar.setdefault("index_start",bar["start"])
+    raw=[json.dumps(obj).encode() for obj in (c,p,cal)]
+    r=dict(schema="swing-capture/1",provider="MOEX_ISS",board="TQBR",index="IMOEX",
+           calendar_source="MOEX",available_at=iso(NOW),
+           coverage={t:{m:len(b) for m,b in modes.items()} for t,modes in p["frames"].items()})
+    for name,data in zip(("cohort","bars","calendar"),raw):
+        r[name+"_sha256"]=sha256(data).hexdigest()
+    r.update(overrides)
+    receipt_raw=json.dumps(r).encode()
+    return (*raw,receipt_raw,sha256(receipt_raw).hexdigest())
+
+
+if __name__=="__main__":
+    unittest.main()

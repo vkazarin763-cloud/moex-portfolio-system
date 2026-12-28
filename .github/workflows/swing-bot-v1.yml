@@ -1,13 +1,13 @@
 name: MOEX Swing Bot offline pilot
 on:
   push:
-    branches: [research/portfolio-swing-data-v1]
+    branches: [research/portfolio-swing-data-audit-v1]
     paths: ['swing_bot/**', '.github/workflows/swing-bot-v1.yml']
 permissions:
   contents: read
 jobs:
   offline:
-    if: github.ref == 'refs/heads/research/portfolio-swing-data-v1'
+    if: github.ref == 'refs/heads/research/portfolio-swing-data-audit-v1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -8,7 +8,9 @@ from collections import Counter
 from datetime import timedelta
 from hashlib import sha256
 from io import BytesIO
-from pathlib import Path
+import os
+import stat
+import math
 import json
 import re
 from zipfile import ZipFile
@@ -33,11 +35,22 @@ def unique_object(items):
 def decode(raw):
     def invalid(_):
         raise ValueError("nonfinite_json")
-    return json.loads(raw, object_pairs_hook=unique_object, parse_constant=invalid)
+    require(len(raw)<=MAX_FILE, "file_size")
+    def finite(token):
+        number=float(token)
+        require(math.isfinite(number), "nonfinite_json")
+        return number
+    return json.loads(raw, parse_float=finite, object_pairs_hook=unique_object, parse_constant=invalid)
 
 
-def read_file(path):
-    with Path(path).open("rb") as file:
+def read_file(path, private=False):
+    fd=os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd,"rb") as file:
+        info=os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode), "regular_file_required")
+        if private:
+            require(info.st_uid==os.getuid() and not info.st_mode & 0o077 and info.st_nlink==1,
+                    "private_output_required")
         raw = file.read(MAX_FILE + 1)
     require(len(raw) <= MAX_FILE, "file_size")
     return raw
@@ -60,7 +73,7 @@ def validate_receipt(r):
                        "head_branch", "conclusion", "artifact_id", "artifact_name",
                        "sha256", "created_at"}, "receipt_fields")
     require(r["repo"] == "vkazarin763-cloud/moex-portfolio-system"
-            and r["workflow_id"] == 461639256 and r["head_branch"] == "main"
+            and type(r["workflow_id"]) is int and r["workflow_id"] == 461639256 and r["head_branch"] == "main"
             and r["conclusion"] == "success" and r["artifact_name"] == "linked-readiness",
             "receipt_identity")
     require(all(type(r[k]) is int and r[k] > 0 for k in ("run_id", "run_attempt", "artifact_id"))
@@ -80,6 +93,8 @@ def import_cohort(raw, receipt, captured_at):
     require(paper.get("status") == "indicative_paper_pilot", "paper_status")
     observed = stamp(paper["observed_at"])
     require(observed <= stamp(receipt["created_at"]) <= known, "source_time")
+    if "observed_at" in journal:
+        require(stamp(journal["observed_at"]) == observed, "journal_clock")
     positions, open_rows = paper["book"]["positions"], journal["open_positions"]
     require(isinstance(positions, dict) and isinstance(open_rows, list)
             and len(positions) == len(open_rows) <= 100, "universe")
@@ -89,6 +104,10 @@ def import_cohort(raw, receipt, captured_at):
         require(bool(NAME.fullmatch(ticker)) and ticker not in by_ticker and ticker in positions, "identity")
         pos = positions[ticker]
         direction = row["direction"]
+        require(pos.get("ticker",ticker)==ticker and pos.get("direction",direction)==direction
+                and row.get("execution_allowed",False) is False, "journal_identity")
+        if "opened_at" in pos:
+            require(stamp(pos["opened_at"])==stamp(row["opened_at"]), "journal_entry_clock")
         signed, units = pos["qty"], row["qty"]
         require(type(signed) is int and signed != 0 and type(units) is int and units == abs(signed)
                 and direction == ("LONG" if signed > 0 else "SHORT"), "journal_mismatch")
@@ -132,7 +151,7 @@ def calendar_table(rows, now):
     table = []
     for row in rows:
         require(set(row) == {"session", "intervals"} and type(row["session"]) is int
-                and row["session"] > 0 and 1 <= len(row["intervals"]) <= 8, "calendar_row")
+                and row["session"] > 0 and isinstance(row["intervals"],list) and 1 <= len(row["intervals"]) <= 8, "calendar_row")
         slots = []
         for pair in row["intervals"]:
             require(isinstance(pair, list) and len(pair) == 2, "calendar_interval")
@@ -170,21 +189,29 @@ def expected_bars(mode, table, now):
 BAR_FIELDS = {"seq", "session", "start", "end", "known_at", "index_end", "index_known_at",
               "open", "high", "low", "close", "volume", "index"}
 
-def validate_frame(mode, bars, table, session, now, known):
+def validate_frame(mode, bars, table, session, now, known, external=False, available=None):
+    cutoff = available or now
     expected = expected_bars(mode, table, now)
     count = RULES[mode][0]
     if not isinstance(bars, list) or len(bars) != count or len(expected) != count:
         return "insufficient_closed_bars"
+    if expected[-1][0] != session - int(mode=="medium_2_8w"):
+        return "bar_session_mismatch"
+    if any(right[0]-left[0]>1 for left,right in zip(expected,expected[1:])):
+        return "session_gap"
+    fields = BAR_FIELDS | {"index_start"} if external else BAR_FIELDS
     prior_seq = None
     for bar, (s, a, b) in zip(bars, expected):
-        if set(bar) != BAR_FIELDS or type(bar["session"]) is not int or bar["session"] != s:
+        if not isinstance(bar,dict) or set(bar) != fields or type(bar["session"]) is not int or bar["session"] != s:
             return "bar_schema"
-        if type(bar["seq"]) is not int or (prior_seq is not None and bar["seq"] != prior_seq + 1):
+        if type(bar["seq"]) is not int or bar["seq"]<0 or (prior_seq is not None and bar["seq"] != prior_seq + 1):
             return "sequence_gap"
+        if external and prior_seq is None and bar["seq"]!=0:
+            return "sequence_origin"
         prior_seq = bar["seq"]
-        if stamp(bar["start"]) != a or stamp(bar["end"]) != b or stamp(bar["index_end"]) != b:
+        if (external and stamp(bar["index_start"])!=a) or stamp(bar["start"]) != a or stamp(bar["end"]) != b or stamp(bar["index_end"]) != b:
             return "calendar_or_index_alignment"
-        if not b <= stamp(bar["known_at"]) <= now or not b <= stamp(bar["index_known_at"]) <= now:
+        if not b <= stamp(bar["known_at"]) <= cutoff or not b <= stamp(bar["index_known_at"]) <= cutoff:
             return "data_not_available_at_observation"
         if not all(type(bar[k]) is int and bar[k] > 0 for k in ("open","high","low","close","volume","index")):
             return "bar_units_or_price"
@@ -197,10 +224,15 @@ def validate_frame(mode, bars, table, session, now, known):
 
 def observe(cohort, packet):
     """Report pattern diagnostics, not orders, prices, targets or recommendations."""
+    require(packet.get("source_kind")=="synthetic", "external_receipt_required")
+    return _observe(cohort,packet)
+
+
+def _observe(cohort, packet, external=False, available=None):
     validate_cohort(cohort)
     require(set(packet) == {"schema","source_kind","source_receipt_sha256","cohort_sha256",
                             "at","calendar","frames","price_unit","volume_unit"}, "packet_fields")
-    require(packet["schema"] == "swing-bars/1" and packet["source_kind"] in ("synthetic", "externally_captured")
+    require(packet["schema"] == ("swing-bars/2" if external else "swing-bars/1") and packet["source_kind"] == ("externally_captured" if external else "synthetic")
             and bool(HEX.fullmatch(packet["source_receipt_sha256"])) and packet["cohort_sha256"] == signature(cohort),
             "packet_scope")
     require(packet["price_unit"] == "kopecks" and packet["volume_unit"] == "shares", "packet_units")
@@ -220,7 +252,7 @@ def observe(cohort, packet):
             else:
                 bars = frames.get(mode,[])
                 try:
-                    reason = validate_frame(mode,bars,table,session,now,known)
+                    reason = validate_frame(mode,bars,table,session,now,known,external,available)
                     if reason is None:
                         if packet["source_kind"] == "externally_captured":
                             reason = "structure_valid_external_unverified"
@@ -238,3 +270,38 @@ def observe(cohort, packet):
             "modes":{m:dict(v) for m,v in reasons.items()},
             "limitations":["WATCH_ONLY","EXTERNAL_CALENDAR_AND_SOURCE_VALIDATION_REQUIRED",
                            "COST_BORROW_CORPORATE_ACTIONS_UNVERIFIED"]}
+
+
+def observe_external(cohort_raw, bars_raw, calendar_raw, receipt_raw, pin):
+    """The caller supplies an independently retained receipt hash. No provider authentication."""
+    require(all(len(raw)<=MAX_FILE for raw in (cohort_raw,bars_raw,calendar_raw))
+            and len(receipt_raw)<=8192 and sha256(receipt_raw).hexdigest()==pin, "receipt_pin")
+    r=decode(receipt_raw)
+    require(set(r)=={"schema","provider","board","index","calendar_source","available_at",
+                     "cohort_sha256","bars_sha256","calendar_sha256","coverage"}
+            and r["schema"]=="swing-capture/1" and r["provider"] in ("MOEX_ISS","FINAM")
+            and r["board"]=="TQBR" and r["index"]=="IMOEX"
+            and r["calendar_source"]=="MOEX", "capture_identity")
+    for key,raw in (("cohort",cohort_raw),("bars",bars_raw),("calendar",calendar_raw)):
+        require(sha256(raw).hexdigest()==r[key+"_sha256"], "capture_digest")
+    c,p,cal=map(decode,(cohort_raw,bars_raw,calendar_raw))
+    validate_cohort(c)
+    require(set(cal)=={"schema","sessions"} and cal["schema"]=="swing-calendar/1",
+            "calendar_schema")
+    require("calendar" not in p and "source_receipt_sha256" not in p
+            and p.pop("index_unit",None)=="index_points_e4", "capture_fields")
+    available=stamp(r["available_at"])
+    require(stamp(c["captured_at"])<=available<=stamp(p["at"]), "capture_clock")
+    coverage=r["coverage"]
+    require(isinstance(coverage,dict) and set(coverage)==set(c["candidates"])==set(p["frames"]),
+            "capture_universe")
+    for ticker,modes in coverage.items():
+        require(isinstance(modes,dict) and set(modes)==set(p["frames"][ticker])<=set(RULES),
+                "capture_modes")
+        for mode,n in modes.items():
+            bars=p["frames"][ticker][mode]
+            require(type(n) is int and isinstance(bars,list) and n==len(bars)<=RULES[mode][0],
+                    "capture_count")
+    report=_observe(c,dict(p,calendar=cal["sessions"],source_receipt_sha256=pin),True,available)
+    report.update(receipt_sha256=pin,available_at=available.isoformat())
+    return report

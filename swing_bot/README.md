@@ -129,7 +129,7 @@ python -B -m swing_bot import-watch --archive readiness.zip --receipt receipt.js
 python -B -m swing_bot observe --cohort private-watch.json --packet private-bars.json
 ```
 
-The observation packet uses schema `swing-bars/1` and an exact cohort hash.
+The synthetic observation packet uses schema `swing-bars/1` and an exact cohort hash.
 Provide shared session ordinals and continuous trading intervals, fixed kopeck
 prices/share volume and synchronized M15/H1/D1 bars. Expected full bars are
 derived from the explicit calendar, without treating exchange breaks or partial
@@ -147,3 +147,31 @@ covers existing and new behavior. The verified historical readiness archive is
 used only privately, never committed. Real data admission remains blocked
 pending source freshness and independent validation of Finam limits, market
 calendar, actual costs, borrowing and corporate actions.
+
+### External structure check (offline, no trading)
+
+```bash
+python -B -m swing_bot observe --cohort private-watch.json --packet bars.json \
+  --calendar calendar.json --capture-receipt capture.json --receipt-pin "$INDEPENDENT_SHA256"
+```
+
+Use a trusted private working directory. Obtain the lowercase receipt SHA-256
+through an independent trusted channel before processing. Computing it from
+the supplied bundle proves no origin. This tool has no trusted time service
+or provider keys. It detects changes after pinning, cannot establish that
+the original capture time was truthful and always reports unverified.
+
+* `swing-capture/1` (8192 bytes max) binds exact file bytes via
+  `cohort_sha256`, `bars_sha256`, `calendar_sha256`. Declare provider
+  MOEX_ISS or FINAM, board TQBR, index IMOEX, calendar_source MOEX,
+  and coverage mapping each candidate to supplied mode/count pairs
+  (empty mapping for missing data). The synthetic constructor in
+  `test_observe.capture` demonstrates the format only.
+* `available_at` is the first instant the complete bundle was available
+  to the observer, from WATCH capture through observation time inclusive.
+  Both instrument and reference must have been available by then.
+* `swing-calendar/1` contains sessions. External `swing-bars/2` omits
+  calendar and source_receipt_sha256, adds index_unit=index_points_e4
+  (10,000 units per point), index_start per bar, zero-based contiguous
+  seq per window. Its cohort_sha256 remains the canonical object hash.
+  External v1 is rejected. Synthetic v1 diagnostics do not authenticate inputs.
