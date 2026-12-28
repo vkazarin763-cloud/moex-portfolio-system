@@ -1,0 +1,88 @@
+[
+  {
+    "family": "composite",
+    "lookback": 20,
+    "threshold_bp": 0,
+    "hold_sessions": 3,
+    "rationale": "A material positive opening gap partially sold during the session but still retained at the close on above-normal turnover may reflect information repricing with temporary profit-taking rather than continuation at the high.",
+    "conditions": [
+      {
+        "feature": "gap_bp",
+        "op": "gt",
+        "threshold": 150
+      },
+      {
+        "feature": "intraday_bp",
+        "op": "lt",
+        "threshold": 0
+      },
+      {
+        "feature": "daily_return_bp",
+        "op": "gt",
+        "threshold": 50
+      },
+      {
+        "feature": "volume_ratio_bp",
+        "op": "gt",
+        "threshold": 3000
+      }
+    ],
+    "rank_feature": "daily_return_bp"
+  },
+  {
+    "family": "composite",
+    "lookback": 20,
+    "threshold_bp": 0,
+    "hold_sessions": 1,
+    "rationale": "An unusually wide negative session with below-normal share turnover may be a temporary liquidity vacuum instead of broadly supported repricing. Test a one-session reversal without requiring a same-day rebound.",
+    "conditions": [
+      {
+        "feature": "daily_return_bp",
+        "op": "lt",
+        "threshold": -200
+      },
+      {
+        "feature": "range_ratio_bp",
+        "op": "gt",
+        "threshold": 5000
+      },
+      {
+        "feature": "volume_ratio_bp",
+        "op": "lt",
+        "threshold": -2000
+      }
+    ],
+    "rank_feature": "daily_return_bp",
+    "rank_high": false
+  },
+  {
+    "family": "composite",
+    "lookback": 90,
+    "threshold_bp": 0,
+    "hold_sessions": 10,
+    "rationale": "A stock still below its three-to-four-month starting level but now above the historical median on a positive day with expanding turnover may reflect a gradual expectations recovery, not established positive momentum.",
+    "conditions": [
+      {
+        "feature": "return_bp",
+        "op": "lt",
+        "threshold": -500
+      },
+      {
+        "feature": "close_median_bp",
+        "op": "gt",
+        "threshold": 100
+      },
+      {
+        "feature": "daily_return_bp",
+        "op": "gt",
+        "threshold": 100
+      },
+      {
+        "feature": "volume_ratio_bp",
+        "op": "gt",
+        "threshold": 3000
+      }
+    ],
+    "rank_feature": "close_median_bp"
+  }
+]
