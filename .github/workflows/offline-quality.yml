@@ -1,0 +1,29 @@
+name: Offline quality portfolio_engine
+on:
+  push:
+    branches: [research/portfolio-diagnostic-deps-v1]
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.ref == 'refs/heads/research/portfolio-diagnostic-deps-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: portfolio_engine
+          ref: bae98740a569367cd6c7c3bfad693e4f9ea37f66
+      - run: python -m pip install libarchive-c==5.3 requests==2.34.2
+      - run: |
+          python -B <<'PY'
+          import sys,importlib
+          def offline(event,args):
+              if event.startswith('socket.'): raise RuntimeError(event)
+          sys.addaudithook(offline)
+          for name in ['fundamentals.bank_ownership_events','paper.budgeted_rebalance_report','paper.quote_synchronization','paper.bounded_quote_collector']:
+              importlib.import_module("portfolio_engine."+name)
+              print(name,'OK')
+          from portfolio_engine.cashflows.raw_source_cache import acquire
+          PY
