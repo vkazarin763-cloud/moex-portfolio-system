@@ -1,0 +1,27 @@
+name: Virtual alert offline tests
+on:
+  push:
+    branches: [research/portfolio-paper-telegram-v1]
+    paths: ['paper_alerts/**', '.github/workflows/portfolio-paper-telegram-ci.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-paper-telegram-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: paper_alerts
+      - run: |
+          python3 -I -B -S - <<'PY'
+          import runpy,sys
+          def offline(name,args):
+              if name in ('socket.connect','socket.getaddrinfo','subprocess.Popen'):
+                  raise RuntimeError('offline only')
+          sys.addaudithook(offline)
+          sys.path.append('paper_alerts')
+          runpy.run_path('paper_alerts/test_notify.py',run_name='__main__')
+          PY

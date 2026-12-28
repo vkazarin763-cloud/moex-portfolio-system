@@ -1,0 +1,59 @@
+# Inactive. Install only as .github/workflows/portfolio-paper-telegram.yml after seeding state.
+name: Portfolio paper Telegram
+on:
+  workflow_run:
+    workflows: ['Portfolio readiness']
+    branches: [main]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: portfolio-paper-telegram-v1
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: >-
+      github.repository == 'vkazarin763-cloud/moex-portfolio-system' &&
+      github.event_name == 'workflow_run' && github.ref == 'refs/heads/main' &&
+      github.event.action == 'completed' &&
+      github.event.workflow_run.workflow_id == 461639256 &&
+      github.event.workflow_run.name == 'Portfolio readiness' &&
+      github.event.workflow_run.path == '.github/workflows/portfolio-readiness.yml' &&
+      github.event.workflow_run.repository.full_name == github.repository &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      contains(fromJSON('["schedule","push","workflow_dispatch"]'), github.event.workflow_run.event)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e8de9f30f67ee738dd852c174dc074c36de3b829
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: paper_alerts
+      - name: Confirm code and prepare private work directory
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = e8de9f30f67ee738dd852c174dc074c36de3b829
+          echo '35e694a88dedad508344d20f5f85c79be760f9c743df431073fd0efa44bb36dd  paper_alerts/notify.py' | sha256sum --check --status
+          mkdir -m 700 "$RUNNER_TEMP/paper-alerts"
+      - id: claim
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -S -B paper_alerts/notify.py claim "$RUNNER_TEMP/paper-alerts"
+      - name: Deliver only a durable claim
+        if: steps.claim.outputs.claimed == 'yes'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          ulimit -c 0
+          exec python3 -I -S -B paper_alerts/notify.py deliver "$RUNNER_TEMP/paper-alerts"
+      - name: Record receipt
+        if: always() && steps.claim.outputs.claimed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -S -B paper_alerts/notify.py finalize "$RUNNER_TEMP/paper-alerts"
