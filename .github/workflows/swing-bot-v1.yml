@@ -1,0 +1,39 @@
+name: MOEX Swing Bot offline pilot
+on:
+  push:
+    branches: [research/portfolio-swing-v1]
+    paths: ['swing_bot/**', '.github/workflows/swing-bot-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.ref == 'refs/heads/research/portfolio-swing-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            swing_bot
+      - run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/offline"
+          cat > "$RUNNER_TEMP/offline/sitecustomize.py" <<'PY'
+          import sys
+          def offline(event, args):
+              if event in ("socket.connect", "socket.getaddrinfo"):
+                  raise RuntimeError("Network disabled")
+          sys.addaudithook(offline)
+          PY
+          export PYTHONPATH="$RUNNER_TEMP/offline"
+          python3 -B -m unittest swing_bot.test_engine -v
+          python3 -B -m swing_bot demo --output "$RUNNER_TEMP/swing-journal.json" > "$RUNNER_TEMP/swing-summary.json"
+          python3 -B -m swing_bot demo --output "$RUNNER_TEMP/swing-journal.json" > "$RUNNER_TEMP/swing-repeat.json"
+          cmp "$RUNNER_TEMP/swing-summary.json" "$RUNNER_TEMP/swing-repeat.json"
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["trade_enabled"] is False and r["synthetic_only"] is True and len(r["models"])==3 and all(b["opens"]==b["closes"]==2 for b in r["models"].values())' "$RUNNER_TEMP/swing-summary.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swing-synthetic-only-summary
+          path: ${{ runner.temp }}/swing-summary.json

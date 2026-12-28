@@ -1,0 +1,94 @@
+# MOEX Swing Bot — research pilot 1
+
+Three independent paper sleeves using Portfolio **ideas**, never copying its shares,
+entry prices, current P&L or real-account positions. Each starts at an illustrative
+100,000 RUB. The archived Portfolio thesis is a watch list, not an accepted
+medium-term or short-term trade. No broker account, API credential, order transport,
+production workflow, database write, Telegram, or live execution path exists here.
+
+## Fixed hypotheses before observation (not optimized)
+
+| Model | Decision timeframe | Technical confirmation | Time limit |
+|---|---|---|---|
+| Intraday | completed M15 | 8-bar directional breakout, 4-bar relative strength, volume >= 1.3x prior average | same session; entry cutoff 40 min, exit 10 min before model close |
+| Short swing | completed H1 | 12-bar breakout, 8-bar relative strength, volume >= 1.2x | fifth session inclusive |
+| Medium swing | completed D1 | 20-bar breakout, 20-bar relative strength, volume >= 1.0x | fortieth session inclusive |
+
+All use independently reviewed directional thesis and a fresh regime filter;
+mixed/range allows either direction; up/down excludes the opposing side. A
+synthetic ACTIVE thesis is required in simulation. WATCH cannot enter. 
+Risk exits may shorten any horizon. Stops and targets are respectively 2/3 ATR
+for intraday and short, 3/5 ATR for medium, calculated on prior completed
+bars. Entry waits for a new quote after the decision, expires within 15 minutes
+and same synthetic session, and rejects entry drift beyond half the modeled
+risk distance. Conservative position caps: five positions, <=10% indicative
+equity per entry, risk sizing budget <=0.5%, cash / synthetic short collateral
+checks. Quotes use bid/ask and depth lots; partially filled exits remain due.
+The simulator uses deliberately conservative illustrative costs of 30 bp on each
+side; short borrow accrues ACT/365 at an illustrative 13% pa against preceding
+ask. These are **not verified account terms**, cannot support a real order, and
+do not establish the performance of the hypotheses. Borrow is an explicit
+synthetic fixture only. At a missing session-end quote, there is no invented
+exit: the position remains unresolved until a later observable price.
+Corporate-action uncertainty blocks the corresponding quote; this prototype
+does not account for an actual dividend or split. Synthetic stock/bond-proxy and cash references are calculated separately only from
+contemporaneous beginning/end fixture marks; they are not actual indices.
+no comparisons to the historical Portfolio return are calculated without a
+common start and comparable data.
+
+## Executable offline checks
+
+Python 3.10+, standard library only. Run:
+
+```bash
+python -B -m unittest swing_bot.test_engine -v
+python -B -m swing_bot demo --output /tmp/swing-demo.json
+python -B -m swing_bot audit --archive /private/path/17883740438.zip
+```
+
+The demo is deliberately artificial: TESTL and TESTS, constant execution marks
+after a signal interval, 40 synthetic sessions. It tests timing, costs, exits,
+missing or late quotes, and separation across the three horizons. Its P&L is
+mechanical and not a return estimate. Exact duplicate replay accepts the same
+immutable journal; different contents are refused, atomic no-clobber creation.
+The archive command accepts only the pinned existing verified artifact, publishes
+aggregate counts, never imports personal balances, order IDs, raw entries, or
+reports into the public branch. The current archived 41 theses (35 long / 6
+short) all require independent review, so the real eligibility count is zero.
+
+## Next gate, before market-driven virtual observation
+
+1. Read-only import of latest successful Portfolio readiness, verify exact
+   repository/workflow/commit/artifact digest, timestamp and ticker/ISIN.
+   Reconcile archived identity and thesis, not portfolio quantities. Update
+   universe by timestamp, no retroactive addition/deletion; stale thesis
+   is WATCH, not ACTIVE. Record review source and original direction.
+2. Finam quota/parser fix already queued for 29 December; use only the
+   authorized bounded market-data reader after review. One shared cache:
+   closed M15 bars then aggregate H1 only if all session chunks align,
+   D1 official session close, independent quote-side timestamps. For
+   intraday/H1 relative strength use matching price-index timestamps (not
+   once-daily MCFTR); for comparisons use same-period MCFTR/RGBITR total
+   return with distributions and costs documented. Respect instrument
+   schedule, gaps, non-trading periods, freshness, actual bid/ask and
+   volume/lot/depth semantics. No broad 41*3 reload on every cycle.
+3. Market regime and news: verify current relevant sector/market snapshot and
+   point-in-time news. Require evidence review separately from signal; don't
+   turn the Portfolio's uncertain/watch-only positions into approved thesis.
+   If a thesis remains WATCH, record candidate confirmations as observations
+   only; no simulated market fill until its evidence is adequate.
+4. Verify actual exchange costs, corporate actions (including short dividend
+   compensation), collateral and borrow size/duration; fail closed. No more
+   speculative quote admission. Build isolated persistent journal, daily and
+   end-of-session reporting. For missed close record unresolved and resolution
+   at the next actual valid quote, never fabricate a closing fill.
+5. Ship a separate paper-only observation runner with a bounded 2-symbol
+   market validation, then extend the watch universe as evidence permits.
+   Freeze hypotheses and parameters before forward results. Compare three
+   sleeves at identical dates/capital with original Portfolio same-start
+   control, cash and cost-adjusted matched passive exposures. Require out-of-
+   sample net evidence and drawdown review before any discussion of real
+   trading. No live order path; user decides any securities orders.
+
+This branch is standalone research code. Production Portfolio, its holdings,
+VPS services, Supabase, Telegram schedules and all broker operations untouched.
