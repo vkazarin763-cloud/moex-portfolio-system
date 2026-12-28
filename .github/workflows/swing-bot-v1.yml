@@ -1,13 +1,13 @@
 name: MOEX Swing Bot offline pilot
 on:
   push:
-    branches: [research/portfolio-swing-audit-v1]
+    branches: [research/portfolio-swing-data-v1]
     paths: ['swing_bot/**', '.github/workflows/swing-bot-v1.yml']
 permissions:
   contents: read
 jobs:
   offline:
-    if: github.ref == 'refs/heads/research/portfolio-swing-audit-v1'
+    if: github.ref == 'refs/heads/research/portfolio-swing-data-v1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -27,7 +27,7 @@ jobs:
           sys.addaudithook(offline)
           PY
           export PYTHONPATH="$RUNNER_TEMP/offline"
-          python3 -B -m unittest swing_bot.test_engine swing_bot.test_audit -v
+          python3 -B -m unittest swing_bot.test_engine swing_bot.test_audit swing_bot.test_observe -v
           python3 -B -m swing_bot demo --output "$RUNNER_TEMP/swing-journal.json" > "$RUNNER_TEMP/swing-summary.json"
           python3 -B -m swing_bot demo --output "$RUNNER_TEMP/swing-journal.json" > "$RUNNER_TEMP/swing-repeat.json"
           cmp "$RUNNER_TEMP/swing-summary.json" "$RUNNER_TEMP/swing-repeat.json"

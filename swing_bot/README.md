@@ -107,3 +107,43 @@ depth. Missing marks or unfinished exits freeze new risk. Borrow during gaps
 uses the preceding ask, an estimate. Inspect reasons, unresolved and
 drawdown_complete before interpreting any result. Use a new output path
 for this revision. The CLI compares exact serialized bytes on repeat.
+
+### Stage 2: offline WATCH source and bar observation boundary
+
+`import-watch` imports only ticker, direction and capture time from a trusted
+successful **main Portfolio readiness** linked-readiness archive. It requires a
+separate verified GitHub receipt (repository, workflow ID, run/attempt, head SHA,
+main, success, artifact ID/name, provider SHA-256 and creation timestamp). The
+operator verifies the receipt from the authorized connector; supplied receipts
+are not independently authenticated by this offline module. The exact ZIP bytes
+are checked before parsing, duplicate JSON keys/members are refused, the virtual
+book and open journal are reconciled, and only WATCH rows are retained. The CLI
+prints aggregates; the immutable private cohort contains neither quantities nor
+prices, broker/account details or original reasons. The capture time cannot be
+before the artifact or source observation. The source older than 24 hours is
+retained as a stale watchlist; **zero eligible entries**. No retrospective entries.
+
+```bash
+python -B -m swing_bot import-watch --archive readiness.zip --receipt receipt.json \
+  --captured-at 2026-12-28T18:32:08Z --output private-watch.json
+python -B -m swing_bot observe --cohort private-watch.json --packet private-bars.json
+```
+
+The observation packet uses schema `swing-bars/1` and an exact cohort hash.
+Provide shared session ordinals and continuous trading intervals, fixed kopeck
+prices/share volume and synchronized M15/H1/D1 bars. Expected full bars are
+derived from the explicit calendar, without treating exchange breaks or partial
+bars as full candles. Each equity and aligned reference value must have its own
+availability timestamp at or before observation. The packet does not establish
+external calendar, market-data or provider authenticity. Synthetic fixture
+patterns are count-only; externally captured frames can report only structural
+validity until an independently verified provider receipt, exchange calendar,
+data timestamps and corporate-action mapping are implemented. The engine is
+still synthetic-only; neither cohort nor input packet can promote an idea to
+ACTIVE, produce fills, or access provider credentials or accounts.
+
+`python -B -m unittest swing_bot.test_engine swing_bot.test_audit swing_bot.test_observe -v`
+covers existing and new behavior. The verified historical readiness archive is
+used only privately, never committed. Real data admission remains blocked
+pending source freshness and independent validation of Finam limits, market
+calendar, actual costs, borrowing and corporate actions.

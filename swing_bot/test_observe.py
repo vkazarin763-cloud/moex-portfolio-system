@@ -1,0 +1,161 @@
+import copy
+from datetime import datetime,timedelta,timezone
+from hashlib import sha256
+from io import BytesIO
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from zipfile import ZipFile
+from .engine import RULES,signature
+from .observe import import_cohort,cohort_summary,observe,decode,calendar_table,expected_bars
+
+NOW=datetime(2026,12,28,12,1,tzinfo=timezone.utc)
+ASOF=NOW-timedelta(minutes=2)
+
+
+def iso(t):
+    return t.isoformat()
+
+
+def input_data():
+    rows=[dict(ticker="TESTL",direction="LONG",qty=1,opened_at=iso(ASOF-timedelta(hours=1))),
+          dict(ticker="TESTS",direction="SHORT",qty=2,opened_at=iso(ASOF-timedelta(hours=1)))]
+    paper=dict(research_only=True,trading_enabled=False,status="indicative_paper_pilot",observed_at=iso(ASOF),
+               book=dict(positions={r["ticker"]:dict(qty=r["qty"]*(1 if r["direction"]=="LONG" else -1),
+                                                     execution_allowed=False,avg=123) for r in rows}))
+    journal=dict(research_only=True,trading_enabled=False,open_positions=rows)
+    return paper,journal
+
+
+def zipped(paper=None,journal=None):
+    if paper is None:paper,journal=input_data()
+    b=BytesIO()
+    with ZipFile(b,"w") as z:
+        z.writestr("experimental-paper.json",json.dumps(paper))
+        z.writestr("experimental-trade-journal.json",json.dumps(journal))
+    return b.getvalue()
+
+
+def receipt(raw):
+    return dict(repo="vkazarin763-cloud/moex-portfolio-system",workflow_id=461639256,run_id=1,
+                run_attempt=1,head_sha="1"*40,head_branch="main",conclusion="success",artifact_id=2,
+                artifact_name="linked-readiness",sha256=sha256(raw).hexdigest(),
+                created_at=iso(ASOF+timedelta(seconds=30)))
+
+
+def cohort():
+    raw=zipped();return import_cohort(raw,receipt(raw),iso(ASOF+timedelta(minutes=1)))
+
+
+def packet(c):
+    schedule=[]
+    for i in range(50):
+        day=NOW.date()-timedelta(days=49-i)
+        a=datetime.combine(day,datetime.min.time(),timezone.utc)+timedelta(hours=6)
+        b=a+timedelta(hours=12)
+        schedule.append(dict(session=i+1,intervals=[[iso(a),iso(b)]]))
+    table,s=calendar_table(schedule,NOW)
+    frames={}
+    for ticker,sign in (("TESTL",1),("TESTS",-1)):
+        frames[ticker]={}
+        for mode in RULES:
+            expected=expected_bars(mode,table,NOW); n=len(expected); bars=[]
+            for i,(session,start,end) in enumerate(expected):
+                value=10000-sign*(n-1-i)*10
+                bars.append(dict(seq=i,session=session,start=iso(start),end=iso(end),known_at=iso(end),
+                                 index_end=iso(end),index_known_at=iso(end),open=value-sign,
+                                 high=value+2,low=value-2,close=value,index=10000,
+                                 volume=2000 if i==n-1 else 1000))
+            frames[ticker][mode]=bars
+    return dict(schema="swing-bars/1",source_kind="synthetic",source_receipt_sha256="b"*64,
+                cohort_sha256=signature(c),at=iso(NOW),calendar=schedule,frames=frames,
+                price_unit="kopecks",volume_unit="shares")
+
+
+class TestWatch(unittest.TestCase):
+    def test_import_private_fields_stripped(self):
+        c=cohort();s=cohort_summary(c)
+        self.assertEqual(s["directions"],{"LONG":1,"SHORT":1})
+        self.assertEqual(s["entry_eligible"],0)
+        self.assertEqual(set(c["candidates"]["TESTL"]),{"direction","thesis","known_at"})
+        self.assertTrue(all(x["thesis"]=="WATCH" for x in c["candidates"].values()))
+    def test_digest(self):
+        raw=zipped()
+        with self.assertRaisesRegex(ValueError,"archive_digest"):
+            import_cohort(raw+b"x",receipt(raw),iso(NOW))
+    def test_not_main(self):
+        raw=zipped();r=receipt(raw);r["head_branch"]="research"
+        with self.assertRaisesRegex(ValueError,"receipt_identity"):import_cohort(raw,r,iso(NOW))
+    def test_failed_source(self):
+        raw=zipped();r=receipt(raw);r["conclusion"]="failure"
+        with self.assertRaisesRegex(ValueError,"receipt_identity"):import_cohort(raw,r,iso(NOW))
+    def test_scope_and_mismatch(self):
+        p,j=input_data();j["open_positions"][1]["direction"]="LONG";raw=zipped(p,j)
+        with self.assertRaisesRegex(ValueError,"journal_mismatch"):import_cohort(raw,receipt(raw),iso(NOW))
+        p,j=input_data();p["trading_enabled"]=True;raw=zipped(p,j)
+        with self.assertRaisesRegex(ValueError,"paper_scope"):import_cohort(raw,receipt(raw),iso(NOW))
+    def test_duplicates(self):
+        p,j=input_data();j["open_positions"][1]=copy.deepcopy(j["open_positions"][0]);raw=zipped(p,j)
+        with self.assertRaisesRegex(ValueError,"identity"):import_cohort(raw,receipt(raw),iso(NOW))
+        with self.assertRaisesRegex(ValueError,"duplicate_key"):decode(b'{"x":1,"x":2}')
+    def test_future_source(self):
+        raw=zipped()
+        with self.assertRaisesRegex(ValueError,"source_time"):import_cohort(raw,receipt(raw),iso(ASOF))
+    def test_no_promotion(self):
+        c=cohort();c["candidates"]["TESTL"]["thesis"]="ACTIVE"
+        with self.assertRaisesRegex(ValueError,"cohort_candidate"):cohort_summary(c)
+    def test_observe_all_three(self):
+        c=cohort();r=observe(c,packet(c))
+        self.assertEqual(r["paper_fills"],0);self.assertEqual(r["entry_eligible"],0)
+        self.assertTrue(all(v=={"watch_pattern_present":2} for v in r["modes"].values()),r)
+    def test_external_not_verified(self):
+        c=cohort();p=packet(c);p["source_kind"]="externally_captured"
+        r=observe(c,p);self.assertFalse(r["external_provenance_verified"])
+        self.assertTrue(all(v=={"structure_valid_external_unverified":2} for v in r["modes"].values()))
+    def test_future_availability(self):
+        c=cohort();p=packet(c);p["frames"]["TESTL"]["intraday"][-1]["index_known_at"]=iso(NOW+timedelta(seconds=1))
+        self.assertEqual(observe(c,p)["modes"]["intraday"]["data_not_available_at_observation"],1)
+    def test_open_daily_and_gap(self):
+        c=cohort();p=packet(c);p["frames"]["TESTL"]["medium_2_8w"][-1]["end"]=iso(NOW)
+        self.assertEqual(observe(c,p)["modes"]["medium_2_8w"]["calendar_or_index_alignment"],1)
+        p=packet(c);p["frames"]["TESTL"]["short_1_5"].pop(4)
+        self.assertEqual(observe(c,p)["modes"]["short_1_5"]["insufficient_closed_bars"],1)
+    def test_retroactive(self):
+        c=cohort();p=packet(c);p["at"]=iso(ASOF)
+        with self.assertRaisesRegex(ValueError,"retroactive_observation"):observe(c,p)
+    def test_stale_cohort(self):
+        c=cohort();c["source_observed_at"]=iso(ASOF-timedelta(days=3))
+        r=observe(c,packet(c));self.assertTrue(all(v=={"stale_cohort":2} for v in r["modes"].values()))
+    def test_unknown_ticker_and_calendar(self):
+        c=cohort();p=packet(c);p["frames"]["UNKNOWN"]={}
+        with self.assertRaisesRegex(ValueError,"unknown_ticker"):observe(c,p)
+        p=packet(c);p["calendar"][1]["session"]=9
+        with self.assertRaisesRegex(ValueError,"calendar_gap_or_overlap"):observe(c,p)
+    def test_receipt_cohort_binding(self):
+        c=cohort();p=packet(c);p["cohort_sha256"]="0"*64
+        with self.assertRaisesRegex(ValueError,"packet_scope"):observe(c,p)
+    def test_sequence_gap(self):
+        c=cohort();p=packet(c);p["frames"]["TESTL"]["intraday"][-1]["seq"]+=1
+        self.assertEqual(observe(c,p)["modes"]["intraday"]["sequence_gap"],1)
+    def test_units_invalid(self):
+        c=cohort();p=packet(c);p["price_unit"]="rubles"
+        with self.assertRaisesRegex(ValueError,"packet_units"):observe(c,p)
+    def test_cli_no_clobber(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);raw=zipped();(root/"a.zip").write_bytes(raw)
+            (root/"receipt.json").write_text(json.dumps(receipt(raw)))
+            cmd=[sys.executable,"-B","-m","swing_bot","import-watch","--archive",str(root/"a.zip"),
+                 "--receipt",str(root/"receipt.json"),"--captured-at",iso(ASOF+timedelta(minutes=1)),
+                 "--output",str(root/"watch.json")]
+            out=subprocess.check_output(cmd);self.assertEqual(out,subprocess.check_output(cmd))
+            c=decode((root/"watch.json").read_bytes());(root/"packet.json").write_text(json.dumps(packet(c)))
+            observed=json.loads(subprocess.check_output([sys.executable,"-B","-m","swing_bot","observe",
+                "--cohort",str(root/"watch.json"),"--packet",str(root/"packet.json")]))
+            self.assertEqual(observed["entry_eligible"],0)
+            (root/"watch.json").write_text("{}")
+            self.assertNotEqual(subprocess.run(cmd,capture_output=True).returncode,0)
+
+if __name__=="__main__":unittest.main()
