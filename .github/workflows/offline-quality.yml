@@ -1,0 +1,19 @@
+name: Offline quality impulse_hunter
+on:
+  push:
+    branches: [research/impulse-book-quality-diagnostics-v1]
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.ref == 'refs/heads/research/impulse-book-quality-diagnostics-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: impulse_hunter
+      - run: |
+          PYTHONPATH=impulse_hunter python3 -B -m unittest impulse_hunter.test_ws_book_bridge
+          python3 -B impulse_hunter/paper_coordinator.py

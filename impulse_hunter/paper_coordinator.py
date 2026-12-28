@@ -17,9 +17,15 @@ class PaperCoordinator:
             self.strategy.signal(candidate)
             self.study.signal(candidate)
 
-    def frame(self, symbol, observed, result, snapshot, valid):
+    def frame(self, symbol, observed, result, snapshot, valid, cause="unspecified"):
         with self.lock:
             if not valid:
+                episode = self.study.active.get(symbol)
+                if episode:
+                    stage = "entered" if episode["entry"] is not None else "pending"
+                    self.study.counts["invalidated_" + stage + "_" + cause] += 1
+                    for horizon in episode["pending"]:
+                        self.study.by_horizon[horizon]["book_cause_" + cause] += 1
                 self.strategy.reset("book_invalidated", symbol)
                 self.study.reset_symbol(symbol, "book_invalidated")
                 return
