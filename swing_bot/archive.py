@@ -1,4 +1,5 @@
 """Private archive reader, returns aggregates only. Original thesis is not entry evidence."""
+from io import BytesIO
 from collections import Counter
 from hashlib import sha256
 import json
@@ -12,7 +13,7 @@ MEMBER="held-thesis-audit.json"
 def audit(path):
     raw=path.read_bytes()
     require(sha256(raw).hexdigest()==PIN,"archive_digest")
-    with ZipFile(path) as z:
+    with ZipFile(BytesIO(raw)) as z:
         require(z.namelist().count(MEMBER)==1 and z.getinfo(MEMBER).file_size<4_000_000,"archive_member")
         data=json.loads(z.read(MEMBER))
     require(data["research_only"] is True and data["trading_enabled"] is False,"archive_scope")

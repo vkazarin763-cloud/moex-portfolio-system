@@ -41,7 +41,7 @@ common start and comparable data.
 Python 3.10+, standard library only. Run:
 
 ```bash
-python -B -m unittest swing_bot.test_engine -v
+python -B -m unittest swing_bot.test_engine swing_bot.test_audit -v
 python -B -m swing_bot demo --output /tmp/swing-demo.json
 python -B -m swing_bot audit --archive /private/path/17883740438.zip
 ```
@@ -92,3 +92,18 @@ short) all require independent review, so the real eligibility count is zero.
 
 This branch is standalone research code. Production Portfolio, its holdings,
 VPS services, Supabase, Telegram schedules and all broker operations untouched.
+
+### Offline audit contract
+
+Synthetic steps use an exact countdown in whole minutes to a fixed close
+within each session. A new session starts strictly after the preceding close.
+M15/H1 must end in the current ordinal, D1 in the preceding ordinal.
+Bar known_at covers the paired index too. These checks cannot authenticate
+a real exchange calendar. Quote snapshots and benchmark endpoints must match
+the replay clock exactly. Depth is a common conservative lot limit for both
+sides. Synthetic borrow shares mean total capacity including outstanding
+shares. A reduction below the position makes a full cover due, subject to
+depth. Missing marks or unfinished exits freeze new risk. Borrow during gaps
+uses the preceding ask, an estimate. Inspect reasons, unresolved and
+drawdown_complete before interpreting any result. Use a new output path
+for this revision. The CLI compares exact serialized bytes on repeat.

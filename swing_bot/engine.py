@@ -53,7 +53,7 @@ def validate_ideas(ideas):
     return ideas
 
 
-def signal(mode, direction, bars, now):
+def signal(mode, direction, bars, now, session=None):
     """Fixed hypothesis. All bars and reference index values must be aligned and closed."""
     count, breakout, momentum, vratio, _, minutes, stop, target = RULES[mode]
     if len(bars) != count:
@@ -70,6 +70,10 @@ def signal(mode, direction, bars, now):
         return None, "bad_sequence"
     if any(b["seq"]+1 != a["seq"] or b["session"]>a["session"] for b,a in zip(bars,bars[1:])):
         return None, "gap"
+    if session is not None and bars[-1]["session"] != session - int(minutes==1440):
+        return None,"bar_session_mismatch"
+    if any(a["session"]-b["session"]>1 for b,a in zip(bars,bars[1:])):
+        return None,"session_gap"
     if minutes==1440 and any(b["session"]+1!=a["session"] for b,a in zip(bars,bars[1:])):
         return None,"daily_gap"
     if minutes!=1440 and any(b["session"]==a["session"] and (stamp(a["end"])-stamp(b["end"])).total_seconds()!=minutes*60
@@ -177,7 +181,9 @@ class Book:
         if shares<=0:
             return False
         amount=shares*price; charge=fee(amount)
-        if amount+charge>free:
+        # Short sale credits bid, but both collateral legs are valued at ask.
+        required = amount if sign>0 else 2*shares*quote["ask"]-amount
+        if required+charge>free:
             return False
         n=shares*sign
         self.cash-=n*price+charge; self.fees+=charge; self.turnover+=amount
@@ -190,8 +196,17 @@ class Book:
     def step(self, step, ideas):
         now=stamp(step["at"]); session=step["session"]; remaining=step["minutes_to_close"]
         self.accrue(now)
-        quotes={k:q for k,q in step["quotes"].items() if valid_quote(q,now)
-                and (k not in self.marks or stamp(q["at"])>stamp(self.marks[k]["at"]))}
+        quotes={}
+        for k in ideas:
+            q=step["quotes"].get(k)
+            if not q or not valid_quote(q,now):
+                self.reasons["missing_or_invalid_quote"]+=1
+            elif stamp(q["at"])!=now:
+                self.reasons["async_quote"]+=1
+            elif k in self.marks and q["lot"]!=self.marks[k]["lot"]:
+                self.reasons["lot_change"]+=1
+            else:
+                quotes[k]=q
         self.marks.update(quotes)
         self.last_fresh=set(quotes)
         max_sessions=RULES[self.mode][4]
@@ -213,6 +228,8 @@ class Book:
             if not q:
                 self.reasons["unresolved_mark"]+=1
                 continue
+            if n<0 and q["synthetic_borrow_shares"]<abs(n):
+                p.setdefault("exit_due","borrow_recall")
             if self.mode=="intraday" and remaining<=10:
                 p.setdefault("exit_due","session_exit")
             move=(q["bid"]-p["entry"]) if n>0 else (p["entry"]-q["ask"])
@@ -220,11 +237,15 @@ class Book:
             if reason:
                 self.close(k,q,now,reason)
 
+        # Do not size fresh risk on stale marks or an unfinished liquidation.
+        blocked = stress or any(k not in quotes or "exit_due" in p for k,p in self.positions.items())
+        if blocked:
+            self.reasons["risk_block_steps"]+=1
         # Execute a pending intent only on a strictly later, eligible quote.
         for k,o in sorted(self.pending.items(), key=lambda item:(-D(item[1]["relative_bp"]),item[0])):
             self.pending.pop(k)
             q=quotes.get(k); idea=ideas.get(k,{})
-            if (stress or k in self.positions or not q or stamp(q["at"])<=stamp(o["decided_at"])
+            if (blocked or k in self.positions or not q or stamp(q["at"])<=stamp(o["decided_at"])
                     or now<=stamp(o["decided_at"]) or (now-stamp(o["decided_at"])).total_seconds()>900
                     or session!=o["session"] or remaining<=40 or idea.get("thesis")!="ACTIVE"
                     or idea.get("direction")!=o["direction"] or stamp(idea["known_at"])>now
@@ -237,7 +258,7 @@ class Book:
             self.reasons["paper_fill" if self.enter(k,o,q,now,session) else "risk_or_size_block"]+=1
         # A close and a new intent can share a step, never a new fill on same quote.
         for k,idea in sorted(ideas.items()):
-            if stress or k in self.positions or k not in quotes or remaining<=40 or idea["thesis"]!="ACTIVE" or stamp(idea["known_at"])>now:
+            if blocked or k in self.positions or k not in quotes or remaining<=40 or idea["thesis"]!="ACTIVE" or stamp(idea["known_at"])>now:
                 continue
             if not regime_ok(step,self.mode,idea["direction"],now):
                 self.reasons["regime_block"]+=1
@@ -249,7 +270,7 @@ class Book:
             end=bars[-1]["end"]
             if self.consumed.get(k) and stamp(end)<=stamp(self.consumed[k]):
                 continue
-            s,reason=signal(self.mode,idea["direction"],bars,now)
+            s,reason=signal(self.mode,idea["direction"],bars,now,session)
             self.reasons[reason]+=1
             if reason in ("confirmed","no_confirmation"):
                 self.consumed[k]=end
@@ -278,7 +299,7 @@ class Book:
 
 def regime_ok(step,mode,direction,now):
     rg=step.get("regime",{}).get(mode,{})
-    return (rg.get("value") in ("UP","DOWN","RANGE") and 0<=(now-stamp(rg["at"])).total_seconds()<=300
+    return (rg.get("value") in ("UP","DOWN","RANGE") and bool(rg.get("at")) and 0<=(now-stamp(rg["at"])).total_seconds()<=300
             and not (rg["value"]=="UP" and direction=="SHORT")
             and not (rg["value"]=="DOWN" and direction=="LONG"))
 
@@ -288,14 +309,14 @@ def valid_quote(q,now):
         return False
     if type(q.get("synthetic_borrow_shares")) is not int or q["synthetic_borrow_shares"]<0:
         return False
-    return (0<= (now-stamp(q["at"])).total_seconds()<=60 and q["bid"]<=q["ask"]
+    return (bool(q.get("at")) and 0<= (now-stamp(q["at"])).total_seconds()<=60 and q["bid"]<=q["ask"]
             and (q["ask"]-q["bid"])*200 <= (q["ask"]+q["bid"])*D("0.5")
             and q.get("events_clear") is True)
 
 
 def benchmark_mark(step,now):
     b=step.get("benchmark",{})
-    if not b or not all(positive(b.get(k)) for k in ("stock","bond")) or not 0<=(now-stamp(b["at"])).total_seconds()<=60:
+    if not b or not all(positive(b.get(k)) for k in ("stock","bond")) or not b.get("at") or stamp(b["at"])!=now:
         return None
     return b
 
@@ -312,6 +333,10 @@ def run(packet):
                 and (session==0 or step["session"]<=session+1),"session_sequence")
         require(type(step["minutes_to_close"]) is int and 0<=step["minutes_to_close"]<=1440,"session_clock")
         require(step["session"]!=session or step["minutes_to_close"]<=prior_remaining,"close_clock_reversal")
+        if session==step["session"]:
+            require((now-last).total_seconds()==60*(prior_remaining-step["minutes_to_close"]), "session_clock")
+        elif last is not None:
+            require((now-last).total_seconds()>60*prior_remaining, "overlapping_session")
         prior_remaining=step["minutes_to_close"]
         benchmark=benchmark_mark(step,now)
         if last is None:

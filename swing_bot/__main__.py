@@ -20,7 +20,7 @@ def main():
         result=run(demo())
         os.umask(0o077)
         if x.output.exists():
-            if json.loads(x.output.read_bytes())!=result:
+            if x.output.is_symlink() or x.output.read_bytes()!=json.dumps(result,indent=2).encode():
                 raise ValueError("replay_conflict")
         else:
             fd,path=tempfile.mkstemp(prefix=".swing-",dir=x.output.parent)

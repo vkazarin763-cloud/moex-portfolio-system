@@ -82,11 +82,12 @@ class ModelTests(unittest.TestCase):
         for b in run(self.p)["models"].values():self.assertEqual(b["opens"],0)
     def test_no_late_entry(self):
         self.p["steps"][1]["at"]=(START_AT+timedelta(minutes=30)).isoformat()
+        self.p["steps"][1]["minutes_to_close"]=330
         for v in self.p["steps"][1]["quotes"].values():v["at"]=self.p["steps"][1]["at"]
         for b in run(self.p)["models"].values():self.assertEqual(b["opens"],0)
     def test_order_does_not_cross_session(self):
         self.p["steps"]=self.p["steps"][:2]
-        self.p["steps"][1]["session"]=101
+        self.p["steps"][1]=step(START_AT+timedelta(days=1),101,359)
         for b in run(self.p)["models"].values():self.assertEqual(b["opens"],0)
     def test_stop_uses_executable_side(self):
         self.p["steps"]=self.p["steps"][:2]+[step(START_AT+timedelta(minutes=2),100,358,price=9800)]
