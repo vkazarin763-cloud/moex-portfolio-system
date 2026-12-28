@@ -1,0 +1,41 @@
+# Inactive review copy. Never use an unreviewed branch checkout for the probe.
+name: Finam market data once
+on:
+  push:
+    branches: ['research/portfolio-finam-data-once']
+    paths: ['.github/workflows/portfolio-finam-data-once.yml']
+permissions:
+  contents: read
+jobs:
+  observe:
+    if: >-
+      github.repository == 'vkazarin763-cloud/moex-portfolio-system' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/research/portfolio-finam-data-once' &&
+      github.run_attempt == 1 && !github.event.deleted && !github.event.forced
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: 368bfebf46cd3e2977306521974a4843c26cd6d1
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify release and extract only reviewed source
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = 368bfebf46cd3e2977306521974a4843c26cd6d1
+          mkdir -m 700 "$RUNNER_TEMP/finam-once"
+          git archive HEAD portfolio_lab/{__init__.py,finam_probe.py,finam_source.py,finam-calendar.json,sessions.py} portfolio_engine/{__init__.py,data/__init__.py,data/finam_news.py} |
+            tar -x -C "$RUNNER_TEMP/finam-once"
+      - name: One bounded observation
+        working-directory: ${{ runner.temp }}/finam-once
+        shell: bash
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: |
+          umask 077
+          ulimit -c 0
+          exec /usr/bin/python3 -I -S -B portfolio_lab/finam_probe.py
