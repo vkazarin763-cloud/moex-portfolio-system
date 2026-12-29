@@ -1,13 +1,13 @@
-name: Portfolio news offline
+name: Portfolio news quality offline
 on:
   push:
-    branches: [research/portfolio-news-monitor-v1]
+    branches: [research/portfolio-news-quality-v2]
     paths: ['news_monitor/**','.github/workflows/portfolio-news-monitor-v1.yml']
 permissions:
   contents: read
 jobs:
   regression:
-    if: github.ref == 'refs/heads/research/portfolio-news-monitor-v1'
+    if: github.ref == 'refs/heads/research/portfolio-news-quality-v2'
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:

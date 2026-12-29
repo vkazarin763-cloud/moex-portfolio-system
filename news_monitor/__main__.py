@@ -1,7 +1,9 @@
 """Private offline shadow observer. No transport, credentials or execution."""
 import argparse
+from datetime import datetime
 from contextlib import closing
 from hashlib import sha256
+from itertools import islice
 import json
 import os
 from pathlib import Path
@@ -14,9 +16,10 @@ from portfolio_engine.data.finam_news import normalize_news_item
 
 CAP = 4
 OVERLAP = 3600
-TOPICS = dict(default="дефолт|банкрот", sanctions="санкци", halt="приостанов|возобновлен",
+TOPICS = dict(license=r"(?:отозв|отзыв|приостанов|аннулир|лишен).{0,90}лиценз|лиценз.{0,90}(?:отозв|отзыв|приостанов|аннулир|лишен)",
+              default="дефолт|банкрот", sanctions="санкци", halt="приостанов|возобновлен",
               issuance="эмисси|размещени", reporting="отчет|мсфо|рсбу|выручк|прибыл",
-              dividend="дивиденд", guidance="прогноз|гайденс", corporate="слияни|поглощен|выкуп|реорганиз")
+              dividend="дивиденд", guidance="прогноз|гайденс", corporate="слияни|поглощен|выкуп|реорганиз|дроблени|консолидаци|сплит")
 
 
 def require(ok, code):
@@ -29,7 +32,16 @@ def digest(obj):
 
 
 def setup(db):
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='versions'").fetchone():
+        require(db.execute("PRAGMA user_version").fetchone()==(2,),"legacy")
     db.executescript("""
+    BEGIN IMMEDIATE;
+    PRAGMA user_version=2;
+    CREATE TABLE IF NOT EXISTS quarantine(hash TEXT PRIMARY KEY,reason TEXT,known INTEGER);
+    CREATE TABLE IF NOT EXISTS conflicts(source TEXT,id INTEGER,v INTEGER,PRIMARY KEY(source,id,v));
+    CREATE TABLE IF NOT EXISTS gaps(source TEXT,id INTEGER,PRIMARY KEY(source,id));
+    CREATE TABLE IF NOT EXISTS links(source TEXT,id INTEGER,symbol TEXT,PRIMARY KEY(source,id,symbol));
+    CREATE TABLE IF NOT EXISTS priority(source TEXT,id INTEGER,rank INTEGER,PRIMARY KEY(source,id));
     CREATE TABLE IF NOT EXISTS checkpoint(manifest TEXT PRIMARY KEY, until INTEGER, checked INTEGER);
     CREATE TABLE IF NOT EXISTS budget(day INTEGER PRIMARY KEY, used INTEGER);
     CREATE TABLE IF NOT EXISTS versions(source TEXT,id INTEGER,v INTEGER,hash TEXT,pub TEXT,
@@ -37,44 +49,139 @@ def setup(db):
     CREATE TABLE IF NOT EXISTS review(source TEXT,id INTEGER,symbol TEXT,v INTEGER,
         reason TEXT,known INTEGER,PRIMARY KEY(source,id,symbol));
     CREATE INDEX IF NOT EXISTS latest ON review(known DESC,source,id,symbol);
+    COMMIT;
     """)
 
 
-def ingest(db, raw, symbols, start, end, now):
+def topic_for(e):
+    text=(e.title+" "+e.text).lower().replace("ё","е")
+    topic=next((k for k,p in TOPICS.items() if re.search(p,text)),None)
+    if topic and re.search(r"\b(не|нет|без|никогда|отрица\w*|опровер\w*|слух\w*|возмож\w*|риск\w*|если)\b|\?",text):
+        return "ambiguous"
+    return topic
+
+
+def identity(raw):
     for k in ("id","version"):
         require(type(raw[k]) in (str,int) and re.fullmatch("[1-9][0-9]{0,17}",str(raw[k])), "identity")
-    require(type(raw.get("received_at")) in (int,str),"time")
-    require(isinstance(raw["source"],str) and raw["source"].strip() and len(raw["source"])<=100,"source")
+    src=raw["source"]
+    require(isinstance(src,str) and src.strip()==src and 0<len(src)<=100,"source")
+    return sha256(src.encode()).hexdigest(),int(raw["id"]),int(raw["version"])
+
+
+def ingest(db,raw,symbols,start,end,now):
+    src,i,v=identity(raw)
+    key=src,i
+    for field in ("published_at","received_at"):
+        t=raw.get(field)
+        if t is None and field=="published_at" and raw.get("deleted") is True:
+            continue
+        require(type(t) is int or (isinstance(t,str) and re.fullmatch(
+            r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)",t)),"time")
+    require(type(raw.get("source_version",0)) is int and raw.get("source_version",0)>=0,"identity")
     e=normalize_news_item(raw)
     require(e.received_at and start<=e.received_at.timestamp()<end and
-            (e.deleted or e.published_at) and
             (not e.published_at or e.published_at<=e.received_at),"time")
-    src=sha256(e.source.encode()).hexdigest()
-    key=src,e.news_id
-    content=digest([e.title,e.text,e.deleted,sorted(e.symbols),e.url,str(e.published_at),e.source_version])
+    require("known_at" not in raw,"time")  # first observation belongs to this scanner
+    require(e.deleted or (e.title+e.text).strip(),"invalid_page")
+    content=digest(raw)
     existing=db.execute("SELECT hash FROM versions WHERE source=? AND id=? AND v=?",
-                        (*key,e.version)).fetchone()
+                        (*key,v)).fetchone()
     if existing:
         require(existing[0]==content,"version_conflict")
         return 0,1
+    old={r[0] for r in db.execute("SELECT symbol FROM links WHERE source=? AND id=?",key)}
+    matched=set(e.symbols)
+    require((matched and matched<=symbols.keys()) or (not matched and e.deleted and old),
+            "unmapped_material")
+    require(not old or not matched or old==matched,"identity_change")
+    for other,received in db.execute("SELECT v,received FROM versions WHERE source=? AND id=?",key):
+        prior=datetime.fromisoformat(received)
+        require((other<v and prior<=e.received_at) or (other>v and prior>=e.received_at),"time")
     db.execute("INSERT INTO versions VALUES(?,?,?,?,?,?,?)",
-               (*key,e.version,content,str(e.published_at),str(e.received_at),now))
+               (*key,v,content,str(e.published_at),str(e.received_at),now))
+    # Require contiguous version history for offline completeness only.
+    count,highest=db.execute("SELECT count(*),max(v) FROM versions WHERE source=? AND id=?",key).fetchone()
+    if count!=highest:
+        db.execute("INSERT OR IGNORE INTO gaps VALUES(?,?)",key)
+    else:
+        db.execute("DELETE FROM gaps WHERE source=? AND id=?",key)
+    for symbol in sorted(matched):
+        db.execute("INSERT OR IGNORE INTO links VALUES(?,?,?)",(*key,symbol))
     if db.execute("SELECT 1 FROM versions WHERE source=? AND id=? AND v>? LIMIT 1",
-                  (*key,e.version)).fetchone():
+                  (*key,v)).fetchone():
         return 0,0
-    old={r[0] for r in db.execute("SELECT symbol FROM review WHERE source=? AND id=?",key)}
-    matched=set(e.symbols)&symbols.keys()
-    require(e.deleted or (e.title+e.text).strip(),"invalid_page")
-    text=(e.title+" "+e.text).lower().replace("ё","е")
-    topic=next((k for k,p in TOPICS.items() if re.search(p,text)),None)
-    if not matched and not old and (topic or e.deleted or not e.symbols):
-        raise ValueError("unmapped_material")
-    affected=old | (matched if topic or e.deleted else set())
-    for symbol in affected:
-        reason="withdrawn" if e.deleted else ("revision" if symbol in old else topic)
+    topic=topic_for(e)
+    reason="withdrawn" if e.deleted else "revision" if old or v>1 else topic
+    if not reason:
+        return 0,0
+    db.execute("INSERT OR REPLACE INTO priority VALUES(?,?,?)",(*key,rank(topic,reason)))
+    for symbol in sorted(old|matched):
         db.execute("INSERT OR REPLACE INTO review VALUES(?,?,?,?,?,?)",
-                   (*key,symbol,e.version,reason,now))
-    return len(affected),0
+                   (*key,symbol,v,reason,now))
+    return len(old|matched),0
+
+
+def rank(topic,reason):
+    if topic in ("license","default","halt") or reason=="withdrawn":
+        return 0
+    if topic=="ambiguous":
+        return 2
+    return 1 if topic in ("reporting","issuance","corporate","dividend","sanctions") or reason=="revision" else 3
+
+
+def merge(db,rows,symbols,start,end,now):
+    groups={}
+    alerts=duplicates=0
+    issues=set()
+
+    def isolate(reason,hashes):
+        issues.add(reason)
+        for h in hashes:
+            db.execute("INSERT OR IGNORE INTO quarantine VALUES(?,?,?)",(h,reason,now))
+
+    for raw in rows:
+        h=digest(raw)
+        try:
+            key=identity(raw)
+        except (ValueError,TypeError,KeyError):
+            isolate("identity",[h])
+            continue
+        variants=groups.setdefault(key,{})
+        duplicates+=int(h in variants)
+        variants[h]=raw
+    for key,variants in sorted(groups.items()):
+        prior=db.execute("SELECT hash FROM versions WHERE source=? AND id=? AND v=?",key).fetchone()
+        if len(variants)>1 or (prior and prior[0] not in variants):
+            db.execute("INSERT OR IGNORE INTO conflicts VALUES(?,?,?)",key)
+        if db.execute("SELECT 1 FROM conflicts WHERE source=? AND id=? AND v=?",key).fetchone():
+            isolate("version_conflict",variants)
+            continue
+        try:
+            n,d=ingest(db,next(iter(variants.values())),symbols,start,end,now)
+            alerts+=n
+            duplicates+=d
+        except (KeyError,ValueError,TypeError,OverflowError,OSError) as exc:
+            reason=str(exc)
+            isolate(reason if reason in ("time","unmapped_material","identity_change") else "invalid_page",variants)
+    return alerts,duplicates,min(issues,default=None)
+
+
+def pending_rows(db,symbols):
+    for src,i,s,v,reason,t in db.execute("""
+        SELECT r.* FROM review r JOIN priority p USING(source,id)
+        ORDER BY p.rank,r.known DESC,r.source,r.id,r.symbol"""):
+        role=symbols[s]
+        yield s,dict(ref=digest([src,i,v,s]),role=role,reason=reason,known_at=t,
+                     action="block_shadow_entry" if role=="WATCH" else "review_requested")
+
+
+def watch_packet(db,symbols,symbol):
+    """Private projection only. Never emit clearance from offline coverage."""
+    require(symbol in symbols,"identity")
+    items=[row for key,row in pending_rows(db,symbols) if key==symbol]
+    return dict(news_status="event_watch",recent_news_status="unavailable",
+                pending_refs=items,trade_enabled=False)
 
 
 def scan(db,m,pin,fetch,now,daily=0):
@@ -136,31 +243,29 @@ def scan(db,m,pin,fetch,now,daily=0):
         with db:
             db.execute("BEGIN IMMEDIATE")
             require(db.execute("SELECT * FROM checkpoint").fetchone()==prior,"concurrent_change")
-            for raw in sorted(rows,key=lambda r:int(r["version"])):
-                n,d=ingest(db,raw,symbols,start,end,now)
-                alerts+=n
-                duplicates+=d
+            alerts,duplicates,issue=merge(db,rows,symbols,start,end,now)
             require(time.monotonic()<deadline,"timeout")
             db.execute("DELETE FROM budget WHERE day<?",(day-7,))
-            db.execute("INSERT OR REPLACE INTO checkpoint VALUES(?,?,?)",(universe,end,now))
-            db.execute("DELETE FROM versions WHERE known<? AND (source,id) NOT IN (SELECT source,id FROM review)",
-                       (now-7*86400,))
-        until=end
-        status="offline_complete" if end==now else "catch_up"
+            if db.execute("SELECT 1 FROM quarantine LIMIT 1").fetchone():
+                status=issue or "quarantine_pending"
+            elif db.execute("SELECT 1 FROM gaps LIMIT 1").fetchone():
+                status="version_gap"
+            else:
+                until=end
+                status="offline_complete" if end==now else "catch_up"
+            db.execute("INSERT OR REPLACE INTO checkpoint VALUES(?,?,?)",(universe,until,now))
     except (ValueError,TypeError,KeyError,OverflowError,AttributeError) as exc:
         safe="quota_unknown daily_cap timeout unavailable size rate_limit coverage cursor partial version_conflict unmapped_material time concurrent_change".split()
         status=str(exc) if str(exc) in safe else "invalid_page"
         alerts=duplicates=0
     pending=db.execute("SELECT count(*) FROM review").fetchone()[0]
-    latest=[]
-    for src,i,s,v,reason,t in db.execute("SELECT * FROM review ORDER BY known DESC,source,id,symbol LIMIT 10"):
-        role=symbols[s]
-        latest.append(dict(ref=digest([src,i,v,s]),role=role,reason=reason,known_at=t,
-                           action="block_shadow_entry" if role=="WATCH" else "review_requested"))
+    latest=[row for _,row in islice(pending_rows(db,symbols),10)]
+    quarantined=db.execute("SELECT count(*) FROM quarantine").fetchone()[0]
     used=db.execute("SELECT used FROM budget WHERE day=?",(day,)).fetchone()
     return dict(manifest=pin,status=status,until=until,lag_s=now-until,alerts=alerts,duplicates=duplicates,
-                pending=pending,latest=latest,calls=calls,used_today=used[0] if used else 0,
+                pending=pending,latest=latest,omitted=pending-len(latest),quarantined=quarantined,calls=calls,used_today=used[0] if used else 0,
                 daily_cap=daily,run_cap=CAP,llm_calls=0,trade_enabled=False,confirmed_events=0,
+                coverage="offline_complete" if status=="offline_complete" else "unknown",
                 live_coverage="unknown",shadow_blocked=status!="offline_complete" or bool(pending))
 
 
@@ -219,7 +324,8 @@ def main():
         info=os.fstat(fd)
         require(info.st_uid==os.getuid() and not info.st_mode&0o077,"private")
         fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        name="demo.sqlite" if args.demo else "shadow.sqlite"
+        require(not {"demo.sqlite","shadow.sqlite"}.intersection(os.listdir(fd)),"legacy")
+        name="demo-v2.sqlite" if args.demo else "shadow-v2.sqlite"
         for child in os.listdir(fd):
             st=os.stat(child,dir_fd=fd,follow_symlinks=False)
             require(stat.S_ISREG(st.st_mode) and st.st_uid==os.getuid()
