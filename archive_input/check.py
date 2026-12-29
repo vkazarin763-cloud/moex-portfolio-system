@@ -18,6 +18,7 @@ from gate import check
 PAPER="experimental-paper.json"
 JOURNAL="experimental-trade-journal.json"
 QUOTES="experimental-quotes.json"
+ADVISORY="experimental-advisory-review.json"
 RUN=52411783261
 SHA="700f20e840947973f92ce026e219ec422f20db4bc25812d32f09d9ce616f94a7"
 OBS="2026-12-28T23:53:52.923652+00:00"
@@ -36,6 +37,7 @@ def price(value):
 
 
 def documents(path,pin):
+    required=gate.REQUIRED-{ADVISORY} if pin==SHA else gate.REQUIRED
     check(path.absolute()==path.resolve(strict=True))
     fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
     with os.fdopen(fd,"rb") as stream:
@@ -50,14 +52,14 @@ def documents(path,pin):
         _,volume,ptr,volumes=struct.unpack("<4sLQL",raw[-42:-22])
         check(volume==0 and volumes==1 and ptr==end-76)
         tag,length,_,_,d1,d2,n1,n2,sz,off=struct.unpack("<4sQ2H2L4Q",raw[ptr:ptr+56])
-        check(tag==b"PK\x06\x06" and length==44 and d1==d2==0 and n1==n2==len(gate.REQUIRED))
+        check(tag==b"PK\x06\x06" and length==44 and d1==d2==0 and n1==n2==len(required))
         count,total,size,offset=n1,n2,sz,off
         end=ptr
-    check(sig==b"PK\x05\x06" and disk==first==comment==0 and count==total==len(gate.REQUIRED)
+    check(sig==b"PK\x05\x06" and disk==first==comment==0 and count==total==len(required)
           and size<=65536 and offset+size==end)
     docs={}
     with zipfile.ZipFile(BytesIO(raw)) as z:
-        check(len(z.infolist())==total and set(z.namelist())==gate.REQUIRED)
+        check(len(z.infolist())==total and set(z.namelist())==required)
         check(sum(i.file_size for i in z.infolist())<=48_000_000)
         for i in z.infolist():
             name=i.filename
@@ -164,7 +166,7 @@ def inspect(path,pin,run,artifact,observed):
     quotes=docs[QUOTES]["quotes"]
     check(isinstance(quotes,dict))
     ages=[freshness(quotes.get(t),at) for t in active]
-    return dict(schema="rc2-archive/1",status="historical_structure_only",open_count=len(active),
+    report=dict(schema="rc2-archive/1",status="historical_structure_only",open_count=len(active),
                 closed_count=len(docs[JOURNAL]["closed_trades"]),historical_quotes={
                     k:ages.count(k) for k in ("within_120s","stale","unknown")},
                 current_status="unknown",provider_verified=False,trade_enabled=False,
@@ -172,7 +174,14 @@ def inspect(path,pin,run,artifact,observed):
                 "clearing","news","candles","external_receipt"])
 
 
-if __name__=="__main__":
+    if run==RUN:
+        check(ages.count("stale")==41)
+        report.update(status="historical_partial", missing=[ADVISORY], draft=False)
+        report["blocked"].append("missing_advisory_review")
+    return report
+
+
+def main():
     p=argparse.ArgumentParser()
     p.add_argument("--zip",type=Path,required=True)
     p.add_argument("--sha256",required=True)
@@ -181,7 +190,13 @@ if __name__=="__main__":
     p.add_argument("--observed",required=True)
     try:
         a=p.parse_args()
-        print(json.dumps(inspect(a.zip,a.sha256,a.run,a.artifact,a.observed),sort_keys=True))
+        result=inspect(a.zip,a.sha256,a.run,a.artifact,a.observed)
+        print(json.dumps(result,sort_keys=True))
+        return 0 if result["status"]=="historical_structure_only" else 3
     except Exception:
         print('{"schema":"rc2-archive/1","status":"blocked","trade_enabled":false}')
         raise SystemExit(2) from None
+
+
+if __name__=="__main__":
+    sys.exit(main())
