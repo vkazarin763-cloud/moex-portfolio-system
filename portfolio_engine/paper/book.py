@@ -5,6 +5,7 @@ from decimal import Decimal as D, ROUND_CEILING, ROUND_FLOOR
 
 from ..execution.guardrails import deterministic_intent_id, validate_intent, OrderIntent, ExecutionConfig
 from .market import eligible, fresh
+from .benchmark_sync import KINDS, compare
 from .strategy import plan, metric, require
 
 
@@ -67,7 +68,7 @@ def nav(b, marks):
     return D(b["cash"])+sum(p["qty"]*marks[t] for t,p in b["positions"].items())
 
 
-def cycle(previous, market, inputs, news, now, rebalance=False):
+def cycle(previous, market, inputs, news, now, rebalance=False, *, receipts=None):
     b = deepcopy(previous)
     if b["last"]:
         require(datetime.fromisoformat(b["last"]) < now, "out_of_order")
@@ -146,18 +147,15 @@ def cycle(previous, market, inputs, news, now, rebalance=False):
     dd = equity/D(b["peak"])-1
     b["max_drawdown"] = str(min(dd, D(b["max_drawdown"])))
     comparisons = {}
-    for symbol in ("IMOEX","MCFTR"):
-        idx = market["indices"].get(symbol,{})
-        if (fresh(idx.get("at"), now, 4*86400 if symbol == "MCFTR" else 120)
-                and idx.get("price") is not None and metric(idx,"price") > 0):
-            if symbol not in b["base"]:
-                b["base"][symbol] = dict(price=str(idx["price"]), at=idx["at"], equity=str(equity))
-            if symbol in b["base"]:
-                base = b["base"][symbol]
-                comparisons[symbol] = dict(start=base["at"], end=idx["at"],
-                    index_return=str(metric(idx,"price")/D(base["price"])-1),
-                    portfolio_since_observation=str(equity/D(base["equity"])-1),
-                    synchronous=fresh(idx["at"],now))
+    components = {t: quotes[t] for t in b["positions"]}
+    snapshot = dict(b, last=now.isoformat(), equity=str(equity))
+    for symbol in KINDS:
+        prior = b.get("benchmarks", {}).get(symbol)
+        if symbol in b["base"]:
+            prior = {"baseline": b["base"][symbol]}  # historical schema cannot prove pairing
+        comparisons[symbol] = compare(symbol, market["indices"].get(symbol), snapshot,
+                                      components, now.isoformat(), "mid",
+                                      (receipts or {}).get(symbol), prior)
     exposures = {t:abs(p["qty"])*marks[t]/equity for t,p in b["positions"].items()}
     sectors = {}
     for ticker, weight in exposures.items():
@@ -175,5 +173,5 @@ def cycle(previous, market, inputs, news, now, rebalance=False):
     day = now.astimezone(MOSCOW).date().isoformat()
     b.setdefault("history", {})[day] = dict(at=b["last"], equity=str(equity),
         turnover=b["turnover"], drawdown=b["drawdown"], indices={
-            k:market["indices"][k] for k in comparisons})
+            k:market["indices"][k] for k in comparisons if k in market["indices"]})
     return b, decisions

@@ -141,6 +141,6 @@ class Paper(unittest.TestCase):
         self.market["indices"]["IMOEX"]["price"] = 101
         b = self.step(30,False)
         self.assertEqual(len(b["history"]),1)
-        self.assertEqual(D(b["benchmarks"]["IMOEX"]["index_return"]),D("0.01"))
-        self.assertNotIn("MCFTR",b["benchmarks"])
+        self.assertNotIn("index_return",b["benchmarks"]["IMOEX"])
+        self.assertEqual(b["benchmarks"]["MCFTR"]["status"],"comparison_blocked")
         self.assertFalse(b["risk"]["gross_breach"])
