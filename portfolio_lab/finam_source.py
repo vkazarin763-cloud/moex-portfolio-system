@@ -22,6 +22,21 @@ ROUTES = {"session": "sessions", "usage": "usage", "GetNewsHistory": "news/histo
 NEED = {"GetNewsHistory": 4, "Clock": 1, "GetAsset": 2, "Schedule": 2, "LastQuote": 2}
 
 
+# Exact qualified names only. Never infer a service from an arbitrary suffix.
+ALIASES = {
+    "NewsService.getNewsHistory":"GetNewsHistory", "NewsService.GetNewsHistory":"GetNewsHistory",
+    "AssetsService.clock":"Clock", "AssetsService.Clock":"Clock",
+    "AssetsService.getAsset":"GetAsset", "AssetsService.GetAsset":"GetAsset",
+    "AssetsService.schedule":"Schedule", "AssetsService.Schedule":"Schedule",
+    "MarketDataService.lastQuote":"LastQuote", "MarketDataService.LastQuote":"LastQuote",
+}
+RESERVE = 1
+LOCAL_SECONDS = 15
+QUOTA_REASONS = frozenset({"not_checked","ok","local_deadline","malformed","duplicate",
+                           "missing_method","insufficient","invalid_reset","expired_reset",
+                           "method_budget","local_timeout","rate_limit"})
+
+
 def now():
     return datetime.now(timezone.utc)
 
@@ -52,7 +67,7 @@ def news_window(client,start,end,*,strict=False):
                 return dict(complete=False)
             items = [normalize_news_item(row) for row in page["items"]]
         except Blocked as exc:
-            if str(exc) in ("network","rate_limit","http_error","budget"):
+            if str(exc) in ("network","rate_limit","http_error","budget","quota"):
                 raise
             return dict(complete=False)
         except (ValueError,RuntimeError,OSError):
@@ -103,8 +118,36 @@ class Reader:
         self.receipts = []
         self.token = None
         self.allowance = {}
+        self.quota_reason = "not_checked"
+        self.missing_reset = 0
+        self.stopped = False
+
+    def _deny(self, reason):
+        self.stopped = True
+        self.quota_reason = reason
+        raise Blocked("quota")
 
     def _request(self, method, ticker=None, params=None):
+        if self.stopped:
+            raise Blocked("stopped")
+        try:
+            result = self._send(method,ticker,params)
+            if method in NEED:
+                self._check_expiry()
+            return result
+        except Exception as exc:
+            self.stopped = True
+            if isinstance(exc,Blocked) and str(exc)=="rate_limit":
+                self.quota_reason = "rate_limit"
+            raise
+
+    def _check_expiry(self):
+        if self.missing_reset and time.monotonic() >= self.local_end:
+            self._deny("local_timeout")
+        if any(reset is not None and reset <= now() for _,reset in self.allowance.values()):
+            self._deny("expired_reset")
+
+    def _send(self, method, ticker=None, params=None):
         if method not in ROUTES or (ticker not in PILOT if method in ("GetAsset","Schedule","LastQuote")
                                     else ticker is not None):
             raise Blocked("route")
@@ -121,8 +164,9 @@ class Reader:
                 raise Blocked("session")
             if method != "usage":
                 count, reset = self.allowance.get(method, (0,None))
-                if not count or reset <= now():
-                    raise Blocked("quota")
+                self._check_expiry()
+                if not count:
+                    self._deny("method_budget")
                 self.allowance[method] = (count-1,reset)
             if params is not None and (method != "GetNewsHistory" or
                     set(params) != {"time_range.from","time_range.to","page_size","cursor","filter.symbols"}):
@@ -134,6 +178,8 @@ class Reader:
         conn = HTTPSConnection("api.finam.ru",timeout=5,context=ssl.create_default_context())
         try:
             target = "/v1/"+path
+            if method in NEED:
+                self._check_expiry()
             if method == "session":
                 conn.request("POST",target,body=json.dumps(options["json"]).encode(),
                              headers={"Content-Type":"application/json"})
@@ -166,22 +212,47 @@ class Reader:
         self.token = self._request("session")["token"]
         if not isinstance(self.token,str) or not re.fullmatch(r"[a-zA-Z0-9._~-]{1,8192}",self.token):
             raise Blocked("session")
-        limits = {}
+        # https://api.finam.ru/getting-started/limity-i-vosstanovlenie/guide-limits/
+        # A missing reset never implies a refill. Start the local lease before usage.
+        self.local_end = time.monotonic() + LOCAL_SECONDS
         quotas = self._request("usage").get("quotas")
         if not isinstance(quotas,list):
-            raise Blocked("quota")
+            self._deny("malformed")
+        limits = {}
         for q in quotas:
-            name = q["name"].rsplit("/",1)[-1].rsplit(".",1)[-1]
-            if name not in NEED:
+            if not isinstance(q,dict) or not isinstance(q.get("name"),str):
+                self._deny("malformed")
+            name = ALIASES.get(q["name"])
+            if name is None:  # unrelated quotas cannot authorize a call
                 continue
-            if (name in limits or not all(re.fullmatch(r"[0-9]{1,12}",q[k]) for k in ("remaining","limit"))
-                    or not NEED[name] <= int(q["remaining"]) <= int(q["limit"])
-                    or parse_time(q["reset_time"]) <= now()):
-                raise Blocked("quota")
-            limits[name] = (NEED[name],parse_time(q["reset_time"]))
+            if name in limits:
+                self._deny("duplicate")
+            if not all(isinstance(q.get(k),str) and re.fullmatch(r"[0-9]{1,12}",q[k])
+                       for k in ("remaining","limit")):
+                self._deny("malformed")
+            remaining = int(q["remaining"])
+            if remaining > int(q["limit"]):
+                self._deny("malformed")
+            if remaining < NEED[name] + RESERVE:
+                self._deny("insufficient")
+            reset = None
+            if "reset_time" in q:
+                value = q["reset_time"]
+                if not isinstance(value,str) or not re.fullmatch(
+                        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,9})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",value):
+                    self._deny("invalid_reset")
+                try:
+                    reset = parse_time(value)
+                except (ValueError,OverflowError):
+                    self._deny("invalid_reset")
+            else:
+                self.missing_reset += 1
+            limits[name] = (NEED[name],reset)
         if limits.keys()!=NEED.keys():
-            raise Blocked("quota")
+            self._deny("missing_method")
         self.allowance = limits
+        self._check_expiry()
+        self.quota_reason = "local_deadline" if self.missing_reset else "ok"
 
     def get_news_history(self,start,end,*,page_size,cursor):
         if page_size!=100 or not isinstance(cursor,str) or len(cursor)>2048 or not start<end<=now():
@@ -296,6 +367,8 @@ def observe(calendar,identity,market,prior,read_window):
         packet["status"] = str(exc)
     except (KeyError,ValueError,TypeError,ArithmeticError,AttributeError,OverflowError,RecursionError):
         packet["status"] = "schema"
-    packet.update(calls=reader.calls,bytes=reader.bytes)
+    packet.update(calls=reader.calls,bytes=reader.bytes,quota_reason=reader.quota_reason,
+                  quota_missing_reset=reader.missing_reset,
+                  quota_ok=reader.quota_reason in ("ok","local_deadline"))
     packet["hash"] = digest(packet)
     return packet

@@ -37,6 +37,8 @@ def probe():
             ages[k] = [int((clock-source.parse_time(data["quotes"][k][field])).total_seconds())
                        for field in ("at","bid_time","ask_time")]
     return dict(status=status if status in STATUS else "blocked",calls=int(data["calls"]),
+                quota_reason=data["quota_reason"] if data.get("quota_reason") in source.QUOTA_REASONS else "unknown",
+                quota_missing_reset=int(data.get("quota_missing_reset",0)),
                 quota_ok=data.get("quota_ok") is True,schedules=int(data.get("schedule_count",0)),
                 identities_and_quotes_checked=len(ages),quote_bid_ask_age_s=ages,
                 depth_unit="unknown",market_open_verified=False,news_complete=news["complete"] is True,

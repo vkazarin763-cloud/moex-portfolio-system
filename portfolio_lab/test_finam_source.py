@@ -19,8 +19,8 @@ class Pilot(unittest.TestCase):
         self.calendar = dict(source="test",days={self.t.astimezone(f.MSK).date().isoformat():
                                                 [self.start.isoformat(),self.stop.isoformat()]})
         self.ids = {k:"test-"+k for k in f.PILOT}
-        self.usage = dict(quotas=[dict(name=k,limit="200",remaining=str(v),reset_time=self.stop.isoformat())
-                                  for k,v in f.NEED.items()])
+        self.usage = dict(quotas=[dict(name=service+"."+k,limit="200",remaining=str(v+1),reset_time=self.stop.isoformat())
+                                  for k,v in f.NEED.items() for service in [dict(GetNewsHistory="NewsService",LastQuote="MarketDataService").get(k,"AssetsService")]])
         self.pages = [dict(items=[]),dict(items=[])]
         self.status = 200
         self.conn = self.enterContext(patch.object(f,"HTTPSConnection"))
@@ -208,3 +208,72 @@ class Pilot(unittest.TestCase):
                 self.assertEqual(output["news_count"],1)
                 self.assertEqual(output["identities_and_quotes_checked"],2)
                 self.assertEqual(output["calls"],11)
+
+    def historical(self):
+        self.usage = dict(quotas=[dict(name=name,limit="200",remaining="200") for name in (
+            "NewsService.getNewsHistory","AssetsService.clock","AssetsService.getAsset",
+            "AssetsService.schedule","MarketDataService.lastQuote")])
+
+    def test_historical(self):
+        self.historical()
+        self.pages = [dict(items=[],next_cursor="a"),dict(items=[])]*2
+        p = self.observe()
+        self.assertEqual((p["status"],p["calls"]),("diagnostic_only",13))
+        self.assertEqual(p["quota_missing_reset"],5)
+        self.assertFalse(p["eligible"])
+
+    def test_rejected_rows_stop_at_usage(self):
+        for key,value,reason in [
+            ("name","Unknown.clock","missing_method"),("name","AssetsService.CLOCK","missing_method"),
+            ("name","x.AssetsService.Clock","missing_method"),("remaining","1","insufficient"),
+            ("remaining","201","malformed"),("limit","-1","malformed"),
+            ("remaining","NaN","malformed"),("remaining","Infinity","malformed"),
+            ("remaining",True,"malformed"),("remaining","-2","malformed"),
+            ("remaining",None,"malformed"),("reset_time",None,"invalid_reset"),
+            ("reset_time","2026-13-01T00:00:00Z","invalid_reset"),
+            ("reset_time","2026-12-28T10:00:00","invalid_reset"),
+            ("reset_time",self.t.isoformat(),"expired_reset")]:
+            with self.subTest(key=key,value=value):
+                self.historical()
+                self.usage["quotas"][1][key]=value
+                p=self.observe()
+                self.assertEqual((p["status"],p["calls"],p["quota_reason"]),("quota",2,reason))
+                self.assertFalse(p["quota_ok"])
+
+    def test_alias_collision(self):
+        for name in ("AssetsService.clock","AssetsService.Clock"):
+            self.historical()
+            self.usage["quotas"].append(dict(name=name,remaining="50",limit="100"))
+            p=self.observe()
+            self.assertEqual((p["quota_reason"],p["calls"]),("duplicate",2))
+
+    def test_local_deadline(self):
+        self.historical()
+        with patch.object(f.time,"monotonic",return_value=100) as clock:
+            r=f.Reader()
+            r.connect()
+            clock.return_value+=f.LOCAL_SECONDS
+            with self.assertRaises(f.Blocked):
+                r._request("Clock")
+            self.assertEqual((r.calls,r.quota_reason),(2,"local_timeout"))
+
+    def test_method_budget_and_429_latch(self):
+        for status,reason in ((200,"method_budget"),(429,"rate_limit")):
+            self.status=200
+            r=f.Reader()
+            r.connect()
+            self.status=status
+            with self.assertRaises(f.Blocked):
+                r._request("Clock")
+                r._request("Clock")
+            with self.assertRaisesRegex(f.Blocked,"stopped"):
+                r._request("Schedule","SBER")
+            self.assertEqual((r.calls,r.quota_reason),(3,reason))
+
+    def test_reset_expires_during_cycle(self):
+        r=f.Reader()
+        r.connect()
+        with patch.object(f,"now",return_value=self.stop):
+            with self.assertRaises(f.Blocked):
+                r._request("Clock")
+        self.assertEqual((r.calls,r.quota_reason),(2,"expired_reset"))
