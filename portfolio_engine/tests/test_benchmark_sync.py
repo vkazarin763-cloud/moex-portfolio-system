@@ -129,14 +129,14 @@ class Strict(unittest.TestCase):
         if stale:
             idx["at"]=(now-timedelta(days=3)).isoformat()
         p.market["indices"]["MCFTR"]=idx
-        q=p.market["quotes"]["SBER"]
-        q.update(symbol="SBER",currency="RUB",unit="share",source="MOEX",at=now.isoformat(),
+        q=p.market["quotes"]["SNGS"]
+        q.update(symbol="SNGS",currency="RUB",unit="share",source="MOEX",at=now.isoformat(),
                  bid_at=now.isoformat(),ask_at=now.isoformat(),known_at=now.isoformat())
         preview=p.step(seconds, not seconds)
         data=(idx,preview,p.market["quotes"])
         old=p.book.get("benchmarks",{}).get("MCFTR")
         r=proof(data,old,"mid")
-        p.book=cycle(p.book,p.market,p.inputs,p.news,now,not seconds,receipts={"MCFTR":r})[0]
+        p.book=cycle(p.book,p.market,p.inputs,p.news,now,not seconds,receipts={"MCFTR":r},financial=p.proofs())[0]
         self.assertEqual(preview["fills"],p.book["fills"])
         self.assertEqual(preview["equity"],p.book["equity"])
         return p.book["benchmarks"]["MCFTR"]

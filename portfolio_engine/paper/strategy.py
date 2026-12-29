@@ -2,6 +2,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 import re
+from . import financial_provenance as finance
 
 from ..models import Assessment, Direction, Evidence
 from ..portfolio_manager import construct_target
@@ -20,9 +21,20 @@ def metric(row, name):
     return v
 
 
-def evaluate(t, issuer, q, row, now):
-    require(row.get("approved") is True and row.get("sector") and row["sector"] != "bank",
+def evaluate(t, issuer, q, row, now, *, financial=()):
+    require(row.get("approved") is True and row.get("sector") in finance.INDUSTRIES["industrial"],
             "independent_industrial_review_required")
+    f = row["financial"]
+    proof = finance.validate(f, financial, t, issuer, q["isin"], now)
+    require(proof.sector == "industrial" and proof.industry == row["sector"] and proof.scenario == finance.digest(["scenario/1", row]),
+            "independent_scenario_required")
+    require(row["sha256"] == f["content_sha256"] and row["url"] == f["url"]
+            and row["published"] == f["published_at"] and row["retrieved"] == f["known_at"]
+            and row["period_start"] == finance.clock(f["period"]).date().isoformat()
+            and row["period_end"] == finance.clock(f["as_of"]).date().isoformat(), "financial_dates")
+    require(all(metric(row,k) == metric(row["primary"],k) == metric(f["facts"],k)
+                for k in ("cfo","capex","fcf"))
+            and metric(row,"profit") == metric(f["facts"],"net_income"), "financial_facts")
     require(row["issuer_key"] == issuer and row["isin"] == q["isin"], "identity")
     require(row["accounting_basis"] == "IFRS_GROUP_TTM" and row["reporting_currency"] == "RUB"
             and row["unit"] == "RUB" and row["primary"]["unit"] == "RUB", "basis")
@@ -67,22 +79,26 @@ def evaluate(t, issuer, q, row, now):
                       Decimal(70), thesis, (evidence,)), details
 
 
-def plan(quotes, verified, news, now):
+def plan(quotes, verified, news, now, *, financial=()):
     decisions, candidates, neutral = {}, [], set()
-    for group in checkpoint()["identity"]["issuer_groups"]:
+    registry = checkpoint()["identity"]
+    instruments = {i["secid"]:i for i in registry["instruments"]}
+    for group in registry["issuer_groups"]:
         for t in group["tickers"]:
             try:
                 require(t in verified, "missing_verified_report")
                 require(t in quotes and eligible(quotes[t], now), "market")
                 require(news.get("complete") is True and fresh(news.get("at"), now, 6*3600), "news_gap")
                 require(not set(group["tickers"]).intersection(news["watch"]), "review_news")
-                a, metrics = evaluate(t, group["issuer_key"], quotes[t], verified[t], now)
+                require(instruments[t]["isin"] == quotes[t]["isin"]
+                        and instruments[t]["boardid"] == "TQBR", "instrument_identity")
+                a, metrics = evaluate(t, group["issuer_key"], quotes[t], verified[t], now, financial=financial)
                 decisions[t] = dict(metrics=metrics, reason=a.thesis if a else "no_edge")
                 if a:
                     candidates.append(a)
                 else:
                     neutral.add(t)
-            except (ValueError, KeyError, TypeError, ArithmeticError) as exc:
+            except (ValueError, KeyError, TypeError, ArithmeticError, AttributeError, OverflowError) as exc:
                 decisions[t] = dict(reason=str(exc) if isinstance(exc, ValueError) else "invalid_input")
     for instrument in checkpoint()["identity"]["instruments"]:
         decisions.setdefault(instrument["secid"], {"reason":"issuer_unresolved"})

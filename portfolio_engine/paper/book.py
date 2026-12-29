@@ -68,12 +68,12 @@ def nav(b, marks):
     return D(b["cash"])+sum(p["qty"]*marks[t] for t,p in b["positions"].items())
 
 
-def cycle(previous, market, inputs, news, now, rebalance=False, *, receipts=None):
+def cycle(previous, market, inputs, news, now, rebalance=False, *, receipts=None, financial=()):
     b = deepcopy(previous)
     if b["last"]:
         require(datetime.fromisoformat(b["last"]) < now, "out_of_order")
     quotes, rows = market["quotes"], inputs.get("rows", {})
-    targets, neutral, decisions = plan(quotes, rows, news, now)
+    targets, neutral, decisions = plan(quotes, rows, news, now, financial=financial)
     marks = {t:(metric(q,"bid")+metric(q,"ask"))/2 for t,q in quotes.items() if eligible(q, now)}
     for t,p in b["positions"].items():
         require(t in marks, "unpriced_position")
