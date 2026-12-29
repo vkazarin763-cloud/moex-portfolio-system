@@ -1,0 +1,30 @@
+name: Portfolio news offline
+on:
+  push:
+    branches: [research/portfolio-news-monitor-v1]
+    paths: ['news_monitor/**','.github/workflows/portfolio-news-monitor-v1.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.ref == 'refs/heads/research/portfolio-news-monitor-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -r portfolio_engine/requirements.txt
+      - run: |
+          set -eu
+          export PYTHONPATH="$(mktemp -d)"
+          cat > "$PYTHONPATH/sitecustomize.py" <<'PY'
+          import sys
+          def offline(event,args):
+              if event in ("socket.connect","socket.getaddrinfo"):
+                  raise RuntimeError("offline")
+          sys.addaudithook(offline)
+          PY
+          python3 -B -m unittest discover -s portfolio_engine/tests -v
+          python3 -B -m unittest news_monitor.test_monitor -v
+          python3 -B -m news_monitor --private "$(mktemp -d)" --demo
