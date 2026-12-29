@@ -23,7 +23,7 @@ COMMIT;
 """
 METHODS = {"groq":{"analysis","review","fallback"},
            "gigachat":{"fallback"},
-           "finam":{"Auth","Usage","Clock","GetAsset","Schedule","LastQuote","GetNewsHistory"}}
+           "finam":{"GetAccount","GetOrders","Trades","GetAssetParams","Auth","Usage","Clock","GetAsset","Schedule","LastQuote","GetNewsHistory"}}
 
 
 def integer(x, low=0):

@@ -6,6 +6,7 @@ REST facade so account access can be verified before an execution adapter exists
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Any, Mapping, Optional
@@ -32,14 +33,14 @@ class FinamNewsPageLimitError(FinamAPIError):
         self.pages_fetched = pages_fetched
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class FinamSession:
     access_token: str
     account_ids: tuple[str, ...]
     readonly: bool
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class BrokerPosition:
     symbol: str
     quantity: Decimal
@@ -47,7 +48,7 @@ class BrokerPosition:
     current_price: Optional[Decimal]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class BrokerAccountSnapshot:
     account_id: str
     account_type: str
@@ -78,7 +79,11 @@ class FinamReadOnlyClient:
             raise ValueError("Finam API secret is required")
         self._secret = secret.strip()
         self._base_url = base_url.rstrip("/")
+        if self._base_url != DEFAULT_BASE_URL:
+            raise ValueError("Unexpected API endpoint")
         self._http = session or requests.Session()
+        self._http.trust_env = False
+        self._readonly = False
         self._timeout = timeout
         self._access_token: Optional[str] = None
         self._account_ids: tuple[str, ...] = ()
@@ -97,17 +102,22 @@ class FinamReadOnlyClient:
             headers["Authorization"] = f"Bearer {token}"
         try:
             response = self._http.request(method, self._base_url + path,
-                                          headers=headers, json=json, timeout=self._timeout)
+                                          headers=headers, json=json, timeout=self._timeout,
+                                          allow_redirects=False, verify=True)
+            if getattr(response, "is_redirect", False):
+                raise ValueError
             response.raise_for_status()
             payload = response.json()
-        except (requests.RequestException, ValueError) as exc:
+        except (requests.RequestException, ValueError):
             # Do not propagate request objects, headers, response bodies or secrets.
-            raise FinamAPIError(f"Finam API request failed ({method} {path})") from None
+            raise FinamAPIError("Finam API request failed") from None
         if not isinstance(payload, dict):
             raise FinamAPIError("Finam API returned an unexpected response")
         return payload
 
     def authenticate(self) -> FinamSession:
+        self._readonly = False
+        self._access_token = None
         auth = self._request("POST", "/v1/sessions", json={"secret": self._secret})
         token = auth.get("token")
         if not isinstance(token, str) or not token:
@@ -120,6 +130,7 @@ class FinamReadOnlyClient:
         if not isinstance(readonly, bool):
             raise FinamAPIError("Finam token details did not declare readonly status")
         self._access_token = token
+        self._readonly = readonly
         self._account_ids = tuple(ids)
         return FinamSession(token, self._account_ids, readonly)
 
@@ -238,3 +249,47 @@ class FinamReadOnlyClient:
             unrealized_profit=_decimal(payload.get("unrealized_profit")),
             cash=tuple(cash), positions=tuple(positions),
         )
+
+    def reconciliation_get(self, method, account, symbol, start, end, reserve, settle):
+        """Already authenticated session. One bounded GET, no automatic pagination."""
+        try:
+            if (self._base_url != DEFAULT_BASE_URL or not self._readonly or not self._access_token
+                    or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", account)
+                    or self._account_ids.count(account) != 1
+                    or not re.fullmatch(r"[A-Z0-9]{1,12}@MISX", symbol)
+                    or start.utcoffset() is None or end.utcoffset() is None
+                    or not 0 < (end-start).total_seconds() <= 86400):
+                raise ValueError
+            base = "/v1/accounts/" + account
+            path, params = {
+                "GetAccount": (base, {}),
+                "GetOrders": (base + "/orders", {}),
+                "Trades": (base + "/trades", {"limit": 100,
+                    "interval.start_time": start.astimezone(timezone.utc).isoformat(),
+                    "interval.end_time": end.astimezone(timezone.utc).isoformat()}),
+                "GetAssetParams": (f"/v1/assets/{symbol}/params", {"account_id": account}),
+                "LastQuote": (f"/v1/instruments/{symbol}/quotes/latest", {}),
+            }[method]
+            attempt = reserve(method)
+            if not attempt:
+                raise ValueError
+            outcome = "unknown"
+            try:
+                with self._http.request("GET", DEFAULT_BASE_URL + path, params=params,
+                        headers={"Authorization": "Bearer " + self._access_token},
+                        timeout=(3, 5), allow_redirects=False, verify=True, stream=True) as response:
+                    if response.status_code != 200:
+                        outcome = "429" if response.status_code == 429 else "failed"
+                        raise ValueError
+                    data = bytearray()
+                    for block in response.iter_content(16384):
+                        data.extend(block)
+                        if len(data) > 524288:
+                            raise ValueError
+                    outcome = "ok"
+                    return bytes(data)
+            finally:
+                settle(attempt, outcome)
+        except Exception:
+            pass
+        raise FinamAPIError("Reconciliation read blocked")
