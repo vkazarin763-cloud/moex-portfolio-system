@@ -7,7 +7,7 @@ from pathlib import Path
 from .archive import audit
 from .engine import run,signature
 from .fixture import demo
-from .observe import read_file,decode,import_cohort,cohort_summary,observe,observe_external
+from .observe import preflight,read_file,decode,import_cohort,cohort_summary,observe,observe_external
 
 
 def save_private(path,result):
@@ -40,8 +40,14 @@ def main():
     o.add_argument("--packet",required=True,type=Path)
     for flag in ("calendar","capture-receipt","receipt-pin"):
         o.add_argument("--"+flag)
+    h=sub.add_parser("calendar-preflight")
+    h.add_argument("--date",required=True)
+    h.add_argument("--stock-response",default="not_requested",choices=("not_requested","empty","outage","present"))
+    h.add_argument("--index",choices=("IMOEX","RUSFARIND"),default="IMOEX")
     x=p.parse_args()
-    if x.action=="audit":
+    if x.action=="calendar-preflight":
+        result=preflight(x.date,x.stock_response,x.index)
+    elif x.action=="audit":
         result=audit(x.archive)
     elif x.action=="import-watch":
         cohort=import_cohort(read_file(x.archive),decode(read_file(x.receipt)),x.captured_at)

@@ -5,7 +5,7 @@ operator must obtain the receipt separately from an authorized GitHub run or
 market-data capture. No market data is downloaded here and no order is formed.
 """
 from collections import Counter
-from datetime import timedelta
+from datetime import date, time, timedelta, timezone
 from hashlib import sha256
 from io import BytesIO
 import os
@@ -145,7 +145,101 @@ def validate_cohort(c):
                 and stamp(row["known_at"]) == stamp(c["captured_at"]), "cohort_candidate")
 
 
-def calendar_table(rows, now):
+# Coarse public dates, never session ordinals or a source of bar boundaries.
+MSK = timezone(timedelta(hours=3))
+FIRST = date(2026,12,30)
+LAST = date(2027,1,10)
+SOURCES = ("https://www.moex.com/n107479?nt=106", "https://www.moex.com/n106462?nt=111",
+           "https://www.moex.com/n107090",
+           "https://www.finam.ru/publications/item/grafik-raboty-finama-i-osobennosti-torgov-v-novogodnie-prazdniki-20261219-0900/",
+           "https://api.finam.ru/getting-started/chto-delat-kogda-api-otvechaet-ne-tak/svechi-i-torgovye-sessii/")
+
+
+def holiday(day):
+    if day == FIRST:
+        return "unknown"  # only the RUSFARIND gap is pinned here
+    if FIRST < day <= date(2027,1,3):
+        return "closed"
+    if date(2027,1,4) <= day <= LAST:
+        return "additional" if day.day in (7,9,10) else "standard"
+    return None
+
+
+def preflight(day_text, response="not_requested", index="IMOEX"):
+    day=date.fromisoformat(day_text)
+    kind=holiday(day)
+    require(kind and day.isoformat()==day_text,"outside_calendar_scope")
+    require(response in ("not_requested","outage","empty","present"),"response")
+    require(index in ("IMOEX","RUSFARIND"),"index")
+    bounds={"standard":["06:50","23:50"],"additional":["09:50","19:00"]}.get(kind)
+    absent=index=="RUSFARIND" or kind=="closed"
+    index_state="not_calculated" if absent else (
+        "separate_series_unknown" if kind=="additional" else "window_unknown")
+    # response describes the stock feed only. No successful fetch is inferred.
+    if kind=="closed":
+        reason="unexpected_stock_data" if response=="present" else "market_closed"
+    elif response=="outage":
+        reason="provider_outage"
+    elif response=="empty":
+        reason="coverage_unknown"
+    elif index!="IMOEX":
+        reason="wrong_index"
+    elif kind=="additional":
+        reason="additional_index_and_session_unknown"
+    else:
+        reason="board_and_index_windows_unknown"
+    return dict(schema="swing-calendar-preflight/1",date_msk=day_text,market=kind,
+                equity_outer_bounds_msk=bounds,board="TQBR",board_intervals=None,
+                economic_session=None,reference=index,index_state=index_state,
+                rusfarind="not_calculated",stock_response=response,reason=reason,
+                status="CLOSED" if reason=="market_closed" else "UNKNOWN",
+                required_closed_bars={("D1" if r[5]==1440 else "H1" if r[5]==60 else "M15"):r[0]
+                                      for r in RULES.values()},
+                finam_d1="calendar_day_unmapped",sources=SOURCES,
+                trade_enabled=False,entry_eligible=0,paper_fills=0,api_calls=0)
+
+
+def external_calendar_issue(mode,table,now,provider):
+    """Reject contradictions even in an otherwise internally consistent bundle."""
+    if mode=="medium_2_8w" and provider=="FINAM":
+        return "finam_calendar_day_unmapped"
+    expected=expected_bars(mode,table,now)
+    if not expected:
+        return "insufficient_closed_bars"
+    first_session=expected[0][0]
+    covered=set()
+    unresolved=False
+    for session,slots in table:
+        if session<first_session:
+            continue
+        for a,b in slots:
+            local=a.astimezone(MSK)
+            day=local.date()
+            last=(b-timedelta(microseconds=1)).astimezone(MSK).date()
+            if day!=last and (holiday(day) or holiday(last)):
+                return "cross_date_interval_unknown"
+            covered.add(day)
+            kind=holiday(day)
+            if kind=="closed":
+                return "market_closed_conflict"
+            if kind=="additional":
+                return "additional_index_and_session_unknown"
+            if kind=="standard" and (local.time()<time(6,50) or b.astimezone(MSK).date()!=day
+                                     or b.astimezone(MSK).time()>time(23,50)):
+                return "outside_equity_envelope"
+            if kind:
+                unresolved=True
+    # Contiguous ordinal numbers alone cannot prove the absence of holiday gaps.
+    start=expected[0][1].astimezone(MSK).date()
+    stop=now.astimezone(MSK).date()
+    for i in range((LAST-FIRST).days+1):
+        day=FIRST+timedelta(days=i)
+        if start<=day<=stop and holiday(day) in ("standard","additional") and day not in covered:
+            return "holiday_coverage_unknown"
+    return "board_and_index_windows_unknown" if unresolved else None
+
+
+def calendar_table(rows, now, external=False):
     """Explicit contiguous session ordinals and nonoverlapping continuous intervals."""
     require(isinstance(rows, list) and 1 <= len(rows) <= 120, "calendar_size")
     table = []
@@ -155,7 +249,7 @@ def calendar_table(rows, now):
         slots = []
         for pair in row["intervals"]:
             require(isinstance(pair, list) and len(pair) == 2, "calendar_interval")
-            start, end = map(stamp, pair)
+            start, end = map(capture_time if external else stamp, pair)
             require(start.second == end.second == start.microsecond == end.microsecond == 0
                     and start < end <= start + timedelta(days=1), "calendar_interval_time")
             require(not slots or slots[-1][1] <= start, "calendar_overlap")
@@ -189,6 +283,14 @@ def expected_bars(mode, table, now):
 BAR_FIELDS = {"seq", "session", "start", "end", "known_at", "index_end", "index_known_at",
               "open", "high", "low", "close", "volume", "index"}
 
+def capture_time(value):
+    # datetime.fromisoformat truncates finer precision, which can backdate receipt.
+    require(isinstance(value,str) and re.fullmatch(
+        r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)",value),
+        "unsupported_capture_precision")
+    return stamp(value)
+
+
 def validate_frame(mode, bars, table, session, now, known, external=False, available=None):
     cutoff = available or now
     expected = expected_bars(mode, table, now)
@@ -209,6 +311,9 @@ def validate_frame(mode, bars, table, session, now, known, external=False, avail
         if external and prior_seq is None and bar["seq"]!=0:
             return "sequence_origin"
         prior_seq = bar["seq"]
+        if external:
+            for key in ("start","end","index_start","index_end","known_at","index_known_at"):
+                capture_time(bar[key])
         if (external and stamp(bar["index_start"])!=a) or stamp(bar["start"]) != a or stamp(bar["end"]) != b or stamp(bar["index_end"]) != b:
             return "calendar_or_index_alignment"
         if not b <= stamp(bar["known_at"]) <= cutoff or not b <= stamp(bar["index_known_at"]) <= cutoff:
@@ -228,7 +333,7 @@ def observe(cohort, packet):
     return _observe(cohort,packet)
 
 
-def _observe(cohort, packet, external=False, available=None):
+def _observe(cohort, packet, external=False, available=None, provider=None):
     validate_cohort(cohort)
     require(set(packet) == {"schema","source_kind","source_receipt_sha256","cohort_sha256",
                             "at","calendar","frames","price_unit","volume_unit"}, "packet_fields")
@@ -240,7 +345,8 @@ def _observe(cohort, packet, external=False, available=None):
     require(now >= known, "retroactive_observation")
     require(isinstance(packet["frames"],dict) and set(packet["frames"]) <= set(cohort["candidates"]),
             "unknown_ticker")
-    table, session = calendar_table(packet["calendar"], now)
+    table, session = calendar_table(packet["calendar"], now, external)
+    issues = {m:external_calendar_issue(m,table,now,provider) for m in RULES} if external else {}
     reasons = {m:Counter() for m in RULES}
     stale = now-stamp(cohort["source_observed_at"]) > MAX_AGE
     for ticker,row in cohort["candidates"].items():
@@ -252,7 +358,7 @@ def _observe(cohort, packet, external=False, available=None):
             else:
                 bars = frames.get(mode,[])
                 try:
-                    reason = validate_frame(mode,bars,table,session,now,known,external,available)
+                    reason = issues.get(mode) or validate_frame(mode,bars,table,session,now,known,external,available)
                     if reason is None:
                         if packet["source_kind"] == "externally_captured":
                             reason = "structure_valid_external_unverified"
@@ -290,8 +396,8 @@ def observe_external(cohort_raw, bars_raw, calendar_raw, receipt_raw, pin):
             "calendar_schema")
     require("calendar" not in p and "source_receipt_sha256" not in p
             and p.pop("index_unit",None)=="index_points_e4", "capture_fields")
-    available=stamp(r["available_at"])
-    require(stamp(c["captured_at"])<=available<=stamp(p["at"]), "capture_clock")
+    available=capture_time(r["available_at"])
+    require(capture_time(c["captured_at"])<=available<=capture_time(p["at"]), "capture_clock")
     coverage=r["coverage"]
     require(isinstance(coverage,dict) and set(coverage)==set(c["candidates"])==set(p["frames"]),
             "capture_universe")
@@ -302,6 +408,7 @@ def observe_external(cohort_raw, bars_raw, calendar_raw, receipt_raw, pin):
             bars=p["frames"][ticker][mode]
             require(type(n) is int and isinstance(bars,list) and n==len(bars)<=RULES[mode][0],
                     "capture_count")
-    report=_observe(c,dict(p,calendar=cal["sessions"],source_receipt_sha256=pin),True,available)
-    report.update(receipt_sha256=pin,available_at=available.isoformat())
+    report=_observe(c,dict(p,calendar=cal["sessions"],source_receipt_sha256=pin),True,available,r["provider"])
+    report.update(receipt_sha256=pin,available_at=available.isoformat(),
+                  calendar_status="UNKNOWN",index_alignment="UNKNOWN")
     return report

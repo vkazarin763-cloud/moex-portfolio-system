@@ -1,13 +1,13 @@
-name: MOEX Swing Bot offline pilot
+name: MOEX Swing calendar offline
 on:
   push:
-    branches: [research/portfolio-swing-data-audit-v1]
+    branches: [research/portfolio-swing-calendar-preflight-v1]
     paths: ['swing_bot/**', '.github/workflows/swing-bot-v1.yml']
 permissions:
   contents: read
 jobs:
   offline:
-    if: github.ref == 'refs/heads/research/portfolio-swing-data-audit-v1'
+    if: github.ref == 'refs/heads/research/portfolio-swing-calendar-preflight-v1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -28,11 +28,5 @@ jobs:
           PY
           export PYTHONPATH="$RUNNER_TEMP/offline"
           python3 -B -m unittest swing_bot.test_engine swing_bot.test_audit swing_bot.test_observe -v
-          python3 -B -m swing_bot demo --output "$RUNNER_TEMP/swing-journal.json" > "$RUNNER_TEMP/swing-summary.json"
-          python3 -B -m swing_bot demo --output "$RUNNER_TEMP/swing-journal.json" > "$RUNNER_TEMP/swing-repeat.json"
-          cmp "$RUNNER_TEMP/swing-summary.json" "$RUNNER_TEMP/swing-repeat.json"
-          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["trade_enabled"] is False and r["synthetic_only"] is True and len(r["models"])==3 and all(b["opens"]==b["closes"]==2 for b in r["models"].values())' "$RUNNER_TEMP/swing-summary.json"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: swing-synthetic-only-summary
-          path: ${{ runner.temp }}/swing-summary.json
+          python3 -B -m swing_bot calendar-preflight --date 2027-01-07 --stock-response empty
+          python3 -B -m swing_bot calendar-preflight --date 2026-12-31

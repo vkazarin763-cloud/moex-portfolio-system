@@ -292,3 +292,63 @@ def capture(c,p=None,**overrides):
 
 if __name__=="__main__":
     unittest.main()
+
+
+class CalendarPreflight(unittest.TestCase):
+    def test_public_dates_without_intervals(self):
+        from .observe import preflight
+        for i in range(12):
+            day=(datetime(2026,12,30)+timedelta(days=i)).date().isoformat()
+            r=preflight(day)
+            expected=("unknown" if i==0 else "closed" if i<=4 else
+                      "additional" if i in (8,10,11) else "standard")
+            self.assertEqual(r["market"],expected)
+            self.assertEqual(r["rusfarind"],"not_calculated")
+            self.assertIsNone(r["board_intervals"])
+            self.assertIsNone(r["economic_session"])
+            self.assertFalse(r["trade_enabled"])
+            self.assertEqual(r["entry_eligible"],0)
+        with self.assertRaises(ValueError):
+            preflight("2027-01-11")
+
+    def test_closure_vs_outage(self):
+        from .observe import preflight
+        self.assertEqual(preflight("2027-01-03","empty")["status"],"CLOSED")
+        self.assertEqual(preflight("2027-01-03","present")["reason"],"unexpected_stock_data")
+        self.assertEqual(preflight("2027-01-04","empty")["reason"],"coverage_unknown")
+        self.assertEqual(preflight("2027-01-04","outage")["reason"],"provider_outage")
+        self.assertEqual(preflight("2027-01-04","present","RUSFARIND")["reason"],"wrong_index")
+
+    def test_no_calendar_day_relabel(self):
+        from .observe import external_calendar_issue
+        self.assertEqual(external_calendar_issue("medium_2_8w",[],NOW,"FINAM"),
+                         "finam_calendar_day_unmapped")
+
+    def test_timestamp_precision(self):
+        from .observe import capture_time
+        with self.assertRaises(ValueError):
+            capture_time("2027-01-07T16:00:00.0000001Z")
+        self.assertEqual(capture_time("2027-01-07T19:00:00+03:00"),
+                         capture_time("2027-01-07T16:00:00Z"))
+
+    def test_cli_extra_and_regular(self):
+        for d,bounds in ((7,["09:50","19:00"]),(8,["06:50","23:50"])):
+            result=json.loads(subprocess.check_output([sys.executable,"-B","-m","swing_bot",
+                "calendar-preflight","--date",f"2027-01-{d:02}","--stock-response","present"]))
+            self.assertEqual(result["equity_outer_bounds_msk"],bounds)
+            self.assertEqual(result["required_closed_bars"],{"M15":12,"H1":24,"D1":42})
+            self.assertEqual(result["status"],"UNKNOWN")
+            self.assertEqual(result["api_calls"],0)
+            self.assertEqual(result["paper_fills"],0)
+
+    def test_reject_interval_claims_without_bars(self):
+        from .observe import external_calendar_issue,capture_time
+        # Deliberately invalid claims, never calendar fixtures for market use.
+        for date_text,reason in (("2027-01-01","market_closed_conflict"),
+                                 ("2027-01-04","outside_equity_envelope"),
+                                 ("2027-01-07","additional_index_and_session_unknown")):
+            a=capture_time(date_text+"T01:00:00+03:00")
+            now=a+timedelta(hours=2)
+            table,_=calendar_table([{"session":1,"intervals":[[iso(a),iso(now+timedelta(hours=1))]]}],now,True)
+            for mode in ("intraday","short_1_5"):
+                self.assertEqual(external_calendar_issue(mode,table,now,"FINAM"),reason)
