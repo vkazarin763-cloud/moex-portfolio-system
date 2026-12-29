@@ -17,6 +17,7 @@ jobs:
           sparse-checkout: |
             archive_input
             artifact_privacy
+            .github/workflows
       - run: |
           python3 -I -S -B archive_input/test_check.py -v
           python3 -I -S -B -m unittest discover -s artifact_privacy
