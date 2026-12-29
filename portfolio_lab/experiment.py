@@ -203,7 +203,7 @@ if __name__ == "__main__":
                 else:
                     raw = args.synthetic.read_bytes() if args.synthetic else json.dumps(example(args.demo,source)).encode()
                     report = synthetic(raw,args.private/"synthetic-v4.sqlite",source)
-        code = 3 if report["status"] == "blocked" else 0
+        code = 3 if report["status"] == "blocked" or (args.futures_demo and report["status"]=="urgent") else 0
     except Exception:
         # Never include paths, tokens or raw payloads in the public error.
         code = 1

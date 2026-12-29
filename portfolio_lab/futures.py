@@ -1,4 +1,4 @@
-"""Lab mixed-v1. Synthetic linear RUB hedge only. Money in integer kopecks."""
+"""Lab mixed-v2. Synthetic linear RUB hedge only. Money in integer kopecks."""
 from contextlib import closing
 from copy import deepcopy
 from dataclasses import asdict, dataclass
@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from .book import START, fee
 from .sessions import digest
 
-VERSION = "mixed-v1"
+VERSION = "mixed-v2"
 WATCH = {"MMH7":"Индекс МосБиржи мини", "GNH7":"Золото мини",
          "S1H7":"Серебро мини", "BMH7":"Нефть Brent мини"}
 
@@ -38,7 +38,71 @@ SPECS = {s.code:s for s in (
     Spec("TESTA","Учебный индекс малый",2,200,100,10,11),
     Spec("TESTB","Учебный индекс обычный",2,600,300,10,11),
     Spec("TESTC","Учебный индекс следующий",2,200,100,30,31))}
-MANIFEST = digest([VERSION,[asdict(s) for s in SPECS.values()],START])
+# Synthetic UTC clock, independent of quotes and incoming clearing receipts.
+EPOCH = 1797768000
+SESSIONS = tuple((d, EPOCH+(d-1)*86400, EPOCH+(d-1)*86400+3600)
+                 for d in range(1,32))
+# Trading ordinal, accounting ordinal, event time, receipt deadline.
+SLOTS = tuple((d,d+1,start+178,start+180) for d,start,_ in SESSIONS)
+TIMETABLE = "7c5febd33237244a7c0d7a4e7f643b51f8fca7432c2cd9fd73a4f8f038672308"
+MANIFEST = digest([VERSION,[asdict(s) for s in SPECS.values()],START,TIMETABLE])
+
+
+def expected(code,slot):
+    day,accounting,at,deadline=slot
+    return dict(id=f"{code}/{day}/1",code=code,trading_session=day,
+                settlement_session=accounting,at=at,published_at=at+1,
+                known_at=deadline,revision=1,source="fixture_clearing",
+                final=day==SPECS[code].settlement_session)
+
+
+def clearing_issue(old,event):
+    p=old["pos"]
+    t=event["at"]
+    row=event.get("clearing")
+    if "clearings" in event or "settlement" in event:
+        return "ambiguous_receipt"
+    if old.get("lock"):
+        return old["lock"]
+    if event.get("timetable")!=TIMETABLE or digest([SESSIONS,SLOTS])!=TIMETABLE:
+        return "timetable"
+    if not any(day==event["day"] and start<=t<stop for day,start,stop in SESSIONS):
+        return "session_clock"
+    due=[slot for slot in SLOTS if p and old["at"]<slot[2]<=t]
+    if not due:
+        return "unexpected_clearing" if row is not None else None
+    slot=due[0]
+    header=expected(p["code"],slot)
+    if row is None:
+        return "settlement_missing" if header["final"] else "clearing_missing"
+    if len(due)!=1 or t!=slot[3] or not isinstance(row,dict):
+        return "clearing_clock"
+    if (set(row)!=set(header)|{"price","settlement_fee"}
+            or digest({k:row[k] for k in header})!=digest(header)
+            or not positive(row["price"]) or row["price"]%SPECS[p["code"]].tick
+            or type(row["settlement_fee"]) is not int or row["settlement_fee"]<0
+            or (not header["final"] and row["settlement_fee"]!=0)):
+        return "clearing_conflict"
+
+
+def usd_scenario(side,base,mark,margin,fx,t):
+    """Non-tradable fixture. Cents/oz, 0.1 oz, one-cent tick, kopecks/USD."""
+    if (type(side) is not int or side not in (-1,1)
+            or not all(positive(x) and x<=10**10 for x in (base,mark,margin,t))
+            or not isinstance(fx,dict) or not positive(fx.get("rate"))
+            or fx["rate"]>10**6 or not positive(fx.get("at"))
+            or not positive(fx.get("known_at"))
+            or not t-30<=fx["at"]<=fx["known_at"]<=t
+            or fx.get("source")!="fixture" or fx.get("unit")!="kop/USD"):
+        raise ValueError("fx_unknown")
+    rate=fx["rate"]
+    # One tick = 1/1000 USD per contract. Round each VM once, ties away from zero.
+    delta=side*(mark-base)*rate
+    vm=(1 if delta>=0 else -1)*((abs(delta)+500)//1000)
+    # Adverse 10% quote move rounded away, 10% more expensive USD, doubled RUB margin.
+    shock=((mark+9)//10)*rate*11
+    loss=(shock+9999)//10000
+    return dict(vm=vm,adverse_vm=loss,reserve=2*margin+loss,eligible=False)
 
 
 @dataclass(frozen=True)
@@ -149,6 +213,7 @@ def transition(old,event):
     if (not positive(t) or t<=old.get("at",0) or not positive(day)
             or not old.get("day",day)<=day<=old.get("day",day)+1
             or stock.get("reason")!="signed_synthetic"
+            or datetime.fromisoformat(stock["at"]).tzinfo is None
             or datetime.fromisoformat(stock["at"]).timestamp()!=t):
         raise ValueError("history_or_stock")
     r=stock["risk_cost"]
@@ -164,6 +229,11 @@ def transition(old,event):
     if type(event.get("session_open")) is not bool:
         raise ValueError("session_status")
     b.update(at=t,day=day)
+    issue=clearing_issue(old,event)
+    if issue:
+        b.update(lock=issue,incomplete=True,plan=None)
+        return b,dict(status="urgent",nav=None,action="locked",reason=issue,
+                      drawdown_complete=False,vm=b["vm"])
     quotes={q.code:q for q in event["quotes"]}
     if len(quotes)!=len(event["quotes"]):
         raise ValueError("duplicate_contract")
@@ -176,13 +246,7 @@ def transition(old,event):
     action="hold"
     clearing=event.get("clearing")
     if clearing is not None:
-        if (not p or clearing.get("source")!="fixture_clearing" or clearing.get("at")!=t
-                or clearing.get("code")!=p["code"] or not positive(clearing.get("price"))
-                or type(clearing.get("final")) is not bool):
-            raise ValueError("clearing")
         s=SPECS[p["code"]]
-        if clearing["final"] != (day==s.settlement_session) or day>s.settlement_session:
-            raise ValueError("settlement_clock")
         b["vm"]+=p["side"]*money(s,clearing["price"]-p["mark"])
         p["mark"]=clearing["price"]
         action="clear"
@@ -197,9 +261,9 @@ def transition(old,event):
         s=SPECS[p["code"]]
         q=quotes.get(p["code"])
         if day>s.last_session or check(q,t):
-            b["plan"]="close"
+            b["plan"]=plan if plan=="close" else None
             b["incomplete"]=True
-            return b,dict(status="urgent",nav=None,action="locked",
+            return b,dict(status="urgent",nav=None,action="locked",vm=b["vm"],drawdown_complete=False,
                           reason="settlement_missing" if day>s.last_session else check(q,t))
         risk=assess(b,stock,q)
         if plan=="close" or day>=s.last_session-2 or risk["breaches"]:
@@ -237,7 +301,7 @@ def transition(old,event):
         if candidates and event.get("factor")=="TEST_INDEX":
             _,_,code,trial=min(candidates)
             intent=dict(code=code,side=side)
-            if (plan==intent and day==old["day"] and t-old["at"]<=300):
+            if (not any(at<=t<deadline for _,_,at,deadline in SLOTS) and plan==intent and day==old["day"] and t-old["at"]<=300):
                 b=trial
                 action="opened"
             else:
@@ -261,16 +325,17 @@ def record(db,event):
     """Append under a write lock. Recompute the journal to reject inconsistent history."""
     with db:
         db.execute("BEGIN IMMEDIATE")
-        if db.execute("PRAGMA application_id").fetchone()[0]!=60101:
+        if db.execute("PRAGMA application_id").fetchone()[0]!=60103:
             if db.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]:
                 raise ValueError("foreign_database")
-            db.execute("PRAGMA application_id=60101")
+            db.execute("PRAGMA application_id=60103")
+            db.execute("CREATE TABLE conflicts(at INTEGER, hash TEXT UNIQUE)")
             db.execute("CREATE TABLE mixed(at INTEGER PRIMARY KEY, payload TEXT, chain TEXT)")
         b=initial()
         chain=MANIFEST
         raw=json.dumps(dict(event,quotes=[asdict(q) for q in event["quotes"]]),
                        sort_keys=True,allow_nan=False)
-        duplicate=None
+        duplicate=conflict=None
         for at,payload,stored in db.execute("SELECT * FROM mixed ORDER BY at"):
             chain=digest([chain,payload])
             item=json.loads(payload)
@@ -280,8 +345,13 @@ def record(db,event):
             b,report=transition(b,item)
             if at==event["at"]:
                 if raw!=payload:
-                    raise ValueError("revision")
+                    conflict="revision"
                 duplicate=report
+        if conflict or (not duplicate and event["at"]<=b.get("at",0)):
+            db.execute("INSERT OR IGNORE INTO conflicts VALUES (?,?)",(event["at"],digest(raw)))
+        if db.execute("SELECT 1 FROM conflicts LIMIT 1").fetchone():
+            return dict(status="urgent",action="locked",nav=None,reason="history_conflict",
+                        drawdown_complete=False)
         if duplicate is not None:
             return duplicate
         b,report=transition(b,event)
@@ -291,20 +361,21 @@ def record(db,event):
 
 def demo_run(root,source,fixture,run,weights):
     rows=[]
-    with TemporaryDirectory() as tmp, closing(sqlite3.connect(root/"mixed-v1.sqlite")) as db:
+    with TemporaryDirectory() as tmp, closing(sqlite3.connect(root/"mixed-v2.sqlite")) as db:
         for i in range(5):
             packet=fixture(i,source)
             result=run(json.dumps(packet).encode(),Path(tmp)/"signed-v5.sqlite",signed=True,
                        exact=lambda s,state:weights(s,state,source,True))
             stock=result["models"]["control"]
             t=int(datetime.fromisoformat(result["as_of"]).timestamp())
-            event=dict(at=t,day=1,session_open=True,stock=stock,evidence=digest(packet),factor="TEST_INDEX",
+            event=dict(timetable=TIMETABLE,at=t,day=1,session_open=True,stock=stock,evidence=digest(packet),factor="TEST_INDEX",
                        quotes=[Quote(code,t,1000-i*2,1002-i*2) for code in ("TESTA","TESTB")])
             if i==3:
-                event.update(exit=True,clearing=dict(code="TESTA",at=t,price=996,
-                                                    source="fixture_clearing",final=False))
+                event.update(exit=True,clearing=dict(expected("TESTA",SLOTS[0]),price=996,settlement_fee=0))
             rows.append(record(db,event))
-    return dict(status="urgent" if rows[-1]["status"]=="urgent" else "synthetic_only",trade_enabled=False,real_eligible=0,external_calls=0,
-                version=VERSION,manifest=MANIFEST,start_kop=START,unit="копейки",
+    fx=dict(source="fixture",unit="kop/USD",at=t-2,known_at=t-1,rate=9550)
+    return dict(usd_stress_only=usd_scenario(-1,99990,100000,30000,fx,t),
+                status="urgent" if rows[-1]["status"]=="urgent" else "synthetic_only",trade_enabled=False,real_eligible=0,external_calls=0,
+                version=VERSION,manifest=MANIFEST,timetable=TIMETABLE,start_kop=START,unit="копейки",
                 watch=WATCH,watch_reason="Нет проверенных спецификаций, допуска и ГО",
                 steps=rows,synthetic_benchmarks=result["benchmarks"])
