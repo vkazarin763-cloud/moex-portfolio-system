@@ -1,0 +1,18 @@
+name: Portfolio positive evidence offline
+on:
+  push:
+    branches: [research/portfolio-positive-evidence-v1]
+    paths: ['portfolio_engine/**', '.github/workflows/portfolio-positive-evidence.yml', 'docs/positive-entry.md']
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-positive-evidence-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install requests==2.34.2 openpyxl==3.1.5
+      - run: python3 -B -m portfolio_engine.tests.run_entry_offline

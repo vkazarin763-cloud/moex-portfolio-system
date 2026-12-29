@@ -3,7 +3,8 @@ from decimal import Decimal as D
 import unittest
 
 from portfolio_engine.paper.book import initial
-from portfolio_engine.paper.experimental import cycle, validate_selection, packets, select_batches, financial_counterpoints
+from portfolio_engine.paper.experimental import validate_selection, packets, select_batches, financial_counterpoints
+from portfolio_engine.tests.entry_fixture import cycle, bind
 from unittest.mock import patch
 
 NOW=datetime(2026,12,22,10,0,tzinfo=timezone.utc)
@@ -179,8 +180,9 @@ class PilotTests(unittest.TestCase):
         names=[f"T{i}" for i in range(12)]
         rows=[gate(ticker=t,issuer_key=t) for t in names]
         book={"positions":{t:dict(issuer=t,reason="thesis") for t in names[:7]}}
-        batch=packets(envelope(rows=[dict(issuer_key=t) for t in names[1:]]),
-            envelope(rows=[]),envelope(rows=rows),envelope(rows=[]),book)
+        preflight=envelope(rows=rows)
+        r=bind(book,preflight,quotes(),WAIT,NOW).review
+        batch=packets(r.data,r.hypotheses,preflight,r.direction,book,cutoff=r.cutoff,root=r.root)
         self.assertEqual(len(batch),12)
         self.assertEqual(sum(r["held"] for r in batch),7)
         self.assertEqual(sum(r["open_candidate"] for r in batch),5)

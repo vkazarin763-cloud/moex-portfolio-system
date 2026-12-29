@@ -6,6 +6,7 @@ import hashlib
 import json
 
 from .book import add
+from . import entry_evidence as evidence
 from ..execution.guardrails import deterministic_intent_id
 
 BATCH_SIZE = 4
@@ -80,13 +81,17 @@ def financial_counterpoints(metrics, direction):
         flags.append("negative_profit_counterpoint_to_profitability_thesis")
     return flags
 
-def packets(data, hypotheses, preflight, direction, book):
+def packets(data, hypotheses, preflight, direction, book, *, cutoff=None, root=None):
     for obj in (data, hypotheses, preflight, direction):
         require_paper(obj)
-    by = {r["issuer_key"]: r for r in data["rows"]}
-    h = {r["ticker"]: r for r in hypotheses["rows"] if r.get("ticker")}
-    reviews = {r["ticker"]: r for r in direction["rows"]}
-    gates = {r["ticker"]: r for r in preflight["rows"]}
+    by = evidence.index(data, "issuer_key")
+    h = evidence.index(hypotheses, "ticker")
+    reviews = evidence.index(direction, "ticker")
+    gates = evidence.index(preflight, "ticker")
+    try:
+        trusted = root == evidence.snapshot(data, hypotheses, preflight, direction, book, cutoff)
+    except (KeyError, ValueError, TypeError, AttributeError, ArithmeticError):
+        trusted = False
     held = book["positions"]
     issuers = {p["issuer"] for p in held.values()}
     rows = []
@@ -94,24 +99,25 @@ def packets(data, hypotheses, preflight, direction, book):
         g, x = gates.get(t, {}), h.get(t, {})
         k = held[t]["issuer"] if t in held else g["issuer_key"]
         src = by.get(k, {})
-        if not src and t not in held:
-            continue
         verdict = reviews.get(t, {}).get("verdict")
         news = x.get("news_status", "not_assessed")
-        allowed = (t not in held and k not in issuers
-                   and g.get("hypothesis") in ("LONG_RESEARCH", "SHORT_RESEARCH")
-                   and (g.get("hypothesis") != "SHORT_RESEARCH" or g.get("short_model_pass") is True)
-                   and g.get("paper_research_allowed") is True
-                   and g.get("broker_direction_pass") is True and g.get("listing_pass") is True
-                   and news != "event_watch" and verdict != "reject")
-        if not allowed and t not in held:
+        reasons = evidence.qualify(g, src, x, reviews.get(t), cutoff, cutoff) if trusted else ["untrusted_snapshot"]
+        allowed = t not in held and k not in issuers and not reasons
+        status = "HELD_REVIEW" if t in held else ("PAPER_ELIGIBLE" if allowed else "WATCH")
+        if status == "WATCH":
+            known = ("news_snapshot_not_clear", "analyst_missing",
+                     "independent_direction_review_pending", "nonqualified_eligibility_pending")
+            if isinstance(g.get("blocked"), list):
+                reasons.extend(k for k in known if k in g["blocked"])
+            rows.append(dict(ticker=t, entry_status=status, held=False, open_candidate=False,
+                             blockers=reasons or ["duplicate_issuer"]))
             continue
         m = src.get("preliminary_metrics", {})
         author = src.get("analyst") or src.get("diagnostic_analyst") or {}
         fundamental=src.get("fundamental") or {}
         raw_metrics=m.get("metrics") or {}
         compact_metrics={k:raw_metrics[k] for k in ("pe_ratio","roe","net_income","fcf","netdebt_ebitda","net_debt","revenue") if raw_metrics.get(k) is not None}
-        rows.append(dict(ticker=t, held=t in held, open_candidate=allowed,
+        rows.append(dict(ticker=t, entry_status=status, held=t in held, open_candidate=allowed,
                          hypothesis=g.get("hypothesis",x.get("hypothesis","UNKNOWN")), news_status=news,
                          direction=("SHORT" if held[t]["qty"]<0 else "LONG") if t in held and "qty" in held[t] else ("SHORT" if g.get("hypothesis")=="SHORT_RESEARCH" else "LONG"),
                          short_borrow_apr=str(SHORT_APR) if (g.get("hypothesis")=="SHORT_RESEARCH" or held.get(t,{}).get("qty",0)<0) else None,
@@ -126,6 +132,8 @@ def packets(data, hypotheses, preflight, direction, book):
                          position_risk=held[t].get("risk") if t in held else None,
                          metric_period=m.get("period"), metric_as_of=m.get("as_of"),
                          qualification="not_verified; virtual observation only"))
+        if allowed:
+            rows[-1]["evidence_root"] = root
     return rows
 
 def select_batches(rows, previous, *, budget_seconds=300, paced=False):
@@ -141,7 +149,7 @@ def select_batches(rows, previous, *, budget_seconds=300, paced=False):
         t=r["ticker"]
         return (deferred_rank.get(t,len(deferred_rank)),hashlib.sha256((day+t).encode()).hexdigest())
     held=sorted((r for r in rows if r["held"]),key=order)
-    candidates=sorted((r for r in rows if not r["held"]),key=order)
+    candidates=sorted((r for r in rows if not r["held"] and r.get("open_candidate") is True),key=order)
     queues=[deque(held[i:i+BATCH_SIZE] for i in range(0,len(held),BATCH_SIZE)),
             deque(candidates[i:i+BATCH_SIZE] for i in range(0,len(candidates),BATCH_SIZE))]
     # Interleave existing positions and new candidates so a large book cannot starve discovery.
@@ -230,7 +238,7 @@ def quote_at(q, now, *, max_age_seconds=120):
         pass
     return None
 
-def cycle(previous, preflight, quotes, selection, now):
+def cycle(previous, preflight, quotes, selection, now, *, decision=None):
     """One-lot paper fills, signed positions; short proceeds and full short liability reserved."""
     require_paper(preflight)
     require_paper(quotes)
@@ -246,6 +254,7 @@ def cycle(previous, preflight, quotes, selection, now):
     if len(gates) != len(rows):
         raise ValueError("duplicate_preflight_ticker")
     validate_selection_shape(selection, len(gates) + len(b["positions"]))
+    authorized = evidence.authorize(decision, previous, preflight, quotes, selection, now)
     qmap = quotes["quotes"]
     decisions = []
     last_fill_quote = {}
@@ -363,6 +372,7 @@ def cycle(previous, preflight, quotes, selection, now):
         short=g.get("hypothesis")=="SHORT_RESEARCH"
         direction="SHORT" if short else "LONG"
         blockers=[]
+        if t not in authorized: blockers.append("positive_evidence_required")
         if t in b["positions"]: blockers.append("already_held")
         quote_blocker = fill_quote_blocker(t, q)
         if quote_blocker: blockers.append(quote_blocker)
@@ -379,7 +389,7 @@ def cycle(previous, preflight, quotes, selection, now):
         if any(stale_short_too_old(p) for p in stale_short): blockers.append("short_mark_older_than_24h_or_invalid")
         if available_cash()<0: blockers.append("reserve_deficit")
         if blockers:
-            decisions.append(dict(ticker=t,status="open_deferred",direction=direction,blockers=blockers))
+            decisions.append(dict(ticker=t,status="open_deferred",entry_status="WATCH",direction=direction,blockers=blockers))
             continue
         bid,ask,stamp = q
         try:
@@ -401,7 +411,7 @@ def cycle(previous, preflight, quotes, selection, now):
         b["positions"][t]=dict(qty=qty,avg=str(price),issuer=g["issuer_key"],sector=g.get("sector"),
                                mark=str(mark),mark_at=stamp,mark_fresh=True,reason=item["reason"],risk=item["risk"],
                                direction=direction,borrow_accrued="0",qualification_unverified=True,execution_allowed=False)
-        decisions.append(dict(ticker=t,status="indicative_open",direction=direction))
+        decisions.append(dict(ticker=t,status="indicative_open",entry_status="PAPER_ELIGIBLE",direction=direction))
     stale=mark_positions()
     cash = D(b["cash"])
     equity = cash+sum(p["qty"]*D(p["mark"]) for p in b["positions"].values())
