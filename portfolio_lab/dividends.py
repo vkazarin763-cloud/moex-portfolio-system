@@ -70,6 +70,30 @@ def fill(seq,day,qty,symbol="FIXR"):
                 settled_at=time_at(SETTLE[trading],17),qty=qty,price=1000,fee=10)
 
 
+def entitlement(settled,amount,e,record,now,payments):
+    gross=settled*amount
+    tax=fee(max(gross,0),1300)
+    net=gross-tax
+    paid=0
+    seen=set()
+    previous=record
+    for p in payments:
+        require(set(p)=={"confirmed","id","event","currency","at","known_at","signed_kop"},
+                "payment_schema")
+        require(p["confirmed"] is True and p["event"]==e["id"] and p["currency"]=="RUB",
+                "payment_proof")
+        require(isinstance(p["id"],str) and 0<len(p["id"])<=64 and p["id"] not in seen,"payment_id")
+        seen.add(p["id"])
+        when=stamp(p["at"])
+        require(previous<=when<=stamp(p["known_at"])<=now,"payment_clock")
+        previous=when
+        v=integer(p["signed_kop"],-10**12)
+        require(v*net>0 and abs(paid+v)<=abs(net),"payment_amount")
+        paid+=v
+    pending=net-paid
+    return gross,tax,net,paid,pending
+
+
 def evaluate(x):
     require(set(x)=={"schema","synthetic","event","at","calendar","history","fill_count",
                      "fills","policy","mark","payments"},"snapshot_schema")
@@ -125,26 +149,7 @@ def evaluate(x):
             settled+=n
         fees+=integer(f["fee"])
         cash-=n*integer(f["price"],1)+f["fee"]
-    gross=settled*amount
-    tax=fee(max(gross,0),1300)
-    net=gross-tax
-    paid=0
-    seen=set()
-    previous=record
-    for p in x["payments"]:
-        require(set(p)=={"confirmed","id","event","currency","at","known_at","signed_kop"},
-                "payment_schema")
-        require(p["confirmed"] is True and p["event"]==e["id"] and p["currency"]=="RUB",
-                "payment_proof")
-        require(isinstance(p["id"],str) and 0<len(p["id"])<=64 and p["id"] not in seen,"payment_id")
-        seen.add(p["id"])
-        when=stamp(p["at"])
-        require(previous<=when<=stamp(p["known_at"])<=now,"payment_clock")
-        previous=when
-        v=integer(p["signed_kop"],-10**12)
-        require(v*net>0 and abs(paid+v)<=abs(net),"payment_amount")
-        paid+=v
-    pending=net-paid
+    gross,tax,net,paid,pending=entitlement(settled,amount,e,record,now,x["payments"])
     cash+=paid
     mark=held*(bid if held>=0 else ask)
     reserve=max(-pending,0)

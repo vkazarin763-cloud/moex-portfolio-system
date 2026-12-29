@@ -83,7 +83,7 @@ def reserve(row):
     return max(t["short_risk_bps"],t["initial_margin_bps"],t["collateral_bps"])
 
 
-def simulate(model,old,assets,weights,previous,now,rates,stress,stamp,s,state):
+def simulate(model,old,assets,weights,previous,now,rates,stress,stamp,s,state,balances=None):
     cash,qty,peak,worst,volume = old[:5]
     qty = qty.copy()
     ledger = old[5] if len(old)>5 else dict(accrual="0",borrow=0,events={},fees=0,dividends=0)
@@ -120,6 +120,12 @@ def simulate(model,old,assets,weights,previous,now,rates,stress,stamp,s,state):
                     pending += record["amount"]
                     liability += min(0,record["amount"])
 
+    if balances is not None:
+        paid,receivable,liability,payments = balances[model]
+        cash += paid-ledger["dividends"]
+        pending = receivable+liability
+        ledger.update(payments=payments,dividends=paid)
+
     def metrics(available,positions):
         marked = {k:n*quotes[k]["bid" if n>0 else "ask"] for k,n in positions.items() if n}
         close = sum(costs(abs(v),v<0) for v in marked.values())
@@ -127,6 +133,9 @@ def simulate(model,old,assets,weights,previous,now,rates,stress,stamp,s,state):
         short = -sum(v for v in marked.values() if v<0)
         equity = available+sum(marked.values())+pending-close
         free = available-short-margin-close+liability
+        if balances is not None:
+            # Hold additional cash for +20% short price and double margin rate.
+            free -= fee(short,2000)+fee(margin,14000)
         return equity,free,marked,margin,short,close
 
     fills = {}
@@ -217,6 +226,11 @@ def simulate(model,old,assets,weights,previous,now,rates,stress,stamp,s,state):
                 paid_fee_kop=ledger["fees"],close_fee_kop=close,adverse_20_kop=-gross/5,
                 short_up20_kop=-short/5,mark="long_bid_short_ask",
                 simulated_fills=sum(bool(x["shares"]) for x in fills.values()))
+    if balances is not None:
+        from .corporate import record_fills
+        record_fills(ledger,model,now,fills)
+        risk.update(receivable_kop=receivable,payable_kop=-liability,
+                    stress_extra_kop=fee(short,2000)+fee(margin,14000))
     row = dict(status="planned",reason="margin_exit" if breach else "signed_synthetic",
                at=now.isoformat(),targets=targets,valid_until=until,simulated_fills=fills,
                shares=qty,cash_rub=cash/100,net_pnl_rub=(equity-START)/100,

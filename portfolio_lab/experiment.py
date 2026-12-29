@@ -182,6 +182,7 @@ if __name__ == "__main__":
     mode.add_argument("--synthetic",type=Path)
     mode.add_argument("--demo",type=int,choices=(0,1,2))
     mode.add_argument("--short-demo",type=int,choices=(0,1,2))
+    mode.add_argument("--joint-synthetic",type=Path)
     mode.add_argument("--short-synthetic",type=Path)
     args = parser.parse_args()
     start = time.monotonic()
@@ -192,9 +193,14 @@ if __name__ == "__main__":
             else:
                 source = Path(os.environ["CONTROL_SOURCE"]) if os.getenv("CONTROL_SOURCE") else None
                 args.private.mkdir(mode=0o700,parents=True,exist_ok=True)
-                if args.short_demo is not None or args.short_synthetic:
+                if args.joint_synthetic:
+                    raw = args.joint_synthetic.read_bytes()
+                    require("corporate" in json.loads(raw),"joint")
+                    report = synthetic(raw,args.private/"signed-v6.sqlite",source,signed=True)
+                elif args.short_demo is not None or args.short_synthetic:
                     raw = (args.short_synthetic.read_bytes() if args.short_synthetic else
                            json.dumps(short_example(args.short_demo,source)).encode())
+                    require("corporate" not in json.loads(raw),"legacy")
                     report = synthetic(raw,args.private/"signed-v5.sqlite",source,signed=True)
                 else:
                     raw = args.synthetic.read_bytes() if args.synthetic else json.dumps(example(args.demo,source)).encode()

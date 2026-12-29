@@ -189,7 +189,8 @@ def run(path, db, calls=0, *, exact=None, signed=False):
         from . import signed as mechanics
         if not exact or s["mode"]!="synthetic" or not s["calendar"]:
             raise ValueError("isolated synthetic mode required")
-    version = 5 if signed else 4 if exact else 3
+    joint = signed and "corporate" in s
+    version = 6 if joint else 5 if signed else 4 if exact else 3
     identity = [f"lab/{version}", s["mode"], sorted(assets), digest(s.get("calendar"))]
     if not s.get("calendar") and s["mode"] == "synthetic":
         identity.append(key[:10])
@@ -223,12 +224,34 @@ def run(path, db, calls=0, *, exact=None, signed=False):
         session, gate = transition(s, assets, now, state, parse_time)
         if session["changed"]:
             previous = {}
+        balances = None
+        if joint:
+            from . import corporate
+            for k,pin in state.get("terms",{}).items():
+                try:
+                    r = s["control_inputs"]["verified"]["rows"][k]
+                    if r["recall"] is not False or corporate.terms(r)!=pin:
+                        state["loan_review"] = True
+                except (KeyError,TypeError,ValueError):
+                    state["loan_review"] = True
+            if "actions" in state:
+                try:
+                    if digest(s["corporate"]["events"]) != state["actions"]:
+                        state["action_review"] = True
+                except (KeyError,TypeError,ValueError):
+                    state["action_review"] = True
+            if state.get("action_review"):
+                gate = "revision_review"
+            if state.get("loan_review"):
+                gate = "loan_review"
         weights, rejected, corr, rates = {}, {}, None, None
         try:
             if not gate:
                 gate, weights, rejected, corr, rates = prepare(s, assets, now, state, signed)
                 if signed and not gate:
                     gate = mechanics.gate(s,state,now,parse_time)
+                    if joint and not gate:
+                        balances = corporate.check(s,state,now)
         except (KeyError, TypeError, ValueError, ArithmeticError, AttributeError):
             gate, weights, rejected, corr, rates = "invalid_input", {}, {}, None, None
         control_weights = weights
@@ -256,13 +279,18 @@ def run(path, db, calls=0, *, exact=None, signed=False):
                                last_drawdown=old[3], turnover=old[4]/START)
             elif signed:
                 rows[m],state[m] = mechanics.simulate(m,old,assets,control_weights if m=="control" else weights,
-                    previous.get("models",{}).get(m),now,rates,s["regime"]=="stress",parse_time,s,state)
+                    previous.get("models",{}).get(m),now,rates,s["regime"]=="stress",parse_time,s,state,balances)
             else:
                 rows[m], state[m] = simulate(m, old, assets, control_weights if m == "control" else weights,
                     previous.get("models", {}).get(m), now, rates, s["regime"] == "stress", stamp)
-            rows[m]["model_version"] = m + ("/5" if signed else "/3")
+            rows[m]["model_version"] = m + ("/6" if joint else "/5" if signed else "/3")
         if signed and not gate:
             mechanics.checkpoint(state,s)
+            if joint:
+                instruments = s["control_inputs"]["verified"]["rows"]
+                state["ids"] = {k:r["isin"] for k,r in instruments.items()}
+                state["terms"] = {k:corporate.terms(r) for k,r in instruments.items() if "loan" in r}
+                state["actions"] = digest(s["corporate"]["events"])
         state["identity"] = identity
         clocks = {}
         returns = dict.fromkeys((*INDICES, "cash"))
