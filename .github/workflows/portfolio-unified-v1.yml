@@ -1,0 +1,35 @@
+name: Portfolio unified offline
+on:
+  push:
+    branches: [research/portfolio-unified-v1]
+    paths: ['unified/**','news_monitor/**','artifact_privacy/**','portfolio_engine/**','.github/workflows/portfolio-unified-v1.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-unified-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install requests==2.34.2 openpyxl==3.1.5
+      - run: |
+          set -euo pipefail
+          export PYTHONPATH="$(mktemp -d)"
+          cat > "$PYTHONPATH/sitecustomize.py" <<'PY'
+          import sys
+          def offline(event,args):
+              if event in {"socket.connect","socket.getaddrinfo","socket.sendto"}:
+                  raise RuntimeError("offline")
+          sys.addaudithook(offline)
+          PY
+          python3 -B -m unittest discover -s portfolio_engine/tests
+          python3 -B -m unittest discover -s artifact_privacy
+          python3 -B -m unittest news_monitor.test_monitor
+          python3 -B -m unittest unified.test_cycle -v
+          root=$(mktemp -d)
+          for i in 1 1 2 3 3; do
+            python3 -B -m unified --private "$root" --demo-step "$i"
+          done
