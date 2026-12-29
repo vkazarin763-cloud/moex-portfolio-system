@@ -1,0 +1,162 @@
+{
+  "control": {
+    "commit": "838cda361e03ac5b95ae09c63f37af52455655a6",
+    "files": {
+      "portfolio_engine/data/moex_iss.py": "fc7b0282f7f433242a11c000797aa7ffc0e101bb214b95cc3dbf1acc528445bd",
+      "portfolio_engine/data/public_research_checkpoint_2026_12_20.json": "2f1c9cdc76e29b2e5ee9c4a846012b26b0c2b06a829018dd0403552f8934c18d",
+      "portfolio_engine/execution/guardrails.py": "18a56421910682ab329101cc6adb1e192b8a323aa344e9ba9fb177a4238c0b04",
+      "portfolio_engine/fundamentals/cashflow_quality.py": "64cc028464cb038802d1287253193a8ce226a63b3710d4f05b317fe212af61ca",
+      "portfolio_engine/models.py": "a3cf267ccf5dcb03accf572967ebffc4f37ae0c3da1c704769d8830fc4fbaf04",
+      "portfolio_engine/paper/book.py": "4f856ce5c8e8b4c3e20cf05e5a6441de36fa52ccc8e2d9e05b2db594291c99a3",
+      "portfolio_engine/paper/market.py": "308fbe3636dba5aef6b38e937faf7965cc0a44ae1b6124ae94eb1a68e8ff9d55",
+      "portfolio_engine/paper/strategy.py": "21a1948d177b1e9e460eee452412e1e20d84a11a0229813ee9caf571af4b60a3",
+      "portfolio_engine/portfolio_manager.py": "f8af6fbb451f0095eb519dce3d686ecbef9bdf716d17c161bbb19f621cb029e5"
+    }
+  },
+  "experimental": {
+    "commit": "fef26edfcf35290faa4eabeb5d48c3d8e30c5ece",
+    "files": {
+      "artifact_privacy/budget.py": "46ae9e4d3893b9ba7dbce8a684d6d73dec026c1f5175d3c7eb38b7f759acbf4e",
+      "artifact_privacy/gate.py": "9cb765a98d316dcb07012da89c393353b4db129405d01815bfe8e3730fe125ef",
+      "artifact_privacy/state.py": "9ef70e3ed33162288a8259cc47fe4e84cd2a5bad06b3d52bfdcefe84bfaa8742",
+      "news_monitor/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "news_monitor/__main__.py": "af81cd2b939f225b8df325efda557daeffb4e56349cbce72efe99961842e568b",
+      "portfolio_engine/__init__.py": "2ab3e01f5a041af7d2b95bed5b523330d71c6de072ceb9a26d119216cfa4f36a",
+      "portfolio_engine/data/__init__.py": "1d5ec714d04b89979ab4bae538c7e946342c13f04a86279b635ff8966ebb50e9",
+      "portfolio_engine/data/finam_news.py": "066507179c1a3f304162fa6688933e2ad1f4f44c448adace4e99713b3d4a562d",
+      "portfolio_engine/data/moex_iss.py": "fc7b0282f7f433242a11c000797aa7ffc0e101bb214b95cc3dbf1acc528445bd",
+      "portfolio_engine/execution/__init__.py": "8eddf43449aa5cdb769f6fb142be9bdcb1b55ac85197f0c903396679cf2a08d6",
+      "portfolio_engine/execution/guardrails.py": "18a56421910682ab329101cc6adb1e192b8a323aa344e9ba9fb177a4238c0b04",
+      "portfolio_engine/fundamentals/__init__.py": "3847b6db932ff3b901717b82825d6648ed2d9107e2fe2158bdc068f7e5e9495f",
+      "portfolio_engine/fundamentals/cashflow_quality.py": "64cc028464cb038802d1287253193a8ce226a63b3710d4f05b317fe212af61ca",
+      "portfolio_engine/fundamentals/distribution_model.py": "9e488511a81ad2fc4222d6fc508be7e2a791ca4757c0894390a7966ee5c209f2",
+      "portfolio_engine/fundamentals/sector_model_engine.py": "22a52852c0a7c19547b2fad68d08d7e7da18bfffab05e145ed34915b7e4a84a3",
+      "portfolio_engine/fundamentals/shared_cashflow_research.py": "1d23af0e0f262a5e38d35ffa704b240b0bc8f343eb938a4f0bf4b504d41b4e7d",
+      "portfolio_engine/fundamentals/valuation_engine.py": "0c6112904eeda31b00dec7f74e88155abda0dc3a0ea976693294b7f6d5905138",
+      "portfolio_engine/models.py": "a3cf267ccf5dcb03accf572967ebffc4f37ae0c3da1c704769d8830fc4fbaf04",
+      "portfolio_engine/paper/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "portfolio_engine/paper/benchmark_sync.py": "c01bebed67f5bd9b01541316bec5bd238d4127d5240353f448a052a621e5997a",
+      "portfolio_engine/paper/book.py": "c0e2d2d9c5d3849328801ae8c5255831bf6af437217b606ffceaf819b191df1c",
+      "portfolio_engine/paper/entry_evidence.py": "b3d8a1379281819fb9e14229c41b5ec2e865de42bea682608d02008901c73b64",
+      "portfolio_engine/paper/experimental.py": "3e01814a67de0eef3f1c2bb08acc4c7086f193518122fc7795c3f7d4671b8c35",
+      "portfolio_engine/paper/financial_provenance.py": "9a20441e735b7b68b4887c67d27c2bad10f6d01345ad399c181c287df33d17cc",
+      "portfolio_engine/paper/market.py": "308fbe3636dba5aef6b38e937faf7965cc0a44ae1b6124ae94eb1a68e8ff9d55",
+      "portfolio_engine/paper/strategy.py": "3fd0ba19244d4837b1abb59a8b3810b87e2da6654a3e00ccc8468cec9aa4b076",
+      "portfolio_engine/portfolio_manager.py": "f8af6fbb451f0095eb519dce3d686ecbef9bdf716d17c161bbb19f621cb029e5",
+      "portfolio_engine/tests/entry_fixture.py": "b46bce7746a6a4825c9c3fc38a1dfe0d71eda8d57effecce67f87b1087df30e3",
+      "portfolio_engine/tests/financial_fixture.py": "812a363ed0c157c122753f95482dbc75b44bec30782ae4181cff10c1934ff57b",
+      "portfolio_engine/tests/run_financial_offline.py": "1c294de17db7782c874f69b1835e50cc20504fb138dfd1af35ed5e2a1f8fc319",
+      "portfolio_engine/tests/test_experimental_paper.py": "26066e9099dd24b14bf88648866b9f7c287f11c9965c20cbb3f25cd5d0eab515",
+      "unified/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unified/__main__.py": "ecbb1af2eb4a8b8742dfaddede1b80ba874863309ded53d80964cd86aee0dfdd",
+      "unified/demo_heads.json": "9ebfbcd40735dfb0085055c0c1d8c6338ec10c57b7899152b7e7db9a00237b52",
+      "unified/fixture.py": "c4c50064ebcd2081c69351390256b079f22888869215484503048cf8e5e34cc8"
+    }
+  },
+  "mixed": {
+    "commit": "b49fde790f7fdd4d9287e499d8115f2941a3d258",
+    "files": {
+      "portfolio_engine/__init__.py": "2ab3e01f5a041af7d2b95bed5b523330d71c6de072ceb9a26d119216cfa4f36a",
+      "portfolio_engine/data/__init__.py": "1d5ec714d04b89979ab4bae538c7e946342c13f04a86279b635ff8966ebb50e9",
+      "portfolio_engine/data/moex_iss.py": "fc7b0282f7f433242a11c000797aa7ffc0e101bb214b95cc3dbf1acc528445bd",
+      "portfolio_engine/models.py": "a3cf267ccf5dcb03accf572967ebffc4f37ae0c3da1c704769d8830fc4fbaf04",
+      "portfolio_engine/portfolio_manager.py": "f8af6fbb451f0095eb519dce3d686ecbef9bdf716d17c161bbb19f621cb029e5",
+      "portfolio_lab/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "portfolio_lab/__main__.py": "1d889bf3dd7a2565c6438d7d574cf0b2cfc23a8ac29674c6671ec85df79a6ed7",
+      "portfolio_lab/audit.py": "5b98a0ca43b24d33c6a36305e926712118de4f533b70e128ee2b0eaef5043f5d",
+      "portfolio_lab/book.py": "60e73a17b15ba46a10cfc0dad743cf327ba60ac44036f587789e951885e8bf6a",
+      "portfolio_lab/bridge.py": "f6b6d7b06c3e39966adade9f9a2068e74e6ced1f2d83f4638b825c8f1f4ed6e8",
+      "portfolio_lab/control.py": "ed840513f350c467de8ccc20606af9869d4d37728f27736c2efddb64a46f1dea",
+      "portfolio_lab/control.sha256.json": "eb32c97768768adde5054e2dd2aab162fdceca22f40741e7fe3f05c0d287bcab",
+      "portfolio_lab/cycle.py": "db082caa20ca19ae4a12b017de91cf993790d6d07a1da6fc0e25fbe642fd770c",
+      "portfolio_lab/demo.py": "2f6a69fc52429e4bc6e826d1f1064221a57d76e8f664068ad875b77e868b290e",
+      "portfolio_lab/experiment.py": "68668c3f3ba152735b266202a854f56e5537dc54adb9937b5dd9b7c4cb4a81f5",
+      "portfolio_lab/futures.py": "b61786643d95c18624930a8a38f3f941cf040ef8c8dc5c2a119c5da856e546b9",
+      "portfolio_lab/observe.py": "dd68921dd7b31ae0a334da82a47bd959c5a2667ec61a51c6a30158cce7c8065d",
+      "portfolio_lab/private.py": "197df196c91582300dbd4977ee611c5a08e057e4ff3155542bb0cdade0e8ca95",
+      "portfolio_lab/risk.py": "369ca23698e8374c52ea901d793bcc800a4bd5a944301f4eb6f789c82827b198",
+      "portfolio_lab/sessions.py": "b191390a25a3c6589d4be29f8c1aa8a522dd0eece7184d31755648dd6a27e918",
+      "portfolio_lab/signed.py": "97d570cb10ce90e88bf62d1889faa71e27c52c8ebebb9b7fc4cdafd4a188e0c2",
+      "portfolio_lab/synthetic.json": "a1116afbd12fd86baebaeeebd558348e77a294a8028124c7581b73a7aa9dc61c",
+      "portfolio_lab/synthetic_control.py": "543d71dc5e775d5aba00483466ced128ecf53050a3cfe91f0e7fe44064ededd7",
+      "portfolio_lab/test_futures.py": "58189cecb6d79a6f367d6fc55f2952edf33f788110687a946ab9d21859f60749"
+    }
+  },
+  "quota": {
+    "commit": "f689aae9054fec59ba3f346e563e59ebba662a4a",
+    "files": {
+      "portfolio_engine/__init__.py": "2ab3e01f5a041af7d2b95bed5b523330d71c6de072ceb9a26d119216cfa4f36a",
+      "portfolio_engine/data/__init__.py": "1d5ec714d04b89979ab4bae538c7e946342c13f04a86279b635ff8966ebb50e9",
+      "portfolio_engine/data/finam_news.py": "066507179c1a3f304162fa6688933e2ad1f4f44c448adace4e99713b3d4a562d",
+      "portfolio_lab/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "portfolio_lab/finam_source.py": "28daa06e660cbd5210cfddbf9d4e8ee051d0ea19434f864fdfd073eb5c580b62",
+      "portfolio_lab/sessions.py": "b191390a25a3c6589d4be29f8c1aa8a522dd0eece7184d31755648dd6a27e918"
+    }
+  },
+  "signed": {
+    "commit": "88ba7498a3729637c6d335243ba266f097663842",
+    "files": {
+      "portfolio_engine/__init__.py": "2ab3e01f5a041af7d2b95bed5b523330d71c6de072ceb9a26d119216cfa4f36a",
+      "portfolio_engine/data/__init__.py": "1d5ec714d04b89979ab4bae538c7e946342c13f04a86279b635ff8966ebb50e9",
+      "portfolio_engine/data/moex_iss.py": "fc7b0282f7f433242a11c000797aa7ffc0e101bb214b95cc3dbf1acc528445bd",
+      "portfolio_engine/models.py": "a3cf267ccf5dcb03accf572967ebffc4f37ae0c3da1c704769d8830fc4fbaf04",
+      "portfolio_engine/portfolio_manager.py": "f8af6fbb451f0095eb519dce3d686ecbef9bdf716d17c161bbb19f621cb029e5",
+      "portfolio_lab/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "portfolio_lab/__main__.py": "91568ff2426a0f4e9a2af83694c496054e72f146e582022f3f350b5b92316272",
+      "portfolio_lab/audit.py": "5b98a0ca43b24d33c6a36305e926712118de4f533b70e128ee2b0eaef5043f5d",
+      "portfolio_lab/book.py": "60e73a17b15ba46a10cfc0dad743cf327ba60ac44036f587789e951885e8bf6a",
+      "portfolio_lab/bridge.py": "f6b6d7b06c3e39966adade9f9a2068e74e6ced1f2d83f4638b825c8f1f4ed6e8",
+      "portfolio_lab/control.py": "ed840513f350c467de8ccc20606af9869d4d37728f27736c2efddb64a46f1dea",
+      "portfolio_lab/control.sha256.json": "eb32c97768768adde5054e2dd2aab162fdceca22f40741e7fe3f05c0d287bcab",
+      "portfolio_lab/corporate.py": "22cae8acd00909c30e7a787f7f103c0e470bcd2d5f81cb686be9d48328710d74",
+      "portfolio_lab/cycle.py": "db082caa20ca19ae4a12b017de91cf993790d6d07a1da6fc0e25fbe642fd770c",
+      "portfolio_lab/demo.py": "2f6a69fc52429e4bc6e826d1f1064221a57d76e8f664068ad875b77e868b290e",
+      "portfolio_lab/dividends.py": "7718f116acddc33b164ddcb925afb83454156ebff3af6f3a29906a1278db6d91",
+      "portfolio_lab/experiment.py": "ddd4a3e345e6f4fe94b233038b7e2956d80a4a807a053756a43ac63d2eef2034",
+      "portfolio_lab/observe.py": "dd68921dd7b31ae0a334da82a47bd959c5a2667ec61a51c6a30158cce7c8065d",
+      "portfolio_lab/private.py": "be80ed5b4314ef436e135f01e4bc204a96ce2e4bb96c3337b28c801fcbbc54b4",
+      "portfolio_lab/risk.py": "369ca23698e8374c52ea901d793bcc800a4bd5a944301f4eb6f789c82827b198",
+      "portfolio_lab/sessions.py": "b191390a25a3c6589d4be29f8c1aa8a522dd0eece7184d31755648dd6a27e918",
+      "portfolio_lab/signed.py": "8a50a84a48b48e0ebf98ef63aa54bbedbf0b8c472a8ee80c5d76d9ce7b70a12b",
+      "portfolio_lab/synthetic.json": "a1116afbd12fd86baebaeeebd558348e77a294a8028124c7581b73a7aa9dc61c",
+      "portfolio_lab/synthetic_control.py": "543d71dc5e775d5aba00483466ced128ecf53050a3cfe91f0e7fe44064ededd7",
+      "portfolio_lab/test_control.py": "766452ab4e8fa7b60d38a4ea04e9f3bdc3e03409993dfc95babbd71977d63e8d",
+      "portfolio_lab/test_joint.py": "363b6cfe0cde4dcc35aad9b1e187e6d94d16dbfddb40d2e09d841c4eec93146e"
+    }
+  },
+  "strict": {
+    "commit": "43988a87254b5c01b6c9a12c9ef0e4794b97cbcf",
+    "files": {
+      "portfolio_engine/__init__.py": "2ab3e01f5a041af7d2b95bed5b523330d71c6de072ceb9a26d119216cfa4f36a",
+      "portfolio_engine/data/__init__.py": "1d5ec714d04b89979ab4bae538c7e946342c13f04a86279b635ff8966ebb50e9",
+      "portfolio_engine/data/moex_iss.py": "fc7b0282f7f433242a11c000797aa7ffc0e101bb214b95cc3dbf1acc528445bd",
+      "portfolio_engine/data/public_research_checkpoint_2026_12_20.json": "2f1c9cdc76e29b2e5ee9c4a846012b26b0c2b06a829018dd0403552f8934c18d",
+      "portfolio_engine/execution/__init__.py": "8eddf43449aa5cdb769f6fb142be9bdcb1b55ac85197f0c903396679cf2a08d6",
+      "portfolio_engine/execution/guardrails.py": "18a56421910682ab329101cc6adb1e192b8a323aa344e9ba9fb177a4238c0b04",
+      "portfolio_engine/fundamentals/__init__.py": "3847b6db932ff3b901717b82825d6648ed2d9107e2fe2158bdc068f7e5e9495f",
+      "portfolio_engine/fundamentals/cashflow_quality.py": "64cc028464cb038802d1287253193a8ce226a63b3710d4f05b317fe212af61ca",
+      "portfolio_engine/fundamentals/distribution_model.py": "9e488511a81ad2fc4222d6fc508be7e2a791ca4757c0894390a7966ee5c209f2",
+      "portfolio_engine/fundamentals/sector_model_engine.py": "22a52852c0a7c19547b2fad68d08d7e7da18bfffab05e145ed34915b7e4a84a3",
+      "portfolio_engine/fundamentals/shared_cashflow_research.py": "1d23af0e0f262a5e38d35ffa704b240b0bc8f343eb938a4f0bf4b504d41b4e7d",
+      "portfolio_engine/fundamentals/valuation_engine.py": "72b313c4bc7f3ace50a1e3e7a2559f3284aa4958a6a63a929eba9c70494a4615",
+      "portfolio_engine/models.py": "a3cf267ccf5dcb03accf572967ebffc4f37ae0c3da1c704769d8830fc4fbaf04",
+      "portfolio_engine/paper/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "portfolio_engine/paper/benchmark_sync.py": "c01bebed67f5bd9b01541316bec5bd238d4127d5240353f448a052a621e5997a",
+      "portfolio_engine/paper/book.py": "b659b7794ec923def0a5e9946b14fb92a766b00889b7c8bcc253b9f6314e914b",
+      "portfolio_engine/paper/financial_provenance.py": "9a20441e735b7b68b4887c67d27c2bad10f6d01345ad399c181c287df33d17cc",
+      "portfolio_engine/paper/market.py": "308fbe3636dba5aef6b38e937faf7965cc0a44ae1b6124ae94eb1a68e8ff9d55",
+      "portfolio_engine/paper/strategy.py": "d7dd2aa1eb7ef0870ccbdb14e2d0377ba6e63e0a30492fe42f1e6aeb9479d4a0",
+      "portfolio_engine/portfolio_manager.py": "f8af6fbb451f0095eb519dce3d686ecbef9bdf716d17c161bbb19f621cb029e5",
+      "portfolio_engine/tests/financial_fixture.py": "812a363ed0c157c122753f95482dbc75b44bec30782ae4181cff10c1934ff57b",
+      "portfolio_engine/tests/test_paper.py": "176436f1a1e362e635b81e75bd2c885706abd8fd1a7f57870c9d027ad1785a32"
+    }
+  },
+  "swing": {
+    "commit": "c76830d9aa6c363160e695e9a05f964bfa3b7729",
+    "files": {
+      "swing_bot/__init__.py": "7e83ad7582cec5fb9f3e0b4657774c2beef78ae7d57f206c6061921ae58d535f",
+      "swing_bot/engine.py": "3e1e8f029576300755f4be09988b267ea4626118c4ec712f1c64c1614ae42799",
+      "swing_bot/observe.py": "23f9e28296929a998d3303b6f34c2f8dff01d9e25182622ce3ce13bde60bc58a"
+    }
+  }
+}

@@ -1,0 +1,214 @@
+name: Portfolio unified RC2 offline
+on:
+  push:
+    branches: [research/portfolio-unified-rc2]
+    paths: ['rc2/**','.github/workflows/portfolio-unified-rc2.yml']
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-unified-rc2'
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: rc2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: 838cda361e03ac5b95ae09c63f37af52455655a6
+          path: cache/control
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /portfolio_engine/data/moex_iss.py
+            /portfolio_engine/data/public_research_checkpoint_2026_12_20.json
+            /portfolio_engine/execution/guardrails.py
+            /portfolio_engine/fundamentals/cashflow_quality.py
+            /portfolio_engine/models.py
+            /portfolio_engine/paper/book.py
+            /portfolio_engine/paper/market.py
+            /portfolio_engine/paper/strategy.py
+            /portfolio_engine/portfolio_manager.py
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: fef26edfcf35290faa4eabeb5d48c3d8e30c5ece
+          path: cache/experimental
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /artifact_privacy/budget.py
+            /artifact_privacy/gate.py
+            /artifact_privacy/state.py
+            /news_monitor/__init__.py
+            /news_monitor/__main__.py
+            /portfolio_engine/__init__.py
+            /portfolio_engine/data/__init__.py
+            /portfolio_engine/data/finam_news.py
+            /portfolio_engine/data/moex_iss.py
+            /portfolio_engine/execution/__init__.py
+            /portfolio_engine/execution/guardrails.py
+            /portfolio_engine/fundamentals/__init__.py
+            /portfolio_engine/fundamentals/cashflow_quality.py
+            /portfolio_engine/fundamentals/distribution_model.py
+            /portfolio_engine/fundamentals/sector_model_engine.py
+            /portfolio_engine/fundamentals/shared_cashflow_research.py
+            /portfolio_engine/fundamentals/valuation_engine.py
+            /portfolio_engine/models.py
+            /portfolio_engine/paper/__init__.py
+            /portfolio_engine/paper/benchmark_sync.py
+            /portfolio_engine/paper/book.py
+            /portfolio_engine/paper/entry_evidence.py
+            /portfolio_engine/paper/experimental.py
+            /portfolio_engine/paper/financial_provenance.py
+            /portfolio_engine/paper/market.py
+            /portfolio_engine/paper/strategy.py
+            /portfolio_engine/portfolio_manager.py
+            /portfolio_engine/tests/entry_fixture.py
+            /portfolio_engine/tests/financial_fixture.py
+            /portfolio_engine/tests/run_financial_offline.py
+            /portfolio_engine/tests/test_experimental_paper.py
+            /unified/__init__.py
+            /unified/__main__.py
+            /unified/demo_heads.json
+            /unified/fixture.py
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: b49fde790f7fdd4d9287e499d8115f2941a3d258
+          path: cache/mixed
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /portfolio_engine/__init__.py
+            /portfolio_engine/data/__init__.py
+            /portfolio_engine/data/moex_iss.py
+            /portfolio_engine/models.py
+            /portfolio_engine/portfolio_manager.py
+            /portfolio_lab/__init__.py
+            /portfolio_lab/__main__.py
+            /portfolio_lab/audit.py
+            /portfolio_lab/book.py
+            /portfolio_lab/bridge.py
+            /portfolio_lab/control.py
+            /portfolio_lab/control.sha256.json
+            /portfolio_lab/cycle.py
+            /portfolio_lab/demo.py
+            /portfolio_lab/experiment.py
+            /portfolio_lab/futures.py
+            /portfolio_lab/observe.py
+            /portfolio_lab/private.py
+            /portfolio_lab/risk.py
+            /portfolio_lab/sessions.py
+            /portfolio_lab/signed.py
+            /portfolio_lab/synthetic.json
+            /portfolio_lab/synthetic_control.py
+            /portfolio_lab/test_futures.py
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: f689aae9054fec59ba3f346e563e59ebba662a4a
+          path: cache/quota
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /portfolio_engine/__init__.py
+            /portfolio_engine/data/__init__.py
+            /portfolio_engine/data/finam_news.py
+            /portfolio_lab/__init__.py
+            /portfolio_lab/finam_source.py
+            /portfolio_lab/sessions.py
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: 88ba7498a3729637c6d335243ba266f097663842
+          path: cache/signed
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /portfolio_engine/__init__.py
+            /portfolio_engine/data/__init__.py
+            /portfolio_engine/data/moex_iss.py
+            /portfolio_engine/models.py
+            /portfolio_engine/portfolio_manager.py
+            /portfolio_lab/__init__.py
+            /portfolio_lab/__main__.py
+            /portfolio_lab/audit.py
+            /portfolio_lab/book.py
+            /portfolio_lab/bridge.py
+            /portfolio_lab/control.py
+            /portfolio_lab/control.sha256.json
+            /portfolio_lab/corporate.py
+            /portfolio_lab/cycle.py
+            /portfolio_lab/demo.py
+            /portfolio_lab/dividends.py
+            /portfolio_lab/experiment.py
+            /portfolio_lab/observe.py
+            /portfolio_lab/private.py
+            /portfolio_lab/risk.py
+            /portfolio_lab/sessions.py
+            /portfolio_lab/signed.py
+            /portfolio_lab/synthetic.json
+            /portfolio_lab/synthetic_control.py
+            /portfolio_lab/test_control.py
+            /portfolio_lab/test_joint.py
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: 43988a87254b5c01b6c9a12c9ef0e4794b97cbcf
+          path: cache/strict
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /portfolio_engine/__init__.py
+            /portfolio_engine/data/__init__.py
+            /portfolio_engine/data/moex_iss.py
+            /portfolio_engine/data/public_research_checkpoint_2026_12_20.json
+            /portfolio_engine/execution/__init__.py
+            /portfolio_engine/execution/guardrails.py
+            /portfolio_engine/fundamentals/__init__.py
+            /portfolio_engine/fundamentals/cashflow_quality.py
+            /portfolio_engine/fundamentals/distribution_model.py
+            /portfolio_engine/fundamentals/sector_model_engine.py
+            /portfolio_engine/fundamentals/shared_cashflow_research.py
+            /portfolio_engine/fundamentals/valuation_engine.py
+            /portfolio_engine/models.py
+            /portfolio_engine/paper/__init__.py
+            /portfolio_engine/paper/benchmark_sync.py
+            /portfolio_engine/paper/book.py
+            /portfolio_engine/paper/financial_provenance.py
+            /portfolio_engine/paper/market.py
+            /portfolio_engine/paper/strategy.py
+            /portfolio_engine/portfolio_manager.py
+            /portfolio_engine/tests/financial_fixture.py
+            /portfolio_engine/tests/test_paper.py
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: c76830d9aa6c363160e695e9a05f964bfa3b7729
+          path: cache/swing
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /swing_bot/__init__.py
+            /swing_bot/engine.py
+            /swing_bot/observe.py
+      - run: python3 -m pip install requests==2.34.2 openpyxl==3.1.5
+      - name: Check offline assembly and restart
+        run: |
+          set -euo pipefail
+          python3 -I -B rc2/package_offline.py cache "$RUNNER_TEMP/bundle"
+          cd "$RUNNER_TEMP/bundle"
+          RC2_SOURCES="$PWD/sources" python3 -I -B test_release.py
+          d=$(mktemp -d)
+          python3 -I -B run.py --sources "$PWD/sources" --private "$d"
+          python3 -I -B run.py --sources "$PWD/sources" --private "$d"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-rc2-source-only
+          path: ${{ runner.temp }}/bundle
+          if-no-files-found: error
+          retention-days: 7
