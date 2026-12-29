@@ -81,7 +81,7 @@ def financial_counterpoints(metrics, direction):
         flags.append("negative_profit_counterpoint_to_profitability_thesis")
     return flags
 
-def packets(data, hypotheses, preflight, direction, book, *, cutoff=None, root=None):
+def packets(data, hypotheses, preflight, direction, book, *, cutoff=None, root=None, financial=()):
     for obj in (data, hypotheses, preflight, direction):
         require_paper(obj)
     by = evidence.index(data, "issuer_key")
@@ -101,7 +101,7 @@ def packets(data, hypotheses, preflight, direction, book, *, cutoff=None, root=N
         src = by.get(k, {})
         verdict = reviews.get(t, {}).get("verdict")
         news = x.get("news_status", "not_assessed")
-        reasons = evidence.qualify(g, src, x, reviews.get(t), cutoff, cutoff) if trusted else ["untrusted_snapshot"]
+        reasons = evidence.qualify(g, src, x, reviews.get(t), cutoff, cutoff, financial) if trusted else ["untrusted_snapshot"]
         allowed = t not in held and k not in issuers and not reasons
         status = "HELD_REVIEW" if t in held else ("PAPER_ELIGIBLE" if allowed else "WATCH")
         if status == "WATCH":
@@ -133,7 +133,8 @@ def packets(data, hypotheses, preflight, direction, book, *, cutoff=None, root=N
                          metric_period=m.get("period"), metric_as_of=m.get("as_of"),
                          qualification="not_verified; virtual observation only"))
         if allowed:
-            rows[-1]["evidence_root"] = root
+            rows[-1].update(evidence_root=root, sector=src["financial"]["industry"],
+                            model_route=src["financial"]["route"])
     return rows
 
 def select_batches(rows, previous, *, budget_seconds=300, paced=False):
@@ -408,7 +409,7 @@ def cycle(previous, preflight, quotes, selection, now, *, decision=None):
             decisions.append(dict(ticker=t,status="lot_exceeds_pilot_budget",direction=direction,blockers=(["insufficient_available_cash"] if required>available_cash() else [])+(["lot_exceeds_10pct_initial"] if abs(qty)*ask>D(b["initial"])*D(".10") else [])))
             continue
         record(t,qty,price,stamp,item["reason"],item["risk"],"open",direction)
-        b["positions"][t]=dict(qty=qty,avg=str(price),issuer=g["issuer_key"],sector=g.get("sector"),
+        b["positions"][t]=dict(qty=qty,avg=str(price),issuer=g["issuer_key"],sector=authorized[t],
                                mark=str(mark),mark_at=stamp,mark_fresh=True,reason=item["reason"],risk=item["risk"],
                                direction=direction,borrow_accrued="0",qualification_unverified=True,execution_allowed=False)
         decisions.append(dict(ticker=t,status="indicative_open",entry_status="PAPER_ELIGIBLE",direction=direction))

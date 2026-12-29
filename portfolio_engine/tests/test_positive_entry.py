@@ -21,7 +21,7 @@ class EvidenceTests(unittest.TestCase):
     def packets(self):
         r=self.d.review
         return engine.packets(r.data,r.hypotheses,self.p,r.direction,self.book,
-                              cutoff=r.cutoff,root=r.root)
+                              cutoff=r.cutoff,root=r.root,financial=r.financial)
 
     def cycle(self):
         return engine.cycle(self.book,self.p,self.q,OPEN,NOW,decision=self.d)

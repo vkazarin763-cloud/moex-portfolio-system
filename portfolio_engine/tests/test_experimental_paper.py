@@ -13,7 +13,7 @@ def envelope(**kwargs):
     return dict(research_only=True,trading_enabled=False,**kwargs)
 
 def gate(**changes):
-    return dict(dict(ticker="TEST",issuer_key="issuer",hypothesis="LONG_RESEARCH",
+    return dict(dict(ticker="TEST",issuer_key="INN:0000000001",hypothesis="LONG_RESEARCH",
                 broker_direction_pass=True,broker_identity_pass=True,listing_pass=True,
                 paper_research_allowed=True,trade_lot_size="10",execution_allowed=False),**changes)
 
@@ -146,7 +146,7 @@ class PilotTests(unittest.TestCase):
 
     def test_incomplete_valuation_does_not_create_positive_drawdown(self):
         names=["TEST","NEXT"]
-        rows=[gate(ticker=t,issuer_key=t) for t in names]
+        rows=[gate(ticker=t,issuer_key=f"INN:{names.index(t):010d}") for t in names]
         q=envelope(quotes={t:dict(timestamp=NOW.isoformat(),bid="99.9",ask="100") for t in names})
         b,_=cycle(initial(D("100000")),envelope(rows=rows),q,
                   dict(open=[dict(ITEM,ticker=t) for t in names],close=[]),NOW)
@@ -167,7 +167,7 @@ class PilotTests(unittest.TestCase):
 
     def test_dynamic_positions_and_cash_limit(self):
         names=[f"T{i}" for i in range(12)]
-        rows=[gate(ticker=t,issuer_key=t,trade_lot_size="90") for t in names]
+        rows=[gate(ticker=t,issuer_key=f"INN:{names.index(t):010d}",trade_lot_size="90") for t in names]
         q=envelope(quotes={t:dict(timestamp=NOW.isoformat(),bid="99.9",ask="100") for t in names})
         choice=dict(open=[dict(ITEM,ticker=t) for t in names],close=[])
         b,decisions=cycle(initial(D("100000")),envelope(rows=rows),q,choice,NOW)
@@ -178,11 +178,11 @@ class PilotTests(unittest.TestCase):
 
     def test_packets_do_not_hide_candidates_after_five_positions(self):
         names=[f"T{i}" for i in range(12)]
-        rows=[gate(ticker=t,issuer_key=t) for t in names]
-        book={"positions":{t:dict(issuer=t,reason="thesis") for t in names[:7]}}
+        rows=[gate(ticker=t,issuer_key=f"INN:{names.index(t):010d}") for t in names]
+        book={"positions":{t:dict(issuer=f"INN:{names.index(t):010d}",reason="thesis") for t in names[:7]}}
         preflight=envelope(rows=rows)
         r=bind(book,preflight,quotes(),WAIT,NOW).review
-        batch=packets(r.data,r.hypotheses,preflight,r.direction,book,cutoff=r.cutoff,root=r.root)
+        batch=packets(r.data,r.hypotheses,preflight,r.direction,book,cutoff=r.cutoff,root=r.root,financial=r.financial)
         self.assertEqual(len(batch),12)
         self.assertEqual(sum(r["held"] for r in batch),7)
         self.assertEqual(sum(r["open_candidate"] for r in batch),5)
@@ -225,7 +225,7 @@ class PilotTests(unittest.TestCase):
     def test_stale_short_allows_long_only_with_stress_reserve(self):
         b=self.run_cycle(g=gate(hypothesis="SHORT_RESEARCH",short_model_pass=True))
         later=NOW+timedelta(minutes=1)
-        g=gate(ticker="NEXT",issuer_key="next")
+        g=gate(ticker="NEXT",issuer_key="INN:0000000002")
         q=envelope(quotes={"NEXT":dict(timestamp=later.isoformat(),bid="99.9",ask="100")})
         choice=dict(open=[dict(ITEM,ticker="NEXT")],close=[])
         result,decisions=cycle(b,envelope(rows=[g]),q,choice,later)
@@ -241,7 +241,7 @@ class PilotTests(unittest.TestCase):
 
     def test_stale_short_age_and_stress_budget_block_long(self):
         b=self.run_cycle(g=gate(hypothesis="SHORT_RESEARCH",short_model_pass=True))
-        g=gate(ticker="NEXT",issuer_key="next")
+        g=gate(ticker="NEXT",issuer_key="INN:0000000002")
         choice=dict(open=[dict(ITEM,ticker="NEXT")],close=[])
         later=NOW+timedelta(days=2)
         q=envelope(quotes={"NEXT":dict(timestamp=later.isoformat(),bid="99.9",ask="100")})
@@ -259,7 +259,7 @@ class PilotTests(unittest.TestCase):
 
     def test_short_proceeds_cannot_fund_additional_positions(self):
         names=[f"T{i}" for i in range(12)]
-        rows=[gate(ticker=t,issuer_key=t,hypothesis="SHORT_RESEARCH",short_model_pass=True,trade_lot_size="90") for t in names]
+        rows=[gate(ticker=t,issuer_key=f"INN:{names.index(t):010d}",hypothesis="SHORT_RESEARCH",short_model_pass=True,trade_lot_size="90") for t in names]
         q=envelope(quotes={t:dict(timestamp=NOW.isoformat(),bid="99.9",ask="100") for t in names})
         choice=dict(open=[dict(ITEM,ticker=t) for t in names],close=[])
         result,decisions=cycle(initial(D("100000")),envelope(rows=rows),q,choice,NOW)

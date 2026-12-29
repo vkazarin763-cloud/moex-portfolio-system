@@ -5,6 +5,7 @@ from decimal import Decimal
 from hashlib import sha256
 import json
 import re
+from . import financial_provenance as finance
 
 BASE = "5ce4871ac0eb8e5f0dffe7f206351c0d8e28f9c7"
 VERSION = "paper-entry/1"
@@ -17,6 +18,7 @@ class Review:
     direction: dict
     cutoff: datetime
     root: str
+    financial: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -73,7 +75,7 @@ def fields(row, names):
     check(set(row) == set(names.split()))
 
 
-def qualify(g, src, h, review, cutoff, now):
+def qualify(g, src, h, review, cutoff, now, financial=()):
     """Return no blockers only for a coherent, attributable positive packet."""
     try:
         t, issuer, side = g["ticker"], g["issuer_key"], g["hypothesis"]
@@ -90,13 +92,18 @@ def qualify(g, src, h, review, cutoff, now):
         fields(review, "ticker issuer_key hypothesis verdict status provider known_at subject source")
         for r in (h, review):
             check((r["ticker"], r["issuer_key"], r["hypothesis"]) == (t, issuer, side))
-        fields(src, "issuer_key preliminary_metrics analyst")
+        fields(src, "issuer_key preliminary_metrics analyst financial")
         check(src["issuer_key"] == issuer)
         m, a = src["preliminary_metrics"], src["analyst"]
         fields(m, "ticker isin period as_of published_at known_at source metrics reasons")
         check(m["ticker"] == t and m["reasons"] == [] and type(m["metrics"]) is dict and m["metrics"])
-        check(set(m["metrics"]) <= {"pe_ratio","roe","net_income","fcf","netdebt_ebitda","net_debt","revenue"})
-        check(all(type(v) in (int,float) for v in m["metrics"].values()))
+        f = src["financial"]
+        proof = finance.validate(f, financial, t, issuer, m["isin"], cutoff)
+        check(proof.sector == "industrial" and timestamp(proof.expires) > now)
+        check(timestamp(proof.reviewed_at) <= timestamp(a["known_at"]))
+        check(all(m[k] == f[k] for k in ("period","as_of","published_at","known_at")))
+        check(m["source"] == f["content_sha256"])
+        check(digest(m["metrics"]) == digest({k:f["facts"][k] for k in ("net_income","fcf")}))
         seen = fresh(m["known_at"], cutoff, now, 210*86400)
         start, end = timestamp(m["period"]), timestamp(m["as_of"])
         check(start < end <= timestamp(m["published_at"]) <= seen and now-end <= timedelta(days=210))
@@ -160,9 +167,9 @@ def authorize(decision, previous, preflight, quotes, selection, now):
         check(decision.observation == digest([decision.intent, quotes]))
         assets = index(r.data, "issuer_key")
         hypotheses, reviews = index(r.hypotheses, "ticker"), index(r.direction, "ticker")
-        allowed = set()
+        allowed = {}
         for t,g in index(preflight, "ticker").items():
-            if qualify(g, assets.get(g["issuer_key"]), hypotheses.get(t), reviews.get(t), r.cutoff, now):
+            if qualify(g, assets.get(g["issuer_key"]), hypotheses.get(t), reviews.get(t), r.cutoff, now, r.financial):
                 continue
             q = quotes["quotes"].get(t)
             if not q:
@@ -178,7 +185,7 @@ def authorize(decision, previous, preflight, quotes, selection, now):
                       for k in ("bid","ask")))
             if "loan" in g:
                 check(Decimal(g["loan"]["margin_per_share_rub"]) <= Decimal(q["ask"]))
-            allowed.add(t)
+            allowed[t] = assets[g["issuer_key"]]["financial"]["industry"]
         return allowed
     except (AttributeError, KeyError, ValueError, TypeError, ArithmeticError):
-        return set()
+        return {}
