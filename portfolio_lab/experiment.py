@@ -182,6 +182,7 @@ if __name__ == "__main__":
     mode.add_argument("--synthetic",type=Path)
     mode.add_argument("--demo",type=int,choices=(0,1,2))
     mode.add_argument("--short-demo",type=int,choices=(0,1,2))
+    mode.add_argument("--futures-demo",action="store_true")
     mode.add_argument("--short-synthetic",type=Path)
     args = parser.parse_args()
     start = time.monotonic()
@@ -192,7 +193,10 @@ if __name__ == "__main__":
             else:
                 source = Path(os.environ["CONTROL_SOURCE"]) if os.getenv("CONTROL_SOURCE") else None
                 args.private.mkdir(mode=0o700,parents=True,exist_ok=True)
-                if args.short_demo is not None or args.short_synthetic:
+                if args.futures_demo:
+                    from .futures import demo_run
+                    report = demo_run(args.private,source,short_example,run,exact_weights)
+                elif args.short_demo is not None or args.short_synthetic:
                     raw = (args.short_synthetic.read_bytes() if args.short_synthetic else
                            json.dumps(short_example(args.short_demo,source)).encode())
                     report = synthetic(raw,args.private/"signed-v5.sqlite",source,signed=True)

@@ -1,7 +1,7 @@
-name: Portfolio Lab signed offline pilot
+name: Portfolio Lab futures offline pilot
 on:
   push:
-    branches: [research/portfolio-lab-short-v1]
+    branches: [research/portfolio-futures-mini-v1]
     paths: ['portfolio_lab/**', '.github/workflows/portfolio-lab-v1.yml']
 # Inactive template only
 #  schedule:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   offline:
-    if: github.ref == 'refs/heads/research/portfolio-lab-short-v1'
+    if: github.ref == 'refs/heads/research/portfolio-futures-mini-v1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
