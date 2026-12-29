@@ -12,8 +12,9 @@ from .market import timestamp
 from .experimental import quote_at, require_paper
 
 
-INDEXES = ("IMOEX", "RGBITR")
-MAX_INDEX_OFFSET = 1200  # public index snapshots can be delayed; report actual offset
+from .benchmark_sync import KINDS, compare
+
+INDEXES = tuple(KINDS)
 
 
 def top_of_book(payload, symbol):
@@ -74,65 +75,12 @@ def valuation(book, normal, fallback, now):
                 book_snapshot_cash=True, execution_allowed=False)
 
 
-def benchmarks(book, observed_at, indices, previous):
-    """Compare actual model NAV from the first observed paired point, not inception."""
-    observed = datetime.fromisoformat(observed_at)
+def benchmarks(book, observed_at, indices, previous, *, quotes=None, receipts=None):
     prior = previous.get("benchmarks", {})
-    output = {}
-    ledger = str(book["fills"][0]["id"]) if book.get("fills") else None
-    equity = D(book["equity"])
-    if not equity.is_finite() or equity <= 0:
-        raise ValueError("invalid equity")
-    for ticker in INDEXES:
-        baseline = prior.get(ticker, {}).get("baseline")
-        if not ledger or not isinstance(baseline, dict) or baseline.get("ledger") != ledger:
-            baseline = None
-        row = indices.get(ticker, {})
-        try:
-            price = D(str(row["price"]))
-            stamp = datetime.fromisoformat(row["at"])
-            offset = abs((observed-stamp).total_seconds())
-            assert stamp.tzinfo and price.is_finite() and price > 0 and offset <= MAX_INDEX_OFFSET
-        except (KeyError, ValueError, TypeError, ArithmeticError, AssertionError):
-            output[ticker] = dict(baseline=baseline, status="index_unavailable")
-            continue
-        # A first observation can be provisional (stale holdings or delayed
-        # index). Retain that history, but establish a genuinely comparable
-        # baseline once both sides are complete and aligned. Otherwise the
-        # first stale report permanently poisons all future comparisons.
-        provisional = None
-        paired_now = book.get("valuation_complete") is True and offset <= 120
-        if baseline is not None and paired_now and not (
-                baseline.get("valuation_complete") is True
-                and baseline.get("offset_seconds", MAX_INDEX_OFFSET) <= 120):
-            provisional = baseline
-            baseline = None
-        if baseline is None and ledger:
-            baseline = dict(ledger=ledger, at=observed.isoformat(), index_at=stamp.isoformat(),
-                            price=str(price), equity=str(equity),
-                            valuation_complete=book.get("valuation_complete") is True,
-                            offset_seconds=offset)
-        if baseline is None:
-            output[ticker] = dict(baseline=None, status="portfolio_not_started")
-            continue
-        base_equity, base_index = D(baseline["equity"]),D(baseline["price"])
-        if not base_equity.is_finite() or not base_index.is_finite() or min(base_equity,base_index)<=0:
-            raise ValueError("invalid benchmark baseline")
-        model_return=(equity/base_equity-1)*100
-        index_return=(price/base_index-1)*100
-        output[ticker] = dict(baseline=baseline, status="indicative", at=observed.isoformat(),
-            index_at=stamp.isoformat(), offset_seconds=offset, model_return_pct=str(model_return),
-            index_return_pct=str(index_return), excess_pct_points=str(model_return-index_return),
-            complete_marks=(baseline.get("valuation_complete") is True and book.get("valuation_complete") is True),
-            synchronous=(max(offset,baseline.get("offset_seconds",MAX_INDEX_OFFSET))<=120),
-            source="https://www.moex.com/ru/index/"+ticker)
-        if provisional is not None:
-            output[ticker]["prior_provisional_baseline"] = provisional
-            output[ticker]["baseline_reset_reason"] = "first_complete_synchronous_observation"
-        elif prior.get(ticker,{}).get("prior_provisional_baseline") and prior.get(ticker,{}).get("baseline")==baseline:
-            output[ticker]["prior_provisional_baseline"] = prior[ticker]["prior_provisional_baseline"]
-            output[ticker]["baseline_reset_reason"] = "first_complete_synchronous_observation"
-    return output
+    components = {t: (quotes or {}).get(t) for t in book["positions"]}
+    return {symbol: compare(symbol, indices.get(symbol), book, components, observed_at,
+                            "exit", (receipts or {}).get(symbol), prior.get(symbol))
+            for symbol in INDEXES}
 
 
 def index_snapshot():
@@ -145,7 +93,7 @@ def index_snapshot():
             for r in _rows(data,"marketdata") if r.get("SECID") in INDEXES}
 
 
-def run(root=Path("."), previous_root=None, max_fallback=15):
+def run(root=Path("."), previous_root=None, max_fallback=15, *, receipts=None):
     def load(name): return json.loads((root/name).read_text())
     paper=load("experimental-paper.json")
     quotes=load("experimental-quotes.json")
@@ -187,10 +135,10 @@ def run(root=Path("."), previous_root=None, max_fallback=15):
     observation=valuation(book,qmap,fallback,datetime.now(timezone.utc))
     report=dict(research_only=True,trading_enabled=False,source_observed_at=paper["observed_at"],
                 model_equity=book["equity"],valuation=observation,
-                fallback_attempted=len(fallback),benchmarks=benchmarks(book,paper["observed_at"],indices,previous),
+                fallback_attempted=len(fallback),benchmarks=benchmarks(book,paper["observed_at"],indices,previous,quotes=qmap,receipts=receipts),
                 limitations=["valuation_only_never_execution","model_borrow_and_cash_as_of_paper_snapshot",
                              "portfolio_pnl_has_provisional_costs_and_may_have_stale_marks",
-                             "benchmarks_start_at_first_paired_observation_not_inception"])
+                             "explicit_verified_benchmark_series_required"])
     (root/"portfolio-quality.json").write_text(json.dumps(report,ensure_ascii=False,allow_nan=False))
     print("QUALITY COVERAGE",observation["count"],observation["total"],"fallback",len(fallback),
           "orderbook_marks",sum(m["source"]=="finam_orderbook" for m in observation["marks"].values()),

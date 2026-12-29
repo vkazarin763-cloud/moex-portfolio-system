@@ -44,45 +44,18 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(result["missing"],["A","B"])
         self.assertIsNone(result["equity"])
 
-    def test_benchmarks_first_paired_observation(self):
-        b=book()
-        rows={k:dict(price="100",at=NOW.isoformat()) for k in ("IMOEX","RGBITR")}
-        first=benchmarks(b,NOW.isoformat(),rows,{})
-        self.assertEqual(D(first["IMOEX"]["model_return_pct"]),D(0))
-        self.assertFalse(first["IMOEX"]["complete_marks"])
-        next_time=NOW+timedelta(days=1)
-        rows={"IMOEX":dict(price="101",at=next_time.isoformat()),
-              "RGBITR":dict(price="100.5",at=next_time.isoformat())}
-        b["equity"]="1020"
-        result=benchmarks(b,next_time.isoformat(),rows,{"benchmarks":first})
-        self.assertEqual(D(result["IMOEX"]["excess_pct_points"]),D(1))
-        self.assertEqual(D(result["RGBITR"]["excess_pct_points"]),D("1.5"))
-
-    def test_delayed_index_does_not_invent_baseline(self):
-        r=benchmarks(book(),NOW.isoformat(),{"IMOEX":dict(price="100",at=(NOW-timedelta(hours=1)).isoformat())},{})
-        self.assertEqual(r["IMOEX"]["status"],"index_unavailable")
-        self.assertIsNone(r["IMOEX"]["baseline"])
-
-    def test_provisional_baseline_is_replaced_only_at_complete_pair(self):
+    def test_unsourced_indices_never_seed_or_replace_history(self):
         b=book()
         rows={"IMOEX":dict(price="100",at=NOW.isoformat())}
         first=benchmarks(b,NOW.isoformat(),rows,{})
-        later=NOW+timedelta(days=1)
-        b.update(equity="1020",valuation_complete=True)
-        delayed={"IMOEX":dict(price="101",at=(later-timedelta(minutes=10)).isoformat())}
-        interim=benchmarks(b,later.isoformat(),delayed,{"benchmarks":first})
-        self.assertEqual(interim["IMOEX"]["baseline"],first["IMOEX"]["baseline"])
-        complete={"IMOEX":dict(price="101",at=later.isoformat())}
-        second=benchmarks(b,later.isoformat(),complete,{"benchmarks":interim})
-        self.assertTrue(second["IMOEX"]["complete_marks"])
-        self.assertTrue(second["IMOEX"]["synchronous"])
-        self.assertEqual(second["IMOEX"]["prior_provisional_baseline"],first["IMOEX"]["baseline"])
-        self.assertEqual(D(second["IMOEX"]["model_return_pct"]),D(0))
-        future=later+timedelta(days=1)
-        b["equity"]="1030"
-        third=benchmarks(b,future.isoformat(),{"IMOEX":dict(price="102",at=future.isoformat())},{"benchmarks":second})
-        self.assertEqual(third["IMOEX"]["baseline"],second["IMOEX"]["baseline"])
-        self.assertEqual(third["IMOEX"]["prior_provisional_baseline"],first["IMOEX"]["baseline"])
+        self.assertEqual(first["IMOEX"]["status"],"comparison_blocked")
+        self.assertIsNone(first["IMOEX"]["baseline"])
+        old={"at":NOW.isoformat(),"price":"99","valuation_complete":False}
+        b["valuation_complete"]=True
+        later=benchmarks(b,NOW.isoformat(),rows,{"benchmarks":{"IMOEX":{"baseline":old}}})
+        self.assertEqual(later["IMOEX"]["baseline"],old)
+        self.assertFalse(later["IMOEX"]["synchronous"])
+        self.assertNotIn("model_return_pct",later["IMOEX"])
 
     def test_held_priority_keeps_review_gates(self):
         rows={"a":row("A"),"b":row("B"),"c":row("C",issues=["identity"])}
