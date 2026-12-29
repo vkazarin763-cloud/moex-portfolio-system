@@ -29,7 +29,7 @@ def workspace(path):
             entry = os.stat(name, dir_fd=fd, follow_symlinks=False)
             if not stat.S_ISREG(entry.st_mode) and not stat.S_ISDIR(entry.st_mode):
                 raise ValueError("unsafe directory entry")
-            if name.startswith(("observations.sqlite","synthetic-v4.sqlite","signed-v5.sqlite","sources.sqlite")):
+            if name.startswith(("observations.sqlite","synthetic-v4.sqlite","signed-v5.sqlite","dividend-v1.sqlite","sources.sqlite")):
                 if (not stat.S_ISREG(entry.st_mode) or entry.st_nlink != 1
                         or entry.st_uid != os.geteuid() or entry.st_mode & 0o077):
                     raise ValueError("unsafe database")
