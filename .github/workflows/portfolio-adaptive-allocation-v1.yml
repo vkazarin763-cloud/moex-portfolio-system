@@ -1,0 +1,32 @@
+name: Portfolio allocation offline
+on:
+  push:
+    branches: [research/portfolio-adaptive-allocation-v1]
+    paths: ['allocation/**','.github/workflows/portfolio-adaptive-allocation-v1.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-adaptive-allocation-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install requests==2.34.2 openpyxl==3.1.5
+      - run: |
+          set -euo pipefail
+          export PYTHONPATH="$(mktemp -d)"
+          cat > "$PYTHONPATH/sitecustomize.py" <<'PY'
+          import sys
+          def offline(event,args):
+              if event in {"socket.connect","socket.getaddrinfo","socket.sendto"}:
+                  raise RuntimeError("offline")
+          sys.addaudithook(offline)
+          PY
+          python3 -B -m portfolio_engine.tests.run_financial_offline
+          python3 -B -m unittest allocation.test_planner -v
+          for stage in start plus more withdraw partial exit watch; do
+            python3 -B -m allocation "$stage" >/dev/null
+          done
