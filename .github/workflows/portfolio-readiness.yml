@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5ce4871ac0eb8e5f0dffe7f206351c0d8e28f9c7
+          ref: db492a936ef76ebb52a47a6276cdf23c0a422b3c
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install requests openpyxl
-      - run: python -m unittest portfolio_engine.tests.test_linked_cycle portfolio_engine.tests.test_archive_replay_queue portfolio_engine.tests.test_quality_report portfolio_engine.tests.test_risk_cost_report portfolio_engine.tests.test_experimental_paper portfolio_engine.tests.test_advisory_review portfolio_engine.tests.test_groq_pacing portfolio_engine.tests.test_valuation_refresh portfolio_engine.tests.test_paper
+      - run: python -m unittest portfolio_engine.tests.test_linked_cycle portfolio_engine.tests.test_archive_replay_queue portfolio_engine.tests.test_quality_report portfolio_engine.tests.test_risk_cost_report portfolio_engine.tests.test_experimental_paper portfolio_engine.tests.test_dynamic_lots portfolio_engine.tests.test_advisory_review portfolio_engine.tests.test_groq_pacing portfolio_engine.tests.test_valuation_refresh portfolio_engine.tests.test_paper
       - id: latest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1035,7 +1035,12 @@ jobs:
               r["quote_pass"]=quote_at(quotes["quotes"].get(r["ticker"],{}),now) is not None
               if not r["quote_pass"]: r["blocked"].append("fresh_two_sided_quote_missing")
           Path("experimental-preflight.json").write_text(json.dumps(preflight,allow_nan=False))
-          book,decisions=cycle(previous["book"],preflight,quotes,selection["selection"],now)
+          from portfolio_engine.paper.lot_budget import sectors_by_issuer
+          sectors=sectors_by_issuer(load("finam-preliminary-screen.json"))
+          if previous["book"]["initial"] != "100000":
+              raise ValueError("unexpected_virtual_portfolio")
+          book,decisions=cycle(previous["book"],preflight,quotes,selection["selection"],now,sectors=sectors)
+          print("PAPER SIZING",book["sizing"],"sector coverage",sum(bool(p.get("sector")) for p in book["positions"].values()),len(book["positions"]))
           old={r["issuer_key"]:r for r in previous.get("pending_research",[])}
           pending=[]
           for r in preflight["rows"]:
@@ -1052,7 +1057,7 @@ jobs:
               at=preflight["observed_at"]) for r in old.values() if r["id"] not in current]
           p.write_text(json.dumps(dict(research_only=True,trading_enabled=False,
               pending_research=pending,cancelled_this_cycle=cancelled,
-              status="indicative_paper_pilot",capital_assumption="100000 RUB virtual",
+              status="indicative_paper_pilot",capital_assumption="100000 RUB virtual",sizing=book["sizing"],
               observed_at=now.isoformat(),book=book,paper_selection=selection,decisions=decisions,
               limitations=["not_broker_execution","qualification_unverified","short_borrow_unverified_model_13pct_apr_full_notional_reserve_stale_short_stress_1.5x","no_depth_exchange_fee_or_corporate_action_model"],
               persistent=True,storage="previous_successful_run_artifact_30_day_retention"),ensure_ascii=False,allow_nan=False))
@@ -1200,7 +1205,7 @@ jobs:
           b=d["book"]
           pnl=Decimal(str(b["equity"]))-Decimal(str(b["initial"]))
           stale=b.get("stale_marks",[])
-          message="📊 MOEX PORTFOLIO | Виртуальный\n"
+          message="📊 MOEX PORTFOLIO | Виртуальный\nНовые позиции — динамическое число лотов\n"
           message+=f"Капитал: {Decimal(str(b['equity'])):.2f} ₽\nPnL: {pnl:+.2f} ₽\nСвободные средства: {Decimal(str(b.get('available_cash',b['cash']))):.2f} ₽\n"
           longs=[t for t,p in b["positions"].items() if p["qty"]>0]
           shorts=[t for t,p in b["positions"].items() if p["qty"]<0]
