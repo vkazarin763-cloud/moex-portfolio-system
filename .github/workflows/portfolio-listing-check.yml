@@ -1,0 +1,84 @@
+name: Portfolio listing and lot reconciliation
+on:
+  push:
+    branches: [research/portfolio-dynamic-launcher-v1]
+    paths: ['.github/workflows/portfolio-listing-check.yml','.github/workflows/portfolio-readiness.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/workflows
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 1c5e04a0a3234721959d62fb5d35ae1be5ad3cf0
+          persist-credentials: false
+          path: pilot
+      - run: python3 -m pip install requests pyyaml openpyxl
+      - name: Confirm workflow pin and syntax
+        run: |
+          python3 - <<'PY'
+          import yaml, subprocess, re
+          from pathlib import Path
+          config=yaml.load(Path(".github/workflows/portfolio-readiness.yml").read_text(),Loader=yaml.BaseLoader)
+          steps=config["jobs"]["linked"]["steps"]
+          assert steps[0]["with"]["ref"]==subprocess.check_output(["git","-C","pilot","rev-parse","HEAD"],text=True).strip()
+          count=0
+          for step in steps:
+              for src in re.findall(r"python3?\s+-\s+(?:[^\n]*?)<<['\"]?PY['\"]?\n(.*?)\nPY(?:\n|$)",step.get("run",""),re.S):
+                  compile(src,"workflow","exec")
+                  count+=1
+          print("Workflow Python blocks",count)
+          assert count>=20
+          PY
+      - name: Read reference artifacts by exact ID
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir snapshots
+          for id in 18266402558 18274734841; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$id.zip"
+          done
+          unzip -p "$RUNNER_TEMP/18266402558.zip" experimental-instrument-probe.json > snapshots/broker.json
+          unzip -p "$RUNNER_TEMP/18274734841.zip" current_market_cycle.json > snapshots/market.json
+      - name: Check public TQBR and archived Finam lot sizes without broker credentials
+        working-directory: pilot
+        run: |
+          set -euo pipefail
+          bash portfolio_engine/paper/public_ca.sh
+          export REQUESTS_CA_BUNDLE="$RUNNER_TEMP/portfolio-public.pem"
+          python3 - <<'PY'
+          import json
+          from datetime import datetime,timezone
+          from pathlib import Path
+          from portfolio_engine.paper.market import checkpoint,MoexISSClient,_rows
+          from portfolio_engine.paper.listing import active,broker_listing,reconcile,matches_board
+          broker=json.loads(Path("../snapshots/broker.json").read_text())
+          market=json.loads(Path("../snapshots/market.json").read_text())
+          assert all(d["research_only"] is True and d["trading_enabled"] is False for d in (broker,market))
+          archived=checkpoint()["identity"]["instruments"]
+          at=datetime.fromisoformat(market["observed_at"])
+          assert reconcile(archived,market["sources"]["listing"],at,at)
+          print("Historical snapshot matched at original time",at.isoformat())
+          table=MoexISSClient(timeout=40)._get("engines/stock/markets/shares/boards/TQBR/securities.json",
+              {"iss.only":"securities","securities.columns":"SECID,ISIN,LISTLEVEL,BOARDID,LOTSIZE","iss.dp":"comma"})
+          rows=_rows(table,"securities")
+          now=datetime.now(timezone.utc)
+          ref=active(archived,now)
+          results=broker_listing(archived,rows,broker["rows"],now)
+          smlt=[m for m in rows if m["SECID"]=="SMLT"]
+          assert len(smlt)==1 and matches_board(ref["SMLT"],smlt[0])
+          assert "EUTR" not in ref and not any(m["SECID"]=="EUTR" for m in rows)
+          gaps=[r["ticker"] for r in results if not r["listing_observed"]]
+          print("TQBR",now.isoformat(),"SMLT",smlt[0]["LISTLEVEL"],"EUTR absent")
+          print("Reference broker rows",len(results),"mismatches",gaps)
+          assert len(results)==62 and not gaps
+          assert all(not r["execution_allowed"] and not r["nonqualified_confirmed"] for r in results)
+          PY
