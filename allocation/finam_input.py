@@ -1,6 +1,6 @@
 """Private diagnostic only. No auth, planner, delivery or dispatch from CLI."""
 import argparse
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 import json
 from pathlib import Path
@@ -65,8 +65,13 @@ def shares(field):
     return int(n)
 
 
-def rows(body, key):
-    check(set(body) == {key} and type(body[key]) is list and len(body[key]) < 100)
+def rows(body, key, issues):
+    if not body:
+        issues.add(key+"_missing")
+        return ()
+    check(set(body)=={key} and type(body[key]) is list and len(body[key])<=100)
+    if len(body[key])==100:
+        issues.add(key+"_at_cap")
     return body[key]
 
 
@@ -94,16 +99,19 @@ def normalize(raw, account, symbol, now):
     book, orders, trades, params, market = bodies
     check(book["account_id"]==params["account_id"]==account)
     check(all(type(book[k]) is str and book[k].strip() for k in ("status","type")))
-    check(type(book["cash"]) is list and book["cash"])
+    check(type(book.get("cash",[])) is list)
+    issues = set()
     cash = {}
-    for item in book["cash"]:
+    for item in book.get("cash",[]):
         code = item["currency_code"]
-        unique(cash, code)
         check(re.fullmatch("[A-Z]{3}", code) and re.fullmatch("-?[0-9]{1,16}", item["units"]))
         units, nanos = int(item["units"]), item["nanos"]
         check(type(nanos) is int and abs(nanos)<10**9 and units*nanos>=0)
-        cash[code] = Decimal(units)+Decimal(nanos)/10**9
-    check("RUB" in cash)
+        cash.setdefault(code, []).append(Decimal(units)+Decimal(nanos)/10**9)
+    if any(len(values)>1 for values in cash.values()):
+        issues.add("cash_rows_ambiguous")
+    if "RUB" not in cash:
+        issues.add("rub_missing")
     for key in ("equity","unrealized_profit"):
         if key in book:
             number(book[key])
@@ -113,8 +121,10 @@ def normalize(raw, account, symbol, now):
         if key in book:
             margins[key] = {name:number(book[key][name]) for name in names}
     reported = {}
-    check(type(book["positions"]) is list)
-    for pos in book["positions"]:
+    if "positions" not in book:
+        issues.add("positions_missing")
+    check(type(book.get("positions",[])) is list)
+    for pos in book.get("positions",[]):
         k = pos["symbol"]
         unique(reported,k)
         check(re.fullmatch("[A-Z0-9]{1,12}@MISX",k))
@@ -139,46 +149,86 @@ def normalize(raw, account, symbol, now):
     check(min(number(quote[k]) for k in ("bid_size","ask_size"))>0)
 
     journal, seen = {}, set()
-    for event in rows(orders,"orders"):
+    for event in rows(orders,"orders",issues):
         key, o = event["order_id"], event["order"]
         unique(journal,key)
         check(not event.get("sltp_order") and not o.get("legs") and o["account_id"]==account)
-        check(o["symbol"]==symbol and o["type"]=="ORDER_TYPE_LIMIT" and number(o["limit_price"])>0)
+        check(re.fullmatch("[A-Z0-9]{1,12}@MISX",o["symbol"]))
+        if o["symbol"]!=symbol:
+            issues.add("other_instrument_terms_unknown")
+        check(o["type"]=="ORDER_TYPE_LIMIT" and number(o["limit_price"])>0)
         check(o["side"] in ("SIDE_BUY","SIDE_SELL"))
         total, done, left = (shares(event[k+"_quantity"]) for k in ("initial","executed","remaining"))
-        check(total==shares(o["quantity"]) and total>0 and total%lot==0 and done<=total)
-        check(done%lot==left%lot==0)
+        check(total==shares(o["quantity"]) and total>0 and done<=total)
+        if o["symbol"]==symbol:
+            check(total%lot==done%lot==left%lot==0)
         status = event["status"]
         check({"ORDER_STATUS_NEW":done==0 and left==total,
                "ORDER_STATUS_PARTIALLY_FILLED":0<done<total and left==total-done,
                "ORDER_STATUS_FILLED":done==total and left==0,
                "ORDER_STATUS_CANCELED":done<total and left in (0,total-done)}.get(status))
         check(stamp(event["transact_at"])<=stamp(packet["reads"]["GetOrders"]["at"]))
-        journal[key] = dict(side=o["side"], status=status, executed=done, matched=0,
+        journal[key] = dict(symbol=o["symbol"],side=o["side"], status=status, executed=done, matched=0,
                             pending=0 if status=="ORDER_STATUS_CANCELED" else left,
                             limit=number(o["limit_price"]))
-    for trade in rows(trades,"trades"):
+    for trade in rows(trades,"trades",issues):
         unique(seen, trade["trade_id"])
         seen.add(trade["trade_id"])
-        check(trade["account_id"]==account and trade["symbol"]==symbol)
+        check(trade["account_id"]==account and re.fullmatch("[A-Z0-9]{1,12}@MISX",trade["symbol"]))
         check(start<=stamp(trade["timestamp"])<end)
-        item = journal[trade["order_id"]]
-        check(item["side"]==trade["side"] and trade["currency"]==trade["commission"]["currency"]=="RUB")
+        check(trade["side"] in ("SIDE_BUY","SIDE_SELL"))
+        check(trade["currency"]==trade["commission"]["currency"]=="RUB")
         price, size = number(trade["price"]), shares(trade["size"])
-        check(price>0 and size>0 and size%lot==0 and number(trade["commission"]["value"])>=0)
+        check(price>0 and size>0 and number(trade["commission"]["value"])>=0)
+        if trade["symbol"]==symbol:
+            check(size%lot==0)
+        else:
+            issues.add("other_instrument_terms_unknown")
+        key = trade["order_id"]
+        check(type(key) is str and 0<len(key)<=128)
+        if key not in journal:
+            issues.add("trade_without_order")
+            continue
+        item = journal[key]
+        check(item["symbol"]==trade["symbol"] and item["side"]==trade["side"])
         check(price<=item["limit"] if item["side"]=="SIDE_BUY" else price>=item["limit"])
         item["matched"] += size
-    check(all(x["executed"]==x["matched"] for x in journal.values()))
+        check(item["matched"]<=item["executed"])
+    if any(x["executed"]>x["matched"] for x in journal.values()):
+        issues.add("execution_window_incomplete")
+    if "trades" not in trades:
+        for item in journal.values():
+            item["matched"] = None
     return dict(cash=cash, margins=margins, reported=reported, journal=journal, lot=lot,
-                actual=None, settled_own_cash=None)
+                actual=None, settled_own_cash=None, issues=sorted(issues))
+
+
+def report_metadata(packet, head, now):
+    """Optional private GetReportInfo envelope. Never follow info.url."""
+    if "report" not in head:
+        check("report_info" not in packet)
+        return False
+    expected = head["report"]
+    check(set(expected)=={"report_id","date_begin","date_end"})
+    info = packet["report_info"]["info"]
+    check(info["account_id"]==head["account"] and info["status"]=="SUCCESS")
+    check(info["report_form"]=="REPORT_FORM_LONG")
+    check(type(info["report_id"]) is str and info["report_id"] and
+          info["report_id"]==expected["report_id"])
+    dates = info["date_range"]
+    check(all(dates[k]==expected[k] for k in ("date_begin","date_end")))
+    start, stop = (date.fromisoformat(dates[k]) for k in ("date_begin","date_end"))
+    check(0 <= (stop-start).days < 92 and stop<now.date())
+    return True
 
 
 def inspect(raw, trust, root, now):
     head = decode(trust)
-    check(set(head)=={"seq","previous","sha256","account","symbol"})
+    check(set(head)-{"report"}=={"seq","previous","sha256","account","symbol"})
     seq = head["seq"]
     check(type(seq) is int and seq>0 and head["sha256"]==digest(raw))
     result = normalize(raw, head["account"], head["symbol"], now)
+    metadata = report_metadata(decode(raw),head,now)
     stream = digest(canonical([head["account"],head["symbol"]]))
     end = stamp(decode(raw)["end"]).timestamp()
     with state.database(root,"rw") as db:
@@ -194,13 +244,23 @@ def inspect(raw, trust, root, now):
                    (seq,stream.encode(),str(end).encode(),digest(trust).encode(),digest(raw)))
         db.execute("COMMIT")
     journal = result["journal"].values()
+    def count(predicate):
+        if "orders_missing" in result["issues"]:
+            return None
+        return sum(predicate(x) for x in journal)
+
     return dict(status="BLOCKED", structure="checked", draft=False,
-                margin_sections=len(result["margins"]), currencies=len(result["cash"]),
-                reported_rows=len(result["reported"]), matched_orders=len(result["journal"]),
-                pending_orders=sum(x["pending"]>0 for x in journal),
-                partial_orders=sum(x["status"]=="ORDER_STATUS_PARTIALLY_FILLED" for x in journal),
-                cancelled_orders=sum(x["status"]=="ORDER_STATUS_CANCELED" for x in journal),
-                unknown=["settled_own_cash","actual_positions","history_coverage","account_asof",
+                report_metadata_matched=metadata, issues=result["issues"],
+                cash_rows=sum(map(len,result["cash"].values())) or None,
+                margin_sections=len(result["margins"]), currencies=len(result["cash"]) or None,
+                reported_rows=None if "positions_missing" in result["issues"] else len(result["reported"]),
+                selected_orders=count(lambda x:x["symbol"]==head["symbol"]),
+                matched_orders=None if "trades_missing" in result["issues"] else
+                    count(lambda x:x["executed"]>0 and x["matched"]==x["executed"]),
+                pending_orders=count(lambda x:x["pending"]>0),
+                partial_orders=count(lambda x:x["status"]=="ORDER_STATUS_PARTIALLY_FILLED"),
+                cancelled_orders=count(lambda x:x["status"]=="ORDER_STATUS_CANCELED"),
+                unknown=["report_contents","tariff","order_reserves","transfers","settled_own_cash","actual_positions","history_coverage","account_asof",
                          "depth_unit","session","currency_and_tick","settlement","cancellation_actor","account_status_semantics","provider_authenticity"])
 
 

@@ -59,7 +59,7 @@ class Input(unittest.TestCase):
 
     def test_mixed(self):
         r=self.read()
-        self.assertEqual(r["cash"]["RUB"],5.5)
+        self.assertEqual(r["cash"]["RUB"],[5.5])
         self.assertEqual(r["journal"]["a"]["pending"],6)
         self.assertEqual(r["reported"][SYMBOL],10)
         self.assertIsNone(r["settled_own_cash"])
@@ -70,7 +70,7 @@ class Input(unittest.TestCase):
         self.assertEqual(self.read()["journal"]["a"]["pending"],0)
 
     def test_bad(self):
-        for obj,k,val in [(self.book,"account_id","else"),(self.book,"cash",[]),
+        for obj,k,val in [(self.book,"account_id","else"),(self.book,"cash",{}),
                 (self.book,"equity",v("NaN")),(self.book["cash"][0],"nanos",-1),
                 (self.params,"account_id","other"),(self.params,"trade_lot_size","0"),
                 (self.orders["orders"][0],"remaining_quantity",v(8)),
@@ -116,6 +116,8 @@ class Input(unittest.TestCase):
         self.assertRaises(ValueError,f.inspect,raw,head(raw),self.root,later)
 
     def test_cli(self):
+        self.book["cash"]*=2
+        self.trades.clear()
         env=dict(os.environ,PYTHONPATH=str(Path.cwd())+os.pathsep+os.environ.get("PYTHONPATH",""))
         cmd=[sys.executable,"-B","-m","allocation.finam_input"]
         subprocess.run(cmd+["--init"],cwd=self.cwd,env=env,check=True)
@@ -127,6 +129,9 @@ class Input(unittest.TestCase):
             self.assertEqual(r.returncode,code)
             self.assertNotIn(ACCOUNT.encode(),r.stdout+r.stderr)
             self.assertIn(b"BLOCKED",r.stdout)
+            if code==2:
+                self.assertIn(b"cash_rows_ambiguous",r.stdout)
+                self.assertIn(b"trades_missing",r.stdout)
             self.assertFalse(r.stderr)
 
     def prepare(self, status=200):
@@ -204,3 +209,85 @@ class Input(unittest.TestCase):
         self.prepare()
         self.assertRaises(ValueError,f.capture,self.client,ACCOUNT,SYMBOL,self.root,self.cfg,"x"*64)
         self.http.request.assert_not_called()
+
+    def summary(self):
+        f.initialize(self.root)
+        raw=f.canonical(self.p)
+        r=f.inspect(raw,head(raw),self.root,self.now)
+        self.assertEqual(r["status"],"BLOCKED")
+        self.assertFalse(r["draft"])
+        return r
+
+    def test_duplicate_currency(self):
+        self.book["cash"].append(dict(currency_code="RUB",units="-2",nanos=0))
+        private=self.read()
+        self.assertEqual(private["cash"]["RUB"],[5.5,-2])
+        self.assertIsNone(private["settled_own_cash"])
+        r=self.summary()
+        self.assertEqual((r["cash_rows"],r["currencies"]),(2,1))
+        self.assertIn("cash_rows_ambiguous",r["issues"])
+
+    def test_missing_not_zero(self):
+        self.book["cash"]=[]
+        del self.book["positions"]
+        self.trades.clear()
+        self.orders.clear()
+        r=self.summary()
+        self.assertTrue({"trades_missing","orders_missing","rub_missing","positions_missing"}<=set(r["issues"]))
+        for k in ("pending_orders","cash_rows","matched_orders","reported_rows"):
+            self.assertIsNone(r[k])
+
+    def test_other_symbol(self):
+        o=self.orders["orders"][0]
+        self.orders["orders"].append(dict(o,order_id="other",
+            order=dict(o["order"],symbol="OTHER@MISX",quantity=v(3)),
+            initial_quantity=v(3),executed_quantity=v(1),remaining_quantity=v(2)))
+        self.trades["trades"].append(dict(self.trades["trades"][0],trade_id="c",
+                                          order_id="other",symbol="OTHER@MISX",size=v(1)))
+        r=self.summary()
+        self.assertEqual((r["selected_orders"],r["matched_orders"],r["pending_orders"]),(1,2,2))
+        self.assertIn("other_instrument_terms_unknown",r["issues"])
+        self.assertNotIn("OTHER",str(r))
+
+    def test_collision(self):
+        t=self.trades["trades"][0]
+        t["symbol"]="OTHER@MISX"
+        self.assertRaises(ValueError,self.read)
+        t["symbol"]=SYMBOL
+        t["size"]=v(6)
+        self.assertRaises(ValueError,self.read)
+
+    def test_short_history(self):
+        self.trades["trades"][0]["size"]=v(2)
+        r=self.summary()
+        self.assertEqual(r["matched_orders"],0)
+        self.assertIn("execution_window_incomplete",r["issues"])
+
+    def test_absent_order(self):
+        self.orders["orders"]=[]
+        self.assertIn("trade_without_order",self.summary()["issues"])
+
+    def test_limit(self):
+        t=self.trades["trades"][0]
+        self.trades["trades"]=[dict(t,trade_id=str(i),order_id="other") for i in range(100)]
+        self.assertIn("trades_at_cap",self.summary()["issues"])
+
+    def test_report_metadata(self):
+        f.initialize(self.root)
+        dates=dict(date_begin="2025-01-01",date_end="2025-01-31")
+        info=dict(report_id="mock",status="SUCCESS",report_form="REPORT_FORM_LONG",
+                  date_range=dates,account_id=ACCOUNT,url="PRIVATE_CANARY")
+        self.p["report_info"]=dict(info=info)
+        raw=f.canonical(self.p)
+        trusted=dict(f.decode(head(raw)),report=dict(dates,report_id="mock"))
+        self.assertRaises(ValueError,f.inspect,raw,head(raw),self.root,self.now)
+        for change in (dict(account_id="other"),dict(status="PENDING"),dict(report_id="other"),
+                       dict(date_range=dict(dates,date_begin="2025-01-02"))):
+            bad=f.canonical(dict(self.p,report_info=dict(info=dict(info,**change))))
+            expected=f.canonical(dict(trusted,sha256=f.digest(bad)))
+            self.assertRaises(ValueError,f.inspect,bad,expected,self.root,self.now)
+        result=f.inspect(raw,f.canonical(trusted),self.root,self.now)
+        self.assertTrue(result["report_metadata_matched"])
+        self.assertFalse(result["draft"])
+        self.assertNotIn(ACCOUNT,str(result))
+        self.assertIn("report_contents",result["unknown"])
