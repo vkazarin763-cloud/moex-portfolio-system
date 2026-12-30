@@ -6,6 +6,7 @@ import re
 from ..models import Assessment, Direction, Evidence
 from ..portfolio_manager import construct_target
 from ..fundamentals.cashflow_quality import assess, number
+from .listing import active
 from .market import checkpoint, eligible, fresh
 
 
@@ -21,6 +22,10 @@ def metric(row, name):
 
 
 def evaluate(t, issuer, q, row, now):
+    if t in {"EUTR", "SMLT"}:
+        expected = active(checkpoint()["identity"]["instruments"], now).get(t)
+        require(expected and q["isin"] == expected["isin"] and q["level"] == expected["listlevel"],
+                "current_listing_required")
     if "rolling_packet" in row:
         from ..cashflows.rolling import attach
         row = attach(row, row["rolling_packet"], now)

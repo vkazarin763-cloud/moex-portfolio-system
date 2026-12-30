@@ -7,6 +7,7 @@ import json
 
 from .book import add
 from .lot_budget import capacity
+from .listing import listing_block
 from ..execution.guardrails import deterministic_intent_id
 
 BATCH_SIZE = 4
@@ -352,6 +353,8 @@ def cycle(previous, preflight, quotes, selection, now, *, sectors=None):
         q = quote_at(qmap.get(t,{}),now)
         blockers=[]
         if not p: blockers.append("position_missing")
+        issue = listing_block(t, now, g.get("listing_level"))
+        if issue: blockers.append(issue)
         if not g.get("listing_pass"): blockers.append("listing_unconfirmed")
         if not g.get("broker_identity_pass"): blockers.append("broker_identity_unconfirmed")
         quote_blocker = fill_quote_blocker(t, q, p)
@@ -381,6 +384,8 @@ def cycle(previous, preflight, quotes, selection, now, *, sectors=None):
         if g.get("hypothesis") not in ("LONG_RESEARCH","SHORT_RESEARCH"): blockers.append("direction_missing")
         if short and g.get("short_model_pass") is not True: blockers.append("short_model_unconfirmed")
         if g.get("broker_direction_pass") is not True: blockers.append("broker_direction_unconfirmed")
+        issue = listing_block(t, now, g.get("listing_level"))
+        if issue: blockers.append(issue)
         if g.get("listing_pass") is not True: blockers.append("listing_unconfirmed")
         if g.get("paper_research_allowed") is not True: blockers.append("research_gate")
         if any(p["issuer"]==g.get("issuer_key") for p in b["positions"].values()): blockers.append("duplicate_issuer")

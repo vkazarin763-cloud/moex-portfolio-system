@@ -7,6 +7,7 @@ from pathlib import Path
 from hashlib import sha256
 from math import isfinite
 
+from .listing import active, matches_board
 from ..data.moex_iss import MoexISSClient, MoexISSError, _rows, _parse_moex_time, MOSCOW
 
 
@@ -55,7 +56,7 @@ def observe():
     client.http.mount("https://iss.moex.com/", HTTPAdapter(max_retries=Retry(
         total=2, backoff_factor=1, status_forcelist=(500, 502, 503, 504), raise_on_status=False)))
     universe = checkpoint()["identity"]["instruments"]
-    known = {i["secid"]: i for i in universe if i["boardid"] == "TQBR"}
+    known = active(universe, datetime.now(timezone.utc))
     result = {"quotes": {}, "indices": {}, "errors": {}, "live": False}
     for market in ("shares/boards/TQBR", "index"):
         try:
@@ -66,13 +67,16 @@ def observe():
                     if row["SECID"] in ("IMOEX", "MCFTR"):
                         result["indices"][row["SECID"]] = dict(price=row.get("CURRENTVALUE"), at=timestamp(row))
                 continue
-            meta = {r["SECID"]: r for r in _rows(data, "securities")}
+            securities = _rows(data, "securities")
+            meta = {r["SECID"]: r for r in securities}
+            if len(meta) != len(securities):
+                raise ValueError("ambiguous_market_row")
             for r in _rows(data, "marketdata"):
                 t = r["SECID"]
                 if t not in known or t not in meta:
                     continue
                 m = meta[t]
-                if (m.get("ISIN") != known[t]["isin"] or m.get("LISTLEVEL") != known[t]["listlevel"]
+                if (not matches_board(known[t], m)
                         or m.get("CURRENCYID") not in ("SUR", "RUB")):
                     continue
                 result["quotes"][t] = dict(bid=r.get("BID"), ask=r.get("OFFER"), lot=m.get("LOTSIZE"),

@@ -276,7 +276,9 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
     from ..cashflows.feed import reviewed_rows,packets
     if models.get("research_only") is not True or models.get("trading_enabled") is not False:
         raise ValueError("scope")
+    from ..paper.listing import active
     identity=checkpoint()["identity"]
+    current_instruments=active(identity["instruments"],now)
     cards=index(models["rows"])
     same(cards,index(identity["issuer_groups"]))
     if datetime.fromisoformat(models["observed_at"])>now:
@@ -350,6 +352,8 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
                 result["blocked"].append("financial_validation")
             if (news or {}).get("independently_reviewed") is not True:
                 result["blocked"].append("events_not_verified")
+            if t not in current_instruments:
+                result["blocked"].append("outside_current_listing")
             if not context:
                 result["blocked"].append("macro_or_listing_stale")
             if c["watch"] or c["review_fields"] or set(tickers).intersection((news or {}).get("watch",[])):
@@ -387,6 +391,8 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
         item["research"]=r
     checks=[v for r in reports.values() for v in r["instruments"].values()]
     counts=dict(issuers=len(cards),shares=len(identity["instruments"]),mapped=len(checks),
+                current_universe_size=len(current_instruments),
+                current_mapped=sum(t in current_instruments for c in cards.values() for t in c["tickers"]),
                 documents=len(state["progress"]),quarterly=sum(bool(r.get("quarters")) for r in state["index"]),
                 normalized_issuers=sum(any(d.get("normalized") for d in ds) for ds in docs.values()),
                 replayed_documents=sum(d.get("archive_status")=="reproduced" for ds in docs.values() for d in ds),
@@ -415,6 +421,7 @@ def cycle(state,models,now,*,quotes=None,verified=None,news=None,previous=None):
                                          and bool((r["analysis"]["forecast"] or {}).get("scenarios"))
                                          for r in reports.values()))
     return dict(research_only=True,trading_enabled=False,as_of=now.isoformat(),counts=counts,
+                excluded_tickers=sorted(i["secid"] for i in identity["instruments"] if i["secid"] not in current_instruments),
                 unmapped=sorted({i["secid"] for i in identity["instruments"]}-{t for c in cards.values() for t in c["tickers"]}),
                 model_as_of=models["observed_at"],market_as_of=models["market_observed_at"],
                 macro=models["macro"] if context else None,source_sha256=models["source_sha256"],
@@ -452,6 +459,7 @@ def attach_observation_context(result, market, news, now):
 def run_cycle(state_path,output,now,market_path=None):
     """Public research pass. No broker, write slots, API tokens or model calls."""
     from hashlib import sha256
+    from datetime import datetime
     from ..cashflows.reprocess import write
     root=Path("docs/portfolio/data")
     models,digest=load(str(root/"public-models.json"))
@@ -470,10 +478,14 @@ def run_cycle(state_path,output,now,market_path=None):
         for c in models["rows"]:
             m=current[c["issuer_key"]]
             c.update(watch=bool(m["news_reporting_watch"]),review_fields=m["financial_fields_to_verify"])
+        from ..paper.listing import reconcile
+        from ..paper.market import checkpoint
         sources=market["sources"]
+        listing_ok=reconcile(checkpoint()["identity"]["instruments"],sources["listing"],
+                             datetime.fromisoformat(market["observed_at"]),now)
         models.update(market_observed_at=market["observed_at"],macro=sources["macro"].get("rows",[]),
                       statuses={k:v["status"] for k,v in sources.items()},
-                      listing_reconciled=sources["listing"].get("universe_requires_reconciliation") is False)
+                      listing_reconciled=listing_ok)
         models["source_sha256"]["current_market_cycle"]=mh
     raw=Path(state_path).read_bytes()
     previous=None
