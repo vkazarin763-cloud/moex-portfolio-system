@@ -1023,7 +1023,19 @@ jobs:
           now=datetime.now(timezone.utc)
           # Quotes are collected after model inference. Recheck all timestamps at the virtual fill.
           preflight["observed_at"]=now.isoformat()
+          report=load("report.json")
+          require_paper(report)
+          try:
+              market_age=(now-datetime.fromisoformat(report["market_as_of"])).total_seconds()
+              context_ok=(0<=market_age<=86400 and bool(report.get("macro"))
+                          and report["blocks"].get("macro_or_listing_stale",0)==0)
+          except (ValueError,TypeError,KeyError,AttributeError):
+              context_ok=False
+          print("PAPER MARKET CONTEXT",report.get("market_as_of"),bool(context_ok))
           for r in preflight["rows"]:
+              if not context_ok:
+                  r["paper_research_allowed"]=False
+                  r["blocked"].append("market_context_unavailable_at_fill")
               assert r["execution_allowed"] is False and r["virtual_fill_allowed"] is False
               for field, flags in (("broker_at",("broker_identity_pass","broker_direction_pass")),("listing_at",("listing_pass",))):
                   try: fresh=0<=(now-datetime.fromisoformat(r[field])).total_seconds()<=600
