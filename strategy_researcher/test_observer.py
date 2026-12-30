@@ -1,7 +1,9 @@
 import tempfile,unittest
 from datetime import datetime,date,timedelta,timezone
 from pathlib import Path
-from .observer import Paper,cycle
+from unittest.mock import Mock
+from .finam import DataError,Finam
+from .observer import Paper,cycle,quota_ok
 from .registry import Hypothesis
 from .test_finam import dec,quote
 
@@ -16,11 +18,6 @@ class FakeClient:
             bars.append({'timestamp':d.isoformat()+'T00:00:00Z','open':dec(price),'high':dec(price+2),'low':dec(price-1),'close':dec(price+1),'volume':dec(1000)})
         return {'symbol':symbol,'bars':bars}
     def quote(self,symbol):self.calls.append('quote');return quote(symbol,self.now)
-
-from .finam import DataError,Finam
-from .observer import quota_ok
-from unittest.mock import Mock
-
 
 def usage(rows):
     return Finam.quota(Mock(_json=Mock(return_value={'quotas':rows})))
@@ -65,6 +62,13 @@ class ObserverTests(unittest.TestCase):
                 self.assertFalse(quota_ok({key:200,'MarketDataService.'+names[0]:other},method,6))
         for key in ['MarketDataService.lastquote','Other.lastQuote','MarketDataService.subscribeQuote']:
             self.assertFalse(quota_ok({key:200},'last_quote',1))
+
+    def test_duplicate_raw_no_probe(self):
+        c=FakeClient(self.t)
+        row=dict(name='MarketDataService.lastQuote',remaining=200)
+        c.quota=lambda:usage([row,row,dict(name='MarketDataService.bars',remaining=200)])
+        self.assertEqual(self.run_cycle(c,self.empty)['status'],'DATA_UNAVAILABLE')
+        self.assertEqual(c.calls,['connect'])
 
     def test_low_quota_no_fallback(self):
         c=FakeClient(self.t)
