@@ -1,0 +1,200 @@
+{
+  "id": "ras-ifrs-fy26/v1",
+  "status": "WATCH_ONLY",
+  "trade_enabled": false,
+  "entry_eligible": false,
+  "years": [
+    2026,
+    2027,
+    2028,
+    2029
+  ],
+  "min_pairs": 12,
+  "consensus_max_days": 90,
+  "rows": [
+    {
+      "issuer": "ПАО «Озон Фармацевтика»",
+      "isin": "RU000A109B25",
+      "moex": "https://www.moex.com/ru/listing/securities-cards.aspx?id=21236",
+      "known_at": "2026-12-30T03:18:05.061776+00:00",
+      "role": "parent_scope_control",
+      "ras_entity": "ПАО «Озон Фармацевтика»",
+      "scope_bridge": "UNKNOWN",
+      "coverage": "UNKNOWN",
+      "sources": [
+        {
+          "url": "https://ozonpharm.ru/investors/reports-and-results/",
+          "http": 200,
+          "sha256": "f85cebfe5fc504d680959da023f592a7036ab6643dd3e8f7adcce3f17213bc54",
+          "checked_at": "2026-12-30T03:16:53.760319+00:00"
+        }
+      ],
+      "target": {
+        "ticker": "OZPH",
+        "metric": "revenue_growth_yoy",
+        "scope": "group",
+        "currency": null,
+        "unit": "percent",
+        "start": "2026-01-01",
+        "end": "2026-12-31"
+      },
+      "release_at": null
+    },
+    {
+      "issuer": "ПАО «ХЭНДЕРСОН ФЭШН ГРУПП»",
+      "isin": "RU000A106XF2",
+      "moex": "https://www.moex.com/ru/listing/securities-cards.aspx?code=1-01-03109-G",
+      "known_at": "2026-12-30T03:18:05.061776+00:00",
+      "role": "novelty_control",
+      "ras_entity": "ООО «ТАМИ И КО»",
+      "scope_bridge": "UNKNOWN",
+      "coverage": "UNKNOWN",
+      "sources": [
+        {
+          "url": "https://ir.henderson.ru/press-releases/tpost/7a438a39d1-kompaniya-henderson-obyavlyaet-finansovi",
+          "http": 200,
+          "sha256": "4b948ec2f1fb3fe02c8861046e763c1b7e9ae08144df8aaf72063cafcbf62127",
+          "checked_at": "2026-12-30T03:16:55.639829+00:00"
+        },
+        {
+          "url": "https://ir.henderson.ru/press-releases/tpost/fbsa5usfh1-kompaniya-henderson-obyavlyaet-finansovi",
+          "http": 200,
+          "sha256": "7e973b803a41c622ba32b9f9d89845415a77ac740b0b0bc657d38898f085fb4b",
+          "checked_at": "2026-12-30T03:16:57.087384+00:00"
+        }
+      ],
+      "target": {
+        "ticker": "HNFG",
+        "metric": "revenue_growth_yoy",
+        "scope": "group",
+        "currency": null,
+        "unit": "percent",
+        "start": "2026-01-01",
+        "end": "2026-12-31"
+      },
+      "release_at": null
+    },
+    {
+      "issuer": "ПАО «Мосэнерго»",
+      "isin": "RU0008958863",
+      "moex": "https://www.moex.com/ru/listing/securities-cards.aspx?code=RU0008958863",
+      "known_at": "2026-12-30T03:18:05.061776+00:00",
+      "role": "paired_panel",
+      "ras_entity": "ПАО «Мосэнерго»",
+      "scope_bridge": "UNKNOWN",
+      "coverage": "UNKNOWN",
+      "sources": [
+        {
+          "url": "https://www.mosenergo.ru/investors/reports/",
+          "http": 403,
+          "checked_at": "2026-12-30T03:16:58.622898+00:00"
+        },
+        {
+          "url": "https://www.mosenergo.ru/investors/reports/msfo/",
+          "http": 403,
+          "checked_at": "2026-12-30T03:16:59.818768+00:00"
+        }
+      ],
+      "target": {
+        "ticker": "MSNG",
+        "metric": "revenue_growth_yoy",
+        "scope": "group",
+        "currency": null,
+        "unit": "percent",
+        "start": "2026-01-01",
+        "end": "2026-12-31"
+      },
+      "release_at": null
+    },
+    {
+      "issuer": "ПАО «Россети Волга»",
+      "isin": "RU000A0JPPN4",
+      "moex": "https://www.moex.com/ru/stocks/mrkv",
+      "known_at": "2026-12-30T03:18:05.061776+00:00",
+      "role": "paired_panel",
+      "ras_entity": "ПАО «Россети Волга»",
+      "scope_bridge": "UNKNOWN",
+      "coverage": "UNKNOWN",
+      "sources": [
+        {
+          "url": "https://www.rossetivolga.ru/ru/aktsioneram_i_investoram/raskritie_informatsii_obcshestvom_i_otchetnaya_informatsiya",
+          "http": 200,
+          "sha256": "cda6cb47cac32e28d77feeaa5e269e94b8eff0a7fd8eedf991bf1ff0833a1175",
+          "checked_at": "2026-12-30T03:17:01.534613+00:00"
+        }
+      ],
+      "target": {
+        "ticker": "MRKV",
+        "metric": "revenue_growth_yoy",
+        "scope": "group",
+        "currency": null,
+        "unit": "percent",
+        "start": "2026-01-01",
+        "end": "2026-12-31"
+      },
+      "release_at": null
+    },
+    {
+      "issuer": "ПАО «СОЛЛЕРС»",
+      "isin": "RU0006914488",
+      "moex": "https://www.moex.com/en/stocks/svav",
+      "known_at": "2026-12-30T03:18:05.061776+00:00",
+      "role": "paired_panel",
+      "ras_entity": "ПАО «СОЛЛЕРС»",
+      "scope_bridge": "UNKNOWN",
+      "coverage": "UNKNOWN",
+      "sources": [
+        {
+          "url": "https://www.sollers-auto.com/information-disclosure/reporting/",
+          "http": 200,
+          "sha256": "b7fabc9ba57cf5f4d3df8e8ba2c889d929542fb6011c92a3492e012e3365db30",
+          "checked_at": "2026-12-30T03:17:02.598999+00:00"
+        },
+        {
+          "url": "https://sollers-auto.com/investors-and-shareholders/consolidated-reporting-under-IFRS/",
+          "http": 200,
+          "sha256": "48c99a1d832519ffdedccddc04f23355b05d074b7ff0fa6050cb8f177b791325",
+          "checked_at": "2026-12-30T03:17:03.664261+00:00"
+        }
+      ],
+      "target": {
+        "ticker": "SVAV",
+        "metric": "revenue_growth_yoy",
+        "scope": "group",
+        "currency": null,
+        "unit": "percent",
+        "start": "2026-01-01",
+        "end": "2026-12-31"
+      },
+      "release_at": null
+    },
+    {
+      "issuer": "ПАО «Селигдар»",
+      "isin": "RU000A0JPR50",
+      "moex": "https://www.moex.com/en/stocks/selg",
+      "known_at": "2026-12-30T03:18:05.061776+00:00",
+      "role": "paired_panel",
+      "ras_entity": "ПАО «Селигдар»",
+      "scope_bridge": "UNKNOWN",
+      "coverage": "UNKNOWN",
+      "sources": [
+        {
+          "url": "https://seligdar.ru/investors/disclosure/reports/",
+          "http": 200,
+          "sha256": "968542e076a9420310be03747f841a3a53768722a22bcf5ad3f6c14079e803e5",
+          "checked_at": "2026-12-30T03:17:06.075806+00:00"
+        }
+      ],
+      "target": {
+        "ticker": "SELG",
+        "metric": "revenue_growth_yoy",
+        "scope": "group",
+        "currency": null,
+        "unit": "percent",
+        "start": "2026-01-01",
+        "end": "2026-12-31"
+      },
+      "release_at": null
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+name: RAS IFRS forward registration
+on:
+  push:
+    branches: [research/portfolio-ras-ifrs-forward-v1]
+    paths: ['research/expectations/ras-forward/**','tests/test_ras_forward.py','.github/workflows/ras-ifrs-forward.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-ras-ifrs-forward-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          for suite in ras_forward ozph_history expectations scorecard research_overview; do
+            python3 -B -m unittest discover -s tests -p "test_${suite}.py"
+          done
+          python3 -B -m portfolio_engine.fundamentals.research_overview overview.json
