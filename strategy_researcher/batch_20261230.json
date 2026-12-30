@@ -1,0 +1,90 @@
+[
+  {
+    "family": "composite",
+    "threshold_bp": 0,
+    "lookback": 20,
+    "hold_sessions": 1,
+    "rationale": "A large seller may demand immediate liquidity through the close. Test whether inventory unwinds after the next open following heavy volume and a weak finish without requiring a same-day recovery.",
+    "rank_feature": "volume_ratio_bp",
+    "rank_high": true,
+    "conditions": [
+      {
+        "feature": "intraday_bp",
+        "op": "lt",
+        "threshold": -200
+      },
+      {
+        "feature": "volume_ratio_bp",
+        "op": "gt",
+        "threshold": 10000
+      },
+      {
+        "feature": "close_location_bp",
+        "op": "lt",
+        "threshold": 1500
+      }
+    ]
+  },
+  {
+    "family": "composite",
+    "threshold_bp": 0,
+    "lookback": 60,
+    "hold_sessions": 10,
+    "rationale": "After sustained losses, discretionary sellers may withdraw. Test delayed normalization when both range and volume dry up below the prior median, without a breakout or rebound requirement.",
+    "rank_feature": "return_bp",
+    "rank_high": false,
+    "conditions": [
+      {
+        "feature": "return_bp",
+        "op": "lt",
+        "threshold": -1000
+      },
+      {
+        "feature": "close_median_bp",
+        "op": "lt",
+        "threshold": -300
+      },
+      {
+        "feature": "range_ratio_bp",
+        "op": "lt",
+        "threshold": -3000
+      },
+      {
+        "feature": "volume_ratio_bp",
+        "op": "lt",
+        "threshold": -3000
+      }
+    ]
+  },
+  {
+    "family": "composite",
+    "threshold_bp": 0,
+    "lookback": 20,
+    "hold_sessions": 5,
+    "rationale": "A patient buyer splitting orders may lift prices during regular trading despite unexceptional volume. Test persistence away from prior highs with no material opening jump.",
+    "rank_feature": "intraday_bp",
+    "rank_high": true,
+    "conditions": [
+      {
+        "feature": "intraday_bp",
+        "op": "gt",
+        "threshold": 100
+      },
+      {
+        "feature": "gap_bp",
+        "op": "lt",
+        "threshold": 50
+      },
+      {
+        "feature": "volume_ratio_bp",
+        "op": "lt",
+        "threshold": 0
+      },
+      {
+        "feature": "close_high_bp",
+        "op": "lt",
+        "threshold": -300
+      }
+    ]
+  }
+]
