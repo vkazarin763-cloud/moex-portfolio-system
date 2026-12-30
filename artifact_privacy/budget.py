@@ -57,6 +57,21 @@ def policy(config, trusted_pin):
     return c
 
 
+def fits(db,c,trusted_pin,route,cost,now,attempts=1):
+    """Capacity only. Never grants permission without a committed reserve."""
+    limits=c["routes"][route]
+    provider=c["provider"]
+    for rule,where,args in ((c,"pin=?",(trusted_pin,)),
+                            (limits,"pin=? AND route=?",(trusted_pin,route)),
+                            ({"calls":60,"tokens":150000},"stamp>? AND reserved>0",(now-86400,))):
+        if provider=="finam" and rule not in (c,limits):
+            continue
+        calls,tokens=db.execute("SELECT count(*),coalesce(sum(charged),0) FROM attempts WHERE "+where,args).fetchone()
+        if calls+attempts>rule["calls"] or tokens+cost>rule["tokens"]:
+            return False
+    return True
+
+
 def reserve(root, config, trusted_pin, provider, model, method, attempt, prompt, max_output):
     """Return once for a new committed slot. Any failure means do not send."""
     c=policy(config,trusted_pin)
@@ -86,15 +101,9 @@ def reserve(root, config, trusted_pin, provider, model, method, attempt, prompt,
         check(not db.execute("SELECT 1 FROM attempts WHERE pin=? AND outcome IN ('429','overrun')",
                              (trusted_pin,)).fetchone())
         check(not db.execute("SELECT 1 FROM attempts WHERE id=?",(attempt,)).fetchone())
-        for rule,where,args in ((c,"pin=?",(trusted_pin,)),
-                                (limits,"pin=? AND route=?",(trusted_pin,route)),
-                                ({"calls":60,"tokens":150000},"stamp>? AND reserved>0",(now-86400,))):
-            if provider=="finam" and rule not in (c,limits):
-                continue
-            calls,tokens=db.execute("SELECT count(*),coalesce(sum(charged),0) FROM attempts WHERE "+where,args).fetchone()
-            if calls>=rule["calls"] or tokens+cost>rule["tokens"]:
-                db.execute("COMMIT")
-                raise ValueError("budget")
+        if not fits(db,c,trusted_pin,route,cost,now):
+            db.execute("COMMIT")
+            raise ValueError("budget")
         db.execute("INSERT INTO attempts VALUES(?,?,?,?,?,?,NULL,NULL)",
                    (attempt,trusted_pin,route,now,cost,cost))
         db.execute("COMMIT")
