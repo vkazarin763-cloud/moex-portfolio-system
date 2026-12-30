@@ -1,0 +1,66 @@
+{
+  "schema": "public-historical-extract/1",
+  "ticker": "OZPH",
+  "status": "HISTORICAL_ONLY",
+  "money_unit": "RUB_bn",
+  "publication_precision": "day",
+  "consensus": {
+    "url": "https://ozonpharm.ru/news/press-releases/consensus2025/",
+    "published_day": "2025-04-21",
+    "observed": "2026-12-30T03:08:04.666232Z",
+    "original_known_at": null,
+    "html_sha256": "cbba5c966aa44c4ec1c9570023487e77d2e4ca0af5d1837445c1048be321bc9a",
+    "channel": "issuer_published_consensus",
+    "analysts": 11,
+    "independence": "issuer_statement_only",
+    "scope": "unspecified",
+    "table": {
+      "FY2024": {
+        "revenue": "25.6",
+        "ebitda": "9.6"
+      },
+      "FY2025": {
+        "revenue": "30.6",
+        "ebitda": "11.8"
+      }
+    },
+    "excluded": "inconsistent_2024_boilerplate"
+  },
+  "actuals": [
+    {
+      "url": "https://ozonpharm.ru/news/press-releases/ozon-farmacevtika-obyavlyaet-finansovye-i-operacionnye-rezultaty-2024-goda/",
+      "published_day": "2025-04-24",
+      "observed": "2026-12-30T03:08:06.466683Z",
+      "original_known_at": null,
+      "html_sha256": "dd640fc11f0728c4d540b04eeff4bbee6285aa9988a2733e2bcaf55980fc2f76",
+      "period": "FY2024",
+      "scope": "group_as_reported_2024",
+      "revenue": "25.6",
+      "adjusted_ebitda": "9.5",
+      "fcf": "1.5",
+      "net_debt_to_ebitda_x": "1.1"
+    },
+    {
+      "url": "https://ozonpharm.ru/news/press-releases/ozon-farmacevtika-obyavlyaet-finansovye-i-operacionnye-rezultaty-2025-goda/",
+      "published_day": "2026-04-15",
+      "observed": "2026-12-30T03:08:41.333161Z",
+      "original_known_at": null,
+      "html_sha256": "b5e05f1df415786d7dd03f85b7208eab3c147f6b0fc959607a953bcf3e13c82c",
+      "period": "FY2025",
+      "scope": "group_as_reported_2025",
+      "revenue": "31.6",
+      "adjusted_ebitda": "12.2",
+      "fcf": "-0.7",
+      "net_debt_to_ebitda_x": "0.8"
+    }
+  ],
+  "blocked": [
+    "consensus_perimeter_unconfirmed",
+    "ebitda_definition_unmatched",
+    "late_capture"
+  ],
+  "surprise": null,
+  "scored": false,
+  "trade_enabled": false,
+  "entry_eligible": 0
+}
