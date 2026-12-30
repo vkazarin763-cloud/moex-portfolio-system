@@ -6,6 +6,7 @@ import hashlib
 import json
 
 from .book import add
+from .lot_budget import capacity
 from ..execution.guardrails import deterministic_intent_id
 
 BATCH_SIZE = 4
@@ -230,12 +231,21 @@ def quote_at(q, now, *, max_age_seconds=120):
         pass
     return None
 
-def cycle(previous, preflight, quotes, selection, now):
-    """One-lot paper fills, signed positions; short proceeds and full short liability reserved."""
+def cycle(previous, preflight, quotes, selection, now, *, sectors=None):
+    """Pass the sector map for dynamic sizing. Legacy calls replay the one-lot pilot."""
     require_paper(preflight)
     require_paper(quotes)
     b = deepcopy(previous)
-    if D(b["initial"]) != D("100000") or any(type(p["qty"]) is not int or p["qty"]==0 for p in b["positions"].values()):
+    if b.get("sizing") and (b["sizing"] != "dynamic-v1" or sectors is None):
+        raise ValueError("sizing_policy_mismatch")
+    capital = D(b["initial"])
+    if not capital.is_finite() or capital <= 0 or (sectors is None and capital != D("100000")):
+        raise ValueError("pilot_ledger")
+    if sectors is not None:
+        b["sizing"] = "dynamic-v1"
+        for p in b["positions"].values():
+            p["sector"] = sectors.get(p["issuer"])
+    if any(type(p["qty"]) is not int or p["qty"]==0 for p in b["positions"].values()):
         raise ValueError("pilot_ledger")
     if b.get("last") and now <= datetime.fromisoformat(b["last"]):
         raise ValueError("out_of_order")
@@ -383,13 +393,35 @@ def cycle(previous, preflight, quotes, selection, now):
             continue
         bid,ask,stamp = q
         try:
+            if type(g["trade_lot_size"]) not in (str, int, D):
+                raise ValueError("lot")
             lot = D(g["trade_lot_size"])
             if not lot.is_finite() or lot<=0 or lot!=lot.to_integral_value():
                 raise ValueError("lot")
-            qty = int(lot)*(-1 if short else 1)
+            lot = int(lot)
         except (ValueError,TypeError,KeyError,ArithmeticError):
             decisions.append(dict(ticker=t,status="invalid_lot",direction=direction))
             continue
+        lots, sector = 1, g.get("sector")
+        if sectors is not None:
+            sector = sectors.get(g["issuer_key"])
+            held = b["positions"].values()
+            if not sector or any(not p.get("sector") for p in held):
+                decisions.append(dict(ticker=t,status="open_deferred",direction=direction,blockers=["sector_unknown"]))
+                continue
+            if any(p.get("mark_quality") != "execution_fresh" for p in held):
+                decisions.append(dict(ticker=t,status="open_deferred",direction=direction,blockers=["incomplete_current_nav"]))
+                continue
+            nav = D(b["cash"]) + sum(p["qty"] * D(p["mark"]) for p in held)
+            used = sum((abs(p["qty"]) * D(p["mark"]) for p in held if p["sector"] == sector), D(0))
+            lots = capacity(initial=capital, equity=nav, available=available_cash(), sector_used=used,
+                            bid=bid, ask=ask, lot=lot, short=short, short_apr=SHORT_APR,
+                            depth_shares=qmap[t].get("verified_depth_shares"))
+            if not lots:
+                decisions.append(dict(ticker=t,status="lot_exceeds_pilot_budget",direction=direction,
+                                      blockers=["no_whole_lot_within_limits"]))
+                continue
+        qty = lot * lots * (-1 if short else 1)
         price=bid if short else ask
         mark=ask if short else bid
         value=abs(qty)*price
@@ -398,9 +430,12 @@ def cycle(previous, preflight, quotes, selection, now):
             decisions.append(dict(ticker=t,status="lot_exceeds_pilot_budget",direction=direction,blockers=(["insufficient_available_cash"] if required>available_cash() else [])+(["lot_exceeds_10pct_initial"] if abs(qty)*ask>D(b["initial"])*D(".10") else [])))
             continue
         record(t,qty,price,stamp,item["reason"],item["risk"],"open",direction)
-        b["positions"][t]=dict(qty=qty,avg=str(price),issuer=g["issuer_key"],sector=g.get("sector"),
-                               mark=str(mark),mark_at=stamp,mark_fresh=True,reason=item["reason"],risk=item["risk"],
+        b["positions"][t]=dict(qty=qty,avg=str(price),issuer=g["issuer_key"],sector=sector,
+                               mark=str(mark),mark_at=stamp,mark_fresh=True,mark_quality="execution_fresh",reason=item["reason"],risk=item["risk"],
                                direction=direction,borrow_accrued="0",qualification_unverified=True,execution_allowed=False)
+        if sectors is not None:
+            b["fills"][-1].update(lots=lots, lot_size=lot, sizing="dynamic-v1",
+                                 depth_verified=qmap[t].get("verified_depth_shares") is not None)
         decisions.append(dict(ticker=t,status="indicative_open",direction=direction))
     stale=mark_positions()
     cash = D(b["cash"])
