@@ -80,7 +80,18 @@ class Finam:
     def quota(self):
         r=self._json('/v1/usage'); items=r.get('quotas')
         if not isinstance(items,list):raise DataError('quota unavailable')
-        return {q['name']:int(q['remaining']) for q in items if isinstance(q,dict) and 'name' in q and 'remaining' in q}
+        quotas={}
+        for q in items:
+            name=q.get('name') if isinstance(q,dict) else None
+            if not isinstance(name,str) or not name or name in quotas:
+                raise DataError('invalid or duplicate quota')
+            value=q.get('remaining')
+            if isinstance(value,str) and re.fullmatch(r'[0-9]{1,20}',value):
+                value=int(value)
+            if type(value) is not int or value<0:
+                raise DataError('invalid quota remaining')
+            quotas[name]=value
+        return quotas
     def bars(self,symbol,now):
         if not self.token or not SYMBOL_RE.fullmatch(symbol):raise DataError('invalid request')
         query=urllib.parse.urlencode({'timeframe':'TIME_FRAME_D','interval.start_time':(now-timedelta(days=260)).isoformat(),'interval.end_time':now.isoformat()})

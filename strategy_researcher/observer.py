@@ -35,9 +35,12 @@ def manifest():
     return json.loads(data)
 
 def quota_ok(quotas,method,needed):
-    # Existing Finam usage service uses snake-case names; unknown schema blocks.
-    candidates=[v for k,v in quotas.items() if k in ('MarketDataService.'+method,'MarketDataService.'+('LastQuote' if method=='last_quote' else 'Bars'))]
-    return len(candidates)==1 and candidates[0]>=needed+20
+    aliases={'last_quote':('last_quote','LastQuote','lastQuote'),'bars':('bars','Bars')}
+    if not isinstance(quotas,dict) or type(needed) is not int or needed<0:
+        return False
+    keys=['MarketDataService.'+name for name in aliases.get(method,())]
+    values=[quotas[key] for key in keys if key in quotas]
+    return len(values)==1 and type(values[0]) is int and values[0]>=needed+20
 
 def diagnostic(exc):
     if isinstance(exc,DataError): return str(exc)

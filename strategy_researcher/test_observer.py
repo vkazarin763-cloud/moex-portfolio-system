@@ -17,6 +17,15 @@ class FakeClient:
         return {'symbol':symbol,'bars':bars}
     def quote(self,symbol):self.calls.append('quote');return quote(symbol,self.now)
 
+from .finam import DataError,Finam
+from .observer import quota_ok
+from unittest.mock import Mock
+
+
+def usage(rows):
+    return Finam.quota(Mock(_json=Mock(return_value={'quotas':rows})))
+
+
 class ObserverTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();root=Path(self.temp.name);self.p=Paper(root/'state.db');self.cal=root/'calendar.py';self.cal.write_text("print('06:50 23:50')\n")
@@ -27,6 +36,42 @@ class ObserverTests(unittest.TestCase):
     def tearDown(self):self.temp.cleanup()
     def run_cycle(self,client,m,now=None):
         return cycle(self.p,self.day,self.window,self.prev,self.prior,str(self.cal),lambda:client,lambda:m,lambda:now or self.t)
+    def test_observed_usage(self):
+        names='bars lastQuote latestTrades orderBook subscribeBars subscribeLatestTrades subscribeOrderBook subscribeQuote'
+        rows=[dict(name='MarketDataService.'+name,remaining='200') for name in names.split()]
+        c=FakeClient(self.t)
+        c.quota=lambda:usage(rows)
+        self.assertEqual(self.run_cycle(c,self.empty)['status'],'NO_CANDIDATES_DATA_PROBE_OK')
+        self.assertEqual(c.calls,['connect','bars','quote'])
+        self.assertEqual(self.run_cycle(c,self.empty)['status'],'ALREADY_CLAIMED')
+
+    def test_raw_usage(self):
+        row=dict(name='MarketDataService.lastQuote',remaining=200)
+        for bad in [row,dict(row,remaining=0),dict(name=row['name'])]:
+            with self.assertRaises(DataError):
+                usage([row,bad])
+        for value in [False,True,None,-1,21.5,21.0,'-1','21.5','NaN','']:
+            with self.assertRaises(DataError):
+                usage([dict(row,remaining=value)])
+
+    def test_reserve_and_aliases(self):
+        for method,names in [('last_quote',['lastQuote','LastQuote','last_quote']),('bars',['bars','Bars'])]:
+            for name in names:
+                key='MarketDataService.'+name
+                self.assertTrue(quota_ok({key:26},method,6))
+                for bad in [0,25,True,26.5,'26',None,-1]:
+                    self.assertFalse(quota_ok({key:bad},method,6))
+            for other in [0,200]:
+                self.assertFalse(quota_ok({key:200,'MarketDataService.'+names[0]:other},method,6))
+        for key in ['MarketDataService.lastquote','Other.lastQuote','MarketDataService.subscribeQuote']:
+            self.assertFalse(quota_ok({key:200},'last_quote',1))
+
+    def test_low_quota_no_fallback(self):
+        c=FakeClient(self.t)
+        c.quota=lambda:{'MarketDataService.lastQuote':20,'MarketDataService.bars':200}
+        self.assertEqual(self.run_cycle(c,self.empty)['status'],'DATA_UNAVAILABLE')
+        self.assertEqual(c.calls,['connect'])
+
     def test_empty_manifest_probe_only(self):
         c=FakeClient(self.t);r=self.run_cycle(c,self.empty)
         self.assertEqual(r['status'],'NO_CANDIDATES_DATA_PROBE_OK');self.assertEqual(c.calls,['connect','bars','quote']);self.assertEqual(r['entries'],0)
