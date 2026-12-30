@@ -1,0 +1,464 @@
+{
+  "schema": 1,
+  "research_only": true,
+  "trade_enabled": false,
+  "run_id": "52667574618",
+  "commit": "6391d368126a62b38f5b8959d19f8135b42a4b96",
+  "archive_sha256": "49432023e800e050cc1467f3983e6b44349d059d5dad7d952759249bcfe30ff4",
+  "evidence_sha256": "7c1d627ecf8f5817f0206b757d9bbb7ceaea2511b74bb301157813f2f0650347",
+  "rows": [
+    {
+      "id": "b102079234fa5e1df71bccbe4249088fbe80cb00626b7f1b42e96ceb91b35f80",
+      "rules": {
+        "family": "composite",
+        "lookback": 20,
+        "threshold_bp": 0,
+        "hold_sessions": 1,
+        "rationale": "A large seller may demand immediate liquidity through the close. Test whether inventory unwinds after the next open following heavy volume and a weak finish without requiring a same-day recovery.",
+        "direction": "LONG",
+        "timeframe": "D1",
+        "conditions": [
+          {
+            "feature": "close_location_bp",
+            "op": "lt",
+            "threshold": 1500
+          },
+          {
+            "feature": "intraday_bp",
+            "op": "lt",
+            "threshold": -200
+          },
+          {
+            "feature": "volume_ratio_bp",
+            "op": "gt",
+            "threshold": 10000
+          }
+        ],
+        "rank_feature": "volume_ratio_bp",
+        "rank_high": true
+      },
+      "registered_at": "2026-12-30T03:01:51+00:00",
+      "triage": {
+        "status": "REJECTED_HISTORICAL",
+        "reasons": [
+          "below_15pct_research_hurdle",
+          "not_above_price_panel_control",
+          "drawdown_over_30pct",
+          "fails_cost_stress",
+          "unstable_calendar_slices"
+        ],
+        "eligible_for_trade": false,
+        "verified_edge": false,
+        "requires_unseen_observation": true
+      },
+      "full": [
+        {
+          "trade_count": 320,
+          "instrument_count": 26,
+          "net_return": -0.21184910039072513,
+          "cagr": -0.05964206702296926,
+          "max_drawdown": -0.26959578815240304,
+          "win_rate": 0.471875,
+          "period_start": "2023-01-19",
+          "period_end": "2026-12-03",
+          "cost_bp_each_side": 15,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        {
+          "trade_count": 320,
+          "instrument_count": 26,
+          "net_return": -0.3490319640370886,
+          "cagr": -0.10496371579453345,
+          "max_drawdown": -0.38534810241062245,
+          "win_rate": 0.4125,
+          "period_start": "2023-01-19",
+          "period_end": "2026-12-03",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        {
+          "trade_count": 320,
+          "instrument_count": 26,
+          "net_return": -0.5554676067211104,
+          "cagr": -0.1889455425674511,
+          "max_drawdown": -0.573075032665834,
+          "win_rate": 0.309375,
+          "period_start": "2023-01-19",
+          "period_end": "2026-12-03",
+          "cost_bp_each_side": 60,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        }
+      ],
+      "annual_30bp": {
+        "2023": {
+          "trade_count": 72,
+          "instrument_count": 23,
+          "net_return": 0.033336756893697084,
+          "cagr": 0.03543214887200552,
+          "max_drawdown": -0.0943801412074039,
+          "win_rate": 0.4305555555555556,
+          "period_start": "2023-01-19",
+          "period_end": "2023-12-29",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        "2024": {
+          "trade_count": 80,
+          "instrument_count": 23,
+          "net_return": -0.20815146502282278,
+          "cagr": -0.20980889509515288,
+          "max_drawdown": -0.20916127185213496,
+          "win_rate": 0.425,
+          "period_start": "2024-01-03",
+          "period_end": "2024-12-30",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        "2025": {
+          "trade_count": 65,
+          "instrument_count": 25,
+          "net_return": 0.0018700849126103147,
+          "cagr": 0.0018921219633840636,
+          "max_drawdown": -0.06266346876221451,
+          "win_rate": 0.5076923076923077,
+          "period_start": "2025-01-03",
+          "period_end": "2025-12-30",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        "2026": {
+          "trade_count": 100,
+          "instrument_count": 26,
+          "net_return": -0.19841503854117104,
+          "cagr": -0.21597474670017602,
+          "max_drawdown": -0.19841503854117104,
+          "win_rate": 0.33,
+          "period_start": "2026-01-05",
+          "period_end": "2026-12-03",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        }
+      }
+    },
+    {
+      "id": "fe019230e020b0910d90e6b24ea1b56f21eb32389dc12b5d738682bb0a66b218",
+      "rules": {
+        "family": "composite",
+        "lookback": 60,
+        "threshold_bp": 0,
+        "hold_sessions": 10,
+        "rationale": "After sustained losses, discretionary sellers may withdraw. Test delayed normalization when both range and volume dry up below the prior median, without a breakout or rebound requirement.",
+        "direction": "LONG",
+        "timeframe": "D1",
+        "conditions": [
+          {
+            "feature": "close_median_bp",
+            "op": "lt",
+            "threshold": -300
+          },
+          {
+            "feature": "range_ratio_bp",
+            "op": "lt",
+            "threshold": -3000
+          },
+          {
+            "feature": "return_bp",
+            "op": "lt",
+            "threshold": -1000
+          },
+          {
+            "feature": "volume_ratio_bp",
+            "op": "lt",
+            "threshold": -3000
+          }
+        ],
+        "rank_feature": "return_bp",
+        "rank_high": false
+      },
+      "registered_at": "2026-12-30T03:01:51+00:00",
+      "triage": {
+        "status": "REJECTED_HISTORICAL",
+        "reasons": [
+          "below_15pct_research_hurdle",
+          "not_above_price_panel_control",
+          "drawdown_over_30pct",
+          "fails_cost_stress",
+          "unstable_calendar_slices"
+        ],
+        "eligible_for_trade": false,
+        "verified_edge": false,
+        "requires_unseen_observation": true
+      },
+      "full": [
+        {
+          "trade_count": 218,
+          "instrument_count": 25,
+          "net_return": -0.2867169640667565,
+          "cagr": -0.08357671500544572,
+          "max_drawdown": -0.4649371813886095,
+          "win_rate": 0.44954128440366975,
+          "period_start": "2023-01-19",
+          "period_end": "2026-12-03",
+          "cost_bp_each_side": 15,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        {
+          "trade_count": 218,
+          "instrument_count": 25,
+          "net_return": -0.3736477545706627,
+          "cagr": -0.1138315755002427,
+          "max_drawdown": -0.5179169873106637,
+          "win_rate": 0.41743119266055045,
+          "period_start": "2023-01-19",
+          "period_end": "2026-12-03",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        {
+          "trade_count": 218,
+          "instrument_count": 25,
+          "net_return": -0.5169243416752092,
+          "cagr": -0.17133684241956193,
+          "max_drawdown": -0.6155782041932834,
+          "win_rate": 0.3853211009174312,
+          "period_start": "2023-01-19",
+          "period_end": "2026-12-03",
+          "cost_bp_each_side": 60,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        }
+      ],
+      "annual_30bp": {
+        "2023": {
+          "trade_count": 24,
+          "instrument_count": 12,
+          "net_return": -0.11613693254546575,
+          "cagr": -0.12285172583453807,
+          "max_drawdown": -0.23627194207535007,
+          "win_rate": 0.375,
+          "period_start": "2023-01-19",
+          "period_end": "2023-12-29",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        "2024": {
+          "trade_count": 75,
+          "instrument_count": 21,
+          "net_return": -0.24425060640766927,
+          "cagr": -0.24614834012399855,
+          "max_drawdown": -0.3936241971386266,
+          "win_rate": 0.4,
+          "period_start": "2024-01-03",
+          "period_end": "2024-12-30",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        "2025": {
+          "trade_count": 60,
+          "instrument_count": 20,
+          "net_return": 0.13492744094525966,
+          "cagr": 0.13661982848644993,
+          "max_drawdown": -0.17613268179423347,
+          "win_rate": 0.48333333333333334,
+          "period_start": "2025-01-03",
+          "period_end": "2025-12-30",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        "2026": {
+          "trade_count": 54,
+          "instrument_count": 19,
+          "net_return": -0.22715213425058434,
+          "cagr": -0.24684119130402915,
+          "max_drawdown": -0.3917655853947585,
+          "win_rate": 0.37037037037037035,
+          "period_start": "2026-01-05",
+          "period_end": "2026-12-03",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        }
+      }
+    },
+    {
+      "id": "269781c0df87238e94b1088b2810fdad62176d918218455d6b191eb4e85fc498",
+      "rules": {
+        "family": "composite",
+        "lookback": 20,
+        "threshold_bp": 0,
+        "hold_sessions": 5,
+        "rationale": "A patient buyer splitting orders may lift prices during regular trading despite unexceptional volume. Test persistence away from prior highs with no material opening jump.",
+        "direction": "LONG",
+        "timeframe": "D1",
+        "conditions": [
+          {
+            "feature": "close_high_bp",
+            "op": "lt",
+            "threshold": -300
+          },
+          {
+            "feature": "gap_bp",
+            "op": "lt",
+            "threshold": 50
+          },
+          {
+            "feature": "intraday_bp",
+            "op": "gt",
+            "threshold": 100
+          },
+          {
+            "feature": "volume_ratio_bp",
+            "op": "lt",
+            "threshold": 0
+          }
+        ],
+        "rank_feature": "intraday_bp",
+        "rank_high": true
+      },
+      "registered_at": "2026-12-30T03:01:51+00:00",
+      "triage": {
+        "status": "REJECTED_HISTORICAL",
+        "reasons": [
+          "below_15pct_research_hurdle",
+          "not_above_price_panel_control",
+          "drawdown_over_30pct",
+          "fails_cost_stress",
+          "unstable_calendar_slices"
+        ],
+        "eligible_for_trade": false,
+        "verified_edge": false,
+        "requires_unseen_observation": true
+      },
+      "full": [
+        {
+          "trade_count": 624,
+          "instrument_count": 26,
+          "net_return": -0.5123143200439051,
+          "cagr": -0.1693013220588495,
+          "max_drawdown": -0.6530320936287621,
+          "win_rate": 0.4342948717948718,
+          "period_start": "2023-01-19",
+          "period_end": "2026-12-03",
+          "cost_bp_each_side": 15,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        {
+          "trade_count": 624,
+          "instrument_count": 26,
+          "net_return": -0.6641499918607184,
+          "cagr": -0.24560513655445715,
+          "max_drawdown": -0.7254254769960227,
+          "win_rate": 0.3942307692307692,
+          "period_start": "2023-01-19",
+          "period_end": "2026-12-03",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        {
+          "trade_count": 624,
+          "instrument_count": 26,
+          "net_return": -0.840664082336615,
+          "cagr": -0.3777715848831886,
+          "max_drawdown": -0.8464429842424246,
+          "win_rate": 0.34615384615384615,
+          "period_start": "2023-01-19",
+          "period_end": "2026-12-03",
+          "cost_bp_each_side": 60,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        }
+      ],
+      "annual_30bp": {
+        "2023": {
+          "trade_count": 146,
+          "instrument_count": 26,
+          "net_return": 0.020879606442400833,
+          "cagr": 0.022183612351779347,
+          "max_drawdown": -0.20542296417420702,
+          "win_rate": 0.4589041095890411,
+          "period_start": "2023-01-19",
+          "period_end": "2023-12-29",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        "2024": {
+          "trade_count": 160,
+          "instrument_count": 25,
+          "net_return": -0.2857035294971795,
+          "cagr": -0.28785793438473295,
+          "max_drawdown": -0.4339624544616726,
+          "win_rate": 0.33125,
+          "period_start": "2024-01-03",
+          "period_end": "2024-12-30",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        "2025": {
+          "trade_count": 150,
+          "instrument_count": 25,
+          "net_return": -0.27365944297435807,
+          "cagr": -0.27638840077259386,
+          "max_drawdown": -0.37561562667890713,
+          "win_rate": 0.41333333333333333,
+          "period_start": "2025-01-03",
+          "period_end": "2025-12-30",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        },
+        "2026": {
+          "trade_count": 158,
+          "instrument_count": 26,
+          "net_return": -0.3233421977189276,
+          "cagr": -0.34930052485981167,
+          "max_drawdown": -0.3871007737513006,
+          "win_rate": 0.3987341772151899,
+          "period_start": "2026-01-05",
+          "period_end": "2026-12-03",
+          "cost_bp_each_side": 30,
+          "research_only": true,
+          "eligible_for_paper": false,
+          "trade_enabled": false
+        }
+      }
+    }
+  ],
+  "forward_candidates": [],
+  "run_url": "https://github.com/vkazarin763-cloud/moex-portfolio-system/actions/runs/52667574618"
+}
