@@ -1,0 +1,41 @@
+name: Portfolio source staging
+on:
+  push:
+    branches: [research/portfolio-jan4-source-handoff-v1]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  calendar_gate:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-jan4-source-handoff-v1'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: calendar-no-ledger-v1
+        run: echo 'Staging only'
+  linked:
+    needs: calendar_gate
+    if: false
+    runs-on: ubuntu-24.04
+    steps:
+      - run: exit 1
+  verify:
+    needs: [calendar_gate, linked]
+    if: always() && github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-jan4-source-handoff-v1' && needs.calendar_gate.result == 'success' && needs.linked.result == 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: 5b0d2eb970f4778ab4bac7a4254bd91bbb13c707
+          path: pinned
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /portfolio_engine/data/public_research_checkpoint_2026_12_20.json
+            /portfolio_engine/data/research_baseline_2026_12_19.json
+      - run: python3 -B portfolio_calendar/staging.py
+        env:
+          GH_TOKEN: ${{ github.token }}

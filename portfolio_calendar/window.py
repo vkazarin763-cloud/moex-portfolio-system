@@ -52,14 +52,19 @@ def inspect(run, ocr=False):
     if items:
         raise ValueError('expired or ambiguous archive')
     jobs = page(api(path+'/attempts/'+str(meta['run_attempt'])+'/jobs?per_page=100'),'jobs')
+    marker, skipped = skip_jobs(jobs, ocr)
+    if marker and skipped and meta['run_attempt']==1:
+        return None
+    raise ValueError('missing archive without proven calendar skip')
+
+
+def skip_jobs(jobs, ocr=False):
     marker = any(j['name']=='calendar_gate' and j['conclusion']=='success'
                  and any(s['name']==MARK and s['conclusion']=='success' for s in j['steps'])
                  for j in jobs)
     skipped = any(j['name']==('ocr' if ocr else 'linked') and j['conclusion']=='skipped'
                   for j in jobs)
-    if marker and skipped and meta['run_attempt']==1:
-        return None
-    raise ValueError('missing archive without proven calendar skip')
+    return marker, skipped
 
 
 def latest(restore=False, ocr=False):
