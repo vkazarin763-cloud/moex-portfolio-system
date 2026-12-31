@@ -13,6 +13,13 @@ jobs:
         with:
           persist-credentials: false
       - run: |
+          python3 -B - <<'PY'
+          from portfolio_engine.fundamentals.filing_pages import *
+          for options in [{},dict(indent=2),dict(separators=(',',':'))]:
+              for suffix in ['', '\n']:
+                  if sha256((json.dumps(ledger(),sort_keys=True,**options)+suffix).encode()).hexdigest()==REPORTED_PIN:
+                      print("MATCH",options,len(suffix))
+          PY
           sha256sum portfolio_engine/data/filing-pages-20261231.json
           python3 -B -m portfolio_engine.fundamentals.filing_pages
           python3 -B -m unittest portfolio_engine.tests.test_filing_pairs portfolio_engine.tests.test_filing_pages -v

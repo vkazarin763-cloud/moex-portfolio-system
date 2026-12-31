@@ -43,7 +43,7 @@ class Pages(unittest.TestCase):
 
     def test_mismatch(self):
         r=ledger()["rows"][0]
-        for c in [dict(pdf_sha256="0"*64),dict(unit="million USD"),dict(period_end="2025-06-30"),
+        for c in [dict(pdf_sha256="0"*64),dict(scope="standalone"),dict(comparison_end=None),dict(unit="million USD"),dict(period_end="2025-06-30"),
                   dict(metric="revenue",current="-759014"),dict(source_url="unknown")]:
             self.assertIsNone(self.check(r,c))
         self.assertIsNone(self.check(dict(r,ticker="FIXR")))

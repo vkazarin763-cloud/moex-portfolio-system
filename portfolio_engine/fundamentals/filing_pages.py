@@ -6,8 +6,9 @@ import json
 from pathlib import Path
 
 SOURCE = Path(__file__).parents[1]/"data/filing-pages-20261231.json"
-PIN = "74bdd36fb7acf48edae3d812e513d147f6623ca50d29b6d9db07aae2facd6c23"
+REPORTED_PIN = "74bdd36fb7acf48edae3d812e513d147f6623ca50d29b6d9db07aae2facd6c23"
 
+PIN = "01740a00e61981884e81f71f19d9e016330d44199d97102c9b1533a7ab704ecd"
 
 def ledger():
     raw = SOURCE.read_bytes()
@@ -36,6 +37,10 @@ def review(pair, ticker, document, cutoff):
         return None
     for fact in packet["facts"]:
         data = fact["data"]
+        for obj in (source,packet,data):
+            for field in ("scope","comparison_end","ticker"):
+                if field in obj and obj[field] != row[field]:
+                    return None
         if (data["pdf_sha256"] != row["pdf_sha256"] or data["source_url"] != row["source_url"]
                 or data["period_end"] != row["period_end"] or data["unit"] != "million RUB"):
             return None
