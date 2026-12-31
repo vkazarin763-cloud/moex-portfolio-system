@@ -141,10 +141,13 @@ def next_source_check(documents, today):
     return "review_unmatched_statement_rows"
 
 
-def coverage(queue, pairs, research, *, issuers=None, today=None):
+def coverage(queue, pairs, research, *, issuers=None, today=None, page_cutoff=None):
     from ..paper.experimental import financial_counterpoints,require_paper
     for obj in (queue,research):
         require_paper(obj)
+    if page_cutoff is not None:
+        from .filing_pages import ledger, review
+        pages = ledger()
     sources={x["issuer_key"]:x for x in research["rows"]}
     rows=[]
     for r in queue["rows"]:
@@ -174,6 +177,8 @@ def coverage(queue, pairs, research, *, issuers=None, today=None):
                          metric_gaps=m["reasons"],sector=m.get("sector"),
                          metric_checks=financial_counterpoints(m.get("metrics") or {},None),
                          execution_allowed=False,gate_pass=False))
+        if page_cutoff is not None:
+            rows[-1]["historical_review"] = review(pair,t,pages,page_cutoff)
     return dict(research_only=True,trading_enabled=False,rows=rows,
                 gaps=dict(Counter(r["next_check"] for r in rows if r["next_check"])),
                 counts=dict(Counter(r["stage"] for r in rows)),source_pairs=sum(bool(r["filing"]) for r in rows))
