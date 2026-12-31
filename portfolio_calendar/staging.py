@@ -28,3 +28,19 @@ for source,ocr in [(52931813121,False),(52932842549,True)]:
     if inspect(source,ocr)!=source:
         raise ValueError("old archive unavailable")
     print(source,"main success; one unexpired named artifact")
+
+from producer import github, unpack, reference, validate, stamp, require
+
+archives = [(18230373360,"23593b932e9cfffdca90488c6978649ecdb020441646f0b6fb61214ba295ab20"),
+            (18274734841,"0f372b66fd92c8e5304e128fb9e0ed8484915a8c86c838b62d8e2fdf25b072d8")]
+pins,groups=reference()
+for aid,digest in archives:
+    raw=github(f"actions/artifacts/{aid}/zip")
+    _,packet=unpack(raw,"sha256:"+digest)
+    print("historical ZIP matched",aid)
+    if aid==18230373360:
+        require(packet["status"]=="partial","expected partial")
+    else:
+        at=stamp("2026-12-30T20:46:02.008801Z")
+        require(validate(packet,at,pins,groups)==at and len(packet["rows"])==217,"retry")
+        print("historical ZIP limited coverage validated",len(packet["rows"]))
