@@ -11,13 +11,12 @@ import sys
 import zipfile
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from window import REPO, api, classify, page
+from window import REPO, api, classify, page, AGE, plan
 
 WF = "portfolio-research-scheduled.yml"
 PATH = ".github/workflows/"+WF
 BLOB = "8a0deac6cbf99c1ff03634535a91b3e255201172"
 CAP = 8*1024*1024
-AGE = timedelta(hours=6)
 
 
 def require(ok, code):
@@ -126,6 +125,15 @@ def validate(p, now, pins, groups):
         for key in ("linked_publications","reporting_or_operations_candidates","tagged_disclosure_watches"):
             require(type(values[key]) is int and values[key]>=0,"news counts")
     return seen
+
+
+def plan_verified(start, run, packet, **options):
+    """For already authenticated handoff inputs only; never fetch or authorize."""
+    sources=packet["sources"]
+    earliest=min(stamp(run["created_at"]),stamp(packet["observed_at"]),
+                 stamp(sources["listing"]["observed_at"]),stamp(sources["macro"]["observed_at"]),
+                 stamp(sources["news"]["end"]))
+    return plan(start,earliest,status="verified",**options)
 
 
 def handoff():

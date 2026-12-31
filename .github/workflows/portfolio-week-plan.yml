@@ -1,0 +1,17 @@
+name: Portfolio week dry plan
+on:
+  push:
+    branches: [research/portfolio-jan4-slot-plan-v1]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -I -S -B portfolio_calendar/window.py plan
+          python3 -B -m unittest discover -s portfolio_calendar -v

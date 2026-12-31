@@ -1,5 +1,5 @@
-"""One reviewed TQBR window. GitHub metadata reads only, no artifact bodies."""
-from datetime import datetime, time
+"""Reviewed TQBR windows. GitHub metadata reads only, no artifact bodies."""
+from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 import json
 import os
@@ -11,6 +11,11 @@ MSK = ZoneInfo('Europe/Moscow')
 MARK = 'calendar-no-ledger-v1'
 
 
+REGULAR = {"2027-01-04","2027-01-05","2027-01-06","2027-01-08"}
+EXTRA = {"2027-01-07","2027-01-09","2027-01-10"}
+AGE = timedelta(hours=6)
+
+
 def classify(clock):
     if clock.tzinfo is None:
         return 'UNKNOWN'
@@ -18,10 +23,52 @@ def classify(clock):
     day = local.date().isoformat()
     if '2026-12-31' <= day <= '2027-01-03':
         return 'CLOSED'
-    if day != '2027-01-04':
+    if day not in REGULAR | EXTRA:
         return 'UNKNOWN'
     # Conservative start window; avoid auctions and allow 35 minutes plus slack.
     return 'OPEN' if time(10, 5) <= local.time() < time(18, 10) else 'OUTSIDE_WINDOW'
+
+
+def plan(start, source_since=None, *, status="unknown", quota=False, claimed=()):
+    """Dry proposal only. source_since is the earliest verified clock, never download time."""
+    if start.tzinfo is None:
+        return {"reason":"UNKNOWN"}
+    start=start.astimezone(MSK)
+    day=start.date().isoformat()
+    slot=start.strftime("%H%M")
+    key=day+"/"+slot
+    out=dict(key=key, calendar=classify(start), execute=False, calls=0)
+    if start.second or start.microsecond or slot not in ("0730","1130","1630","2130"):
+        return dict(out,reason="not_planned_slot")
+    if day not in REGULAR | EXTRA:
+        return dict(out,reason=out["calendar"])
+    if slot=="2130":
+        return dict(out,key=day+"/summary",reason="duplicate" if day+"/summary" in claimed else "summary_once_or_unavailable")
+    if slot=="0730":
+        return dict(out,reason="local_reports_only")
+    prep=start-timedelta(minutes=20 if slot=="1130" else 30)
+    end=start+timedelta(minutes=40)
+    out.update(session="extra" if day in EXTRA else "regular",
+               check_at=prep.strftime("%H:%M"), through=end.strftime("%H:%M"),
+               latest_start=(start+timedelta(minutes=5)).strftime("%H:%M"))
+    if key in claimed:
+        return dict(out,reason="duplicate")
+    if status not in ("verified","missing"):
+        return dict(out,reason="untrusted_or_inflight")
+    if status=="verified":
+        if not isinstance(source_since,datetime) or source_since.tzinfo is None or source_since>prep:
+            return dict(out,reason="invalid_clock")
+        if source_since+AGE>=end:
+            return dict(out,reason="reuse_after_revalidation")
+    elif source_since is not None:
+        return dict(out,reason="invalid_clock")
+    return dict(out,reason="propose_one_refresh" if quota is True else "quota_unknown")
+
+
+def week():
+    for day in sorted(REGULAR | EXTRA):
+        for clock in ("07:30","11:30","16:30","21:30"):
+            yield plan(datetime.fromisoformat(day+"T"+clock).replace(tzinfo=MSK))
 
 
 def api(path):
@@ -96,6 +143,9 @@ def outputs(mode, clock, event_id=''):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ["plan"]:
+        print(json.dumps(list(week())))
+        sys.exit(0)
     result = outputs(sys.argv[1], datetime.now(MSK), os.getenv('EVENT_RUN',''))
     print(json.dumps(result))
     if 'GITHUB_OUTPUT' in os.environ:

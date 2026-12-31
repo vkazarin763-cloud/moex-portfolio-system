@@ -17,7 +17,7 @@ class Calendar(TestCase):
         self.check('2027-01-03T20:59:59+00:00','CLOSED')
 
     def test_scope(self):
-        self.check('2027-01-05T11:30:00+03:00','UNKNOWN')
+        self.check('2027-01-11T11:30:00+03:00','UNKNOWN')
         self.check('2027-01-04T11:30:00','UNKNOWN')
         for hour in ('07:30','10:04','18:10','21:30'):
             self.check('2027-01-04T'+hour+':00+03:00','OUTSIDE_WINDOW')
@@ -26,7 +26,7 @@ class Calendar(TestCase):
 
     def test_expired(self):
         with self.assertRaises(SystemExit):
-            w.outputs('recheck',datetime.fromisoformat('2027-01-05T11:30:00+03:00'))
+            w.outputs('recheck',datetime.fromisoformat('2027-01-11T11:30:00+03:00'))
 
     def test_jobs(self):
         root=Path('.github/workflows')
@@ -81,3 +81,51 @@ class Archive(TestCase):
                            [dict(name='linked-readiness',expired=False)]*2):
             with self.assertRaises(ValueError):
                 w.latest(restore=True)
+
+
+class Week(TestCase):
+    def test_calendar(self):
+        from collections import Counter
+        with patch.object(w,"api",side_effect=AssertionError):
+            plans=list(w.week())
+        self.assertEqual(len({x["key"] for x in plans}),28)
+        self.assertEqual(Counter(x.get("session") for x in plans),{None:14,"extra":6,"regular":8})
+        self.assertTrue(all(not x["execute"] and x["calls"]==0 for x in plans))
+        for day in range(4,11):
+            self.assertEqual(w.classify(datetime(2027,1,day,11,30,tzinfo=w.MSK)),"OPEN")
+
+    def test_pair(self):
+        from producer import plan_verified
+        morning=datetime(2027,1,4,11,30,tzinfo=w.MSK)
+        afternoon=morning+w.timedelta(hours=5)
+        prior=morning.replace(hour=5,minute=40)
+        self.assertEqual(w.plan(morning,prior,status="verified")["reason"],"quota_unknown")
+        self.assertEqual(w.plan(morning,prior,status="verified",quota=True)["reason"],"propose_one_refresh")
+        at=morning.replace(minute=10).isoformat()
+        packet=dict(observed_at=at,sources=dict(listing=dict(observed_at=at),macro=dict(observed_at=at),
+                                               news=dict(end=at)))
+        for start in (morning,afternoon):
+            result=plan_verified(start,dict(created_at=at),packet)
+            self.assertEqual(result["reason"],"reuse_after_revalidation")
+        self.assertEqual(result["through"],"17:10")
+        packet["sources"]["news"]["end"]="2027-01-04T11:09:59+03:00"
+        self.assertEqual(plan_verified(afternoon,dict(created_at=at),packet)["reason"],"quota_unknown")
+
+    def test_no_duplicates(self):
+        at=datetime(2027,1,7,16,30,tzinfo=w.MSK)
+        for label in ("failed","partial","queued","unknown"):
+            self.assertEqual(w.plan(at,status=label,quota=True)["reason"],"untrusted_or_inflight")
+        self.assertEqual(w.plan(at,at,status="verified")["reason"],"invalid_clock")
+        for hour in (16,21):
+            clock=at.replace(hour=hour)
+            self.assertEqual(w.plan(clock,claimed={w.plan(clock)["key"]})["reason"],"duplicate")
+        for h in (11,14,17):
+            self.assertEqual(w.plan(at.replace(hour=h,minute=21))["reason"],"not_planned_slot")
+
+    def test_timeouts(self):
+        workflows=Path(".github/workflows")
+        for name,minutes in [("portfolio-readiness",35),("portfolio-research-scheduled",18)]:
+            self.assertIn("timeout-minutes: "+str(minutes),(workflows/(name+".yml")).read_text())
+        for prep,h in [(11*60+10,11),(16*60,16)]:
+            self.assertLessEqual(prep+18,h*60+30)
+            self.assertEqual(h*60+35+35,h*60+30+40)
