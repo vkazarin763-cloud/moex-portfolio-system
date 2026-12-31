@@ -1,0 +1,84 @@
+name: Portfolio real-account access check (read only)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portfolio-real-account-check.yml']
+
+permissions: {}
+concurrency:
+  group: portfolio-real-account-readonly
+  cancel-in-progress: false
+
+jobs:
+  verify-broker-access:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify configured account without placing orders
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+          FINAM_ACCOUNT_ID: ${{ secrets.FINAM_ACCOUNT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.parse import quote
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          opener = build_opener(NoRedirect())
+          def call(method, path, body=None, token=None):
+              headers = {"Accept":"application/json"}
+              if token:
+                  headers["Authorization"] = "Bearer " + token
+              if body is not None:
+                  headers["Content-Type"] = "application/json"
+              req = Request("https://api.finam.ru" + path,
+                            data=None if body is None else json.dumps(body).encode(),
+                            headers=headers, method=method)
+              with opener.open(req, timeout=15) as result:
+                  value = json.load(result)
+              if not isinstance(value, dict):
+                  raise ValueError("response schema")
+              return value
+
+          stage = "configuration"
+          try:
+              secret = os.environ.get("FINAM_API_SECRET", "").strip()
+              if not secret:
+                  raise ValueError("missing secret")
+              stage = "authentication"
+              auth = call("POST", "/v1/sessions", {"secret": secret})
+              token = auth.get("token")
+              if not isinstance(token, str) or not token:
+                  raise ValueError("missing token")
+              details = call("POST", "/v1/sessions/details", {"token": token})
+              ids = details.get("account_ids")
+              if not isinstance(ids, list) or not all(isinstance(x, str) and x for x in ids):
+                  raise ValueError("account list")
+              stage = "account_selection"
+              configured = os.environ.get("FINAM_ACCOUNT_ID", "").strip()
+              account = configured or (ids[0] if len(ids) == 1 else "")
+              if not account or account not in ids:
+                  raise ValueError("account selection")
+              stage = "account_read"
+              path = "/v1/accounts/" + quote(account, safe="")
+              snapshot = call("GET", path, token=token)
+              if snapshot.get("account_id") != account:
+                  raise ValueError("account mismatch")
+              stage = "orders_read"
+              orders = call("GET", path + "/orders", token=token)
+              if not isinstance(orders.get("orders"), list):
+                  raise ValueError("order schema")
+          except Exception:
+              print("FAILED:", stage, "- no account or credential data logged")
+              sys.exit(1)
+          print("PASS: configured Finam account and order-list read access")
+          print("No account identifiers, balances, positions or orders published.")
+          print("trade_enabled=false; no order created, modified or cancelled.")
+          PY
