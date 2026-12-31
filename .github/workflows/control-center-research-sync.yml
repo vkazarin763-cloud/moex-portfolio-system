@@ -20,14 +20,14 @@ jobs:
       - name: Sync latest successful paper snapshots
         env:
           GH_TOKEN: ${{ github.token }}
-          SUPABASE_KEY: ${{ secrets.CC_RESEARCH_SYNC_KEY }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPABASE_URL: https://hbvyrznthzpstutcriuw.supabase.co
         run: |
           python - <<'PY'
           import os, json, io, zipfile, subprocess, datetime, urllib.request, urllib.parse
           key = os.environ['SUPABASE_KEY']
           if not key:
-              raise SystemExit('CC_RESEARCH_SYNC_KEY is not configured')
+              raise SystemExit('SUPABASE_SERVICE_ROLE_KEY is not configured')
           repo = os.environ['GITHUB_REPOSITORY']
           def gh(path):
               return subprocess.check_output(['gh','api',path])
