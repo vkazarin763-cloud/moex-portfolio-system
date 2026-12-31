@@ -112,6 +112,8 @@ def reserve(payload, validator):
         db.execute("INSERT OR IGNORE INTO slots VALUES(?,?)",(slot,digest(owner)))
         check(db.execute("SELECT owner FROM slots WHERE slot=?",(slot,)).fetchone()==(digest(owner),))
         key=digest(["groq/v1",slot,payload,source,validator.__module__,validator.__qualname__])
+        # No stored answer past its original TTL; keep the request tombstone.
+        db.execute("UPDATE attempts SET validated=NULL WHERE validated IS NOT NULL AND expires<=?",(now,))
         old=db.execute("SELECT expires,validated FROM attempts WHERE id=?",(key,)).fetchone()
         if old:
             check(old[1] is not None and now<old[0])
@@ -142,6 +144,9 @@ def settle(ticket,status,usage=None,validated=None):
         reserved,stamp,expires,outcome=db.execute(
             "SELECT reserved,stamp,expires,outcome FROM attempts WHERE id=?",(key,)).fetchone()
         check(outcome is None)
+        last,=db.execute("SELECT last FROM clock").fetchone()
+        check(now>=last)
+        db.execute("UPDATE clock SET last=?",(now,))
         label="429" if status==429 else "unknown"
         cached=None
         if actual is not None:

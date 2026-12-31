@@ -143,3 +143,50 @@ class Transport(TestCase):
         os.environ["PORTFOLIO_BUDGET_ROOT"]+="-missing"
         self.blocked()
         self.post.assert_not_called()
+
+    def test_overrun_latches(self):
+        self.result["usage"]=dict(prompt_tokens=5000,completion_tokens=100,total_tokens=5100)
+        self.blocked()
+        self.blocked(1)
+        with b.database(self.root) as db:
+            self.assertEqual(db.execute("SELECT charged,outcome FROM attempts").fetchone(),(5100,"overrun"))
+        self.assertEqual(self.post.call_count,1)
+
+    def test_rolling_tokens(self):
+        # Lost responses reserve the entire ceiling across four independent slots.
+        self.post.side_effect=TimeoutError()
+        for h in (0,4,9,14):
+            self.slot(h*3600)
+            with self.assertRaises(TimeoutError):
+                self.send("x"*35000)
+            self.blocked("different")
+        self.window(86400)
+        self.slot(86400)
+        self.blocked("y"*6000)
+        self.assertEqual(self.post.call_count,4)
+
+    def test_policy_and_time(self):
+        self.send()
+        self.now-=1
+        self.blocked(1)
+        self.now+=302
+        self.blocked(2)
+        self.slot(4*3600)
+        os.environ["PORTFOLIO_POLICY_SHA256"]="0"*64
+        self.blocked(3)
+        self.assertEqual(self.post.call_count,1)
+
+    def test_prompt_cache_identity(self):
+        self.send()
+        ai.call([{"evidence":0}],"groq",system="updated",validator=validate)
+        os.environ["GROQ_MODEL"]="different"
+        self.blocked()
+        self.assertEqual(self.post.call_count,2)
+
+    def test_cap_minute(self):
+        self.window(rpm=1)
+        self.send()
+        self.blocked(1)
+        self.now+=61
+        self.send(1)
+        self.assertEqual(self.post.call_count,2)
