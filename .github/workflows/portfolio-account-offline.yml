@@ -1,0 +1,34 @@
+name: Portfolio account offline
+on:
+  push:
+    branches: [research/portfolio-jan4-account-reconcile-v1]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: bdc3b11f42bab2d6204a5b3cdfb0c8809f89f88c
+          path: adaptive
+          sparse-checkout: |
+            allocation
+            portfolio_engine
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: 2517c64d4ad7d39108fbd0fb1d4f8367d4750c6e
+          path: dynamic
+          sparse-checkout: portfolio_engine/paper
+      - run: |
+          python3 -I -S -B portfolio_account/reconcile.py || test "$?" = 2
+          python3 -B -m unittest discover -s portfolio_account -v
+          cd adaptive
+          python3 -B -m unittest allocation.test_planner -v
+          python3 -B ../portfolio_account/lot_check.py
