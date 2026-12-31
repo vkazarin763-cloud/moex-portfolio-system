@@ -1,0 +1,17 @@
+name: Portfolio Groq budget offline
+on:
+  push:
+    branches: [research/portfolio-jan4-groq-budget-v1]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B -m unittest portfolio_engine.tests.test_synthesis_budget portfolio_engine.tests.test_groq_pacing -v
+          python3 -B -m unittest portfolio_engine.tests.test_experimental_paper portfolio_engine.tests.test_dynamic_lots portfolio_engine.tests.test_paper -v

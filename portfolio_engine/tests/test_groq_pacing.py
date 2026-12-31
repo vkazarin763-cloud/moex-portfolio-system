@@ -112,7 +112,9 @@ class QuotaDiagnosticTests(TestCase):
     @patch.dict("os.environ",{"GROQ_API_KEY":"test","PORTFOLIO_USAGE_FILE":""})
     @patch("portfolio_engine.fundamentals.issuer_analyst_research.requests.post")
     @patch("builtins.print")
-    def test_call_diagnostics_do_not_emit_message(self,printer,post):
+    @patch("portfolio_engine.fundamentals.synthesis_budget.reserve",return_value=(None,None,None))
+    @patch("portfolio_engine.fundamentals.synthesis_budget.settle")
+    def test_call_diagnostics_do_not_emit_message(self,settle,reserve,printer,post):
         post.return_value=self.response("Rate limit on tokens per day (TPD): Limit 200000, Used 199999, Requested 2000. SECRET_TEST")
         with self.assertRaises(ai.ProviderRateLimit) as error:
             ai.call([{"ticker":"A"}],"groq")

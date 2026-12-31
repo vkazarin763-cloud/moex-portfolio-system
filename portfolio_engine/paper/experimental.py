@@ -191,13 +191,9 @@ def select(batch, previous, *, pacer=None):
     result = dict(packet_sha256=digest, status="no_candidates", selection={"open":[],"close":[]})
     if not batch:
         return result
-    if previous.get("packet_sha256") == digest and previous.get("status") in ("completed","cached"):
-        try:
-            return {**previous, "selection":validate_selection(previous["selection"],batch),"status":"cached"}
-        except (ValueError,TypeError,KeyError):
-            pass
+    # Only the bounded transport cache includes current evidence and policy.
     errors = []
-    for provider,secret in (("groq","GROQ_API_KEY"),("gigachat","GIGACHAT_CREDENTIALS")):
+    for provider,secret in (("groq","GROQ_API_KEY"),):
         if not os.getenv(secret):
             continue
         if pacer and provider=="gigachat" and pacer.clock()+100>pacer.deadline:

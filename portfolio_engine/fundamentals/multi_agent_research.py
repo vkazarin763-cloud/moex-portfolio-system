@@ -50,36 +50,9 @@ def validate_review(obj,items):
     return obj["reviews"]
 
 def critic(items, *, structured=True, system=SYSTEM, validator=validate_review):
-    # Different provider from the observed Groq author. No retry through another provider on rejection.
-    auth=requests.post("https://ngw.devices.sberbank.ru:9443/api/v2/oauth",headers={
-        "Authorization":"Basic "+os.environ["GIGACHAT_CREDENTIALS"],"RqUID":str(uuid.uuid4())},
-        data={"scope":os.getenv("GIGACHAT_SCOPE") or "GIGACHAT_API_PERS"},timeout=25,allow_redirects=False)
-    print("CRITIC_AUTH_HTTP",auth.status_code,flush=True)
-    if auth.status_code!=200: return [],"authorization_unavailable"
-    model=os.getenv("GIGACHAT_MODEL") or "GigaChat-2"
-    schema={"type":"object","properties":{"reviews":{"type":"array","minItems":len(items),"maxItems":len(items),"items":{
-      "type":"object","properties":{"id":{"type":"string","enum":[x["id"] for x in items]},"verdict":{"type":"string","enum":["needs_evidence","reject","conditional_only"]},
-      "reason":{"type":"string"},"required_evidence":{"type":"string"}},"required":["id","verdict","reason","required_evidence"],"additionalProperties":False}}},
-      "required":["reviews"],"additionalProperties":False}
-    payload={"model":model,"temperature":0.1,"max_tokens":2200,
-      "messages":[{"role":"system","content":system},{"role":"user","content":json.dumps(items,ensure_ascii=False)}],
-      "response_format":{"type":"json_schema","strict":True,"schema":schema},"function_call":"none"}
-    if not structured: payload.pop("response_format")
-    r=requests.post("https://api.giga.chat/v1/chat/completions",headers={"Authorization":"Bearer "+auth.json()["access_token"]},json=payload,timeout=90,allow_redirects=False)
-    print("CRITIC_HTTP",r.status_code,flush=True)
-    if r.status_code!=200: return [],"provider_http_"+str(r.status_code)
-    d=r.json(); choice=d["choices"][0]
-    if choice.get("finish_reason") not in ("stop",None): return [],"incomplete_or_filtered"
-    raw=(choice["message"].get("content") or "").strip()
-    if not raw: return [],"empty_content"
-    match=re.fullmatch(r"```(?:json)?\s*(.*?)\s*```",raw,re.S|re.I)
-    if match: raw=match.group(1)
-    try:
-        parsed=json.loads(raw)
-    except json.JSONDecodeError as exc:
-        print("CRITIC_JSON_DIAGNOSTIC",json.dumps({"length":len(raw),"starts_object":raw.startswith("{"),"ends_object":raw.endswith("}"),"error_position":exc.pos}),flush=True)
-        raise
-    return validator(parsed,items),"completed"
+    # No independently budgeted free-only GigaChat route on this host.
+    return [],"authorization_unavailable"
+
 
 def main():
     u,uh=load("unified_fundamental_coverage.json")

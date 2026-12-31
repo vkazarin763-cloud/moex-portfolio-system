@@ -164,42 +164,16 @@ def validate(data,batch):
     return out
 
 def call(batch,provider,*,system=SYSTEM,validator=validate,structured=True,on_limits=None,response_schema=None):
-    groq=provider=="groq"
-    model=(os.getenv("GROQ_MODEL") or "qwen/qwen3.8-27b") if groq else (os.getenv("GIGACHAT_MODEL") or "GigaChat-2")
-    if groq:
-        token=os.environ["GROQ_API_KEY"]
-        url="https://api.groq.com/openai/v1/chat/completions"
-    else:
-        response=requests.post("https://ngw.devices.sberbank.ru:9443/api/v2/oauth",
-            headers={"Authorization":"Basic "+os.environ["GIGACHAT_CREDENTIALS"],"RqUID":str(uuid.uuid4())},
-            data={"scope":os.getenv("GIGACHAT_SCOPE") or "GIGACHAT_API_PERS"},timeout=25,allow_redirects=False)
-        if response.status_code==429: raise ProviderRateLimit()
-        if response.status_code!=200: raise ProviderFailure("OAuth HTTP "+str(response.status_code))
-        token=response.json()["access_token"]
-        url="https://api.giga.chat/v1/chat/completions"
+    from . import synthesis_budget as budget
+    if provider!="groq":
+        raise ProviderFailure("fallback disabled")
+    groq=True
+    model=os.getenv("GROQ_MODEL") or "qwen/qwen3.8-27b"
+    token=os.environ["GROQ_API_KEY"]
+    url="https://api.groq.com/openai/v1/chat/completions"
     payload={"model":model,"temperature":0.1,"max_tokens":1100,
              "messages":[{"role":"system","content":system},{"role":"user","content":json.dumps(batch,ensure_ascii=False)}]}
-    if groq:
-        payload["response_format"]={"type":"json_object"}
-    elif response_schema is not None:
-        payload["response_format"]={"type":"json_schema","strict":True,"schema":response_schema}
-    elif structured:
-        # Official GigaChat v1 structured-output contract:
-        # https://developers.sber.ru/docs/ru/gigachat/guides/structured-output
-        hypothesis_schema={"type":"object","properties":{
-            "evidence_ids":{"type":"array","minItems":2,"maxItems":4,"items":{"type":"string","enum":[x["id"] for x in batch[0]["facts"]]}},
-            "hypothesis":{"type":"string"},"check":{"type":"string"}},
-            "required":["evidence_ids","hypothesis","check"],"additionalProperties":False}
-        review_schema={"type":"object","properties":{
-            "ticker":{"type":"string","enum":[batch[0]["ticker"]]},
-            "hypotheses":{"type":"array","minItems":2,"maxItems":2,"items":hypothesis_schema}},
-            "required":["ticker","hypotheses"],"additionalProperties":False}
-        payload["response_format"]={"type":"json_schema","strict":True,
-            "schema":{"type":"object","properties":{"reviews":{"type":"array","minItems":1,"maxItems":1,"items":review_schema}},
-                      "required":["reviews"],"additionalProperties":False}}
-        payload["function_call"]="none"
-    if not groq:
-        payload["function_call"]="none"
+    payload["response_format"]={"type":"json_object"}
     if groq:
         from .groq_limits import local_budget
         usage_path=os.getenv("PORTFOLIO_USAGE_FILE")
@@ -208,10 +182,18 @@ def call(batch,provider,*,system=SYSTEM,validator=validate,structured=True,on_li
             if blocked:
                 print("GROQ LOCAL BUDGET",json.dumps({"observed_tokens":observed,"reason":blocked}))
                 raise ProviderRateLimit(blocked)
+    try:
+        ticket=budget.reserve(payload,validator)
+    except Exception:
+        raise ProviderFailure("shared budget unavailable") from None
+    if ticket[2] is not None:
+        print("SYNTHESIS_CACHE_HIT","original evidence only")
+        return validator(ticket[2],batch),model
+    # A transport exception leaves the full committed reservation outstanding.
     r=requests.post(url,headers={"Authorization":"Bearer "+token},json=payload,timeout=75,allow_redirects=False)
+    if r.status_code!=200:
+        budget.settle(ticket,r.status_code)
     print("SYNTHESIS_HTTP",provider,r.status_code)
-    if groq:
-        print("SYNTHESIS_LIMITS",json.dumps({k.lower():v for k,v in r.headers.items() if k.lower()=="retry-after" or k.lower().startswith("x-ratelimit-")}))
     if groq and on_limits is not None:
         on_limits(r.status_code,r.headers)
     if r.status_code==429:
@@ -231,7 +213,12 @@ def call(batch,provider,*,system=SYSTEM,validator=validate,structured=True,on_li
         raise ProviderModeration()
     if r.status_code!=200: raise ProviderFailure("Chat HTTP "+str(r.status_code))
     d=r.json()
-    usage=d.get("usage") or {}
+    if d.get("model")!=model or not isinstance(d.get("usage"),dict):
+        raise ProviderFailure("unconfirmed model or usage")
+    usage=d["usage"]
+    if not all(type(usage.get(k)) is int and usage[k]>0 for k in
+               ("prompt_tokens","completion_tokens","total_tokens")):
+        raise ProviderFailure("unknown usage")
     print("SYNTHESIS_USAGE",provider,json.dumps(pick(usage,("prompt_tokens","completion_tokens","total_tokens"))))
     # Record reported usage even if subsequent JSON validation fails.
     usage_path=os.getenv("PORTFOLIO_USAGE_FILE")
@@ -255,10 +242,12 @@ def call(batch,provider,*,system=SYSTEM,validator=validate,structured=True,on_li
         print("SYNTHESIS_JSON_DIAGNOSTIC",provider,json.dumps({"length":len(raw),"starts_object":raw.startswith("{"),"ends_object":raw.endswith("}"),"error_position":exc.pos,"finish_reason":reason}))
         raise
     try:
-        return validator(parsed,batch),model
-    except ValueError as exc:
-        print("SYNTHESIS_VALIDATION",provider,str(exc))
-        raise
+        result=validator(parsed,batch)
+    except ValueError:
+        raise ProviderFailure("validation rejected") from None
+    if not budget.settle(ticket,200,usage,parsed):
+        raise ProviderFailure("unverified usage or expired response")
+    return result,model
 
 def main():
     source=Path("refresh/issuer_information_refresh.json").read_bytes()
