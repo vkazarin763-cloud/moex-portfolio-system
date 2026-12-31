@@ -24,6 +24,10 @@ class Manual(TestCase):
     def call(self,*args):
         return subprocess.check_output(self.args(*args),text=True)
 
+    def test_isolated_import(self):
+        subprocess.run([sys.executable,"-I","-S","-B","-c",
+            "import runpy; p=runpy.run_path('manual_draft/preview.py'); p['load']()"],check=True)
+
     def test_default(self):
         result=subprocess.run(self.cmd,capture_output=True,text=True)
         self.assertEqual(result.returncode,2)
