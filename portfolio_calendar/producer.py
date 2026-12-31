@@ -133,6 +133,7 @@ def handoff():
     require(classify(now)=="OPEN","calendar")
     r,a=newest(now)
     raw=github(f"actions/artifacts/{a['id']}/zip")
+    require(len(raw)==a["size_in_bytes"],"archive size")
     body,p=unpack(raw,a["digest"])
     pins,groups=reference()
     require(newest(datetime.now(timezone.utc))==(r,a),"changed during download")

@@ -44,3 +44,15 @@ for aid,digest in archives:
         at=stamp("2026-12-30T20:46:02.008801Z")
         require(validate(packet,at,pins,groups)==at and len(packet["rows"])==217,"retry")
         print("historical ZIP limited coverage validated",len(packet["rows"]))
+
+from producer import newest, datetime, timezone, PATH, BLOB
+import json
+require(json.loads(github("contents/"+PATH+"?ref=main"))["sha"]==BLOB,"producer drift")
+try:
+    newest(datetime.now(timezone.utc))
+except ValueError as exc:
+    if str(exc) not in ("latest","run time","artifact count","artifact"):
+        raise
+    print("metadata diagnostic blocked:",str(exc))
+else:
+    print("metadata only; not a validated payload")
