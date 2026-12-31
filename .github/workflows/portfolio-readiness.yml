@@ -15,13 +15,47 @@ permissions:
   contents: read
   actions: read
 jobs:
-  linked:
+  calendar_gate:
     if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    outputs:
+      ready: ${{ steps.window.outputs.ready }}
+      prior: ${{ steps.history.outputs.prior }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: portfolio_calendar
+          persist-credentials: false
+      - id: window
+        run: python3 -I -S -B portfolio_calendar/window.py clock
+      - name: calendar-no-ledger-v1
+        if: steps.window.outputs.ready == 'no'
+        run: echo 'Calendar skip. No new ledger or delivery.'
+      - id: history
+        if: steps.window.outputs.ready == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -S -B portfolio_calendar/window.py restore
+  linked:
+    needs: calendar_gate
+    if: needs.calendar_gate.outputs.ready == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
       PORTFOLIO_USAGE_FILE: portfolio-usage-events.jsonl
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: clock-check
+          sparse-checkout: portfolio_calendar
+          persist-credentials: false
+      - run: python3 -I -S -B clock-check/portfolio_calendar/window.py recheck
       - uses: actions/checkout@v4
         with:
           ref: 2517c64d4ad7d39108fbd0fb1d4f8367d4750c6e
@@ -209,7 +243,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          id=$(gh run list -w portfolio-readiness.yml -b main -s success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          id="${{ needs.calendar_gate.outputs.prior }}"
           if [[ -z "$id" ]]; then echo "No successful paper ledger; stop rather than restore an old seed" >&2; exit 1; fi
           [[ "$id" =~ ^[0-9]+$ ]]
           gh run download "$id" -n linked-readiness -D previous-paper
