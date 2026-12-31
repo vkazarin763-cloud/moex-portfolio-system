@@ -162,8 +162,15 @@ def select_batches(rows, previous, *, budget_seconds=300, paced=False):
                 result["deferred_tickers"].extend(r["ticker"] for r in batch)
                 continue
             decision=select(batch,cached.get(digest,{}),pacer=pacer) if pacer else select(batch,cached.get(digest,{}))
-            result["batches"].append(decision)
             result["errors"].extend(decision.get("errors",[]))
+            # The provider explicitly says one packet cannot fit a minute's token
+            # limit. Split by issuer without dropping evidence or retrying it unchanged.
+            if decision.get("groq_rejection")=="request_too_large" and decision["status"]=="unavailable" and len(batch)>1:
+                midpoint=len(batch)//2
+                queue.appendleft(batch[midpoint:])
+                queue.appendleft(batch[:midpoint])
+                continue
+            result["batches"].append(decision)
             if decision["status"] not in ("completed","cached"):
                 result["deferred_tickers"].extend(r["ticker"] for r in batch)
                 continue
@@ -211,7 +218,15 @@ def select(batch, previous, *, pacer=None):
                 errors.append([provider,"moderation_or_policy_rejection"])
                 return {**result,"status":"unavailable","errors":errors}
             except ai.ProviderRateLimit as exc:
-                errors.append([provider,type(exc).__name__])
+                errors.append([provider,type(exc).__name__,exc.reason])
+                if provider=="groq":
+                    result["groq_rejection"]=exc.reason
+                    if pacer:
+                        pacer.reject(exc.reason,exc.retry_in)
+                    if exc.reason=="request_too_large":
+                        return {**result,"status":"unavailable","errors":errors}
+                    if pacer and pacer.blocked_reason:
+                        break
                 if attempt+1<attempts:
                     continue
                 break

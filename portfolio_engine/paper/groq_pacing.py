@@ -27,8 +27,12 @@ class GroqPacer:
         self.waited=0
         self.requests=0
         self.rate_limits=0
+        self.blocked_reason=None
+        self.consecutive_unknown=0
 
     def before(self):
+        if self.blocked_reason:
+            return False
         delay=max(0,self.not_before-self.clock())
         # Leave room for the HTTP timeout; do not sleep beyond the analysis budget.
         if self.clock()+delay+75>self.deadline:
@@ -60,9 +64,28 @@ class GroqPacer:
             self.not_before=max(self.not_before,now+(token_reset if token_reset is not None else 60)+1)
         if requests_left is not None and requests_left<=0:
             self.not_before=max(self.not_before,now+(request_reset if request_reset is not None else 60)+1)
+        if status==200:
+            self.consecutive_unknown=0
         if status==429:
             self.rate_limits+=1
             self.not_before=max(self.not_before,now+max(2,retry or 0,token_reset or 0)+1)
 
+    def reject(self,reason,retry_in=None):
+        if reason in ("TPD","RPD","local_daily_budget","provider_daily_limit_this_run","local_accounting_unavailable"):
+            self.blocked_reason=reason
+            return
+        if reason=="request_too_large":
+            return
+        retry=seconds(retry_in)
+        if retry is not None:
+            self.not_before=max(self.not_before,self.clock()+retry+1)
+        if reason=="unknown":
+            self.consecutive_unknown+=1
+            if self.consecutive_unknown>=3:
+                self.blocked_reason="repeated_unknown_429"
+        else:
+            self.consecutive_unknown=0
+
     def summary(self):
-        return dict(requests=self.requests,rate_limits=self.rate_limits,wait_seconds=round(self.waited,2))
+        return dict(requests=self.requests,rate_limits=self.rate_limits,wait_seconds=round(self.waited,2),
+                    blocked_reason=self.blocked_reason)

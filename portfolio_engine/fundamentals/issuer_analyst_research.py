@@ -44,7 +44,11 @@ SYSTEM="""Ты аналитик финансовой отчётности. Вх�
 Русский язык, кратко, не более 260 символов в hypothesis и 180 в check. Без иных полей."""
 
 class ProviderModeration(Exception): pass
-class ProviderRateLimit(Exception): pass
+class ProviderRateLimit(Exception):
+    def __init__(self,reason="unknown",retry_in=None):
+        super().__init__(reason)
+        self.reason=reason
+        self.retry_in=retry_in
 class ProviderFailure(Exception): pass
 
 def pick(obj, fields):
@@ -196,13 +200,32 @@ def call(batch,provider,*,system=SYSTEM,validator=validate,structured=True,on_li
         payload["function_call"]="none"
     if not groq:
         payload["function_call"]="none"
+    if groq:
+        from .groq_limits import local_budget
+        usage_path=os.getenv("PORTFOLIO_USAGE_FILE")
+        if usage_path:
+            observed,blocked=local_budget(usage_path)
+            if blocked:
+                print("GROQ LOCAL BUDGET",json.dumps({"observed_tokens":observed,"reason":blocked}))
+                raise ProviderRateLimit(blocked)
     r=requests.post(url,headers={"Authorization":"Bearer "+token},json=payload,timeout=75,allow_redirects=False)
     print("SYNTHESIS_HTTP",provider,r.status_code)
     if groq:
         print("SYNTHESIS_LIMITS",json.dumps({k.lower():v for k,v in r.headers.items() if k.lower()=="retry-after" or k.lower().startswith("x-ratelimit-")}))
     if groq and on_limits is not None:
         on_limits(r.status_code,r.headers)
-    if r.status_code==429: raise ProviderRateLimit()
+    if r.status_code==429:
+        if groq:
+            from .groq_limits import quota_diagnostic,remember_daily_limit
+            diagnostic=quota_diagnostic(r)
+            diagnostic.update(model=model,batch_size=len(batch),
+                              prompt_chars=sum(len(m["content"]) for m in payload["messages"]),
+                              prompt_utf8_bytes=sum(len(m["content"].encode("utf-8")) for m in payload["messages"]),
+                              max_output_tokens=payload["max_tokens"])
+            print("GROQ 429 DIAGNOSTIC",json.dumps(diagnostic))
+            remember_daily_limit(os.getenv("PORTFOLIO_USAGE_FILE"),diagnostic["reason"])
+            raise ProviderRateLimit(diagnostic["reason"],diagnostic["retry_in"])
+        raise ProviderRateLimit()
     if r.status_code in (400,403):
         # Do not route a potentially moderated or policy-rejected request elsewhere.
         raise ProviderModeration()
