@@ -14,6 +14,11 @@ PIN = "bdc3b11f42bab2d6204a5b3cdfb0c8809f89f88c"
 STRATEGY = "adaptive-test-v1"
 
 
+def offline(event, args):
+    if event.startswith("socket."):
+        raise PermissionError("offline only")
+
+
 def load():
     root = Path(__file__).resolve().parents[1] / "adaptive"
     def git(*args):
@@ -22,6 +27,7 @@ def load():
     if (git("rev-parse","HEAD") != PIN or git("status","--porcelain","--ignored","--untracked-files=all",
                                                "--","allocation","portfolio_engine")):
         raise ValueError("untrusted checkout")
+    sys.addaudithook(offline)
     sys.path.insert(0,str(root))
     from allocation import planner
     from allocation import __main__ as demo

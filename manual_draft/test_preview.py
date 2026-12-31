@@ -15,7 +15,7 @@ class Manual(TestCase):
 
     def setUp(self):
         self.root=Path(self.enterContext(tempfile.TemporaryDirectory()))/"journal"
-        self.cmd=[sys.executable,"-I","-S","-B",p.__file__]
+        self.cmd=[sys.executable,"-I","-B",p.__file__]
         self.assertIn("INITIALIZED",self.call("init"))
 
     def args(self,*args):
@@ -25,8 +25,13 @@ class Manual(TestCase):
         return subprocess.check_output(self.args(*args),text=True)
 
     def test_isolated_import(self):
-        subprocess.run([sys.executable,"-I","-S","-B","-c",
+        subprocess.run([sys.executable,"-I","-B","-c",
             "import runpy; p=runpy.run_path('manual_draft/preview.py'); p['load']()"],check=True)
+
+    def test_offline(self):
+        import socket
+        with self.assertRaises(PermissionError):
+            socket.socket()
 
     def test_default(self):
         result=subprocess.run(self.cmd,capture_output=True,text=True)

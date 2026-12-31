@@ -6,13 +6,13 @@
 публичные артефакты журнал или вывод. Без --test даже при наличии ключей
 результат BLOCKED, код 2. Нет чтения реального счёта.
 
-    python3 -I -S -B manual_draft/preview.py
+    python3 -I -B manual_draft/preview.py
     umask 077
     d=$(mktemp -d)/demo
-    python3 -I -S -B manual_draft/preview.py --test "$d" init
-    python3 -I -S -B manual_draft/preview.py --test "$d" start 1 1130
-    python3 -I -S -B manual_draft/preview.py --test "$d" plus 2 1630
-    python3 -I -S -B manual_draft/preview.py --test "$d" pause
+    python3 -I -B manual_draft/preview.py --test "$d" init
+    python3 -I -B manual_draft/preview.py --test "$d" start 1 1130
+    python3 -I -B manual_draft/preview.py --test "$d" plus 2 1630
+    python3 -I -B manual_draft/preview.py --test "$d" pause
 
 Для независимой репетиции SELL новый каталог, init, затем exit 1 1630.
 Сценарии альтернативные. TEST, fixture-A и одна политика. Номер слота
@@ -35,3 +35,5 @@ BEGIN IMMEDIATE и FULL по образцу artifact_privacy/state.py b24e906e.
 доверенной ревизии, привязки владельца, подтверждённых остатков и бумаг,
 полноты заявок, квитанции кандидата и реальных часов торгов. Не подключать
 к cron, Telegram, paper-книге или брокеру. Запросов нет, бюджет не расходуется.
+
+Нужен установленный requests для косвенного импорта движка. Аудит Python блокирует socket-события до импорта. Это не системная песочница.
