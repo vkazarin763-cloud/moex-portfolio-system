@@ -6,9 +6,8 @@ import json
 from pathlib import Path
 
 SOURCE = Path(__file__).parents[1]/"data/filing-pages-20261231.json"
-REPORTED_PIN = "74bdd36fb7acf48edae3d812e513d147f6623ca50d29b6d9db07aae2facd6c23"
+PIN = "74bdd36fb7acf48edae3d812e513d147f6623ca50d29b6d9db07aae2facd6c23"
 
-PIN = "01740a00e61981884e81f71f19d9e016330d44199d97102c9b1533a7ab704ecd"
 
 def ledger():
     raw = SOURCE.read_bytes()

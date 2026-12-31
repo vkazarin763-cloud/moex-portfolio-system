@@ -48,3 +48,12 @@ class Pages(unittest.TestCase):
             self.assertIsNone(self.check(r,c))
         self.assertIsNone(self.check(dict(r,ticker="FIXR")))
         self.assertIsNone(self.check(r,year=2026))
+
+    def test_public_values(self):
+        rows={r["ticker"]:r for r in ledger()["rows"]}
+        self.assertEqual(rows["YDEX"]["metrics"][1]["name"],"net_income_attributable")
+        self.assertEqual(rows["MRKP"]["metrics"][0]["prior"],76143987)
+        self.assertEqual(rows["PLZL"]["metrics"][1]["change_pct"],"-64.50")
+        self.assertEqual(rows["FIXR"]["metrics"][1]["current"],2729)
+        self.assertIsNone(self.check(rows["HNFG"],dict(metric="revenue",current="11203599")))
+        self.assertTrue(self.check(rows["HNFG"],dict(metric="revenue",current="11203.599",prior="10814.084")))
