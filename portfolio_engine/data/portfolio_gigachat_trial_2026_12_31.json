@@ -1,0 +1,22 @@
+{
+  "research_only": true,
+  "trading_enabled": false,
+  "execution_allowed": false,
+  "gate_pass": false,
+  "provider": "gigachat",
+  "model": "GigaChat-2",
+  "source_run": 52839477523,
+  "issuer": "PHOR",
+  "result": {
+    "verdict": "supported",
+    "reason": "Изменение выручки и операционной прибыли позволяет предположить влияние операционного рычага или изменений себестоимости, однако для окончательного вывода необходимо дополнительное раскрытие информации о структуре затрат.",
+    "check": "структура затрат"
+  },
+  "run_id": 52889867989,
+  "reviewed_at": "2026-12-31T02:55:22+00:00",
+  "source_author_sha256": "7ccf84b5ad99cb67392d5beffe898a341e644e1c2368f937b5e7d8cc3deb5913",
+  "primary_provider": "groq",
+  "hypothesis_index": 0,
+  "usage_tokens": 371,
+  "scope": "Проверена только первая гипотеза о динамике операционной прибыли. Причина изменения требует разбивки затрат."
+}
