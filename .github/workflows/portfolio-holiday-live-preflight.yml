@@ -41,7 +41,15 @@ jobs:
               assert len(a)==1 and a[0]['id']==aid and a[0]['name']==name and not a[0]['expired']
               print(wf,rid,r['run_attempt'],name,aid,'unexpired')
           for status in ['queued','in_progress','waiting','pending','requested']:
-              assert s.api('runs?branch=main&status='+status+'&per_page=1')['total_count']==0,status
+              page=s.api('runs?branch=main&status='+status+'&per_page=100')
+              rows=page['workflow_runs']
+              print(status,page['total_count'],len(rows),[(r['id'],r['status']) for r in rows[:5]])
+              assert len(rows)<100
+              for r in rows:
+                  full=s.api('runs/'+str(r['id']))
+                  assert full['status']=='completed' or full['head_branch']!='main',r['id']
+          recent=s.api('runs?branch=main&per_page=100')['workflow_runs']
+          assert recent and all(r['status']=='completed' for r in recent)
           sha=subprocess.check_output(['gh','api','repos/'+s.REPO+'/commits/main','--jq','.sha'],text=True).strip()
           day=datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Moscow')).date().isoformat()
           assert sha=='7562a4e6fb431131e87be0259da00d30b01436c2' and '2026-12-31'<=day<='2027-01-03'
