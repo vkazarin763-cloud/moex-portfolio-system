@@ -68,9 +68,10 @@ class Source(TestCase):
                 import diagnostic as d
                 dt.now.return_value=p.stamp("2027-01-04T08:30:00Z")
                 with patch.object(d,"unique",return_value=True):
-                    out=d.current(dt.now.return_value,5)
+                    out=d.current(dt.now.return_value,5,{("x","TEST"):"missing_comparable_filing"})
                     self.assertEqual(out["status"],"limited_research_only")
                     self.assertEqual(out["groups"],1)
+                    self.assertEqual(out["watch_queue"]["recheck_filings"],1)
                 self.assertFalse(Path("market").exists())
             finally:
                 os.chdir(cwd)

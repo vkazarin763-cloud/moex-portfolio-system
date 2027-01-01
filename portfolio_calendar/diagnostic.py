@@ -66,7 +66,7 @@ def read(pin,names):
         return result
 
 
-def evidence():
+def evidence(watch):
     pre,coverage=read(PINS[0],["experimental-preflight.json","analyst-coverage.json"])
     origin,ocr=read(PINS[1],["portfolio-source-run.txt","held-valuation-research.json"])
     p.require(origin==PINS[0][0] and ocr["summary"]["verified_valuations"]==0,"history")
@@ -77,6 +77,7 @@ def evidence():
     filings={key(r):r for r in coverage["rows"]}
     p.require(len(filings)==len(coverage["rows"]) and len(set(map(key,rows)))==len(rows),"identity")
     long=[r for r in rows if r["hypothesis"]=="LONG_RESEARCH"]
+    watch.update({key(r):filings[key(r)]["stage"] for r in long})
     counts=Counter(filings[key(r)]["stage"] for r in long)
     reasons=("news_snapshot_not_clear","analyst_missing","independent_direction_review_pending",
              "broker_direction_unconfirmed","listing_identity_or_level_unconfirmed",
@@ -88,7 +89,26 @@ def evidence():
                 blockers={s:sum(s in r["blocked"] for r in rows) for s in reasons},verified_values=0)
 
 
-def current(now,run_id):
+def queue(watch,rows,news):
+    by_key={r["issuer_key"]:r["tickers"] for r in rows}
+    checks=Counter()
+    for (issuer,ticker),stage in watch.items():
+        if ticker not in by_key.get(issuer,()):
+            checks["identity_unmatched"]+=1
+            continue
+        checks["matched_watch"]+=1
+        if stage=="missing_comparable_filing":
+            checks["recheck_filings"]+=1
+        if ticker not in news:
+            checks["news_uncovered"]+=1
+        elif news[ticker]["linked_publications"]:
+            checks["review_publications"]+=1
+        else:
+            checks["zero_publications_not_clearance"]+=1
+    return dict(checks)
+
+
+def current(now,run_id,watch):
     if w.classify(now)!="OPEN":
         return dict(status=w.classify(now))
     if not slot(now):
@@ -111,15 +131,16 @@ def current(now,run_id):
     news=packet["sources"]["news"]["coverage"]
     return dict(status="limited_research_only",run=r["id"],attempt=r["run_attempt"],
                 artifact=a["id"],digest=a["digest"],through=through.isoformat(),
-                groups=len(rows),news_review=sum(x["linked_publications"]>0 for x in news.values()),
+                watch_queue=queue(watch,rows,news),groups=len(rows),news_review=sum(x["linked_publications"]>0 for x in news.values()),
                 financial_inputs_unchanged=sum(x["financial_inputs_changed"] is False for x in rows))
 
 
 def main():
     report=dict(admissions=0,ai_calls=0,drafts=0,ledger="untouched",
                 independent_review="unverified",provider_refresh="disabled_quota_unverified")
+    watch={}
     try:
-        report["historical_only"]=evidence()
+        report["historical_only"]=evidence(watch)
     except Exception:
         report["history"]="missing_or_mismatched"
         print(json.dumps(report))
@@ -128,7 +149,7 @@ def main():
         report["status"]="historical_only"
     elif sys.argv[1:]==["slot"]:
         try:
-            report.update(current(datetime.now(w.MSK),int(os.environ["GITHUB_RUN_ID"])))
+            report.update(current(datetime.now(w.MSK),int(os.environ["GITHUB_RUN_ID"]),watch))
         except Exception:
             report["status"]="metadata_or_source_unavailable"
     else:
