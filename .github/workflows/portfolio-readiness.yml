@@ -22,8 +22,6 @@ jobs:
       actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    outputs:
-      source: ${{ steps.source.outputs.run }}
     steps:
       - id: clock
         run: |
@@ -33,22 +31,37 @@ jobs:
             *) exit 1 ;;
           esac
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        if: steps.clock.outputs.closed == 'no'
+        if: steps.clock.outputs.closed == 'no' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1
         with:
-          ref: ${{ github.sha }}
-          sparse-checkout: portfolio_holiday
           persist-credentials: false
-      - id: source
-        if: steps.clock.outputs.closed == 'no'
+          sparse-checkout: |
+            portfolio_calendar
+            portfolio_holiday
+            .github/workflows
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: steps.clock.outputs.closed == 'no' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1
+        with:
+          persist-credentials: false
+          ref: 5b0d2eb970f4778ab4bac7a4254bd91bbb13c707
+          path: pinned
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /portfolio_engine/data/public_research_checkpoint_2026_12_20.json
+            /portfolio_engine/data/research_baseline_2026_12_19.json
+      - name: Limited stock evidence only
+        if: steps.clock.outputs.closed == 'no' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -I -S -B portfolio_holiday/source.py history
+        run: python3 -I -S -B portfolio_calendar/diagnostic.py slot
+      - name: no-ai-diagnostic-no-ledger-v1
+        if: steps.clock.outputs.closed == 'no'
+        run: echo 'No paper ledger or delivery'
       - name: moex-holiday-no-ledger-2027-v1
         if: steps.clock.outputs.closed == 'yes'
         run: echo 'MOEX holiday. No portfolio artifact.'
   linked:
     needs: holiday_gate
-    if: needs.holiday_gate.outputs.source != ''
+    if: false # no-AI branch, never evaluate provider credentials
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:

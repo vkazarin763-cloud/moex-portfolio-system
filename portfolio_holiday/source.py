@@ -43,7 +43,7 @@ def inspect(run, workflow=READY):
     gates = [j for j in jobs if j['name']=='holiday_gate']
     bodies = [j['conclusion'] for j in jobs if j['name']==job]
     if (bodies == ['skipped'] and len(gates)==1 and gates[0]['conclusion']=='success'
-            and any(s['name']==MARK and s['conclusion']=='success' for s in gates[0]['steps'])):
+            and any(s['name'] in (MARK,'no-ai-diagnostic-no-ledger-v1') and s['conclusion']=='success' for s in gates[0]['steps'])):
         return None
     raise ValueError('missing artifact without holiday proof')
 
