@@ -1,0 +1,29 @@
+name: Single news quota observation
+on:
+  push:
+    branches: [research/portfolio-jan4-finam-news-budget-v1]
+    paths: ['.github/workflows/portfolio-news-quota-once.yml']
+permissions:
+  contents: read
+jobs:
+  usage:
+    if: >-
+      github.repository == 'vkazarin763-cloud/moex-portfolio-system' &&
+      github.ref == 'refs/heads/research/portfolio-jan4-finam-news-budget-v1' &&
+      github.event_name == 'push' && github.run_attempt == 1 &&
+      github.event.before == '14b05118948eb42e8ea543e5bf98a45618bd5804' &&
+      !github.event.forced && !github.event.deleted && !github.event.created
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 14b05118948eb42e8ea543e5bf98a45618bd5804
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /portfolio_calendar/news_quota.py
+      - run: test "$(git rev-parse HEAD)" = 14b05118948eb42e8ea543e5bf98a45618bd5804
+      - name: Read quota once
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
+        run: python3 -I -S -B portfolio_calendar/news_quota.py
