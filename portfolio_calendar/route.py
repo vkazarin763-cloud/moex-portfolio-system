@@ -120,6 +120,12 @@ def run(action,env,clock):
                 end=clock()
                 require(d.slot(end)==d.slot(now),"late")
                 report.update(d.current(end,int(env["GITHUB_RUN_ID"]),watch))
+                if env.get("PUBLIC_INDEX")=="v1":
+                    import public_refresh
+                    try:
+                        report["supplement"]=public_refresh.receive(clock())
+                    except Exception:
+                        report["supplement"]={"status":"unavailable","news":"unavailable"}
     print(json.dumps(report,sort_keys=True))
     return 0
 

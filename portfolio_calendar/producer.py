@@ -41,14 +41,14 @@ def github(path):
                                    timeout=30,stderr=subprocess.DEVNULL)
 
 
-def select(runs, now, *, inspect_old=False):
+def select(runs, now, *, inspect_old=False, path=PATH):
     rows=runs["workflow_runs"]
     require(0 < len(rows) == min(100,runs["total_count"]), "run page")
     numbers=[r["run_number"] for r in rows]
     require(all(type(i) is int and i>0 for i in numbers) and
             numbers==sorted(set(numbers),reverse=True),"order")
     r=rows[0]
-    require(type(r["id"]) is int and r["id"]>0 and r["path"]==PATH and
+    require(type(r["id"]) is int and r["id"]>0 and r["path"]==path and
             r["repository"]["full_name"]==r["head_repository"]["full_name"]==REPO and
             r["head_branch"]=="main" and re.fullmatch("[0-9a-f]{40}",r["head_sha"]) and
             r["event"] in ("schedule","workflow_dispatch","push"),"origin")
@@ -58,8 +58,8 @@ def select(runs, now, *, inspect_old=False):
     return r
 
 
-def artifact(run, listing):
-    items=[a for a in page(listing,"artifacts") if a["name"]=="current-market-cycle"]
+def artifact(run, listing, name="current-market-cycle"):
+    items=[a for a in page(listing,"artifacts") if a["name"]==name]
     require(len(items)==1,"artifact count")
     a=items[0]
     require(type(a["id"]) is int and a["id"]>0 and a["expired"] is False and

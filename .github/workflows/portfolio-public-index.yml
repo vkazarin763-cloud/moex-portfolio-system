@@ -1,0 +1,47 @@
+name: Portfolio public indexes only
+on:
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: portfolio-public-index-only
+  cancel-in-progress: false
+jobs:
+  indexes:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && vars.PORTFOLIO_PUBLIC_INDEX == 'v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            portfolio_calendar
+            portfolio_holiday
+            .github/workflows
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: 5b0d2eb970f4778ab4bac7a4254bd91bbb13c707
+          path: pinned
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /portfolio_engine/data/public_research_checkpoint_2026_12_20.json
+            /portfolio_engine/data/research_baseline_2026_12_19.json
+            /portfolio_engine/data/issuer_disclosure_inventory.py
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -S -B portfolio_calendar/public_refresh.py prepare
+      - if: steps.plan.outputs.start != ''
+        env:
+          START: ${{ steps.plan.outputs.start }}
+        run: timeout 360 /usr/bin/python3 -I -B portfolio_calendar/public_refresh.py collect
+      - if: steps.plan.outputs.start != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-index-only
+          path: indexes.json
+          retention-days: 2
+          if-no-files-found: error
