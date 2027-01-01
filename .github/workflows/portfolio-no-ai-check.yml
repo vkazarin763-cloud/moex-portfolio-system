@@ -1,13 +1,14 @@
 name: Portfolio stock diagnostics
 on:
   push:
-    branches: [research/portfolio-jan4-producer-refresh-v1]
+    paths-ignore: ['.github/workflows/portfolio-news-quota-once.yml']
+    branches: [research/portfolio-jan4-finam-news-budget-v1]
 permissions:
   contents: read
   actions: read
 jobs:
   verify:
-    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-jan4-producer-refresh-v1'
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-jan4-finam-news-budget-v1'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
