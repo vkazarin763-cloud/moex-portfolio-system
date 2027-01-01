@@ -129,3 +129,50 @@ class Shared(unittest.TestCase):
                         self.db.execute("SELECT portfolio_budget.apply_charge('x','','','','','',1,1,1)")
             finally:
                 self.db.execute("RESET ROLE")
+
+    def test_daily_two_slots(self):
+        # Imported charges from another slot, counted in the Moscow day.
+        other=digest("earlier")
+        self.db.execute("INSERT INTO portfolio_budget.slots(id,starts) VALUES (%s,%s)",
+                        (other,self.now-18000))
+        self.db.execute("INSERT INTO portfolio_budget.attempts VALUES (%s,%s,%s,0,74999,74999,'ok')",
+                        (digest("earlier-request"),other,self.now))
+        self.assertFalse(pg.execute(self.c,"reserve",2))
+        self.assertTrue(pg.execute(self.c,"reserve",1))
+        self.assertFalse(pg.execute(replace(self.c,request=digest("more")),"reserve",1))
+
+    def test_minute_and_settle_once(self):
+        self.db.execute("UPDATE portfolio_budget.policy SET tpm=2000")
+        self.assertTrue(pg.execute(self.c,"reserve",2000))
+        second=replace(self.c,request=digest("second"))
+        self.assertFalse(pg.execute(second,"reserve",1))
+        self.assertTrue(pg.execute(self.c,"ok",1500))
+        self.assertFalse(pg.execute(self.c,"ok",1))
+        self.assertFalse(pg.execute(second,"reserve",501))
+        self.assertTrue(pg.execute(second,"reserve",500))
+
+    def test_overrun(self):
+        self.assertTrue(pg.execute(self.c,"reserve",100))
+        self.assertFalse(pg.execute(self.c,"ok",101))
+        self.assertEqual(self.db.execute("SELECT outcome,charged FROM portfolio_budget.attempts").fetchone(),
+                         ("overrun",101))
+        self.assertFalse(pg.execute(replace(self.c,request=digest("new")),"reserve",1))
+
+    def test_no_local_fallback(self):
+        for mode in ("","local","typo"):
+            with patch.dict(os.environ,{"GITHUB_ACTIONS":"true","PORTFOLIO_BUDGET_BACKEND":mode}):
+                with self.assertRaises(ai.ProviderFailure):
+                    self.call()
+        self.post.assert_not_called()
+
+    def test_lost_reservation_receipt(self):
+        actual=pg.execute
+        def lost(*args):
+            self.assertTrue(actual(*args))
+            raise TimeoutError()
+        with patch.object(pg,"execute",side_effect=lost):
+            with self.assertRaises(ai.ProviderFailure):
+                self.call()
+        with self.assertRaises(ai.ProviderFailure):
+            self.call()
+        self.post.assert_not_called()
