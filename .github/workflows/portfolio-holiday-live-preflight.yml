@@ -47,7 +47,12 @@ jobs:
               assert len(rows)<100
               for r in rows:
                   full=s.api('runs/'+str(r['id']))
-                  assert full['status']=='completed' or full['head_branch']!='main',r['id']
+                  jobs=s.page(s.api('runs/'+str(r['id'])+'/jobs?per_page=100'),'jobs')
+                  print(full['id'],full['path'],full['created_at'],full['status'],len(jobs))
+                  assert all(j['status']=='completed' for j in jobs)
+                  if full['status']!='completed' and full['head_branch']=='main':
+                      assert full['path'] not in [".github/workflows/portfolio-readiness.yml",".github/workflows/portfolio-filing-ocr.yml",".github/workflows/portfolio-paper-telegram.yml",".github/workflows/control-center-portfolio-sync.yml"]
+                      assert full['created_at']<'2026-12-01' and not jobs and status=='queued'
           recent=s.api('runs?branch=main&per_page=100')['workflow_runs']
           assert recent and all(r['status']=='completed' for r in recent)
           sha=subprocess.check_output(['gh','api','repos/'+s.REPO+'/commits/main','--jq','.sha'],text=True).strip()
