@@ -12,7 +12,7 @@ concurrency:
   group: portfolio-paper-telegram-v1
   cancel-in-progress: false
 jobs:
-  notify:
+  holiday_gate:
     if: >-
       github.repository == 'vkazarin763-cloud/moex-portfolio-system' &&
       github.event_name == 'workflow_run' && github.ref == 'refs/heads/main' &&
@@ -25,6 +25,30 @@ jobs:
       github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.conclusion == 'success' &&
       contains(fromJSON('["schedule","push","workflow_dispatch"]'), github.event.workflow_run.event)
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      source: ${{ steps.source.outputs.run }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: portfolio_holiday
+          persist-credentials: false
+      - id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_RUN: ${{ github.event.workflow_run.id }}
+        run: python3 -I -S -B portfolio_holiday/source.py current
+      - name: moex-holiday-no-ledger-2027-v1
+        if: steps.source.outputs.run == ''
+        run: echo 'MOEX holiday. No portfolio artifact.'
+  notify:
+    needs: holiday_gate
+    if: needs.holiday_gate.outputs.source != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:

@@ -12,8 +12,38 @@ permissions:
   contents: read
   actions: read
 jobs:
-  ocr:
+  holiday_gate:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main')
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      source: ${{ steps.source.outputs.run }}
+      prior: ${{ steps.prior.outputs.run }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: portfolio_holiday
+          persist-credentials: false
+      - id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_RUN: ${{ github.event.workflow_run.id }}
+        run: python3 -I -S -B portfolio_holiday/source.py current
+      - name: moex-holiday-no-ledger-2027-v1
+        if: steps.source.outputs.run == ''
+        run: echo 'MOEX holiday. No portfolio artifact.'
+      - id: prior
+        if: steps.source.outputs.run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -S -B portfolio_holiday/source.py ocr-history
+  ocr:
+    needs: holiday_gate
+    if: needs.holiday_gate.outputs.source != ''
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -56,19 +86,8 @@ jobs:
             portfolio-shared-raw-v2-${{ hashFiles('financial-state/progress.json', 'portfolio_engine/fundamentals/*catalog*.json') }}-
             portfolio-shared-raw-v2-
             portfolio-shared-raw-v1-
-      - name: Choose only successful main portfolio snapshot
-        id: source
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN: ${{ github.event.workflow_run.id }}
-        run: |
-          id="$SOURCE_RUN"
-          if [ -z "$id" ]; then
-            id=$(gh run list -w portfolio-readiness.yml -b main -s success --limit 1 --json databaseId --jq '.[0].databaseId')
-          fi
-          [[ "$id" =~ ^[0-9]+$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq 'select(.conclusion=="success" and .head_branch=="main" and .name=="Portfolio readiness")|.head_branch' | grep -qx main
-          echo "run=$id" >> "$GITHUB_OUTPUT"
+      - id: source
+        run: echo "run=${{ needs.holiday_gate.outputs.source }}" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           name: linked-readiness
@@ -433,7 +452,7 @@ jobs:
           # A lost cache is not proof of no earlier dispatch. Recover the last
           # successful diagnostic artifact where possible.
           if [ ! -f research-dispatch-results/previous.json ]; then
-            prior=$(gh run list --repo "${{ github.repository }}" --workflow portfolio-filing-ocr.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
+            prior="${{ needs.holiday_gate.outputs.prior }}"
             if [[ "$prior" =~ ^[0-9]+$ ]]; then
               mkdir -p dispatch-recovery
               if gh run download "$prior" --repo "${{ github.repository }}" --name portfolio-filing-diagnostics --dir dispatch-recovery && [ -f dispatch-recovery/portfolio-research-dispatch.json ]; then
