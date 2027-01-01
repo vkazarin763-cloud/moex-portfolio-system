@@ -37,6 +37,7 @@ jobs:
         if: steps.source.outputs.run == ''
         run: echo 'MOEX holiday. No portfolio artifact.'
       - id: prior
+        continue-on-error: true # only the optional cache recovery depends on this
         if: steps.source.outputs.run != ''
         env:
           GH_TOKEN: ${{ github.token }}
@@ -459,6 +460,7 @@ jobs:
                 cp dispatch-recovery/portfolio-research-dispatch.json research-dispatch-results/previous.json
               fi
             fi
+            test -s research-dispatch-results/previous.json || exit 1
           fi
           args=()
           if [ -f grid-regional-history.json ]; then args+=(--grid grid-regional-history.json); fi

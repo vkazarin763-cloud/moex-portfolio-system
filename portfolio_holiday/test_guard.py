@@ -115,3 +115,25 @@ class Resolve(TestCase):
             self.items=rows
             with self.assertRaises(ValueError):
                 s.resolve('history')
+
+    def test_optional_recovery(self):
+        ocr=(ROOT/s.OCR).read_text()
+        self.assertIn('id: prior\n        continue-on-error: true',ocr)
+        self.assertIn('test -s research-dispatch-results/previous.json || exit 1',ocr)
+
+    def test_cli_marker(self):
+        with TemporaryDirectory() as root:
+            stub=Path(root)/'gh'
+            stub.write_text("""#!/bin/sh
+case "$2" in
+  */artifacts*) echo '{"total_count":0,"artifacts":[]}' ;;
+  */jobs*) echo '{"total_count":2,"jobs":[{"name":"holiday_gate","conclusion":"success","steps":[{"name":"moex-holiday-no-ledger-2027-v1","conclusion":"success"}]},{"name":"linked","conclusion":"skipped"}]}' ;;
+  */runs/7) echo '{"id":7,"path":".github/workflows/portfolio-readiness.yml","head_repository":{"full_name":"vkazarin763-cloud/moex-portfolio-system"},"head_branch":"main","status":"completed","conclusion":"success","run_attempt":1}' ;;
+  *) exit 1 ;;
+esac
+""")
+            stub.chmod(0o700)
+            out=Path(root)/'output'
+            subprocess.run(['python3','-I','-S','-B','portfolio_holiday/source.py','current'],
+                           env=dict(PATH=root+':/usr/bin',GITHUB_OUTPUT=str(out),EVENT_RUN='7'),check=True)
+            self.assertEqual(out.read_text(),'run=\n')
