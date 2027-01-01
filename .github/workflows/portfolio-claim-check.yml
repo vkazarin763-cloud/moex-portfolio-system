@@ -1,0 +1,89 @@
+name: One isolated evening claim test
+on:
+  push:
+    branches: [research/portfolio-jan4-cutover-verification-v1]
+    paths: ['.github/workflows/portfolio-claim-check.yml']
+permissions: {}
+jobs:
+  claim_check:
+    if: >-
+      github.repository == 'vkazarin763-cloud/moex-portfolio-system' &&
+      github.ref == 'refs/heads/research/portfolio-jan4-cutover-verification-v1' &&
+      github.event_name == 'push' && github.run_attempt == 1 &&
+      github.event.before == '41bc4af5e1bf5d4f9731beb4ca4eb6ede30db4f6' &&
+      !github.event.forced && !github.event.created && !github.event.deleted
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Race synthetic creates in a fresh orphan tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I -S -B - <<'PY'
+          import base64, json, os, ssl
+          from concurrent.futures import ThreadPoolExecutor
+          from http.client import HTTPSConnection
+          from threading import Barrier
+          sandbox="research/portfolio-evening-state-proof-v1"
+          empty="state/portfolio-evening-v1"
+          marker="proof/competing-test.txt"
+          content=base64.b64encode(b"synthetic only\n").decode()
+
+          def api(method,path,body=None):
+              conn=HTTPSConnection("api.github.com",timeout=15,context=ssl.create_default_context())
+              try:
+                  conn.request(method,"/repos/vkazarin763-cloud/moex-portfolio-system/"+path,
+                      None if body is None else json.dumps(body),
+                      {"Authorization":"Bearer "+os.environ["GH_TOKEN"],"User-Agent":"Portfolio-state-check",
+                       "Content-Type":"application/json","Accept":"application/vnd.github+json"})
+                  with conn.getresponse() as response:
+                      return response.status,json.loads(response.read(1000000))
+              finally:
+                  conn.close()
+
+          def create(path,body):
+              status,obj=api("POST","git/"+path,body)
+              assert status==201,(path,status)
+              return obj
+
+          def seed(branch):
+              ref="heads/"+branch
+              assert branch in (sandbox,empty)
+              code,_=api("GET","git/ref/"+ref)
+              if code==200 and branch==empty:
+                  print("existing state untouched")
+                  return None
+              assert code==404,(branch,code)
+              tree=create("trees",dict(tree=[dict(path="README.md",mode="100644",type="blob",
+                          content="Inert state root. No workflows or financial records.\n")]))
+              commit=create("commits",dict(message="Initialize inert notification state",tree=tree["sha"],parents=[]))
+              assert commit["parents"]==[]
+              obj=create("refs",dict(ref="refs/"+ref,sha=commit["sha"]))
+              assert obj["object"]["sha"]==commit["sha"]
+              print("SEEDED",branch,commit["sha"])
+              return commit["sha"]
+
+          root=seed(sandbox)
+          barrier=Barrier(2)
+          def compete(i):
+              body=dict(branch=sandbox,message="Synthetic create "+str(i),content=content)
+              barrier.wait(timeout=10)
+              return api("PUT","contents/"+marker,body)[0]
+          with ThreadPoolExecutor(max_workers=2) as pool:
+              codes=sorted(pool.map(compete,[1,2]))
+          print("RACE",codes)
+          assert codes in ([201,409],[201,422])
+          status,entry=api("GET","contents/"+marker+"?ref="+sandbox)
+          assert status==200 and entry["content"].strip()==content
+          status,head=api("GET","git/ref/heads/"+sandbox)
+          assert status==200
+          status,commit=api("GET","git/commits/"+head["object"]["sha"])
+          assert status==200 and [p["sha"] for p in commit["parents"]]==[root]
+          status,tree=api("GET","git/trees/"+commit["tree"]["sha"]+"?recursive=1")
+          assert status==200 and not tree["truncated"]
+          assert sorted(x["path"] for x in tree["tree"] if x["type"]=="blob")==["README.md",marker]
+          print("SINGLE CHILD",commit["sha"])
+          seed(empty)
+          PY
