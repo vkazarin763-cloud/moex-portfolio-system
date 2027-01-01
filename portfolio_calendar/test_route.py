@@ -39,3 +39,26 @@ class Router(TestCase):
     def test_disabled(self):
         with patch.object(r,"restore",side_effect=AssertionError):
             self.assertEqual(r.run("slot",{},lambda:r.datetime(2027,1,4,11,30,tzinfo=r.MSK)),0)
+
+    def test_create_only(self):
+        with patch.object(r.subprocess,"check_output",return_value=b'{"content":{"path":"summary/2027-01-04.txt","type":"file"}}') as request:
+            self.assertTrue(r.reserve("2027-01-04"))
+            payload=r.json.loads(request.call_args.kwargs["input"])
+            self.assertNotIn("sha",payload)
+            self.assertEqual(payload["branch"],"state/portfolio-evening-v1")
+            self.assertNotIn("main",request.call_args.args[0])
+
+    def test_open_entry(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        clock=lambda:r.datetime(2027,1,4,16,30,tzinfo=r.MSK)
+        env=dict(GITHUB_EVENT_NAME="workflow_dispatch",ROUTER="external-v1",GITHUB_RUN_ID="2")
+        with patch.object(r,"restore",return_value=dict(book=dict(positions={}),observed_at="TEST")),patch.object(r.d,"evidence",return_value={}),patch.object(r.d,"unique",return_value=True),patch.object(r.d.p,"verified",side_effect=ValueError("latest")),patch.object(r,"reserve",side_effect=AssertionError),patch.object(r.notify,"send",side_effect=AssertionError),redirect_stdout(StringIO()) as out:
+            self.assertEqual(r.run("slot",env,clock),0)
+            self.assertEqual(r.json.loads(out.getvalue())["status"],"latest")
+
+    def test_claim_timeout(self):
+        with patch.object(r.subprocess,"check_output",side_effect=TimeoutError) as request:
+            with self.assertRaises(TimeoutError):
+                r.reserve("2027-01-04")
+            request.assert_called_once()

@@ -65,7 +65,8 @@ def reserve(day):
                  content=base64.b64encode(b"claimed\n").decode())
     data=subprocess.check_output(["gh","api","--method","PUT",path,"--input","-"],
                                  input=json.dumps(payload).encode(),stderr=subprocess.DEVNULL,timeout=15)
-    return json.loads(data)["content"]["path"]==f"summary/{day}.txt"
+    content=json.loads(data)["content"]
+    return content["path"]==f"summary/{day}.txt" and content["type"]=="file"
 
 
 def output(line):
@@ -94,13 +95,16 @@ def run(action,env,clock):
             return int(result!="delivered")
         require(status=="evening","slot")
         text=render(restore())
+        after=clock()
+        require(after.date()==now.date() and route(after,mode,event,cron)=="evening","late")
         require(reserve(day),"claimed")
         with os.fdopen(os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),"w") as dst:
             json.dump(dict(day=day,run=env["GITHUB_RUN_ID"],mode=mode,cron=cron,text=text),dst)
         output("claimed=yes")
         return 0
     require(action in ("slot","history"),"mode")
-    report=dict(status=status,ledger="untouched",ai_calls=0,admissions=0,drafts=0)
+    report=dict(status=status,ledger="untouched",ai_calls=0,admissions=0,drafts=0,
+                producer_refresh="disabled_unverified_finam_budget")
     if action=="history" or status in ("morning","research","evening"):
         paper=restore()
         report.update(restored_watch=len(paper["book"]["positions"]),asof=paper["observed_at"])
