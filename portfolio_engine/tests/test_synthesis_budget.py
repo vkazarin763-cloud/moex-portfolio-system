@@ -25,7 +25,7 @@ class Transport(TestCase):
         self.start=int(datetime.fromisoformat("2027-01-04T07:30:00+03:00").timestamp())
         self.now=self.start
         self.enterContext(patch.object(b.time,"time",side_effect=lambda:self.now))
-        self.enterContext(patch.dict(os.environ,dict(GROQ_API_KEY="offline",GROQ_MODEL="test",
+        self.enterContext(patch.dict(os.environ,dict(GITHUB_ACTIONS="",GROQ_API_KEY="offline",GROQ_MODEL="test",
             PORTFOLIO_BUDGET_ROOT=str(self.root),PORTFOLIO_USAGE_FILE="",
             PORTFOLIO_EVIDENCE_SHA256="b"*64)))
         self.window()

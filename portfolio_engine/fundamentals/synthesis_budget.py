@@ -75,6 +75,11 @@ def slot_key(now):
 
 
 def reserve(payload, validator):
+    backend=os.environ.get("PORTFOLIO_BUDGET_BACKEND","")
+    if backend=="postgres":
+        from . import postgres_budget
+        return postgres_budget.reserve(payload,validator)
+    check(backend in ("","local") and not os.getenv("GITHUB_ACTIONS"))
     env=os.environ
     root=Path(env["PORTFOLIO_BUDGET_ROOT"])
     pin=env["PORTFOLIO_POLICY_SHA256"]
@@ -134,6 +139,9 @@ def reserve(payload, validator):
 
 def settle(ticket,status,usage=None,validated=None):
     root,key,_=ticket
+    if not isinstance(root,Path):
+        from . import postgres_budget
+        return postgres_budget.settle(root,status,usage,validated)
     actual=None
     if status==200 and type(usage) is dict:
         a,b,c=(usage.get(k) for k in ("prompt_tokens","completion_tokens","total_tokens"))
