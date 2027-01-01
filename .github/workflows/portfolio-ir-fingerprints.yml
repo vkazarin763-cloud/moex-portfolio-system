@@ -1,0 +1,36 @@
+name: Two public IR page fingerprints
+on:
+  push:
+    branches: [research/portfolio-jan4-fundamental-evidence-v2]
+    paths: ['.github/workflows/portfolio-ir-fingerprints.yml']
+permissions: {}
+jobs:
+  capture:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: |
+          python3 -I -S -B - <<'PY'
+          from http.client import HTTPSConnection
+          from hashlib import sha256
+          from datetime import datetime,timezone
+          from urllib.parse import urlsplit
+          for t,url,anchors in [
+            ("YDEX","https://ir.yandex.ru/financial-releases?report=q3&year=2026",["410,6","87,8","318,2","2026"]),
+            ("HNFG","https://ir.henderson.ru/press-releases/tpost/049ci4a3t1-henderson-v-3-kvartale-2026-prodemonstri?amp=true",["7,2","7,6","10,4","13,6","2026"])]:
+              u=urlsplit(url)
+              c=HTTPSConnection(u.hostname,timeout=15)
+              try:
+                  c.request("GET",u.path+"?"+u.query,headers={"User-Agent":"PublicReportingReview/1.0"})
+                  with c.getresponse() as r:
+                      print("HTTP",t,r.status)
+                      if r.status==200 and r.getheader("Content-Type","").startswith("text/html"):
+                          b=r.read(5000001)
+                          if len(b)<=5000000:
+                              print("PAGE",t,datetime.now(timezone.utc).isoformat(),sha256(b).hexdigest(),all(x.encode() in b for x in anchors))
+              except Exception as exc:
+                  print("FAILED",t,type(exc).__name__)
+              finally:
+                  c.close()
+          PY
