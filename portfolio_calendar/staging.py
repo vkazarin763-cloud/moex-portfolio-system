@@ -6,7 +6,9 @@ from window import api, inspect, page, skip_jobs
 run=int(os.environ["GITHUB_RUN_ID"])
 attempt=int(os.environ["GITHUB_RUN_ATTEMPT"])
 info=api(f"runs/{run}")
-if (info["head_branch"]!="research/portfolio-jan4-source-handoff-v1" or info["path"]!=".github/workflows/portfolio-source-staging.yml"
+if ((info["head_branch"],info["path"]) not in {
+        ("research/portfolio-jan4-source-handoff-v1",".github/workflows/portfolio-source-staging.yml"),
+        ("research/portfolio-jan4-dispatch-handoff-v1",".github/workflows/portfolio-handoff-offline.yml")}
         or info["event"]!="push" or info["head_sha"]!=os.environ["GITHUB_SHA"]):
     raise ValueError("wrong staging run")
 for _ in range(5):
@@ -51,7 +53,7 @@ require(json.loads(github("contents/"+PATH+"?ref=main"))["sha"]==BLOB,"producer 
 try:
     newest(datetime.now(timezone.utc))
 except ValueError as exc:
-    if str(exc) not in ("latest","run time","artifact count","artifact"):
+    if str(exc) not in ("expired run","latest","run time","artifact count","artifact"):
         raise
     print("metadata diagnostic blocked:",str(exc))
 else:

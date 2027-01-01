@@ -23,8 +23,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     outputs:
-      ready: ${{ steps.window.outputs.ready }}
-      prior: ${{ steps.history.outputs.prior }}
+      ready: 'no' # no-AI research never invokes linked
+      research: ${{ steps.inspect.outputs.status }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -33,14 +33,26 @@ jobs:
           persist-credentials: false
       - id: window
         run: python3 -I -S -B portfolio_calendar/window.py clock
-      - name: calendar-no-ledger-v1
-        if: steps.window.outputs.ready == 'no'
-        run: echo 'Calendar skip. No new ledger or delivery.'
-      - id: history
-        if: steps.window.outputs.ready == 'yes'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: github.event_name == 'workflow_dispatch' && steps.window.outputs.reason != 'CLOSED' && steps.window.outputs.reason != 'UNKNOWN'
+        with:
+          persist-credentials: false
+          ref: 5b0d2eb970f4778ab4bac7a4254bd91bbb13c707
+          path: pinned
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /portfolio_engine/data/public_research_checkpoint_2026_12_20.json
+            /portfolio_engine/data/research_baseline_2026_12_19.json
+      - id: inspect
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -I -S -B portfolio_calendar/window.py restore
+        run: python3 -I -S -B portfolio_calendar/dispatch.py
+      - name: limited-source-verified-v1
+        if: steps.inspect.outputs.status == 'limited_research'
+        run: echo 'Limited coverage only'
+      - name: calendar-no-ledger-v1
+        run: echo 'Research only. No new ledger or delivery.'
   linked:
     needs: calendar_gate
     if: needs.calendar_gate.outputs.ready == 'yes'

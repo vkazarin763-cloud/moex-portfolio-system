@@ -41,7 +41,7 @@ def github(path):
                                    timeout=30,stderr=subprocess.DEVNULL)
 
 
-def select(runs, now):
+def select(runs, now, *, inspect_old=False):
     rows=runs["workflow_runs"]
     require(0 < len(rows) == min(100,runs["total_count"]), "run page")
     numbers=[r["run_number"] for r in rows]
@@ -54,7 +54,7 @@ def select(runs, now):
             r["event"] in ("schedule","workflow_dispatch","push"),"origin")
     require(r["status"]=="completed" and r["conclusion"]=="success" and
             type(r["run_attempt"]) is int and r["run_attempt"]==1,"latest")
-    require(now-AGE <= stamp(r["created_at"]) <= stamp(r["updated_at"]) <= now,"run time")
+    require((inspect_old or now-AGE <= stamp(r["created_at"])) and stamp(r["created_at"]) <= stamp(r["updated_at"]) <= now,"run time")
     return r
 
 
@@ -71,10 +71,12 @@ def artifact(run, listing):
 
 
 def newest(now):
-    r=select(api("workflows/"+WF+"/runs?branch=main&per_page=100"),now)
+    r=select(api("workflows/"+WF+"/runs?branch=main&per_page=100"),now,inspect_old=True)
     meta=json.loads(github("contents/"+PATH+"?ref="+r["head_sha"]))
     require(meta["sha"]==BLOB,"workflow version")
-    return r,artifact(r,api(f"runs/{r['id']}/artifacts?per_page=100"))
+    a=artifact(r,api(f"runs/{r['id']}/artifacts?per_page=100"))
+    require(stamp(r["created_at"])>=now-AGE,"expired run")
+    return r,a
 
 
 def unpack(raw,digest):
@@ -127,16 +129,19 @@ def validate(p, now, pins, groups):
     return seen
 
 
-def plan_verified(start, run, packet, **options):
+def oldest(run, packet):
     """For already authenticated handoff inputs only; never fetch or authorize."""
     sources=packet["sources"]
-    earliest=min(stamp(run["created_at"]),stamp(packet["observed_at"]),
+    return min(stamp(run["created_at"]),stamp(packet["observed_at"]),
                  stamp(sources["listing"]["observed_at"]),stamp(sources["macro"]["observed_at"]),
                  stamp(sources["news"]["end"]))
-    return plan(start,earliest,status="verified",**options)
 
 
-def handoff():
+def plan_verified(start, run, packet, **options):
+    return plan(start,oldest(run,packet),status="verified",**options)
+
+
+def verified():
     now=datetime.now(timezone.utc)
     require(classify(now)=="OPEN","calendar")
     r,a=newest(now)
@@ -149,6 +154,11 @@ def handoff():
     seen=validate(p,now,pins,groups)
     require(classify(now)=="OPEN" and stamp(r["created_at"])<=seen and
             seen<stamp(a["created_at"])+timedelta(seconds=1),"capture")
+    return now,r,a,body,p
+
+
+def handoff():
+    _,r,a,body,_=verified()
     Path("market").mkdir(mode=0o700)
     with open("market/current_market_cycle.json","xb") as f:
         f.write(body)

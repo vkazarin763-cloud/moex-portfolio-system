@@ -72,6 +72,11 @@ class Source(TestCase):
                 self.assertFalse(Path("market").exists())
                 newest.side_effect=None
                 newest.return_value=(self.r,self.a)
+                import dispatch as d
+                dt.now.return_value=p.stamp("2027-01-04T08:30:00Z")
+                with patch.object(d,"unique",return_value=True):
+                    self.assertEqual(d.dispatch(dt.now.return_value,5)["status"],"limited_research")
+                self.assertFalse(Path("market").exists())
                 p.handoff()
                 self.assertEqual(Path("market/current_market_cycle.json").read_bytes(),body)
             finally:
