@@ -1,5 +1,5 @@
 """Injectable page reader for the pinned seven-window producer. No live transport."""
-from datetime import timedelta,timezone
+from datetime import timedelta
 import math
 import time
 
@@ -87,6 +87,9 @@ class NewsPages:
                 page=self._page(start,end,cursor)
                 for item in page["items"]:
                     e=normalize_news_item(item)
+                    if (not e.deleted and (not e.published_at or e.published_at>self.end)
+                            or e.received_at and e.received_at>self.end):
+                        raise Incomplete
                     key=(e.source,e.news_id,e.version)
                     if not e.source or self.seen.setdefault(key,e)!=e:
                         raise Incomplete
