@@ -57,3 +57,24 @@ class Pages(unittest.TestCase):
         self.assertEqual(rows["FIXR"]["metrics"][1]["current"],2729)
         self.assertIsNone(self.check(rows["HNFG"],dict(metric="revenue",current="11203599")))
         self.assertTrue(self.check(rows["HNFG"],dict(metric="revenue",current="11203.599",prior="10814.084")))
+
+    def test_later_context_in_coverage(self):
+        rows=ledger()["rows"]
+        notes={r["ticker"]:self.check(r,year=2028)["later_context"] for r in rows}
+        self.assertEqual({t for t,n in notes.items() if n},{"YDEX","HNFG","MRKP"})
+        self.assertEqual(notes["YDEX"]["quarter"]["adjusted_profit"],45.9)
+        self.assertNotIn("revenue",notes["HNFG"]["quarter"])
+        self.assertEqual(notes["HNFG"]["quarter"]["marketplace_yoy_pct"],-13.6)
+        self.assertIsNone(notes["MRKP"]["html_sha256"])
+        self.assertEqual(notes["MRKP"]["nine_months"]["transmission"],115.8)
+        for n in filter(None,notes.values()):
+            self.assertFalse(n["current"] or n["gate_pass"] or n["execution_allowed"])
+
+    def test_context_anchor_and_time(self):
+        from portfolio_engine.fundamentals.filing_pages import later_context, CONTEXT_AT
+        row=next(r for r in ledger()["rows"] if r["ticker"]=="YDEX")
+        self.assertIsNone(self.check(row)["later_context"])
+        at=datetime.fromisoformat(CONTEXT_AT)
+        self.assertTrue(later_context(row,at))
+        self.assertIsNone(later_context(dict(row,ticker="HNFG"),at))
+        self.assertIsNone(later_context(dict(row,pdf_sha256="f"*64),at))

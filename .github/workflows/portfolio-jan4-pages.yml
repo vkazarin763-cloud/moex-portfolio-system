@@ -1,7 +1,7 @@
 name: Historical filing review
 on:
   push:
-    branches: [research/portfolio-jan4-filing-evidence-v1]
+    branches: [research/portfolio-jan4-fundamental-evidence-v2]
 permissions:
   contents: read
 jobs:
