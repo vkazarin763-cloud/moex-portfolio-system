@@ -54,15 +54,29 @@ class Lease:
         self._call("429")
 
 
-def reader(db,slot,worker,receipt,checked_at,started,fetch):
-    """One lease per worker. Missing reset never reaches the DB or fetch."""
+def permit(slot,receipt,checked_at):
     from hashlib import sha256
     from datetime import timezone
-    from news_pages import NewsPages
     from news_quota import quota
     limit,left,reset=quota(receipt,checked_at)
     if reset is None:
         raise ValueError("unverified window")
     stamp=lambda t:t.astimezone(timezone.utc).isoformat(timespec="microseconds")
     proof=sha256(f"news/1|{slot}|{stamp(checked_at)}|{limit}|{left}|{stamp(reset)}".encode()).hexdigest()
+    return slot,proof,checked_at,reset,limit,left
+
+
+def attest(db,slot,receipt,checked_at):
+    """Only for a trusted supervisor with verified origin and fleet exclusion."""
+    if not db.autocommit:
+        raise ValueError("requires autocommit")
+    db.execute("insert into portfolio_budget.news_permits "
+               "(slot,evidence,observed,reset_at,quota,remaining) values (%s,%s,%s,%s,%s,%s)",
+               permit(slot,receipt,checked_at))
+
+
+def reader(db,slot,worker,receipt,checked_at,started,fetch):
+    """One lease per worker. Missing reset never reaches the DB or fetch."""
+    from news_pages import NewsPages
+    proof=permit(slot,receipt,checked_at)[1]
     return NewsPages(receipt,checked_at,started,Lease(db,slot,proof,worker),fetch)

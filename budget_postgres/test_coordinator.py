@@ -10,7 +10,7 @@ from hashlib import sha256
 import psycopg
 
 sys.path[:0]=[str(Path(x).resolve()) for x in ("portfolio_calendar","pinned")]
-from news_lease import Lease,reader
+from news_lease import Lease,reader,attest
 from news_pages import Incomplete
 
 S="a"*64
@@ -103,6 +103,27 @@ class Coordinator(unittest.TestCase):
             pages.get_all_news_history(self.now-timedelta(days=1),self.now)
         fetch.assert_called_once()
         self.assertTrue(self.sql("select latched from portfolio_budget.news_control").fetchone()[0])
+
+    def test_attestation(self):
+        slot="e"*64
+        row=dict(name="NewsService.getNewsHistory",limit="200",remaining="160",reset_time=self.until.isoformat())
+        receipt=dict(quotas=[row])
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+            attest(self.db,slot,receipt,self.now)
+        self.sql("set role portfolio_news_attestor")
+        try:
+            attest(self.admin,slot,receipt,self.now)
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                self.sql("update portfolio_budget.news_control set latched=false")
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                self.sql("select * from portfolio_budget.news_permits")
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                attest(self.admin,"d"*64,receipt,self.now-timedelta(seconds=5))
+        finally:
+            self.sql("reset role")
+        altered=dict(quotas=[dict(row,remaining="200")])
+        self.assertEqual(reader(self.db,slot,W,altered,self.now,time.monotonic(),Mock()).status,"blocked")
+        self.assertEqual(reader(self.db,slot,W,receipt,self.now,time.monotonic(),Mock()).status,"collecting")
 
     def test_ceiling(self):
         self.assertTrue(acquire(self.x))

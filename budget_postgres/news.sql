@@ -1,6 +1,7 @@
 -- After install.sql @220637762611155e6a8de1720e6ae0cb07287b2b. No seed or login.
 begin;
 create role portfolio_news_client nologin noinherit nobypassrls;
+create role portfolio_news_attestor nologin noinherit nobypassrls;
 set local role portfolio_budget_owner;
 set local search_path = '';
 create table portfolio_budget.news_control (
@@ -34,6 +35,14 @@ create policy internal on portfolio_budget.news_control to portfolio_budget_owne
 create policy internal on portfolio_budget.news_permits to portfolio_budget_owner using(true) with check(true);
 revoke all on portfolio_budget.news_control,portfolio_budget.news_permits
  from public,anon,authenticated,service_role,portfolio_budget_client,portfolio_news_client;
+
+-- Private trusted receipt writer. Cannot read/modify counters, release or unlatch.
+create policy attest on portfolio_budget.news_permits for insert to portfolio_news_attestor
+ with check (observed<=clock_timestamp() and observed>clock_timestamp()-interval '3 seconds'
+             and reset_at<=observed+interval '60 seconds' and owner_hash is null and pages=0);
+grant usage on schema portfolio_budget to portfolio_news_attestor;
+grant insert(slot,evidence,observed,reset_at,quota,remaining)
+ on portfolio_budget.news_permits to portfolio_news_attestor;
 
 create function portfolio_budget.news(op text, sid text, proof text, worker text, seq int)
 returns boolean language plpgsql strict security definer set search_path='' as $$
