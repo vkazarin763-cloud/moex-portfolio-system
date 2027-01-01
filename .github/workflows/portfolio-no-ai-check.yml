@@ -29,6 +29,10 @@ jobs:
             /portfolio_engine/data/public_research_checkpoint_2026_12_20.json
             /portfolio_engine/data/research_baseline_2026_12_19.json
             /portfolio_engine/data/issuer_disclosure_inventory.py
+            /portfolio_engine/data/finam_news.py
+            /portfolio_engine/data/finam_current_news.py
+            /portfolio_engine/data/finam_news_evidence.py
+            /portfolio_engine/execution/finam_readonly.py
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
