@@ -34,7 +34,10 @@ jobs:
           assert ids==['run=53088750006','run=53089710991'],ids
           for wf,rid,aid,name in [(s.READY,53088750006,18381617314,'linked-readiness'),(s.OCR,53089710991,18381667395,'portfolio-filing-diagnostics')]:
               runs=s.api('workflows/'+wf+'/runs?branch=main&per_page=10')['workflow_runs']
-              assert max(runs,key=lambda r:r['run_number'])['id']==rid
+              skip=53105735464 if wf==s.READY else 53105751027
+              assert max(runs,key=lambda r:r['run_number'])['id']==skip
+              assert s.inspect(skip,wf) is None
+              print('holiday skip',skip,'history',rid)
               r=s.api(f'runs/{rid}')
               assert r['head_sha']=='7562a4e6fb431131e87be0259da00d30b01436c2' and s.inspect(rid,wf)==rid
               a=s.page(s.api(f'runs/{rid}/artifacts?per_page=100'),'artifacts')
@@ -57,6 +60,6 @@ jobs:
           assert recent and all(r['status']=='completed' for r in recent)
           sha=subprocess.check_output(['gh','api','repos/'+s.REPO+'/commits/main','--jq','.sha'],text=True).strip()
           day=datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Moscow')).date().isoformat()
-          assert sha=='7562a4e6fb431131e87be0259da00d30b01436c2' and '2026-12-31'<=day<='2027-01-03'
+          assert sha=='3b498195e9b406ed42f97e2480910d0a7a490065' and '2026-12-31'<=day<='2027-01-03'
           print('idle main',sha,day)
           PY
