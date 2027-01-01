@@ -43,6 +43,8 @@ class Source(TestCase):
         at="2027-01-04T08:24:00Z"
         sources={k:dict(status="complete",observed_at=at) for k in
                  ("listing","macro","disclosures","primary_cashflow","news")}
+        sources["disclosures"]["rows"]=[dict(ticker=t,status="index_observed",observed_at=at,
+                                              verified_new_report=False) for t in p.TARGETS]
         sources["news"].update(start="2026-12-28T08:24:00Z",end=at,coverage={"TEST":dict(
             linked_publications=0,reporting_or_operations_candidates=0,tagged_disclosure_watches=0)})
         body=json.dumps(dict(status="complete_within_limited_source_scope",research_only=True,

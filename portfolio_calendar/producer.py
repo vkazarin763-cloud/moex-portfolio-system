@@ -129,12 +129,27 @@ def validate(p, now, pins, groups):
     return seen
 
 
+TARGETS=("NVTK","MTSS","PLZL","YDEX","X5")
+
+
+def clocks(packet):
+    rows=packet["sources"]["disclosures"]["rows"]
+    require(len(rows)==len(TARGETS) and {r["ticker"] for r in rows}==set(TARGETS),"scope")
+    times=[]
+    for row in rows:
+        require(row["status"]=="index_observed" and row["verified_new_report"] is False,"partial")
+        at=stamp(row["observed_at"])
+        require(at<=stamp(packet["observed_at"]),"source age")
+        times.append(at)
+    return times
+
+
 def oldest(run, packet):
     """For already authenticated handoff inputs only; never fetch or authorize."""
     sources=packet["sources"]
     return min(stamp(run["created_at"]),stamp(packet["observed_at"]),
                  stamp(sources["listing"]["observed_at"]),stamp(sources["macro"]["observed_at"]),
-                 stamp(sources["news"]["end"]))
+                 stamp(sources["news"]["end"]),*clocks(packet))
 
 
 def verified():

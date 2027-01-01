@@ -13,7 +13,8 @@ import producer as p
 import window as w
 
 WF="portfolio-public-index.yml"
-TARGETS=("NVTK","MTSS","PLZL","YDEX","X5")
+TARGETS=p.TARGETS
+clocks=p.clocks
 NAME="public-index-only"
 PIN="5b0d2eb970f4778ab4bac7a4254bd91bbb13c707"
 MIN=timedelta(minutes=1)
@@ -48,18 +49,6 @@ def needed(now,run):
     end=start.replace(hour=start.hour+1,minute=10)
     since=min(p.oldest(r,packet),*clocks(packet))
     return "covered" if since+w.AGE>=end else "scan"
-
-
-def clocks(packet):
-    rows=packet["sources"]["disclosures"]["rows"]
-    p.require(len(rows)==len(TARGETS) and {r["ticker"] for r in rows}==set(TARGETS),"scope")
-    times=[]
-    for row in rows:
-        p.require(row["status"]=="index_observed" and row["verified_new_report"] is False,"partial")
-        at=p.stamp(row["observed_at"])
-        p.require(at<=p.stamp(packet["observed_at"]),"source age")
-        times.append(at)
-    return times
 
 
 def collect(start,run,adapter,periods,clock):
@@ -114,6 +103,7 @@ def receive(now):
     p.require(p.stamp(r["created_at"])<=p.stamp(result["first"]) and
               p.stamp(data["finished"])<p.stamp(a["created_at"])+timedelta(seconds=1),"clock")
     p.require(latest(datetime.now(w.MSK))==(r,a),"changed")
+    p.require(now<=datetime.now(w.MSK)<=local.replace(minute=35,second=0,microsecond=0),"late")
     return dict(result,run=r["id"],attempt=1,artifact=a["id"],digest=a["digest"])
 
 
