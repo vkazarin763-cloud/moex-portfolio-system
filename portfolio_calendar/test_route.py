@@ -17,7 +17,7 @@ class Router(TestCase):
         self.assertEqual(r.route(now.replace(hour=17),"reserve-v1","schedule","21 14 * * 1-5"),"evening")
 
     def test_duplicate(self):
-        with TemporaryDirectory() as root,patch.object(r,"restore",return_value={}),patch.object(r,"render",return_value="TEST"),patch.object(r,"output"),patch.object(r,"reserve",side_effect=[True,False]),patch.object(r.notify,"send",return_value="ambiguous") as send:
+        with TemporaryDirectory() as root,patch.object(r,"restore",return_value=dict(observed_at="2027-01-01T00:00:00Z")),patch.object(r,"render",return_value="TEST"),patch.object(r,"output"),patch.object(r,"reserve",side_effect=[True,False]),patch.object(r.notify,"send",return_value="ambiguous") as send:
             env=dict(GITHUB_JOB="evening",GITHUB_REPOSITORY=r.REPO,GITHUB_REF="refs/heads/main",
                      GITHUB_RUN_ID="1",GITHUB_RUN_ATTEMPT="1",ROUTER="external-v1",RUNNER_TEMP=root,
                      GITHUB_EVENT_NAME="workflow_dispatch",TELEGRAM_CHAT_ID="test",TELEGRAM_BOT_TOKEN="test")
@@ -53,7 +53,7 @@ class Router(TestCase):
         from io import StringIO
         clock=lambda:r.datetime(2027,1,4,16,30,tzinfo=r.MSK)
         env=dict(GITHUB_EVENT_NAME="workflow_dispatch",ROUTER="external-v1",GITHUB_RUN_ID="2")
-        with patch.object(r,"restore",return_value=dict(book=dict(positions={}),observed_at="TEST")),patch.object(r.d,"evidence",return_value={}),patch.object(r.d,"unique",return_value=True),patch.object(r.d.p,"verified",side_effect=ValueError("latest")),patch.object(r,"reserve",side_effect=AssertionError),patch.object(r.notify,"send",side_effect=AssertionError),redirect_stdout(StringIO()) as out:
+        with patch.object(r,"restore",return_value=dict(book=dict(positions={}),observed_at="2027-01-01T00:00:00Z")),patch.object(r.d,"evidence",return_value={}),patch.object(r.d,"unique",return_value=True),patch.object(r.d.p,"verified",side_effect=ValueError("latest")),patch.object(r,"reserve",side_effect=AssertionError),patch.object(r.notify,"send",side_effect=AssertionError),redirect_stdout(StringIO()) as out:
             self.assertEqual(r.run("slot",env,clock),0)
             self.assertEqual(r.json.loads(out.getvalue())["status"],"latest")
 
@@ -62,3 +62,11 @@ class Router(TestCase):
             with self.assertRaises(TimeoutError):
                 r.reserve("2027-01-04")
             request.assert_called_once()
+
+    def test_late_reserve_and_exclusion(self):
+        at=r.datetime(2027,1,4,19,43,tzinfo=r.MSK)
+        self.assertEqual(r.route(at,"reserve-v1","schedule","21 14 * * 1-5"),"evening")
+        self.assertEqual(r.route(at,"reserve-v1","schedule","21 8,11 * * 1-5"),"inactive_trigger")
+        self.assertEqual(r.route(at,"external-v1","schedule","21 14 * * 1-5"),"inactive_trigger")
+        self.assertEqual(r.route(at.replace(hour=22),"reserve-v1","schedule","21 14 * * 1-5"),"off_slot")
+        self.assertEqual(r.route(at,"","schedule","21 14 * * 1-5"),"inactive_trigger")

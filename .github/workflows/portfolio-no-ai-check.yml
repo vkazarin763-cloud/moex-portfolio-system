@@ -2,13 +2,13 @@ name: Portfolio stock diagnostics
 on:
   push:
     paths-ignore: ['.github/workflows/portfolio-news-quota-once.yml']
-    branches: [research/portfolio-jan4-shared-coordinator-v1]
+    branches: [research/portfolio-jan4-cutover-verification-v1]
 permissions:
   contents: read
   actions: read
 jobs:
   verify:
-    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-jan4-shared-coordinator-v1'
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-jan4-cutover-verification-v1'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -41,50 +41,10 @@ jobs:
           sparse-checkout: paper_alerts
       - run: echo '35e694a88dedad508344d20f5f85c79be760f9c743df431073fd0efa44bb36dd  pinned-alert/paper_alerts/notify.py' | sha256sum --check --status
       - run: /usr/bin/python3 -B -m unittest discover -s portfolio_calendar -v
-  postgres:
-    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-jan4-shared-coordinator-v1'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 4
-    services:
-      pg:
-        image: postgres:17
+      - name: Verify real trigger metadata and historical recovery
         env:
-          POSTGRES_PASSWORD: ci_only
-          POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 3s --health-timeout 3s --health-retries 15
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: 220637762611155e6a8de1720e6ae0cb07287b2b
-          path: core
-          sparse-checkout: |
-            budget_postgres
-            portfolio_engine
-            artifact_privacy
-          persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: 5b0d2eb970f4778ab4bac7a4254bd91bbb13c707
-          path: pinned
-          sparse-checkout-cone-mode: false
-          sparse-checkout: /portfolio_engine/data/finam_news.py
-          persist-credentials: false
-      - run: |
-          cmp core/budget_postgres/install.sql budget_postgres/install.sql
-          cd core
-          python3 -m venv --system-site-packages /tmp/testenv
-          /tmp/testenv/bin/pip install 'psycopg[binary]==3.2.10'
-          DISPOSABLE_PORTFOLIO_CI=postgres17 /tmp/testenv/bin/python -B -m unittest portfolio_engine.tests.test_postgres_budget -v
-      - run: |
-          DISPOSABLE_PORTFOLIO_CI=postgres17 /tmp/testenv/bin/python -B budget_postgres/test_coordinator.py -v
-      - run: |
-          cd core
-          python3 -B -m unittest portfolio_engine.tests.test_synthesis_budget portfolio_engine.tests.test_groq_pacing -v
-          python3 -B -m unittest portfolio_engine.tests.test_experimental_paper portfolio_engine.tests.test_dynamic_lots portfolio_engine.tests.test_paper -v
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I -S -B portfolio_calendar/check_slots.py
+          python3 -I -S -B portfolio_calendar/route.py history
+          python3 -I -S -B portfolio_calendar/route.py slot

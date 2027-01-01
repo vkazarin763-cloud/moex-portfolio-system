@@ -25,7 +25,9 @@ def route(now,mode,event,cron):
     if mode=="external-v1" and event=="workflow_dispatch":
         starts={(7,30):"morning",(11,30):"research",(16,30):"research",(21,30):"evening"}
     elif mode=="reserve-v1" and event=="schedule" and cron=="21 14 * * 1-5" and local.weekday()<5:
-        starts={(17,21):"evening"}
+        # Retain a same-day recovery window for late GitHub scheduling.
+        # External dispatch is excluded in this mode.
+        return "evening" if (17,21)<=(local.hour,local.minute)<(22,0) else "off_slot"
     else:
         return "inactive_trigger"
     for (hour,minute),name in starts.items():
@@ -94,7 +96,9 @@ def run(action,env,clock):
             print(result)
             return int(result!="delivered")
         require(status=="evening","slot")
-        text=render(restore())
+        paper=restore()
+        require(stamp(paper["observed_at"])<=now,"future archive")
+        text=render(paper)
         after=clock()
         require(after.date()==now.date() and route(after,mode,event,cron)=="evening","late")
         require(reserve(day),"claimed")
@@ -107,6 +111,7 @@ def run(action,env,clock):
                 producer_refresh="disabled_unverified_finam_budget")
     if action=="history" or status in ("morning","research","evening"):
         paper=restore()
+        require(stamp(paper["observed_at"])<=now,"future archive")
         report.update(restored_watch=len(paper["book"]["positions"]),asof=paper["observed_at"])
         if action=="history" or status=="evening":
             require(0<len(render(paper))<3800,"format")
