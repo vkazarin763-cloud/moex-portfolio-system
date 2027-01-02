@@ -1,0 +1,38 @@
+name: Portfolio cron-only verification
+on:
+  push:
+    branches: [research/portfolio-cron-only-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse 3b498195e9b406ed42f97e2480910d0a7a490065:.github/workflows/portfolio-readiness.yml)" = 85a88e564458496d3c2f2305bb2a190520c8d2ac
+          test "$(git diff --name-only 3b498195e9b406ed42f97e2480910d0a7a490065 82b194f5a875cff3ef73fe447cd6956eb4f3d6e3)" = .github/workflows/portfolio-readiness.yml
+          git diff --exit-code 82b194f5a875cff3ef73fe447cd6956eb4f3d6e3 -- .github/workflows/portfolio-readiness.yml
+          python3 -I cron_only_test.py -v
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for mode in history ocr-history; do
+            out=$(mktemp)
+            GITHUB_OUTPUT="$out" python3 -I -S -B portfolio_holiday/source.py "$mode"
+            cat "$out"
+            if [ "$mode" = history ]; then grep -qx run=53088750006 "$out"; else grep -qx run=53089710991 "$out"; fi
+          done
+          repo=repos/$GITHUB_REPOSITORY
+          test "$(gh api $repo/git/ref/heads/main --jq .object.sha)" = 3b498195e9b406ed42f97e2480910d0a7a490065
+          gh api "$repo/actions/workflows/portfolio-readiness.yml/runs?branch=main&per_page=100" > "$RUNNER_TEMP/runs"
+          jq -e '[.workflow_runs[]|select(.status!="completed")]|length==0' "$RUNNER_TEMP/runs"
+          jq -r '.workflow_runs[:4][]|[.id,.event,.created_at,.conclusion]|@tsv' "$RUNNER_TEMP/runs"
+          test "$(TZ=Europe/Moscow date +%F)" = 2027-01-02
+          echo PASS main idle holiday
