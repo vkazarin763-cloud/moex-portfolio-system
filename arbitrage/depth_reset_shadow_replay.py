@@ -15,6 +15,7 @@ from pathlib import Path
 
 
 from arbitrage.streaming_paper import StreamingModel
+from arbitrage._baseline_2ac1a74 import StreamingModel as Original
 from arbitrage.intraday_research import quotes
 
 
@@ -77,8 +78,24 @@ class ContractHypothesis(StreamingModel):
 # Mirror from 09214f732babf5315a877db76dc1bb5de9e2f2fc, with unresolved halt.
 RUN = "vps-stream-0e0e58763e0d471898dff285c293d41d"
 ROWS = 136222
-EXPECTED = dict(zip(("SBERF/SRH7","SBERF/SRM7","SRH7/SRM7","GAZPF/GZH7","GAZPF/GZM7","GZH7/GZM7"),
-                    zip((12506,7881,8355,6710,4777,4065),(2963,2576,4744,4925,4077,7029))))
+# finalizing snapshot, 2026-12-30 20:50:08 UTC, not a final file digest
+EXPECTED = {
+    "GZH7/GZM7": (12506,7029),
+    "SRH7/SRM7": (7881,4744),
+    "GAZPF/GZH7": (8355,4925),
+    "GAZPF/GZM7": (6710,4077),
+    "SBERF/SRH7": (4777,2963),
+    "SBERF/SRM7": (4065,2576),
+}
+
+
+class Mismatch(ValueError):
+    pass
+
+
+def checked_int(x):
+    return x if type(x) is int and 0<=x<=10**9 else None
+
 
 
 def stress(ticket, fee, slip, carry):
@@ -98,10 +115,25 @@ def replay(folder):
         raise ValueError("archive bounds")
     buf = report.read_bytes()
     r = json.loads(buf)
-    if (r["run"] != RUN or r["trade_enabled"] is not False or r["strict_rows"] != ROWS
+    if (r["run"] != RUN or r["trade_enabled"] is not False
             or set(r["units"]) != set(EXPECTED) or r["depth_verified"] is not False):
         raise ValueError("different capture")
+    diff = {}
+    if checked_int(r["strict_rows"]) != ROWS:
+        diff["strict_rows"] = checked_int(r["strict_rows"])
+    if set(r["models"]) != set(EXPECTED):
+        diff["model_set_changed"] = True
+    for name,(n,resets) in EXPECTED.items():
+        model = r["models"].get(name,{})
+        counts = model.get("counts",{})
+        actual = [checked_int(counts.get(k)) for k in ("samples","thin","reset")]
+        if actual != [n,n,resets] or model.get("tickets") != []:
+            diff[name] = dict(samples_thin_reset=actual,zero_tickets=model.get("tickets")==[])
+    if diff:
+        raise Mismatch(json.dumps(diff,sort_keys=True))
     models = {}
+    seen = {}
+    spot = Counter()
     quality = {k:Counter() for k in EXPECTED}
     for name in EXPECTED:
         symbols = [x+"@RTSX" for x in name.split("/")]
@@ -109,7 +141,7 @@ def replay(folder):
         units = r["units"][name]
         if r["pairs"][name] != symbols or units != lcm(*sizes):
             raise ValueError("unmatched pair")
-        models[name] = [StreamingModel(units),ContractHypothesis(units,sizes),
+        models[name] = [Original(units),StreamingModel(units),ContractHypothesis(units,sizes),
                         ContractHypothesis(units,sizes,retain_reference=True)]
     digest = hashlib.sha256()
     count = 0
@@ -127,7 +159,15 @@ def replay(folder):
                 raise ValueError("clock")
             first,last = first or t,t
             name = row["pair"]
+            if name not in EXPECTED and name not in ("SBER/spot-perp","GAZP/spot-perp"):
+                raise ValueError("identity")
+            if t <= seen.get(name,0):
+                raise Mismatch("duplicate or regressing pair clock: "+name)
+            seen[name] = t
             if name in ("SBER/spot-perp","GAZP/spot-perp"):
+                if r["pairs"][name] != [name.split("/")[0]+"@MISX",name.split("/")[0]+"F@RTSX"]:
+                    raise ValueError("spot identity")
+                spot[name] += 1
                 continue
             base = models[name][0]
             flags = quality[name]
@@ -138,22 +178,23 @@ def replay(folder):
                     flags["book_reset"] += 1
                 elif base.epoch[0] != row["epoch"][0]:
                     flags["pair_reset"] += 1
+            ready = (len(base.history)>=10 and t-base.last<=5000 and base.epoch==row["epoch"])
             for m in models[name]:
                 m.feed(row)
                 if m is base and m.last == t:
-                    flags["warm" if len(m.history)>10 else "warming"] += 1
+                    flags["warm" if ready else "warming"] += 1
                 if len(m.tickets)>500:
                     raise ValueError("ticket cap")
     if count != r["strict_rows"] or stream.stat().st_mtime_ns != initial.st_mtime_ns or stream.stat().st_size != initial.st_size or report.read_bytes()!=buf:
         raise ValueError("capture changed")
     out = {}
-    for name,(base,contracts,reference) in models.items():
+    for name,(base,strict,contracts,reference) in models.items():
         samples,resets = EXPECTED[name]
         if (base.stats["samples"]!=samples or base.stats["thin"]!=samples
                 or base.stats["reset"]!=resets or base.tickets
                 or dict(base.stats)!=r["models"][name]["counts"]):
-            raise ValueError("baseline mismatch")
-        out[name] = dict(reset_priority_gap_book_pair=dict(quality[name]),original=dict(base.stats), contracts=contracts.summarized(),
+            raise Mismatch(json.dumps({name:[base.stats[k] for k in ("samples","thin","reset")]}))
+        out[name] = dict(reset_priority_gap_book_pair=dict(quality[name]),original=dict(base.stats), strict=dict(strict.stats), contracts=contracts.summarized(),
                          reference=reference.summarized())
         for key,m in (("contracts",contracts),("reference",reference)):
             values = []
@@ -162,7 +203,7 @@ def replay(folder):
                     values.append(stress(dict(ticket,contracts=[m.units//s for s in m.sizes]),
                                          Decimal(1),Decimal(1),Decimal(".01")))
             out[name][key]["additional_stress_rub"] = str(sum(values)) if values else None
-    return dict(run=RUN,first_ms=first,last_ms=last,rows=count,report_sha256=hashlib.sha256(buf).hexdigest(),
+    return dict(run=RUN,spot_rows=dict(spot),first_ms=first,last_ms=last,rows=count,report_sha256=hashlib.sha256(buf).hexdigest(),
                 stream_sha256=digest.hexdigest(),pairs=out,executable=0,trade_enabled=False,
                 quantity_verified=False,expiry_verified=False,carry_verified=False)
 
@@ -170,5 +211,7 @@ def replay(folder):
 if __name__=="__main__":
     try:
         print(json.dumps(replay(Path(sys.argv[1])),sort_keys=True))
+    except Mismatch as exc:
+        raise SystemExit("BLOCKED: counters or clock differ: "+str(exc))
     except Exception:
         raise SystemExit("BLOCKED: missing, inconsistent or incomplete capture")

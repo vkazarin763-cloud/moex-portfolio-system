@@ -46,7 +46,7 @@ class Bounds(unittest.TestCase):
             report=dict(run=rc.RUN,trade_enabled=False,strict_rows=2,depth_verified=False,
                         units={"A/B":100},sizes={"A@RTSX":100,"B@RTSX":10},
                         pairs={"A/B":["A@RTSX","B@RTSX"]},
-                        models={"A/B":{"counts":{"thin":2,"samples":2,"reset":1}}})
+                        models={"A/B":{"tickets":[],"counts":{"thin":2,"samples":2,"reset":1}}})
             (d/"report.json").write_text(json.dumps(report))
             f=d/"strict.jsonl"
             f.write_text("".join(json.dumps(dict(row(10000+i*1000,depth=1),pair="A/B",epoch=[i,1,1]))+"\n" for i in range(2)))
@@ -54,6 +54,8 @@ class Bounds(unittest.TestCase):
             self.assertEqual(result,rc.replay(d))
             self.assertEqual(result["pairs"]["A/B"]["reset_priority_gap_book_pair"]["pair_reset"],1)
             self.assertEqual(result["executable"],0)
+            self.assertEqual(result["pairs"]["A/B"]["original"],result["pairs"]["A/B"]["strict"])
+            with patch.object(rc,"ROWS",3),self.assertRaises(rc.Mismatch): rc.replay(d)
             f.write_bytes(f.read_bytes()[:-1])
             with self.assertRaises(ValueError): rc.replay(d)
 
@@ -61,3 +63,20 @@ class Bounds(unittest.TestCase):
         from arbitrage.continuous import retry_delay
         self.assertEqual(retry_delay(17,{"http_retry_floor_seconds":120},2),120)
         self.assertEqual(retry_delay(17,{},32),2)
+
+    def test_named_snapshot(self):
+        from arbitrage.depth_reset_shadow_replay import EXPECTED
+        self.assertEqual(EXPECTED,{"SBERF/SRH7":(4777,2963),"SBERF/SRM7":(4065,2576),
+            "SRH7/SRM7":(7881,4744),"GAZPF/GZH7":(8355,4925),
+            "GAZPF/GZM7":(6710,4077),"GZH7/GZM7":(12506,7029)})
+
+    def test_original_subsecond_is_distinct(self):
+        from arbitrage.depth_reset_shadow_replay import Original
+        for cls in (Original,StreamingModel):
+            m=cls(100)
+            m.feed(row(10000))
+            m.feed(row(10400))
+            if cls is Original:
+                m.feed(row(10400))
+            else:
+                with self.assertRaises(ValueError): m.feed(row(10400))
