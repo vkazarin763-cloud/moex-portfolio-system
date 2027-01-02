@@ -17,7 +17,6 @@ jobs:
           sparse-checkout: |
             short_direction
             portfolio_engine/data
-            portfolio_engine/cashflows
       - run: python3 -B -m unittest discover -s short_direction -v
       - name: Read pinned GitHub archive only
         env:
@@ -37,9 +36,3 @@ jobs:
           sha256sum -c before
           test -s registry/coverage.json
           test "$(stat -c %a registry/coverage.json)" = 600
-      - name: Public comparative tables once
-        if: github.event.before == '4c6f7458f40fcd1db2cc7a95954f0092389f4674' && github.run_attempt == 1
-        run: |
-          command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
-          python3 -m pip install libarchive-c==5.3
-          python3 -B -m short_direction.read_public "$RUNNER_TEMP/registry/coverage.json"

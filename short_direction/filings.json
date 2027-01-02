@@ -1,0 +1,178 @@
+{
+  "SELG": {
+    "name": "Селигдар",
+    "access": "HTTP_403",
+    "documents": [
+      {
+        "end": "2025-12-31",
+        "pdf_sha256": "1174412894bb7d9013ffbedf572888608714b0c5ac20fbaa3167e5fa29c08d31",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924224"
+      },
+      {
+        "end": "2024-12-31",
+        "pdf_sha256": "18368889bb9f36cf7015555f16c3974383d24dd1ba6dcc3b82b625a0d68198c6",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1874143"
+      }
+    ]
+  },
+  "MGNT": {
+    "name": "Магнит",
+    "access": "STOPPED_AFTER_403",
+    "documents": [
+      {
+        "end": "2025-12-31",
+        "pdf_sha256": "bd4bbd7cb734cf9a2aee4fe7f0e8363c84606075f989051fb8bd305ef914fffb",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925487"
+      },
+      {
+        "end": "2024-12-31",
+        "pdf_sha256": "94ef9b188b5fa4d1f6e24c10d473e95351d1170c88d9fa14733b6fcbf783e44f",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877966"
+      }
+    ]
+  },
+  "ETLN": {
+    "name": "Эталон",
+    "access": "STOPPED_AFTER_403",
+    "documents": [
+      {
+        "end": "2025-12-31",
+        "pdf_sha256": "4e67b4132c3d4c6c1ece0f994412f7377702117b115e92eb434ec4db830d1f56",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921868"
+      },
+      {
+        "end": "2024-12-31",
+        "pdf_sha256": "f16a68ed99d54b5a9f8f0bd4f86638a88e98996e0a618da1e9c555f95d89a9ab",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1870054"
+      }
+    ]
+  },
+  "AFKS": {
+    "name": "АФК Система",
+    "access": "STOPPED_AFTER_403",
+    "documents": [
+      {
+        "end": "2025-12-31",
+        "pdf_sha256": "feed3563c85b0adfa150ddd01cc3859094daf8d0e9ccc0ac57aab623d5174ab9",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921924"
+      },
+      {
+        "end": "2024-12-31",
+        "pdf_sha256": "903b9e252a5639a82473ed2f2745ab7c9478dbb57bd165bfdf31700f2a11ffd6",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1875653"
+      }
+    ]
+  },
+  "MSNG": {
+    "name": "Мосэнерго",
+    "access": "STOPPED_AFTER_403",
+    "documents": [
+      {
+        "end": "2025-12-31",
+        "pdf_sha256": "366f715ca2fe2d28732e9c9fd9cc51d31fcf5b94342d9fd243ff377ffbce8602",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1931655"
+      },
+      {
+        "end": "2024-12-31",
+        "pdf_sha256": "bbec55970cf6f914dab840eae34447dd27c00f30c15dc403a75cb7eb04d9fd78",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1931654"
+      }
+    ]
+  },
+  "ROLO": {
+    "name": "Русолово",
+    "access": "STOPPED_AFTER_403",
+    "documents": [
+      {
+        "end": "2025-12-31",
+        "pdf_sha256": "a62899d3dcced28f8a8bcdc6aebfdae0c4524d939792922148d76efd03b973e0",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1924217"
+      },
+      {
+        "end": "2024-12-31",
+        "pdf_sha256": "a34732a45d6a4b3ce2f20463f2b02e785eacc6349a5190354b4281ace39f214b",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1874142"
+      }
+    ]
+  },
+  "LKOH": {
+    "name": "ЛУКОЙЛ",
+    "access": "STOPPED_AFTER_403",
+    "documents": [
+      {
+        "end": "2025-12-31",
+        "pdf_sha256": "67d062abf124fba86322db49b6694d9597cead85edec1abca77b9f89a23431ec",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1915683"
+      },
+      {
+        "end": "2024-12-31",
+        "pdf_sha256": "c2349d02cf3bd7999be1ceb1e9efbaba537e893d460f4467b86d390c4b2f1c96",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1870250"
+      }
+    ]
+  },
+  "PHOR": {
+    "name": "ФосАгро",
+    "access": "STOPPED_AFTER_403",
+    "documents": [
+      {
+        "end": "2025-12-31",
+        "pdf_sha256": "c5600649416af90606706c73d62b4f2741a68e42dbf7216f2b6ee501bfaa09e6",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1925210"
+      },
+      {
+        "end": "2024-12-31",
+        "pdf_sha256": "aa6e0554010e94303bcc234dbe15a5fe1aaea8b945e7b441167710208225b8d9",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1865789"
+      }
+    ]
+  },
+  "PRMD": {
+    "name": "Промомед",
+    "access": "STOPPED_AFTER_403",
+    "documents": [
+      {
+        "end": "2025-12-31",
+        "pdf_sha256": "9f66e4f755f5da869a195f84f0ee9e6db9ee917b3377014279e7221711ad80a5",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1922285"
+      },
+      {
+        "end": "2024-12-31",
+        "pdf_sha256": "dcf94188e52c0b49cda41ad9be960f9e49fcb140a1e6104e43f5bc3d06468e9b",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1876186"
+      }
+    ]
+  },
+  "ELMT": {
+    "name": "Элемент",
+    "access": "STOPPED_AFTER_403",
+    "documents": [
+      {
+        "end": "2025-12-31",
+        "pdf_sha256": "9046857f44d14f8765448206c04a8185e2b8f82bf3df7a6226252907ae4c30fc",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921619"
+      },
+      {
+        "end": "2024-12-31",
+        "pdf_sha256": "d455e963856ad4654009315a3f0decb0e4d8566a226c774c33d9aa45895ffe4e",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1870278"
+      }
+    ]
+  },
+  "SGZH": {
+    "name": "Сегежа Групп",
+    "access": "STOPPED_AFTER_403",
+    "documents": [
+      {
+        "end": "2025-12-31",
+        "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1921802"
+      },
+      {
+        "end": "2024-12-31",
+        "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+        "url": "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1877257"
+      }
+    ]
+  }
+}

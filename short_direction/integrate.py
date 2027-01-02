@@ -72,6 +72,8 @@ def register(path,pages,raw=None,pin=None,cut=None):
             row["missing"].extend(["stock_total_return","MCFTR","sector_total_return","session_calendar","actions"])
         rows.append(row)
     require(len(rows)==len(set(r["issuer_key"] for r in rows))==217)
+    from filing_sample import attach
+    attach(rows,archived)
     return dict(schema="short-coverage/1",archive_sha256=ZIP_PIN,baseline_as_of=archived,
                 cutoff=cut,research_only=True,trading_enabled=False,rows=rows)
 
@@ -103,6 +105,8 @@ def main():
     audit(args.archive)
     result=register(args.archive,args.pages.read_bytes(),args.package.read_bytes() if args.package else None,args.pin,args.cutoff)
     summary(result)
+    from filing_sample import trace_summary
+    trace_summary(result["rows"])
     if args.private:
         parent=args.private.parent
         require(parent.stat().st_uid==os.getuid() and not parent.stat().st_mode & 0o077 and not parent.is_symlink())
