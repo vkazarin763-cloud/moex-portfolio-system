@@ -1,13 +1,6 @@
 name: Portfolio readiness
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '21 8,11 * * 1-5'
-    - cron: '21 14 * * 1-5'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/portfolio-readiness.yml'
 concurrency:
   group: portfolio-readiness-refs/heads/portfolio/research-cycle-v1
   cancel-in-progress: false
@@ -1237,19 +1230,58 @@ jobs:
             portfolio-risk-cost.json
           retention-days: 30
           if-no-files-found: error
-      - name: Send evening virtual portfolio summary
+  evening:
+    needs: linked
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && needs.linked.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    continue-on-error: true
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - id: prepare
         continue-on-error: true
-        if: github.event_name == 'schedule' && github.event.schedule == '21 14 * * 1-5' && success()
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python - <<'PY'
-          import json, os, requests
+          python3 -I - <<'PY'
+          import base64, hashlib, io, subprocess, zipfile
+          from zoneinfo import ZoneInfo
+          import json, os
+          from datetime import datetime
           from pathlib import Path
-          from datetime import datetime, timezone, timedelta
+          repo="vkazarin763-cloud/moex-portfolio-system"
+          run=int(os.environ["GITHUB_RUN_ID"])
+          root=f"repos/{repo}/actions/runs/{run}"
+          def get(path):
+              return subprocess.check_output(["gh","api",root+path],timeout=20)
+          meta=json.loads(get(""))
+          assert (meta["id"]==run and meta["run_attempt"]==1 and meta["event"]=="workflow_dispatch"
+                  and meta["head_branch"]=="main" and meta["head_sha"]==os.environ["GITHUB_SHA"]
+                  and meta["path"]==".github/workflows/portfolio-readiness.yml"
+                  and meta["head_repository"]["full_name"]==repo)
+          msk=ZoneInfo("Europe/Moscow")
+          assert meta["created_at"].endswith("Z")
+          created=datetime.fromisoformat(meta["created_at"]).astimezone(msk)
+          day=created.date().isoformat()
+          if created.hour!=21 or not 30<=created.minute<35:
+              raise SystemExit(0)
+          def timely():
+              now=datetime.now(msk)
+              return created<=now and now.date()==created.date() and now.hour<23
+          assert timely()
+          data=json.loads(get("/artifacts?per_page=100"))
+          assert data["total_count"]==len(data["artifacts"])
+          artifact,=[a for a in data["artifacts"] if a["name"]=="linked-readiness"]
+          assert artifact["expired"] is False and artifact["workflow_run"]["id"]==run
+          raw=subprocess.check_output(["gh","api",f"repos/{repo}/actions/artifacts/{int(artifact['id'])}/zip"],timeout=30)
+          assert artifact["digest"]=="sha256:"+hashlib.sha256(raw).hexdigest()
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              for name in ("experimental-paper.json","portfolio-quality.json","experimental-token-usage.json"):
+                  assert z.namelist().count(name)==1 and z.getinfo(name).file_size<=16000000
+                  Path(name).write_bytes(z.read(name))
           from decimal import Decimal
-          now=datetime.now(timezone(timedelta(hours=3)))
           d=json.loads(Path("experimental-paper.json").read_text())
           assert d["research_only"] is True and d["trading_enabled"] is False
           b=d["book"]
@@ -1282,11 +1314,37 @@ jobs:
           if usage.exists():
               u=json.loads(usage.read_text())
               message+="\nТокены портфеля (учтённые циклы, МСК): Groq "+str(u["daily"]["groq"])+", GigaChat "+str(u["daily"]["gigachat"])+"; циклов "+str(len(u["runs"]))
+          assert 0<len(message)<=4096 and timely()
+          path=f"summary/{day}.txt"
+          payload=dict(branch="state/portfolio-evening-v1",message="Claim paper summary "+day,
+                       content=base64.b64encode(b"claimed\n").decode())
+          response=subprocess.check_output(["gh","api","--method","PUT",f"repos/{repo}/contents/{path}","--input","-"],
+                                           input=json.dumps(payload).encode(),timeout=15,stderr=subprocess.DEVNULL)
+          claim=json.loads(response)["content"]
+          assert claim["path"]==path and claim["type"]=="file" and timely()
+          Path("summary.json").write_text(json.dumps([day,message]))
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print("claimed=yes",file=out)
+          PY
+      - name: Send evening virtual portfolio summary
+        if: steps.prepare.outputs.claimed == 'yes'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 -I - <<'PY'
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from pathlib import Path
+          import os,json,requests
+          day,message=json.loads(Path("summary.json").read_text())
+          now=datetime.now(ZoneInfo("Europe/Moscow"))
+          assert now.date().isoformat()==day and (21,30)<=(now.hour,now.minute)<(23,0)
           try:
               token=os.environ["TELEGRAM_BOT_TOKEN"]
               chat=os.environ["TELEGRAM_CHAT_ID"]
               if not token or not chat: raise ValueError("missing configuration")
-              response=requests.post("https://api.telegram.org/bot"+token+"/sendMessage",json={"chat_id":chat,"text":message},timeout=20)
+              response=requests.post("https://api.telegram.org/bot"+token+"/sendMessage",json={"chat_id":chat,"text":message},timeout=20,allow_redirects=False)
               print("TELEGRAM SUMMARY",response.status_code, bool(response.ok and response.json().get("ok")))
           except Exception as exc:
               print("TELEGRAM SUMMARY failed",type(exc).__name__)
