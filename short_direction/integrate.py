@@ -50,7 +50,11 @@ def register(path,pages,raw=None,pin=None,cut=None):
                 year=d.get("year"),months=d.get("months"),normalized=d.get("normalized"),
                 replay=d.get("archive_status"),issues=d.get("issues"),scope_verified=d.get("perimeter_verified") is True,
                 historical_page=link if link and stamp(ledger["observed_at"])<=stamp(cut) else None))
-        row=dict(cohort=cohort,issuer_key=k,ticker=t,isin=instruments.get(t) if eligible_identity else None,
+        periods={(d["year"],d["months"]) for d in docs if d["normalized"] and d["replay"]=="reproduced"}
+        year_pairs=sorted((y,m) for y,m in periods if (y-1,m) in periods)
+        row=dict(screen_path="finam-preliminary-screen.json",report_path="report.json#issuers/"+k,
+                 ttm_count=len(report.get("ttm",[])),reproduced_same_duration=year_pairs,
+                 cohort=cohort,issuer_key=k,ticker=t,isin=instruments.get(t) if eligible_identity else None,
                  listings=[dict(ticker=a,isin=instruments.get(a)) for a in tickers],
                  share_class=None,sector=m.get("sector"),gics=m.get("gics"),documents=docs,
                  filing_pair=pairs.get(k,{}).get("filing"),screen_flags=m["reasons"],baseline=b)
@@ -59,6 +63,13 @@ def register(path,pages,raw=None,pin=None,cut=None):
         if "identity_or_membership_unverified" not in row["review"]["reasons"]:
             row["share_class"]=e["identity"]["share_class"]
             row["evidence_pointer"]=dict(sha256=pin,key=k)
+        row["missing"]=[]
+        if not row["share_class"]:
+            row["missing"].append("independent_class_and_historical_membership")
+        if not e.get("filing"):
+            row["missing"].extend(["original_publication_and_known_time","reviewed_scope_and_metric_changes"])
+        if not e.get("panel"):
+            row["missing"].extend(["stock_total_return","MCFTR","sector_total_return","session_calendar","actions"])
         rows.append(row)
     require(len(rows)==len(set(r["issuer_key"] for r in rows))==217)
     return dict(schema="short-coverage/1",archive_sha256=ZIP_PIN,baseline_as_of=archived,
@@ -70,6 +81,10 @@ def summary(result):
         rows=[r for r in result["rows"] if r["cohort"]==cohort]
         def count(key,expected):
             return sum(any(expected(d.get(key)) for d in r["documents"]) for r in rows)
+        print("DEPTH",cohort,"ttm",sum(r["ttm_count"]>0 for r in rows),
+              "year_pairs",sum(bool(r["reproduced_same_duration"]) for r in rows),
+              "class",sum(bool(r["share_class"]) for r in rows),
+              "unknown",sum(r["review"]["status"]=="UNKNOWN" for r in rows))
         print("GROUP",cohort,len(rows),sum(bool(r["isin"]) for r in rows),count("pdf_sha256",bool),
               count("normalized",bool),count("replay",lambda x:x=="reproduced"),count("scope_verified",bool),
               sum(bool(r["filing_pair"]) for r in rows),count("historical_page",bool),
