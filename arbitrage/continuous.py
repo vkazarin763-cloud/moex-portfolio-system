@@ -60,6 +60,12 @@ def run(root, seconds):
         run_locked(root, seconds)
 
 
+def retry_delay(count, report, delay):
+    if "http_retry_floor_seconds" in report:
+        return max(delay, report["http_retry_floor_seconds"])
+    return 2 if count else delay
+
+
 def run_locked(root, seconds):
     deadline = time.monotonic() + seconds
     delay = 2
@@ -156,8 +162,7 @@ def run_locked(root, seconds):
             atomic_json(forward / "report.json", report)
             (folder / ".ready").touch()
         print("CAPTURE END", run_id, report["status"], count, flush=True)
-        if count and "http_retry_floor_seconds" not in report:
-            delay = 2
+        delay = retry_delay(count, report, delay)
         remaining = deadline-time.monotonic()
         if remaining > 0:
             time.sleep(min(delay, remaining))

@@ -76,6 +76,7 @@ class ContractHypothesis(StreamingModel):
 
 # Mirror from 09214f732babf5315a877db76dc1bb5de9e2f2fc, with unresolved halt.
 RUN = "vps-stream-0e0e58763e0d471898dff285c293d41d"
+ROWS = 136222
 EXPECTED = dict(zip(("SBERF/SRH7","SBERF/SRM7","SRH7/SRM7","GAZPF/GZH7","GAZPF/GZM7","GZH7/GZM7"),
                     zip((12506,7881,8355,6710,4777,4065),(2963,2576,4744,4925,4077,7029))))
 
@@ -97,10 +98,11 @@ def replay(folder):
         raise ValueError("archive bounds")
     buf = report.read_bytes()
     r = json.loads(buf)
-    if (r["run"] != RUN or r["trade_enabled"] is not False or r["strict_rows"] != 136222
+    if (r["run"] != RUN or r["trade_enabled"] is not False or r["strict_rows"] != ROWS
             or set(r["units"]) != set(EXPECTED) or r["depth_verified"] is not False):
         raise ValueError("different capture")
     models = {}
+    quality = {k:Counter() for k in EXPECTED}
     for name in EXPECTED:
         symbols = [x+"@RTSX" for x in name.split("/")]
         sizes = [r["sizes"][s] for s in symbols]
@@ -116,7 +118,7 @@ def replay(folder):
     with stream.open("rb") as f:
         for line in iter(lambda:f.readline(8193),b""):
             count += 1
-            if len(line)>8192 or not line.endswith(b"\n") or count>136222:
+            if len(line)>8192 or not line.endswith(b"\n") or count>ROWS:
                 raise ValueError("partial or oversized")
             digest.update(line)
             row = json.loads(line)
@@ -127,8 +129,19 @@ def replay(folder):
             name = row["pair"]
             if name in ("SBER/spot-perp","GAZP/spot-perp"):
                 continue
+            base = models[name][0]
+            flags = quality[name]
+            if base.last is not None:
+                if t-base.last > 5000:
+                    flags["gap"] += 1
+                elif base.epoch[1:] != row["epoch"][1:]:
+                    flags["book_reset"] += 1
+                elif base.epoch[0] != row["epoch"][0]:
+                    flags["pair_reset"] += 1
             for m in models[name]:
                 m.feed(row)
+                if m is base and m.last == t:
+                    flags["warm" if len(m.history)>10 else "warming"] += 1
                 if len(m.tickets)>500:
                     raise ValueError("ticket cap")
     if count != r["strict_rows"] or stream.stat().st_mtime_ns != initial.st_mtime_ns or stream.stat().st_size != initial.st_size or report.read_bytes()!=buf:
@@ -140,7 +153,7 @@ def replay(folder):
                 or base.stats["reset"]!=resets or base.tickets
                 or dict(base.stats)!=r["models"][name]["counts"]):
             raise ValueError("baseline mismatch")
-        out[name] = dict(original=dict(base.stats), contracts=contracts.summarized(),
+        out[name] = dict(reset_priority_gap_book_pair=dict(quality[name]),original=dict(base.stats), contracts=contracts.summarized(),
                          reference=reference.summarized())
         for key,m in (("contracts",contracts),("reference",reference)):
             values = []

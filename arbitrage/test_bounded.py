@@ -35,3 +35,29 @@ class Bounds(unittest.TestCase):
         t=dict(state='closed',contracts=[10,1],units=100,net_after_orphan_stress=D(80))
         self.assertEqual(stress(t,D(1),D(2),D('.01')),13)
         with self.assertRaises(ValueError): stress(t,None,D(1),D(0))
+
+    def test_archive_restart(self):
+        import json,tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from arbitrage import depth_reset_shadow_replay as rc
+        with tempfile.TemporaryDirectory() as temp, patch.object(rc,"EXPECTED",{"A/B":(2,1)}), patch.object(rc,"ROWS",2):
+            d=Path(temp)
+            report=dict(run=rc.RUN,trade_enabled=False,strict_rows=2,depth_verified=False,
+                        units={"A/B":100},sizes={"A@RTSX":100,"B@RTSX":10},
+                        pairs={"A/B":["A@RTSX","B@RTSX"]},
+                        models={"A/B":{"counts":{"thin":2,"samples":2,"reset":1}}})
+            (d/"report.json").write_text(json.dumps(report))
+            f=d/"strict.jsonl"
+            f.write_text("".join(json.dumps(dict(row(10000+i*1000,depth=1),pair="A/B",epoch=[i,1,1]))+"\n" for i in range(2)))
+            result=rc.replay(d)
+            self.assertEqual(result,rc.replay(d))
+            self.assertEqual(result["pairs"]["A/B"]["reset_priority_gap_book_pair"]["pair_reset"],1)
+            self.assertEqual(result["executable"],0)
+            f.write_bytes(f.read_bytes()[:-1])
+            with self.assertRaises(ValueError): rc.replay(d)
+
+    def test_retry_after_rows(self):
+        from arbitrage.continuous import retry_delay
+        self.assertEqual(retry_delay(17,{"http_retry_floor_seconds":120},2),120)
+        self.assertEqual(retry_delay(17,{},32),2)
