@@ -1,20 +1,22 @@
-name: Historical SHORT research
+name: Integrated SHORT replay
 on:
   push:
-    branches: [research/portfolio-short-direction-v1]
+    branches: [research/portfolio-short-integration-v1]
 permissions:
   contents: read
   actions: read
 jobs:
   replay:
-    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-short-direction-v1'
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-short-integration-v1'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          sparse-checkout: short_direction
+          sparse-checkout: |
+            short_direction
+            portfolio_engine/data
       - run: python3 -B -m unittest discover -s short_direction -v
       - name: Read pinned GitHub archive only
         env:
@@ -22,6 +24,15 @@ jobs:
         run: |
           set -eu
           umask 077
-          gh api repos/$GITHUB_REPOSITORY/actions/runs/53088750006 | jq -e 'select(.head_branch=="main" and .head_sha=="7562a4e6fb431131e87be0259da00d30b01436c2" and .conclusion=="success") | {run_attempt,created_at,run_started_at}'
+          gh api repos/$GITHUB_REPOSITORY/actions/runs/53088750006 | jq -e 'select(.run_attempt==1 and .head_branch=="main" and .head_sha=="7562a4e6fb431131e87be0259da00d30b01436c2" and .conclusion=="success") | {run_attempt,created_at,run_started_at}'
           gh api repos/$GITHUB_REPOSITORY/actions/artifacts/18381617314/zip > "$RUNNER_TEMP/readiness.zip"
-      - run: python3 -B short_direction/audit.py "$RUNNER_TEMP/readiness.zip"
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/contents/portfolio_engine/data/filing-pages-20261231.json?ref=1c3a1b97c3a1a6e7f2088dd75826b2a09d67cb21" > "$RUNNER_TEMP/pages.json"
+      - run: |
+          set -eu
+          mkdir -m 700 "$RUNNER_TEMP/registry"
+          cd "$RUNNER_TEMP"
+          sha256sum readiness.zip > before
+          python3 -B "$GITHUB_WORKSPACE/short_direction/integrate.py" readiness.zip pages.json --private registry/coverage.json
+          sha256sum -c before
+          test -s registry/coverage.json
+          test "$(stat -c %a registry/coverage.json)" = 600
