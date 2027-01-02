@@ -16,11 +16,11 @@ def unique(pairs):
     return result
 
 
-def quota(data,now):
+def quota(data,now,names=NAMES):
     rows=data["quotas"]
     if type(rows)!=list or not all(isinstance(x,dict) and isinstance(x.get("name"),str) for x in rows):
         raise ValueError
-    row,=[x for x in rows if x["name"] in NAMES]
+    row,=[x for x in rows if x["name"] in names]
     values=[]
     for key in ("limit","remaining"):
         x=row[key]
