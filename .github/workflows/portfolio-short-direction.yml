@@ -1,13 +1,13 @@
-name: SHORT public filing evidence
+name: SHORT interim filing review
 on:
   push:
-    branches: [research/portfolio-short-filing-evidence-v1]
+    branches: [research/portfolio-short-fresh-evidence-v1]
 permissions:
   contents: read
   actions: read
 jobs:
   replay:
-    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-short-filing-evidence-v1'
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-short-fresh-evidence-v1'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
@@ -36,3 +36,16 @@ jobs:
           sha256sum -c before
           test -s registry/coverage.json
           test "$(stat -c %a registry/coverage.json)" = 600
+  interim:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: short_direction
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils tesseract-ocr-rus tesseract-ocr-eng
+          OMP_THREAD_LIMIT=1 python3 -I -S -B short_direction/interim_capture.py
