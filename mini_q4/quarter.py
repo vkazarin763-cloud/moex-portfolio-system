@@ -124,7 +124,7 @@ def test():
     check(front(0,date(2026,12,11))=='MMZ6' and front(0,date(2026,12,14))=='MMH7')
     check(front(11,date(2026,12,28))=='BMG7' and front(12,date(2026,12,23))=='NRZ6')
     def bar(d,h,v):
-        return dict(timestamp=f'2026-12-{d}T00:00:00Z',open='100',high=h,low='100',close='100',volume={'value':v})
+        return dict(timestamp=f'2026-12-{d:02d}T00:00:00Z',open='100',high=h,low='100',close='100',volume={'value':v})
     result,_,_=parse(dict(symbol='MMZ6@RTSX',bars=[bar(10,'103','1'),bar(11,'103.001','1'),
         bar(9,'101','0'),bar(8,'99','1'),bar(12,'120','3')]),'MMZ6')
     r=report({'MMZ6':result,'MMH7':{date(2026,12,14):(D(1),1,200)}},0,'roll')
