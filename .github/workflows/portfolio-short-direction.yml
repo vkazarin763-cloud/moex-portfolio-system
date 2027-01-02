@@ -1,13 +1,13 @@
-name: Integrated SHORT replay
+name: SHORT public filing evidence
 on:
   push:
-    branches: [research/portfolio-short-integration-v1]
+    branches: [research/portfolio-short-filing-evidence-v1]
 permissions:
   contents: read
   actions: read
 jobs:
   replay:
-    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-short-integration-v1'
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-short-filing-evidence-v1'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
@@ -36,3 +36,5 @@ jobs:
           sha256sum -c before
           test -s registry/coverage.json
           test "$(stat -c %a registry/coverage.json)" = 600
+          python3 -B "$GITHUB_WORKSPACE/short_direction/filing_sample.py" registry/coverage.json
+          which pdftotext || true
