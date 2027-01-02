@@ -7,6 +7,9 @@ from arbitrage.forward_paper import orphan_cost
 
 class StreamingModel:
     def __init__(self, units):
+        if type(units) is not int or units <= 0:
+            raise ValueError("invalid exposure")
+        self.raw_time = None
         self.units = units
         self.history = deque(maxlen=30)
         self.stats = Counter()
@@ -19,11 +22,16 @@ class StreamingModel:
             return
         units = self.units
         t, q = quotes(row, "strict_source_filter")
-        if self.last is not None and t <= self.last:
+        if (len(row["epoch"]) != 3 or any(type(x) is not int or x < 0 for x in row["epoch"])
+                or len(row["depth"]) != 4 or any(type(x) is not int or x < 0 for x in row["depth"])):
+            raise ValueError("invalid depth or epoch")
+        if self.raw_time is not None and t <= self.raw_time:
             raise ValueError("time regression")
+        self.raw_time = t
         if self.last is not None and (t-self.last > 5000 or self.epoch != row["epoch"]):
             if self.position:
                 self.position["reason"] = "gap"
+                self.halted = True
             self.pending = self.position = None
             self.history.clear()
             self.last = None
@@ -39,6 +47,8 @@ class StreamingModel:
         liquid = len(depth) == 4 and all(type(x) is int and x >= units for x in depth)
         if not liquid:
             self.stats["thin"] += 1
+        if self.halted:
+            return
         if self.pending:
             signal, entering, narrow, target, original = self.pending
             self.pending = None

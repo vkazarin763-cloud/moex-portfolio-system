@@ -1,0 +1,22 @@
+name: Arbitrage bounded replay offline
+on:
+  push:
+    branches: [research/arbitrage-bounded-replay-v1]
+
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python -m pip install 'websockets>=14,<17' 'psycopg[binary]==3.2.13'
+      - run: python -m compileall -q arbitrage
+      - run: |
+          git ls-files arbitrage | grep -E 'publish|service|deploy|vps|upload|export|sync'
+          python -m arbitrage.depth_reset_shadow_replay /nonexistent && exit 1 || test "$?" = 1
+      - run: python -m unittest discover -s arbitrage -p 'test_*.py' -v
+      - run: python -m unittest discover -s arbitrage/tests -v
