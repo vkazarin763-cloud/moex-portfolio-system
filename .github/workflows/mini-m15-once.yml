@@ -1,0 +1,22 @@
+name: Mini futures M15 opening range research
+on:
+  push:
+    branches: [research/mini-futures-open-range-v1]
+    paths: ['.github/workflows/mini-m15-once.yml']
+permissions:
+  contents: read
+jobs:
+  sample:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/mini-futures-open-range-v1' && github.event.created && !github.event.forced && !github.event.deleted && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b321edff1c7769ec437bf86390c5847577e6b004
+          persist-credentials: false
+          sparse-checkout: mini_open
+      - run: python3 -I -S -B mini_open/pilot.py test
+      - run: python3 -I -S -B mini_open/pilot.py sample
+        env:
+          FINAM_API_SECRET: ${{ secrets.FINAM_API_SECRET }}
