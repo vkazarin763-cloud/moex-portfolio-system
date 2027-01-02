@@ -44,7 +44,7 @@ class Market(TestCase):
         self.assertFalse(self.calls)
 
     def test_expired_before_auth(self):
-        with patch.object(m,"history",return_value=({},{})),patch.object(m.p,"verified",return_value=(self.now,{}, {},None,{})), \
+        with patch.object(m,"history",return_value=({},[],{})),patch.object(m.p,"verified",return_value=(self.now,{}, {},None,{})), \
              patch.object(m.p,"oldest",return_value=self.now-321*m.d.MIN):
             self.assertEqual(m.execute("jan4-read-only",lambda:self.now,self.send)["reason"],"history_or_source")
         self.assertFalse(self.calls)
@@ -86,3 +86,19 @@ class Market(TestCase):
     def test_forbidden(self):
         with self.assertRaises(ValueError):
             m.wire("/v1/accounts/private-test/orders","dummy",None)
+
+    def test_listing_delta(self):
+        import json
+        from pathlib import Path
+        cp=json.loads(Path("pinned/portfolio_engine/data/public_research_checkpoint_2026_12_20.json").read_bytes())
+        items=cp["identity"]["instruments"]
+        sample=[i["secid"] for i in items if i["boardid"]=="TQBR"][:8]
+        watch={(str(j),t):"diagnostic_analysis" for j,t in enumerate(sample[:7])}
+        listing=dict(added=[],removed=[sample[-1]],changed_identity_or_listing=[],
+                     shares=len(items)-1,unchanged=len(items)-1,universe_requires_reconciliation=True)
+        packet=dict(rows=[dict(issuer_key=k,tickers=[t]) for k,t in watch],
+                    sources=dict(news=dict(coverage={t:{} for t in sample}),listing=listing))
+        self.assertEqual(len(m.mapping(packet,watch)),7)
+        listing["removed"]=[sample[0]]
+        with self.assertRaises(ValueError):
+            m.mapping(packet,watch)

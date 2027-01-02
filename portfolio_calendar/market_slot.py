@@ -13,7 +13,12 @@ def history():
     subset={k:v for k,v in watch.items() if v=="diagnostic_analysis"}
     require(len(paper["book"]["positions"])==41 and h["screened"]==62 and h["long_watch"]==41,"archive")
     require(len(subset)==len({t for _,t in subset})==7,"queue")
-    return subset,dict(positions=41,screened=62,long_watch=41,asof=h["asof"],
+    meta,=d.read(d.PINS[0],["experimental-instrument-probe.json"])
+    def priority(key):
+        hit,=[v for v in meta["rows"] if v["ticker"]==key[1]]
+        return not (hit.get("lot_match") is True and re.fullmatch("[1-9][0-9]{0,8}",str(hit.get("trade_lot_size"))) and int(hit["trade_lot_size"])>1),key
+    subset={k:subset[k] for k in sorted(subset,key=priority)}
+    return subset,meta,dict(positions=41,screened=62,long_watch=41,asof=h["asof"],
                        stages=h["filing_queue"],selected=len(subset),fresh=h["screened"]-h["no_quote_pass"])
 
 
@@ -64,8 +69,7 @@ def two_sided(body,t,now):
     positive(q["ask_size"])
 
 def archive():
-    subset,summary=history()
-    meta,=d.read(d.PINS[0],["experimental-instrument-probe.json"])
+    subset,meta,summary=history()
     available=0
     for _,t in subset:
         m,=[m for m in meta["rows"] if m["ticker"]==t]
@@ -95,7 +99,7 @@ def archive():
     return dict(summary,historical_multi_lot_checks=available,status="history_only")
 
 def source(now):
-    watch,_=history()
+    watch,_,_=history()
     end,run,artifact,_,packet=p.verified()
     require(now<=end and d.slot(now)==d.slot(end),"late")
     require(p.oldest(run,packet)+d.w.AGE>=d.slot(now)[1]+40*d.MIN,"expired")
@@ -103,15 +107,23 @@ def source(now):
 
 def mapping(packet,watch):
     listing=packet["sources"]["listing"]
-    require(all(listing[k]==[] for k in ("added","removed","changed_identity_or_listing"))
-            and listing["universe_requires_reconciliation"] is False,"listing")
+    # The producer returns explicit deltas from the pinned checkpoint.
+    # Restrict this diagnostic to unaffected securities; never authorize universe admission.
+    removed=listing["removed"]
+    changed=listing["changed_identity_or_listing"]
+    require(listing["added"]==[] and isinstance(removed,list) and isinstance(changed,list)
+            and listing["universe_requires_reconciliation"] is bool(removed or changed),"listing")
     cp=json.loads(Path("pinned/portfolio_engine/data/public_research_checkpoint_2026_12_20.json").read_bytes())
     items=cp["identity"]["instruments"]
-    require(listing["shares"]==listing["unchanged"]==len(items),"listing")
+    universe={i["secid"] for i in items}
+    excluded=set(removed+changed)
+    require(len(universe)==len(items) and len(excluded)==len(removed)+len(changed)
+            and excluded<=universe and listing["shares"]==len(items)-len(removed)
+            and listing["unchanged"]==len(items)-len(excluded),"listing")
     identities={}
     for issuer,t in watch:
         row,=[r for r in packet["rows"] if r["issuer_key"]==issuer]
-        require(t in row["tickers"] and t in packet["sources"]["news"]["coverage"],"mapping")
+        require(t not in excluded and t in row["tickers"] and t in packet["sources"]["news"]["coverage"],"mapping")
         i,=[i for i in items if i["secid"]==t]
         require(i["boardid"]=="TQBR" and i["listlevel"] in (1,2,3) and
                 re.fullmatch("[A-Z]{2}[A-Z0-9]{9}[0-9]",i["isin"]) and re.fullmatch("[A-Z0-9]{2,12}",t),"identity")
@@ -149,7 +161,10 @@ def wire(path,token,secret):
     finally:
         c.close()
 
-def execute(mode,clock,send=wire):
+def configured():
+    return os.environ["FINAM_ACCOUNT_ID"],os.environ["FINAM_API_SECRET"].strip()
+
+def execute(mode,clock,send=wire,credentials=configured):
     report=dict(status="blocked",admissions=0,ai_calls=0,ledger="untouched",calls=0,
                 nonqualified="unknown",lot_probe=False,account_long=0,quotes=0)
     stage="mode"
@@ -162,9 +177,10 @@ def execute(mode,clock,send=wire):
         stage="history_or_source"
         ids,receipt=source(now)
         report["listing_matches"]=len(ids)
+        report["listing_scope"]="unchanged_subset_only"
+        require(len(ids)==7,"size")
         stage="credentials"
-        account=os.environ["FINAM_ACCOUNT_ID"]
-        secret=os.environ["FINAM_API_SECRET"].strip()
+        account,secret=credentials()
         require(account.strip()==account and account and secret,"configuration")
         stage="duplicate_or_superseded"
         require(p.newest(clock())==receipt,"race")
@@ -199,7 +215,7 @@ def execute(mode,clock,send=wire):
             return lot
         lots={}
         stage="identity_lot_or_availability"
-        for t in sorted(ids):
+        for t in ids:
             lots[t]=inspect(t)
             if lots[t]>1:
                 require(divmod(units(2,lots[t]),lots[t])==(2,0),"conversion")
@@ -232,7 +248,9 @@ if __name__=="__main__":
             out=archive()
         else:
             require(not os.getenv("GITHUB_ACTIONS"),"local only")
-            out=execute(mode,lambda:datetime.now(MSK))
+            # Keep Finam configuration out of all child gh processes.
+            private=(os.environ.pop("FINAM_ACCOUNT_ID",""),os.environ.pop("FINAM_API_SECRET","").strip())
+            out=execute(mode,lambda:datetime.now(MSK),credentials=lambda:private)
         print("MARKET",json.dumps(out))
         sys.exit(2 if out["status"]=="blocked" else 0)
     except Exception:
