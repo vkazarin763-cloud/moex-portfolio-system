@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          fetch-depth: 4
+          fetch-depth: 5
           persist-credentials: false
       - run: |
           python3 -I - <<'PY'
@@ -25,12 +25,7 @@ jobs:
           mode=trigger['workflow_dispatch']['inputs']['mode']
           assert mode['options']==['monitor','news','research','rebalance'] and mode['default']=='monitor'
           expr=doc['jobs']['paper']['env']['MODE']
-          assert expr.startswith(' || ')
-          routes=dict(re.findall(r"github.event.schedule == '([^']+)' && '([^']+)'",expr))
-          assert [(v['cron'],routes[v['cron']]) for v in trigger['schedule']]==[('36 7,12 * * 1-5','news'),('19 5 * * 1','research')]
-          print('PASS exact bytes YAML two schedules four manual modes')
-          PY
-+'{{ inputs.mode || ')
+          assert expr.startswith('$'+'{{ inputs.mode || ')
           routes=dict(re.findall(r"github.event.schedule == '([^']+)' && '([^']+)'",expr))
           assert [(v['cron'],routes[v['cron']]) for v in trigger['schedule']]==[('36 7,12 * * 1-5','news'),('19 5 * * 1','research')]
           print('PASS exact bytes YAML two schedules four manual modes')
