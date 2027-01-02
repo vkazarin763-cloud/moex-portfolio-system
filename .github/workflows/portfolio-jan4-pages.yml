@@ -1,9 +1,10 @@
 name: Historical filing review
 on:
   push:
-    branches: [research/portfolio-jan4-fundamental-evidence-v2]
+    branches: [research/portfolio-jan4-missing-filings-v1]
 permissions:
   contents: read
+  actions: read
 jobs:
   offline:
     runs-on: ubuntu-24.04
@@ -16,3 +17,27 @@ jobs:
           sha256sum portfolio_engine/data/filing-pages-20261231.json
           python3 -B -m portfolio_engine.fundamentals.filing_pages
           python3 -B -m unittest portfolio_engine.tests.test_filing_pairs portfolio_engine.tests.test_filing_pages -v
+
+      - name: Pinned historical queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/18381617314/zip > "$RUNNER_TEMP/sample.zip"
+          echo "b33d0c24e6b2ded14301162cfa8137c019cb010108c52eb7b4746adfc8d08c00  $RUNNER_TEMP/sample.zip" | sha256sum -c --status
+      - run: |
+          python3 -I -B - <<'PY'
+          import os,json,zipfile
+          with zipfile.ZipFile(os.environ["RUNNER_TEMP"]+"/sample.zip") as z:
+              pre=json.loads(z.read("experimental-preflight.json"))
+              a=json.loads(z.read("analyst-coverage.json"))
+          longs={(r["issuer_key"],r["ticker"]) for r in pre["rows"] if r["hypothesis"]=="LONG_RESEARCH"}
+          missing={r["ticker"] for r in a["rows"] if (r["issuer_key"],r["ticker"]) in longs and r["stage"]=="missing_comparable_filing"}
+          assert len(longs)==41 and len(missing)==33
+          pool="SBER SBERP MOEX T TCSG VTBR CBOM BSPB GAZP NVTK ROSN LKOH TATN TATNP X5 MGNT MTSS RTKM RTKMP AFLT ALRS CHMF NLMK MAGN RUAL IRAO HYDR OZON DOMRF SVCB MBNK HEAD POSI OKEY LENT FLOT RASP PIKK SMLT VKCO SNGS SNGSP MTLR MTLRP MVID BANE BANEP UPRO ENPG FEES LSRG RENI WUSH DELI SOFL DIAS VSEH LEAS".split()
+          picks=[]
+          for t in pool:
+              if t in missing and t.rstrip("P") not in picks:
+                  picks.append(t)
+          print("SAMPLE",len(missing),picks[:3])
+          PY
