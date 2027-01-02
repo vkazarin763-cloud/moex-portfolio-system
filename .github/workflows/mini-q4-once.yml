@@ -7,13 +7,13 @@ permissions:
   contents: read
 jobs:
   sample:
-    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/mini-futures-volatility-q4-v1' && github.event.created && !github.event.forced && !github.event.deleted && github.run_attempt == 1
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/mini-futures-volatility-q4-v1' && github.event.before == 'be47c32cd2c50d1e26ea52af201ce0407ee2a906' && !github.event.forced && !github.event.deleted && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: d71619f70e47f44374b7493bc4a22120b798864c
+          ref: 7f108100b9d0c7d7fec332a9495572839bfc9802
           persist-credentials: false
           sparse-checkout: mini_q4
       - run: python3 -I -S -B mini_q4/quarter.py test
