@@ -1,10 +1,8 @@
 name: Long-term MOEX virtual portfolio
 on:
   schedule:
-    - cron: '21 8,11,14 * * 1-5'
     - cron: '36 7,12 * * 1-5'
     - cron: '19 5 * * 1'
-    - cron: '16 13 * * 2'
   workflow_dispatch:
     inputs:
       mode:
