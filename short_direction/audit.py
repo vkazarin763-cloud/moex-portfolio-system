@@ -15,6 +15,7 @@ def audit(path):
         h=get("experimental-hypotheses")["rows"]
         pre=get("experimental-preflight")
         book=get("experimental-paper")["book"]
+        journal=get("experimental-trade-journal")
         ins=get("experimental-instrument-probe")["rows"]
     actual={r["issuer_key"]:r["hypothesis"] for r in h}
     require(len(actual)==len(h)==len(rows)==217 and actual=={r["issuer_key"]:baseline(r) for r in rows})
@@ -30,11 +31,23 @@ def audit(path):
           "unresolved",sum("share_class_basis_unresolved" in r["reasons"] for r in rows))
     for key in ("financial","weak","combined","conditional"):
         print("COVER",key,sum(labels(r,pre["observed_at"])[key] is not None for r in rows))
+    require(not journal["closed_trades"] and len(book["fills"])==len(book["positions"])==len(journal["open_positions"]))
+    require(len({f["ticker"] for f in book["fills"]})==len(book["fills"]))
+    for f in book["fills"]:
+        require(f.get("action","open")=="open" and type(f["qty"]) is int and f["qty"]!=0)
+        require(book["positions"][f["ticker"]]["qty"]==f["qty"])
+        side="LONG" if f["qty"]>0 else "SHORT"
+        require(f.get("direction",side)==side)
+    print("SCREEN legacy_direction",sum("direction" not in f for f in book["fills"]),
+          "loss_positive_cash",sum(r.get("cash_flow_sign")=="positive" for r in loss),
+          "all_negative_cash",sum(r.get("cash_flow_sign")=="negative" for r in rows),
+          "negative_profitability",sum(r.get("profitability")=="negative" for r in rows))
     meta={r["ticker"]:r for r in ins}
     for side in ("LONG","SHORT"):
         subset=[r for r in pre["rows"] if r["hypothesis"]==side+"_RESEARCH"]
         print("GATES",side,len(subset),"bank_group",sum(r.get("gics")==40 and baseline(r)==side+"_RESEARCH" for r in rows),
               "matched_held",sum(r["ticker"] in book["positions"] and (book["positions"][r["ticker"]]["qty"]<0)==(side=="SHORT") for r in subset))
+        print("GATES",side,"short_model",sum(r["short_model_pass"] is True for r in subset),"broker_identity",sum(r["broker_identity_pass"] is True for r in subset))
         flags=Counter(k for r in subset for k in r["blocked"])
         for k in ("broker_direction_unconfirmed","short_risk_parameters_missing","broker_at_stale_at_fill",
                   "actual_borrow_availability_and_cost_unverified","fresh_two_sided_quote_missing",
@@ -44,7 +57,7 @@ def audit(path):
             av=[(meta.get(r["ticker"],{}).get("shortable") or {}).get("value") for r in subset]
             print("DIRECTION",*(av.count(v) for v in ("AVAILABLE","NOT_AVAILABLE",None)),
                   "other",sum(v not in ("AVAILABLE","NOT_AVAILABLE",None) for v in av))
-        fills=[r for r in book["fills"] if r["direction"]==side and r["action"]=="open"]
+        fills=[r for r in book["fills"] if (r["qty"]<0)==(side=="SHORT")]
         print("OPEN",side,len(fills),"before_run",sum(datetime.fromisoformat(r["at"])<datetime.fromisoformat("2027-01-01T04:30:46+00:00") for r in fills),
               "sessions",len({r["at"][:10] for r in fills}))
     print("BOOK",len(book["positions"]),len(book["fills"]),sum(p["qty"]<0 for p in book["positions"].values()))
