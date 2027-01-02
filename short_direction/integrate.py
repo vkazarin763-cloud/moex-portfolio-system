@@ -74,6 +74,8 @@ def register(path,pages,raw=None,pin=None,cut=None):
     require(len(rows)==len(set(r["issuer_key"] for r in rows))==217)
     from filing_sample import attach
     attach(rows,archived)
+    from interim import attach_interim
+    attach_interim(rows,cut)
     return dict(schema="short-coverage/1",archive_sha256=ZIP_PIN,baseline_as_of=archived,
                 cutoff=cut,research_only=True,trading_enabled=False,rows=rows)
 
@@ -105,6 +107,10 @@ def main():
     audit(args.archive)
     result=register(args.archive,args.pages.read_bytes(),args.package.read_bytes() if args.package else None,args.pin,args.cutoff)
     summary(result)
+    for row in result["rows"]:
+        note=row.get("interim_trace")
+        if note:
+            print("INTERIM",row["ticker"],row["gics"],note.get("hits"),note["financial"],row["review"]["status"])
     from filing_sample import trace_summary
     trace_summary(result["rows"])
     if args.private:

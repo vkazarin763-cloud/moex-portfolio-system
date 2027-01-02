@@ -33,19 +33,7 @@ jobs:
           cd "$RUNNER_TEMP"
           sha256sum readiness.zip > before
           python3 -B "$GITHUB_WORKSPACE/short_direction/integrate.py" readiness.zip pages.json --private registry/coverage.json
+          python3 -B "$GITHUB_WORKSPACE/short_direction/integrate.py" readiness.zip pages.json --cutoff 2027-01-02T03:42:01+00:00 --private registry/interim.json
           sha256sum -c before
           test -s registry/coverage.json
           test "$(stat -c %a registry/coverage.json)" = 600
-  interim:
-    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.event.created && github.run_attempt == 1
-    runs-on: ubuntu-24.04
-    timeout-minutes: 7
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          sparse-checkout: short_direction
-      - run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y poppler-utils tesseract-ocr-rus tesseract-ocr-eng
-          OMP_THREAD_LIMIT=1 python3 -I -S -B short_direction/interim_capture.py
