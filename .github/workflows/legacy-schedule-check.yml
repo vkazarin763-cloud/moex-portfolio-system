@@ -1,0 +1,32 @@
+name: Offline legacy schedule check
+on:
+  push:
+    branches: [research/legacy-schedule-check-20e70823]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - run: |
+          python3 -I - <<'PY'
+          import yaml, subprocess, pathlib, re
+          path='.github/workflows/lt-portfolio-paper.yml'
+          old=subprocess.check_output(['git','show','82b194f5a875cff3ef73fe447cd6956eb4f3d6e3:'+path])
+          new=pathlib.Path(path).read_bytes()
+          assert new==old.replace(b"    - cron: '21 8,11,14 * * 1-5'\n",b'').replace(b"    - cron: '16 13 * * 2'\n",b'')
+          doc=yaml.load(new,Loader=yaml.BaseLoader)
+          trigger=doc['on']
+          assert set(trigger)=={'schedule','workflow_dispatch'}
+          mode=trigger['workflow_dispatch']['inputs']['mode']
+          assert mode['options']==['monitor','news','research','rebalance'] and mode['default']=='monitor'
+          expr=doc['jobs']['paper']['env']['MODE']
+          assert expr.startswith('${{ inputs.mode || ')
+          routes=dict(re.findall(r"github.event.schedule == '([^']+)' && '([^']+)'",expr))
+          assert [(v['cron'],routes[v['cron']]) for v in trigger['schedule']]==[('36 7,12 * * 1-5','news'),('19 5 * * 1','research')]
+          print('PASS exact bytes YAML two schedules four manual modes')
+          PY
