@@ -1,0 +1,46 @@
+name: Market preflight archive replay
+on:
+  push:
+    branches: [research/portfolio-jan4-market-preflight-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'vkazarin763-cloud/moex-portfolio-system' && github.ref == 'refs/heads/research/portfolio-jan4-market-preflight-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            portfolio_calendar
+            portfolio_holiday
+            .github/workflows
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: 5b0d2eb970f4778ab4bac7a4254bd91bbb13c707
+          path: pinned
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /portfolio_engine/data/public_research_checkpoint_2026_12_20.json
+            /portfolio_engine/data/research_baseline_2026_12_19.json
+            /portfolio_engine/data/issuer_disclosure_inventory.py
+            /portfolio_engine/data/finam_news.py
+            /portfolio_engine/data/finam_current_news.py
+            /portfolio_engine/data/finam_news_evidence.py
+            /portfolio_engine/execution/finam_readonly.py
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: e8de9f30f67ee738dd852c174dc074c36de3b829
+          path: pinned-alert
+          sparse-checkout: paper_alerts
+      - run: echo '35e694a88dedad508344d20f5f85c79be760f9c743df431073fd0efa44bb36dd  pinned-alert/paper_alerts/notify.py' | sha256sum --check --status
+      - run: /usr/bin/python3 -B -m unittest discover -s portfolio_calendar -v
+      - name: Historical aggregate only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -S -B portfolio_calendar/market_slot.py history
